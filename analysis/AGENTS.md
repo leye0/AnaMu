@@ -2,6 +2,21 @@
 
 Décision explicite de Léon du 21 novembre 2026 : mettre en commun **tous les cours disponibles** et commencer ici un système d'analyse de morceau tenant compte de leurs connaissances. Le développement de ce volet est autorisé; les limitations documentaires des autres dossiers ne doivent pas être interprétées comme l'interdiction de ce chantier. La génération de compositions de production reste fermée.
 
+## Priorité normative — analyse opérationnelle puis composition fondée sur la même connaissance (29 novembre 2026)
+
+La finalité est de transformer **l'intégralité de la matière musicale académique disponible** en connaissances mobilisables par AnaMu pour analyser des œuvres, puis de réutiliser cette même intelligence analytique pour composer. Le référentiel documentaire et le graphe sont des moyens, pas des livrables musicaux suffisants. La capacité d'analyse constitue le premier jalon fonctionnel ; la composition est l'objectif ultérieur, dont la génération de production demeure fermée jusqu'à décision dédiée.
+
+- Travailler par ensembles cohérents d'apprentissages musicaux, en lisant les fiches complètes et les sources transversales pertinentes. Couvrir les contenus effectivement disponibles, pas les syllabi absents. Consolider les redondances entre sources tout en conservant les différences de cadre théorique et de contexte.
+- Pour chaque ensemble, transformer la matière en représentations musicales, observations, relations, procédures de raisonnement, conditions d'application et interprétations ; implémenter et intégrer les opérations pertinentes au moteur immédiatement, sans attendre une clôture documentaire globale. Un seul mécanisme paramétré peut réaliser plusieurs apprentissages.
+- Privilégier les analyses effectives de morceaux et de passages réels ou d'exemples pédagogiques existants. Les résultats doivent expliquer les phénomènes et leurs interactions à plusieurs échelles, pas seulement les nommer. Vérifier les parcours réels autorisés, les contre-cas et les limites ; ne pas créer/exécuter de suites de tests ni changer la CI sans autorisation.
+- La traçabilité documentaire reste nécessaire, mais sa mécanique doit être automatisée et proportionnée. Les 7 323 unités et les assertions candidates sont des outils d'inventaire, non le dénominateur d'un avancement musical ; aucune obligation de clôturer individuellement ces fragments ni de passer par le harnais V2 pour intégrer une connaissance. Conserver les données et contrats existants, utiliser les liens de provenance appropriés, et ne pas inventer de règles pour remplir un compteur.
+- Mesurer la couverture par apprentissage ou capacité musicale réellement identifiée : matière disponible, opération intégrée, preuve d'exécution, interprétation produite, limites/entrées manquantes. Signaler les savoirs historiques, culturels, perceptifs et autres nécessitant des preuves contextuelles ou humaines ; ne pas les éliminer au profit des seuls phénomènes MIDI.
+- Concevoir des connaissances réutilisables dans les deux directions : reconnaître, interpréter et expliquer une relation dans une œuvre ; ultérieurement proposer ou évaluer des réalisations satisfaisant cette relation, avec les autres contraintes musicales. Une propriété descriptive n'est pas automatiquement une prescription ni une règle inversible. Les choix, intentions et critères de composition devront être explicites. Ne pas lancer maintenant de moteur de composition de production.
+
+En cas de divergence, cette priorité remplace le séquencement documentaire antérieur ; les autres règles de provenance, de périmètre et de preuve demeurent applicables.
+
+## Contraintes de périmètre et de preuve conservées
+
 - Tout le code, les contrats, exemples de rapports et sorties propres à ce volet restent sous `analysis/` ou dans une destination de sortie extérieure choisie explicitement.
 - Les cours, leur site, leurs exemples et les corpus sont des entrées en lecture seule. Leurs registres ne sont pas promus par une exécution du moteur.
 - Indexer tous les cours, y compris les compléments hors registre, les lots de sources et les données structurées. Les familles de choix restent des familles, pas des cours inventés.

@@ -1,5 +1,7 @@
 # Harnais d'extraction P2b
 
+**Statut depuis le 29 novembre 2026 : outil de provenance facultatif, non chemin critique du développement.** Voir [la priorité normative](../AGENTS.md). Les lots et leurs contrats restent conservés ; une capacité analytique peut être développée directement à partir d'un ensemble de fiches et de sources pertinentes, avec une provenance adaptée. Les compteurs ci-dessous ne mesurent que l'état du harnais, pas la couverture de la matière ni la capacité du moteur. Il n'est pas nécessaire de clore 7 323 passages avant d'étendre l'analyse.
+
 Ce module distingue l'inventaire (7 323 unités à l'édition initiale),
 la lecture de passages, les assertions candidates et la clôture explicite
 d'une passe d'extraction. Il ne calcule pas un pourcentage de connaissance

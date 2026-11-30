@@ -6,6 +6,8 @@ Ce document répond à la précision de Léon : réunir **tous les concepts atte
 
 Ce plan ne déclare pas cette extraction accomplie. Il remplace, pour la suite du volet, l'idée d'étendre simplement une petite liste de détecteurs. Les mécanismes MIDI existants deviennent des fournisseurs d'observations dans une architecture de connaissance et de raisonnement plus large. Aucun moteur, registre universitaire, corpus, site de cours ou mécanisme de composition n'est modifié par ce document.
 
+> **Réorientation du 29 novembre 2026.** Les [consignes normatives](../AGENTS.md) priment sur le séquencement initial. La lecture et la mise en commun de toute la matière servent à réaliser des capacités analytiques, livrées de façon incrémentale. Elles ne constituent pas une phase administrative à terminer avant P6. Les connaissances doivent être conçues pour pouvoir être mobilisées ultérieurement en composition, sans présumer qu'une analyse est toujours inversible ni ouvrir la génération de production. Les inventaires et métriques historiques sont conservés comme moyens de vérification.
+
 ## 1. Résultat à construire
 
 Pour une œuvre, un passage et une question donnés, AnaMu doit pouvoir :
@@ -428,7 +430,7 @@ Les chemins de cette section sont **proposés pour les travaux suivants**. Ils n
 | P7 — Revue musicale et usages | Dossiers de cas annotés, désaccords, comparaisons et expertise indépendante | Capacités de P6 | Les affirmations de qualité reposent sur des preuves adaptées ; les limites non évaluées restent nommées |
 | P8 — Consultation et entretien | Vue du graphe, parcours « pourquoi maintenant ? », suivi des versions et changements | P3/P4 ; enrichi ensuite | Navigation source→savoir→opération→conclusion et chemin inverse ; mise à jour sans perte d'historique |
 
-**Priorité immédiate : P0, P1 et P2a/P2b sur tout le périmètre, avec le référentiel de matière avant l’extraction détaillée de chaque lot.** P3 peut commencer au fil des lots, mais la lecture de l'ensemble ne doit pas être abandonnée dès qu'une poignée de concepts faciles fournit un prototype satisfaisant. P4 peut être conçu sur des dossiers manuels pendant cette lecture. P6 ne remplace pas le travail d'inventaire sémantique.
+**Priorité immédiate : livrer des tranches verticales de capacité analytique sur des ensembles cohérents d'apprentissages.** Lire et synthétiser les sources pertinentes (P1–P3), représenter leurs relations (P4–P5), intégrer les opérations correspondantes (P6), et vérifier leur usage dans un parcours d'analyse réel autorisé (P7), sans attendre l'achèvement global de P2. Les mêmes connaissances doivent rester réutilisables en composition ultérieure. P8 et les contrôles documentaires sont des supports, non des jalons bloquants. Élargir progressivement ces tranches à toute la matière, y compris les domaines nécessitant des médias ou des preuves contextuelles.
 
 ### Ordre de passage pour l'extraction
 
@@ -440,7 +442,7 @@ Ne pas produire une suite de lots exclusivement « harmonie, puis harmonie plus 
 
 Le nombre de concepts n'étant pas connu, un délai global précis serait prématuré. Après calibration, relever temps de lecture/revue, mentions par document, désaccords et besoin de scission. Estimer ensuite séparément extraction, réconciliation et implantation. Les estimations se révisent sur des lots hétérogènes ; une fiche de catalogue et une longue synthèse de percussion n'ont pas la même charge.
 
-Les lots doivent être assez petits pour relire leurs décisions et reprendre en cas de changement du schéma. Leur unité est un ensemble de sources et de dispositions terminé, pas « ajouter cent concepts ». Chaque livraison indique ce qui est effectivement lu, ce qui reste et les décisions modifiées.
+Les lots suivent des ensembles musicaux cohérents, non une taille artificielle de fragments. Lire les fiches complètes par groupes et automatiser les métadonnées de provenance. Chaque livraison indique les apprentissages couverts, les opérations intégrées, les analyses obtenues, les limites et la matière restant à exploiter. Ne pas attendre que toutes les dispositions de passage soient closes pour implémenter ou utiliser un savoir étayé.
 
 ## 13. Critères de revue et mesures de couverture
 
@@ -504,12 +506,10 @@ La future consultation doit répondre à quatre questions accessibles : **qu'est
 
 Pas de nouvelle plateforme technique, de modèle payant, de dépendance externe ou de base de graphes imposée par ce plan. Le premier enjeu est la qualité de la représentation et des décisions de rapprochement. Le code suivra les besoins démontrés par les dossiers de raisonnement.
 
-## 16. Premier livrable de la reprise et critère de réussite
+## 16. Prochain livrable et critères de réussite réorientés
 
-La prochaine livraison doit produire **le contrat P0, le manifeste P1 et un lot de calibration entièrement relu de P2a/P2b/P3**, avec les huit familles de cas représentées. Elle doit ensuite poursuivre la lecture exhaustive, sans présenter ce lot de calibration comme l'achèvement de l'extraction.
+Reprendre le moteur, les connaissances déjà extraites et les exemples existants. Choisir un ensemble cohérent d'apprentissages, en recoupant les fiches universitaires qui le traitent ; transformer les procédures et distinctions en opérations génériques intégrées au parcours d'analyse, puis démontrer leur usage sur de la musique existante. Documenter les limites et les phénomènes non implémentés. Poursuivre par ensembles complémentaires jusqu'à couverture de toute la matière effectivement disponible, sans confondre une source manquante avec un apprentissage intégré.
 
-Pour chacun des cas : unités de matière identifiées et décrites, rattachements de cours, mentions exactes, sens proposés, contributions matière–connaissance, assertions conditionnelles, types de relations, alternatives, preuves, moments d'intervention, révisions et inconnues. Un lecteur doit pouvoir reconstruire manuellement pourquoi l'analyse avance dans cet ordre et pourquoi elle s'arrête à certains endroits.
+Le premier grand jalon est la capacité d'analyse mobilisant l'ensemble des connaissances pertinentes de cette matière, à plusieurs échelles et avec les modalités nécessaires. Sa mesure est la couverture fonctionnelle et la qualité des analyses, et non le nombre de fragments documentaires clos. Une opération peut couvrir de multiples apprentissages ; une notion peut nécessiter plusieurs opérations et formes de preuve.
 
-Le chantier atteint son premier grand jalon lorsque **toutes les sources de l'édition sont traitées et que chaque concept identifié possède une place analytique documentée**, y compris les savoirs historiques, culturels, perceptifs et non automatiquement décidables. L'achèvement de ce jalon reste distinct de l'implémentation de toutes les capacités.
-
-L'objectif final est une explication musicale où le système sait **quoi observer, à quoi comparer, quel contexte prendre en compte, quelle échelle examiner et quelles conclusions réviser**, en s'appuyant sur l'ensemble des connaissances effectivement acquises.
+Le second grand jalon, après décision dédiée sur la composition, consiste à exploiter ces mêmes connaissances pour proposer et évaluer des réalisations musicales sous des objectifs et contraintes explicites. Les choix créatifs restent sous-déterminés par l'analyse seule ; conserver cette distinction sans dupliquer inutilement l'intelligence musicale.
