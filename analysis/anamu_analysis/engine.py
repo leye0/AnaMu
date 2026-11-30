@@ -212,6 +212,21 @@ def markdown_report(report):
                 if p["strict_order_reversal"] or p["similar_motion_repeated_perfect_class"]:
                     detail = "croisement strict" if p["strict_order_reversal"] else "classe parfaite répétée en mouvement similaire"
                     lines.append(f"  - {detail} : {', '.join(p['lines'])}, intervalles chromatiques {p['interval_classes']}.")
+    lines += ["", "## Transformations mélodiques entre lignes", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "cross_line_melodic_transform":
+            continue
+        for candidate in observation["candidate_interpretations"]:
+            a, b = candidate["source"], candidate["response"]
+            kind = "transposition" if candidate["pitch_affine_sign"] == 1 else "inversion intervallique"
+            num, den = candidate["time_scale"]
+            overlap = candidate["span_overlap_ticks"]
+            note_overlap = candidate["key_interval_overlap_ticks"]
+            count = candidate["matched_attacks"]
+            delay = candidate["delay_ticks"]
+            lines.append(f"- {a['line']} ticks {a['span_ticks']} → {b['line']} ticks {b['span_ticks']} : "
+                         f"{kind}, {count} attaques, rapport temporel {num}/{den}, délai {delay} ticks ; "
+                         f"recouvrement des fenêtres {overlap}, touches actives simultanées {note_overlap} ticks.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

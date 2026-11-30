@@ -67,6 +67,10 @@ Le noyau `tonal_context.py` relie la conduite des notes-guides à la substitutio
 
 Le noyau `contrapuntal_relations.py` distingue les mouvements obliques, contraires, similaires et parallèles, ainsi que les croisements et classes parfaites répétées. La même note active est identifiée par son événement, non par sa hauteur seule : le retard préparé tenu et l'appoggiature attaquée sont comparés à partir de trois tranches et de la grille encodée. Il repère également deux attaques sur une note grave complète. Les relations ne constituent pas un jugement de conformité stylistique. Voir [les parcours OCOMP-250, MUTH-150 et MTE-1110](examples/contrapuntal-execution.md).
 
+## Transformations entre lignes
+
+Le noyau `melodic_relations.py` compare les suites d'attaques de deux lignes sources : transposition constante, inversion des intervalles, rapport temporel rationnel et conformité séparée des durées. Il distingue délai, recouvrement des fenêtres et recouvrement effectif des intervalles de touches. Les silences étendus peuvent borner la recherche, sans déclarer une phrase ou un sujet. Voir [les parcours OCOMP-250 et MUTH-304](examples/melodic-relations-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

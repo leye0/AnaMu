@@ -1089,6 +1089,53 @@
       "distinguish_from": [
         "rhythm.notated_grid"
       ]
+    },
+    {
+      "id": "motif.cross_line_transformation",
+      "name": "Transformation mélodique exacte et recouvrement entre lignes",
+      "definition": "Une même suite d'intervalles signés, ou son inversion, peut réapparaître avec un rapport temporel constant dans une autre ligne. Délai et recouvrement distinguent plusieurs configurations sans identifier à eux seuls le sujet.",
+      "question": "Quelles réalisations partagent une transformation de hauteur et de temps, et leurs fenêtres se recouvrent-elles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q3 — Fonction des épisodes et des entrées rapprochées dans l'architecture fuguée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-215.md",
+          "heading": "Apprentissage 1 — Entrées imitatives progressives sur trois voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Lignes sources monophoniques seulement, pas de séparation automatique des voix.",
+        "Recherche exacte sur quatre attaques minimales et fenêtres coupées aux silences plus longs que les deux notes voisines; paramètres de recherche, pas frontières de phrase.",
+        "Les motifs chromatiquement ajustés, réponses tonales, fragments plus courts, et rôle thématique restent à interpréter. Le chevauchement n'établit pas le stretto."
+      ],
+      "detectors": [
+        "cross_line_melodic"
+      ],
+      "prerequisites": [
+        "motif.exact_recurrence",
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }

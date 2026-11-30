@@ -11,6 +11,7 @@ from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
+from .melodic_relations import cross_line_transformations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -341,9 +342,43 @@ def contrapuntal_context(features):
     return result
 
 
+def monophonic_source_lines(features):
+    grouped = defaultdict(list)
+    for note in features["notes"]:
+        if note["channel"] != 9:
+            grouped[f"track:{note['track']}:channel:{note['channel']}"].append(note)
+    lines, excluded = {}, []
+    for line, notes in sorted(grouped.items()):
+        notes.sort(key=lambda n: (n["onset_tick"], n["id"]))
+        invalid = any(n["release_tick"] is None or n["release_tick"] <= n["onset_tick"] for n in notes)
+        polyphonic = any(a["release_tick"] is not None and a["release_tick"] > b["onset_tick"]
+                        for a, b in zip(notes, notes[1:]))
+        if invalid or polyphonic:
+            excluded.append({"line": line, "reason": "nonpositive, unpaired or overlapping key intervals"})
+        else:
+            lines[line] = notes
+    return lines, excluded
+
+
+def cross_line_melodic(features):
+    lines, excluded = monophonic_source_lines(features)
+    result = [finding("cross_line_melodic", "melodic_search_scope", [], {
+        "included_source_lines": sorted(lines), "excluded_source_lines": excluded,
+        "search_contract": "different monophonic track/channel partitions; seed 4; split at silence longer than adjacent notes"},
+        [0, features["end_tick"]], limits=["true voice separation", "completeness of theme identification"])]
+    for relation in cross_line_transformations(lines):
+        start = relation["source"]["span_ticks"][0]
+        end = max(relation["source"]["span_ticks"][1], relation["response"]["span_ticks"][1])
+        result.append(finding("cross_line_melodic", "cross_line_melodic_transform",
+            ["motif.cross_line_transformation"], {"source": relation["source"], "response": relation["response"]},
+            [start, end], candidates=[relation], limits=["theme or subject identity", "tonal answer with adjusted intervals",
+                "formal function", "perceived similarity", "notated spelling", "acoustic overlap"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -354,7 +389,7 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
