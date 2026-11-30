@@ -1,6 +1,6 @@
 # Dominantes et continuations — exécution musicale du 30 novembre 2026
 
-Le module Python `tonal_relations.py` a été exécuté sur les fichiers MIDI existants, récupérés via GitHub et dont les empreintes de blobs Git ont été vérifiées. Lecture locale avec mido, tranches de touches actives et correspondance piste/canal monophonique. Ce parcours ciblé n'est pas une exécution de la CLI intégrale ni une suite de tests.
+Le module Python `tonal_relations.py` a été exécuté sur les fichiers MIDI existants, récupérés via GitHub et dont les empreintes de blobs Git ont été vérifiées. Lecture locale avec mido, tranches de touches actives et correspondance piste/canal monophonique. Le blob Git du module exécuté est `f99888075650a9aa9d9e760e38e0d439aebfa4eb`, identique au fichier intégré. Ce parcours ciblé n'est pas une exécution de la CLI intégrale ni une suite de tests.
 
 ## CM-212 — tonicisation ou région en sol
 
@@ -20,7 +20,7 @@ Fichier : `docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid`, bl
 | Passage | Relation calculée |
 |---|---|
 | ticks 9600–13440 | G7→C sans quinte; arrivée compatible, si→do et fa→mi |
-| ticks 26880–30720 | G7→Am; mêmes deux tendances, mais basse la et cible do absente; mouvement déceptif candidat |
+| ticks 26880–30720 | G7→Am; mêmes deux tendances, mais basse la et accord de do majeur absent; mouvement déceptif candidat |
 | ticks 44160–49920 | G7→Ab7→Bb7; translation uniforme +1 puis +2 demi-tons, cible immédiate absente; structure constante candidate |
 
 Les conclusions sont calculées à partir des hauteurs, non des marqueurs annotés. L'audition, la graphie et la phrase restent à interpréter. Les observations ne démontrent pas que les septièmes de la variante parallèle sont nécessairement non fonctionnelles.
