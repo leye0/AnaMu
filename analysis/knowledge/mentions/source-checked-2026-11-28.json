@@ -2,8 +2,6 @@
   "schema_version": 1,
   "edition": "2026-11-28",
   "scope": "Quatre passages de contrepoint, analyse post-tonale et orchestration, extraits à la suite de l'indexation documentaire.",
-  "material_registry_path": "analysis/knowledge/materials/catalog.json",
-  "source_manifest_path": "analysis/knowledge/source-manifest.json",
   "concept_registry_path": "analysis/knowledge/concepts.json",
   "review_status": "assistant_source_checked_candidates_not_independently_validated",
   "mentions": [
@@ -447,11 +445,5 @@
       "warning": "Proposition de lecture du passage AnaMu, non règle universelle ni validation indépendante."
     }
   ],
-  "coverage": {
-    "selected_material_units": 4,
-    "mentions": 4,
-    "candidate_assertions": 8,
-    "assertions_human_reviewed": 0
-  },
-  "revision_contract": "Candidate assertions must be re-reviewed when their source material revision changes; saved statements are not silently updated."
+  "source_provenance_path": "analysis/knowledge/source-provenance.json"
 }

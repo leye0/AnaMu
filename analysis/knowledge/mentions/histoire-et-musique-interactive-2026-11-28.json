@@ -2,8 +2,6 @@
   "schema_version": 1,
   "edition": "histoire-et-musique-interactive-2026-11-28",
   "scope": "Une méthode historique et trois études comparatives de musique interactive.",
-  "material_registry_path": "analysis/knowledge/materials/catalog.json",
-  "source_manifest_path": "analysis/knowledge/source-manifest.json",
   "concept_registry_path": "analysis/knowledge/concepts.json",
   "review_status": "assistant_source_checked_candidates_not_independently_validated",
   "mentions": [
@@ -544,118 +542,5 @@
       "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
     }
   ],
-  "passage_reviews": [
-    {
-      "material_id": "material:0001487",
-      "reviewed_material_revision": 1,
-      "source_span": {
-        "document_path": "docs/courses/berklee/MHIS-201.md",
-        "document_sha256": "61a3ebc2cd41b266d68cc7c0ce461d43f539bbb5fa704957c8760ab6123cfae6",
-        "content_sha256": "50475df237e3c33abbe3b69b99e5c329cf9b154515b13f7d3aa8d61843516c45",
-        "locator": {
-          "kind": "markdown_fragment",
-          "anchor": "fragment:4c304e4ce5df395fe3c6bff6",
-          "heading_path": [
-            "MHIS-201 — History of Music in the European Tradition: Topics",
-            "Application à l'analyse et à la création — première évaluation (12 novembre 2026)",
-            "Apprentissage 1 — Relier pratiques musicales et histoire des traditions occidentales"
-          ],
-          "start_line": 19,
-          "end_line": 28,
-          "subtree_end_line": 28
-        }
-      },
-      "disposition": "partial_extraction",
-      "reason": "Procédure et limite historique extraites.",
-      "review_state": "assistant_source_checked",
-      "remaining_questions": [
-        "Définir les critères de provenance, datation et représentativité des sources historiques."
-      ]
-    },
-    {
-      "material_id": "material:0000278",
-      "reviewed_material_revision": 1,
-      "source_span": {
-        "document_path": "docs/courses/udem/MUS-2328.md",
-        "document_sha256": "257c095f2266c2026e6a8131c7a320c9ac31e3a3e8defb8330df86e8f60ad2a4",
-        "content_sha256": "97e61b1ed145c1f20c21437f160058046215f335080ffb8eb95fe9497f7d5433",
-        "locator": {
-          "kind": "markdown_fragment",
-          "anchor": "fragment:03cd813a0c759d43330e2f9c",
-          "heading_path": [
-            "MUS 2328 — Création sonore jeux vidéo 2",
-            "Monter l’intensité d’une boucle sans casser son cycle"
-          ],
-          "start_line": 56,
-          "end_line": 65,
-          "subtree_end_line": 65
-        }
-      },
-      "disposition": "partial_extraction",
-      "reason": "Extraction de méthode, contre-exemple et conditions de preuve.",
-      "review_state": "assistant_source_checked",
-      "remaining_questions": [
-        "Obtenir une configuration jouée et des événements d'état horodatés."
-      ]
-    },
-    {
-      "material_id": "material:0000279",
-      "reviewed_material_revision": 1,
-      "source_span": {
-        "document_path": "docs/courses/udem/MUS-2328.md",
-        "document_sha256": "257c095f2266c2026e6a8131c7a320c9ac31e3a3e8defb8330df86e8f60ad2a4",
-        "content_sha256": "4a52682002e445c966f8486314ff6ae830350ee636f538a1c2f7d4aa42a19376",
-        "locator": {
-          "kind": "markdown_fragment",
-          "anchor": "fragment:64a2ea3b5c9c9e4a8f12146a",
-          "heading_path": [
-            "MUS 2328 — Création sonore jeux vidéo 2",
-            "Le raccord rythmique et la coupure audio sont deux problèmes"
-          ],
-          "start_line": 66,
-          "end_line": 84,
-          "subtree_end_line": 84
-        }
-      },
-      "disposition": "partial_extraction",
-      "reason": "Le passage distingue explicitement les variables manipulées, les mesures et le transfert.",
-      "review_state": "assistant_source_checked",
-      "remaining_questions": [
-        "Reproduire les mesures PCM et recueillir une écoute attribuée sur les quatre variantes."
-      ]
-    },
-    {
-      "material_id": "material:0000284",
-      "reviewed_material_revision": 1,
-      "source_span": {
-        "document_path": "docs/courses/udem/MUS-2328.md",
-        "document_sha256": "257c095f2266c2026e6a8131c7a320c9ac31e3a3e8defb8330df86e8f60ad2a4",
-        "content_sha256": "440d82e2a3dbb302776966a057a28b3d98c3ba3e25af17cd011545884e7c5549",
-        "locator": {
-          "kind": "markdown_fragment",
-          "anchor": "fragment:69eab7c75af8e6d9a803b8b1",
-          "heading_path": [
-            "MUS 2328 — Création sonore jeux vidéo 2",
-            "La note est déjà partie"
-          ],
-          "start_line": 143,
-          "end_line": 160,
-          "subtree_end_line": 173
-        }
-      },
-      "disposition": "partial_extraction",
-      "reason": "Extraction de l'alternative causale, des preuves de signal et de la révocabilité conditionnelle.",
-      "review_state": "assistant_source_checked",
-      "remaining_questions": [
-        "Vérifier séparément les attaques encodées et la latence effective dans un environnement interactif."
-      ]
-    }
-  ],
-  "coverage": {
-    "selected_material_units": 4,
-    "mentions": 4,
-    "candidate_assertions": 11,
-    "assertions_human_reviewed": 0
-  },
-  "revision_contract": "Review and claims expire when material revision or source span changes."
+  "source_provenance_path": "analysis/knowledge/source-provenance.json"
 }
