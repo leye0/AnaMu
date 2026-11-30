@@ -366,6 +366,18 @@ def markdown_report(report):
                              f"{comparison['matched_attacks']} attaques communes{suffix} ; "
                              f"vélocités égales : {comparison['matched_velocity_commands_equal']}, "
                              f"durées de touche égales : {comparison['matched_key_durations_equal']}.")
+    lines += ["", "## Réorganisation et transposition de blocs", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "attack_block_order":
+            continue
+        for c in observation["candidate_interpretations"]:
+            order = [i+1 for i in c["response_block_order"]]
+            lines.append(f"- {c['reference']['span_ticks']} → {c['response']['span_ticks']} : "
+                         f"ordre des blocs de référence {order}.")
+            for i, b in enumerate(c["blocks"], 1):
+                lines.append(f"  - Bloc {i} : {b['reference']['span_ticks']} → {b['response']['span_ticks']}, "
+                             f"{b['shift_semitones']:+d} demi-tons, {b['attack_count']} attaques ; "
+                             f"vélocités égales : {b['velocity_commands_equal']}, durées égales : {b['key_durations_equal']}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

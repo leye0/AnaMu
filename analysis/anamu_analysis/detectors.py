@@ -22,6 +22,7 @@ from .relay_observations import relay_observations
 from .register_observations import register_observations
 from .figuration_observations import figuration_observations
 from .continuation_observations import continuation_observations
+from .order_observations import order_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -471,6 +472,11 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["thematic identity", "recapitulation function", "global tonality",
                     "acoustic continuity and expressive interpretation", "partial or transposed returns"]))
+    for relation in order_observations(rows, features):
+        result.append(finding("formal_context", "attack_block_order", ["form.attack_block_order"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["thematic identity", "section boundaries", "recapitulation function",
+                    "partial or ambiguous matches", "global tonal function", "acoustic continuity"]))
     return result
 
 

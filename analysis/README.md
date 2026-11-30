@@ -111,6 +111,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `continuation_relations.py` compare les préfixes d'attaques de toutes les couches sources à leur première occurrence et conserve la première divergence effective, ou la limite de comparaison. `continuation_observations.py` utilise les débuts de mesures complètes déjà relevés, conserve les attaques jusqu'à la fin réelle de la région, et compare séparément les vélocités et durées de touche du matériau commun. Les identifiants d'événements sont conservés. Une entrée identique n'établit pas une fonction de réexposition. Voir [le parcours OLART-234](examples/contrasting-continuations.md).
 
+## Réorganisation des blocs d'attaques
+
+`order_relations.py` compare des passages de même longueur en établissant une bijection de profils de mesures sous transposition chromatique locale, puis fusionne les correspondances contiguës qui gardent la même transposition. `order_observations.py` conserve les couches, identifiants, durées et vélocités. L'ordre n'est pas utilisé pour résoudre arbitrairement les profils dupliqués. Voir [le parcours OLART-234](examples/reordered-attack-blocks.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

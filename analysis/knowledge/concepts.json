@@ -1597,6 +1597,43 @@
         "form.phrase_hierarchy",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "form.attack_block_order",
+      "name": "Réorganisation et transposition de blocs d'attaques",
+      "definition": "Des blocs reconnaissables peuvent revenir dans un autre ordre et sous des transpositions distinctes. Les correspondances locales et leur ordre sont deux propriétés différentes.",
+      "question": "Quels blocs conservent leurs événements à une transposition près, et dans quel ordre apparaissent-ils ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Mozart K. 311 — le thème secondaire revient le premier",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Q1 — Forme sonate : le retour du thème et la reprise de la trajectoire ne sont pas le même fait",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Passages de même nombre de mesures complètes, séparés par une mesure sans attaques de hauteur. Une mesure sans attaque n'est pas nécessairement silencieuse acoustiquement.",
+        "Bijection de profils de mesures uniques sous transposition commune à toutes les couches; profils dupliqués, modifications ou insertions non résolus. Fusion des mesures contiguës dans les deux passages sous la même transposition.",
+        "Les rôles thématiques, frontières de section, fonctions harmoniques et réexposition ne sont pas établis. Les durées de touche sont indéterminées si l'appariement est ambigu."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }
