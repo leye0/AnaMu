@@ -180,6 +180,38 @@ def markdown_report(report):
                 new_roles = ", ".join(str(role["degree"]) for role in candidate["new_roles"])
                 detail = f"pivot candidat : degré(s) {old_roles} en {old}, {new_roles} en {target}"
             lines.append(f"- Ticks {start}–{end} : {detail}.")
+    lines += ["", "## Conduite contrapuntique des lignes", ""]
+    ornament_labels = {"prepared_held_suspension_candidate": "retard préparé tenu",
+        "prepared_pitch_reattacked_candidate": "hauteur préparée mais réattaquée",
+        "leap_approached_appoggiatura_candidate": "appoggiature approchée par saut",
+        "stepwise_passing_dissonance_candidate": "dissonance de passage conjointe",
+        "stepwise_neighbor_dissonance_candidate": "dissonance de broderie conjointe"}
+    motion_labels = {"stationary": "immobile", "oblique": "oblique", "contrary": "contraire",
+                     "parallel_exact": "parallèle exact", "similar": "similaire"}
+    for observation in report["observations"]:
+        kind = observation["kind"]
+        observed = observation["observed"]
+        if kind == "contrapuntal_ornament":
+            start, end = observed["dissonance_span_ticks"]
+            for candidate in observation["candidate_interpretations"]:
+                label = ornament_labels[candidate["relation"]]
+                approach, departure = candidate["upper_moves_semitones"]
+                lines.append(f"- Ticks {start}–{end} : {label} candidat ; déplacements {approach:+d}, {departure:+d} demi-tons.")
+        elif kind == "two_line_rhythm":
+            rel = observed["rhythmic_relation"]
+            start, end = rel["span_ticks"]
+            halves = "deux moitiés égales" if rel["equal_halves"] else "durées inégales"
+            lines.append(f"- Ticks {start}–{end} : deux attaques sur une même note grave, {halves}.")
+        elif kind == "line_pair_motion":
+            start = observed["evidence"][1]["span"][0]
+            pairs = observed["pair_relations"]
+            movements = Counter(motion_labels[p["motion"]] for p in pairs)
+            summary = ", ".join(f"{n} {label}" for label, n in sorted(movements.items()))
+            lines.append(f"- Transition au tick {start} : {summary}.")
+            for p in pairs:
+                if p["strict_order_reversal"] or p["similar_motion_repeated_perfect_class"]:
+                    detail = "croisement strict" if p["strict_order_reversal"] else "classe parfaite répétée en mouvement similaire"
+                    lines.append(f"  - {detail} : {', '.join(p['lines'])}, intervalles chromatiques {p['interval_classes']}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

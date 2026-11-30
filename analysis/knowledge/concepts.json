@@ -333,9 +333,7 @@
       "definition": "Une voix est une ligne musicale contextualisée; l'indépendance ne se déduit pas du nombre de pistes ou de canaux.",
       "question": "Quelles lignes suivent leur propre conduite et lesquelles doublent un même geste ?",
       "requires": [
-        "midi",
-        "score",
-        "context"
+        "midi"
       ],
       "sources": [
         {
@@ -347,12 +345,25 @@
           "path": "docs/courses/mcgill/MUCO-360.md",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
           "heading": "Q1 — De la réduction au conducteur : conserver les fonctions musicales"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Apprentissage 1 — Harmonie à quatre voix, conduite des parties",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "heading": "Q3 — Conduite des voix : préserver des lignes sous des fonctions identiques",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
         }
       ],
       "limits": [
-        "La séparation de voix dans une polyphonie de clavier reste à établir."
+        "La séparation de voix dans une polyphonie de clavier reste à établir.",
+        "Mouvements de lignes sources monophoniques, pas preuve d'indépendance réelle; classes parfaites chromatiques répétées et croisements ne sont pas jugés fautifs hors cadre stylistique."
       ],
-      "detectors": [],
+      "detectors": [
+        "contrapuntal_context"
+      ],
       "prerequisites": [
         "notation.key_events"
       ],
@@ -364,9 +375,7 @@
       "definition": "Un retard se définit par préparation, tenue, dissonance contextualisée et résolution dans une ligne.",
       "question": "Une note tenue est-elle un retard, une pédale ou une autre dissonance ?",
       "requires": [
-        "midi",
-        "score",
-        "context"
+        "midi"
       ],
       "sources": [
         {
@@ -378,12 +387,25 @@
           "path": "docs/courses/mcgill/MUTH-150.md",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
           "heading": "Apprentissage 3 — Accords et notes étrangères"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Retard et appoggiature sur une même dissonance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
         }
       ],
       "limits": [
-        "La tenue MIDI et le temps faible ne suffisent pas à identifier une fonction contrapuntique."
+        "La tenue MIDI et le temps faible ne suffisent pas à identifier une fonction contrapuntique.",
+        "Mécanisme limité à trois tranches et à une basse source stable pendant la résolution; la perfection Renaissance, les chaînes ornées, les retards à graphie et les accents perçus restent à interpréter."
       ],
-      "detectors": [],
+      "detectors": [
+        "contrapuntal_context"
+      ],
       "prerequisites": [
         "voices.independence",
         "harmony.function"
@@ -997,6 +1019,75 @@
       ],
       "distinguish_from": [
         "harmony.tonicization"
+      ]
+    },
+    {
+      "id": "voices.ornament",
+      "name": "Appoggiature, passage et broderie candidats",
+      "definition": "L'approche, l'attaque, la dissonance relative à une basse et la sortie distinguent des embellissements possibles.",
+      "question": "Une dissonance nouvellement attaquée provient-elle d'un saut ou d'un mouvement conjoint et comment se résout-elle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Même quarte dissonante, autre cause — retard, appoggiature, cadence (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Q3 — Embellissement local : tension de note étrangère sans changement d'harmonie",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Consonance chromatique relative à la basse dans un cadre conventionnel; pas une règle historique universelle.",
+        "Appoggiature limitée au saut puis mouvement conjoint opposé, passage et broderie sur basse de hauteur stable. Aucun statut d'accord réel ou accent perçu établi."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.suspension",
+        "harmony.six_four_context"
+      ]
+    },
+    {
+      "id": "voices.rhythmic_relation",
+      "name": "Deux attaques sur une note porteuse",
+      "definition": "Une note de la ligne grave peut rester active pendant deux attaques d'une autre ligne; les intervalles et la durée relative permettent d'examiner une relation 2:1.",
+      "question": "Quelles attaques se produisent pendant une note grave complète, à quelle position et à quels intervalles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "heading": "Axe approfondi 2 — Deuxième espèce en mineur mélodique : dissonance faible et direction de voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Deux lignes sources monophoniques distinctes et note grave complète; n'établit pas la deuxième espèce ni toutes ses règles."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "notation.key_events"
+      ],
+      "distinguish_from": [
+        "rhythm.notated_grid"
       ]
     }
   ]

@@ -10,6 +10,7 @@ from .voice_leading import six_four_relations
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations
+from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -221,8 +222,13 @@ def pitched_segments(features):
                 lines = None
                 break
             lines[line] = n["midi_key"]
+        line_ids = {f"track:{notes[uid]['track']}:channel:{notes[uid]['channel']}": uid
+                    for uid in ids} if lines is not None else None
+        note_spans = {line: [notes[uid]["onset_tick"], notes[uid]["release_tick"]]
+                      for line, uid in line_ids.items()} if line_ids is not None else None
         segments[-1].append({"keys": span["observed"]["midi_keys"], "lines": lines,
-                             "span": ticks, "ids": ids})
+                             "span": ticks, "ids": ids, "line_note_ids": line_ids,
+                             "line_note_spans": note_spans})
     return segments
 
 
@@ -302,9 +308,42 @@ def tonal_context(features):
     return result
 
 
+def contrapuntal_context(features):
+    result = []
+    for segment in pitched_segments(features):
+        for i, current in enumerate(segment):
+            if i+1 < len(segment):
+                following = segment[i+1]
+                pairs = line_pairs(current, following)
+                if pairs:
+                    result.append(finding("contrapuntal_context", "line_pair_motion", ["voices.independence"],
+                        {"evidence": [current, following], "pair_relations": pairs},
+                        [current["span"][0], following["span"][1]],
+                        limits=["actual musical voice identity", "stylistic prohibition", "independence as perceived"]))
+            if 0 < i < len(segment)-1:
+                previous, following = segment[i-1], segment[i+1]
+                metric = grid_position(current["span"][0], features["ticks_per_quarter"],
+                                       features["time_signature_events"])
+                for candidate in ornament_relations(previous, current, following, metric):
+                    concept = ("voices.suspension" if candidate["relation"] in
+                               {"prepared_held_suspension_candidate", "prepared_pitch_reattacked_candidate"}
+                               else "voices.ornament")
+                    result.append(finding("contrapuntal_context", "contrapuntal_ornament", [concept],
+                        {"dissonance_span_ticks": current["span"], "evidence": [previous, current, following]},
+                        [previous["span"][0], following["span"][1]], candidates=[candidate],
+                        limits=["bass-relative chromatic convention only", "perceived accent",
+                                "notated tie and spelling", "historical style", "harmonic reduction"]))
+        for relation in two_line_rhythmic_relations(segment):
+            evidence = [segment[j] for j in relation["frame_indices"]]
+            result.append(finding("contrapuntal_context", "two_line_rhythm", ["voices.rhythmic_relation"],
+                {"evidence": evidence, "rhythmic_relation": relation}, relation["span_ticks"],
+                limits=["species conformity", "historical practice", "perceived meter"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -315,7 +354,7 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue

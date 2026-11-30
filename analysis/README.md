@@ -63,6 +63,10 @@ Le noyau `chromatic_relations.py` conserve les quatre destinations de la septiè
 
 Le noyau `tonal_context.py` relie la conduite des notes-guides à la substitution tritonique, compare les degrés diatoniques de deux centres candidats et repère les couleurs du mineur parallèle entre deux appuis majeurs compatibles. Le pivot reste une hypothèse parmi d'autres. Les relations sont indépendantes du support et pourront évaluer des réalisations compositionnelles. Voir [les parcours HR-211 et CM-212](examples/tonal-context-execution.md).
 
+## Conduite des lignes et dissonances
+
+Le noyau `contrapuntal_relations.py` distingue les mouvements obliques, contraires, similaires et parallèles, ainsi que les croisements et classes parfaites répétées. La même note active est identifiée par son événement, non par sa hauteur seule : le retard préparé tenu et l'appoggiature attaquée sont comparés à partir de trois tranches et de la grille encodée. Il repère également deux attaques sur une note grave complète. Les relations ne constituent pas un jugement de conformité stylistique. Voir [les parcours OCOMP-250, MUTH-150 et MTE-1110](examples/contrapuntal-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :
