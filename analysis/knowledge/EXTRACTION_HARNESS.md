@@ -81,7 +81,7 @@ du commit. Un changement de tête entre lecture et publication oblige à
 relire la source. Les documents ne sont jamais exécutés. L'audit des
 ancrages est un contrôle documentaire, pas un jugement musicologique.
 
-## État courant de l'extraction
+## Instantané du harnais — 29 novembre 2026 (historique, non objectif)
 
 | Indicateur | Valeur |
 | --- | ---: |
@@ -107,7 +107,7 @@ d'œuvre et ne clôt aucun cours. Les cinq lots sont dans mentions/omt-*.json.
 
 Le [lot des fiches HR-211 et HR-212](mentions/berklee-harmony-qualitative-211-212.json) ajoute six clôtures de passages de deuxième passe qualitative, 25 assertions ancrées et trois liens conceptuels proposés. Il distingue la notice de cours des applications AnaMu ; les notices externes et les fichiers MIDI n'ont pas été revalidés. Les 25 ancrages et les révisions des passages ont été recoupés après publication sur GitHub, sans divergence. Trois mentions préservent des sujets non réconciliés sans écraser les liens antérieurs. Aucune capacité de détection ni revue indépendante n'est déclarée acquise.
 
-Il reste 7 271 unités non closes. Le dénominateur des connaissances
+À cet instantané, 7 271 unités n'ont pas de clôture dans le harnais ; ce nombre ne représente pas une dette obligatoire de développement. Le dénominateur des connaissances
 à extraire demeure inconnu. La commande Python d'audit intégral et
 la nouvelle CLI de paquets n'ont pas été exécutées sur un checkout
 complet dans cette reprise. Les contrôles effectués ici ont utilisé

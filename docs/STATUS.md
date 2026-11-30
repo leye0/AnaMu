@@ -1,6 +1,6 @@
 # AnaMu — état opérationnel de référence
 
-État documentaire au **21 novembre 2026**. Ce document présente les capacités et les manques actuels; l'historique des étapes est dans Git et les preuves sont dans les fiches, registres et manifestes.
+État documentaire de référence au **21 novembre 2026**, orientation du moteur actualisée le 29 novembre 2026. Ce document présente les capacités et les manques actuels; l'historique des étapes est dans Git et les preuves sont dans les fiches, registres et manifestes.
 
 ## Structure et travail courant
 
@@ -69,16 +69,16 @@ Le [corpus pop/Billboard](../corpus/pop/README.md) contient le catalogue et la r
 
 La cible de **2 000 chansons distinctes complètes** n'est pas atteinte. Il reste à vérifier le genre pop, les dates originales, les parties chantées et les appariements de paroles. Le catalogue et la réacquisition sont intégrés à `main`; les fichiers pop tiers restent dans le paquet privé. Ce chantier ne modifie pas les compteurs universitaires.
 
-## Prochaine activité autorisée — par cours, analyse et création
+## Activités pédagogiques complémentaires
 
 Utiliser le [gabarit](COURSE_ANALYSIS_TEMPLATE.md) dans la fiche existante du cours. Pour chaque apprentissage sourcé : procédure d'analyse, usage compositionnel, exemple ou contre-exemple et limites `MIDI_DIRECT`, `MIDI_PROXY`, `AUDIO_REQUIRED`, `CONTEXT_REQUIRED`, `NOT_MUSIC_ALGORITHM` ou `UNKNOWN`. D'autres apprentissages de contrepoint, forme ou orchestration peuvent être approfondis sans refaire les percussions.
 
 Les 44 mécanismes généraux documentés en [deux lots](subject-research/) sont des références complémentaires, pas une nouvelle file à substituer aux cours.
 
-## Volet indépendant de mise en commun et d’analyse
+## Chantier principal — intelligence musicale opérationnelle
 
-Le [volet `analysis/`](../analysis/README.md) est autorisé depuis le 21 novembre 2026. Il lit toutes les fiches et sources, conserve leur provenance et commence le rapprochement des apprentissages en concepts et mécanismes d’analyse. Sa [couverture propre](../analysis/knowledge/coverage.json) distingue indexation, rapprochement sémantique et implantation; elle ne promeut pas les compteurs universitaires. Les cours, le site et les corpus ne sont pas modifiés par ses exécutions.
+Le [volet `analysis/`](../analysis/README.md) transforme l'ensemble de la matière musicale disponible en capacités d'analyse, avec la composition fondée sur ces mêmes connaissances comme objectif ultérieur. Les [consignes](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) définissent le travail actif. L'inventaire documentaire et les assertions candidates sont des outils de provenance, pas une mesure d'avancement musical ni un préalable au moteur. Les fiches, le site et les corpus restent en lecture seule pour les exécutions de ce volet.
 
 ## Verrous toujours en vigueur
 
-Le premier moteur limité du volet indépendant est autorisé; il ne constitue pas une analyse complète des œuvres ou l’intégration de toutes les connaissances. Aucun moteur de composition automatique n’est autorisé par ces travaux. La réconciliation définitive des concepts et la composition de production restent soumises à décision et aux portes L01–L05 du TODO. Aucun test ni travail sur la CI n'est ouvert par une collecte ou une rédaction pédagogique.
+Le développement du moteur d'analyse est autorisé ; les capacités initiales ne constituent pas encore une analyse complète des œuvres. Aucun moteur de composition automatique n’est autorisé par ces travaux. Seule la composition générative de production demeure soumise à la décision et aux portes L01–L05 du TODO ; elles ne bloquent ni la réconciliation ni l'intégration analytique. Aucun test ni travail sur la CI n'est ouvert par une collecte ou une rédaction pédagogique.

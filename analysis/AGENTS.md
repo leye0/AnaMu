@@ -15,6 +15,10 @@ La finalité est de transformer **l'intégralité de la matière musicale acadé
 
 En cas de divergence, cette priorité remplace le séquencement documentaire antérieur ; les autres règles de provenance, de périmètre et de preuve demeurent applicables.
 
+## Règle de livraison et choix de la prochaine tâche
+
+Lire le code et les rapports avant de créer une abstraction. Choisir une famille de phénomènes d'après la matière disponible et les lacunes B–K du référentiel universitaire. Réutiliser les opérateurs et exemples existants ; implémenter l'observation et le raisonnement, les intégrer à l'analyse complète, et vérifier un parcours musical réel. Ne pas livrer un nouveau registre, un plan ou un lot documentaire seul comme progrès du moteur. Un lot peut regrouper de nombreuses fiches et connaissances ; ne pas limiter sa taille à un nombre arbitraire de passages. Les anciens plans, dossiers pilotes et sources datées restent des ressources techniques ou historiques, non des prescriptions de séquencement. Voir [le plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md).
+
 ## Contraintes de périmètre et de preuve conservées
 
 - Tout le code, les contrats, exemples de rapports et sorties propres à ce volet restent sous `analysis/` ou dans une destination de sortie extérieure choisie explicitement.

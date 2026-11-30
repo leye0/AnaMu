@@ -1,4 +1,4 @@
-# AnaMu — cours de composition, exemples et corpus musicaux
+# AnaMu — intelligence musicale pour l'analyse et la composition
 
 AnaMu rassemble les connaissances de programmes universitaires de composition pour développer des compétences d'analyse musicale et comprendre comment employer ces connaissances en composition. Les programmes et cours servent de sources; leurs crédits ne sont pas un parcours étudiant à reproduire.
 
@@ -20,11 +20,9 @@ Le [volet `analysis/`](analysis/README.md) met en commun tous les cours et sourc
 
 ## Travail courant
 
-Approfondir les apprentissages réellement documentés **cours par cours** : les reconnaître dans une musique existante, expliquer leur usage en composition et créer un exemple MIDI quand ce support peut les démontrer. Les [procédures](docs/course-material-collection.md) et le [TODO unique](docs/todo-university-coverage.md) guident ce travail. L'acquisition d'œuvres se poursuit en parallèle.
+La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres, puis réutiliser cette même intelligence pour composer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La génération de compositions de production reste un deuxième jalon soumis à décision dédiée.
 
-Une fiche, un exemple ou une première évaluation ne signifie pas que tout le syllabus du cours est couvert. Les lacunes des sources restent explicites. Les recherches publiques déjà clôturées ne sont pas relancées sans preuve nouvelle.
-
-Le volet indépendant amorce la base de concepts communs et le moteur; l’intégration complète des connaissances reste à construire; la composition générative de production demeure verrouillée. Les MIDI pédagogiques originaux et les œuvres acquises ont des rôles et des provenances distincts.
+Les fiches, exemples et corpus servent de matière et de cas de confrontation. Le travail pédagogique complémentaire suit les [procédures](docs/course-material-collection.md) et le [référentiel de compétences](docs/todo-university-coverage.md). Une fiche ou un exemple n'atteste ni un syllabus complet ni une capacité du moteur. Les lacunes restent explicites ; les recherches closes ne sont pas relancées sans preuve nouvelle.
 
 ## Repères
 
