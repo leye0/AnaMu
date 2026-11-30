@@ -71,6 +71,10 @@ Le noyau `contrapuntal_relations.py` distingue les mouvements obliques, contrair
 
 Le noyau `melodic_relations.py` compare les suites d'attaques de deux lignes sources : transposition constante, inversion des intervalles, rapport temporel rationnel et conformité séparée des durées. Il distingue délai, recouvrement des fenêtres et recouvrement effectif des intervalles de touches. Les silences étendus peuvent borner la recherche, sans déclarer une phrase ou un sujet. Voir [les parcours OCOMP-250 et MUTH-304](examples/melodic-relations-execution.md).
 
+## Arrivées cadentielles et articulation
+
+Le noyau `cadential_relations.py` rapproche les critères de position fondamentale et de hauteur supérieure pour les configurations V–I, et distingue le mouvement V–vi compatible en majeur. Il conserve les relâchements de notes, les petits intervalles de silence et l'activité ultérieure sans prolonger artificiellement les touches. Une succession compatible n'établit ni la tonique ni la fonction de clôture. Voir [les parcours OLART-234, MUTH-150 et HR-212](examples/cadential-arrivals-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

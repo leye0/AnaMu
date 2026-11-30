@@ -227,6 +227,21 @@ def markdown_report(report):
             lines.append(f"- {a['line']} ticks {a['span_ticks']} → {b['line']} ticks {b['span_ticks']} : "
                          f"{kind}, {count} attaques, rapport temporel {num}/{den}, délai {delay} ticks ; "
                          f"recouvrement des fenêtres {overlap}, touches actives simultanées {note_overlap} ticks.")
+    lines += ["", "## Configurations d'arrivée cadentielle et articulation", ""]
+    cadence_labels = {"perfect_authentic_criteria_compatible": "configuration compatible avec les critères de cadence authentique parfaite",
+        "imperfect_authentic_criteria_compatible": "configuration compatible avec les critères de cadence authentique imparfaite",
+        "major_key_deceptive_motion_compatible": "mouvement déceptif compatible en majeur"}
+    for observation in report["observations"]:
+        if observation["kind"] != "cadential_shape":
+            continue
+        for candidate in observation["candidate_interpretations"]:
+            t = observation["observed"]["arrival_tick"]
+            target = names[candidate["candidate_tonic_pc"]]
+            pause = candidate["silence_before_next_pitched_activity_ticks"]
+            after = "aucune activité de hauteur ultérieure" if pause is None else f"{pause} ticks avant l'activité suivante"
+            lines.append(f"- Tick {t}, cible hypothétique {target} : {cadence_labels[candidate['relation']]} ; "
+                         f"silence inter-sonorités {candidate['intersonority_silence_ticks']} ticks ; "
+                         f"{after}. Fonction de clôture non établie.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

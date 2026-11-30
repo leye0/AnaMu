@@ -1136,6 +1136,49 @@
         "motif.thematic_identity",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "harmony.cadential_arrival_shape",
+      "name": "Configuration d'arrivée et indices de clôture",
+      "definition": "Les positions de la dominante et de l'arrivée, la hauteur supérieure et la continuation rythmique distinguent des configurations cadentielles possibles sans établir une fin de phrase.",
+      "question": "Quels critères verticaux sont présents à l'arrivée et quels relâchements, silences et événements ultérieurs sont effectivement encodés ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Q2 — Force cadentielle : distinguer repos, demi-cadence et cadence authentique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas et MIDI — résoudre le chant ne suffit pas à conclure (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Une dominante suivie d'un silence fait-elle une demi-cadence ?",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "La note la plus aiguë n'établit pas le soprano réel; le centre tonal et la clôture restent hypothétiques.",
+        "Le silence autorisé entre ancrages est au plus égal à la durée du plus court des deux; cette contrainte de recherche n'est pas une théorie de segmentation.",
+        "Les queues de relâchement sont reconnues par inclusion stricte des identifiants de notes actives; aucune touche n'est prolongée.",
+        "Dominantes triadiques limitées ici à un mouvement supérieur ascendant de sensible; demi-cadences et réduction des notes étrangères non résolues."
+      ],
+      "detectors": [
+        "cadential_context"
+      ],
+      "prerequisites": [
+        "harmony.dominant_continuation",
+        "harmony.sonority"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }

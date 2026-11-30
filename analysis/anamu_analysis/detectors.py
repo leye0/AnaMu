@@ -12,6 +12,7 @@ from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
+from .cadential_relations import cadential_arrivals
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -376,9 +377,24 @@ def cross_line_melodic(features):
     return result
 
 
+def cadential_context(features):
+    frames = [frame for segment in pitched_segments(features) for frame in segment]
+    result = []
+    for relation in cadential_arrivals(frames):
+        i, j = relation["arrival_index"], relation["anchor_index"]
+        evidence = [{"frame_index": k, **frames[k]} for k in relation["evidence_indices"]]
+        result.append(finding("cadential_context", "cadential_shape", ["harmony.cadential_arrival_shape"],
+            {"arrival_tick": frames[i]["span"][0], "anchor_span_ticks": frames[j]["span"],
+             "evidence": evidence, "time_basis": "literal key activity; no gap filling"},
+            [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
+            limits=["established tonic", "actual soprano identity", "phrase closure", "stylistic function",
+                    "acoustic sustain", "harmonic reduction"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -389,11 +405,11 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"sonority_candidates", "contextual_six_four", "tonal_continuation"} and features["profile_declared"] != "gm1":
+        if name in {"sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         observations = fn(features)
