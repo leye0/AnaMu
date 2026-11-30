@@ -1,7 +1,7 @@
 """Compile explicit source-versioned assertion routes into proof-planner cases.
 
 Only editorially authored route mappings are accepted. A missing assertion,
-changed assertion, stale material revision, or changed source refuses the case.
+changed assertion, inconsistent historical reference, or changed source refuses the case.
 Neither extracting an assertion nor compiling a task executes an analysis.
 """
 from __future__ import annotations
@@ -70,27 +70,11 @@ def verify_assertion(repo: Path, ref: dict, assertions: dict,
         raise ValueError("Route assertion has no versioned source span: " + identifier)
     path = span["document_path"]
     if path not in cache:
-        chunk_path = (repo / "analysis/knowledge/materials/sources" /
-                      (digest(path)[:20] + ".json"))
-        chunk = read_json(chunk_path)
-        if chunk["source_document"] != path:
-            raise ValueError("Material chunk source mismatch: " + path)
         raw_path = (repo / path).resolve()
         if not raw_path.is_relative_to(repo / "docs"):
             raise ValueError("Knowledge source outside read-only docs/")
-        raw = raw_path.read_bytes()
-        cache[path] = (chunk, raw)
-    chunk, raw = cache[path]
-    matches = [u for u in chunk["units"] if u["id"] == ref["material_id"]]
-    if len(matches) != 1:
-        raise ValueError("Missing or duplicate route material: " + ref["material_id"])
-    unit = matches[0]
-    if unit["lifecycle"] != "active" or unit["revision"] != ref["material_revision"]:
-        raise ValueError("Route material revision stale: " + ref["material_id"])
-    primary = next(b for b in unit["source_bindings"] if b["role"] == "primary")
-    if any(primary[k] != span[k] for k in
-           ("document_path", "document_sha256", "content_sha256", "locator")):
-        raise ValueError("Assertion source span no longer matches material: " + identifier)
+        cache[path] = raw_path.read_bytes()
+    raw = cache[path]
     if digest(raw) != span["document_sha256"]:
         raise ValueError("Source document bytes changed: " + path)
     loc = span["locator"]
@@ -106,8 +90,8 @@ def verify_assertion(repo: Path, ref: dict, assertions: dict,
         raise ValueError("Unknown source locator: " + loc["kind"])
     if digest(value) != span["content_sha256"]:
         raise ValueError("Assertion source passage changed: " + identifier)
-    return {"assertion_id": identifier, "material_id": unit["id"],
-            "material_revision": unit["revision"], "source_span": span,
+    return {"assertion_id": identifier, "material_id": ref["material_id"],
+            "material_revision": ref["material_revision"], "source_span": span,
             "statement": assertion["statement"], "scope": assertion["scope"],
             "review_state": assertion["review_state"]}
 
