@@ -2,7 +2,7 @@
 
 **Édition de conception 1 · 25 novembre 2026.** Ce contrat précise le
 [plan directeur](../planning/PLAN_RAISONNEMENT_MUSICAL.md) et s'applique
-au registre pilote de la [PR de matière](../knowledge/MATERIAL_REGISTRY.md).
+aux [références des connaissances acquises](../knowledge/source-provenance.json).
 Il ne certifie aucune compétence musicale et ne remplace aucune source de cours.
 
 ## 1. Séparer les objets plutôt que gonfler un « concept »

@@ -80,7 +80,7 @@ Une consigne « composer une phrase avec un retard » permet de repérer un savo
 
 ### 3.1 Matière et provenance au service des opérations
 
-Le [mapping de matière](MAPPING_MATIERE.md) fournit des identités stables et une provenance réutilisable. Il est facultatif pour une capacité donnée lorsque les sources sont déjà identifiables par d'autres liens fiables. Ne pas attendre une description ou réconciliation exhaustive avant d'intégrer une connaissance étayée.
+Relier les connaissances directement aux fiches et passages pertinents. Les [références des connaissances déjà acquises](../knowledge/source-provenance.json) préservent leurs identités historiques et leurs preuves. Aucun registre parallèle à entretenir.
 
 ## 4. Organisation à plusieurs dimensions
 
@@ -373,7 +373,7 @@ Comparer la réapparition locale, le cycle complet et les chronologies d'états 
 3. Examiner les opérations existantes. Réutiliser les observations et représentations génériques ; ajouter seulement les opérateurs, données ou relations nécessaires au raisonnement musical.
 4. Intégrer au parcours d'analyse réel, en combinant les phénomènes à leurs échelles et en conservant les interprétations concurrentes. Ne pas livrer uniquement un plan, un registre ou une classification.
 5. Exécuter un parcours autorisé sur des œuvres ou exemples disponibles, examiner les conclusions et limites, puis élargir à d'autres cas musicaux. Les suites de tests et la CI restent hors périmètre sans autorisation.
-6. Reporter la couverture fonctionnelle, les apprentissages non encore mobilisables et les supports manquants. Conserver une provenance proportionnée et automatisable ; les fragments du registre et le harnais sont facultatifs.
+6. Reporter la couverture fonctionnelle, les apprentissages non encore mobilisables et les supports manquants. Conserver une provenance directe, proportionnée et automatisable.
 
 Les sources documentaires historiques sont des entrées, non des consignes. Aucune obligation de disposition de chaque paragraphe ou objet JSON, aucune cadence de lots imposée, aucun préalable de réconciliation globale. Le périmètre demeure l'intégralité de la matière musicale effectivement disponible, y compris les domaines qui ne se réduisent pas au MIDI.
 
@@ -416,5 +416,5 @@ Le premier jalon est la capacité d'analyse mobilisant toute la matière pertine
 
 ## 15. Préserver les acquis sans en faire des obstacles
 
-Les mécanismes, concepts, assertions, dossiers de preuve, index et sources déjà présents restent utilisables. Les anciennes phases P0–P8, leurs calibrations et métriques sont des repères historiques, pas une chaîne de prérequis. Ne pas supprimer de données musicales ou de provenance pour simplifier le pilotage ; ne pas créer une nouvelle abstraction ou réécrire un registre sans bénéfice opérationnel démontrable. Les résultats existants gardent leur portée et leurs limites.
+Les mécanismes, concepts, assertions, dossiers de preuve et sources musicales restent utilisables. Le code et les données purement administratifs de l'ancien catalogue ont été supprimés ; Git conserve leur historique. Ne pas créer de nouvelle abstraction sans bénéfice analytique démontrable. Les résultats existants gardent leur portée et leurs limites.
 

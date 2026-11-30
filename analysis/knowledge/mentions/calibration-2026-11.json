@@ -2,8 +2,6 @@
   "schema_version": 1,
   "edition": "pilot-calibration-2026-11-25",
   "scope": "Seize sections sélectionnées de calibration, non extraction de la totalité des 36 fiches ou 530 sources.",
-  "material_registry_path": "analysis/knowledge/materials/catalog.json",
-  "source_manifest_path": "analysis/knowledge/source-manifest.json",
   "concept_registry_path": "analysis/knowledge/concepts.json",
   "review_status": "assistant_source_checked_candidates_not_human_approved",
   "mentions": [
@@ -906,11 +904,5 @@
       "warning": "Interprétation candidate de la section source ; aucune compétence algorithmique ni validation musicologique indépendante."
     }
   ],
-  "coverage": {
-    "selected_material_units": 16,
-    "mentions": 16,
-    "candidate_assertions": 32,
-    "assertions_human_reviewed": 0
-  },
-  "revision_contract": "Candidate assertions must be re-reviewed when their source material revision changes; saved statements are not silently updated."
+  "source_provenance_path": "analysis/knowledge/source-provenance.json"
 }
