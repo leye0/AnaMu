@@ -84,17 +84,17 @@ ancrages est un contrôle documentaire, pas un jugement musicologique.
 | Indicateur | Valeur |
 | --- | ---: |
 | Unités documentaires | 7 323 |
-| Unités portant une assertion candidate | 74 |
-| Assertions candidates | 154 |
-| Assertions v2 avec ancrage d'extrait exact | 88 |
-| Revues explicites de passages | 56 |
-| Passages clos après extraction | 44 |
+| Unités portant une assertion candidate | 80 |
+| Assertions candidates | 179 |
+| Assertions v2 avec ancrage d'extrait exact | 113 |
+| Revues explicites de passages | 62 |
+| Passages clos après extraction | 50 |
 | Passages clos sans assertion analytique | 2 |
 | Extractions explicitement partielles | 10 |
 | Extractions historiques sans disposition de clôture | 20 |
-| Mentions avec sujet explicitement non réconcilié (sans lien) | 26 |
+| Mentions avec sujet explicitement non réconcilié (sans lien canonique dans la mention) | 29 |
 
-Les 44 nouvelles clôtures concernent les mécanismes 1–44 des deux
+Les 44 clôtures du lot précédent concernent les mécanismes 1–44 des deux
 synthèses thématiques AnaMu d'Open Music Theory. Les textes des fragments
 ont été lus et leurs empreintes et ancrages ont été contrôlés sur GitHub
 après publication : 28 assertions dans la première synthèse et 60 dans
@@ -103,7 +103,9 @@ la synthèse disponible, non une lecture exhaustive des traités externes,
 qui n'ont pas été consultés à nouveau. Elle ne valide aucune interprétation
 d'œuvre et ne clôt aucun cours. Les cinq lots sont dans mentions/omt-*.json.
 
-Il reste 7 277 unités non closes. Le dénominateur des connaissances
+Le [lot des fiches HR-211 et HR-212](mentions/berklee-harmony-qualitative-211-212.json) ajoute six clôtures de passages de deuxième passe qualitative, 25 assertions ancrées et trois liens conceptuels proposés. Il distingue la notice de cours des applications AnaMu ; les notices externes et les fichiers MIDI n'ont pas été revalidés. Les 25 ancrages et les révisions des passages ont été recoupés après publication sur GitHub, sans divergence. Trois mentions préservent des sujets non réconciliés sans écraser les liens antérieurs. Aucune capacité de détection ni revue indépendante n'est déclarée acquise.
+
+Il reste 7 271 unités non closes. Le dénominateur des connaissances
 à extraire demeure inconnu. La commande Python d'audit intégral et
 la nouvelle CLI de paquets n'ont pas été exécutées sur un checkout
 complet dans cette reprise. Les contrôles effectués ici ont utilisé
