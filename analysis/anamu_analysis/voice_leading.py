@@ -71,6 +71,10 @@ def six_four_relations(previous, current, following, bass, continuation=None):
     if (before[bass] == moves[bass] == 0 and previous == following and neighbors
             and all(before[line] == 0 or line in neighbors for line in current)
             and pitch_classes(previous) != pitch_classes(current)):
+        for candidate in candidates:
+            if candidate["relation"] == "cadential_six_four_candidate" and not candidate.get("following_root_position_tonic_compatible"):
+                candidate["contextual_support"] = "weaker_than_pedal_neighbor"
+                candidate["explanation"] += " Cependant, le retour exact aux lignes précédentes soutient davantage la broderie; aucune arrivée tonique ultérieure compatible n’est observée."
         candidates.append({"relation": "pedal_neighbor_six_four_candidate",
                            "neighbor_lines": neighbors,
                            "explanation": "Basse stable et retour exact des lignes après des broderies conjointes: lecture de pédale compatible."})
