@@ -1408,6 +1408,42 @@
         "form.phrase_hierarchy",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "form.cadential_trajectory",
+      "name": "Trajectoire de destinations cadentielles locales",
+      "definition": "Des configurations cadentielles comparables peuvent viser successivement des centres différents, puis revenir à une destination précédente; la dernière activité de hauteur et la clôture formelle ne sont pas équivalentes.",
+      "question": "Les arrivées locales changent-elles de destination, partagent-elles un même dessin de sonorités transposé et un retour est-il ensuite observé ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cadencer sans conclure — Mozart K. 173 et Beethoven Egmont",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Q3 — Hiérarchie locale/globale : une cadence peut prolonger une tension plus vaste",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Configurations authentiques compatibles déjà observées, sans inférer une tonique globale ni des sections à partir des pauses.",
+        "La transposition concerne uniquement les deux ensembles ordonnés de touches, pas l'identité des voix ni le module intermédiaire.",
+        "L'absence de hauteur ultérieure n'établit pas la clôture perceptive; les destinations ambiguës simultanées ne sont pas traitées comme une succession."
+      ],
+      "detectors": [
+        "cadential_context"
+      ],
+      "prerequisites": [
+        "harmony.cadential_arrival_shape"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "harmony.function"
+      ]
     }
   ]
 }

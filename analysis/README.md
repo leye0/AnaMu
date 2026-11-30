@@ -91,6 +91,10 @@ Les relations de `pulse_relations.py` comparent les profils circulaires régulie
 
 Le noyau `formal_relations.py` compare des profils d'attaques de hauteurs, des collections, des positions rythmiques et la hauteur minimale à la première attaque. Les changements de ces axes sont séparés, et les retours de dessin sont comparés aux retours de collection. `formal_observations.py` construit les profils par mesure complète et piste/canal GM1. Les attaques ne nécessitent pas d'apparier les relâchements : des notes simultanées de même hauteur restent des événements distincts. Un retour exact de dessin n'est pas une preuve d'identité thématique ou de segmentation formelle. Voir [le parcours OCOMP-367](examples/independent-formal-returns-execution.md).
 
+## Trajectoires de destinations cadentielles
+
+Le noyau `cadential_trajectory.py` compare les destinations successives issues de `cadential_relations.py`, recherche le retour ultérieur à une destination précédente et vérifie la transposition commune éventuelle des deux sonorités observées. La poursuite ou l'arrêt de l'activité de hauteur reste explicite, sans établir la fonction formelle des arrivées locales. Voir [le parcours OLART-234](examples/cadential-trajectory-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

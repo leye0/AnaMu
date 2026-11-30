@@ -303,6 +303,19 @@ def markdown_report(report):
         for candidate in row["return_candidates"]:
             lines.append(f"  - Retour de collection au tick {candidate['collection_return_tick']}, retour du dessin d'attaques "
                          f"au tick {candidate['pattern_return_tick']} (écart de {candidate['delay_in_spans']} mesures).")
+    lines += ["", "## Trajectoires de destinations cadentielles", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "cadential_trajectory":
+            continue
+        for c in observation["candidate_interpretations"]:
+            a, b = c["reference"], c["changed"]
+            later = c["later_return"]
+            shift = c["common_voicing_shift_semitones"]
+            lines.append(f"- Tick {a['arrival_tick']} ({names[a['target_pc']]} {a['modes']}) → "
+                         f"{b['arrival_tick']} ({names[b['target_pc']]} {b['modes']})."
+                         + (f" Retour au tick {later['arrival_tick']}." if later else "")
+                         + (f" Transposition commune des deux sonorités : {shift:+d} demi-tons." if shift is not None else "")
+                         + " Fonction formelle non établie.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

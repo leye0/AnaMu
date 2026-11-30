@@ -13,6 +13,7 @@ from .tonal_context import tonal_context_relations
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
+from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
@@ -384,7 +385,8 @@ def cross_line_melodic(features):
 def cadential_context(features):
     frames = [frame for segment in pitched_segments(features) for frame in segment]
     result = []
-    for relation in cadential_arrivals(frames):
+    arrivals = list(cadential_arrivals(frames))
+    for relation in arrivals:
         i, j = relation["arrival_index"], relation["anchor_index"]
         evidence = [{"frame_index": k, **frames[k]} for k in relation["evidence_indices"]]
         result.append(finding("cadential_context", "cadential_shape", ["harmony.cadential_arrival_shape"],
@@ -393,6 +395,15 @@ def cadential_context(features):
             [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
             limits=["established tonic", "actual soprano identity", "phrase closure", "stylistic function",
                     "acoustic sustain", "harmonic reduction"]))
+    for relation in sorted(trajectory_relations(frames, arrivals), key=lambda r: r["reference"]["arrival_tick"]):
+        a, b = relation["reference"], relation["changed"]
+        later = relation["later_return"]
+        last = later or b
+        span = [frames[a["anchor_index"]]["span"][0], frames[last["arrival_index"]]["span"][1]]
+        result.append(finding("cadential_context", "cadential_trajectory", ["form.cadential_trajectory"],
+            {"reference": a, "changed": b, "later_return": later}, span, candidates=[relation],
+            limits=["global tonic", "phrase or section membership", "formal closure",
+                    "transposition of intervening material", "acoustic continuity"]))
     return result
 
 
