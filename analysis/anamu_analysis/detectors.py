@@ -15,6 +15,7 @@ from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
 from .rhythmic_observations import rhythmic_observations
 from .pulse_observations import pulse_observations
+from .tempo_observations import clock_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -417,9 +418,19 @@ def pulse_context(features):
     return result
 
 
+def clock_context(features):
+    result = []
+    for row in clock_observations(features):
+        result.append(finding("clock_context", "metric_clock_change", ["rhythm.metric_clock_relation"], row,
+            [row["tick"], row["tick"]], candidates=[row["clock_relation"]],
+            limits=["perceived beat", "chosen metric modulation", "actual acoustic timing",
+                    "nominal measure duration assumes constant local tempo"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }

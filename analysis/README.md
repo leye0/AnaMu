@@ -83,6 +83,10 @@ Le noyau `rhythmic_relations.py` compare les partitions binaires/ternaires d'une
 
 Les relations de `pulse_relations.py` comparent les profils circulaires réguliers, leurs rapports non emboîtés, leurs phases et leurs coïncidences; une réduction peut conserver l'union des dates tout en retirant une position d'un flux. Les suites d'intervalles égaux permettent aussi d'examiner une période concurrente aux barres, en distinguant retour de phase calculé et rencontres observées. `pulse_observations.py` utilise les mêmes profils sources que les groupements précédents. Aucun flux ne prouve une polymétrie ressentie. Voir [les trois études OCMUS-105 exécutées](examples/pulse-relations-execution.md).
 
+## Horloges et changements de métrique
+
+`tempo_relations.py` convertit les ticks en microsecondes rationnelles à partir de la carte de tempo et compare les durées nominales de noire, de mesure et de valeurs rythmiques. `tempo_observations.py` confronte ces relations aux intervalles d'attaque de couches sources dans les fenêtres voisines. Une égalité arithmétique ne fixe ni la battue entendue ni une modulation métrique choisie. Voir [l'étude CM-320 exécutée](examples/metric-clock-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

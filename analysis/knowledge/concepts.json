@@ -1326,6 +1326,46 @@
       "distinguish_from": [
         "rhythm.accent_grouping"
       ]
+    },
+    {
+      "id": "rhythm.metric_clock_relation",
+      "name": "Horloges métriques et équivalences de durées",
+      "definition": "Un changement de tempo ou de signature peut préserver la durée de la noire, de la mesure nominale ou d'une autre valeur; les intervalles effectivement encodés des couches peuvent suivre ou non ces rapports.",
+      "question": "Quelles durées changent ou restent égales de part et d'autre du changement et quelles attaques étayent cette comparaison ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Quatre temps deux horloges",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUSP-240.md",
+          "heading": "Accélérer quoi ? Quatre écoutes avec la même phrase",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Calcul rationnel sur la carte de tempo PPQ, mesure nominale à tempo local constant; tempo absent selon convention SMF, pas une déclaration, signature absente inconnue; conflits simultanés non arbitrés.",
+        "Les équivalences de valeurs sont arithmétiques et ne prouvent pas une modulation métrique choisie. Les fenêtres d'observation sont locales, pas une analyse globale d'une accélération ou une battue perçue."
+      ],
+      "detectors": [
+        "clock_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid"
+      ],
+      "distinguish_from": [
+        "rhythm.accent_grouping",
+        "rhythm.microtiming"
+      ]
     }
   ]
 }

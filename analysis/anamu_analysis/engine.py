@@ -273,6 +273,23 @@ def markdown_report(report):
             ratio = ":".join(map(str, rel["bar_to_pulse_period_ratio"]))
             description = f"rapport des périodes barre/flux {ratio}, retour de phase {rel['phase_repeat_ticks']} ticks, coïncidences observées {rel['observed_boundary_coincidences']}"
         lines.append(f"- Ticks {start}–{end} : {description}.")
+    lines += ["", "## Horloges métriques et équivalences de durée", ""]
+    def duration_ms(value):
+        return "inconnue" if value is None else f"{value[0]/value[1]/1000:.3f} ms"
+    for observation in report["observations"]:
+        if observation["kind"] != "metric_clock_change":
+            continue
+        row = observation["observed"]
+        old, new, rel = row["before"], row["after"], row["clock_relation"]
+        lines.append(f"- Tick {row['tick']} : signature {old['signature']} → {new['signature']}, "
+                     f"noire {old['tempo_quarter_us']/1000:g} → {new['tempo_quarter_us']/1000:g} ms, "
+                     f"mesure nominale {duration_ms(rel['nominal_bar_duration_us_before'])} → {duration_ms(rel['nominal_bar_duration_us_after'])}.")
+        for layer in row["layer_evidence"]:
+            source = layer["source_layer"]
+            a = sorted({tuple(v["duration_us"]) for v in layer["before_intervals"]})
+            b = sorted({tuple(v["duration_us"]) for v in layer["after_intervals"]})
+            lines.append(f"  - Piste {source['track']}, canal {source['channel']}, touche GM {source['gm_percussion_key']} : "
+                         f"intervalles d'attaque {', '.join(map(duration_ms,a))} → {', '.join(map(duration_ms,b))}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:
