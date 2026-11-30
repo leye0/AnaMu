@@ -352,6 +352,18 @@ def markdown_report(report):
                          f"attaques intercalaires {len(a['interstitial_note_ids'])} → {len(b['interstitial_note_ids'])} ; "
                          f"vélocités des appuis égales : {c['anchor_velocities_equal']}, "
                          f"durées égales : {c['anchor_durations_equal']}.")
+    lines += ["", "## Continuations contrastées après une même entrée", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "contrasting_incipit_continuations":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Entrée de référence au tick {c['reference_tick']} :")
+            for comparison in c["comparisons"]:
+                diff = comparison["first_difference"]
+                suffix = (f" ; première différence, ticks relatifs {diff['reference_relative_tick']} / {diff['return_relative_tick']}"
+                          if diff else f" ; aucune différence observée sur la fenêtre de {comparison['comparison_horizon_ticks']} ticks")
+                lines.append(f"  - Retour au tick {comparison['return_tick']} : "
+                             f"{comparison['matched_attacks']} attaques communes{suffix}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

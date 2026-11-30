@@ -1560,6 +1560,43 @@
         "motif.thematic_identity",
         "motif.cross_line_transformation"
       ]
+    },
+    {
+      "id": "form.contrasting_continuations",
+      "name": "Entrées identiques et continuations formelles contrastées",
+      "definition": "Deux retours peuvent partager une entrée littérale puis diverger à des positions différentes. Comparer la suite des événements de toutes les parties et distinguer une divergence observée de la limite de la fenêtre de comparaison.",
+      "question": "À quel premier événement les continuations divergent-elles, et laquelle conserve le matériau de référence plus longtemps ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Haydn — quand le thème et la tonique reviennent trop tôt",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Q1 — Forme sonate : le retour du thème et la reprise de la trajectoire ne sont pas le même fait",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Recherche de préfixes d'attaques exacts, par défaut trois groupes d'attaques, au début des mesures complètes d'une région métrique. Deux retours au moins et une divergence effectivement observée.",
+        "Identités piste/canal, hauteurs et dates relatives conservées; pas de comparaison des relâchements, vélocités, transpositions ou reprises ornées. La fenêtre s'arrête avant une autre entrée candidate ou à la fin de la région.",
+        "La divergence ne prouve ni faux retour thématique ni fonction de réexposition. L'analyse tonale et la hiérarchie restent nécessaires."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

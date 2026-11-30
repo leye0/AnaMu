@@ -107,6 +107,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `figuration_relations.py` compare des profils d'attaques sur une grille explicite et l'inclusion des événements intercalaires. L'adaptateur `figuration_observations.py` réutilise les observations formelles et conserve les identifiants, les différences de vélocité et de durée. Le résultat ne déclare pas automatiquement les notes sur grille structurelles ni les notes intercalaires ornementales. Voir [le parcours OLART-234](examples/anchor-preserving-figuration.md).
 
+## Continuations contrastées après une même entrée
+
+`continuation_relations.py` compare les préfixes d'attaques de toutes les couches sources à leur première occurrence et conserve la première divergence effective, ou la limite de comparaison. `continuation_observations.py` utilise les mesures complètes déjà relevées et conserve les identifiants d'événements. Une entrée identique n'établit pas une fonction de réexposition. Voir [le parcours OLART-234](examples/contrasting-continuations.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

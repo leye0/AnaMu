@@ -21,6 +21,7 @@ from .formal_observations import formal_observations
 from .relay_observations import relay_observations
 from .register_observations import register_observations
 from .figuration_observations import figuration_observations
+from .continuation_observations import continuation_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -465,6 +466,11 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["structural hierarchy", "melodic voice assignment", "ornament function",
                     "perceived thematic identity", "acoustic sustain"]))
+    for relation in continuation_observations(rows, features):
+        result.append(finding("formal_context", "contrasting_incipit_continuations", ["form.contrasting_continuations"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["thematic identity", "recapitulation function", "global tonality",
+                    "key durations, velocity and acoustic continuity", "partial or transposed returns"]))
     return result
 
 
