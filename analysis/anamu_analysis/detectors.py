@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
+from .voice_leading import six_four_relations
+
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
     return {"detector": detector, "detector_version": 1, "kind": kind,
@@ -146,8 +148,61 @@ def sustain_commands(features):
         [0, features["end_tick"]], limits=["actual pedal gesture", "sounding duration", "acoustical decay", "mallet damping"])]
 
 
+def contextual_six_four(features):
+    # Use the same half-open key spans as the vertical observer. Restrict
+    # correspondence to single active notes per source track/channel.
+    notes = {n["id"]: n for n in features["notes"]}
+    spans = sonority_candidates(features)
+    frames = []
+    for span in spans:
+        ids = span["observed"]["active_note_ids"]
+        lines = {}
+        for uid in ids:
+            n = notes[uid]
+            line = f"track:{n['track']}:channel:{n['channel']}"
+            if line in lines:
+                lines = None
+                break
+            lines[line] = n["midi_key"]
+        frames.append(lines)
+
+    def adjacent(i, j):
+        if 0 <= j < len(spans) and 0 <= i < len(spans):
+            left, right = sorted((i, j))
+            if right == left + 1 and spans[left]["span_ticks"][1] == spans[right]["span_ticks"][0]:
+                return frames[j]
+        return None
+
+    result = []
+    for i, current in enumerate(frames):
+        if not current:
+            continue
+        basses = [line for line, pitch in current.items() if pitch == min(current.values())]
+        if len(basses) != 1:
+            continue
+        previous, following = adjacent(i, i-1), adjacent(i, i+1)
+        continuation = adjacent(i+1, i+2) if following else None
+        candidates = six_four_relations(previous, current, following, basses[0], continuation)
+        if not candidates:
+            continue
+        indices = [j for j in (i-1, i, i+1, i+2)
+                   if j == i or (j == i-1 and previous) or (j == i+1 and following)
+                   or (j == i+2 and continuation)]
+        evidence = [{"span_ticks": spans[j]["span_ticks"],
+                     "active_note_ids": spans[j]["observed"]["active_note_ids"],
+                     "pitches_by_source_line": frames[j]} for j in indices]
+        result.append(finding("contextual_six_four", "six_four_context", ["harmony.six_four_context"],
+            {"figure_span_ticks": spans[i]["span_ticks"], "bass_source_line": basses[0],
+             "evidence": evidence, "line_contract": "one active key per track/channel; correspondence is a source-line hypothesis"},
+            [spans[indices[0]]["span_ticks"][0], spans[indices[-1]]["span_ticks"][1]],
+            candidates=candidates, limits=["notated spelling", "independent voice identity",
+                "tonal center", "phrase closure", "stylistic or perceptual confirmation"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
+    "contextual_six_four": contextual_six_four,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -158,11 +213,11 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name == "sonority_candidates" and features["profile_declared"] != "gm1":
+        if name in {"sonority_candidates", "contextual_six_four"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         observations = fn(features)

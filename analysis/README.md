@@ -47,6 +47,10 @@ Le profil MIDI est **inconnu par défaut**. `--midi-profile gm1` est une hypoth�
 
 Le MIDI de type 2 et la division SMPTE sont arrêtés explicitement : une chronologie commune ou une résolution PPQ ne leur est pas inventée. Les notes non appariées, les empilements d'une même touche, les canaux partagés entre pistes et les SysEx sont signalés. Un résultat vide signifie absence d'observation sous le mécanisme limité, pas absence du phénomène musical.
 
+## Relations harmoniques contextualisées
+
+Le moteur examine les figures 6/4 sur des lignes sources monophoniques et des sonorités contiguës : résolution 4→3 et 6→5 sur basse stable, passage conjoint de basse entre deux positions d'une collection, ou broderies sur basse stable. Les relations chromatiques et mouvements de lignes sont définis dans `anamu_analysis/voice_leading.py`, indépendamment du MIDI, et pourront évaluer de nouvelles réalisations en composition. Le rapport localise les événements et conserve la lecture comme candidate; une piste/canal ne prouve pas une voix, une figure ne prouve pas une cadence. Source : CM-211, sections sur les trois 6/4 et la conduite des voix.
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

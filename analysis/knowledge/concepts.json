@@ -767,6 +767,42 @@
         "voices.independence"
       ],
       "distinguish_from": []
+    },
+    {
+      "id": "harmony.six_four_context",
+      "name": "Sixte et quarte en contexte",
+      "definition": "La figure 6/4 décrit une quarte et une sixte au-dessus de la basse; la conduite des lignes et la continuation distinguent les lectures cadentielle, de passage et de pédale.",
+      "question": "Quels mouvements de basse et des lignes supérieures rendent ces lectures compatibles avec le passage?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Trois sixtes et quartes, trois fonctions — 17 novembre 2026"
+        },
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Q3 — Conduite des voix : préserver des lignes sous des fonctions identiques"
+        }
+      ],
+      "limits": [
+        "Candidats chromatiques sur lignes sources monophoniques contiguës; ne confirme ni graphie ni cadence réelle.",
+        "Le modèle ne couvre pas tous les cas de 6/4 ni les textures arpégées ou ambiguës."
+      ],
+      "detectors": [
+        "contextual_six_four"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "harmony.lowest_pitch"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.cadence"
+      ]
     }
   ]
 }

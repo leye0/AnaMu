@@ -78,7 +78,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
             "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
             "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
-            "No key, Roman-numeral function, cadence, voice role, perceptual phrase or style is asserted from pitch-set matches.",
+            "Local six-four relations use aligned source lines and temporal continuation; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
             "Audio, score, lyric association and contextual interpretation adapters are not implemented; supplied files do not change this.",
             "No composition generator or external model is called.",
         ]}
@@ -96,7 +96,7 @@ STATE_FR = {
 def markdown_report(report):
     coverage = report["coverage"]
     counts = Counter(candidate["pitch_set_template"] for observation in report["observations"]
-                     for candidate in observation["candidate_interpretations"])
+                     for candidate in observation["candidate_interpretations"] if "pitch_set_template" in candidate)
     lines = ["# AnaMu — première lecture d'un morceau", "",
         f"Entrée : `{report['features']['input_path']}`. Profil déclaré : `{report['features']['profile_declared']}`.",
         f"Empreinte MIDI : `{report['features']['sha256']}`.", "",
@@ -113,6 +113,13 @@ def markdown_report(report):
     lines += [f"| {name} | {n} |" for name, n in sorted(counts.items())]
     if not counts:
         lines.append("| Aucune lecture verticale produite dans le contrat courant | 0 |")
+    lines += ["", "## Figures 6/4 en contexte", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "six_four_context":
+            continue
+        start, end = observation["observed"]["figure_span_ticks"]
+        for candidate in observation["candidate_interpretations"]:
+            lines.append(f"- Ticks {start}–{end}: {candidate['explanation']} (lecture candidate).")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:
