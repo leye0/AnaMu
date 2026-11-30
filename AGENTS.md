@@ -26,6 +26,10 @@ Les dossiers `raw-batches/`, les audits et les pistes de sources servent de preu
 
 ## Travail autorisé maintenant
 
+**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer d'abord l'analyse, avec une structure réutilisable dès maintenant. La composition de production reste soumise à décision dédiée.
+
+**Validation proportionnée :** un résultat musical concret, examiné dans son contexte, vaut mieux qu'un quota de preuves. Aucun nombre obligatoire de sources, assertions, contre-exemples, œuvres, experts, champs ou pourcentage de réussite ne doit être inventé pour bloquer un développement ou le passage à la composition. Les lacunes sont signalées et corrigées au besoin, sans transformer la rigueur en procédure administrative.
+
 **Chantier principal :** suivre [les consignes d'analyse](analysis/AGENTS.md) et [le plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Lire et synthétiser les apprentissages par ensembles musicaux cohérents, les intégrer au moteur au fil de l'eau et démontrer leur application à des œuvres. La clôture de fragments, les compteurs d'assertions et la complétude administrative ne sont pas des préalables. Les activités pédagogiques et de corpus ci-dessous sont complémentaires, pas des tâches bloquant ce chantier.
 
 Approfondir **chaque apprentissage attesté dans son cours** : expliquer comment le reconnaître dans une œuvre, comment l'employer en composition et donner des exemples ou contre-exemples localisés. Produire un véritable MIDI pédagogique original quand le phénomène est observable dans ce support; conserver les sources et les fichiers du cours. Les exemples pédagogiques ne sont pas un moteur de composition automatique.

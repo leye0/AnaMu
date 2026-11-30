@@ -5,6 +5,10 @@
 aux [références des connaissances acquises](../knowledge/source-provenance.json).
 Il ne certifie aucune compétence musicale et ne remplace aucune source de cours.
 
+## Principe de conception
+
+Les objets et routes ci-dessous décrivent les distinctions utiles à la compréhension musicale ; ils ne constituent ni un formulaire exhaustif ni des classes obligatoires pour chaque connaissance. Le noyau de représentations, relations, transformations et critères musicaux doit être partagé avec la future composition ; les observations, hypothèses et stratégies propres à une analyse restent des usages de ce noyau. Utiliser le modèle le plus simple qui répond au besoin musical. Les appuis sont proportionnés à la conclusion, sans nombre minimal ni parcours imposé. Voir [les consignes normatives](../AGENTS.md).
+
 ## 1. Séparer les objets plutôt que gonfler un « concept »
 
 | Objet | Responsabilité | Confusion interdite |
@@ -27,7 +31,7 @@ de l'indexation.
 
 ## 2. Portée, provenance et statut indépendants
 
-Chaque énoncé conserve au minimum :
+Les informations suivantes sont utiles selon la nature de l'énoncé ; conserver celles qui sont pertinentes pour le comprendre, le réutiliser et vérifier sa portée, sans imposer un formulaire uniforme :
 
 - source_refs : document versionné, emplacement, attribution et rôle de la source
   (notice officielle, synthèse AnaMu, comparateur externe, etc.).

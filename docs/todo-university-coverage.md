@@ -320,12 +320,14 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 - [ ] K12 — Faire approuver le rapport de **couverture exhaustive** par des experts indépendants ; tant que l'avis est réservé, la porte reste fermée.
 - [ ] K13 — Auditer l'intégration **base de connaissances → mécanismes d'analyse → explications musicales** sur des œuvres indépendantes, y compris l'apport unique des cours optionnels et les contradictions stylistiques.
 
-## L. Porte de passage à la composition (verrouillée)
+## L. Passage à la composition de production (décision dédiée)
 
-- [ ] L01 — Toute la matière musicale disponible des programmes et options pertinents est prise en compte ; les lacunes de source et exclusions sont explicites. L'impossibilité d'obtenir un syllabus n'est pas une dette de développement à combler artificiellement.
-- [ ] L02 — La base de connaissances unifiée est effectivement constituée et exploitée par l'analyse ; toutes les compétences B–J pertinentes sont évaluées avec preuves et limites acceptées par les experts ; aucun « ça devrait marcher ».
-- [ ] L03 — L'analyse intégrée K a réussi sur des œuvres **jamais utilisées** pour ajuster les règles, avec protocole d'écoute où nécessaire.
-- [ ] L04 — Un rapport expose honnêtement les compétences humaines non représentables et explique si elles bloquent toujours l'exhaustivité demandée.
-- [ ] L05 — Léon approuve explicitement la levée du verrou, après examen du rapport scientifique et musicologique.
+Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Aucun quota ni obligation d'expertise externe.
 
-Les portes L01–L05 encadrent exclusivement la composition générative de production, et non le développement du moteur analytique. Les compétences et cas ci-dessus alimentent le chantier principal selon les [consignes d'analyse](../analysis/AGENTS.md).
+- L01 — Avoir exploité toute la matière musicale disponible et rendre visibles les lacunes de sources.
+- L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
+- L03 — Confronter l'analyse intégrée à des œuvres pertinentes, idéalement aussi à des passages nouveaux, lorsque les supports le permettent.
+- L04 — Expliquer brièvement ce qui est encore incertain, non représenté ou non réalisable et son impact musical.
+- L05 — Léon décide explicitement de lancer la composition de production sur la base des capacités et limites observées.
+
+Ces repères ne bloquent jamais le développement des capacités analytiques ou des primitives communes. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).

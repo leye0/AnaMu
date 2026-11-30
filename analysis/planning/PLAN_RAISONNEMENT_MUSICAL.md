@@ -394,25 +394,27 @@ Les pistes sont des familles complémentaires, non des phases bloquantes. Les ra
 
 Point de reprise concret : examiner le moteur et les routes existantes, notamment les dossiers 6/4 et les études harmoniques, puis relier observations de basses, voix, accords et continuité à des interprétations argumentées. C'est une piste initiale, pas un verrou avant les autres familles. Les exemples de la section 10 restent des cas discriminants ; ils ne nécessitent pas une nouvelle phase de calibration.
 
-## 13. Mesure de progrès
+## 13. Juger les progrès par le résultat musical
 
-Suivre par apprentissage musical ou groupe de savoirs cohérent :
+Pour chaque livraison, répondre simplement à ces questions : quel apprentissage de notre matière est maintenant mobilisable ? Que comprend mieux AnaMu dans un morceau ? Quelle observation ou interprétation réelle le montre ? Quelles limites importantes subsistent ? En quoi le savoir ou l'opération commune est-il réutilisable en composition, si le phénomène s'y prête ?
 
-- matière académique disponible et sources pertinentes ;
-- représentation et connaissances mobilisables ;
-- opération réellement intégrée ou voie documentaire/contextuelle adaptée ;
-- résultats analytiques obtenus et examinés sur des passages ou œuvres ;
-- limites, contre-cas, dépendances et apprentissages restant à couvrir.
+Une confrontation pertinente sur un passage ou une œuvre peut suffire à une première intégration. Ajouter des cas lorsque la diversité musicale, une ambiguïté ou un problème observé le demande, non pour atteindre un quota. Les preuves manquantes, l'absence de capacité et l'absence de phénomène sont distinctes. Ne pas confondre une démonstration locale avec une validation universelle.
 
-Une opération peut couvrir plusieurs apprentissages. Une notion peut nécessiter plusieurs opérations et supports. L'absence de preuve, l'absence de capacité et l'absence de phénomène sont distinctes. Ne pas calculer de pourcentage de maîtrise musicale à partir de compteurs documentaires.
+Le répertoire B–K aide à repérer la matière restante. Pas de nombre cible de preuves par notion, de taux arbitraire, de revue externe obligatoire, de matrice exhaustive de validations ni de nouveau registre de suivi. L'exhaustivité vise la matière musicale disponible, pas le volume de justificatifs.
 
-Le répertoire de compétences B–K est un point de départ de couverture, non une preuve de complétude. Le compléter au fil de la lecture de toute la matière, sans inventer de savoir absent des sources. Préserver les divergences théoriques, les preuves d'œuvre et les limites de l'évaluation indépendante.
+## 14. Une connaissance, deux usages — invariant d'architecture
 
-## 14. Une connaissance, deux usages
+Le noyau commun porte les représentations musicales, concepts, relations, transformations, conditions stylistiques et moyens d'évaluer les réalisations. La lecture des supports, les stratégies d'inférence analytique et les stratégies de recherche créative sont des usages du noyau, non des endroits où dupliquer le savoir.
 
-Les observations, représentations, relations, transformations et conditions de validité doivent être réutilisables en composition. Lorsqu'une opération analyse une relation, réfléchir à la manière dont cette relation peut aussi contraindre, proposer ou évaluer une réalisation. Ne pas supposer qu'une proposition descriptive est une prescription universelle ou que l'analyse détermine une seule solution créative.
+| Noyau musical commun | Analyse | Composition |
+| --- | --- | --- |
+| Conduite des voix et conditions de résolution | Reconnaître et évaluer les mouvements, dissonances et résolutions dans un passage | Choisir des mouvements et des notes satisfaisant ces mêmes relations |
+| Identité et transformation motiviques | Identifier et comparer des occurrences dans leur contexte | Développer un motif selon les mêmes transformations et critères d'identité |
+| Hiérarchies, fonctions et contraintes de forme | Interpréter les rapports locaux et globaux et leurs alternatives | Construire et évaluer une trajectoire formelle selon une intention |
 
-Le premier jalon est la capacité d'analyse mobilisant toute la matière pertinente disponible. Le second, après décision dédiée, est la composition à partir de la même intelligence, avec objectifs créatifs explicites, choix de réalisations et évaluation analytique du résultat. Aucun développement de génération de production n'est ouvert par ce plan.
+La composition pourra proposer plusieurs réalisations et les évaluer au moyen des capacités analytiques existantes. Une relation descriptive n'est pas nécessairement inversible ni prescriptive ; les choix créatifs, les objectifs, les données contextuelles et les critères esthétiques ne sont pas déduits automatiquement des observations. Ne pas forcer un opérateur de génération à chaque connaissance.
+
+Concevoir les capacités nouvelles dans ce sens dès leur intégration à l'analyse ; ne pas accumuler des détecteurs dont la théorie est inaccessible à la composition. Extraire les primitives communes au moment où elles sont utiles, sans bâtir un framework hypothétique. Le premier jalon est l'analyse mobilisant toute la matière pertinente disponible ; le deuxième est la composition à partir de cette même intelligence, avec décision explicite de Léon avant la génération de production. Pas de seuil administratif automatique entre les deux.
 
 ## 15. Préserver les acquis sans en faire des obstacles
 

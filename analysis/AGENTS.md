@@ -15,6 +15,20 @@ La finalité est de transformer **l'intégralité de la matière musicale acadé
 
 En cas de divergence, cette priorité remplace le séquencement documentaire antérieur ; les autres règles de provenance, de périmètre et de preuve demeurent applicables.
 
+## Invariant architectural obligatoire : une seule intelligence musicale
+
+- Une connaissance musicale doit avoir une représentation et une sémantique communes, indépendantes du sens d'utilisation. Les relations, critères, contraintes, transformations, paramètres et conventions ne sont pas des détails privés d'un détecteur d'analyse.
+- L'analyse observe une réalisation, formule et départage des interprétations, et évalue les relations en utilisant ce noyau. La composition utilisera les mêmes relations, transformations et évaluateurs pour construire des réalisations selon une intention. Elle peut avoir sa propre recherche de solutions et ses propres choix créatifs, mais ne doit pas réimplémenter la théorie musicale.
+- Lors d'une évolution analytique, réutiliser ou faire émerger les primitives musicales communes réellement nécessaires. Séparer ce qui est observation d'une entrée, ce qui est savoir musical et ce qui relève d'une stratégie d'analyse ou de création. Une relation non inversible ou un savoir historique conserve sa place ; ne pas imposer artificiellement un générateur ou une interface symétrique à chaque concept.
+- Exemple : la conduite des voix fournit des relations entre voix, intervalles, mouvements et conditions stylistiques. L'analyse reconnaît et évalue ces relations dans un passage ; la composition pourra choisir des notes et mouvements satisfaisant les mêmes relations. Ne pas écrire deux jeux de règles ni supposer qu'une seule réalisation est possible.
+- Ce principe est un critère de conception pour chaque développement dès aujourd'hui, pas une phase d'architecture à terminer avant de coder. Ne pas créer de framework général abstrait, de registre parallèle ou de formulaire obligatoire pour l'appliquer.
+
+## Validation simple et proportionnée
+
+Pour une capacité livrée, établir ce qu'elle apporte musicalement, l'utiliser sur un passage ou une œuvre appropriée avec les entrées disponibles, examiner le résultat et signaler les limites importantes. Montrer en quoi la connaissance ou les opérations communes restent réutilisables en composition lorsque cela a un sens musical. Un exemple bien choisi peut suffire à une première livraison ; élargir la confrontation si l'ambiguïté ou un défaut réel le justifie. Une démonstration ne certifie pas la généralisation à tout le répertoire.
+
+Aucun quota de preuves, de citations, de cas, d'experts, de champs, de concepts ou de taux de réussite. Aucun formulaire ni revue exhaustive par aspect. Ne pas attendre une validation externe pour intégrer une capacité étayée. Les preuves nécessaires dépendent du phénomène, et la qualité du résultat musical prime. Les lacunes n'empêchent pas les autres capacités d'avancer. Le passage à la composition de production se décide sur les capacités réellement obtenues et les limites restantes, avec l'accord explicite de Léon.
+
 ## Règle de livraison et choix de la prochaine tâche
 
 Lire le code et les rapports avant de créer une abstraction. Choisir une famille de phénomènes d'après la matière disponible et les lacunes B–K du référentiel universitaire. Réutiliser les opérateurs et exemples existants ; implémenter l'observation et le raisonnement, les intégrer à l'analyse complète, et vérifier un parcours musical réel. Ne pas livrer un nouveau registre, un plan ou un lot documentaire seul comme progrès du moteur. Un lot peut regrouper de nombreuses fiches et connaissances ; ne pas limiter sa taille à un nombre arbitraire de passages. Les anciens plans, dossiers pilotes et sources datées restent des ressources techniques ou historiques, non des prescriptions de séquencement. Voir [le plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md).
@@ -23,7 +37,7 @@ Lire le code et les rapports avant de créer une abstraction. Choisir une famill
 
 - Tout le code, les contrats, exemples de rapports et sorties propres à ce volet restent sous `analysis/` ou dans une destination de sortie extérieure choisie explicitement.
 - Les cours, leur site, leurs exemples et les corpus sont des entrées en lecture seule. Leurs registres ne sont pas promus par une exécution du moteur.
-- Indexer tous les cours, y compris les compléments hors registre, les lots de sources et les données structurées. Les familles de choix restent des familles, pas des cours inventés.
+- Exploiter toute la matière disponible, y compris les compléments hors registre, les lots de sources et les données structurées. Réutiliser l'inventaire existant ; ne pas relancer une phase d'indexation. Les familles de choix restent des familles, pas des cours inventés.
 - Distinguer inventaire exhaustif, fragments documentaires, rapprochement conceptuel curaté et mécanisme effectivement implémenté. Exposer toute lacune; ne pas annoncer « toutes les connaissances appliquées » parce que tous les fichiers ont été lus.
 - Un concept commun relie définitions, prérequis, sources précises, modalités, observations, interprétations concurrentes et limites. Un titre ressemblant, un mot-clé ou le nom d'un instrument ne suffit pas à fusionner deux phénomènes.
 - Ajouter un mécanisme générique seulement avec son contrat d'observation et ses références. Les champs déclarés dans un cours ne deviennent pas automatiquement des règles pour tous ses fragments.
