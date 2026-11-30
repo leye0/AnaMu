@@ -158,6 +158,28 @@ def markdown_report(report):
             target = candidate.get("target_pc", candidate.get("expected_target_pc", candidate.get("dominant_goal_pc")))
             destination = f" vers {names[target]}" if target is not None else ""
             lines.append(f"- Ticks {start}–{end} : {chromatic_labels[candidate['relation']]}{destination} ; {support_labels[candidate['support']]}.")
+    lines += ["", "## Substitution, emprunt et pivot diatonique", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "tonal_context":
+            continue
+        start, end = observation["observed"]["chord_span_ticks"]
+        for candidate in observation["candidate_interpretations"]:
+            target = names[candidate["target_pc"]]
+            relation = candidate["relation"]
+            if relation == "tritone_substitution_candidate":
+                ordinary = names[candidate["ordinary_dominant_root_pc"]]
+                substitute = names[candidate["substitute_root_pc"]]
+                support = "basse et notes-guides résolues" if candidate["support"] == "bass_and_guide_resolution" else "basse et cible compatibles"
+                detail = f"substitution de {ordinary}7 par {substitute}7 vers {target}, {support}"
+            elif relation == "parallel_minor_borrowing_candidate":
+                degrees = ", ".join(str(role["degree"]) for role in candidate["borrowed_roles"])
+                detail = f"emprunt candidat au mineur parallèle de {target}, degré(s) {degrees}"
+            else:
+                old = names[candidate["old_center_pc"]]
+                old_roles = ", ".join(str(role["degree"]) for role in candidate["old_roles"])
+                new_roles = ", ".join(str(role["degree"]) for role in candidate["new_roles"])
+                detail = f"pivot candidat : degré(s) {old_roles} en {old}, {new_roles} en {target}"
+            lines.append(f"- Ticks {start}–{end} : {detail}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

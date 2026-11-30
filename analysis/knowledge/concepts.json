@@ -296,9 +296,7 @@
       "definition": "Une couleur empruntée s'interprète relativement à un centre et à une conduite des voix, pas par une seule note extérieure à une gamme supposée.",
       "question": "Le changement provient-il du mode, d'une fonction appliquée ou d'une autre lecture ?",
       "requires": [
-        "midi",
-        "score",
-        "context"
+        "midi"
       ],
       "sources": [
         {
@@ -310,12 +308,20 @@
           "path": "docs/courses/udem/MTE-2316.md",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
           "heading": "Apprentissage 1 — Réharmonisation d'une idée mélodique"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Même phrase, la ou la bémol au IV",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
         }
       ],
       "limits": [
-        "Un emprunt modal et une modulation ne sont pas interchangeables."
+        "Un emprunt modal et une modulation ne sont pas interchangeables.",
+        "Le mécanisme MIDI compare uniquement les triades et septièmes du mineur naturel parallèle entre deux arrivées majeures compatibles. Il ne prouve ni mode ni fonction ni graphie."
       ],
-      "detectors": [],
+      "detectors": [
+        "tonal_context"
+      ],
       "prerequisites": [
         "harmony.function"
       ],
@@ -923,6 +929,74 @@
       "distinguish_from": [
         "harmony.augmented_symmetry",
         "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.tritone_substitution",
+      "name": "Substitution tritonique et notes-guides",
+      "definition": "Deux septièmes de dominante distantes d'un triton partagent leurs notes-guides, non l'intégralité des classes; leur destination et la basse permettent de comparer les fonctions.",
+      "question": "Une septième chromatique résout-elle vers la cible par basse et notes-guides compatibles avec une substitution ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Le triton commun n'est pas le même accord — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Substituer la dominante, conserver deux notes-guides",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Septième complète et basse en position fondamentale descendant d'un demi-ton vers triade majeure ou mineure; autres voicings et arrivées enrichies restent à traiter.",
+        "Ne prouve ni intention de substitution, ni style jazz."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.enharmonic_sixth_context"
+      ]
+    },
+    {
+      "id": "harmony.diatonic_pivot",
+      "name": "Accord pivot diatonique et double lecture",
+      "definition": "Un accord commun peut recevoir deux degrés selon les centres candidats; les appuis précédents et suivants rendent sa réinterprétation possible sans la rendre unique.",
+      "question": "Quelles triades ou septièmes sont communes aux deux centres proposés avant l'arrivée soutenue ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Une dominante appliquée n'est pas encore un changement de tonalité — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Même D7–G, deux continuations",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Triades et septièmes diatoniques majeures ou mineures naturelles exactes seulement.",
+        "Le raisonnement conserve tous les accords compatibles entre appuis; ni centre ni pivot unique ni modulation confirmés."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.modulation"
+      ],
+      "distinguish_from": [
+        "harmony.tonicization"
       ]
     }
   ]

@@ -59,6 +59,10 @@ Le noyau `anamu_analysis/tonal_relations.py` évalue les destinations réelles d
 
 Le noyau `chromatic_relations.py` conserve les quatre destinations de la septième diminuée, compare la sensible effectivement résolue et le voisinage chromatique à note commune, et distingue les directions de sixte allemande et de septième de dominante enharmonique. Les graphies restent inconnues en MIDI. Voir [les deux études exécutées](examples/chromatic-context-execution.md).
 
+## Substitutions, emprunts et pivots
+
+Le noyau `tonal_context.py` relie la conduite des notes-guides à la substitution tritonique, compare les degrés diatoniques de deux centres candidats et repère les couleurs du mineur parallèle entre deux appuis majeurs compatibles. Le pivot reste une hypothèse parmi d'autres. Les relations sont indépendantes du support et pourront évaluer des réalisations compositionnelles. Voir [les parcours HR-211 et CM-212](examples/tonal-context-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

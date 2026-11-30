@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from .voice_leading import six_four_relations
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
+from .tonal_context import tonal_context_relations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -283,9 +284,27 @@ def chromatic_context(features):
     return result
 
 
+def tonal_context(features):
+    result = []
+    concepts = {"tritone_substitution_candidate": "harmony.tritone_substitution",
+                "parallel_minor_borrowing_candidate": "harmony.modal_mixture",
+                "diatonic_pivot_candidate": "harmony.diatonic_pivot"}
+    for segment in pitched_segments(features):
+        for relation in tonal_context_relations(segment):
+            i = relation["frame_index"]
+            evidence = [{"segment_frame_index": j, **segment[j]} for j in relation["evidence_indices"]]
+            result.append(finding("tonal_context", "tonal_context", [concepts[relation["relation"]]],
+                {"chord_span_ticks": segment[i]["span"], "evidence": evidence,
+                 "line_contract": "one active key per track/channel; source-line correspondence only"},
+                [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
+                limits=["established key", "notated spelling", "unique pivot interpretation",
+                        "style", "phrase closure", "non-chord-tone reduction"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -296,7 +315,7 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
