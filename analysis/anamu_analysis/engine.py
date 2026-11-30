@@ -378,6 +378,23 @@ def markdown_report(report):
                 lines.append(f"  - Bloc {i} : {b['reference']['span_ticks']} → {b['response']['span_ticks']}, "
                              f"{b['shift_semitones']:+d} demi-tons, {b['attack_count']} attaques ; "
                              f"vélocités égales : {b['velocity_commands_equal']}, durées égales : {b['key_durations_equal']}.")
+    lines += ["", "## Contrastes indépendants de profils et destinations", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "independent_profile_contrasts":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Quatre combinaisons observées ; mesures communes "
+                         f"{[i+1 for i in c['common_span_indices']]} ; vélocités des cellules stables égales : "
+                         f"{c['stable_velocities_equal']}, durées égales : {c['stable_key_durations_equal']}.")
+            for i, axis in enumerate(c["axes"], 1):
+                cells = [(v["measure_offset"]+1, v["track"], v["channel"]) for v in axis["coordinates"]]
+                lines.append(f"  - Axe {i}, cellules (mesure relative, piste, canal) : {cells}.")
+            for i, p in enumerate(c["passages"], 1):
+                candidates = p["terminal_collection_candidates"]
+                targets = "; ".join(f"{names[x['dominant_root_pc']]}7 → {names[x['target_pc']]} {x['target_modes']}"
+                                    for x in candidates)
+                lines.append(f"  - Réalisation {i}, ticks {p['span_ticks']} : {len(p['note_ids'])} attaques ; "
+                             f"collections terminales compatibles : {targets or 'non établies'}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

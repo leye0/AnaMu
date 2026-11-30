@@ -115,6 +115,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `order_relations.py` compare des passages de même longueur en établissant une bijection de profils de mesures sous transposition chromatique locale, puis fusionne les correspondances contiguës qui gardent la même transposition. `order_observations.py` conserve les couches, identifiants, durées et vélocités. L'ordre n'est pas utilisé pour résoudre arbitrairement les profils dupliqués. Voir [le parcours OLART-234](examples/reordered-attack-blocks.md).
 
+## Contrastes indépendants et destinations
+
+`contrast_relations.py` reconnaît quatre combinaisons effectivement observées de deux changements de profils mesure/couche disjoints. Il réutilise les relations tonales pour comparer une collection d'attaques distribuées de préparation et le premier groupe d'attaques de la dernière mesure; ces indices ne certifient pas une cadence. `contrast_observations.py` conserve les événements et compare les commandes des états répétés. Voir [le parcours OLART-234](examples/independent-profile-contrasts.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

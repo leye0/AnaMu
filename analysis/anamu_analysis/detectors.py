@@ -23,6 +23,7 @@ from .register_observations import register_observations
 from .figuration_observations import figuration_observations
 from .continuation_observations import continuation_observations
 from .order_observations import order_observations
+from .contrast_observations import contrast_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -477,6 +478,11 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["thematic identity", "section boundaries", "recapitulation function",
                     "partial or ambiguous matches", "global tonal function", "acoustic continuity"]))
+    for relation in contrast_observations(rows, features):
+        result.append(finding("formal_context", "independent_profile_contrasts", ["form.independent_profile_contrasts"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["thematic identity", "intentional experimental design", "perceptual independence",
+                    "simultaneous dominant sonority", "cadential function", "global tonality", "acoustic continuity"]))
     return result
 
 

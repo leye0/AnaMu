@@ -1634,6 +1634,46 @@
         "form.phrase_hierarchy",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "form.independent_profile_contrasts",
+      "name": "Contrastes indépendants du matériau et des destinations",
+      "definition": "Deux transformations de profils d'attaques peuvent toucher des cellules mesure/couche disjointes; lorsque leurs quatre combinaisons sont observées, leurs invariants et différences se comparent indépendamment. La collection de préparation et le groupe d'attaques initial d'une arrivée peuvent suggérer une destination sans constituer une preuve de cadence.",
+      "question": "Quels paramètres de matériau changent indépendamment, quelles cellules restent invariantes et quelles destinations terminales sont compatibles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Un motif, quatre parcours — atelier d’écoute",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Le geste survit quand la cadence change — Beethoven et Diabelli",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Quatre passages alignés de même nombre de mesures complètes séparées par des mesures sans attaques; deux supports de changements exacts et disjoints, au moins une mesure non vide commune. Aucun alignement de voix, transposition ou changement de longueur inféré.",
+        "Les états répétés des cellules et les invariants sont comparés en vélocité et durée séparément; durées indéterminées si appariement ambigu.",
+        "La destination terminale n'est examinée que par l'union des classes attaquées dans l'avant-dernière mesure, l'appui initial grave et le groupe d'attaques au début de la dernière mesure. Ce n'est ni une verticale soutenue, ni une preuve de cadence, ni une tonalité globale.",
+        "L'indépendance des changements de profils ne prouve ni intention compositionnelle ni indépendance perceptive."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "form.attack_block_order",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "harmony.cadence",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }
