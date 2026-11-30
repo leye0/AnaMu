@@ -4,7 +4,7 @@ Ce volet commence la réunion de **tous les cours et connaissances disponibles**
 
 ## Orientation du chantier
 
-Exploiter toute la matière académique disponible pour construire une capacité réelle d'analyse musicale, puis réutiliser les mêmes connaissances pour la composition. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées. La composition de production n'est pas encore ouverte.
+Exploiter toute la matière académique disponible pour construire une capacité réelle d'analyse musicale, puis réutiliser les mêmes connaissances pour la composition. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées, sans quota de preuves ni de cas. Le noyau musical (représentations, relations, transformations, contraintes et critères d'évaluation) doit servir aux deux usages dès sa conception : l'analyse interprète une réalisation, la composition pourra en proposer et en évaluer de nouvelles avec les mêmes connaissances. Les stratégies propres à chaque usage restent distinctes, sans duplication du savoir. La composition de production n'est pas encore ouverte.
 
 Les [concepts](knowledge/concepts.json), [assertions musicales](knowledge/mentions/), [contributions aux concepts](knowledge/material-knowledge-maps/links.json) et [sources des connaissances acquises](knowledge/source-provenance.json) conservent les apprentissages déjà rapprochés, leurs distinctions et leurs preuves. Le [contrat de raisonnement](architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md) sépare observations, connaissances et conclusions.
 
