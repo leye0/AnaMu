@@ -19,6 +19,7 @@ from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
 from .relay_observations import relay_observations
+from .register_observations import register_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -453,6 +454,11 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["thematic priority", "instrument identity", "perceived balance", "phrase membership",
                     "articulation and acoustic sustain", "partial or transposed exchange"]))
+    for relation in register_observations(rows, features):
+        result.append(finding("formal_context", "register_anchor_exchange", ["orchestration.register_anchor_exchange"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["voice separation", "harmonic bass function", "thematic identity",
+                    "acoustic register", "intervening notes and sustained pitches"]))
     return result
 
 

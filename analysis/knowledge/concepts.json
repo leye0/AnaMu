@@ -1485,6 +1485,44 @@
         "orchestration.local_roles",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "orchestration.register_anchor_exchange",
+      "name": "Permutation réciproque d'appuis mélodiques entre registres",
+      "definition": "Des dessins d'appuis peuvent changer réciproquement de registre par transposition d'octave, à positions métriques relatives conservées. La conduite intermédiaire et la fonction de basse restent distinctes.",
+      "question": "Les appuis extrêmes retrouvent-ils le même dessin dans le registre opposé, et quelles propriétés temporelles sont conservées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Quand la même ligne devient la basse — Brahms, Symphonie no 4",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas intégrateur — le thème passe entre les quatre cordes chez Haydn",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Sélection des attaques extrêmes uniques au début de mesures complètes d'une même partition source, avec appariement des touches non ambigu.",
+        "Au moins quatre appuis consécutifs, échanges d'octaves réciproques, durée métrique relative inchangée; les mesures sans paire interrompent la recherche. Paramètres de recherche, pas définition d'un thème.",
+        "Les appuis ne constituent pas une voix reconstruite; les notes tenues, la conduite entre appuis, la fonction de basse et l'identité thématique ne sont pas établies."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "motif.cross_line_transformation"
+      ],
+      "distinguish_from": [
+        "orchestration.register",
+        "orchestration.local_roles",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

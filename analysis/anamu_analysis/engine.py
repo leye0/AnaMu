@@ -329,6 +329,18 @@ def markdown_report(report):
                 lines.append(f"  - {a['layer']} {a['span_ticks']} → {b['layer']} {b['span_ticks']} : "
                              f"{pair['attack_count']} attaques, vélocités égales : {pair['velocity_commands_equal']}, "
                              f"durées de touche égales : {dur if dur is not None else 'indéterminé'}.")
+    lines += ["", "## Permutations d'appuis entre registres", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "register_anchor_exchange":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- {c['first_span_ticks']} → {c['second_span_ticks']} : "
+                         f"{c['matched_anchors']} appuis extrêmes à chaque passage.")
+            for key, label in [("low_to_high","grave → aigu"),("high_to_low","aigu → grave")]:
+                pair = c[key]
+                lines.append(f"  - {label} : {pair['pitch_affine_offset']:+d} demi-tons ; "
+                             f"hauteurs {pair['source']['midi_keys']} → {pair['response']['midi_keys']} ; "
+                             f"durées de touche conservées : {pair['all_key_durations_scale']}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:
