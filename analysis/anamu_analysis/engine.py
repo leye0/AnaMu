@@ -290,6 +290,19 @@ def markdown_report(report):
             b = sorted({tuple(v["duration_us"]) for v in layer["after_intervals"]})
             lines.append(f"  - Piste {source['track']}, canal {source['channel']}, touche GM {source['gm_percussion_key']} : "
                          f"intervalles d'attaque {', '.join(map(duration_ms,a))} → {', '.join(map(duration_ms,b))}.")
+    lines += ["", "## Retours et frontières formelles indépendantes", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "independent_formal_axes":
+            continue
+        row = observation["observed"]
+        part = row["source_partition"]
+        lines.append(f"- Piste {part['track']}, canal {part['channel']}, ticks {row['span_ticks']} :")
+        for axis, runs in row["axes"].items():
+            boundaries = [row["spans"][r["start_index"]]["span_ticks"][0] for r in runs[1:]]
+            lines.append(f"  - Changements de {axis} : {boundaries} ticks.")
+        for candidate in row["return_candidates"]:
+            lines.append(f"  - Retour de collection au tick {candidate['collection_return_tick']}, retour du dessin d'attaques "
+                         f"au tick {candidate['pattern_return_tick']} (écart de {candidate['delay_in_spans']} mesures).")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

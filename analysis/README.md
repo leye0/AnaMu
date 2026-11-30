@@ -87,6 +87,10 @@ Les relations de `pulse_relations.py` comparent les profils circulaires régulie
 
 `tempo_relations.py` convertit les ticks en microsecondes rationnelles à partir de la carte de tempo et compare les durées nominales de noire, de mesure et de valeurs rythmiques. `tempo_observations.py` confronte ces relations aux intervalles d'attaque de couches sources dans les fenêtres voisines. Une égalité arithmétique ne fixe ni la battue entendue ni une modulation métrique choisie. Voir [l'étude CM-320 exécutée](examples/metric-clock-execution.md).
 
+## Retours formels indépendants
+
+Le noyau `formal_relations.py` compare des profils d'attaques de hauteurs, des collections, des positions rythmiques et la hauteur minimale à la première attaque. Les changements de ces axes sont séparés, et les retours de dessin sont comparés aux retours de collection. `formal_observations.py` construit les profils par mesure complète et piste/canal GM1. Les attaques ne nécessitent pas d'apparier les relâchements : des notes simultanées de même hauteur restent des événements distincts. Un retour exact de dessin n'est pas une preuve d'identité thématique ou de segmentation formelle. Voir [le parcours OCOMP-367](examples/independent-formal-returns-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

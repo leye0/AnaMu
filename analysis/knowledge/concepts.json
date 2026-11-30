@@ -1366,6 +1366,48 @@
         "rhythm.accent_grouping",
         "rhythm.microtiming"
       ]
+    },
+    {
+      "id": "form.independent_returns",
+      "name": "Retours distincts de collection et de dessin d'attaques",
+      "definition": "Une collection, un dessin d'attaques, une grille et un appui grave peuvent rester stables ou changer à des moments différents; leurs retours ne définissent pas nécessairement une frontière formelle unique.",
+      "question": "Quels retours coïncident, lesquels sont décalés et quels paramètres restent invariants ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Témoin AnaMu — faire revenir la collection avant le motif",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Q3 — Forme mosaïque / moment : tester une autre fonction que préparation→résolution",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Q3 — Hiérarchie locale/globale : une cadence peut prolonger une tension plus vaste",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison par mesure complète dans chaque région de signature déclarée, par piste/canal GM1; collections et dessins issus des attaques, pas des tenues ou d'une voix identifiée.",
+        "Retours exacts de dessins d'au moins trois positions d'attaque; la longueur est un paramètre de recherche, pas une définition du motif.",
+        "Un retour de collection ou de dessin ne détermine ni tonalité, ni phrase, ni identité thématique."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }
