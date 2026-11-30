@@ -51,6 +51,10 @@ Le MIDI de type 2 et la division SMPTE sont arrêtés explicitement : une chrono
 
 Le moteur examine les figures 6/4 sur des lignes sources monophoniques et des sonorités contiguës : résolution 4→3 et 6→5 sur basse stable, passage conjoint de basse entre deux positions d'une collection, ou broderies sur basse stable. Les relations chromatiques et mouvements de lignes sont définis dans `anamu_analysis/voice_leading.py`, indépendamment du MIDI, et pourront évaluer de nouvelles réalisations en composition. Le rapport localise les événements et conserve la lecture comme candidate; une piste/canal ne prouve pas une voix, une figure ne prouve pas une cadence. Source : CM-211, sections sur les trois 6/4 et la conduite des voix.
 
+## Dominantes, tonicisations et continuations
+
+Le noyau `anamu_analysis/tonal_relations.py` évalue les destinations réelles des dominantes candidates, les mouvements de sensible et de septième, les détournements vers vi et les déplacements parallèles de lignes. Une référence tonale provisoire est suivie par les arrivées de septièmes sur une triade en position fondamentale. Une nouvelle arrivée peut être suivie d'un retour ou de nouveaux appuis sur la cible : cela distingue des hypothèses de tonicisation et de région sans certifier une modulation. Les triades seules ne changent pas la référence; les limites de phrase ne sont pas déduites des silences. Les opérations indépendantes du MIDI sont réutilisables en composition. Voir [les exécutions CM-212 et HR-212](examples/tonal-continuations-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

@@ -78,7 +78,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
             "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
             "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
-            "Local six-four relations use aligned source lines and temporal continuation; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+            "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
             "Audio, score, lyric association and contextual interpretation adapters are not implemented; supplied files do not change this.",
             "No composition generator or external model is called.",
         ]}
@@ -120,6 +120,24 @@ def markdown_report(report):
         start, end = observation["observed"]["figure_span_ticks"]
         for candidate in observation["candidate_interpretations"]:
             lines.append(f"- Ticks {start}–{end}: {candidate['explanation']} (lecture candidate).")
+    lines += ["", "## Dominantes et continuations tonales candidates", ""]
+    names = ("do", "do♯/ré♭", "ré", "ré♯/mi♭", "mi", "fa", "fa♯/sol♭", "sol", "sol♯/la♭", "la", "la♯/si♭", "si")
+    labels = {"dominant_target_arrival_candidate": "arrivée compatible avec la cible",
+              "local_tonicization_return_candidate": "appui local puis retour au centre de référence",
+              "new_region_supported_candidate": "nouvelle région soutenue par une arrivée ultérieure",
+              "local_target_or_new_region_unresolved": "appui local ou nouvelle région indécidables",
+              "deceptive_motion_candidate": "mouvement déceptif compatible",
+              "constant_structure_candidate": "déplacement parallèle de structure compatible",
+              "expected_target_not_observed": "cible immédiate non observée"}
+    for observation in report["observations"]:
+        if observation["kind"] != "dominant_context":
+            continue
+        start, end = observation["observed"]["edge_span_ticks"]
+        for candidate in observation["candidate_interpretations"]:
+            target = names[candidate["expected_target_pc"]]
+            home = candidate["reference_center_pc"]
+            context = f"; référence provisoire : {names[home]}" if home is not None else ""
+            lines.append(f"- Ticks {start}–{end}, cible {target}{context} : {labels[candidate['relation']]}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

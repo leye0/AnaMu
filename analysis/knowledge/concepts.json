@@ -222,9 +222,7 @@
       "definition": "Un accord appliqué peut orienter momentanément vers un degré sans établir une nouvelle tonalité durable.",
       "question": "Le passage prépare-t-il un appui local ou installe-t-il un centre confirmé ?",
       "requires": [
-        "midi",
-        "score",
-        "context"
+        "midi"
       ],
       "sources": [
         {
@@ -236,12 +234,20 @@
           "path": "docs/courses/mcgill/MUTH-151.md",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
           "heading": "Apprentissage 2 — Dominante secondaire V/V"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Une dominante appliquée n'est pas encore un changement de tonalité — 17 novembre 2026"
         }
       ],
       "limits": [
-        "Une seule altération ou une quinte descendante n'établit pas un centre."
+        "Une seule altération ou une quinte descendante n'établit pas un centre.",
+        "Le mécanisme MIDI partiel compare des appuis de septième vers une triade en position fondamentale, sans établir la tonalité, la graphie ni la clôture; une lecture complète requiert partition et contexte."
       ],
-      "detectors": [],
+      "detectors": [
+        "tonal_continuation"
+      ],
       "prerequisites": [
         "harmony.function"
       ],
@@ -253,9 +259,7 @@
       "definition": "Une modulation engage un changement de centre dont la confirmation doit être confrontée au contexte et à la forme.",
       "question": "Quels indices différencient le nouveau centre d'une tonicisation ou d'un changement de couleur ?",
       "requires": [
-        "midi",
-        "score",
-        "context"
+        "midi"
       ],
       "sources": [
         {
@@ -267,12 +271,20 @@
           "path": "docs/courses/udem/MTE-2316.md",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
           "heading": "Apprentissage 3 — Centres tonals et blocs d'accords"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Une dominante appliquée n'est pas encore un changement de tonalité — 17 novembre 2026"
         }
       ],
       "limits": [
-        "La collection globale de hauteurs n'est pas une tonalité certaine."
+        "La collection globale de hauteurs n'est pas une tonalité certaine.",
+        "Le mécanisme MIDI partiel compare des appuis de septième vers une triade en position fondamentale, sans établir la tonalité, la graphie ni la clôture; une lecture complète requiert partition et contexte."
       ],
-      "detectors": [],
+      "detectors": [
+        "tonal_continuation"
+      ],
       "prerequisites": [
         "harmony.tonicization"
       ],
@@ -794,6 +806,43 @@
       ],
       "detectors": [
         "contextual_six_four"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "harmony.lowest_pitch"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.cadence"
+      ]
+    },
+    {
+      "id": "harmony.dominant_continuation",
+      "name": "Destination et continuation d'une dominante candidate",
+      "definition": "Une qualité de septième de dominante ne détermine pas sa fonction. La cible, la conduite des lignes et la continuation distinguent arrivée compatible, détournement et déplacement parallèle.",
+      "question": "Quelles destinations sont réellement observées et quels mouvements soutiennent ou contredisent la lecture dominante ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Une dominante appliquée n'est pas encore un changement de tonalité — 17 novembre 2026"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Tromper une résolution n'est pas abolir la fonction dominante — 17 novembre 2026"
+        }
+      ],
+      "limits": [
+        "Un appui de dominante n'établit pas un centre ni une cadence; les lignes sources restent des hypothèses.",
+        "Accords exacts sur touches actives, sans réduction des notes étrangères; arrivées en position fondamentale seulement.",
+        "Référence provisoire fondée sur les septièmes, et non une analyse de tonalité générale."
+      ],
+      "detectors": [
+        "tonal_continuation"
       ],
       "prerequisites": [
         "harmony.sonority",

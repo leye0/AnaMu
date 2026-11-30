@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 
 from .voice_leading import six_four_relations
+from .tonal_relations import contextual_relations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -200,9 +201,54 @@ def contextual_six_four(features):
     return result
 
 
+def tonal_continuation(features):
+    # Use the same key-down observations as the vertical and 6/4 mechanisms.
+    # Silence separates segments, not necessarily musical phrases.
+    notes = {n["id"]: n for n in features["notes"]}
+    segments = []
+    for span in sonority_candidates(features):
+        ticks = span["span_ticks"]
+        if not segments or segments[-1][-1]["span"][1] != ticks[0]:
+            segments.append([])
+        ids = span["observed"]["active_note_ids"]
+        lines = {}
+        for uid in ids:
+            n = notes[uid]
+            line = f"track:{n['track']}:channel:{n['channel']}"
+            if line in lines:
+                lines = None
+                break
+            lines[line] = n["midi_key"]
+        segments[-1].append({"keys": span["observed"]["midi_keys"], "lines": lines,
+                             "span": ticks, "ids": ids})
+    result = []
+    for segment in segments:
+        for relation in contextual_relations(segment):
+            i = relation["edge_index"]
+            indices = {i, i+1}
+            prior = relation["reference_arrival_edge"]
+            if prior is not None:
+                indices.update((prior, prior+1))
+            for later in relation.get("later_reference_or_target_arrivals", []):
+                j = later["edge_index"]
+                indices.update((j, j+1))
+            evidence = [{"segment_frame_index": j, **segment[j]} for j in sorted(indices)]
+            concepts = ["harmony.dominant_continuation"]
+            if "later_reference_or_target_arrivals" in relation:
+                concepts.extend(["harmony.tonicization", "harmony.modulation"])
+            result.append(finding("tonal_continuation", "dominant_context", concepts,
+                {"edge_span_ticks": [segment[i]["span"][0], segment[i+1]["span"][1]],
+                 "evidence": evidence, "segment_span_ticks": [segment[0]["span"][0], segment[-1]["span"][1]],
+                 "line_contract": "one active key per track/channel; source-line correspondence only"},
+                [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
+                limits=["established key", "cadential or phrase function", "notated spelling",
+                        "non-chord tone reduction", "perceptual confirmation"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -213,11 +259,11 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"sonority_candidates", "contextual_six_four"} and features["profile_declared"] != "gm1":
+        if name in {"sonority_candidates", "contextual_six_four", "tonal_continuation"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         observations = fn(features)
