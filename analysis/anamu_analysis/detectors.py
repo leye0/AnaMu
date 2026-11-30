@@ -18,6 +18,7 @@ from .rhythmic_observations import rhythmic_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
+from .relay_observations import relay_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -441,11 +442,18 @@ def clock_context(features):
 
 
 def formal_context(features):
-    return [finding("formal_context", "independent_formal_axes", ["form.independent_returns"], row,
+    rows = list(formal_observations(features))
+    result = [finding("formal_context", "independent_formal_axes", ["form.independent_returns"], row,
                     row["span_ticks"], candidates=row["return_candidates"],
                     limits=["thematic identity", "harmonic function", "inferred voices", "phrase boundaries",
                             "acoustic or held-note collections", "perceived formal hierarchy"])
-            for row in formal_observations(features)]
+              for row in rows]
+    for relation in relay_observations(rows, features):
+        result.append(finding("formal_context", "source_profile_exchange", ["orchestration.reciprocal_exchange"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["thematic priority", "instrument identity", "perceived balance", "phrase membership",
+                    "articulation and acoustic sustain", "partial or transposed exchange"]))
+    return result
 
 
 DETECTORS = {

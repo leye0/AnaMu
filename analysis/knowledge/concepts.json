@@ -1444,6 +1444,47 @@
         "form.phrase_hierarchy",
         "harmony.function"
       ]
+    },
+    {
+      "id": "orchestration.reciprocal_exchange",
+      "name": "Échange réciproque de dessins entre couches et invariants de texture",
+      "definition": "Deux dessins distincts peuvent changer réciproquement de porteur sans modifier les hauteurs et positions relatives, tandis que d'autres parties restent inchangées. Durées et vélocités sont des dimensions supplémentaires.",
+      "question": "Quelles parties échangent réellement leur matériau, lesquelles restent stables et quelles propriétés des événements sont conservées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Témoin original — permuter le thème et sa figuration",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas intégrateur — le thème passe entre les quatre cordes chez Haydn",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-360.md",
+          "heading": "Apprentissage traité : Répartir un thème, ses harmonies et la basse par registres orchestraux",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Profils exacts d'attaques de deux couches distinctes sur au moins deux mesures complètes dans une région de signature; la longueur est un paramètre de recherche. Comparaison non transposée.",
+        "Les durées de touches ne sont pas comparées si l'appariement des événements est ambigu. Les profils ne déterminent ni identité instrumentale ni priorité thématique.",
+        "Pas d'identification de relais partiel, de permutation de plus de deux couches ni de saillance acoustique."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns"
+      ],
+      "distinguish_from": [
+        "orchestration.local_roles",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

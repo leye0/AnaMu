@@ -316,6 +316,19 @@ def markdown_report(report):
                          + (f" Retour au tick {later['arrival_tick']}." if later else "")
                          + (f" Transposition commune des deux sonorités : {shift:+d} demi-tons." if shift is not None else "")
                          + " Fonction formelle non établie.")
+    lines += ["", "## Échanges réciproques de dessins entre couches", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "source_profile_exchange":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Échange de {c['matched_spans']} mesures entre {', '.join(c['exchanged_layers'])} ; "
+                         f"couches actives inchangées : {', '.join(c['unchanged_active_layers']) or 'aucune relevée'}.")
+            for pair in c["correspondences"]:
+                a, b = pair["first"], pair["second"]
+                dur = pair["key_durations_equal"]
+                lines.append(f"  - {a['layer']} {a['span_ticks']} → {b['layer']} {b['span_ticks']} : "
+                             f"{pair['attack_count']} attaques, vélocités égales : {pair['velocity_commands_equal']}, "
+                             f"durées de touche égales : {dur if dur is not None else 'indéterminé'}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

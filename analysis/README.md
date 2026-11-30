@@ -95,6 +95,10 @@ Le noyau `formal_relations.py` compare des profils d'attaques de hauteurs, des c
 
 Le noyau `cadential_trajectory.py` compare les destinations successives issues de `cadential_relations.py`, recherche le retour ultérieur à une destination précédente et vérifie la transposition commune éventuelle des deux sonorités observées. La poursuite ou l'arrêt de l'activité de hauteur reste explicite, sans établir la fonction formelle des arrivées locales. Voir [le parcours OLART-234](examples/cadential-trajectory-execution.md).
 
+## Échanges de dessins entre couches sources
+
+`relay_relations.py` compare les profils d'attaques pour reconnaître des échanges réciproques de deux parties et relever les parties actives qui restent inchangées. `relay_observations.py` réutilise les profils du moteur formel, relie les occurrences aux événements et compare séparément leurs vélocités et durées de touche. Le résultat ne détermine pas automatiquement quelle partie porte le thème ni la saillance instrumentale. Voir [le parcours OLART-234](examples/source-profile-exchange.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :
