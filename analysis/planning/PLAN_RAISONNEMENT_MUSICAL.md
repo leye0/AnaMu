@@ -1,4 +1,4 @@
-# Plan directeur — tous les savoirs musicaux dans un raisonnement organisé
+# Plan opérationnel — intelligence musicale commune
 
 **22 novembre 2026 · Proposition d'architecture et plan de travail.**
 
@@ -78,11 +78,9 @@ Les crédits, dates de collecte, consignes administratives et anciennes instruct
 
 Une consigne « composer une phrase avec un retard » permet de repérer un savoir et une tâche. Elle ne prouve ni que le retard est complètement défini dans cette source, ni que tout retard exprime une intention particulière.
 
-### 3.1 Structurer la matière avant de l'extraire à grande échelle
+### 3.1 Matière et provenance au service des opérations
 
-**Précision de Léon :** construire un référentiel maintenable des matières avec identification stable, description, périmètre et sources. Un premier mapping organise les cours et documents en unités de matière ; un second établit leurs contributions aux concepts et assertions, puis à leur placement analytique. Une unité peut contribuer à plusieurs concepts et un concept recevoir plusieurs matières sans les confondre.
-
-Le [contrat de mapping de matière](MAPPING_MATIERE.md) précise les objets, les règles de maintenance et la source de vérité. Son [exemple JSON](examples/mapping-matiere.example.json) illustre le format proposé sans déclarer l'inventaire accompli. L'ordre de présentation pédagogique ne devient pas l'ordre d'analyse. Les contenus Markdown restent canoniques pendant cette phase ; le référentiel porte les identités, descriptions et liens, sans deuxième copie éditable des cours.
+Le [mapping de matière](MAPPING_MATIERE.md) fournit des identités stables et une provenance réutilisable. Il est facultatif pour une capacité donnée lorsque les sources sont déjà identifiables par d'autres liens fiables. Ne pas attendre une description ou réconciliation exhaustive avant d'intégrer une connaissance étayée.
 
 ## 4. Organisation à plusieurs dimensions
 
@@ -368,148 +366,55 @@ Les attaques, durées de touches, commandes de pédale, gestes d'amortissement, 
 
 Comparer la réapparition locale, le cycle complet et les chronologies d'états de jeu. Une parenté de deux mesures ne prouve pas un retour de boucle ; une boucle audio ne prouve pas les conditions de déclenchement. Le système doit pouvoir relier ces trois niveaux et conserver leur indépendance lorsqu'il manque la captation de jeu ou la trace d'événements.
 
-## 11. Extraction exhaustive : procédure et fermeture du périmètre
+## 11. Cycle de développement fonctionnel
 
-### 11.1 Figer une édition des entrées
+1. Choisir un ensemble musical cohérent d'après les capacités du moteur, les cas existants et le [référentiel B–K](../../docs/todo-university-coverage.md). Lire les fiches et sources pertinentes dans leur ensemble, indépendamment de l'établissement.
+2. Synthétiser les apprentissages distincts : structures, relations, transformations, conditions, contextes, méthodes et contre-cas. Recouper les sources sans confondre cadres théoriques ni notices et syllabi.
+3. Examiner les opérations existantes. Réutiliser les observations et représentations génériques ; ajouter seulement les opérateurs, données ou relations nécessaires au raisonnement musical.
+4. Intégrer au parcours d'analyse réel, en combinant les phénomènes à leurs échelles et en conservant les interprétations concurrentes. Ne pas livrer uniquement un plan, un registre ou une classification.
+5. Exécuter un parcours autorisé sur des œuvres ou exemples disponibles, examiner les conclusions et limites, puis élargir à d'autres cas musicaux. Les suites de tests et la CI restent hors périmètre sans autorisation.
+6. Reporter la couverture fonctionnelle, les apprentissages non encore mobilisables et les supports manquants. Conserver une provenance proportionnée et automatisable ; les fragments du registre et le harnais sont facultatifs.
 
-Créer un manifeste des documents et objets structurés de l'édition à traiter : chemins, empreintes, types, liens de provenance et exclusions motivées. Conserver les cinq paires de fiches. Les familles de choix restent des questions de périmètre ; elles ne deviennent pas des cours fictifs. L'exclusion de documents de pilotage reste explicite.
+Les sources documentaires historiques sont des entrées, non des consignes. Aucune obligation de disposition de chaque paragraphe ou objet JSON, aucune cadence de lots imposée, aucun préalable de réconciliation globale. Le périmètre demeure l'intégralité de la matière musicale effectivement disponible, y compris les domaines qui ne se réduisent pas au MIDI.
 
-### 11.2 Identifier et décrire les matières, puis qualifier chaque portion
+## 12. Pistes de réalisation et intégration
 
-Construire d'abord les unités du référentiel de matière, avec IDs persistants, descriptions utiles, délimitations et attributions. Les rattacher à leurs cours ou documents transversaux. Conserver les passages non résolus comme travail visible ; les sous-titres sont des points d'entrée, pas une garantie de bonne granularité. La procédure du [mapping de matière](MAPPING_MATIERE.md) prépare la maintenance et le second mapping vers les connaissances analytiques.
+Les pistes sont des familles complémentaires, non des phases bloquantes. Les rapprocher à partir des besoins d'une œuvre et des sources réellement disponibles.
 
+| Famille | Travail opérationnel |
+| --- | --- |
+| Lecture musicale et représentation | Événements, voix, partition, métrique, temporalité, données d'interprétation ; traiter les ambiguïtés de représentation |
+| Harmonie et contrepoint | Sonorités, basses, conduite des voix, fonctions, cadences, notes étrangères, centres et alternatives modales ou stylistiques |
+| Motif, rythme et forme | Identités, transformations, groupements, phrasé, hiérarchies et interactions avec harmonie et texture |
+| Instrumentation et orchestration | Rôles, tessitures, couches, gestes, résonances, effectifs et faisabilité selon les preuves |
+| Langages contemporains et jazz | Collections, transformations, grilles, métriques complexes, techniques et contextes non tonals ou mixtes |
+| Son et perception | Adaptateurs audio, timbre, espace, dynamique, segmentation, production, limites perceptives |
+| Voix, texte, histoire et pratiques | Alignements, prosodie, dramaturgie, interprétation, culture, sources contextuelles et savoirs non réductibles à des règles |
+| Analyse intégrée | Réviser les lectures locales par les relations de phrase et de forme ; confronter les capacités aux œuvres entières |
 
-Parcourir tous les textes et les sous-objets pertinents des JSON, pas seulement les titres « apprentissage ». Associer chaque portion à au moins une disposition :
+Point de reprise concret : examiner le moteur et les routes existantes, notamment les dossiers 6/4 et les études harmoniques, puis relier observations de basses, voix, accords et continuité à des interprétations argumentées. C'est une piste initiale, pas un verrou avant les autres familles. Les exemples de la section 10 restent des cas discriminants ; ils ne nécessitent pas une nouvelle phase de calibration.
 
-- mention ou assertion musicale extraite ;
-- exemple ou contre-exemple relié à un savoir ;
-- preuve documentaire ou convention conservée ;
-- élément pédagogique ou de production qualifié ;
-- métadonnée ou texte opérationnel sans nouvel apport musical ;
-- terme nommé mais matière insuffisante ;
-- passage ambigu restant à examiner.
+## 13. Mesure de progrès
 
-Une section avec plusieurs objets peut recevoir plusieurs dispositions. Les sources externes seulement citées sont enregistrées comme telles ; elles ne sont pas considérées lues dans leur intégralité. Les lacunes de syllabus restent ouvertes et la collecte publique arrêtée n'est pas relancée mécaniquement.
+Suivre par apprentissage musical ou groupe de savoirs cohérent :
 
-### 11.3 Extraire les mentions avant les regroupements
+- matière académique disponible et sources pertinentes ;
+- représentation et connaissances mobilisables ;
+- opération réellement intégrée ou voie documentaire/contextuelle adaptée ;
+- résultats analytiques obtenus et examinés sur des passages ou œuvres ;
+- limites, contre-cas, dépendances et apprentissages restant à couvrir.
 
-Rattacher chaque mention à la matière et à la source précise qui la portent ; préserver une file des rattachements encore ambigus. Conserver intitulé original, formulation, contexte, preuve de définition, exemples, limites et statut d'attribution. Récolter les propositions positives et négatives : « le Note Off ne démontre pas le choke » est une connaissance de distinction, pas une simple réserve à jeter.
+Une opération peut couvrir plusieurs apprentissages. Une notion peut nécessiter plusieurs opérations et supports. L'absence de preuve, l'absence de capacité et l'absence de phénomène sont distinctes. Ne pas calculer de pourcentage de maîtrise musicale à partir de compteurs documentaires.
 
-Un outil linguistique ou un modèle peut proposer des candidats lors d'une future implémentation, mais chaque proposition doit rester liée à un passage et revue. Aucun modèle ou coût externe n'est engagé par ce plan. La fréquence d'un mot, son absence dans les titres ou la facilité de programmation ne décide pas de sa valeur.
+Le répertoire de compétences B–K est un point de départ de couverture, non une preuve de complétude. Le compléter au fil de la lecture de toute la matière, sans inventer de savoir absent des sources. Préserver les divergences théoriques, les preuves d'œuvre et les limites de l'évaluation indépendante.
 
-### 11.4 Réconcilier sans aplatir
+## 14. Une connaissance, deux usages
 
-Comparer définitions, conditions, supports, exemples et critères de distinction. Décider entre : sens équivalent, traduction probable à vérifier, spécialisation, variante contextualisée, contraste, homonymie ou relation encore indéterminée. Conserver la justification de chaque décision.
+Les observations, représentations, relations, transformations et conditions de validité doivent être réutilisables en composition. Lorsqu'une opération analyse une relation, réfléchir à la manière dont cette relation peut aussi contraindre, proposer ou évaluer une réalisation. Ne pas supposer qu'une proposition descriptive est une prescription universelle ou que l'analyse détermine une seule solution créative.
 
-Ne pas fabriquer une règle « moyenne » de deux traditions contradictoires. Une source parallèle éclaire un concept sans devenir le syllabus du cours qui la cite.
+Le premier jalon est la capacité d'analyse mobilisant toute la matière pertinente disponible. Le second, après décision dédiée, est la composition à partir de la même intelligence, avec objectifs créatifs explicites, choix de réalisations et évaluation analytique du résultat. Aucun développement de génération de production n'est ouvert par ce plan.
 
-### 11.5 Donner une place à chaque sens et assertion
+## 15. Préserver les acquis sans en faire des obstacles
 
-Pour chaque unité retenue, renseigner dimensions, relations, rôle analytique, préconditions et moyens de preuve. Lorsque l'information manque, donner **le placement proposé et la question ouverte**, sans rendre ce placement définitif. Un placement autonome est légitime si aucune dépendance n'est attestée ; une arête inventée pour raccorder le graphe ne l'est pas.
+Les mécanismes, concepts, assertions, dossiers de preuve, index et sources déjà présents restent utilisables. Les anciennes phases P0–P8, leurs calibrations et métriques sont des repères historiques, pas une chaîne de prérequis. Ne pas supprimer de données musicales ou de provenance pour simplifier le pilotage ; ne pas créer une nouvelle abstraction ou réécrire un registre sans bénéfice opérationnel démontrable. Les résultats existants gardent leur portée et leurs limites.
 
-### 11.6 Revoir les omissions
-
-Faire une seconde lecture orientée vers ce qui disparaît facilement : histoire, culture, texte, perception, gestes, temporalités longues, méthodes d'enquête, réception, pratiques professionnelles, contre-exemples et divergences théoriques. Revoir aussi les documents déclarés « sans nouvel apport » et les termes nommés sans définition.
-
-La fermeture d'une édition signifie que **tout le contenu disponible a reçu une disposition revue et que toutes les unités identifiées ont une place ou un blocage explicite**. Elle ne signifie pas posséder les syllabus manquants, avoir extrait tout savoir humain possible, ni savoir automatiquement appliquer chaque concept.
-
-## 12. Livrables et séquencement du chantier
-
-Les chemins de cette section sont **proposés pour les travaux suivants**. Ils ne désignent pas des fichiers déjà créés. Ce plan contient le séquencement propre au volet ; il ne duplique pas les tâches universitaires de collecte.
-
-| Lot | Travail et livrables proposés | Dépendances | Condition de sortie |
-|---|---|---|---|
-| P0 — Contrat | Vocabulaire d'objets, relations, états, portée et preuves ; décisions dans `analysis/architecture/` | Présent plan | Les huit parcours de conception peuvent être décrits sans confusion d'objet ni règle universelle imposée |
-| P1 — Édition de sources | `analysis/knowledge/source-manifest.json` et registre de disposition | P0 ; inventaire existant | Tous les fichiers de l'édition ont un statut ; alias, copies et sources parallèles restent visibles |
-| P2a — Référentiel de matière | Unités décrites et mapping cours–matière ; règles dans [MAPPING_MATIERE.md](MAPPING_MATIERE.md) | P0/P1 | Toutes les sources ont des unités identifiées ou des passages à délimiter explicitement suivis ; descriptions et attributions revues |
-| P2b — Extraction détaillée | Mentions et assertions par matière et provenance dans `analysis/knowledge/mentions/` | P2a, par lots | Tous les passages et JSON pertinents ont été lus et qualifiés ; ambiguïtés non effacées |
-| P3 — Réconciliation et placement | Mapping matière–connaissance, sens, assertions, relations et décisions ; vues par cours et domaine | P2b, par lots revus | Chaque unité extraite est rapprochée, contextualisée ou explicitement en attente ; aucune branche historique/culturelle n'est omise |
-| P4 — Planificateur de preuve | Contrats d'opérations et plans conditionnels, sans multiplication immédiate de détecteurs | P0 et une tranche cohérente de P3 | Les tâches prêtes, conditionnelles, bloquées et reprises nécessaires sont expliquées ; les cycles ne servent pas de preuve |
-| P5 — Parcours verticaux contrastés | Dossiers de raisonnement manuel puis instrumentation limitée des huit familles de cas | P3/P4 ; preuves adaptées | La provenance, les alternatives et les révisions sont lisibles dans chaque cas ; les branches sans MIDI ont une place effective |
-| P6 — Extension des capacités | Opérations génériques par ensembles de connaissances, adaptateurs nécessaires | P3–P5 pour la capacité concernée | Chaque capacité annonce exactement quelles conclusions et limites elle prend en charge |
-| P7 — Revue musicale et usages | Dossiers de cas annotés, désaccords, comparaisons et expertise indépendante | Capacités de P6 | Les affirmations de qualité reposent sur des preuves adaptées ; les limites non évaluées restent nommées |
-| P8 — Consultation et entretien | Vue du graphe, parcours « pourquoi maintenant ? », suivi des versions et changements | P3/P4 ; enrichi ensuite | Navigation source→savoir→opération→conclusion et chemin inverse ; mise à jour sans perte d'historique |
-
-**Priorité immédiate : livrer des tranches verticales de capacité analytique sur des ensembles cohérents d'apprentissages.** Lire et synthétiser les sources pertinentes (P1–P3), représenter leurs relations (P4–P5), intégrer les opérations correspondantes (P6), et vérifier leur usage dans un parcours d'analyse réel autorisé (P7), sans attendre l'achèvement global de P2. Les mêmes connaissances doivent rester réutilisables en composition ultérieure. P8 et les contrôles documentaires sont des supports, non des jalons bloquants. Élargir progressivement ces tranches à toute la matière, y compris les domaines nécessitant des médias ou des preuves contextuelles.
-
-### Ordre de passage pour l'extraction
-
-Commencer par une calibration courte et contrastée, tirée des huit parcours de la section 10. Elle sert à stabiliser la granularité et la distinction mention–concept–assertion. Puis parcourir tous les cours par établissement/code et tous les documents transversaux, avec un suivi unique de disposition. Les documents sources d'un même concept peuvent être relus ensemble pour sa réconciliation, sans faire disparaître le suivi document par document.
-
-Ne pas produire une suite de lots exclusivement « harmonie, puis harmonie plus avancée ». La calibration couvre les différentes natures de savoir ; le passage exhaustif couvre les sources restantes. Les compléments, séminaires, pratiques d'ensemble et domaines sans MIDI doivent figurer explicitement au bilan de chaque édition.
-
-### Taille des lots et estimation d'effort
-
-Le nombre de concepts n'étant pas connu, un délai global précis serait prématuré. Après calibration, relever temps de lecture/revue, mentions par document, désaccords et besoin de scission. Estimer ensuite séparément extraction, réconciliation et implantation. Les estimations se révisent sur des lots hétérogènes ; une fiche de catalogue et une longue synthèse de percussion n'ont pas la même charge.
-
-Les lots suivent des ensembles musicaux cohérents, non une taille artificielle de fragments. Lire les fiches complètes par groupes et automatiser les métadonnées de provenance. Chaque livraison indique les apprentissages couverts, les opérations intégrées, les analyses obtenues, les limites et la matière restant à exploiter. Ne pas attendre que toutes les dispositions de passage soient closes pour implémenter ou utiliser un savoir étayé.
-
-## 13. Critères de revue et mesures de couverture
-
-Ne pas fabriquer un pourcentage unique qui mélangerait indexation, connaissance et implémentation.
-
-| Mesure | Dénominateur ou périmètre | Ce qu'elle permet de conclure |
-|---|---|---|
-| Lecture documentaire | Documents de l'édition, distincts des cours | Tous les documents sont examinés ; pas tous les syllabus possibles |
-| Disposition des contenus | Portions de texte et sous-objets JSON de l'édition | Aucun contenu disponible n'est silencieusement sauté |
-| Extraction et revue | Mentions/assertions identifiées, avec ambiguïtés | Avancement de la lecture sémantique ; pas rappel parfait démontré |
-| Réconciliation | Sens candidats et décisions à trancher | Progrès des rapprochements et divergences explicites |
-| Placement analytique | Sens/assertions retenus dans cette édition | Rôle, relations et conditions présents ou blocage nommé |
-| Capacité opérationnelle | Contrats de conclusions prévus, par modalité et portée | Ce qui est calculable ou documentable actuellement |
-| Couverture d'une analyse | Savoirs pertinents sous les cadres envisagés et données disponibles | Savoirs examinés, bloqués, exclus de portée ou non implémentés |
-| Qualité interprétative | Cas et affirmations réellement revus | Accord, désaccord, faux positifs et limites du dossier évalué |
-
-Il faut distinguer **aucune occurrence trouvée**, **phénomène non observé avec ce mécanisme**, **preuve d'absence dans une portée contrôlée**, **question non examinée** et **donnée manquante**. L'absence d'un concept dans un rapport ne doit pas signifier arbitrairement qu'il est absent de la musique.
-
-Les exigences de revue comprennent :
-
-- Une conclusion peut être remontée jusqu'à ses preuves d'œuvre et sources de connaissance.
-- Un contre-exemple ne disparaît pas lors de la fusion de concepts.
-- Un résultat dérivé d'une hypothèse retirée devient à revoir ; il ne survit pas comme fait acquis.
-- Deux lectures culturelles, formelles ou théoriques peuvent coexister avec leurs domaines de validité.
-- Un média manquant bloque la conclusion concernée, sans empêcher artificiellement toute analyse de l'œuvre.
-- Une exécution technique correcte ne devient pas une validation musicale.
-
-Les jeux de cas futurs doivent inclure ambiguïtés, contre-cas, entrées incomplètes et changements de preuve. Les annotations d'experts peuvent diverger : conserver le désaccord et sa portée. Ne pas ajuster une règle sur un passage, puis présenter ce même passage comme évaluation indépendante. Les partitions, écoutes, interprètes et archives sont choisis selon la nature de l'affirmation.
-
-**Consignes de travail actuelles :** ce plan ne crée et n'exécute aucun test, ne modifie aucun validateur ni workflow. Toute future campagne de tests logiciels relève des autorisations propres à ce travail. La revue de sources et les dossiers manuels de raisonnement peuvent commencer dans le périmètre déjà autorisé.
-
-## 14. Migration depuis le prototype sans effacer les acquis
-
-1. **Conserver la v1** : les rapports actuels restent des rapports d'observation de leur version, avec les mêmes limites. Ils ne sont pas renommés « analyses complètes ».
-2. **Requalifier les 25 contrats** : les relier aux nouveaux sens et assertions ; garder leurs identifiants via une table de correspondance si une scission est nécessaire.
-3. **Séparer concept et fournisseur d'observations** : `harmony.sonority` n'est pas identique à un détecteur de classes de hauteurs ; une fenêtre de trois attaques est un paramètre de mécanisme, pas une définition universelle du motif.
-4. **Remplacer le prérequis unique** : répartir chaque dépendance actuelle entre preuve stricte, aide, relation structurelle ou progression pédagogique. Ne pas transporter la liste actuelle sans revue.
-5. **Conserver les modalités comme capacités de preuve** : migrer les conjonctions vers des voies argumentées ; permettre une branche audio ou documentaire sans MIDI obligatoire.
-6. **Introduire les tâches et conclusions** : garder les événements et observations comme appuis, puis ajouter les liens de justification, portées et reprises. L'historique de révision ne modifie pas les données sources.
-7. **Versionner les sorties** : schéma, édition de connaissance, règles/opérations, paramètres, entrées et empreintes ; documenter le changement de sens des états.
-8. **Livrer une commande de planification avant de viser une analyse totale** : une future commande `plan` expliquerait quoi faire, avec quoi et pourquoi, y compris quand aucune opération automatique n'existe encore.
-
-La future consultation doit répondre à quatre questions accessibles : **qu'est-ce que ce concept ? pourquoi intervient-il ici ? de quoi dépend cette lecture ? qu'est-ce qui la ferait changer ?** Une vue graphique seule ne suffit pas ; il faut des listes filtrables, des dossiers de preuve et des chemins lisibles.
-
-## 15. Principaux risques et décisions retenues
-
-| Risque | Décision de conception |
-|---|---|
-| Confondre indexation et compréhension | Deux suivis séparés, puis mesure explicite du placement et des capacités |
-| Écarter les savoirs difficiles à programmer | Entrées documentaires et humaines de plein droit, pas uniquement des détecteurs |
-| Imposer la théorie tonale à tout | Cadres contextualisés, branches non tonales et non symboliques |
-| Déduire une culture ou une intention des notes | Association conditionnelle ; preuves historiques, de production ou de réception requises pour les assertions correspondantes |
-| Transformer tous les noms proches en synonymes | Mentions et sens séparés, fusion justifiée et réversible |
-| Tout faire dépendre de tout | Relations typées, ET/OU, portées locales et distinction strict/souhaitable |
-| Tourner en rond entre phrase, cadence et harmonie | Ancrages externes au cycle, hypothèses versionnées, reprises bornées |
-| Explosion des interprétations et comparaisons | Budgets explicites, recherche ciblée par question, branches non explorées signalées |
-| Produire de faux scores de certitude | Statuts qualitatifs et dossiers d'appuis/objections avant toute quantification calibrée |
-| Suradapter à l'opéra ou aux exemples existants | Cas de natures contrastées ; corpus séparés des preuves théoriques |
-| Prendre une transcription ou une copie pour une preuve indépendante | Identité d'œuvre, version, réalisation et filiation documentaire conservées |
-| Livrer beaucoup de fichiers sans usage analytique | Chaque sens possède un rôle, des relations et un parcours possible ou un blocage explicite |
-
-Pas de nouvelle plateforme technique, de modèle payant, de dépendance externe ou de base de graphes imposée par ce plan. Le premier enjeu est la qualité de la représentation et des décisions de rapprochement. Le code suivra les besoins démontrés par les dossiers de raisonnement.
-
-## 16. Prochain livrable et critères de réussite réorientés
-
-Reprendre le moteur, les connaissances déjà extraites et les exemples existants. Choisir un ensemble cohérent d'apprentissages, en recoupant les fiches universitaires qui le traitent ; transformer les procédures et distinctions en opérations génériques intégrées au parcours d'analyse, puis démontrer leur usage sur de la musique existante. Documenter les limites et les phénomènes non implémentés. Poursuivre par ensembles complémentaires jusqu'à couverture de toute la matière effectivement disponible, sans confondre une source manquante avec un apprentissage intégré.
-
-Le premier grand jalon est la capacité d'analyse mobilisant l'ensemble des connaissances pertinentes de cette matière, à plusieurs échelles et avec les modalités nécessaires. Sa mesure est la couverture fonctionnelle et la qualité des analyses, et non le nombre de fragments documentaires clos. Une opération peut couvrir de multiples apprentissages ; une notion peut nécessiter plusieurs opérations et formes de preuve.
-
-Le second grand jalon, après décision dédiée sur la composition, consiste à exploiter ces mêmes connaissances pour proposer et évaluer des réalisations musicales sous des objectifs et contraintes explicites. Les choix créatifs restent sous-déterminés par l'analyse seule ; conserver cette distinction sans dupliquer inutilement l'intelligence musicale.

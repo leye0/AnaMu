@@ -2,7 +2,7 @@
 
 ## Mission et organisation
 
-Construire une **base unifiée de connaissances musicales** à partir de plusieurs **programmes universitaires** de composition, cours obligatoires, **optionnels** et enseignements voisins pertinents compris. Ces connaissances doivent permettre d'**analyser** et d'expliquer des œuvres, puis éventuellement de **composer** après une décision dédiée.
+Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser et d'expliquer les œuvres, puis de composer en réutilisant cette même connaissance. Les cours obligatoires, optionnels et voisins pertinents sont tous dans le périmètre. L'objectif n'est ni un catalogue ni un audit de documents : la priorité de développement est la capacité analytique réelle dans `analysis/`, avec la composition fondée sur cette capacité comme deuxième jalon (production après décision dédiée).
 
 Le projet contient trois ensembles de sources et un volet d’analyse indépendant :
 
@@ -18,12 +18,15 @@ Le projet contient trois ensembles de sources et un volet d’analyse indépenda
 2. [État courant](docs/STATUS.md) : compteurs, capacités présentes et limites.
 3. [Objectifs](docs/OBJECTIVES.md) et [référentiel universitaire](docs/university-curriculum.md) : finalité et périmètre musical.
 4. [Méthode par cours](docs/course-material-collection.md) et [gabarit](docs/COURSE_ANALYSIS_TEMPLATE.md) : travail à effectuer dans les fiches existantes.
-5. [Connaissances communes](docs/knowledge-base.md) : architecture et synthèses musicales sourcées.
-6. [TODO unique](docs/todo-university-coverage.md) : tâches ouvertes et critères L01–L05.
+5. [Connaissances communes](docs/knowledge-base.md) : matière musicale et synthèses sourcées, avec formulations historiques non normatives.
+6. [Référentiel de compétences](docs/todo-university-coverage.md) : tâches pédagogiques et critères L01–L05.
+7. [Consignes du moteur](analysis/AGENTS.md) et [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) : références de séquencement du développement analytique.
 
 Les dossiers `raw-batches/`, les audits et les pistes de sources servent de preuves datées. Leurs anciennes consignes de « prochaine recherche » ne définissent pas le travail courant. L'historique des décisions est conservé par Git, sans accumulation de bilans dans les documents de pilotage.
 
 ## Travail autorisé maintenant
+
+**Chantier principal :** suivre [les consignes d'analyse](analysis/AGENTS.md) et [le plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Lire et synthétiser les apprentissages par ensembles musicaux cohérents, les intégrer au moteur au fil de l'eau et démontrer leur application à des œuvres. La clôture de fragments, les compteurs d'assertions et la complétude administrative ne sont pas des préalables. Les activités pédagogiques et de corpus ci-dessous sont complémentaires, pas des tâches bloquant ce chantier.
 
 Approfondir **chaque apprentissage attesté dans son cours** : expliquer comment le reconnaître dans une œuvre, comment l'employer en composition et donner des exemples ou contre-exemples localisés. Produire un véritable MIDI pédagogique original quand le phénomène est observable dans ce support; conserver les sources et les fichiers du cours. Les exemples pédagogiques ne sont pas un moteur de composition automatique.
 
@@ -48,4 +51,4 @@ L'acquisition de corpus peut se poursuivre en parallèle : MIDI originaux acquis
 
 **Ne pas créer, modifier ou exécuter de tests unitaires**, d'intégration ou de non-régression pendant ce travail. Ne pas modifier les validateurs, la CI ou les workflows pour faire passer une collecte au vert. Une exception exige une demande explicite visant ces travaux. Les contrôles documentaires existants ne prouvent aucune compétence musicale.
 
-Pour décider de la prochaine tâche, lire l'état courant et le TODO, puis travailler dans les fiches ou le corpus concerné. Actualiser les compteurs seulement lorsque les registres ou les fichiers justifient le changement.
+Pour décider de la prochaine tâche analytique, lire `analysis/AGENTS.md`, le plan opérationnel et les capacités présentes dans le code ; choisir un manque musical et livrer une amélioration intégrée. Le TODO universitaire sert de référentiel de compétences et de lacunes de sources, pas de file imposée au moteur. Actualiser les compteurs seulement lorsque les registres ou les fichiers justifient le changement.

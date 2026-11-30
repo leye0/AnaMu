@@ -1,6 +1,6 @@
 # AnaMu — tâches et compétences à approfondir
 
-**Unique liste de tâches.** L'[état courant](STATUS.md) définit les capacités présentes. La priorité est l'approfondissement des cours et de leurs exemples, la présentation web de ces contenus et l'acquisition des corpus. Les études et sources déjà disponibles sont réutilisées; aucune case n'est validée par un seul exemple ou un compteur de fichiers.
+**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L décrit le passage ultérieur à la composition de production.
 
 ## Travail par cours et présentation
 
@@ -54,13 +54,13 @@ Ce chantier reste parallèle aux cours; aucun moteur musical, test ou workflow n
 **Critère manuel pour les exercices :** remettre les variantes écrites, nommer le paramètre changé, montrer au moins deux invariants, expliquer le rôle recherché et indiquer la preuve manquante. Noter séparément observation d’événements, écoute, faisabilité instrumentale et transfert musical; aucun score global de « maîtrise » ne se déduit de la présence d’un MP3. Ces tâches pédagogiques n’ouvrent ni moteur d’analyse ni suite de tests.
 
 
-**Avancement concret de la phase 1B (11 novembre 2026) :** [30 nouveaux mécanismes musicaux documentés](subject-research/2026-11-11-batch-02-thirty-mechanisms-counterpoint-orchestration-jazz-rhythm.md), [index structuré](data/subject-research-batch-02-30-mechanisms-2026-11-11.json), **44 mécanismes cumulés** avec le lot initial de 14. Ce travail est séparé des 386 cours/options (263 exploitables, 115 partiels, huit familles) et ne relance pas les 22 recherches de syllabus officiellement bloquées. Prochaine passe : autres sources et autres mécanismes, sans moteur ni tests.
+**Avancement concret de la phase 1B (11 novembre 2026) :** [30 nouveaux mécanismes musicaux documentés](subject-research/2026-11-11-batch-02-thirty-mechanisms-counterpoint-orchestration-jazz-rhythm.md), [index structuré](data/subject-research-batch-02-30-mechanisms-2026-11-11.json), **44 mécanismes cumulés** avec le lot initial de 14. Ce travail est séparé des 386 cours/options (263 exploitables, 115 partiels, huit familles) et ne relance pas les 22 recherches de syllabus officiellement bloquées. Piste historique de collecte ; la priorité actuelle est l'intégration des mécanismes disponibles au moteur d'analyse.
 
 ## Mode d'emploi et définition de « terminé »
 
 Les identifiants A–L servent de repères stables depuis les fiches et les tableaux de preuves. Aucune de ces cases de couverture globale n'est actuellement validée. Pour la cocher, référencer les sources du cours, l'apprentissage, la preuve indépendante appropriée et les limites acceptées. Une première évaluation n'est pas la maîtrise du cours.
 
-A décrit la couverture et la provenance; B–J les compétences musicales; K leur revue intégrée; L le passage éventuel à la composition de production. Les procédures musicales et exemples ponctuels s'approfondissent maintenant, mais ces cases n'autorisent aucun développement de moteur ni suite de tests.
+A décrit les sources ; B–J fournissent un référentiel transversal des compétences, K des cas intégrateurs et L le passage à la composition de production. Le moteur d'analyse est autorisé dans `analysis/` : utiliser B–K pour identifier les manques et confronter les résultats, sans imposer la clôture des cases documentaires. Les suites de tests restent hors périmètre sans autorisation.
 
 ## A. Inventaire des programmes et gouvernance de la couverture
 
@@ -119,7 +119,7 @@ Ces critères restent ouverts pour la couverture et sa revue. Les [inventaires u
 
 1. **Relier partition, MIDI et son sur la même fenêtre** (B03–04, B08–09). Premier dossier fait dans [CM-342](courses/berklee/CM-342.md#cas-comparatif--aligner-laria-des-goldberg-entre-partition-midi-et-enregistrement-13-novembre-2026). Le [dossier COND-217](courses/berklee/COND-217.md#rubato-commun-et-décalage-entre-les-voix) ajoute une seconde interprétation et distingue carte de pulsation et décalage des voix (F05–07, I09).
 2. **Donner un contre-cas aux procédures déjà attestées.** Le dossier [retard/appoggiature](courses/berklee-online/OCOMP-250.md#retard-et-appoggiature-sur-une-même-dissonance) est fait (D01–02). Le [dossier sentence/période/hybride](courses/mcgill/MUTH-151.md#sentence-période-et-hybride-en-huit-mesures) est aussi fait (E05–06). Le [dossier grille et voicing jazz](courses/berklee/AR-228.md#même-grille-autres-rôles-de-pupitre) complète ce lot (C15/G19). Garder les analyses dans leurs fiches, avec un renvoi au bilan seulement.
-3. **Suivre une œuvre au-delà de ses extraits** (K02–04, K13). Premier dossier continu réalisé dans [OLART-234](courses/berklee-online/OLART-234.md#cas-intégrateur--du-premier-appui-à-la-dernière-cadence-dans-laria-des-goldberg-13-novembre-2026). Transfert documenté sur [les 64 mesures de Voiles](courses/berklee-online/OCOMP-367.md#cas-intégrateur--les-64-mesures-de-voiles-14-novembre-2026). Garder séparés les repères des couches, des collections, des motifs et de la prise. Transfert ensuite vérifié sur [le mouvement II du quatuor op. 76 no 3 de Haydn](courses/berklee-online/OLART-234.md#cas-intégrateur--le-thème-passe-entre-les-quatre-cordes-chez-haydn). Séparer aussi la piste, le rôle, le registre et le relief audible, sans ouvrir la phase moteur.
+3. **Suivre une œuvre au-delà de ses extraits** (K02–04, K13). Premier dossier continu réalisé dans [OLART-234](courses/berklee-online/OLART-234.md#cas-intégrateur--du-premier-appui-à-la-dernière-cadence-dans-laria-des-goldberg-13-novembre-2026). Transfert documenté sur [les 64 mesures de Voiles](courses/berklee-online/OCOMP-367.md#cas-intégrateur--les-64-mesures-de-voiles-14-novembre-2026). Garder séparés les repères des couches, des collections, des motifs et de la prise. Transfert ensuite vérifié sur [le mouvement II du quatuor op. 76 no 3 de Haydn](courses/berklee-online/OLART-234.md#cas-intégrateur--le-thème-passe-entre-les-quatre-cordes-chez-haydn). Séparer aussi la piste, le rôle, le registre et le relief audible ; réutiliser ces dossiers pour le moteur autorisé.
 
 Ce tri conduit à **21 questions étayées, aucune partielle ni au statut « À monter »** dans cet échantillon. Il ne justifie pas un pourcentage de maîtrise du projet. Les lacunes de preuve de cours restent gérées séparément, et l'ordre ci-dessus ne requiert pas de rouvrir les 22 recherches de syllabus bloquées.
 
@@ -322,10 +322,10 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 
 ## L. Porte de passage à la composition (verrouillée)
 
-- [ ] L01 — Toutes les matrices des trois programmes, y compris **tous les choix et cours optionnels apportant un savoir pertinent**, même hors parcours diplômant unique, sont complètes, datées et auditées ; les exclusions sont justifiées cours par cours.
+- [ ] L01 — Toute la matière musicale disponible des programmes et options pertinents est prise en compte ; les lacunes de source et exclusions sont explicites. L'impossibilité d'obtenir un syllabus n'est pas une dette de développement à combler artificiellement.
 - [ ] L02 — La base de connaissances unifiée est effectivement constituée et exploitée par l'analyse ; toutes les compétences B–J pertinentes sont évaluées avec preuves et limites acceptées par les experts ; aucun « ça devrait marcher ».
 - [ ] L03 — L'analyse intégrée K a réussi sur des œuvres **jamais utilisées** pour ajuster les règles, avec protocole d'écoute où nécessaire.
 - [ ] L04 — Un rapport expose honnêtement les compétences humaines non représentables et explique si elles bloquent toujours l'exhaustivité demandée.
 - [ ] L05 — Léon approuve explicitement la levée du verrou, après examen du rapport scientifique et musicologique.
 
-Les portes L01–L05 restent fermées pour la composition générative de production. Les activités courantes sont les fiches et exemples pédagogiques, leur présentation web et les corpus, selon les consignes de reprise.
+Les portes L01–L05 encadrent exclusivement la composition générative de production, et non le développement du moteur analytique. Les compétences et cas ci-dessus alimentent le chantier principal selon les [consignes d'analyse](../analysis/AGENTS.md).

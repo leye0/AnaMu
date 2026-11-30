@@ -115,7 +115,7 @@ de savoir n'est pas nécessairement acyclique. Une conclusion retenue
 doit toutefois avoir un appui **extérieur** à une boucle de justification.
 Les reprises sont bornées, versionnées et explicables.
 
-## 5. Calibration contrastée avant extraction massive
+## 5. Cas discriminants à réutiliser
 
 | Cas | Fiches sources consultées | Problème discriminant et preuve manquante |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ Les reprises sont bornées, versionnées et explicables.
 | Percussion | CM-343 | Événement GM ≠ effectif, baguette, amortissement ni résonance réelle |
 | Musique de jeu | MUS-2327 | Retour de thème ≠ boucle intégrale ni déclenchement ; chronologie de jeu nécessaire |
 
-Ce sont des **familles de calibration**, non huit capacités déjà livrées.
+Ce sont des **familles de cas réutilisables**, non huit capacités déjà livrées. Elles ne constituent pas une étape préalable.
 Leur rôle est de faire apparaître les failles d'un schéma centré uniquement
 sur l'harmonie tonale.
 
@@ -146,7 +146,7 @@ Un savoir historique conserve un rôle, même si sa voie opérationnelle
 est documentaire et humaine. Ne pas calculer un pourcentage unique de
 « compréhension » en mélangeant ces états.
 
-## 7. Critères d'entrée en P4/P5
+## 7. Propriétés attendues des parcours analytiques
 
 Premier parcours « fonction d'une verticale » :
 - deux lectures rivales, non fusionnées ;
@@ -161,5 +161,4 @@ avec résultat **partiellement bloqué** plutôt qu'un faux diagnostic.
 Le même ordonnanceur doit respecter leurs routes, sans exiger de MIDI
 quand ce média n'est pas pertinent.
 
-La mise en production d'un véritable planificateur et la validation
-musicologique des conclusions sont ultérieures à ce contrat.
+Ce contrat guide les opérations intégrées au fur et à mesure du développement ; il ne conditionne pas leur lancement. La validation musicologique indépendante reste distincte de l'exécution.

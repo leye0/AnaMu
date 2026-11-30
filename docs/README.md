@@ -1,6 +1,6 @@
 # Documentation AnaMu
 
-Les [consignes de reprise](../AGENTS.md), l'[état courant](STATUS.md) et le [TODO unique](todo-university-coverage.md) définissent le travail en cours. Les inventaires et lots de sources ci-dessous conservent la provenance; leurs anciens bilans ne sont pas des instructions actives.
+Les [consignes de reprise](../AGENTS.md) et [le plan opérationnel du moteur](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) définissent le travail en cours. L'[état courant](STATUS.md) et le [référentiel des compétences et tâches pédagogiques](todo-university-coverage.md) fournissent les sources, cas et lacunes. Les inventaires et lots de sources ci-dessous conservent la provenance; leurs anciens bilans ne sont pas des instructions actives.
 
 ## Volet indépendant d’analyse
 

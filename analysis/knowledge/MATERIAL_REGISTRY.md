@@ -1,5 +1,7 @@
 # Registre maintenable des matières (première implémentation)
 
+Ce registre est un support facultatif de provenance et maintenance. Le [plan opérationnel](../planning/PLAN_RAISONNEMENT_MUSICAL.md) ne requiert pas de clôturer ni de décrire toutes les unités avant d'intégrer une capacité. Les compteurs ci-dessous décrivent le registre, pas l'avancement musical.
+
 Le [manifeste P1](source-manifest.json) a figé les 530 documents connus
 (424 fiches, 76 références, 30 JSON), et ce registre réalise **une calibration
 de P2a** du [plan de mapping](../planning/MAPPING_MATIERE.md). Une première
@@ -161,20 +163,7 @@ Un changement de sens sous le même ancrage est **détecté comme changement
 textuel**, mais pas interprété automatiquement. Inversement, une réécriture
 à sens égal réclame elle aussi une revue. Cette prudence est intentionnelle.
 
-### À faire après la première exécution
+### Maintenance à la demande
 
-- Contrôler les compteurs de documents et le nombre réel d'unités candidates.
-- Inspecter la qualité du découpage sur des fiches de nature contrastée
-  (harmonie, contexte historique, timbre, percussion, etc.), puis subdiviser ou
-  fusionner **éditorialement**, avec conservation des identités.
-- Rédiger et relire progressivement les descriptions selon les sources ;
-  distinguer la notice officielle de l'étude comparatrice AnaMu.
-- Renseigner les contributions matière–concept/assertion de façon motivée,
-  avec état de revue, aspects couverts, contexte et preuve. Le mapping vide
-  n'est **pas** une couverture analytique complète.
-- Ne commencer le placement syntagmatique, paradigmatique et hiérarchique
-  qu'après ces rapprochements traçables.
+Utiliser les commandes ci-dessus lorsqu'une source ou un rattachement doit être actualisé, ou lorsqu'une capacité bénéficie d'une provenance plus précise. Préserver les identités et décisions existantes. Les contrôles du registre ne sont ni une file de tâches du moteur ni un préalable à l'analyse musicale. L'audit complet antérieurement non exécuté reste une limite du registre, pas un blocage du développement analytique.
 
-Aucun test automatisé, workflow ou validation musicologique n'est ajouté
-par cette première implémentation. Un parcours réel de génération et une
-revue de son résultat sur le dépôt complet restent nécessaires.

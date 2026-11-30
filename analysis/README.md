@@ -8,7 +8,7 @@ Ce volet commence la réunion de **tous les cours et connaissances disponibles**
 
 Le [plan directeur de cartographie et de raisonnement musical](planning/PLAN_RAISONNEMENT_MUSICAL.md), établi le 22 novembre 2026, organise la suite : extraction de tous les concepts, relations syntagmatiques et paradigmatiques, contextes historiques et culturels, hiérarchies et ordre conditionnel d’application. Il distingue la connaissance à représenter des mécanismes déjà disponibles ci-dessous.
 
-Le [référentiel de matière et ses deux mappings](planning/MAPPING_MATIERE.md) précise la couche préalable : décrire et maintenir les contenus, puis les relier au raisonnement. Un exemple JSON accompagne cette proposition.
+Le [référentiel de matière et ses deux mappings](planning/MAPPING_MATIERE.md) décrit un outil de support facultatif : décrire et maintenir les contenus, puis les relier au raisonnement. Un exemple JSON accompagne cette proposition.
 
 Le [registre maintenable des unités de matière](knowledge/MATERIAL_REGISTRY.md) représente les **530 documents du manifeste** (424 fiches, 76 références Markdown, 30 JSON) : 7 323 unités documentaires candidates, dont 4 416 sections Markdown et 2 907 enregistrements JSON. Les 29 descriptions vérifiées sur leurs passages sont conservées ; les contributions analytiques sont au nombre de 90 (77 liens proposés vers des concepts et 13 contributions vers 10 sens non réconciliés). Le [harnais d'extraction](knowledge/EXTRACTION_HARNESS.md) distingue 80 mentions, 179 assertions candidates, 62 dispositions explicites de passage, dont 50 extractions closes à l'échelle du passage et deux fragments documentaires clos sans assertion. 113 assertions sont ancrées dans un extrait exact ; 29 mentions nomment un sujet non réconcilié sans lien canonique. La représentation documentaire complète ne vaut ni compréhension ni compétence musicale. L'audit Python complet du catalogue reste à exécuter sur un checkout intégral.
 
@@ -71,13 +71,9 @@ Les options `--audio`, `--score`, `--lyrics`, `--context` enregistrent la prése
 
 ## Étendre la connaissance et les mécanismes
 
-1. Prendre un apprentissage documenté dans un cours encore peu ou pas relié du tableau de couverture.
-2. Délimiter une unité de connaissance : définition, question analytique, entrées nécessaires, faits observables, interprétations concurrentes et conditions d'échec.
-3. Vérifier les sources précises et leurs différences de contexte. Réutiliser ou rapprocher un concept existant seulement sur une justification musicale; conserver les variantes stylistiques et les contradictions.
-4. Mettre à jour `knowledge/concepts.json`. Une source absente, une section ambiguë, un identifiant dupliqué ou un cycle de prérequis arrête la compilation.
-5. Ajouter un mécanisme générique avec un contrat étroit. Relier ses observations aux événements et aux concepts concernés; ne pas attribuer une fonction par un simple nom d'accord.
-6. Rejouer un parcours réel, confronter le cas et ses limites aux sources puis actualiser l'inventaire. La validation musicale indépendante reste distincte de l'exécution du logiciel.
+Suivre les [consignes normatives](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). Lire des ensembles cohérents de fiches et synthèses ; en tirer les connaissances distinctes, procédures, interactions et variantes de contexte. Réutiliser les opérations existantes et intégrer les nouvelles au moteur, puis exécuter un parcours musical réel autorisé. Relier les résultats à des sources et événements pertinents, sans imposer le harnais d'extraction. Exposer les manques de données ou de capacités. Mesurer les capacités effectivement disponibles et les phénomènes interprétés, non les fragments clos.
 
-Les prochains développements concernent le rapprochement de davantage d'apprentissages, les dépendances entre voix, harmonie et phrase, puis les adaptateurs de partition, d'audio, de paroles et de contexte. La génération de compositions de production reste hors de ce volet.
+Les prochains développements sont les relations entre voix, sonorités, basses, harmonie et phrasé, ainsi que les adaptateurs partition, audio, paroles et contexte nécessaires aux autres domaines. Ne pas réduire la matière aux phénomènes faciles à coder en MIDI. Les connaissances doivent être réutilisables pour la composition ultérieure, dont la génération de production reste verrouillée.
 
-Les [rapports de démonstration](examples/) montrent la portée réelle de cette première version. Ils ne constituent pas une expertise humaine ou une évaluation indépendante du moteur.
+Les [rapports de démonstration](examples/) montrent la portée réelle de cette première version ; ils ne constituent pas une expertise indépendante.
+

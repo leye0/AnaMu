@@ -2,7 +2,7 @@
 
 **Précision du plan directeur · 22 novembre 2026.**
 
-Léon propose de structurer d'abord la matière que nous possédons, pour l'identifier, la décrire et la maintenir facilement, puis de construire un autre mapping entre cette matière et l'organisation analytique. Cette couche devient un préalable explicite à l'extraction à grande échelle.
+Léon propose de structurer d'abord la matière que nous possédons, pour l'identifier, la décrire et la maintenir facilement, puis de construire un autre mapping entre cette matière et l'organisation analytique. Cette couche est un outil de maintenance et de provenance, non un préalable au développement analytique.
 
 ## 1. Deux mappings distincts, reliés par une identité stable
 
@@ -110,16 +110,9 @@ Pour modifier une explication, on modifie sa source ; pour améliorer son identi
 
 Les vérifications futures porteront sur les identités uniques, références résolues, cycles de regroupement éditorial, attributions, révisions et absences de liens orphelins. Elles ne constituent pas des preuves de justesse musicale. Aucun validateur ou test n'est ajouté par cette précision de conception.
 
-## 6. Place dans le plan et prochain travail
+## 6. Place dans le développement
 
-Le mapping documentaire est une **première couche de structuration**, avant la réconciliation globale des concepts. On peut le renseigner progressivement sur tout le corpus et en tirer un tableau des matières navigable, même avant que chaque contribution analytique soit établie.
+Le mapping reste disponible pour les connaissances et capacités qui en bénéficient. L'entretenir au besoin, automatiser les rattachements documentaires fiables, conserver les identités et éviter les duplications. L'intégration d'une connaissance étayée au moteur n'exige ni découpage exhaustif, ni description de chaque unité, ni clôture du harnais.
 
-- **P0** : préciser le contrat de matière et les deux mappings avec les autres objets du plan.
-- **P1** : figer les sources et les identités des documents.
-- **P2a** : identifier, décrire et délimiter toutes les unités de matière ; créer leurs rattachements aux cours et aux documents transversaux.
-- **P2b** : extraire les mentions et assertions depuis ces unités, tout en qualifiant les contenus qui n'ont pas encore de matière résolue.
-- **P3** : établir les contributions matière–concepts/assertions puis leur place dans le raisonnement, avec revue et limites explicites.
+Le [plan opérationnel](PLAN_RAISONNEMENT_MUSICAL.md) définit la seule progression active : ensembles cohérents de connaissances, opérations intégrées et analyses réelles. Les anciens états P0–P3 décrivent la provenance des travaux existants, non des étapes obligatoires.
 
-Le suivi doit montrer, séparément, couverture des sources, matières identifiées, descriptions revues, extraction détaillée et contributions analytiques. Un cours peut avoir une table de matières bien structurée sans que ses concepts soient tous réconciliés ; cette distinction reste visible.
-
-Le critère attendu est simple : **pouvoir retrouver et modifier chaque contenu sans casser son identité, puis expliquer à quels éléments de notre organisation analytique il contribue et pourquoi.**
