@@ -395,6 +395,19 @@ def markdown_report(report):
                                     for x in candidates)
                 lines.append(f"  - Réalisation {i}, ticks {p['span_ticks']} : {len(p['note_ids'])} attaques ; "
                              f"collections terminales compatibles : {targets or 'non établies'}.")
+    lines += ["", "## Entrées déplacées sur un fond invariant", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "displaced_layer_entry":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Couche {c['displaced_layer']}, {c['displaced_attack_count']} attaques : "
+                         f"déplacement de {c['onset_shift_ticks']:+d} ticks ; "
+                         f"{c['background_attack_count']} attaques du fond identiques.")
+            for occurrence in (c["first"], c["second"]):
+                lines.append(f"  - Passage {occurrence['span_ticks']}, entrée au tick {occurrence['entry_tick']}.")
+                for snapshot in occurrence["background_at_compared_offsets"]:
+                    keys = ", ".join(names[pc] for pc in snapshot["pitch_classes"]) or "aucune touche active"
+                    lines.append(f"    - Fond au tick {snapshot['tick']} : {keys}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

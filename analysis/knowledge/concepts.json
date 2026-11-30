@@ -1674,6 +1674,45 @@
         "harmony.cadence",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "form.displaced_layer_entry",
+      "name": "Déplacement d'une entrée sur un fond invariant",
+      "definition": "Un même dessin peut être déplacé temporellement par rapport à un fond dont les événements restent identiques. La comparaison des touches actives du fond aux deux dates distingue le placement de l'entrée du contexte harmonique.",
+      "question": "Quelle couche est déplacée, de combien, et quelles hauteurs du fond sont effectivement actives aux dates comparées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Quand un pupitre annonce le retour avant les autres",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Une attaque peut finir une phrase et en lancer une autre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Passages de même longueur en mesures complètes, séparés par au moins une mesure sans touches actives; les notes tenues sans nouvelles attaques sont conservées. Appariement non ambigu, pas de notes tronquées.",
+        "Une seule couche déplacée par translation temporelle exacte; les autres conservent toutes leurs commandes de notes. Pas de transposition ou modification des durées.",
+        "Les hauteurs actives du fond ne certifient ni fonction, ni tonalité, ni identité thématique; une paire de classes ne suffit pas à établir un accord. La résonance acoustique et la saillance restent hors de ce contrat."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "harmony.sonority",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "motif.thematic_identity",
+        "harmony.function"
+      ]
     }
   ]
 }

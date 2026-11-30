@@ -119,6 +119,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `contrast_relations.py` reconnaît quatre combinaisons effectivement observées de deux changements de profils mesure/couche disjoints. Il réutilise les relations tonales pour comparer une collection d'attaques distribuées de préparation et le premier groupe d'attaques de la dernière mesure; ces indices ne certifient pas une cadence. `contrast_observations.py` conserve les événements et compare les commandes des états répétés. Voir [le parcours OLART-234](examples/independent-profile-contrasts.md).
 
+## Entrées déplacées sur un fond invariant
+
+`placement_relations.py` compare les profils de commandes de deux réalisations : une couche doit se déplacer par translation exacte tandis que le fond reste invariant. `placement_observations.py` délimite les passages par les mesures avec activité de touches, y compris les tenues sans réattaque, puis compare les touches actives du fond aux deux dates. Voir [le parcours OLART-234](examples/displaced-layer-entry.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

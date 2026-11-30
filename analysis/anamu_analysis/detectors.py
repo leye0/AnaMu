@@ -24,6 +24,7 @@ from .figuration_observations import figuration_observations
 from .continuation_observations import continuation_observations
 from .order_observations import order_observations
 from .contrast_observations import contrast_observations
+from .placement_observations import placement_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -483,6 +484,11 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["thematic identity", "intentional experimental design", "perceptual independence",
                     "simultaneous dominant sonority", "cadential function", "global tonality", "acoustic continuity"]))
+    for relation in placement_observations(rows, features):
+        result.append(finding("formal_context", "displaced_layer_entry", ["form.displaced_layer_entry"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["thematic identity", "instrument identity", "formal or tonal return",
+                    "harmonic function of incomplete pitch sets", "acoustic sustain", "perceived salience"]))
     return result
 
 
