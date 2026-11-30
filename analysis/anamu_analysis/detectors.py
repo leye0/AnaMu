@@ -20,6 +20,7 @@ from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
 from .relay_observations import relay_observations
 from .register_observations import register_observations
+from .figuration_observations import figuration_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -459,6 +460,11 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["voice separation", "harmonic bass function", "thematic identity",
                     "acoustic register", "intervening notes and sustained pitches"]))
+    for relation in figuration_observations(rows, features):
+        result.append(finding("formal_context", "anchor_preserving_figuration", ["motif.anchor_preserving_figuration"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["structural hierarchy", "melodic voice assignment", "ornament function",
+                    "perceived thematic identity", "acoustic sustain"]))
     return result
 
 

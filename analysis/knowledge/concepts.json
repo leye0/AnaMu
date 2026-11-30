@@ -1523,6 +1523,43 @@
         "orchestration.local_roles",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "motif.anchor_preserving_figuration",
+      "name": "Conservation des attaques d'appui sous ajout de figuration",
+      "definition": "Des réalisations peuvent conserver les attaques à des positions métriques explicites et ajouter ou retirer des attaques intercalaires. Les durées des appuis peuvent changer indépendamment.",
+      "question": "Quels appuis sont exactement conservés et quelles attaques intercalaires distinguent les deux réalisations ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Retrouver la tonique avant le thème — deux sonates de Beethoven",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Quand la même ligne devient la basse — Brahms, Symphonie no 4",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Profils d'attaques exacts par partition source, sur une grille de noires alignée au début des mesures complètes d'une région métrique. Au moins deux mesures non chevauchantes, inclusion des attaques hors grille dans un sens constant.",
+        "Une attaque sur la grille ne constitue pas nécessairement un appui structurel, une attaque intercalaire n'est pas nécessairement un ornement. La transposition, les déplacements d'appui et les modifications intercalaires non inclusives ne sont pas traités.",
+        "L'identité thématique, les voix et les fonctions harmoniques ne sont pas établies."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.cross_line_transformation"
+      ]
     }
   ]
 }

@@ -341,6 +341,17 @@ def markdown_report(report):
                 lines.append(f"  - {label} : {pair['pitch_affine_offset']:+d} demi-tons ; "
                              f"hauteurs {pair['source']['midi_keys']} → {pair['response']['midi_keys']} ; "
                              f"durées de touche conservées : {pair['all_key_durations_scale']}.")
+    lines += ["", "## Retours avec attaques intercalaires", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "anchor_preserving_figuration":
+            continue
+        for c in observation["candidate_interpretations"]:
+            a,b = c["first"],c["second"]
+            lines.append(f"- {a['span_ticks']} → {b['span_ticks']} : "
+                         f"{len(a['anchor_note_ids'])} attaques d'appui communes sur la grille de {c['grid_unit_ticks']} ticks ; "
+                         f"attaques intercalaires {len(a['interstitial_note_ids'])} → {len(b['interstitial_note_ids'])} ; "
+                         f"vélocités des appuis égales : {c['anchor_velocities_equal']}, "
+                         f"durées égales : {c['anchor_durations_equal']}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

@@ -103,6 +103,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `register_relations.py` réutilise les comparaisons affines du noyau mélodique pour reconnaître les permutations réciproques d'appuis graves et aigus par transposition d'octave. `register_observations.py` sélectionne uniquement les extrema uniques des attaques au début des mesures complètes, sans reconstruire une voix ni inférer une basse harmonique. Les durées sont évaluées séparément. Voir [le parcours OLART-234](examples/register-anchor-exchange.md).
 
+## Retours avec attaques intercalaires
+
+`figuration_relations.py` compare des profils d'attaques sur une grille explicite et l'inclusion des événements intercalaires. L'adaptateur `figuration_observations.py` réutilise les observations formelles et conserve les identifiants, les différences de vélocité et de durée. Le résultat ne déclare pas automatiquement les notes sur grille structurelles ni les notes intercalaires ornementales. Voir [le parcours OLART-234](examples/anchor-preserving-figuration.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :
