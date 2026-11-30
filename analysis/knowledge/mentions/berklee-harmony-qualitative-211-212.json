@@ -1,0 +1,1569 @@
+{
+  "schema_version": 1,
+  "extraction_contract": "passage_review_v2",
+  "input_commit": "bf93ec11e52402a573f1238c70b0468bb48ddd7b",
+  "edition": "berklee-harmony-qualitative-211-212",
+  "scope": "Six fragments de deuxième passe qualitative HR-211/HR-212. Extraction des méthodes et limites d'analyse depuis les applications AnaMu ; aucune nouvelle consultation des notices externes.",
+  "material_registry_path": "analysis/knowledge/materials/catalog.json",
+  "source_manifest_path": "analysis/knowledge/source-manifest.json",
+  "concept_registry_path": "analysis/knowledge/concepts.json",
+  "review_status": "assistant_source_checked_candidates_not_independently_validated",
+  "mentions": [
+    {
+      "id": "mention:berklee-harmony-qualitative-211-212:0001",
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "source_document_path": "docs/courses/berklee/HR-211.md",
+      "source_section_heading": "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution",
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "56bf006a79465a542c532d1457594fee0e91eb639e4ca20b61422b596773c733",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:3801027d808aade21dc93d98",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution"
+          ],
+          "start_line": 68,
+          "end_line": 77,
+          "subtree_end_line": 77
+        }
+      },
+      "label": "Substitution tritonique et notes-guides",
+      "language": "fr",
+      "attribution_role": "anamu_course_application",
+      "concept_sense_candidate": "harmony.function",
+      "candidate_sense_id": null,
+      "unresolved_subject": null,
+      "state": "assistant_source_checked_candidate",
+      "scope_note": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "candidate_assertion_ids": [
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0001",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0002",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0003",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0004"
+      ]
+    },
+    {
+      "id": "mention:berklee-harmony-qualitative-211-212:0002",
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "source_document_path": "docs/courses/berklee/HR-211.md",
+      "source_section_heading": "Q2 — Emprunt au mineur sous-dominant et contraste de couleur",
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "3faf57052f88170d0c31d1d91f13a4db3199069268696a522d521e26a6f18721",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:02cb56077768037fc0678b6d",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Emprunt au mineur sous-dominant et contraste de couleur"
+          ],
+          "start_line": 78,
+          "end_line": 87,
+          "subtree_end_line": 87
+        }
+      },
+      "label": "Emprunt au mineur sous-dominant",
+      "language": "fr",
+      "attribution_role": "anamu_course_application",
+      "concept_sense_candidate": "harmony.modal_mixture",
+      "candidate_sense_id": null,
+      "unresolved_subject": null,
+      "state": "assistant_source_checked_candidate",
+      "scope_note": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "candidate_assertion_ids": [
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0005",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0006",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0007",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0008"
+      ]
+    },
+    {
+      "id": "mention:berklee-harmony-qualitative-211-212:0003",
+      "material_id": "material:0000044",
+      "reviewed_material_revision": 1,
+      "source_document_path": "docs/courses/berklee/HR-211.md",
+      "source_section_heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "ca7e2a02ba924fbcc95efbed06539891b01741dca720c6be9cf2914f5985d803",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:9db5a674ca4ccb6d2b607e39",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole"
+          ],
+          "start_line": 88,
+          "end_line": 100,
+          "subtree_end_line": 100
+        }
+      },
+      "label": "Choix accord–gamme contextualisé",
+      "language": "fr",
+      "attribution_role": "anamu_course_application",
+      "concept_sense_candidate": null,
+      "candidate_sense_id": null,
+      "unresolved_subject": "Choix accord–gamme contextualisé",
+      "state": "assistant_source_checked_candidate",
+      "scope_note": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "candidate_assertion_ids": [
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0009",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0010",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0011",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0012"
+      ]
+    },
+    {
+      "id": "mention:berklee-harmony-qualitative-211-212:0004",
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "source_document_path": "docs/courses/berklee/HR-212.md",
+      "source_section_heading": "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts",
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "9019068c758a05f8eeab7af39a333eb1900537a4f9a34e817fd5879ef907d9fa",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:74e4411737efbfb85eb32438",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts"
+          ],
+          "start_line": 56,
+          "end_line": 65,
+          "subtree_end_line": 65
+        }
+      },
+      "label": "Dominante détournée et dominante non fonctionnelle",
+      "language": "fr",
+      "attribution_role": "anamu_course_application",
+      "concept_sense_candidate": "harmony.function",
+      "candidate_sense_id": null,
+      "unresolved_subject": null,
+      "state": "assistant_source_checked_candidate",
+      "scope_note": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "candidate_assertion_ids": [
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0013",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0014",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0015",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0016"
+      ]
+    },
+    {
+      "id": "mention:berklee-harmony-qualitative-211-212:0005",
+      "material_id": "material:0000059",
+      "reviewed_material_revision": 1,
+      "source_document_path": "docs/courses/berklee/HR-212.md",
+      "source_section_heading": "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture",
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "ed46443f01e8e2dec23bec30adc22719a2ec8c9708bcd1975601cf78a2e24948",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:83dd56addd85e20b8d7fec38",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture"
+          ],
+          "start_line": 66,
+          "end_line": 75,
+          "subtree_end_line": 75
+        }
+      },
+      "label": "Pédale harmonique et ostinato",
+      "language": "fr",
+      "attribution_role": "anamu_course_application",
+      "concept_sense_candidate": null,
+      "candidate_sense_id": null,
+      "unresolved_subject": "Pédale harmonique et ostinato",
+      "state": "assistant_source_checked_candidate",
+      "scope_note": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "candidate_assertion_ids": [
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0017",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0018",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0019",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0020"
+      ]
+    },
+    {
+      "id": "mention:berklee-harmony-qualitative-211-212:0006",
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "source_document_path": "docs/courses/berklee/HR-212.md",
+      "source_section_heading": "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients",
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "label": "Accords composites et structures constantes",
+      "language": "fr",
+      "attribution_role": "anamu_course_application",
+      "concept_sense_candidate": null,
+      "candidate_sense_id": null,
+      "unresolved_subject": "Accords composites et structures constantes",
+      "state": "assistant_source_checked_candidate",
+      "scope_note": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "candidate_assertion_ids": [
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0021",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0022",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0023",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0024",
+        "candidate-assertion:berklee-harmony-qualitative-211-212:0025"
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0001",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0001",
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q1-guide-tones",
+      "polarity": "method",
+      "statement": "Comparer les tierces et septièmes des deux dominantes en hauteurs de concert ; G7 et D♭7 partagent fa et si/do♭ enharmoniquement.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "pitch_classes_provided",
+        "score_note_events_verified"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "56bf006a79465a542c532d1457594fee0e91eb639e4ca20b61422b596773c733",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:3801027d808aade21dc93d98",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution"
+          ],
+          "start_line": 68,
+          "end_line": 77,
+          "subtree_end_line": 77
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 292,
+        "end_codepoint_exclusive": 397,
+        "excerpt_sha256": "6fed88aa5dd55d4a79c31300af2240c1f1eeadfb823ed9ea99fffd5abcbfd9d8"
+      },
+      "applicability_conditions": "Deux voicings candidats dans les cycles comparés.",
+      "inference_limit": "L'identité des classes n'établit pas l'identité des accords ou leur fonction.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0002",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0001",
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q1-resolution",
+      "polarity": "conditional",
+      "statement": "Évaluer la substitution de V par ♭II7 à l'aide de la basse ré♭→do et du contexte cadentiel.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "bass_trajectory_annotated",
+        "tonal_frame_declared",
+        "phrase_context_annotated",
+        "previous_next_harmony_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "56bf006a79465a542c532d1457594fee0e91eb639e4ca20b61422b596773c733",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:3801027d808aade21dc93d98",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution"
+          ],
+          "start_line": 68,
+          "end_line": 77,
+          "subtree_end_line": 77
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 398,
+        "end_codepoint_exclusive": 494,
+        "excerpt_sha256": "9338b75f9c14f2062b7a9710d6e3b591317a105d56932a604989c3ea94f1ef06"
+      },
+      "applicability_conditions": "Progressions comparables en do.",
+      "inference_limit": "La trajectoire isolée ne démontre pas la fonction.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0003",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0001",
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q1-chromatic-false-positive",
+      "polarity": "negative",
+      "statement": "Ne pas assimiler toute paire d'accords chromatiques à une substitution tritonique.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "tonal_frame_declared",
+        "previous_next_harmony_annotated",
+        "score_note_events_verified"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "56bf006a79465a542c532d1457594fee0e91eb639e4ca20b61422b596773c733",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:3801027d808aade21dc93d98",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution"
+          ],
+          "start_line": 68,
+          "end_line": 77,
+          "subtree_end_line": 77
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 831,
+        "end_codepoint_exclusive": 1009,
+        "excerpt_sha256": "f05e858944a5f1058ec7d8d1b73a6522518b707021dec9bcde303f01429ecd49"
+      },
+      "applicability_conditions": "Candidat évalué dans une lecture harmonique tonale.",
+      "inference_limit": "Les hauteurs MIDI seules ne donnent pas l'orthographe harmonique.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0004",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0001",
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q1-controlled-comparison",
+      "polarity": "method",
+      "statement": "Comparer deux cadences à thème commun en contrôlant les notes-guides et en documentant l'écoute.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "voice_leading_annotated",
+        "audition_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "56bf006a79465a542c532d1457594fee0e91eb639e4ca20b61422b596773c733",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:3801027d808aade21dc93d98",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution"
+          ],
+          "start_line": 68,
+          "end_line": 77,
+          "subtree_end_line": 77
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 633,
+        "end_codepoint_exclusive": 788,
+        "excerpt_sha256": "e0b52e6a6545e5e5d6367a8166e093c13241b82e5efa51f650bf5f1f2ba058d4"
+      },
+      "applicability_conditions": "Comparaison pédagogique G7/D♭7 à thème conservé.",
+      "inference_limit": "Le protocole ne fournit aucun résultat perceptif acquis.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0005",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0002",
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q2-modal-mixture",
+      "polarity": "method",
+      "statement": "En do majeur, relever l'altération de la et le comportement de l'accord mineur sous-dominant par rapport à I ou V.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "pitch_classes_provided",
+        "tonal_frame_declared",
+        "previous_next_harmony_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "3faf57052f88170d0c31d1d91f13a4db3199069268696a522d521e26a6f18721",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:02cb56077768037fc0678b6d",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Emprunt au mineur sous-dominant et contraste de couleur"
+          ],
+          "start_line": 78,
+          "end_line": 87,
+          "subtree_end_line": 87
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 167,
+        "end_codepoint_exclusive": 345,
+        "excerpt_sha256": "a42b6e25035a481009f13c76623432b157b492265c932ea4e4790ee3f44030b6"
+      },
+      "applicability_conditions": "Centre do majeur établi comme hypothèse de lecture.",
+      "inference_limit": "Une seule altération ne suffit pas.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0006",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0002",
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q2-modulation-contrast",
+      "polarity": "method",
+      "statement": "Distinguer emprunt et modulation en recherchant durée, cadence et confirmation d'un nouveau centre.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "tonal_frame_declared",
+        "previous_next_harmony_annotated",
+        "phrase_context_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "3faf57052f88170d0c31d1d91f13a4db3199069268696a522d521e26a6f18721",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:02cb56077768037fc0678b6d",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Emprunt au mineur sous-dominant et contraste de couleur"
+          ],
+          "start_line": 78,
+          "end_line": 87,
+          "subtree_end_line": 87
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 346,
+        "end_codepoint_exclusive": 462,
+        "excerpt_sha256": "a34c06ebe5aada7e7c9c4d2ed493f8e1bfa881807dfaee12834b5fa55093badd"
+      },
+      "applicability_conditions": "Alternatives d'analyse tonale.",
+      "inference_limit": "La seule présence de Fm ne confirme pas une modulation.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0007",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0002",
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q2-colour-comparison",
+      "polarity": "method",
+      "statement": "Comparer I–IV–I et I–iv–I sur une même mélodie, avec résolution la♭→sol et écoute.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "voice_leading_annotated",
+        "audition_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "3faf57052f88170d0c31d1d91f13a4db3199069268696a522d521e26a6f18721",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:02cb56077768037fc0678b6d",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Emprunt au mineur sous-dominant et contraste de couleur"
+          ],
+          "start_line": 78,
+          "end_line": 87,
+          "subtree_end_line": 87
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 626,
+        "end_codepoint_exclusive": 730,
+        "excerpt_sha256": "0e68357d550f38d46dbed6cbffcbf76a9ba05a87dc921f65453c7bf574f27da2"
+      },
+      "applicability_conditions": "Comparaison pédagogique proposée par la fiche.",
+      "inference_limit": "Aucune émotion fixe ni perception mesurée n'en découle.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0008",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0002",
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q2-example-boundary",
+      "polarity": "negative",
+      "statement": "Ne pas citer le MIDI initial HR-211 comme démonstration de l'emprunt modal.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "midi_note_events_verified"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "3faf57052f88170d0c31d1d91f13a4db3199069268696a522d521e26a6f18721",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:02cb56077768037fc0678b6d",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Emprunt au mineur sous-dominant et contraste de couleur"
+          ],
+          "start_line": 78,
+          "end_line": 87,
+          "subtree_end_line": 87
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 773,
+        "end_codepoint_exclusive": 857,
+        "excerpt_sha256": "2738d934932b04dc48368dc03f8d9c6aea8f47fcaa497b3adc09382afbb4c943"
+      },
+      "applicability_conditions": "Fichier exemple initial désigné dans le passage, non les études postérieures.",
+      "inference_limit": "La présence du fichier ne valide pas ce mécanisme.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0009",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0003",
+      "material_id": "material:0000044",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q3-candidate-collections",
+      "polarity": "method",
+      "statement": "Comparer les collections candidates à l'aide des tensions, notes accentuées et approches chromatiques dans le contexte du voicing.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "pitch_classes_provided",
+        "previous_next_harmony_annotated",
+        "tonal_frame_declared",
+        "score_note_events_verified"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "ca7e2a02ba924fbcc95efbed06539891b01741dca720c6be9cf2914f5985d803",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:9db5a674ca4ccb6d2b607e39",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole"
+          ],
+          "start_line": 88,
+          "end_line": 100,
+          "subtree_end_line": 100
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 225,
+        "end_codepoint_exclusive": 394,
+        "excerpt_sha256": "38b73e8039fbb0fbffe85795ef3b8e15e33a2794f029fdc587794bb323c281f0"
+      },
+      "applicability_conditions": "Grille et mélodie accessibles.",
+      "inference_limit": "Ne pas déduire une gamme unique du symbole.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0010",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0003",
+      "material_id": "material:0000044",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q3-context-disconfirmation",
+      "polarity": "counterexample",
+      "statement": "Vérifier si tonalité entendue, thème et registre contredisent une collection pourtant compatible en théorie.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "tonal_frame_declared",
+        "score_note_events_verified",
+        "audition_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "ca7e2a02ba924fbcc95efbed06539891b01741dca720c6be9cf2914f5985d803",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:9db5a674ca4ccb6d2b607e39",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole"
+          ],
+          "start_line": 88,
+          "end_line": 100,
+          "subtree_end_line": 100
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 395,
+        "end_codepoint_exclusive": 512,
+        "excerpt_sha256": "221bbd03ea4fc847623aed7f5d731042b6f758d3b5f62db134672278cbd62638"
+      },
+      "applicability_conditions": "Choix de gamme confronté au matériau entendu ou noté.",
+      "inference_limit": "La compatibilité abstraite n'est pas preuve d'usage.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0011",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0003",
+      "material_id": "material:0000044",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q3-symbol-limit",
+      "polarity": "negative",
+      "statement": "Maintenir le choix accord–gamme au statut hypothétique si seuls les symboles d'accord sont disponibles.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "score_note_events_verified"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "ca7e2a02ba924fbcc95efbed06539891b01741dca720c6be9cf2914f5985d803",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:9db5a674ca4ccb6d2b607e39",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole"
+          ],
+          "start_line": 88,
+          "end_line": 100,
+          "subtree_end_line": 100
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 806,
+        "end_codepoint_exclusive": 974,
+        "excerpt_sha256": "f1b91070a22b2e97096f490a37a25ff2c5a652bf4e82b126a65ae160a54a0031"
+      },
+      "applicability_conditions": "Absence de ligne mélodique ou de solo documenté.",
+      "inference_limit": "Aucune intention d'improvisation déductible du symbole.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0012",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0003",
+      "material_id": "material:0000044",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr211-q3-approach-comparison",
+      "polarity": "method",
+      "statement": "Comparer des variantes d'approches du V7 en gardant la cellule mélodique stable.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "voice_leading_annotated",
+        "audition_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "ca7e2a02ba924fbcc95efbed06539891b01741dca720c6be9cf2914f5985d803",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:9db5a674ca4ccb6d2b607e39",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole"
+          ],
+          "start_line": 88,
+          "end_line": 100,
+          "subtree_end_line": 100
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 609,
+        "end_codepoint_exclusive": 763,
+        "excerpt_sha256": "0678fa6d601e2bd7647215ef2dc1c525598844bd5d0bc0d923baaf83e4dd1b8e"
+      },
+      "applicability_conditions": "Comparaison pédagogique sur ii–V–I.",
+      "inference_limit": "L'évaluation musicale doit encore être recueillie.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0013",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0004",
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q1-deceptive-candidate",
+      "polarity": "conditional",
+      "statement": "Dans le contexte de do de l'exemple, G7→Am7 suggère une résolution déceptive.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "tonal_frame_declared",
+        "previous_next_harmony_annotated",
+        "phrase_context_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "9019068c758a05f8eeab7af39a333eb1900537a4f9a34e817fd5879ef907d9fa",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:74e4411737efbfb85eb32438",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts"
+          ],
+          "start_line": 56,
+          "end_line": 65,
+          "subtree_end_line": 65
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 243,
+        "end_codepoint_exclusive": 294,
+        "excerpt_sha256": "a65a90bcff75866c27f8c463f0d3bc1c95c12adc033ebcb1d3b31eeb620a39b8"
+      },
+      "applicability_conditions": "Centre do et contexte de phrase suffisamment établis.",
+      "inference_limit": "Une succession V7→vi ne prouve pas à elle seule une cadence.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0014",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0004",
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q1-nonfunctional",
+      "polarity": "method",
+      "statement": "Examiner séparément la possibilité d'une septième non fonctionnelle lorsque la trajectoire ou l'attente dominante manque.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "tonal_frame_declared",
+        "previous_next_harmony_annotated",
+        "phrase_context_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "9019068c758a05f8eeab7af39a333eb1900537a4f9a34e817fd5879ef907d9fa",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:74e4411737efbfb85eb32438",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts"
+          ],
+          "start_line": 56,
+          "end_line": 65,
+          "subtree_end_line": 65
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 358,
+        "end_codepoint_exclusive": 463,
+        "excerpt_sha256": "3e3c40233cb175c74af7012bde1c00ab8fa180d8190b750e909a104edd931f5a"
+      },
+      "applicability_conditions": "Accord de type 7 en contexte analysable.",
+      "inference_limit": "L'absence de résolution immédiate ne prouve pas automatiquement une fonction coloriste.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0015",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0004",
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q1-quality-not-function",
+      "polarity": "negative",
+      "statement": "Ne pas assigner une fonction à partir de la seule qualité majeure-septième mineure ; examiner forme et suite.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "pitch_classes_provided",
+        "previous_next_harmony_annotated",
+        "phrase_context_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "9019068c758a05f8eeab7af39a333eb1900537a4f9a34e817fd5879ef907d9fa",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:74e4411737efbfb85eb32438",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts"
+          ],
+          "start_line": 56,
+          "end_line": 65,
+          "subtree_end_line": 65
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 860,
+        "end_codepoint_exclusive": 1025,
+        "excerpt_sha256": "02a8960a69b015e88532f92661fa1a447b9cc41e9892ad940ca03b7854d7c01b"
+      },
+      "applicability_conditions": "Lectures fonctionnelles concurrentes.",
+      "inference_limit": "Le type d'accord reste distinct de la fonction.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0016",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0004",
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q1-listening-contrast",
+      "polarity": "method",
+      "statement": "Comparer une résolution détournée dans une phrase tonale à une chaîne de septièmes sans cadence documentée.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "tonal_frame_declared",
+        "phrase_context_annotated",
+        "audition_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "9019068c758a05f8eeab7af39a333eb1900537a4f9a34e817fd5879ef907d9fa",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:74e4411737efbfb85eb32438",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts"
+          ],
+          "start_line": 56,
+          "end_line": 65,
+          "subtree_end_line": 65
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 759,
+        "end_codepoint_exclusive": 817,
+        "excerpt_sha256": "fd01d25e1a33ac84f3ba7039a61501beffd45d6aac9b7baa3ace6f068207ee04"
+      },
+      "applicability_conditions": "Comparaison proposée des deux suites originales.",
+      "inference_limit": "Aucune attente perceptive effectivement mesurée.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0017",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0005",
+      "material_id": "material:0000059",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q2-pedal-observation",
+      "polarity": "method",
+      "statement": "Relever la stabilité du ré grave sous les quatre harmonies des mesures 5–8.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "midi_note_events_verified",
+        "bass_trajectory_annotated",
+        "previous_next_harmony_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "ed46443f01e8e2dec23bec30adc22719a2ec8c9708bcd1975601cf78a2e24948",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:83dd56addd85e20b8d7fec38",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture"
+          ],
+          "start_line": 66,
+          "end_line": 75,
+          "subtree_end_line": 75
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 180,
+        "end_codepoint_exclusive": 291,
+        "excerpt_sha256": "577c0340aa75cdfaa68fa61a57a268409c6ca7ded157e332ae437a59fb84813b"
+      },
+      "applicability_conditions": "Exemple HR-212, mesures 5–8.",
+      "inference_limit": "La description du cours n'est pas une nouvelle vérification du MIDI.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0018",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0005",
+      "material_id": "material:0000059",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q2-pedal-ostinato",
+      "polarity": "definition",
+      "statement": "Distinguer la pédale harmonique stable sous des harmonies changeantes de la récurrence périodique d'un contour ; examiner attaques et durées.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "midi_note_events_verified",
+        "previous_next_harmony_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "ed46443f01e8e2dec23bec30adc22719a2ec8c9708bcd1975601cf78a2e24948",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:83dd56addd85e20b8d7fec38",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture"
+          ],
+          "start_line": 66,
+          "end_line": 75,
+          "subtree_end_line": 75
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 292,
+        "end_codepoint_exclusive": 491,
+        "excerpt_sha256": "db230a1e8b2cf98ebaa655e5d71e26b13e1ebb8409d38272a7046295c50f9f75"
+      },
+      "applicability_conditions": "Observations temporelles de basse et strates harmoniques disponibles.",
+      "inference_limit": "Les deux mécanismes ne sont pas nécessairement exclusifs.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0019",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0005",
+      "material_id": "material:0000059",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q2-dorian-limit",
+      "polarity": "negative",
+      "statement": "Ne pas déduire le mode dorien d'un ré répété ; rechercher si naturel et stabilité du centre sur plusieurs phrases.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "pitch_classes_provided",
+        "tonal_frame_declared",
+        "phrase_context_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "ed46443f01e8e2dec23bec30adc22719a2ec8c9708bcd1975601cf78a2e24948",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:83dd56addd85e20b8d7fec38",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture"
+          ],
+          "start_line": 66,
+          "end_line": 75,
+          "subtree_end_line": 75
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 796,
+        "end_codepoint_exclusive": 989,
+        "excerpt_sha256": "2a35783cbcb542d35ce276eb0920ddd642230de14c10b79f2d676396dbebbf2a"
+      },
+      "applicability_conditions": "Hypothèse de modalité sur ré.",
+      "inference_limit": "Aucune identité stylistique déductible de la seule signature.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0020",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0005",
+      "material_id": "material:0000059",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q2-variant-protocol",
+      "polarity": "method",
+      "statement": "Comparer tenue continue et cellule réattaquée avec mêmes repères harmoniques.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "midi_note_events_verified",
+        "previous_next_harmony_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "ed46443f01e8e2dec23bec30adc22719a2ec8c9708bcd1975601cf78a2e24948",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:83dd56addd85e20b8d7fec38",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture"
+          ],
+          "start_line": 66,
+          "end_line": 75,
+          "subtree_end_line": 75
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 619,
+        "end_codepoint_exclusive": 753,
+        "excerpt_sha256": "5223f56fba9f212f5ab57f5cfd413d6660117e5b6f7dcec6b9920677668eb236"
+      },
+      "applicability_conditions": "Variantes pédagogiques à réaliser.",
+      "inference_limit": "Le protocole n'est pas un résultat d'écoute.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0021",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0006",
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q3-layer-separation",
+      "polarity": "method",
+      "statement": "Isoler les sous-accords par registre ou instrument et comparer leurs ensembles de classes de hauteurs entre mesures.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "score_note_events_verified",
+        "pitch_classes_provided"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 193,
+        "end_codepoint_exclusive": 341,
+        "excerpt_sha256": "64a1c10d7448d99dd881a4ad6699d09938e7715c09e83c13226c19b42b54fb16"
+      },
+      "applicability_conditions": "Partition documentant des strates distinctes.",
+      "inference_limit": "Le simple registre ne démontre pas deux accords indépendants.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0022",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0006",
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q3-constant-structure",
+      "polarity": "conditional",
+      "statement": "Exiger la conservation du gabarit intervallique du voicing pour proposer une structure constante.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "score_note_events_verified",
+        "pitch_classes_provided"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 342,
+        "end_codepoint_exclusive": 474,
+        "excerpt_sha256": "2ec04b0d55d0ae587efc09bfbf5db009e0378f4f47d8485c361ed1a23637b113"
+      },
+      "applicability_conditions": "Plusieurs réalisations comparables.",
+      "inference_limit": "La seule répétition de basse ne suffit pas.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0023",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0006",
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q3-polychord",
+      "polarity": "conditional",
+      "statement": "Exiger deux blocs identifiables pour proposer un polyaccord.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "score_note_events_verified",
+        "pitch_classes_provided"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 476,
+        "end_codepoint_exclusive": 547,
+        "excerpt_sha256": "57dc51772a3749504b943ee4643b87789e09746883be6bbc49105750fb850cfc"
+      },
+      "applicability_conditions": "Réalisation permettant d'observer les deux blocs.",
+      "inference_limit": "Une collection chromatique dense ne suffit pas.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0024",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0006",
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q3-example-limits",
+      "polarity": "negative",
+      "statement": "Ne pas traiter le MIDI initial à pédale comme preuve de polyaccords ou de structures constantes.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "midi_note_events_verified",
+        "score_note_events_verified"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 850,
+        "end_codepoint_exclusive": 1003,
+        "excerpt_sha256": "94348f36a2d3cfebf9bcc07dd56e72052dacf5c8247caa5d9ef0466464b3b2d8"
+      },
+      "applicability_conditions": "Exemple initial HR-212 désigné par la fiche.",
+      "inference_limit": "Ni l'exemple ni la densité ne valident les mécanismes.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    },
+    {
+      "id": "candidate-assertion:berklee-harmony-qualitative-211-212:0025",
+      "mention_id": "mention:berklee-harmony-qualitative-211-212:0006",
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "rule_key": "hr212-q3-layer-listening",
+      "polarity": "method",
+      "statement": "Comparer une strate supérieure transposée à gabarit constant avec la strate grave et documenter la lisibilité des couches.",
+      "scope": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "requires_evidence": [
+        "score_note_events_verified",
+        "audition_annotated"
+      ],
+      "review_state": "assistant_source_checked_candidate",
+      "source_role": "anamu_course_application",
+      "source_is_direct_citation": false,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "source_anchor": {
+        "kind": "exact_source_excerpt",
+        "start_codepoint": 684,
+        "end_codepoint_exclusive": 807,
+        "excerpt_sha256": "f52b3a1394082531548046f5f78598666e9dc6ac49bd5260ce0e12c0d07c0be2"
+      },
+      "applicability_conditions": "Miniature pédagogique à deux strates proposée.",
+      "inference_limit": "Aucune lisibilité perceptive garantie.",
+      "causal_claim": false,
+      "warning": "Candidate fondée sur ce passage, non règle universelle ni capacité validée."
+    }
+  ],
+  "passage_reviews": [
+    {
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "56bf006a79465a542c532d1457594fee0e91eb639e4ca20b61422b596773c733",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:3801027d808aade21dc93d98",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Substitution tritonique : préserver les notes-guides et vérifier la résolution"
+          ],
+          "start_line": 68,
+          "end_line": 77,
+          "subtree_end_line": 77
+        }
+      },
+      "disposition": "extraction_complete_for_passage",
+      "reason": "Procédure, conditions, contraste et limites du passage lus ; les exercices de composition sont retenus uniquement comme comparaisons proposées, pas comme validation.",
+      "review_state": "assistant_source_checked",
+      "remaining_questions": [],
+      "review_contract": "passage_review_v2",
+      "review_dimensions": {
+        "definitions": "not_present",
+        "methods": "examined",
+        "conditions": "examined",
+        "exceptions": "examined",
+        "counterexamples": "examined",
+        "source_attribution": "examined"
+      }
+    },
+    {
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "3faf57052f88170d0c31d1d91f13a4db3199069268696a522d521e26a6f18721",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:02cb56077768037fc0678b6d",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Emprunt au mineur sous-dominant et contraste de couleur"
+          ],
+          "start_line": 78,
+          "end_line": 87,
+          "subtree_end_line": 87
+        }
+      },
+      "disposition": "extraction_complete_for_passage",
+      "reason": "Procédure, conditions, contraste et limites du passage lus ; les exercices de composition sont retenus uniquement comme comparaisons proposées, pas comme validation.",
+      "review_state": "assistant_source_checked",
+      "remaining_questions": [],
+      "review_contract": "passage_review_v2",
+      "review_dimensions": {
+        "definitions": "not_present",
+        "methods": "examined",
+        "conditions": "examined",
+        "exceptions": "examined",
+        "counterexamples": "examined",
+        "source_attribution": "examined"
+      }
+    },
+    {
+      "material_id": "material:0000044",
+      "reviewed_material_revision": 1,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-211.md",
+        "document_sha256": "e5a375949d2fa338b712c09b21117c09baaec7b55ee57763f66240ac2db6f525",
+        "content_sha256": "ca7e2a02ba924fbcc95efbed06539891b01741dca720c6be9cf2914f5985d803",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:9db5a674ca4ccb6d2b607e39",
+          "heading_path": [
+            "HR-211 — Harmony 3",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole"
+          ],
+          "start_line": 88,
+          "end_line": 100,
+          "subtree_end_line": 100
+        }
+      },
+      "disposition": "extraction_complete_for_passage",
+      "reason": "Procédure, conditions, contraste et limites du passage lus ; les exercices de composition sont retenus uniquement comme comparaisons proposées, pas comme validation.",
+      "review_state": "assistant_source_checked",
+      "remaining_questions": [],
+      "review_contract": "passage_review_v2",
+      "review_dimensions": {
+        "definitions": "not_present",
+        "methods": "examined",
+        "conditions": "examined",
+        "exceptions": "examined",
+        "counterexamples": "examined",
+        "source_attribution": "examined"
+      }
+    },
+    {
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "9019068c758a05f8eeab7af39a333eb1900537a4f9a34e817fd5879ef907d9fa",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:74e4411737efbfb85eb32438",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts"
+          ],
+          "start_line": 56,
+          "end_line": 65,
+          "subtree_end_line": 65
+        }
+      },
+      "disposition": "extraction_complete_for_passage",
+      "reason": "Procédure, conditions, contraste et limites du passage lus ; les exercices de composition sont retenus uniquement comme comparaisons proposées, pas comme validation.",
+      "review_state": "assistant_source_checked",
+      "remaining_questions": [],
+      "review_contract": "passage_review_v2",
+      "review_dimensions": {
+        "definitions": "not_present",
+        "methods": "examined",
+        "conditions": "examined",
+        "exceptions": "examined",
+        "counterexamples": "examined",
+        "source_attribution": "examined"
+      }
+    },
+    {
+      "material_id": "material:0000059",
+      "reviewed_material_revision": 1,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "ed46443f01e8e2dec23bec30adc22719a2ec8c9708bcd1975601cf78a2e24948",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:83dd56addd85e20b8d7fec38",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q2 — Pédale répétée et ostinato : distinguer événement grave et mécanisme de texture"
+          ],
+          "start_line": 66,
+          "end_line": 75,
+          "subtree_end_line": 75
+        }
+      },
+      "disposition": "extraction_complete_for_passage",
+      "reason": "Procédure, conditions, contraste et limites du passage lus ; les exercices de composition sont retenus uniquement comme comparaisons proposées, pas comme validation.",
+      "review_state": "assistant_source_checked",
+      "remaining_questions": [],
+      "review_contract": "passage_review_v2",
+      "review_dimensions": {
+        "definitions": "examined",
+        "methods": "examined",
+        "conditions": "examined",
+        "exceptions": "examined",
+        "counterexamples": "examined",
+        "source_attribution": "examined"
+      }
+    },
+    {
+      "material_id": "material:0000060",
+      "reviewed_material_revision": 1,
+      "source_span": {
+        "document_path": "docs/courses/berklee/HR-212.md",
+        "document_sha256": "bc0ef5b6ec4f368c2f9b1a699d2b1439f9a246c68ac26e8aab2f98d5e3b3e863",
+        "content_sha256": "7e6ae94394cdee76d32fd086bfa36c674f28a001a0ec2be0f0ebb0b254bb8e72",
+        "locator": {
+          "kind": "markdown_fragment",
+          "anchor": "fragment:63351e0158b904468226c343",
+          "heading_path": [
+            "HR-212 — Harmony 4",
+            "Deuxième passe qualitative — harmonie avancée (12 novembre 2026)",
+            "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients"
+          ],
+          "start_line": 76,
+          "end_line": 88,
+          "subtree_end_line": 88
+        }
+      },
+      "disposition": "extraction_complete_for_passage",
+      "reason": "Procédure, conditions, contraste et limites du passage lus ; les exercices de composition sont retenus uniquement comme comparaisons proposées, pas comme validation.",
+      "review_state": "assistant_source_checked",
+      "remaining_questions": [],
+      "review_contract": "passage_review_v2",
+      "review_dimensions": {
+        "definitions": "examined",
+        "methods": "examined",
+        "conditions": "examined",
+        "exceptions": "examined",
+        "counterexamples": "examined",
+        "source_attribution": "examined"
+      }
+    }
+  ],
+  "coverage": {
+    "selected_material_units": 6,
+    "mentions": 6,
+    "candidate_assertions": 25,
+    "assertions_human_reviewed": 0
+  },
+  "revision_contract": "Review and claims expire when material revision or source span changes."
+}

@@ -1579,6 +1579,60 @@
       "justification": "Qualités d'accord et mouvement de fondamentales ; variante mineure.",
       "state": "assistant_source_checked_proposed_link",
       "does_not_establish": "Ni universel ni exclusivement jazz."
+    },
+    {
+      "id": "material-knowledge:0000088",
+      "material_id": "material:0000042",
+      "reviewed_material_revision": 1,
+      "target": {
+        "kind": "concept",
+        "id": "harmony.function",
+        "registry_path": "analysis/knowledge/concepts.json"
+      },
+      "contribution_kind": "provides_method",
+      "covered_aspects": [
+        "Comparer résolution, centre et notes-guides des dominantes candidates."
+      ],
+      "context": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "justification": "Comparer résolution, centre et notes-guides des dominantes candidates.",
+      "state": "assistant_source_checked_proposed_link",
+      "does_not_establish": "La similitude des notes-guides ne prouve pas la fonction."
+    },
+    {
+      "id": "material-knowledge:0000089",
+      "material_id": "material:0000043",
+      "reviewed_material_revision": 1,
+      "target": {
+        "kind": "concept",
+        "id": "harmony.modal_mixture",
+        "registry_path": "analysis/knowledge/concepts.json"
+      },
+      "contribution_kind": "provides_method",
+      "covered_aspects": [
+        "Comparer altération, trajectoire harmonique et stabilité du centre."
+      ],
+      "context": "Application analytique AnaMu dans la fiche Berklee HR-211, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "justification": "Comparer altération, trajectoire harmonique et stabilité du centre.",
+      "state": "assistant_source_checked_proposed_link",
+      "does_not_establish": "La présence de la♭ ne prouve pas à elle seule un emprunt."
+    },
+    {
+      "id": "material-knowledge:0000090",
+      "material_id": "material:0000058",
+      "reviewed_material_revision": 1,
+      "target": {
+        "kind": "concept",
+        "id": "harmony.function",
+        "registry_path": "analysis/knowledge/concepts.json"
+      },
+      "contribution_kind": "provides_method",
+      "covered_aspects": [
+        "Distinguer fonction déviée et qualité de septième non fonctionnelle."
+      ],
+      "context": "Application analytique AnaMu dans la fiche Berklee HR-212, deuxième passe qualitative du 12 novembre ; notion annoncée par la notice, méthodes AnaMu et non exercices attestés du campus.",
+      "justification": "Distinguer fonction déviée et qualité de septième non fonctionnelle.",
+      "state": "assistant_source_checked_proposed_link",
+      "does_not_establish": "Une septième majeure-mineure n'impose pas une fonction."
     }
   ]
 }
