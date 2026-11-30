@@ -1583,7 +1583,7 @@
       ],
       "limits": [
         "Recherche de préfixes d'attaques exacts, par défaut trois groupes d'attaques, au début des mesures complètes d'une région métrique. Deux retours au moins et une divergence effectivement observée.",
-        "Identités piste/canal, hauteurs et dates relatives conservées; pas de comparaison des relâchements, vélocités, transpositions ou reprises ornées. La fenêtre s'arrête avant une autre entrée candidate ou à la fin de la région.",
+        "Identités piste/canal, hauteurs et dates relatives conservées; comparaison séparée des vélocités et des durées de touches appariées (indéterminées si ambiguïté). La fenêtre s'arrête avant une autre entrée candidate ou à la fin réelle de la région, mesure terminale incomplète comprise. Pas de transpositions ou reprises ornées.",
         "La divergence ne prouve ni faux retour thématique ni fonction de réexposition. L'analyse tonale et la hiérarchie restent nécessaires."
       ],
       "detectors": [

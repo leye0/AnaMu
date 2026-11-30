@@ -363,7 +363,9 @@ def markdown_report(report):
                 suffix = (f" ; première différence, ticks relatifs {diff['reference_relative_tick']} / {diff['return_relative_tick']}"
                           if diff else f" ; aucune différence observée sur la fenêtre de {comparison['comparison_horizon_ticks']} ticks")
                 lines.append(f"  - Retour au tick {comparison['return_tick']} : "
-                             f"{comparison['matched_attacks']} attaques communes{suffix}.")
+                             f"{comparison['matched_attacks']} attaques communes{suffix} ; "
+                             f"vélocités égales : {comparison['matched_velocity_commands_equal']}, "
+                             f"durées de touche égales : {comparison['matched_key_durations_equal']}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

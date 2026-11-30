@@ -109,7 +109,7 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 ## Continuations contrastées après une même entrée
 
-`continuation_relations.py` compare les préfixes d'attaques de toutes les couches sources à leur première occurrence et conserve la première divergence effective, ou la limite de comparaison. `continuation_observations.py` utilise les mesures complètes déjà relevées et conserve les identifiants d'événements. Une entrée identique n'établit pas une fonction de réexposition. Voir [le parcours OLART-234](examples/contrasting-continuations.md).
+`continuation_relations.py` compare les préfixes d'attaques de toutes les couches sources à leur première occurrence et conserve la première divergence effective, ou la limite de comparaison. `continuation_observations.py` utilise les débuts de mesures complètes déjà relevés, conserve les attaques jusqu'à la fin réelle de la région, et compare séparément les vélocités et durées de touche du matériau commun. Les identifiants d'événements sont conservés. Une entrée identique n'établit pas une fonction de réexposition. Voir [le parcours OLART-234](examples/contrasting-continuations.md).
 
 ## Exécuter
 

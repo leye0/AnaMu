@@ -470,7 +470,7 @@ def formal_context(features):
         result.append(finding("formal_context", "contrasting_incipit_continuations", ["form.contrasting_continuations"],
             relation, relation["span_ticks"], candidates=[relation],
             limits=["thematic identity", "recapitulation function", "global tonality",
-                    "key durations, velocity and acoustic continuity", "partial or transposed returns"]))
+                    "acoustic continuity and expressive interpretation", "partial or transposed returns"]))
     return result
 
 
