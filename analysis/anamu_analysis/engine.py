@@ -242,6 +242,20 @@ def markdown_report(report):
             lines.append(f"- Tick {t}, cible hypothétique {target} : {cadence_labels[candidate['relation']]} ; "
                          f"silence inter-sonorités {candidate['intersonority_silence_ticks']} ticks ; "
                          f"{after}. Fonction de clôture non établie.")
+    lines += ["", "## Grille rythmique et relief des couches sources", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "rhythmic_grid_profile":
+            continue
+        row = observation["observed"]
+        start, end = row["span_ticks"]
+        layer = row["source_layer"]
+        offsets = sorted({g["offset_ticks"] for a in row["attacks"] for g in a["nearest_grid_slots"]})
+        label = f"piste {layer['track']}, canal {layer['channel']}"
+        if layer["gm_percussion_key"] is not None:
+            label += f", touche GM {layer['gm_percussion_key']}"
+        groups = "; ".join("+".join(map(str, c["groups"])) + " (" + c["basis"] + ")" for c in row["grouping_candidates"])
+        lines.append(f"- Ticks {start}–{end}, {row['signature'][0]}/{row['signature'][1]}, {label} : "
+                     f"écarts à la grille de croches {offsets} ticks" + (f" ; groupement compatible {groups}." if groups else "."))
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

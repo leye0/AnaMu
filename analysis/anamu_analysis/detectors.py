@@ -13,6 +13,7 @@ from .tonal_context import tonal_context_relations
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
+from .rhythmic_observations import rhythmic_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -392,9 +393,22 @@ def cadential_context(features):
     return result
 
 
+def rhythmic_context(features):
+    result = []
+    for row in rhythmic_observations(features):
+        concepts = ["rhythm.grid_residual"]
+        if row["grouping_candidates"]:
+            concepts.append("rhythm.encoded_grouping")
+        result.append(finding("rhythmic_context", "rhythmic_grid_profile", concepts, row,
+            row["span_ticks"], candidates=row["grouping_candidates"],
+            limits=["perceived beat or accent", "notated subdivision of off-grid notes",
+                    "intended microtiming", "acoustic attacks", "phrase boundaries"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }

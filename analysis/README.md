@@ -75,6 +75,10 @@ Le noyau `melodic_relations.py` compare les suites d'attaques de deux lignes sou
 
 Le noyau `cadential_relations.py` rapproche les critères de position fondamentale et de hauteur supérieure pour les configurations V–I, et distingue le mouvement V–vi compatible en majeur. Il conserve les relâchements de notes, les petits intervalles de silence et l'activité ultérieure sans prolonger artificiellement les touches. Une succession compatible n'établit ni la tonique ni la fonction de clôture. Voir [les parcours OLART-234, MUTH-150 et HR-212](examples/cadential-arrivals-execution.md).
 
+## Groupements et placement rythmiques
+
+Le noyau `rhythmic_relations.py` compare les partitions binaires/ternaires d'une mesure à la distribution exacte des attaques ou à des niveaux de vélocité séparés; il conserve les écarts signés à une grille choisie, y compris les alternatives en cas d'équidistance. L'adaptateur `rhythmic_observations.py` compare les couches sources aux croches de référence dans les mesures complètes des régions de signature déclarée. Les déclencheurs de percussion sont distingués par touche uniquement sous GM1. La battue, la perception et le groove ne sont pas déduits. Voir [les parcours CM-320, OCMUS-105 et OMPRD-386](examples/rhythmic-context-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

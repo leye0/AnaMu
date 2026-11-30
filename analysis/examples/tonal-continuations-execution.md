@@ -2,6 +2,8 @@
 
 Le module Python `tonal_relations.py` a été exécuté sur les fichiers MIDI existants, récupérés via GitHub et dont les empreintes de blobs Git ont été vérifiées. Lecture locale avec mido, tranches de touches actives et correspondance piste/canal monophonique. Le blob Git du module exécuté est `f99888075650a9aa9d9e760e38e0d439aebfa4eb`, identique au fichier intégré. Ce parcours ciblé n'est pas une exécution de la CLI intégrale ni une suite de tests.
 
+Les deux fichiers et le module ci-dessus ont été reproduits à nouveau le 30 novembre : empreintes Git locales identiques aux blobs cités, exécution Python sur 132 et 100 attaques respectivement. Les relations candidates et leurs indices de continuation ont été observés directement dans la sortie de contextual_relations.
+
 ## CM-212 — tonicisation ou région en sol
 
 Fichier : `docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid`, blob `6303dfee2f152a3158213ff471cd490a168e9e7e`. 132 attaques, deux segments séparés par un silence, 17 et 16 tranches.

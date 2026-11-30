@@ -1179,6 +1179,80 @@
         "harmony.cadence",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "rhythm.encoded_grouping",
+      "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
+      "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
+      "question": "Quelles partitions ordonnées de la mesure sont compatibles avec ces attaques ou ces contrastes de vélocité, sans changer la signature ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Q1 — Changement de groupement dans un même 5/8",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-4 — 7/8 maintenu, trois accents sans une seule note supplémentaire",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "C-6 — trois manières de lire neuf croches en 9/8",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes en /8, 5 à 12 croches; uniquement cellules binaires et ternaires, attaques sur grille exacte; plusieurs lectures restent possibles.",
+        "Une différence de vélocité ne prouve pas la saillance entendue; le groupement du corps et l'interprétation stylistique restent à examiner."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid"
+      ],
+      "distinguish_from": [
+        "rhythm.accent_grouping"
+      ]
+    },
+    {
+      "id": "rhythm.grid_residual",
+      "name": "Écart d'attaque et vélocité par couche relativement à une grille",
+      "definition": "Le décalage signé à une grille choisie et les commandes de vélocité sont deux dimensions indépendantes; un écart peut aussi correspondre à une subdivision non modélisée.",
+      "question": "Quels événements sont exactement sur les croches de référence, lesquels sont avant ou après, et quelles vélocités y sont associées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Témoin PR-1 — même nombre de notes, quatre variables différentes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Grille de comparaison de croches à phase zéro de chaque région de signature déclarée, mesures complètes en /4 ou /8, PPQ permettant des croches entières; aucune quantification appliquée.",
+        "Les décalages de grille ne sont pas des erreurs, un swing ou une mesure du P-center. Une touche GM n'est distinguée que sous profil GM1 déclaré."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "sound.velocity"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming"
+      ]
     }
   ]
 }
