@@ -79,6 +79,10 @@ Le noyau `cadential_relations.py` rapproche les critères de position fondamenta
 
 Le noyau `rhythmic_relations.py` compare les partitions binaires/ternaires d'une mesure à la distribution exacte des attaques ou à des niveaux de vélocité séparés; il conserve les écarts signés à une grille choisie, y compris les alternatives en cas d'équidistance. L'adaptateur `rhythmic_observations.py` compare les couches sources aux croches de référence dans les mesures complètes des régions de signature déclarée. Les déclencheurs de percussion sont distingués par touche uniquement sous GM1. La battue, la perception et le groove ne sont pas déduits. Voir [les parcours CM-320, OCMUS-105 et OMPRD-386](examples/rhythmic-context-execution.md).
 
+## Flux rythmiques et cycles concurrents
+
+Les relations de `pulse_relations.py` comparent les profils circulaires réguliers, leurs rapports non emboîtés, leurs phases et leurs coïncidences; une réduction peut conserver l'union des dates tout en retirant une position d'un flux. Les suites d'intervalles égaux permettent aussi d'examiner une période concurrente aux barres, en distinguant retour de phase calculé et rencontres observées. `pulse_observations.py` utilise les mêmes profils sources que les groupements précédents. Aucun flux ne prouve une polymétrie ressentie. Voir [les trois études OCMUS-105 exécutées](examples/pulse-relations-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

@@ -256,6 +256,23 @@ def markdown_report(report):
         groups = "; ".join("+".join(map(str, c["groups"])) + " (" + c["basis"] + ")" for c in row["grouping_candidates"])
         lines.append(f"- Ticks {start}–{end}, {row['signature'][0]}/{row['signature'][1]}, {label} : "
                      f"écarts à la grille de croches {offsets} ticks" + (f" ; groupement compatible {groups}." if groups else "."))
+    lines += ["", "## Relations entre flux et cycles", ""]
+    for observation in report["observations"]:
+        if observation["kind"] not in ("layer_pulse_relation", "cross_boundary_pulse"):
+            continue
+        row = observation["observed"]
+        rel = row["relation"]
+        start, end = row.get("current_span_ticks", row["span_ticks"])
+        if rel["relation"] == "non_nested_pulse_candidate":
+            ratio = ":".join(map(str, rel["count_ratio"]))
+            phases = [rel[k]["phase_ticks"] for k in ("first_pulse", "second_pulse")]
+            description = f"flux réguliers compatibles {ratio}, phases {phases}, coïncidences {rel['coincidences']} ticks locaux"
+        elif rel["relation"] == "union_preserving_reduction_candidate":
+            description = f"union conservée, positions retirées {rel['removed_first']} / {rel['removed_second']}"
+        else:
+            ratio = ":".join(map(str, rel["bar_to_pulse_period_ratio"]))
+            description = f"rapport des périodes barre/flux {ratio}, retour de phase {rel['phase_repeat_ticks']} ticks, coïncidences observées {rel['observed_boundary_coincidences']}"
+        lines.append(f"- Ticks {start}–{end} : {description}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

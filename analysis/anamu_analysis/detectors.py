@@ -14,6 +14,7 @@ from .contrapuntal_relations import grid_position, line_pairs, ornament_relation
 from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
 from .rhythmic_observations import rhythmic_observations
+from .pulse_observations import pulse_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -406,9 +407,19 @@ def rhythmic_context(features):
     return result
 
 
+def pulse_context(features):
+    result = []
+    for row in pulse_observations(features):
+        concept = "rhythm.cross_boundary_cycle" if row["kind"] == "cross_boundary_pulse" else "rhythm.layer_pulse_relation"
+        result.append(finding("pulse_context", row["kind"], [concept], row, row["span_ticks"],
+            candidates=[row["relation"]], limits=["perceived meter", "instrumentalist identity",
+                "intentional phase or reduction", "cultural or stylistic identification"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }

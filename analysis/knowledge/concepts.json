@@ -1253,6 +1253,79 @@
       "distinguish_from": [
         "rhythm.microtiming"
       ]
+    },
+    {
+      "id": "rhythm.layer_pulse_relation",
+      "name": "Rapports, phases et réduction de flux rythmiques",
+      "definition": "Deux profils d'attaques régulièrement espacées dans un cycle peuvent garder le même rapport tout en changeant de phase; la suppression d'une position commune peut conserver leur union sans préserver les deux flux.",
+      "question": "Quelles positions coïncident, quels rapports et quelles phases sont compatibles avec les flux, et la disparition d'une coïncidence provient-elle d'un retrait de position ou d'un décalage ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-2 — cinq notes, quatre instants : 3:2 simultané puis linéarisé",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-3 — trois phases du même 3:2 : coïncidence au début, au milieu, aucune",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Q2 — Polyrythmie linéaire : répartir les attaques sans inventer deux percussionnistes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Témoin PR-3 — linéarité versus superposition : même calendrier, nombre de coups différent",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes des régions de signature en /4 et /8, profils circulaires exacts et couches sources, rapports non emboîtés uniquement; réduction comparée à un profil complet précédent sans franchir un vide de mesures.",
+        "Le nombre de positions distinctes diffère du nombre d'événements; aucune identification d'instrumentiste, perception ou tradition."
+      ],
+      "detectors": [
+        "pulse_context"
+      ],
+      "prerequisites": [
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.accent_grouping"
+      ]
+    },
+    {
+      "id": "rhythm.cross_boundary_cycle",
+      "name": "Périodes concurrentes et rencontres aux frontières",
+      "definition": "Un flux régulier peut se répéter selon une période non emboîtée avec la durée de la mesure déclarée; leur phase relative et leurs rencontres se calculent à partir des attaques et du plus petit commun multiple des périodes.",
+      "question": "Quels flux réguliers traversent les barres, et où la rencontre de phase est-elle effectivement observée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "C-7 — un 4/4 explicitement noté avec un cycle concurrent de trois noires",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Périodes observées sur des suites d'au moins deux intervalles égaux, profils sources et barres dérivées de la signature; le retour mathématique de phase n'est pas un événement inventé.",
+        "Une période concurrente ne prouve ni deuxième signature, ni polymétrie perçue."
+      ],
+      "detectors": [
+        "pulse_context"
+      ],
+      "prerequisites": [
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.accent_grouping"
+      ]
     }
   ]
 }
