@@ -55,6 +55,10 @@ Le moteur examine les figures 6/4 sur des lignes sources monophoniques et des so
 
 Le noyau `anamu_analysis/tonal_relations.py` évalue les destinations réelles des dominantes candidates, les mouvements de sensible et de septième, les détournements vers vi et les déplacements parallèles de lignes. Une référence tonale provisoire est suivie par les arrivées de septièmes sur une triade en position fondamentale. Une nouvelle arrivée peut être suivie d'un retour ou de nouveaux appuis sur la cible : cela distingue des hypothèses de tonicisation et de région sans certifier une modulation. Les triades seules ne changent pas la référence; les limites de phrase ne sont pas déduites des silences. Les opérations indépendantes du MIDI sont réutilisables en composition. Voir [les exécutions CM-212 et HR-212](examples/tonal-continuations-execution.md).
 
+## Lectures chromatiques concurrentes
+
+Le noyau `chromatic_relations.py` conserve les quatre destinations de la septième diminuée, compare la sensible effectivement résolue et le voisinage chromatique à note commune, et distingue les directions de sixte allemande et de septième de dominante enharmonique. Les graphies restent inconnues en MIDI. Voir [les deux études exécutées](examples/chromatic-context-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

@@ -138,6 +138,26 @@ def markdown_report(report):
             home = candidate["reference_center_pc"]
             context = f"; référence provisoire : {names[home]}" if home is not None else ""
             lines.append(f"- Ticks {start}–{end}, cible {target}{context} : {labels[candidate['relation']]}.")
+    lines += ["", "## Interprétations chromatiques concurrentes", ""]
+    chromatic_labels = {"diminished_leading_tone_reading": "sensible diminuée",
+        "common_tone_diminished_neighbor_candidate": "diminué de voisinage à note commune",
+        "german_sixth_preparation_candidate": "sixte allemande vers dominante",
+        "enharmonic_dominant_seventh_reading": "septième de dominante enharmonique"}
+    support_labels = {"target_and_tendency": "cible et sensible ascendante observées",
+        "target_collection_only": "collection cible observée, mouvement non établi",
+        "target_not_observed": "cible immédiate non observée",
+        "exact_return_of_lines": "retour exact des lignes",
+        "converging_lines_and_goal": "convergence chromatique et basse cible observées",
+        "convergence_not_established": "convergence non établie",
+        "target_collection_observed": "collection cible observée"}
+    for observation in report["observations"]:
+        if observation["kind"] != "chromatic_context":
+            continue
+        start, end = observation["observed"]["chord_span_ticks"]
+        for candidate in observation["candidate_interpretations"]:
+            target = candidate.get("target_pc", candidate.get("expected_target_pc", candidate.get("dominant_goal_pc")))
+            destination = f" vers {names[target]}" if target is not None else ""
+            lines.append(f"- Ticks {start}–{end} : {chromatic_labels[candidate['relation']]}{destination} ; {support_labels[candidate['support']]}.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

@@ -852,6 +852,78 @@
         "harmony.function",
         "harmony.cadence"
       ]
+    },
+    {
+      "id": "harmony.diminished_context",
+      "name": "Fonctions concurrentes de la septième diminuée",
+      "definition": "Une septième diminuée symétrique permet quatre lectures de sensible et des usages ornementaux; la continuation et les lignes les différencient.",
+      "question": "Quelles destinations et quels voisinages sont observés, sans inférer une graphie ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Une septième diminuée, quatre lectures et plusieurs fonctions — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Triades exactes, y compris renversements; pas de réduction des notes étrangères.",
+        "Le voisinage exige un retour exact des lignes, condition suffisante pour ce candidat limité mais non nécessaire pour toute fonction ornementale.",
+        "Les quatre lectures de sensible restent explicites; une cible immédiate absente ne réfute pas une résolution différée."
+      ],
+      "detectors": [
+        "chromatic_context"
+      ],
+      "prerequisites": [
+        "harmony.diminished_symmetry"
+      ],
+      "distinguish_from": [
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.enharmonic_sixth_context",
+      "name": "Sixte allemande ou septième de dominante",
+      "definition": "Une sixte allemande et une septième de dominante peuvent avoir les mêmes classes; les tendances chromatiques et la suite appuient des destinations différentes.",
+      "question": "Les lignes convergent-elles vers la dominante du centre provisoire ou une destination de septième est-elle observée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Même sonorité, deux destinations chromatiques — sixte allemande et V7 (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Le triton commun n'est pas le même accord — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Ger+6 seulement, pas les autres espèces de sixtes augmentées.",
+        "Graphie et style non inférés; correspondance de lignes hypothétique.",
+        "Le centre provisoire est une preuve partielle; une résolution ne certifie pas une modulation."
+      ],
+      "detectors": [
+        "chromatic_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.augmented_symmetry",
+        "harmony.modulation"
+      ]
     }
   ]
 }

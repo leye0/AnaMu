@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 
 from .voice_leading import six_four_relations
 from .tonal_relations import contextual_relations
+from .chromatic_relations import diminished_relations, augmented_sixth_relations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -201,7 +202,7 @@ def contextual_six_four(features):
     return result
 
 
-def tonal_continuation(features):
+def pitched_segments(features):
     # Use the same key-down observations as the vertical and 6/4 mechanisms.
     # Silence separates segments, not necessarily musical phrases.
     notes = {n["id"]: n for n in features["notes"]}
@@ -221,8 +222,12 @@ def tonal_continuation(features):
             lines[line] = n["midi_key"]
         segments[-1].append({"keys": span["observed"]["midi_keys"], "lines": lines,
                              "span": ticks, "ids": ids})
+    return segments
+
+
+def tonal_continuation(features):
     result = []
-    for segment in segments:
+    for segment in pitched_segments(features):
         for relation in contextual_relations(segment):
             i = relation["edge_index"]
             indices = {i, i+1}
@@ -246,9 +251,41 @@ def tonal_continuation(features):
     return result
 
 
+def chromatic_context(features):
+    result = []
+    for segment in pitched_segments(features):
+        refs = {r["edge_index"]: r for r in contextual_relations(segment)}
+        for i, current in enumerate(segment):
+            previous = segment[i-1] if i else None
+            following = segment[i+1] if i+1 < len(segment) else None
+            later = segment[i+2] if i+2 < len(segment) else None
+            ref = refs.get(i, {})
+            families = [
+                ("harmony.diminished_context", diminished_relations(previous, current, following)),
+                ("harmony.enharmonic_sixth_context", augmented_sixth_relations(
+                    current, following, later, ref.get("reference_center_pc"))),
+            ]
+            for concept, candidates in families:
+                if not candidates:
+                    continue
+                indices = set(range(max(0, i-1), min(len(segment), i+3)))
+                prior = ref.get("reference_arrival_edge")
+                if prior is not None and concept == "harmony.enharmonic_sixth_context":
+                    indices.update((prior, prior+1))
+                evidence = [{"segment_frame_index": j, **segment[j]} for j in sorted(indices)]
+                result.append(finding("chromatic_context", "chromatic_context", [concept],
+                    {"chord_span_ticks": current["span"], "evidence": evidence,
+                     "provisional_reference_pc": ref.get("reference_center_pc"),
+                     "line_contract": "one active key per track/channel; source-line correspondence only"},
+                    [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=candidates,
+                    limits=["notated enharmonic spelling", "established key", "phrase closure",
+                            "non-chord-tone reduction", "independent voice identity"]))
+    return result
+
+
 DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
-    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation,
+    "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -259,7 +296,7 @@ def run_detectors(features):
     for name, fn in DETECTORS.items():
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation"} and ambiguous_notes:
+        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
