@@ -10,7 +10,7 @@ import re
 from hashlib import sha256
 
 
-TOKEN = re.compile(r'^\[?(\d+)(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+TOKEN = re.compile(r'^\(*\[?(\d+)(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
 
 
 def _token(token, ppq):

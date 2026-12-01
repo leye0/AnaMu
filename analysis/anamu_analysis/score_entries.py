@@ -23,7 +23,8 @@ def score_entry_context(features):
     grouped = features.get('grouped_attacks',False)
     responses = features.get('response_references',[])
     endpoints = features.get('endpoint_variants',False)
-    if grouped or responses or endpoints:
+    thematic = features.get('thematic_variants',False)
+    if grouped or responses or endpoints or thematic:
         specifications = [(line,start)]
         for value in responses:
             try:
@@ -39,7 +40,7 @@ def score_entry_context(features):
             notes = select_reference(list(attack_positions(features['spines'][spine])),index,length)
             templates.append({'id':'subject' if i==0 else f'response:{i}', 'line':spine,'start_attack':index,'notes':notes})
         reference = templates[0]['notes']
-        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints)
+        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints,allow_thematic_variants=thematic)
     else:
         # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
         reference = None
@@ -52,6 +53,7 @@ def score_entry_context(features):
         if reference is None or len(reference)!=length:
             raise ValueError('Reference extends past a monophonic run or spine')
         result = scan_notated_entries(reference,runs,minimum)
+    variants = result.pop('thematic_variants',None)
     result['reference_spine'] = line
     result['reference_start_attack'] = start
     result['reference_span_ticks'] = [reference[0]['onset_tick'],reference[-1]['release_tick']]
@@ -79,16 +81,37 @@ def score_entry_context(features):
             'span_ticks':tonal['span_ticks'],'observed':{'entry_observation_index':0,'frame_count':tonal['frame_count']},
             'candidate_interpretations':[tonal],
             'not_established':['phrase closure','tonal plan','modulation','acoustic continuity']})
+    if variants is not None:
+        # Relate actual recognized spans to the existing evidence, not to a
+        # hypothetical full subject span. The entry/arrival counts stay intact.
+        complete = [(i,e) for i,e in enumerate(result['entries']) if e['complete']]
+        arrival_index = next((i for i,o in enumerate(observations) if o['kind']=='written_arrivals_in_entry_context'),None)
+        for variant in variants:
+            for relation in variant['comparisons']:
+                a,b = relation['span_ticks']
+                relation['concurrent_other_spine_complete_entry_indices'] = [i for i,e in complete
+                    if e['line']!=variant['line'] and e['start_tick']<b and a<e['best']['span_ticks'][1]]
+                relation['arrival_indices_in_recognized_span'] = [i for i,arrival in enumerate(tonal['arrivals'])
+                    if a<=arrival['arrival_tick']<b] if tonal is not None else []
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_thematic_variants',
+            'claim_level':'conditional_structural_candidates','concept_ids':['motif.notated_thematic_variants'],
+            'span_ticks':[0,features['end_tick']],
+            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index},
+            'candidate_interpretations':variants,
+            'not_established':['integral thematic identity','subject extent','episode function','stretto function',
+                               'harmonic function of a rewrite','acoustic continuity']})
     return observations
 
 
 def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
-                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False):
+                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False, thematic_variants=False):
     score = read_kern(path)
     score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
                  reference_start_attack=reference_start_attack,min_attacks=min_attacks,
                  grouped_attacks=grouped_attacks,response_references=list(response_references),
                  endpoint_variants=endpoint_variants)
+    if thematic_variants:
+        score['thematic_variants'] = True
     observations = score_entry_context(score)
     for i,observation in enumerate(observations):
         observation['id'] = f'observation:{i:06d}'
@@ -117,4 +140,6 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                            'delayed_overlap_groups':len(observations[1]['candidate_interpretations'][0]['delayed_overlap_groups']),
                            'complete_entry_gaps':len(observations[1]['candidate_interpretations'][0]['complete_entry_gaps'])},
                        'written_arrival_candidates':sum(len(o['candidate_interpretations'][0]['arrivals']) for o in observations if o['kind']=='written_arrivals_in_entry_context'),
+                       **({'thematic_variant_starts':len(next(o['candidate_interpretations'] for o in observations
+                           if o['kind']=='notated_thematic_variants'))} if thematic_variants else {}),
                        'complete_piece_analysis':False}}

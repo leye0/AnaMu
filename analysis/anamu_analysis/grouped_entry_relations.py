@@ -1,6 +1,7 @@
 """Explicit subject/answer templates and simultaneous written attack positions."""
 from .notated_entry_relations import compare_notated_prefix, _describe, entry_overlaps
 from .endpoint_relations import endpoint_variants
+from .thematic_variants import scan_thematic_variants
 
 
 def attack_positions(events):
@@ -60,7 +61,7 @@ def grouped_comparisons(reference, positions, minimum):
     return result
 
 
-def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_endpoint_variants=False):
+def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_endpoint_variants=False, allow_thematic_variants=False):
     """Scan templates independently and merge matches at the same written start.
 
     Templates have one common length; no new entry is counted for a second
@@ -109,9 +110,13 @@ def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_
             entries.append({'line':line,'start_tick':ps[i][0]['onset_tick'],'source_row':ps[i][0]['source_row'],
                             'complete':best['complete'],'best':best,'comparisons':options})
     entries.sort(key=lambda e:(e['start_tick'],e['line']))
-    return {'entries':entries,'delayed_cross_line_overlaps':entry_overlaps(entries,by_id),
+    result = {'entries':entries,'delayed_cross_line_overlaps':entry_overlaps(entries,by_id),
             'reference_attacks':length,'reference_note_ids':[n['id'] for n in templates[0]['notes']],
             'templates':[{'id':t['id'],'line':t['line'],'start_attack':t['start_attack'],
                           'note_ids':[n['id'] for n in t['notes']]} for t in templates],
             'full_length_windows':sum(max(0,len(ps)-length+1) for _,ps in runs),
             'subject_and_tonal_answer_function':'not_established'}
+    if allow_thematic_variants:
+        complete_starts = {(e['line'],e['start_tick']) for e in entries if e['complete']}
+        result['thematic_variants'] = scan_thematic_variants(templates,runs,complete_starts)
+    return result

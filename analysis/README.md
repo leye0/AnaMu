@@ -187,6 +187,14 @@ python -m anamu_analysis score-entries /chemin/wtc1f03.krn --reference-spine spi
 
 L'option exige un corps chromatique et une grille d'attaques conservés, et distingue broderie initiale, passage initial et octave terminale. Les ornements écrits supplémentaires sont conservés dans le recouvrement. Le lecteur accepte aussi une division terminale synchronisée de la dernière spine, sans liaison ouverte et sans données après sa réunion (hors barre de fin et terminaison). Les autres divisions indépendantes restent refusées. Voir [le parcours BWV 848](examples/notated-endpoint-variants.md).
 
+Pour les reprises thématiques dont la tête ou les intervalles internes changent, activer `--thematic-variants` :
+
+```sh
+python -m anamu_analysis score-entries /chemin/wtc1f06.krn --reference-spine spine:3 --reference-attacks 12 --grouped-attacks --endpoint-variants --thematic-variants
+```
+
+Les offsets sont alors des positions d'attaque écrites. Cette option ajoute une observation indépendante des entrées complètes : inversion diatonique, tête longue (trois quarts par défaut) et réécriture à une seule jointure avec deux segments d'au moins cinq notes. Les résidus et les dates de divergence sont conservés; le modèle exact chromatique du noyau mélodique est réutilisé. Les accords interrompent cette nouvelle comparaison, même si le parcours des entrées ordinaires autorise leurs membres. Les départs déjà intégraux ne sont pas recomptés. Les relations sont rapprochées des entrées simultanées et des arrivées harmoniques de la plage effectivement reconnue. Le lecteur accepte aussi les parenthèses initiales de liaison de phrasé, sans les interpréter comme des prolongations de note. Voir [le parcours BWV 851](examples/notated-thematic-variants.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

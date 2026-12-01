@@ -2348,6 +2348,44 @@
         "motif.thematic_identity",
         "motif.anchor_preserving_figuration"
       ]
+    },
+    {
+      "id": "motif.notated_thematic_variants",
+      "name": "Inversion diatonique, tête thématique et réécriture à une jointure",
+      "definition": "Un modèle écrit peut conserver ses intervalles génériques directs ou contraires sur une portion, ou conserver deux trajets relatifs séparés par un intervalle réécrit. Les correspondances intégrales, les portions conservées et la fonction thématique restent distinctes.",
+      "question": "Quelles positions gardent la même grille d'attaques et le trajet diatonique direct ou inversé, et où les hauteurs ou les dates cessent-elles de correspondre ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Vérification hors échantillon — le seuil des trois quarts dans BWV 850 et BWV 855",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Patron explicitement choisi, attaques monophoniques consécutives; pas de recherche de chemin dans un accord pour cette opération, ni changement d'échelle temporelle, insertion ou suppression.",
+        "Tête longue paramétrée à trois quarts par défaut; une jointure exige toutes les dates et deux segments d'au moins cinq attaques chacun, avec un seul intervalle générique modifié. Ce sont des paramètres de recherche, non des critères universels d'identité.",
+        "Résidus chromatiques et temporels conservés, inversion chromatique exacte évaluée par le noyau mélodique existant. Les départs déjà intégraux restent séparés. Les nouvelles correspondances ne modifient ni les couvertures d'entrées complètes ni les verdicts harmoniques."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_entry_variants",
+        "motif.cross_line_transformation"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.notated_endpoint_variants",
+        "form.notated_entry_architecture"
+      ]
     }
   ]
 }
