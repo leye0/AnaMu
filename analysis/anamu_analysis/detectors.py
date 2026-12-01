@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from .voice_leading import six_four_relations
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
-from .tonal_context import tonal_context_relations
+from .tonal_context import tonal_context_relations, SCALES
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
@@ -28,6 +28,7 @@ from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
+from .phrase_relations import phrase_windows
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -520,6 +521,15 @@ def formal_context(features):
             relation, relation["span_ticks"], candidates=[relation],
             limits=["thematic identity", "instrument identity", "formal or tonal return",
                     "harmonic function of incomplete pitch sets", "acoustic sustain", "perceived salience"]))
+    if not any(w["kind"] in {"unmatched_attack", "unmatched_release", "overlapping_same_key"}
+               for w in features["warnings"]):
+        lines, _ = monophonic_source_lines(features)
+        frames = [frame for segment in pitched_segments(features) for frame in segment]
+        for relation in phrase_windows(frames, lines, features, SCALES):
+            result.append(finding("formal_context", "phrase_role_combination", ["form.phrase_role_combination"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["actual phrase boundaries", "half cadence at midpoint", "thematic identity",
+                        "historical style", "complete formal taxonomy", "global tonality"]))
     return result
 
 

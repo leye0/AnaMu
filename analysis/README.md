@@ -135,6 +135,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `bass_support_relations.py` suit une touche grave unique dans une même partition source, conserve les identités des événements et les collections supérieures successives. Il distingue un événement tenu des réattaques contiguës, sans assimiler la stabilité du grave à une fonction de pédale. Voir [les quatre parcours musicaux](examples/persistent-bass-support.md).
 
+## Combinaisons de fonctions de phrase
+
+`phrase_relations.py` compare la répétition, le retour complet et la séquence de fragments sous transposition chromatique ou diatonique, en utilisant les arrivées cadentielles du noyau existant. Les fenêtres métriques sont paramétrées (2+2+4 par défaut); les fonctions restent candidates, une dominante médiane ne certifiant pas une demi-cadence. Voir [le parcours MUTH-151](examples/phrase-role-combinations.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

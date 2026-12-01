@@ -454,6 +454,22 @@ def markdown_report(report):
                          f"(piste {part['track']}, canal {part['channel']}) ; "
                          f"{c['bass_event_count']} événements de touche ({c['support_type']}) ; "
                          f"collections supérieures {upper}. Fonction de pédale non établie.")
+    lines += ["", "## Combinaisons de fonctions de phrase", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "phrase_role_combination":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Ticks {c['span_ticks']} : {c['relation']}, {c['source_line']}, "
+                         f"appui médian {c['midpoint_support']['keys']}, "
+                         f"arrivée finale {names[c['reference_pc']]} ({c['reference_mode']}).")
+            lines.append(f"  - Répétition initiale : {c['presentation_repetition'] is not None} ; "
+                         f"retour de l'idée à mi-parcours : {c['second_half_restart'] is not None}.")
+            if c["fragmentation"]:
+                f = c["fragmentation"]
+                lines.append(f"  - Fragment : {f['fragment_attack_count']} sur {f['basic_idea_attack_count']} attaques ; "
+                             f"déplacement diatonique {f['fragment_sequence']['diatonic_shift']}, "
+                             f"chromatique {f['fragment_sequence']['chromatic_shift']}.")
+            lines.append("  - Fonction de phrase et demi-cadence médiane non établies.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

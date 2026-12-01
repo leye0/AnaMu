@@ -1888,6 +1888,45 @@
         "form.harmonic_return_context",
         "harmony.function"
       ]
+    },
+    {
+      "id": "form.phrase_role_combination",
+      "name": "Combinaisons de fonctions de phrase : répétition, antécédent, continuation",
+      "definition": "La répétition d'une idée, le retour de cette idée après un appui dominant et le travail sur un fragment transposé sont des indices distincts de présentation, conséquent et continuation. Des combinaisons de ces indices soutiennent des lectures candidates de sentence, période et hybride.",
+      "question": "Quelle combinaison de répétition, fragmentation et appuis harmoniques est observée, et quelles fonctions de phrase restent à établir ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Sentence, période et hybride en huit mesures",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Une dominante suivie d'un silence fait-elle une demi-cadence ?",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres paramétrées 2+2+4 mesures par défaut, ancrées sur une arrivée V7–I compatible avec les critères de cadence authentique parfaite au début de la dernière mesure. Appui initial compatible avec la même tonique et appui médian actif requis.",
+        "Ligne source monophonique explicite; répétitions selon dates d'attaque relatives et transposition chromatique ou diatonique uniforme dans une gamme candidate. Fragment initial plus court et séquence de deux fragments d'une mesure; les durées sont comparées séparément.",
+        "La dominante médiane n'est pas une demi-cadence établie. Les lectures sont des combinaisons d'indices, non des fonctions formelles certifiées; fenêtres irrégulières, autres types d'hybrides, anacrouses et variations complexes ne sont pas traités."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.independent_returns",
+        "harmony.cadential_arrival_shape",
+        "harmony.terminal_dominant_direction"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "motif.thematic_identity",
+        "harmony.cadence"
+      ]
     }
   ]
 }
