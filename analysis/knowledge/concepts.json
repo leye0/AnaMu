@@ -2386,6 +2386,201 @@
         "motif.notated_endpoint_variants",
         "form.notated_entry_architecture"
       ]
+    },
+    {
+      "id": "pitch.collection_class",
+      "name": "Classe d'ensemble de hauteurs et symétries",
+      "definition": "Un ensemble non ordonné modulo 12 admet une représentation normalisée T/I et un vecteur d'intervalles de classes; toutes les auto-transformations restent possibles.",
+      "question": "Quelles relations de classes sont invariantes malgré l'ordre et le registre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Q1 — Classes de hauteurs : relation mathématique versus fonction musicale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Plan public découpé en contenu transmissible",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tempérament à douze classes; forme première selon l'ordre normal le plus compact, départage vers la gauche déclaré, pas d'identifiant Forte.",
+        "Fenêtres par grille explicite; pas de centre, axe saillant, ordre d'attaques ni identité perceptive déduits de l'ensemble."
+      ],
+      "detectors": [
+        "pitch_collection_context"
+      ],
+      "prerequisites": [
+        "notation.key_events"
+      ],
+      "distinguish_from": [
+        "harmony.sonority",
+        "motif.thematic_identity"
+      ]
+    },
+    {
+      "id": "pitch.collection_transformations",
+      "name": "Transformations T/I, intersections et relation Z entre collections",
+      "definition": "Deux collections se comparent par toutes les transpositions et inversions exactes, leurs classes communes, ajoutées et retirées. Un vecteur intervallique égal sans équivalence T/I définit une relation Z.",
+      "question": "Qu'est-ce qui est conservé ou modifié d'une fenêtre à la suivante, et quels opérateurs l'expliquent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Q1 — Classes de hauteurs : relation mathématique versus fonction musicale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Q2 — Collection de hauteurs → mélodie : distinguer règle de génération et force des notes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-538.md",
+          "heading": "Q2 — Réseau transformationnel : une structure de relations n'est pas une histoire causale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison des attaques dans des mesures contiguës d'une partition source, y compris dernière portion incomplète explicitement marquée; trois classes distinctes au minimum. Le vecteur égal n'établit ni même collection ni même ordre.",
+        "Le catalogue MUTH-538 ne garantit pas une matière de section. La relation Z est une conséquence mathématique du modèle d'ensembles, non un résultat de perception. Aucune équivalence T/I n'est imposée si les données la contredisent."
+      ],
+      "detectors": [
+        "pitch_collection_context"
+      ],
+      "prerequisites": [
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "form.independent_returns",
+        "motif.thematic_identity"
+      ]
+    },
+    {
+      "id": "pitch.scale_membership",
+      "name": "Collections par tons, pentatoniques et octatoniques",
+      "definition": "Une fenêtre ou une couche peut contenir exactement une collection transposée ou n'en présenter qu'un sous-ensemble; des classes communes peuvent persister pendant une modification de collection.",
+      "question": "Quelles collections candidates contiennent toutes les classes observées, et lesquelles sont intégralement présentes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Cas intégrateur — les 64 mesures de Voiles (14 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Cas comparatif sur partition — deux triades ne prouvent pas deux tonalités (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Au moins cinq classes observées par fenêtre, familles actuellement limitées aux tons entiers, pentatonique majeure modulo transposition et octatonique; comparaison exacte ou inclusion explicite, sans tolérance aux notes étrangères.",
+        "L'agrégat des attaques est distinct de chaque couche; pas de notes tenues d'une mesure antérieure, pas d'axe centrique, de centre tonal, de perceptibilité ni de système culturel déduits."
+      ],
+      "detectors": [
+        "pitch_collection_context"
+      ],
+      "prerequisites": [
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "form.independent_returns",
+        "harmony.sonority"
+      ]
+    },
+    {
+      "id": "pitch.vertical_collection",
+      "name": "Organisation intervallique des sonorités successives",
+      "definition": "Les ensembles simultanés peuvent conserver leur classe sous T/I ou présenter la même distribution d'intervalles sans même disposition de registre. L'intersection des classes ne garantit pas les mêmes notes actives.",
+      "question": "Les agrégats de touches actives se répondent-ils par transformation, et quelles notes sont effectivement maintenues ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Q1 — Une suite de sonorités n'implique pas une progression fonctionnelle",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q1 — Harmonie non fonctionnelle : distinguer relation intervallique et syntaxe tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-350.md",
+          "heading": "Apprentissage 2 — Comparer autonomie rythmique et collisions harmoniques",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "GM1 explicite, appariements non ambigus; au moins trois classes actives; seules les transformations T/I ou Z sont signalées entre tranches successives si le silence ne dépasse aucune de leurs durées. Aucun son n'est imputé au silence.",
+        "Pas de voix inférée, de jugement de fonction, de fusion perceptive ou de résonance acoustique."
+      ],
+      "detectors": [
+        "pitch_paired_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity"
+      ]
+    },
+    {
+      "id": "pitch.ordered_twelve_attacks",
+      "name": "Agrégat dodécaphonique, ordre et transformations de rang",
+      "definition": "Douze classes distinctes ne constituent une relation sérielle entre deux énoncés que si un opérateur ordonné T, I, R ou RI vérifie les rangs correspondants. Même cette relation n'établit pas la technique de toute l'œuvre.",
+      "question": "Les deux fenêtres de douze attaques distinctes gardent-elles l'ordre sous l'une des transformations exactes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Douze sons ne suffisent pas à établir une série",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Apprentissage 1 — Série de 12 classes de hauteurs",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q3 — Atonalité libre et série : différence vérifiable sans conclure par absence",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Trajets source monophoniques avec appariements non ambigus; les fenêtres de douze attaques contiguës ne traversent pas de silence étendu. Recherche intra-source à départ libre, plus comparaisons inter-sources ancrées à une mesure complète.",
+        "Ne pas permuter artificiellement des attaques simultanées, effacer des répétitions, déduire une segmentation sérielle unique ni imposer une relation aux rangs qui divergent. Sérialisme intégral, intention et techniques polyphoniques avec ordre partiellement déterminé restent ouverts."
+      ],
+      "detectors": [
+        "pitch_paired_context"
+      ],
+      "prerequisites": [
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.cross_line_transformation"
+      ]
     }
   ]
 }

@@ -195,6 +195,10 @@ python -m anamu_analysis score-entries /chemin/wtc1f06.krn --reference-spine spi
 
 Les offsets sont alors des positions d'attaque écrites. Cette option ajoute une observation indépendante des entrées complètes : inversion diatonique, tête longue (trois quarts par défaut) et réécriture à une seule jointure avec deux segments d'au moins cinq notes. Les résidus et les dates de divergence sont conservés; le modèle exact chromatique du noyau mélodique est réutilisé. Les accords interrompent cette nouvelle comparaison, même si le parcours des entrées ordinaires autorise leurs membres. Les départs déjà intégraux ne sont pas recomptés. Les relations sont rapprochées des entrées simultanées et des arrivées harmoniques de la plage effectivement reconnue. Le lecteur accepte aussi les parenthèses initiales de liaison de phrasé, sans les interpréter comme des prolongations de note. Voir [le parcours BWV 851](examples/notated-thematic-variants.md).
 
+## Collections de hauteurs et organisation post-tonale
+
+Le noyau `pitch_class_relations.py` sépare les ensembles des ordres : forme normale et première (convention de compactage vers la gauche), vecteur d'intervalles, symétries, T/I, relation Z, intersections et transformations ordonnées T/I/R/RI. Les familles par tons, pentatonique et octatonique sont comparées en inclusion ou égalité sans supposer un centre. Le même noyau sert aux observations de forme préexistantes. Deux détecteurs sont intégrés au parcours MIDI ordinaire : `pitch_collection_context` (attaques par mesure, avec partie de mesure terminale explicite) et `pitch_paired_context` (sonorités et fenêtres de douze attaques ordonnées). Les deux exigent le profil GM1 ; le second est bloqué si les appariements sont ambigus. Les résultats ne certifient ni segmentation musicale, ni fonction, ni technique sérielle globale. Voir [le parcours des études post-tonales](examples/posttonal-collections-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

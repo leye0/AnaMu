@@ -34,6 +34,8 @@ from .subject_relations import entry_coverage
 from .opening_relations import opening_extent_candidates
 from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
+from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
+                                     row_relations, row_recurrences)
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -560,7 +562,43 @@ def formal_context(features):
     return result
 
 
+def pitch_collection_context(features):
+    """Attack-only evidence; no use of key-release pairing."""
+    rows = list(formal_observations(features, include_partial=True))
+    result = []
+    for relation in measure_relations(rows, features):
+        membership = relation['kind']=='measure_collection_membership'
+        concepts = ['pitch.collection_class', 'pitch.scale_membership'] if membership else [
+            'pitch.collection_class', 'pitch.collection_transformations']
+        result.append(finding('pitch_collection_context', relation['kind'], concepts,
+            relation, relation['span_ticks'], limits=['tonic or axis', 'harmonic function', 'inferred voice',
+            'thematic identity', 'sounding collection', 'formal segmentation']))
+    return result
+
+
+def pitch_paired_context(features):
+    """Independent key-down and ordered-row routes with explicit pairing guard."""
+    segments = pitched_segments(features)
+    rows = list(formal_observations(features, include_partial=True))
+    lines, excluded = monophonic_source_lines(features)
+    result = [finding('pitch_paired_context', 'active_pitch_class_structure', ['pitch.vertical_collection'],
+              relation, relation['span_ticks'], limits=['chord function','centers','acoustic sustain'])
+              for relation in frame_descriptions(segments)]
+    for relation in frame_relations(segments):
+        result.append(finding('pitch_paired_context', 'successive_pitch_class_relation', ['pitch.vertical_collection'],
+            relation, relation['span_ticks'], limits=['voice correspondence','tonal or nonfunctional syntax',
+            'perceptual continuity','sound during silence']))
+    for relations in (row_relations(rows,lines), row_recurrences(lines)):
+        for relation in relations:
+            result.append(finding('pitch_paired_context','ordered_twelve_pitch_window_comparison',
+                ['pitch.ordered_twelve_attacks'], dict(relation,excluded_source_lines=excluded),
+                relation['span_ticks'], limits=['unique row segmentation','serial compositional intent',
+                'serial rhythm or timbre','polyphonic row ordering','inferred voices']))
+    return result
+
+
 DETECTORS = {
+    "pitch_collection_context": pitch_collection_context, "pitch_paired_context": pitch_paired_context,
     "score_entry_context": score_entry_context,
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
     "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context, "formal_context": formal_context,
@@ -577,11 +615,11 @@ def run_detectors(features):
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
+        if name in {"pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
+        if name in {"pitch_collection_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         observations = fn(features)

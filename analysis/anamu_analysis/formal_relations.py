@@ -1,5 +1,6 @@
 """Relations between independent descriptions of musical spans."""
 from collections import defaultdict
+from .pitch_class_relations import collection_memberships
 
 
 def attack_profile(attacks, origin):
@@ -11,17 +12,9 @@ def attack_profile(attacks, origin):
 
 
 def collection_labels(pcs):
-    pcs = set(pcs)
-    result = []
-    for name, template in (("whole_tone", (0,2,4,6,8,10)),
-                           ("major_pentatonic", (0,2,4,7,9))):
-        seen = set()
-        for root in range(12):
-            candidate = frozenset((root+i)%12 for i in template)
-            if candidate == pcs and candidate not in seen:
-                result.append({"family": name, "pitch_classes": sorted(candidate)})
-                seen.add(candidate)
-    return result
+    return [{"family": m["family"], "pitch_classes": m["collection"]}
+            for m in collection_memberships(pcs)
+            if m["complete"] and m["family"] in ("whole_tone", "major_pentatonic")]
 
 
 def runs(values):
