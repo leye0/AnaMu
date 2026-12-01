@@ -34,6 +34,7 @@ from .subject_relations import entry_coverage
 from .opening_relations import opening_extent_candidates
 from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
+from .collection_regions import collection_regions, midi_collection_windows
 from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
                                      row_relations, row_recurrences)
 
@@ -573,6 +574,12 @@ def pitch_collection_context(features):
         result.append(finding('pitch_collection_context', relation['kind'], concepts,
             relation, relation['span_ticks'], limits=['tonic or axis', 'harmonic function', 'inferred voice',
             'thematic identity', 'sounding collection', 'formal segmentation']))
+    windows = midi_collection_windows(features)
+    for threshold in ('0','1/8'):
+        for region in collection_regions(windows, 'attacks', threshold):
+            result.append(finding('pitch_collection_context', 'attack_collection_region',
+                ['pitch.collection_regions_attacks'], region, region['span_ticks'],
+                limits=['tonal center','formal segmentation','perceived salience','individual note function']))
     return result
 
 
@@ -594,6 +601,12 @@ def pitch_paired_context(features):
                 ['pitch.ordered_twelve_attacks'], dict(relation,excluded_source_lines=excluded),
                 relation['span_ticks'], limits=['unique row segmentation','serial compositional intent',
                 'serial rhythm or timbre','polyphonic row ordering','inferred voices']))
+    windows = midi_collection_windows(features, duration_available=True)
+    for threshold in ('0','1/8'):
+        for region in collection_regions(windows, 'duration_segments', threshold):
+            result.append(finding('pitch_paired_context','key_duration_collection_region',
+                ['pitch.collection_regions_duration'], region, region['span_ticks'],
+                limits=['acoustic sustain','tonal center','formal segmentation','individual note function']))
     return result
 
 

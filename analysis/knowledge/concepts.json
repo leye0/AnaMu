@@ -2581,6 +2581,76 @@
         "motif.thematic_identity",
         "motif.cross_line_transformation"
       ]
+    },
+    {
+      "id": "pitch.collection_regions_attacks",
+      "name": "Régions de collections selon les attaques",
+      "definition": "Une collection peut être soutenue dans plusieurs fenêtres contiguës malgré quelques attaques étrangères; les classes absentes et les lectures concurrentes restent explicites.",
+      "question": "Quelles régions sont compatibles avec une collection selon un seuil déclaré, et quelles attaques la contredisent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Cas intégrateur — les 64 mesures de Voiles (14 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Grille explicite; régions maximales d'au moins deux fenêtres et cinq classes internes cumulées; seuil par mesure nul ou 1/8, non universel.",
+        "Tons entiers, pentatonique, octatonique et diatonique non centrée; ensemble de toutes les partitions de hauteur. Aucune note étrangère n'est effacée ni classée comme ornement."
+      ],
+      "detectors": [
+        "pitch_collection_context"
+      ],
+      "prerequisites": [
+        "pitch.scale_membership"
+      ],
+      "distinguish_from": [
+        "form.independent_returns",
+        "harmony.sonority"
+      ]
+    },
+    {
+      "id": "pitch.collection_regions_duration",
+      "name": "Régions de collections selon la durée écrite ou les touches actives",
+      "definition": "Les proportions d'attaques et de durées cumulées peuvent diverger; une note prolongée conserve une classe sans nouvelle attaque. Une frontière de collection ne constitue pas une frontière formelle certaine.",
+      "question": "Quelles régions persistent lorsque les poids sont les durées de note dans la fenêtre, plutôt que le nombre d'attaques ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Cas intégrateur — les 64 mesures de Voiles (14 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "MIDI: GM1 et appariements non ambigus; durée de touche et non durée acoustique. Sur partition DCML linéaire, parcours distinct: durées rationnelles des segments écrits, sans répétition dépliée, sans inférence de voix ni d'enchaînement de liaisons.",
+        "Seuil par fenêtre nul ou 1/8 par défaut, cinq classes cumulées et deux fenêtres au minimum. Les hypothèses concurrentes ne sont pas éliminées; aucun centre tonal, axe, fonction individuelle ni frontière formelle imposés."
+      ],
+      "detectors": [
+        "pitch_paired_context"
+      ],
+      "prerequisites": [
+        "pitch.collection_regions_attacks"
+      ],
+      "distinguish_from": [
+        "form.independent_returns",
+        "harmony.sonority"
+      ]
     }
   ]
 }

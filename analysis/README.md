@@ -199,6 +199,14 @@ Les offsets sont alors des positions d'attaque écrites. Cette option ajoute une
 
 Le noyau `pitch_class_relations.py` sépare les ensembles des ordres : forme normale et première (convention de compactage vers la gauche), vecteur d'intervalles, symétries, T/I, relation Z, intersections et transformations ordonnées T/I/R/RI. Les familles par tons, pentatonique et octatonique sont comparées en inclusion ou égalité sans supposer un centre. Le même noyau sert aux observations de forme préexistantes. Deux détecteurs sont intégrés au parcours MIDI ordinaire : `pitch_collection_context` (attaques par mesure, avec partie de mesure terminale explicite) et `pitch_paired_context` (sonorités et fenêtres de douze attaques ordonnées). Les deux exigent le profil GM1 ; le second est bloqué si les appariements sont ambigus. Les résultats ne certifient ni segmentation musicale, ni fonction, ni technique sérielle globale. Voir [le parcours des études post-tonales](examples/posttonal-collections-execution.md).
 
+Le même noyau compare les régions maximales de collections selon les attaques et, indépendamment, les durées cumulées (notes traversant une frontière incluses). Les seuils par fenêtre sont explicites ; les classes manquantes, les événements étrangers et les lectures concurrentes sont conservés. Le parcours MIDI mobilise les deux voies selon les contrats précédents. Pour les partitions encodées en tables DCML linéaires, un parcours distinct accepte les tables de notes et mesures et garde les segments liés sans les recompter comme attaques :
+
+```sh
+python -m anamu_analysis score-collections /chemin/notes.tsv /chemin/measures.tsv --max-outside 1/8
+```
+
+Voir [les 64 mesures de Voiles et le transfert aux exemples MIDI](examples/collection-regions-voiles.md). Ce lecteur n'infère ni durée acoustique, ni centres, ni forme, ni réalisation des ornements. Les sources externes ne sont pas redistribuées.
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

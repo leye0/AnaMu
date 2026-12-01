@@ -47,6 +47,11 @@ def main(argv=None):
     score.add_argument("--grouped-attacks", action="store_true", help="Allow matching a uniquely selected member of a simultaneous written attack")
     score.add_argument("--response-reference", action="append", default=[], metavar="SPINE@ATTACK", help="Additional explicit template of the same length; zero-based written attack position")
     score.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-entries")
+    collections = commands.add_parser("score-collections", help="Compare attack and written-duration collection regions from DCML TSV")
+    collections.add_argument("notes", type=Path)
+    collections.add_argument("measures", type=Path)
+    collections.add_argument("--max-outside", default="1/8", help="Per-measure maximum foreign weight, as a fraction")
+    collections.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-collections")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -76,6 +81,14 @@ def main(argv=None):
             print(json.dumps({"course_documents": courses, "fragments": [f for f in knowledge["fragments"] if f["document_path"] in paths],
                 "source_register_record": record,
                 "concepts": [c for c in knowledge["concepts"] if c["id"] in concepts]}, ensure_ascii=False, indent=2))
+        elif args.command == "score-collections":
+            from .dcml_collections import analyze_dcml_collections
+            report = analyze_dcml_collections(args.notes, args.measures, args.max_outside)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps({"note_rows": report["note_rows"], "ordinary_attacks": report["ordinary_attacks"],
+                "measures": len(report["windows"]), "region_counts": {basis: {t: len(r) for t,r in cases.items()}
+                    for basis,cases in report["regions"].items()}}, ensure_ascii=False, indent=2))
         elif args.command == "score-entries":
             from .score_entries import analyse_score_entries
             report = analyse_score_entries(args.score, args.reference_spine, args.reference_attacks,
