@@ -1927,6 +1927,50 @@
         "motif.thematic_identity",
         "harmony.cadence"
       ]
+    },
+    {
+      "id": "motif.adjacent_cell_sequence",
+      "name": "Cellules successives transposées et changements de densité",
+      "definition": "Un profil d'attaques peut revenir par déplacement chromatique ou diatonique; une suite de déplacements constants se distingue d'un déplacement isolé, d'une répétition ou d'un retour en direction inverse. La densité intercalaire et les sonorités d'appui sont des dimensions séparées.",
+      "question": "Quels déplacements relient les cellules successives, leur direction reste-t-elle constante, et quels événements ou appuis changent indépendamment ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q2 — Séquence, chromatisme et modulation : quand un mouvement local prépare un nouveau centre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Cellules d'une mesure alignées sur une signature déclarée, comparaisons sur les temps ou demi-temps encodés, au moins trois attaques sélectionnées non constantes. Une mesure terminale partielle garde sa borne réelle et nominale.",
+        "Le déplacement diatonique est évalué dans des gammes candidates associées à des arrivées de septième de dominante dans la même région métrique; la référence peut être éloignée, ne constitue pas une clé établie.",
+        "Les attaques intercalaires, sonorités initiales et identifiants de notes restent disponibles. Une cellule de trois attaques ou un déplacement isolé ne prouve pas une séquence harmonique, une modulation ni une identité thématique."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "form.phrase_role_combination",
+        "motif.anchor_preserving_figuration",
+        "harmony.cadential_arrival_shape"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "harmony.modulation",
+        "harmony.tonicization"
+      ]
     }
   ]
 }

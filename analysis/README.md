@@ -139,6 +139,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `phrase_relations.py` compare la répétition, le retour complet et la séquence de fragments sous transposition chromatique ou diatonique, en utilisant les arrivées cadentielles du noyau existant. Les fenêtres métriques sont paramétrées (2+2+4 par défaut); les fonctions restent candidates, une dominante médiane ne certifiant pas une demi-cadence. Voir [le parcours MUTH-151](examples/phrase-role-combinations.md).
 
+## Déplacements de cellules successives
+
+`cell_sequences.py` réutilise la comparaison chromatique/diatonique de `phrase_relations.py` sur des cellules métriques adjacentes, distingue la direction des déplacements et relève les attaques intercalaires et sonorités initiales. Les références diatoniques proviennent des arrivées du noyau cadentiel; elles ne prouvent pas une tonalité globale. Voir [les parcours MUCO-242 et MUTH-151](examples/adjacent-cell-sequences.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

@@ -29,6 +29,7 @@ from .reduction_relations import local_reductions, harmonic_return_spans
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
+from .cell_sequences import sequence_observations
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -530,6 +531,11 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual phrase boundaries", "half cadence at midpoint", "thematic identity",
                         "historical style", "complete formal taxonomy", "global tonality"]))
+        for relation in sequence_observations(frames, lines, features, SCALES):
+            result.append(finding("formal_context", "adjacent_cell_sequence", ["motif.adjacent_cell_sequence"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["thematic identity", "harmonic sequence", "modulation", "structural rank",
+                        "perceived accent", "inferred voice", "unobserved tail"]))
     return result
 
 

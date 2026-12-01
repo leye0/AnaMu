@@ -76,11 +76,11 @@ def phrase_windows(frames, lines, features, scales, basic_measures=2):
             continue
         target = arrival['candidate_tonic_pc']
         modes = tonic_modes(beginning['keys'],target,min(beginning['keys']))
-        for mode in set(modes)&set(arrival['tonic_modes']):
+        for mode in sorted(set(modes)&set(arrival['tonic_modes'])):
             scale = sorted(collection(target,scales[mode if mode=='major' else 'natural_minor']))
             middle_pcs = {k%12 for k in middle['keys']}
             dominant = (min(middle['keys'])%12==(target+7)%12 and middle_pcs==collection(target,(7,11,2)))
-            tonic = bool(tonic_modes(middle['keys'],target,min(middle['keys'])))
+            tonic = mode in tonic_modes(middle['keys'],target,min(middle['keys']))
             for line,notes in lines.items():
                 onsets = [n['onset_tick'] for n in notes]
                 def select(a,b):

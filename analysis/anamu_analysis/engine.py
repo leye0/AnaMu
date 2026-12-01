@@ -470,6 +470,22 @@ def markdown_report(report):
                              f"déplacement diatonique {f['fragment_sequence']['diatonic_shift']}, "
                              f"chromatique {f['fragment_sequence']['chromatic_shift']}.")
             lines.append("  - Fonction de phrase et demi-cadence médiane non établies.")
+    lines += ["", "## Déplacements de cellules successives", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "adjacent_cell_sequence":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Ticks {c['span_ticks']}, {c['source_line']}, grille {c['comparison_grid_ticks']} ticks : "
+                         f"{c['shift_basis']} {c['shifts']}, {c['displacement_kind']}, "
+                         f"inversion de direction : {c['direction_reversal_observed']}.")
+            for occ in c["occurrences"]:
+                lines.append(f"  - {occ['span_ticks']} : {occ['anchor_keys']} ; "
+                             f"{occ['attack_count']} attaques, {len(occ['interstitial_note_ids'])} intercalaires.")
+            if c["scale_reference"]:
+                ref = c["scale_reference"]
+                lines.append(f"  - Gamme candidate {names[ref['tonic_pc']]} ({ref['mode']}) ; "
+                             f"arrivées de référence {ref['supporting_arrival_ticks']}.")
+            lines.append("  - Séquence harmonique et modulation non établies.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:
