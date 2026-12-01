@@ -3060,6 +3060,88 @@
       "distinguish_from": [
         "form.independent_returns"
       ]
+    },
+    {
+      "id": "orchestration.reorchestrated_material",
+      "name": "Conservation d'un chemin d'attaques et redistribution du matériau",
+      "definition": "Un chemin de hauteurs et d'attaques peut revenir au même registre ou à l'octave tandis que son affectation et le reste des événements changent. La conservation des classes au même instant n'implique pas la conservation du registre ou des multiplicités.",
+      "question": "Quels chemins explicites reviennent, quels événements changent de registre ou de couche et quelles classes sont conservées aux mêmes dates ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-441.md",
+          "heading": "Q1 — Conservation des fonctions lors du passage piano → orchestre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-375.md",
+          "heading": "Q3 — Réorchestrer un retour : identité thématique et changement de fonction",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/AR-228.md",
+          "heading": "Q2 — Harmonie, contrepoint et texture : distinguer fonctions au sein du jazz orchestré",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Blocs glissants de quatre mesures par défaut, alignement des grilles, portions terminales explicites; quatre attaques variables au minimum, transposition d'octaves exacte et même rythme d'attaques relatif. Plus proche bloc antérieur non chevauchant par couche et sélection; autres alternatives non exhaustives.",
+        "Chemin des attaques d'une couche monophonique sur le bloc ou extrême aigu unique de chaque groupe d'attaques. Un extrême aigu n'est pas une voix inférée; pas d'ornementation, insertion, changement de rythme ni identité thématique certifiée. Les événements de classe sont comparés comme multiensembles, non comme appariements de voix."
+      ],
+      "detectors": [
+        "orchestral_texture_context"
+      ],
+      "prerequisites": [
+        "orchestration.active_texture_density",
+        "motif.cross_line_transformation",
+        "texture.exact_voicing_reallocation"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.independent_returns"
+      ]
+    },
+    {
+      "id": "orchestration.active_harmonic_conservation",
+      "name": "Conservation des classes actives lors d'une réorchestration",
+      "definition": "Deux passages aux attaques de classes identiques peuvent avoir des verticales actives différentes du fait des durées, tenues, doublures et couches supplémentaires. La comparaison temporelle distingue inclusion des ensembles, égalité des multiensembles et registre.",
+      "question": "Pendant combien de temps les classes de la réalisation source sont-elles contenues dans l'autre, et où les verticales ou les durées divergent-elles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-441.md",
+          "heading": "Q1 — Conservation des fonctions lors du passage piano → orchestre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/AR-331.md",
+          "heading": "Apprentissage 2 — Partition multi-pupitres : densité et rôle de chaque groupe",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Le symbole d'accord n'est pas la liste des notes de l'orchestre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison des deux grilles relatives réunies, bornée par la plus courte durée observée. Notes déjà actives au début incluses, silences de touches explicités; les temps d'égalité incluent les deux états vides et sont séparables par le compteur dédié. Inclut une comparaison du reste des événements hors chemin sélectionné.",
+        "Profil GM1 et appariements non ambigus. Pas de réduction de notes de passage, cadence, équivalence fonctionnelle, masquage, qualité perceptive ou durée acoustique inférés."
+      ],
+      "detectors": [
+        "orchestral_texture_context"
+      ],
+      "prerequisites": [
+        "orchestration.reorchestrated_material",
+        "pitch.vertical_collection"
+      ],
+      "distinguish_from": [
+        "harmony.extended_chord_scale_candidates"
+      ]
     }
   ]
 }

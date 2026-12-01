@@ -38,6 +38,7 @@ from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .texture_relations import texture_observations
+from .orchestral_material import reorchestration_observations
 from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
                                      row_relations, row_recurrences)
 
@@ -652,7 +653,8 @@ def jazz_voicing_context(features):
 def orchestral_texture_context(features):
     lines, excluded = monophonic_source_lines(features)
     result = []
-    for row in texture_observations(pitched_segments(features),features,lines):
+    segments = pitched_segments(features)
+    for row in texture_observations(segments,features,lines):
         kind = row['kind']
         if kind == 'texture_profile':
             concepts = ['orchestration.active_texture_density']
@@ -666,6 +668,11 @@ def orchestral_texture_context(features):
         result.append(finding('orchestral_texture_context',kind,concepts,row,row['span_ticks'],
             limits=['musical voice count','thematic or supporting role','acoustic sustain','masking or loudness',
                     'real instrument or player identity','formal boundaries']))
+    for row in reorchestration_observations(features,segments):
+        result.append(finding('orchestral_texture_context','reorchestrated_attack_path',
+            ['orchestration.reorchestrated_material','orchestration.active_harmonic_conservation'],
+            row,row['span_ticks'],limits=['thematic identity','actual voice separation','harmonic function',
+                'formal section identity','acoustic equality','instrumental feasibility']))
     return result
 
 

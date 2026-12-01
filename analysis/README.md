@@ -217,6 +217,8 @@ Le détecteur `jazz_voicing_context` compare la géométrie enregistrée, les co
 
 `orchestral_texture_context` sépare couches actives, notes, touches distinctes et classes, avec distributions en ticks et silences. Il conserve les ambitus, durées aux extrêmes, coactivité, recouvrements, unissons et octaves par paire de couches, et les attaques de percussion séparées. Les changements d'inventaire aux frontières de grille et les suites d'attaques synchrones à intervalle constant sont distincts. Le profil GM1 et les appariements non ambigus sont exigés; pas de voix, nombre d'interprètes, masquage ou fonction formelle inférés. Voir [les études orchestrales](examples/texture-geometry-execution.md).
 
+Le même détecteur rapproche les blocs glissants de quatre mesures dont un chemin d'attaques complet est conservé au registre ou à l'octave mais dont la couche ou le fond change. Les chemins sélectionnés (couche d'attaques monophonique ou extrêmes aigus non ambigus) ne sont pas des voix inférées. Le rapport sépare conservation des dates et classes, multiensembles, registre, durées et verticales actives (notes tenues incluses), sur l'ensemble et hors chemin choisi. Voir [les comparaisons de réorchestration](examples/reorchestration-material-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :
