@@ -1713,6 +1713,89 @@
         "motif.thematic_identity",
         "harmony.function"
       ]
+    },
+    {
+      "id": "form.local_linear_reduction",
+      "name": "Élaboration linéaire locale entre collections d'appui",
+      "definition": "Les lignes identifiées peuvent prolonger des appuis par stabilité, broderie ou passage conjoint. Les mouvements restants et les fonctions harmoniques concurrentes doivent être conservés.",
+      "question": "Quelles notes intérieures sont explicables par des mouvements conjoints entre appuis et quelles relations interdisent une réduction purement linéaire ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q1 — Surface et niveaux de structure : ne pas confondre durée et importance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Q3 — Embellissement local : tension de note étrangère sans changement d'harmonie",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Trois tranches de touches actives contiguës, correspondances complètes de couches monophoniques, collection extérieure identique et collection intérieure différente. Le mouvement conjoint est chromatique (un ou deux demi-tons).",
+        "Les appuis ne sont pas déclarés structurels; les mouvements non classés restent explicites, comme les lectures de six-quatre et d'arrivée de dominante. Pas de suppression de notes ni de réduction schenkerienne complète."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "harmony.sonority",
+        "harmony.six_four_context"
+      ],
+      "distinguish_from": [
+        "voices.ornament",
+        "form.phrase_hierarchy"
+      ]
+    },
+    {
+      "id": "form.harmonic_return_context",
+      "name": "Retours harmoniques et inclusion de relations locales",
+      "definition": "Une arrivée de dominante vers une triade peut retrouver une collection antérieure; des élaborations locales peuvent être contenues dans cette trajectoire plus large sans établir une unique prolongation.",
+      "question": "Quels appuis antérieurs sont retrouvés, quelles relations locales sont incluses dans le parcours et quels événements doivent être conservés ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Q3 — Hiérarchie locale/globale : une cadence peut prolonger une tension plus vaste",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Dans un segment continu de touches, retour à une triade complète en position fondamentale par une dominante de septième compatible. Recherche des appuis précédents depuis la dernière arrivée de septième reconnue.",
+        "Les relations incluses et les événements sont conservés; l'inclusion temporelle ne démontre pas une dépendance structurelle ni une prolongation globale."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "form.local_linear_reduction",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "form.cadential_trajectory",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }

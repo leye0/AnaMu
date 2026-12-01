@@ -408,6 +408,23 @@ def markdown_report(report):
                 for snapshot in occurrence["background_at_compared_offsets"]:
                     keys = ", ".join(names[pc] for pc in snapshot["pitch_classes"]) or "aucune touche active"
                     lines.append(f"    - Fond au tick {snapshot['tick']} : {keys}.")
+    lines += ["", "## Réductions locales et retours harmoniques emboîtés", ""]
+    for observation in report["observations"]:
+        if observation["kind"] == "local_reduction":
+            for c in observation["candidate_interpretations"]:
+                lines.append(f"- Ticks {c['span_ticks']} : retour de collection ; retour exact des lignes : "
+                             f"{c['exact_outer_voicing_return']} ; portée : {c['reduction_scope']}.")
+                for line in c["line_relations"]:
+                    lines.append(f"  - {line['line']} : {line['pitches']} ; {line['relation']}.")
+                for other in c["middle_six_four_candidates"]:
+                    lines.append(f"  - Lecture concurrente six-quatre : {other['relation']}.")
+                for arrival in c["middle_to_following_dominant_arrivals"]:
+                    lines.append(f"  - Arrivée de dominante compatible vers {names[arrival['expected_target_pc']]} : à conserver.")
+        elif observation["kind"] == "nested_harmonic_return":
+            for c in observation["candidate_interpretations"]:
+                lines.append(f"- Ticks {c['span_ticks']} : retour compatible vers {names[c['target_pc']]} "
+                             f"({c['target_mode']}) ; {len(c['prior_anchor_indices'])} appuis précédents, "
+                             f"{len(c['contained_local_reductions'])} réductions locales incluses. Prolongation globale non établie.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

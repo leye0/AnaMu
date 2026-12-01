@@ -25,6 +25,7 @@ from .continuation_observations import continuation_observations
 from .order_observations import order_observations
 from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
+from .reduction_relations import local_reductions, harmonic_return_spans
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -352,6 +353,16 @@ def contrapuntal_context(features):
             result.append(finding("contrapuntal_context", "two_line_rhythm", ["voices.rhythmic_relation"],
                 {"evidence": evidence, "rhythmic_relation": relation}, relation["span_ticks"],
                 limits=["species conformity", "historical practice", "perceived meter"]))
+        local = list(local_reductions(segment))
+        for relation in local:
+            result.append(finding("contrapuntal_context", "local_reduction", ["form.local_linear_reduction"],
+                {"evidence": [segment[j] for j in relation["frame_indices"]]}, relation["span_ticks"],
+                candidates=[relation], limits=["actual voice identity", "structural rank", "harmonic function",
+                    "notated spelling", "hierarchical reduction or deletion of notes"]))
+        for relation in harmonic_return_spans(segment, local):
+            result.append(finding("contrapuntal_context", "nested_harmonic_return", ["form.harmonic_return_context"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["global tonic", "phrase boundaries", "unique prolongational reading", "structural hierarchy"]))
     return result
 
 

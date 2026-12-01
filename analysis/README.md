@@ -123,6 +123,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `placement_relations.py` compare les profils de commandes de deux réalisations : une couche doit se déplacer par translation exacte tandis que le fond reste invariant. `placement_observations.py` délimite les passages par les mesures avec activité de touches, y compris les tenues sans réattaque, puis compare les touches actives du fond aux deux dates. Voir [le parcours OLART-234](examples/displaced-layer-entry.md).
 
+## Réductions locales et retours harmoniques emboîtés
+
+`reduction_relations.py` réutilise les relations de conduite des voix, de six-quatre et de dominante. Il relie les notes intérieures à leurs appuis candidats tout en conservant les mouvements non classés et les lectures fonctionnelles concurrentes; il relève également les retours harmoniques contenant des relations locales. Aucun événement n'est supprimé, et les appuis ne sont pas déclarés structurels. Voir [les parcours MUTH-251 et CM-211](examples/local-reduction-context.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :
