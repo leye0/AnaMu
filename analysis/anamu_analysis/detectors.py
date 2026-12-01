@@ -39,6 +39,7 @@ from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
+from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
 from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
                                      row_relations, row_recurrences)
 
@@ -676,7 +677,48 @@ def orchestral_texture_context(features):
     return result
 
 
+def percussion_context(features):
+    result = []
+    for row in percussion_observations(features):
+        kind = row['kind']
+        if kind == 'percussion_attack_layout':
+            concepts = ['percussion.attack_layout']
+        elif kind == 'controller_command_contrast':
+            concepts = ['sound.cc64_command_contrast']
+        else:
+            concepts = []
+            if row['same_key_attack_counts'] and row['source']['distinct_dates'] != row['target']['distinct_dates']:
+                concepts.append('percussion.attack_layout')
+            if row['same_timing_velocity_multiset'] and not row['same_keyed_attacks']:
+                concepts.append('percussion.nominal_key_contrast')
+            if row['changed_assignment_groups']:
+                concepts.append('percussion.source_reallocation')
+            if row['same_keyed_gates'] is False:
+                concepts.append('percussion.gate_contrast')
+        result.append(finding('percussion_context', kind, concepts, row, row['span_ticks'],
+            limits=['physical instrument identity','number of performers','gesture','acoustic decay',
+                    'perceived fusion','actual device state','formal identity']))
+    return result
+
+
+def performance_setup_context(features, setup):
+    result = []
+    report = action_constraints(features['notes'], setup, gate_evidence_available(features))
+    result.append(finding('performance_setup_context','declared_setup_scope',[],
+        {'setup':setup,'unassigned_note_ids':report['unassigned_note_ids'],'contract':report['contract']},
+        [0,features['end_tick']],limits=['complete instrument assignment','physical playability']))
+    for row in report['observations']:
+        budget = row['kind']=='declared_action_budget_exceeded'
+        span = [row['tick'],row['tick']] if budget else row['span_ticks']
+        concepts = ['performance.declared_action_budget'] if budget else ['performance.declared_transition']
+        result.append(finding('performance_setup_context',row['kind'],concepts,row,span,
+            limits=['limb or mallet assignment','actual movement time','acoustic release',
+                    'complete playability','unassigned events']))
+    return result
+
+
 DETECTORS = {
+    "percussion_context": percussion_context, "performance_setup_context": performance_setup_context,
     "orchestral_texture_context": orchestral_texture_context,
     "jazz_voicing_context": jazz_voicing_context,
     "pitch_collection_context": pitch_collection_context, "pitch_paired_context": pitch_paired_context,
@@ -688,11 +730,14 @@ DETECTORS = {
 }
 
 
-def run_detectors(features):
+def run_detectors(features, performance_setup=None):
     result, execution = [], []
     for name, fn in DETECTORS.items():
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "performance_setup_context" and performance_setup is None:
+            execution.append({"id":name,"status":"blocked","reason":"Explicit performer and surface setup required"})
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
@@ -700,10 +745,10 @@ def run_detectors(features):
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
+        if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        observations = fn(features)
+        observations = fn(features,performance_setup) if name == "performance_setup_context" else fn(features)
         for item in observations:
             item["id"] = f"observation:{len(result):06d}"
             result.append(item)

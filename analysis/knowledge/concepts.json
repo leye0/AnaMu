@@ -3142,6 +3142,229 @@
       "distinguish_from": [
         "harmony.extended_chord_scale_candidates"
       ]
+    },
+    {
+      "id": "percussion.attack_layout",
+      "name": "Distribution temporelle des frappes de percussion",
+      "definition": "Le nombre de frappes et le nombre d'instants distincts peuvent changer indépendamment. Les attaques de percussion sous GM1 sont des numéros de touches nominales, non des classes de hauteurs.",
+      "question": "Quels groupes de frappes coïncident et quels profils conservent les mêmes quantités par touche en changeant la simultanéité ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Canal 9 sous profil GM1 explicitement déclaré; fenêtres de mesure intégrales en ticks, portion terminale marquée; contrastes sur blocs adjacents de quatre mesures complètes par défaut. Les clés GM hors atlas restent des nombres, pas des noms inventés.",
+        "Coïncidence exacte de dates, pas de synchronie perçue, geste, hocket historique ou densité acoustique. Les attaques restent utilisables si les appariements de relâchement sont ambigus."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "notation.key_events",
+        "rhythm.notated_grid"
+      ],
+      "distinguish_from": [
+        "rhythm.layer_pulse_relation",
+        "orchestration.active_texture_density"
+      ]
+    },
+    {
+      "id": "percussion.source_reallocation",
+      "name": "Réallocation des frappes entre partitions sources",
+      "definition": "Des événements de même date relative, touche de percussion et vélocité peuvent être distribués à d'autres pistes sans modifier le multiensemble de frappes.",
+      "question": "Quels groupes d'attaques identiques changent de piste ou canal et quels attributs demeurent invariants ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O2 — une seule séquence sonore, deux effectifs fictifs",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O3 — trois surfaces sur un seul coup de temps : effectif ou dispositif ?",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Bloc adjacent de métrique et durée égales; comparaison multivaluée sans appariement arbitraire. Même affectation de touche GM ne garantit pas même banque, même rendu ou même personne; partage de canal et SysEx restent des limites."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [
+        "texture.exact_voicing_reallocation"
+      ]
+    },
+    {
+      "id": "percussion.nominal_key_contrast",
+      "name": "Substitution de touches de percussion à rythme invariant",
+      "definition": "Le multiensemble des dates et vélocités peut rester invariant alors que les numéros de frappe changent; une étiquette GM ne prouve pas un geste acoustique.",
+      "question": "Le rythme et les commandes de vélocité sont-ils conservés lorsque changent les touches nominales ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O5 — triangle : deux labels GM, pas deux gestes automatiquement identifiés",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison exacte de blocs; profil GM1 déclaré, pas d'identification de dispositif ou technique réelle ni d'équivalence de vélocité entre sons."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [
+        "pitch.collection_transformations"
+      ]
+    },
+    {
+      "id": "percussion.gate_contrast",
+      "name": "Contraste des durées de commande sur frappes identiques",
+      "definition": "Deux séquences d'attaques identiques peuvent avoir des durées de Note On à Note Off différentes. La durée de résonance acoustique ne découle pas de cette commande.",
+      "question": "Les relâchements appariés changent-ils sans changer les attaques ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O6 — snare : deux durées de note MIDI n'établissent pas deux durées de son",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Appariements littéraux par piste et canal, bloqués pour ce critère si avertissements d'identité; pas de temps sonore, amortissement ni état global de canal."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "percussion.attack_layout",
+        "sound.sustain"
+      ],
+      "distinguish_from": [
+        "sound.cc64_command_contrast"
+      ]
+    },
+    {
+      "id": "sound.cc64_command_contrast",
+      "name": "Commandes CC64 indépendantes des événements de notes",
+      "definition": "Un passage peut conserver dates, hauteurs et vélocités alors que sa séquence CC64 et la commande antérieure diffèrent; la durée de touche et la résonance doivent être distinguées.",
+      "question": "Quelles commandes CC64 changent dans une couche à attaques invariantes, et les durées de touches restent-elles égales ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O4 — vibraphone : note-off constant, damper CC64 variable",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Couche piste/canal non percussion avec CC64 déclaré; comparaison de commandes locales et non état initial matériel ou simulation du damper. Les blocs glissants sont des alternatives; pas de déduction acoustique ni de causalité perceptive."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "sound.sustain"
+      ],
+      "distinguish_from": [
+        "percussion.gate_contrast"
+      ]
+    },
+    {
+      "id": "performance.declared_action_budget",
+      "name": "Budget conditionnel d'actions simultanées par exécutant",
+      "definition": "Sous une affectation explicite et une hypothèse une attaque égale une action, une simultanéité peut dépasser une capacité d'actions déclarée. Une piste ne détermine jamais seule un exécutant.",
+      "question": "Quelles dates dépassent une capacité déclarée, et quelles notes ou surfaces y contribuent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O3 — trois surfaces sur un seul coup de temps : effectif ou dispositif ?",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "Une portée supplémentaire ne donne pas une main supplémentaire",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Configuration explicite JSON obligatoire, profil GM1. Capacité donnée par le demandeur, pas un nombre de mains déduit; chaque attaque assignée compte une action. Événements non assignés signalés et exclus.",
+        "Une absence de dépassement n'est pas une preuve de jouabilité; pédales, baguettes multiples, geste, accès aux surfaces et autres actions non modélisés."
+      ],
+      "detectors": [
+        "performance_setup_context"
+      ],
+      "prerequisites": [
+        "notation.key_events"
+      ],
+      "distinguish_from": [
+        "percussion.source_reallocation"
+      ]
+    },
+    {
+      "id": "performance.declared_transition",
+      "name": "Fenêtres de changement de surface pour un exécutant déclaré",
+      "definition": "La distance entre dernière attaque d'une surface et première attaque d'une autre est une fenêtre disponible, distincte de la distance entre relâchement de touche et attaque suivante; elle peut être confrontée à une contrainte explicite.",
+      "question": "Quel délai est attesté entre deux groupes monosurfaces consécutifs et respecte-t-il le minimum déclaré ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mit/21M-351.md",
+          "heading": "Étude AnaMu : même objectif de transition, un espace écrit en plus",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "Q1 — Faisabilité des déplacements d'un multi-percussionniste",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Affectation explicite de couches et surfaces; seulement groupes consécutifs à une surface chacun; seuil en ticks choisi par le demandeur. Les relâchements ne sont utilisés que sans ambiguïté d'appariement et restent des commandes.",
+        "Ne pas assimiler délai disponible au temps réel de déplacement; tempo physique, distance, baguettes, mains occupées, résonance et gestes non déduits."
+      ],
+      "detectors": [
+        "performance_setup_context"
+      ],
+      "prerequisites": [
+        "performance.declared_action_budget",
+        "rhythm.notated_grid"
+      ],
+      "distinguish_from": [
+        "percussion.gate_contrast"
+      ]
     }
   ]
 }

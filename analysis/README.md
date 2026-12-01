@@ -219,6 +219,16 @@ Le détecteur `jazz_voicing_context` compare la géométrie enregistrée, les co
 
 Le même détecteur rapproche les blocs glissants de quatre mesures dont un chemin d'attaques complet est conservé au registre ou à l'octave mais dont la couche ou le fond change. Les chemins sélectionnés (couche d'attaques monophonique ou extrêmes aigus non ambigus) ne sont pas des voix inférées. Le rapport sépare conservation des dates et classes, multiensembles, registre, durées et verticales actives (notes tenues incluses), sur l'ensemble et hors chemin choisi. Voir [les comparaisons de réorchestration](examples/reorchestration-material-execution.md).
 
+## Frappes, réallocation et contraintes d'exécution déclarées
+
+`percussion_context` sépare les dates de frappe, les touches GM1, l'affectation piste/canal, les vélocités, les durées de commande et les commandes CC64. Les comparaisons glissantes de blocs de quatre mesures complètes conservent les multiensembles; aucune résonance ni aucun exécutant ne sont déduits des commandes. Les attaques restent accessibles lorsque les relâchements sont ambigus. `performance_setup_context` exige une affectation explicite et évalue un budget d'actions et les délais entre groupes consécutifs monosurfaces selon les contraintes fournies. Le parcours MIDI général accepte `--performance-setup fichier.json`. Le parcours ciblé est :
+
+```sh
+python -m anamu_analysis percussion-study /chemin/etude.mid --midi-profile gm1 --setup /chemin/setup.json
+```
+
+La configuration optionnelle contient `assignments` (clés `track:1:channel:9`, valeurs `player` et `surface`), et `players` (identifiants, `max_actions` et éventuellement `min_transition_ticks` sous forme de dictionnaire surface de départ → surface d'arrivée → ticks). `surface: "gm_key"` distingue les numéros GM d'une couche de percussion, pas des dispositifs physiques. Les événements non assignés sont listés; aucun seuil par défaut n'est imposé. Voir [les études de percussion et de contraintes](examples/percussion-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

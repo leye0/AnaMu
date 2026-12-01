@@ -33,6 +33,7 @@ def main(argv=None):
     analyse = commands.add_parser("analyse", help="Produce an evidence-bound first analysis of a MIDI piece")
     analyse.add_argument("midi", type=Path)
     analyse.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Record a supplied input; interpretation adapter is not yet implemented")
@@ -53,6 +54,12 @@ def main(argv=None):
     collections.add_argument("--max-outside", default="1/8", help="Per-measure maximum foreign weight, as a fraction")
     collections.add_argument("--support-range", action="append", default=[], metavar="FIRST:LAST", help="Additional inclusive DCML measure-count range for support profiles")
     collections.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-collections")
+    percussion = commands.add_parser("percussion-study", help="Read attack, allocation, gate and controller contrasts; optional declared setup")
+    percussion.add_argument("midi", type=Path)
+    percussion.add_argument("--midi-profile", choices=["gm1"], required=True)
+    percussion.add_argument("--block-measures", type=int, default=4)
+    percussion.add_argument("--setup", type=Path)
+    percussion.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/percussion-study")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -82,6 +89,25 @@ def main(argv=None):
             print(json.dumps({"course_documents": courses, "fragments": [f for f in knowledge["fragments"] if f["document_path"] in paths],
                 "source_register_record": record,
                 "concepts": [c for c in knowledge["concepts"] if c["id"] in concepts]}, ensure_ascii=False, indent=2))
+        elif args.command == "percussion-study":
+            from .midi_io import read_midi
+            from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
+            from .knowledge import sha256
+            features = read_midi(args.midi,args.midi_profile)
+            observations = list(percussion_observations(features,args.block_measures))
+            constraints = None
+            setup_sha256 = None
+            if args.setup:
+                raw = args.setup.read_bytes()
+                setup_sha256 = sha256(raw)
+                constraints = action_constraints(features['notes'],json.loads(raw),gate_evidence_available(features))
+            report = {"features":features,"block_measures":args.block_measures,"observations":observations,
+                "setup_sha256":setup_sha256,"constraints":constraints}
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"note_attacks":len(features['notes']),
+                "observations":dict(Counter(r['kind'] for r in observations)),
+                "constraint_observations":dict(Counter(r['kind'] for r in constraints['observations'])) if constraints else {}},indent=2))
         elif args.command == "score-collections":
             from .dcml_collections import analyze_dcml_collections
             ranges = []
@@ -106,7 +132,7 @@ def main(argv=None):
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,
-                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]})
+                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import json
 from pathlib import Path
 
 from . import __version__
@@ -10,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -31,7 +32,13 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
                                     "adapter_status": "not_implemented"}
         else:
             modalities[modality] = {"state": "not_provided"}
-    observations, execution = run_detectors(features)
+    setup = None
+    setup_sha256 = None
+    if performance_setup is not None:
+        raw = Path(performance_setup).read_bytes()
+        setup = json.loads(raw)
+        setup_sha256 = sha256(raw)
+    observations, execution = run_detectors(features, setup)
     by_detector = {d["id"]: d for d in execution}
     counts = Counter(c for observation in observations for c in observation["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
@@ -67,7 +74,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,
-        "features": features, "observations": observations, "detector_execution": execution,
+        "features": features, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
