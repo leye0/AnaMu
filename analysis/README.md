@@ -147,6 +147,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `subject_relations.py` compare un modèle initial délimité par le repos aux reprises strictement transposées, et conserve les amorces séparément des entrées complètes. Les opérateurs existants de découpage et de recouvrement des touches sont réutilisés. La couverture ne certifie pas la fonction du sujet, ni une strette. Voir [le parcours MUTH-304](examples/reference-entry-coverage.md).
 
+## Chaînes de fondamentales et déplacements parallèles
+
+`harmonic_sequences.py` compare les chaînes de quintes descendantes des gabarits compatibles avec la position fondamentale aux déplacements parallèles des lignes aux frontières de groupes. Le noyau tonal relève les arrivées compatibles indépendamment de la régularité des chaînes. Voir [le parcours HR-212](examples/harmonic-root-motion-chains.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

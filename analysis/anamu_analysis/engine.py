@@ -501,6 +501,19 @@ def markdown_report(report):
                              f"recouvrement de portée {overlap['span_overlap_ticks']}, de touches {overlap['key_interval_overlap_ticks']}, "
                              f"deux entrées complètes : {overlap['both_complete']}.")
             lines.append("  - Identité du sujet et fonction de strette non établies.")
+    lines += ["", "## Chaînes de fondamentales et déplacements parallèles", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "harmonic_chain":
+            continue
+        for c in observation["candidate_interpretations"]:
+            roots = " → ".join(names[pc] for pc in c["root_pcs"])
+            lines.append(f"- Ticks {c['span_ticks']} : {roots}, {c['relation']}, "
+                         f"déplacements {c['shifts']} ({c['shift_basis']}).")
+            for edge in c["edges"]:
+                lines.append(f"  - {edge['from_tick']} → {edge['to_tick']} : "
+                             f"{len(edge['dominant_arrival_candidates'])} arrivées de dominante compatibles ; "
+                             f"déplacement commun des lignes {edge['uniform_line_shift_semitones']}.")
+            lines.append("  - Fonction harmonique globale et modulation non établies.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

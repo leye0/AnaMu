@@ -31,6 +31,7 @@ from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .subject_relations import entry_coverage
+from .harmonic_sequences import harmonic_sequence_candidates
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -275,6 +276,11 @@ def tonal_continuation(features):
                 [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
                 limits=["established key", "cadential or phrase function", "notated spelling",
                         "non-chord tone reduction", "perceptual confirmation"]))
+        for relation in harmonic_sequence_candidates(segment):
+            result.append(finding("tonal_continuation", "harmonic_chain", ["harmony.root_motion_chain"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["inversions and ambiguous roots", "harmonic function", "modulation",
+                        "formal sequence", "actual voice identity", "acoustic continuity"]))
     return result
 
 

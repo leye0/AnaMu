@@ -2013,6 +2013,50 @@
         "motif.thematic_identity",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "harmony.root_motion_chain",
+      "name": "Chaînes de fondamentales et déplacements parallèles",
+      "definition": "Une chaîne de quintes descendantes et une chaîne de sonorités de même structure déplacées en parallèle décrivent deux relations différentes. Les arrivées de dominante doivent être examinées séparément de la régularité des déplacements.",
+      "question": "Quelles chaînes de fondamentales ou de déplacements communs des lignes sont observées et quelles arêtes réalisent une arrivée de dominante compatible ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q2 — Séquence, chromatisme et modulation : quand un mouvement local prépare un nouveau centre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Résoudre, dévier ou déplacer la sonorité",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Gabarits de classes exacts à la basse, position fondamentale compatible, certaines quintes omises explicitement distinguées. Pas d'inférence des fondamentales en renversement.",
+        "Les tranches adjacentes de même gabarit et fondamentale sont regroupées, sans perdre les événements. Deux déplacements successifs au minimum; les quintes sont décrites modulo douze et les déplacements parallèles aux frontières en demi-tons des lignes correspondantes.",
+        "Les arrivées compatibles utilisent le noyau tonal existant. Ni une marche de fondamentales ni le parallélisme ne suffisent à établir une fonction, une modulation ou une absence de tonalité."
+      ],
+      "detectors": [
+        "tonal_continuation"
+      ],
+      "prerequisites": [
+        "harmony.dominant_continuation",
+        "harmony.sonority",
+        "harmony.lowest_pitch"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.tonicization",
+        "harmony.function"
+      ]
     }
   ]
 }
