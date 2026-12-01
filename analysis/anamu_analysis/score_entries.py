@@ -1,0 +1,67 @@
+"""Score-only entry analysis; explicit reference, no implicit MIDI alignment."""
+from collections import Counter
+from pathlib import Path
+from .kern_io import read_kern, monophonic_runs
+from .notated_entry_relations import scan_notated_entries
+
+
+CONCEPT_ID = 'motif.notated_entry_variants'
+
+
+def score_entry_context(features):
+    """One observation using an explicitly selected notated reference."""
+    runs = {line:list(monophonic_runs(events)) for line,events in features['spines'].items()}
+    line = features['reference_spine']
+    start = features['reference_start_attack']
+    length = features['reference_attacks']
+    minimum = features['min_attacks']
+    if line not in runs or start<0 or minimum<3 or length<minimum:
+        raise ValueError('Invalid score entry reference or minimum prefix')
+    # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
+    reference = None
+    offset = start
+    for ns in runs[line]:
+        if offset<len(ns):
+            reference = ns[offset:offset+length]
+            break
+        offset -= len(ns)
+    if reference is None or len(reference)!=length:
+        raise ValueError('Reference extends past a monophonic run or spine')
+    result = scan_notated_entries(reference,runs,minimum)
+    result['reference_spine'] = line
+    result['reference_start_attack'] = start
+    result['reference_span_ticks'] = [reference[0]['onset_tick'],reference[-1]['release_tick']]
+    # Keep source locations through the score event identifiers in the input.
+    return [{'detector':'score_entry_context','detector_version':1,'kind':'notated_entry_variants',
+             'claim_level':'conditional_structural_candidates','concept_ids':[CONCEPT_ID],
+             'span_ticks':[0,features['end_tick']], 'observed':{'reference_note_ids':result['reference_note_ids'],
+                        'full_length_windows':result['full_length_windows']},
+             'candidate_interpretations':[result],
+             'not_established':['subject extent','tonal answer function','stretto function','historical style',
+                                'ornament performance','acoustic continuity','MIDI-score alignment']}]
+
+
+def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
+                          reference_start_attack=0, min_attacks=3):
+    score = read_kern(path)
+    score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
+                 reference_start_attack=reference_start_attack,min_attacks=min_attacks)
+    observations = score_entry_context(score)
+    observations[0]['id'] = 'observation:000000'
+    candidates = observations[0]['candidate_interpretations'][0]
+    complete = [e for e in candidates['entries'] if e['complete']]
+    strict = [e for e in complete if e['best']['pitch_axis']=='midi_key' and not e['best']['head_extension_ticks']]
+    extended = [e for e in complete if e['best']['head_extension_ticks']]
+    return {'schema_version':1,'analysis_scope':'notated_entry_comparison_only',
+            'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],'format':'restricted_humdrum_kern'},
+                                'midi':{'state':'not_provided'}},
+            'score':score,'observations':observations,
+            'summary':{'complete_entries':len(complete),'strict_chromatic_entries':len(strict),
+                       'spelling_based_unextended_entries':len(complete)-len(strict)-len(extended),
+                       'head_extended_entries':len(extended),
+                       'prefix_only_candidates':len(candidates['entries'])-len(complete),
+                       'complete_by_spine':dict(sorted(Counter(e['line'] for e in complete).items())),
+                       'full_length_windows':candidates['full_length_windows'],
+                       'monophonic_attacks':sum(e['kind']=='note' for events in score['spines'].values() for e in events),
+                       'chord_barrier_attacks':sum(e.get('attack_count',0) for events in score['spines'].values() for e in events),
+                       'complete_piece_analysis':False}}

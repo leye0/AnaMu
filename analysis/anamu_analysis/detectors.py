@@ -32,6 +32,7 @@ from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .subject_relations import entry_coverage
 from .opening_relations import opening_extent_candidates
+from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
 
 
@@ -551,7 +552,8 @@ def formal_context(features):
                         "stretto function", "inferred voice", "perceptual salience"]))
         for relation in opening_extent_candidates(lines):
             result.append(finding("formal_context", "opening_extent_alternatives",
-                ["motif.opening_extent_alternatives", "motif.recurring_entry_accompaniment"],
+                ["motif.opening_extent_alternatives"] + (["motif.recurring_entry_accompaniment"]
+                    if any(a["recurring_accompaniments"] for a in relation["alternatives"]) else []),
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["subject boundary", "tonal answer", "countersubject function",
                         "invertible counterpoint", "actual voice identity", "perceptual identity"]))
@@ -559,6 +561,7 @@ def formal_context(features):
 
 
 DETECTORS = {
+    "score_entry_context": score_entry_context,
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
     "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context, "formal_context": formal_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
@@ -569,6 +572,9 @@ DETECTORS = {
 def run_detectors(features):
     result, execution = [], []
     for name, fn in DETECTORS.items():
+        if name == "score_entry_context":
+            execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
         if name in {"sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:

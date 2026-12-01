@@ -2128,6 +2128,47 @@
         "motif.thematic_identity",
         "voices.independence"
       ]
+    },
+    {
+      "id": "motif.notated_entry_variants",
+      "name": "Variantes d'entrées notées : intervalles chromatiques, graphie et durée initiale",
+      "definition": "Un modèle explicitement choisi peut être comparé aux autres lignes selon les intervalles en demi-tons ou les déplacements entre lettres notées, et selon les dates d'attaque strictes ou une prolongation initiale isolée. Les divergences et amorces restent distinctes.",
+      "question": "Quelles entrées retrouvent toutes les attaques du modèle sous ces transformations, et lesquelles n'en reprennent qu'un préfixe ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Cas intégrateur — le sujet entier et ses fragments dans BWV 846",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q1 — Sujet, réponse réelle et réponse tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Commande score-entries : référence et nombre d'attaques explicitement sélectionnés. Lecteur kern restreint aux spines écrites, lectures sic/ossia explicitement étiquetées, valeurs réciproques représentables en ticks et liaisons de prolongation; autres réorganisations de spines refusées. Accords non séparés, ornements non développés.",
+        "Comparaison chromatique ou diatonique fondée sur les lettres et registres effectivement notés, non sur une tonalité supposée. L'allongement de tête requiert un premier son écrit plus long et l'absence de silence avant la seconde attaque; la suite conserve tous les écarts d'attaque.",
+        "Les variantes et amorces sont candidates. Aucune attribution de fonction tonale, de sujet, de strette ou de validité stylistique. Pas d'alignement MIDI-partition ni de rendu des ornements."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.reference_entry_coverage"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.opening_extent_alternatives"
+      ]
     }
   ]
 }

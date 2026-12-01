@@ -36,6 +36,13 @@ def main(argv=None):
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Record a supplied input; interpretation adapter is not yet implemented")
+    score = commands.add_parser("score-entries", help="Compare explicitly selected notated entries in a restricted kern score")
+    score.add_argument("score", type=Path)
+    score.add_argument("--reference-spine", required=True, help="Explicit spine identifier, e.g. spine:3")
+    score.add_argument("--reference-attacks", type=int, required=True)
+    score.add_argument("--reference-start-attack", type=int, default=0, help="Zero-based attack offset in selected spine")
+    score.add_argument("--min-attacks", type=int, default=3)
+    score.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-entries")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -65,6 +72,13 @@ def main(argv=None):
             print(json.dumps({"course_documents": courses, "fragments": [f for f in knowledge["fragments"] if f["document_path"] in paths],
                 "source_register_record": record,
                 "concepts": [c for c in knowledge["concepts"] if c["id"] in concepts]}, ensure_ascii=False, indent=2))
+        elif args.command == "score-entries":
+            from .score_entries import analyse_score_entries
+            report = analyse_score_entries(args.score, args.reference_spine, args.reference_attacks,
+                                           args.reference_start_attack, args.min_attacks)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,

@@ -155,6 +155,18 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `opening_relations.py` compare les premières entrées à différentes étendues de l'ouverture, sans imposer une frontière de sujet au premier repos. Il compare les continuations après les entrées complètes successives et cherche leur parenté stricte à un fragment du modèle. Voir [les parcours CP-311 et MUTH-304](examples/opening-extent-alternatives.md).
 
+## Entrées notées et variantes de graphie
+
+Le parcours `score-entries` lit une partition Humdrum **kern à spines explicites (sous-ensemble documenté), sélectionne une référence indiquée par l'utilisateur et compare les entrées chromatiques, diatoniques et les têtes allongées. Les liaisons prolongent les événements, les accords interrompent la recherche monophonique et la lecture sic est préférée à l'ossia. Les identifiants de lignes sources sont conservés. Il ne s'agit pas d'une séparation automatique de voix, ni d'une analyse complète de partition.
+
+Depuis `analysis/`, avec le fichier externe cité dans [le parcours BWV 846](examples/notated-entry-variants.md) :
+
+```sh
+python -m anamu_analysis score-entries /chemin/wtc1f01.krn --reference-spine spine:3 --reference-attacks 14
+```
+
+Ce parcours ne requiert pas de MIDI; le sous-programme `analyse` MIDI continue de traiter les fichiers supplémentaires comme des entrées non alignées/non interprétées. Le fichier externe de partition n'est pas ajouté au dépôt.
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

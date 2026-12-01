@@ -79,7 +79,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
             "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
             "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
-            "Audio, score, lyric association and contextual interpretation adapters are not implemented; supplied files do not change this.",
+            "Supplementary inputs are not interpreted in the MIDI analyse command. The separate score-entries command handles a restricted explicitly voiced kern score; no MIDI-score alignment, audio, lyrics or contextual interpretation is implemented.",
             "No composition generator or external model is called.",
         ]}
 

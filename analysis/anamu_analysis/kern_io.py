@@ -1,0 +1,157 @@
+"""Read a restricted, explicitly voiced Humdrum **kern score.
+
+Independent clocks for fixed spines; a labelled sic/ossia branch is allowed.
+Reject other spine changes rather than infer voice identities. Chords are
+preserved as barriers for monophonic entry searches, not split into voices.
+"""
+from fractions import Fraction
+from pathlib import Path
+import re
+from hashlib import sha256
+
+
+TOKEN = re.compile(r'^\[?(\d+)(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+
+
+def _token(token, ppq):
+    match = TOKEN.match(token)
+    if not match or '%' in token or 'q' in token or 'Q' in token:
+        raise ValueError('Unsupported kern rhythm or pitch: '+token)
+    number,dots,letters,acc = match.groups()
+    if int(number)<=0:
+        raise ValueError('Unsupported kern reciprocal: '+token)
+    duration = Fraction(4*ppq,int(number))*sum(Fraction(1,2**i) for i in range(len(dots)+1))
+    if duration.denominator!=1:
+        raise ValueError('Duration not represented on selected tick grid: '+token)
+    if letters=='r':
+        return int(duration),None,None
+    if len(set(letters))!=1 or ('n' in acc and acc!='n') or ('#' in acc and '-' in acc):
+        raise ValueError('Unsupported kern pitch spelling: '+token)
+    letter = letters[0].lower()
+    octave = 3+len(letters) if letters.islower() else 4-len(letters)
+    degree = 'cdefgab'.index(letter)
+    key = 12*(octave+1)+(0,2,4,5,7,9,11)[degree]+acc.count('#')-acc.count('-')
+    return int(duration),key,octave*7+degree
+
+
+def read_kern(path: Path, ppq=480):
+    """Return literal notation events with source rows, primary reading only."""
+    if ppq<=0:
+        raise ValueError('PPQ must be positive')
+    raw = path.read_bytes()
+    voices = None
+    ticks = []
+    ties = []
+    branch = None
+    chosen = None
+    ended = False
+    measures = []
+    for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
+        if not line or line.startswith('!'):
+            continue
+        fields = line.split('\t')
+        if voices is None:
+            if not all(f=='**kern' for f in fields):
+                raise ValueError('Only explicitly separated kern spines are supported')
+            voices = [[] for _ in fields]
+            ticks = [0]*len(fields)
+            ties = [None]*len(fields)
+            continue
+        if ended:
+            raise ValueError('Data after spine termination')
+        if all(f=='*-' for f in fields):
+            if branch is not None or len(fields)!=len(voices):
+                raise ValueError('Unsupported spine termination')
+            ended = True
+            continue
+        if '*^' in fields:
+            if branch is not None or len(fields)!=len(voices) or fields.count('*^')!=1 or any(f not in ('*','*^') for f in fields):
+                raise ValueError('Unsupported spine split')
+            branch = fields.index('*^')
+            chosen = None
+            continue
+        if '*v' in fields:
+            if branch is None or chosen is None or len(fields)!=len(voices)+1 or fields[branch:branch+2]!=['*v','*v'] or any(f!='*' for f in fields[:branch]+fields[branch+2:]):
+                raise ValueError('Unsupported spine merge')
+            branch = chosen = None
+            continue
+        if branch is not None and chosen is None:
+            if len(fields)!=len(voices)+1 or set(fields[branch:branch+2])!={'*S/sic','*S/ossia'}:
+                raise ValueError('Unlabelled alternate reading')
+            chosen = fields.index('*S/sic')
+            continue
+        if any(f in ('*x','*+','*-') or f.startswith('**') for f in fields):
+            raise ValueError('Unsupported spine operation')
+        columns = list(range(len(fields)))
+        if branch is not None:
+            remove = branch+1 if chosen==branch else branch
+            del fields[remove]
+            del columns[remove]
+        if len(fields)!=len(voices):
+            raise ValueError('Unexpected spine count at row '+str(row))
+        if all(f.startswith('*') or f.startswith('!') for f in fields):
+            continue
+        if all(f.startswith('=') for f in fields):
+            if len(set(ticks))!=1 or len(set(fields))!=1:
+                raise ValueError('Asynchronous or mismatched barline at row '+str(row))
+            measures.append({'label':fields[0], 'tick':ticks[0], 'source_row':row})
+            continue
+        for i,field in enumerate(fields):
+            if field=='.':
+                continue
+            tokens = field.split()
+            parsed = [_token(t,ppq) for t in tokens]
+            if len({p[0] for p in parsed})!=1:
+                raise ValueError('Unsupported unequal durations in chord at row '+str(row))
+            duration = parsed[0][0]
+            onset,release = ticks[i],ticks[i]+duration
+            ticks[i] = release
+            if len(tokens)>1:
+                if ties[i] is not None or any(p[1] is None or any(x in t for x in '[_]') for t,p in zip(tokens,parsed)):
+                    raise ValueError('Unsupported tied chord at row '+str(row))
+                voices[i].append({'kind':'chord_barrier','onset_tick':onset,'release_tick':release,
+                                  'source_row':row,'source_column':columns[i]+1,'attack_count':len(tokens)})
+                continue
+            token = tokens[0]
+            _,key,degree = parsed[0]
+            if key is None:
+                if ties[i] is not None:
+                    raise ValueError('Rest interrupts tie at row '+str(row))
+                continue
+            if '_' in token or ']' in token:
+                pending = ties[i]
+                if pending is None or pending['release_tick']!=onset or (pending['midi_key'],pending['diatonic_index'])!=(key,degree):
+                    raise ValueError('Unmatched tie continuation at row '+str(row))
+                pending['release_tick'] = release
+                pending['key_duration_ticks'] = release-pending['onset_tick']
+                pending['source_rows'].append(row)
+                if ']' in token:
+                    ties[i] = None
+                continue
+            if ties[i] is not None:
+                raise ValueError('New attack before tie ends at row '+str(row))
+            note = {'kind':'note','id':f'spine:{i+1}:row:{row}', 'midi_key':key,'diatonic_index':degree,
+                    'onset_tick':onset,'release_tick':release,'key_duration_ticks':duration,
+                    'source_row':row,'source_column':columns[i]+1,'source_rows':[row]}
+            voices[i].append(note)
+            if '[' in token:
+                ties[i] = note
+    if not ended or branch is not None or any(ties) or len(set(ticks))!=1:
+        raise ValueError('Incomplete or asynchronous kern score')
+    return {'sha256':sha256(raw).hexdigest(),'ticks_per_quarter':ppq,'end_tick':ticks[0],
+            'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
+            'reading':'sic; ossia excluded; ornaments not expanded; chords not separated'}
+
+
+def monophonic_runs(events):
+    """Chord events interrupt the search; rests are encoded in attack dates."""
+    run = []
+    for event in events:
+        if event['kind']=='note':
+            run.append(event)
+        else:
+            if run:
+                yield run
+            run = []
+    if run:
+        yield run
