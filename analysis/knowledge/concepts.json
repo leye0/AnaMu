@@ -2211,6 +2211,45 @@
         "form.phrase_hierarchy",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "form.notated_arrival_context",
+      "name": "Arrivées harmoniques écrites et poursuite des entrées imitatives",
+      "definition": "Les sonorités écrites permettent de comparer les arrivées compatibles avec les relations cadentielles et leur position dans la couverture des entrées. Une arrivée locale peut précéder de nouvelles entrées et ne clôt donc pas nécessairement la forme.",
+      "question": "Quels appuis et mouvements harmoniques sont observables, quelles entrées se poursuivent ou commencent ensuite, et comment distinguer arrivée et clôture ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q3 — Fonction des épisodes et des entrées rapprochées dans l'architecture fuguée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Hors de Bach — le sujet revient avant que la fugue se ferme",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tranches des intervalles écrits du lecteur kern restreint; les accords gardent leurs hauteurs sans séparation de voix. Liaisons écrites, pas d'exécution acoustique.",
+        "Réutilisation du noyau cadentiel et des relations de dominante; gabarits locaux de classes et positions extrêmes, sans hiérarchie métrique ni réduction des ornements. Toutes les arrivées candidates sont conservées.",
+        "Indices des entrées complètes en cours, terminées et prochaines, sans déduction automatique de cadence effective, modulation, tonalité globale ni clôture."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "form.notated_entry_architecture",
+        "harmony.cadential_arrival_shape",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "harmony.modulation",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }

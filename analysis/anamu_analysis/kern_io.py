@@ -110,7 +110,9 @@ def read_kern(path: Path, ppq=480):
                 if ties[i] is not None or any(p[1] is None or any(x in t for x in '[_]') for t,p in zip(tokens,parsed)):
                     raise ValueError('Unsupported tied chord at row '+str(row))
                 voices[i].append({'kind':'chord_barrier','onset_tick':onset,'release_tick':release,
-                                  'source_row':row,'source_column':columns[i]+1,'attack_count':len(tokens)})
+                                  'source_row':row,'source_column':columns[i]+1,'attack_count':len(tokens),
+                                  'id':f'spine:{i+1}:row:{row}:chord',
+                                  'midi_keys':[p[1] for p in parsed],'diatonic_indices':[p[2] for p in parsed]})
                 continue
             token = tokens[0]
             _,key,degree = parsed[0]

@@ -169,6 +169,8 @@ Ce parcours ne requiert pas de MIDI; le sous-programme `analyse` MIDI continue d
 
 Le même parcours fournit maintenant une carte des premières entrées par voix, des intervalles sans entrée complète, des groupes de recouvrements effectifs et des amorces incluses ou non dans un énoncé complet. Voir [l'organisation de BWV 846](examples/notated-entry-architecture.md). Ces indices ne déterminent pas automatiquement la fonction formelle.
 
+Le parcours compare également les sonorités écrites et les arrivées du noyau cadentiel à la position des entrées complètes. Les accords gardent leurs hauteurs sans séparation de voix. Voir [les arrivées et la poursuite des entrées](examples/notated-arrival-context.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

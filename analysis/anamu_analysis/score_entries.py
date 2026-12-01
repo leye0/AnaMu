@@ -4,6 +4,7 @@ from pathlib import Path
 from .kern_io import read_kern, monophonic_runs
 from .notated_entry_relations import scan_notated_entries
 from .fugal_architecture import entry_architecture
+from .score_tonal_context import score_arrival_context
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -47,6 +48,13 @@ def score_entry_context(features):
             'span_ticks':architecture['span_ticks'],'observed':{'entry_observation_index':0},
             'candidate_interpretations':[architecture],
             'not_established':['exposition function','episode function','stretto function','tonal plan','acoustic continuity']})
+    tonal = score_arrival_context(features['spines'],result['entries'])
+    if tonal is not None:
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'written_arrivals_in_entry_context',
+            'claim_level':'conditional_structural_candidates','concept_ids':['form.notated_arrival_context'],
+            'span_ticks':tonal['span_ticks'],'observed':{'entry_observation_index':0,'frame_count':tonal['frame_count']},
+            'candidate_interpretations':[tonal],
+            'not_established':['phrase closure','tonal plan','modulation','acoustic continuity']})
     return observations
 
 
@@ -62,7 +70,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
     complete = [e for e in candidates['entries'] if e['complete']]
     strict = [e for e in complete if e['best']['pitch_axis']=='midi_key' and not e['best']['head_extension_ticks']]
     extended = [e for e in complete if e['best']['head_extension_ticks']]
-    return {'schema_version':1,'analysis_scope':'notated_entry_comparison_and_architecture',
+    return {'schema_version':1,'analysis_scope':'notated_entry_comparison_architecture_and_arrivals',
             'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],'format':'restricted_humdrum_kern'},
                                 'midi':{'state':'not_provided'}},
             'score':score,'observations':observations,
@@ -74,8 +82,9 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                        'full_length_windows':candidates['full_length_windows'],
                        'monophonic_attacks':sum(e['kind']=='note' for events in score['spines'].values() for e in events),
                        'chord_barrier_attacks':sum(e.get('attack_count',0) for events in score['spines'].values() for e in events),
-                       'architecture': None if len(observations)<2 else {
+                       'architecture': None if not any(o['kind']=='notated_entry_architecture' for o in observations) else {
                            'complete_entry_coverage_ticks':score['end_tick']-observations[1]['candidate_interpretations'][0]['ticks_by_simultaneous_complete_entry_spans'].get(0,0),
                            'delayed_overlap_groups':len(observations[1]['candidate_interpretations'][0]['delayed_overlap_groups']),
                            'complete_entry_gaps':len(observations[1]['candidate_interpretations'][0]['complete_entry_gaps'])},
+                       'written_arrival_candidates':sum(len(o['candidate_interpretations'][0]['arrivals']) for o in observations if o['kind']=='written_arrivals_in_entry_context'),
                        'complete_piece_analysis':False}}
