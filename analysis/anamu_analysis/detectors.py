@@ -26,6 +26,7 @@ from .order_observations import order_observations
 from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
+from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -401,7 +402,8 @@ def cross_line_melodic(features):
 
 
 def cadential_context(features):
-    frames = [frame for segment in pitched_segments(features) for frame in segment]
+    segments = pitched_segments(features)
+    frames = [frame for segment in segments for frame in segment]
     result = []
     arrivals = list(cadential_arrivals(frames))
     for relation in arrivals:
@@ -422,6 +424,17 @@ def cadential_context(features):
             {"reference": a, "changed": b, "later_return": later}, span, candidates=[relation],
             limits=["global tonic", "phrase or section membership", "formal closure",
                     "transposition of intervening material", "acoustic continuity"]))
+    notes = {n["id"]: n for n in features["notes"]}
+    terminal = list(terminal_dominant_contexts(segments, notes, features["end_tick"],
+                    features["time_signature_events"], features["ticks_per_quarter"]))
+    for relation in terminal:
+        result.append(finding("cadential_context", "terminal_dominant_direction", ["harmony.terminal_dominant_direction"],
+            relation, relation["segment_span_ticks"], candidates=[relation],
+            limits=["actual soprano identity", "half cadence", "global tonality", "phrase boundary", "acoustic silence"]))
+    for relation in contrasting_terminal_directions(terminal):
+        result.append(finding("cadential_context", "contrasting_terminal_directions", ["harmony.terminal_dominant_direction"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["half cadence", "thematic identity", "formal function", "identical accompaniment", "perceptual contrast"]))
     return result
 
 

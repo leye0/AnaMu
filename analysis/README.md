@@ -127,6 +127,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `reduction_relations.py` réutilise les relations de conduite des voix, de six-quatre et de dominante. Il relie les notes intérieures à leurs appuis candidats tout en conservant les mouvements non classés et les lectures fonctionnelles concurrentes; il relève également les retours harmoniques contenant des relations locales. Aucun événement n'est supprimé, et les appuis ne sont pas déclarés structurels. Voir [les parcours MUTH-251 et CM-211](examples/local-reduction-context.md).
 
+## Dominantes terminales et trajectoires supérieures
+
+`terminal_directions.py` relève des triades terminales compatibles avec la dominante d'un appui antérieur, distingue inactivité de touches et fin de mesure, et compare les directions des attaques extrêmes. Deux parcours peuvent partager les mêmes touches terminales tout en arrivant par des directions opposées. Voir [le parcours MUTH-151](examples/terminal-dominant-directions.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

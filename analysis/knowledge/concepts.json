@@ -1796,6 +1796,49 @@
         "form.cadential_trajectory",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "harmony.terminal_dominant_direction",
+      "name": "Dominante terminale, inactivité et trajectoire supérieure",
+      "definition": "Des arrêts sur une même dominante peuvent s'accompagner de trajectoires supérieures différentes; les appuis précédents, directions, mouvements conjoints et inactivité de touches sont des preuves distinctes.",
+      "question": "La dominante terminale retrouve-t-elle une référence de tonique antérieure, et comment la trajectoire des attaques supérieures arrive-t-elle à cette sonorité ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Une dominante suivie d'un silence fait-elle une demi-cadence ?",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Q2 — Force cadentielle : distinguer repos, demi-cadence et cadence authentique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q1 — Surface et niveaux de structure : ne pas confondre durée et importance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Dernière tranche complète d'un segment de touches actives, triade majeure en position fondamentale compatible avec V et triade antérieure complète de la destination en position fondamentale. Pas de résolution à travers des queues de relâchement ni de dominante de septième terminale.",
+        "Trajectoire des attaques extrêmes uniques, non une voix inférée; interrompue si une hauteur tenue devient exposée sans attaque ou si l'extrême est ambigu. Le suffixe monotone n'est pas une réduction structurelle.",
+        "Inactivité mesurée en ticks, distinction entre repos jusqu'à la fin de mesure et écart intersegmentaire; pas de silence acoustique déduit. Aucune demi-cadence ni fonction de phrase certifiée."
+      ],
+      "detectors": [
+        "cadential_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "harmony.cadential_arrival_shape",
+        "rhythm.notated_grid"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }

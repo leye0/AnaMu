@@ -425,6 +425,24 @@ def markdown_report(report):
                 lines.append(f"- Ticks {c['span_ticks']} : retour compatible vers {names[c['target_pc']]} "
                              f"({c['target_mode']}) ; {len(c['prior_anchor_indices'])} appuis précédents, "
                              f"{len(c['contained_local_reductions'])} réductions locales incluses. Prolongation globale non établie.")
+    lines += ["", "## Dominantes terminales et trajectoires supérieures", ""]
+    for observation in report["observations"]:
+        if observation["kind"] == "terminal_dominant_direction":
+            for c in observation["candidate_interpretations"]:
+                tail = c["upper_attack_trajectory"]
+                description = (f"{tail['direction']} : {[n['midi_key'] for n in tail['events']]}, "
+                               f"mouvements conjoints : {tail['all_nonzero_moves_stepwise']}") if tail else "indéterminée"
+                lines.append(f"- Ticks {c['terminal_span_ticks']} : dominante compatible de "
+                             f"{names[c['reference_target_pc']]} ({c['reference_mode']}) ; "
+                             f"trajectoire des attaques extrêmes {description} ; "
+                             f"inactivité de touches {c['key_inactivity_ticks']} ticks, "
+                             f"dont {c['key_inactivity_to_measure_end_ticks']} jusqu'à la fin de mesure (si établi).")
+        elif observation["kind"] == "contrasting_terminal_directions":
+            for c in observation["candidate_interpretations"]:
+                lines.append(f"- Mêmes touches terminales {c['first']['terminal_keys']} aux ticks "
+                             f"{c['first']['terminal_span_ticks'][0]} et {c['second']['terminal_span_ticks'][0]}, "
+                             f"directions opposées ; inactivité de fin de mesure identique : "
+                             f"{c['same_terminal_key_inactivity_to_measure_end']}. Fonction cadentielle non établie.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:
