@@ -2789,6 +2789,141 @@
       "distinguish_from": [
         "pitch.collection_regions_duration"
       ]
+    },
+    {
+      "id": "harmony.registered_voicing",
+      "name": "Disposition enregistrée d'un voicing",
+      "definition": "Des classes identiques peuvent être distribuées en registres et intervalles adjacents distincts; l'empilement de quartes, secondes ou tierces et le déplacement parallèle sont des relations géométriques.",
+      "question": "Quels intervalles, ambitus, doublures et déplacements enregistrés sont attestés ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q1 — Voicings à cinq parties : identifier quartes, registres et doublures",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q2 — Cluster de secondes et équilibre de texture : mesurer sans confondre dissonance et erreur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Touches actives, GM1, appariements non ambigus; pas de fusion sonore, de fonction ou de parties instrumentales inférées. Parallélisme de hauteurs triées, pas nécessairement de voix."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "pitch.collection_transformations"
+      ]
+    },
+    {
+      "id": "harmony.extended_chord_scale_candidates",
+      "name": "Coquilles d'accord, extensions et collections compatibles",
+      "definition": "Une lecture d'accord peut conserver tierce et septième avec fondamentale ou quinte omise. Les extensions sont rapportées en classes relatives; plusieurs collections peuvent contenir les hauteurs présentes.",
+      "question": "Quelles lectures, omissions et collections sont compatibles avec la verticale et quelles notes les soutiennent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Le symbole d'accord n'est pas la liste des notes de l'orchestre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Vocabulaire fini de coquilles et extensions, compatibilité d'ensemble exacte; ni graphie, ni tensions recommandées, ni choix unique d'accord-gamme. Pas de triade supérieure ou de réduction des notes de passage inférée."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.registered_voicing",
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "harmony.sonority"
+      ]
+    },
+    {
+      "id": "harmony.jazz_guide_arrivals",
+      "name": "Notes-guides et arrivées de dominante ou de substitut tritonique",
+      "definition": "Les tierces et septièmes de deux dominantes séparées d'un triton partagent leurs classes; leur arrivée sur une basse cible et les mouvements de notes-guides constituent des indices indépendants.",
+      "question": "Une arrivée par quinte ou demi-ton est-elle compatible, avec quels mouvements effectifs de notes-guides ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Le triton commun n'est pas le même accord — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Substituer la dominante, conserver deux notes-guides",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fondamentales observées à la basse, sonorités successives ou séparées par un silence au plus égal à la durée de chacune. Mouvements sur couches piste/canal à une seule note active de chaque côté; pas de conduite inférée en polyphonie de couche ni de fonction certaine."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_chord_scale_candidates",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.registered_voicing"
+      ]
+    },
+    {
+      "id": "texture.exact_voicing_reallocation",
+      "name": "Réallocation de voicings à événements invariants",
+      "definition": "La répartition entre couches peut changer malgré l'égalité de l'ensemble multivalué des événements de hauteur, attaque, relâchement et vélocité.",
+      "question": "Dans deux blocs voisins de même métrique, quels groupes d'événements sont identiques et redistribués entre couches ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Comparateur MIDI — même grille, autres rôles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Blocs adjacents de 2 à 4 mesures explicites complètes; notes franchissant les frontières exclues. Égalité des événements de touche relatifs, pas de timbre, programme, balance, pédale, identité instrumentale réelle ou fonction."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.registered_voicing"
+      ],
+      "distinguish_from": [
+        "pitch.layer_support_contrast"
+      ]
     }
   ]
 }

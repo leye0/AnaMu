@@ -36,6 +36,7 @@ from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
+from .jazz_voicings import jazz_observations, reallocation_observations
 from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
                                      row_relations, row_recurrences)
 
@@ -585,7 +586,7 @@ def pitch_collection_context(features):
     for profile in support_observations(notes,windows,regions,
             lambda n: f"track:{n['track']}:channel:{n['channel']}"):
         result.append(finding('pitch_collection_context','attack_pitch_support',
-            ['pitch.support_attacks','pitch.inversion_pair_evidence'],profile,profile['span_ticks'],
+            ['pitch.support_attacks'] + (['pitch.inversion_pair_evidence'] if profile['aggregate']['inversion_pair_axes'] or any(l['profile']['inversion_pair_axes'] for l in profile['layers']) else []),profile,profile['span_ticks'],
             limits=['tonal center','privileged axis','perceptual salience','inferred voices']))
     return result
 
@@ -619,12 +620,36 @@ def pitch_paired_context(features):
     for profile in support_observations(notes,windows,scopes,
             lambda n: f"track:{n['track']}:channel:{n['channel']}",True):
         result.append(finding('pitch_paired_context','duration_pitch_support',
-            ['pitch.support_duration','pitch.layer_support_contrast'],profile,profile['span_ticks'],
+            ['pitch.support_duration'] + (['pitch.layer_support_contrast'] if profile['layer_support_contrasts'] else []),profile,profile['span_ticks'],
             limits=['acoustic sustain','tonal center','perceptual salience','polytonality','inferred voices']))
     return result
 
 
+def jazz_voicing_context(features):
+    result = []
+    for observation in jazz_observations(pitched_segments(features), features):
+        kind = observation['kind']
+        if kind == 'voicing_geometry':
+            concepts = ['harmony.registered_voicing']
+            candidates = observation['chord_candidates']
+            if candidates:
+                concepts.append('harmony.extended_chord_scale_candidates')
+        else:
+            concepts = ['harmony.registered_voicing']
+            candidates = observation['arrival_candidates']
+            if candidates:
+                concepts.append('harmony.jazz_guide_arrivals')
+        result.append(finding('jazz_voicing_context',kind,concepts,observation,
+            observation['span_ticks'],candidates=candidates,
+            limits=['harmonic function','chord spelling','unique chord or scale','inferred voice correspondence','sounding duration']))
+    for observation in reallocation_observations(features):
+        result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
+            observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
+    return result
+
+
 DETECTORS = {
+    "jazz_voicing_context": jazz_voicing_context,
     "pitch_collection_context": pitch_collection_context, "pitch_paired_context": pitch_paired_context,
     "score_entry_context": score_entry_context,
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
@@ -642,11 +667,11 @@ def run_detectors(features):
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
+        if name in {"jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"pitch_collection_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
+        if name in {"pitch_collection_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         observations = fn(features)

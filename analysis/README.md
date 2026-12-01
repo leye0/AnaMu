@@ -209,6 +209,10 @@ Voir [les 64 mesures de Voiles et le transfert aux exemples MIDI](examples/colle
 
 Les profils d'appui ajoutent, pour chaque plage de grille ou région candidate, les leaders séparés par fréquence, début de mesure, extrêmes des attaques, durée de note cumulée et temps aux extrêmes actifs. Les portées ou partitions sources restent distinctes ; le recouvrement temporel est explicite, sans conclure à la polytonalité. Les paires d'inversion aux attaques simultanées distinguent le paramètre modulo 12, les milieux enregistrés et les symétries de la collection. Aucun axe unique ni tonique n'est forcé. Pour ajouter une plage choisie à la comparaison sur partition, utiliser par exemple `--support-range 1:14 --support-range 5:14` (comptes de mesure DCML inclusifs). Voir [les appuis et axes de Voiles](examples/pitch-support-voiles.md).
 
+## Voicings, accords-gammes et réallocation des couches
+
+Le détecteur `jazz_voicing_context` compare la géométrie enregistrée, les coquilles avec omissions, extensions et collections compatibles, puis les arrivées candidates de dominante et les mouvements des notes-guides sur des couches monophoniques locales. Il réutilise le noyau des classes et les relations tonales. La réallocation exacte entre blocs voisins de 2 à 4 mesures conserve hauteur, dates, durée de touche et vélocité tout en comparant les affectations piste/canal. Profil GM1 et appariements non ambigus requis. Voir [les cinq études de voicings](examples/jazz-voicings-execution.md). Les lectures restent concurrentes et ne sont pas des étiquettes harmoniques certaines.
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :
