@@ -110,7 +110,7 @@ def entry_overlaps(entries, by_id):
                 continue
             overlaps.append({'entry_indices':[i,j],'delay_ticks':b['start_tick']-a['start_tick'],
                              'span_overlap_ticks':min(x['span_ticks'][1],y['span_ticks'][1])-b['start_tick'],
-                             'written_note_overlap_ticks':key_interval_overlap([by_id[u] for u in x['note_ids']],
-                                                                               [by_id[u] for u in y['note_ids']]),
+                             'written_note_overlap_ticks':key_interval_overlap([by_id[u] for u in x.get('realization_note_ids',x['note_ids'])],
+                                                                               [by_id[u] for u in y.get('realization_note_ids',y['note_ids'])]),
                              'both_complete':a['complete'] and b['complete']})
     return overlaps

@@ -1,7 +1,7 @@
 """Read a restricted, explicitly voiced Humdrum **kern score.
 
-Independent clocks for fixed spines; a labelled sic/ossia branch is allowed.
-Reject other spine changes rather than infer voice identities. Chords are
+Independent clocks for fixed spines; labelled sic/ossia branches and a
+synchronized final-spine terminal split are allowed. Other splits are refused. Chords are
 preserved as grouped attacks, including uniform chord ties, not split into voices.
 """
 from fractions import Fraction
@@ -45,6 +45,8 @@ def read_kern(path: Path, ppq=480):
     branch = None
     chosen = None
     ended = False
+    terminal_split = False
+    terminal_merged = False
     measures = []
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
         if not line or line.startswith('!'):
@@ -60,26 +62,42 @@ def read_kern(path: Path, ppq=480):
         if ended:
             raise ValueError('Data after spine termination')
         if all(f=='*-' for f in fields):
-            if branch is not None or len(fields)!=len(voices):
+            if branch is not None or terminal_split or len(fields)!=len(voices)-int(terminal_merged):
                 raise ValueError('Unsupported spine termination')
             ended = True
             continue
+        if terminal_merged and not all(f.startswith('=') for f in fields):
+            raise ValueError('Data after terminal spine merge')
         if '*^' in fields:
-            if branch is not None or len(fields)!=len(voices) or fields.count('*^')!=1 or any(f not in ('*','*^') for f in fields):
+            if branch is not None or terminal_split or len(fields)!=len(voices) or fields.count('*^')!=1 or any(f not in ('*','*^') for f in fields):
                 raise ValueError('Unsupported spine split')
             branch = fields.index('*^')
             chosen = None
             continue
         if '*v' in fields:
+            if terminal_split:
+                if (len(fields)!=len(voices) or fields[-2:]!=['*v','*v'] or any(f!='*' for f in fields[:-2])
+                        or len(set(ticks))!=1 or any(ties)):
+                    raise ValueError('Unsupported terminal spine merge')
+                terminal_split = False
+                terminal_merged = True
+                continue
             if branch is None or chosen is None or len(fields)!=len(voices)+1 or fields[branch:branch+2]!=['*v','*v'] or any(f!='*' for f in fields[:branch]+fields[branch+2:]):
                 raise ValueError('Unsupported spine merge')
             branch = chosen = None
             continue
         if branch is not None and chosen is None:
-            if len(fields)!=len(voices)+1 or set(fields[branch:branch+2])!={'*S/sic','*S/ossia'}:
-                raise ValueError('Unlabelled alternate reading')
-            chosen = fields.index('*S/sic')
-            continue
+            if len(fields)==len(voices)+1 and set(fields[branch:branch+2])=={'*S/sic','*S/ossia'}:
+                chosen = fields.index('*S/sic')
+                continue
+            if (branch!=len(voices)-1 or len(fields)!=len(voices)+1 or len(set(ticks))!=1
+                    or any(ties) or any(f.startswith(('*','!','=')) for f in fields)):
+                raise ValueError('Unsupported unlabelled spine split')
+            voices.append([])
+            ticks.append(ticks[-1])
+            ties.append(None)
+            branch = None
+            terminal_split = True
         if any(f in ('*x','*+','*-') or f.startswith('**') for f in fields):
             raise ValueError('Unsupported spine operation')
         columns = list(range(len(fields)))
@@ -87,7 +105,7 @@ def read_kern(path: Path, ppq=480):
             remove = branch+1 if chosen==branch else branch
             del fields[remove]
             del columns[remove]
-        if len(fields)!=len(voices):
+        if len(fields)!=len(voices)-int(terminal_merged):
             raise ValueError('Unexpected spine count at row '+str(row))
         if all(f.startswith('*') or f.startswith('!') for f in fields):
             continue
@@ -160,11 +178,12 @@ def read_kern(path: Path, ppq=480):
             voices[i].append(note)
             if '[' in token:
                 ties[i] = note
-    if not ended or branch is not None or any(ties) or len(set(ticks))!=1:
+    if not ended or branch is not None or terminal_split or any(ties) or len(set(ticks))!=1:
         raise ValueError('Incomplete or asynchronous kern score')
     return {'sha256':sha256(raw).hexdigest(),'ticks_per_quarter':ppq,'end_tick':ticks[0],
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
-            'reading':'sic; ossia excluded; ornaments not expanded; chords not separated'}
+            'reading':'sic; ossia excluded; ornaments not expanded; chords not separated',
+            'terminal_split_preserved':terminal_merged}
 
 
 def monophonic_runs(events):

@@ -22,7 +22,8 @@ def score_entry_context(features):
         raise ValueError('Invalid score entry reference or minimum prefix')
     grouped = features.get('grouped_attacks',False)
     responses = features.get('response_references',[])
-    if grouped or responses:
+    endpoints = features.get('endpoint_variants',False)
+    if grouped or responses or endpoints:
         specifications = [(line,start)]
         for value in responses:
             try:
@@ -38,7 +39,7 @@ def score_entry_context(features):
             notes = select_reference(list(attack_positions(features['spines'][spine])),index,length)
             templates.append({'id':'subject' if i==0 else f'response:{i}', 'line':spine,'start_attack':index,'notes':notes})
         reference = templates[0]['notes']
-        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped)
+        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints)
     else:
         # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
         reference = None
@@ -57,7 +58,8 @@ def score_entry_context(features):
     # Keep source locations through the score event identifiers in the input.
     observations = [{'detector':'score_entry_context','detector_version':1,'kind':'notated_entry_variants',
              'claim_level':'conditional_structural_candidates','concept_ids':[CONCEPT_ID]+(['motif.explicit_notated_response_templates'] if responses else [])
-                        +(['notation.grouped_attack_positions'] if grouped else []),
+                        +(['notation.grouped_attack_positions'] if grouped else [])
+                        +(['motif.notated_endpoint_variants'] if endpoints else []),
              'span_ticks':[0,features['end_tick']], 'observed':{'reference_note_ids':result['reference_note_ids'],
                         'full_length_windows':result['full_length_windows']},
              'candidate_interpretations':[result],
@@ -81,25 +83,30 @@ def score_entry_context(features):
 
 
 def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
-                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=()):
+                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False):
     score = read_kern(path)
     score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
                  reference_start_attack=reference_start_attack,min_attacks=min_attacks,
-                 grouped_attacks=grouped_attacks,response_references=list(response_references))
+                 grouped_attacks=grouped_attacks,response_references=list(response_references),
+                 endpoint_variants=endpoint_variants)
     observations = score_entry_context(score)
     for i,observation in enumerate(observations):
         observation['id'] = f'observation:{i:06d}'
     candidates = observations[0]['candidate_interpretations'][0]
     complete = [e for e in candidates['entries'] if e['complete']]
-    strict = [e for e in complete if e['best']['pitch_axis']=='midi_key' and not e['best']['head_extension_ticks']]
+    strict = [e for e in complete if e['best']['pitch_axis']=='midi_key' and not e['best']['head_extension_ticks']
+              and not e['best'].get('endpoint_variant')]
     extended = [e for e in complete if e['best']['head_extension_ticks']]
+    endpoint = [e for e in complete if e['best'].get('endpoint_variant')]
     return {'schema_version':1,'analysis_scope':'notated_entry_comparison_architecture_and_arrivals',
             'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],'format':'restricted_humdrum_kern'},
                                 'midi':{'state':'not_provided'}},
             'score':score,'observations':observations,
             'summary':{'complete_entries':len(complete),'strict_chromatic_entries':len(strict),
-                       'spelling_based_unextended_entries':len(complete)-len(strict)-len(extended),
+                       'spelling_based_unextended_entries':len(complete)-len(strict)-len(extended)-len(endpoint),
                        'head_extended_entries':len(extended),
+                       'endpoint_variant_entries':len(endpoint),
+                       'endpoint_variant_counts':dict(sorted(Counter(e['best']['endpoint_variant'] for e in endpoint).items())),
                        'prefix_only_candidates':len(candidates['entries'])-len(complete),
                        'complete_by_spine':dict(sorted(Counter(e['line'] for e in complete).items())),
                        'full_length_windows':candidates['full_length_windows'],

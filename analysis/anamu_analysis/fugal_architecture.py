@@ -37,7 +37,7 @@ def entry_architecture(entries, overlaps, spines, end_tick):
                      'all_written_spines_represented':set(first_by_spine)==set(spines),
                      'other_complete_entries_starting_inside':[i for i,e in complete if i not in opening and e['start_tick']<opening_end],
                      'exposition_function':'not_established'}
-    complete_ids = [(i,e['line'],set(e['best']['note_ids'])) for i,e in complete]
+    complete_ids = [(i,e['line'],set(e['best'].get('realization_note_ids',e['best']['note_ids']))) for i,e in complete]
     fragments = []
     for i,e in enumerate(entries):
         if e['complete']:

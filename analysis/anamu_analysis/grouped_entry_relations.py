@@ -1,5 +1,6 @@
 """Explicit subject/answer templates and simultaneous written attack positions."""
 from .notated_entry_relations import compare_notated_prefix, _describe, entry_overlaps
+from .endpoint_relations import endpoint_variants
 
 
 def attack_positions(events):
@@ -59,7 +60,7 @@ def grouped_comparisons(reference, positions, minimum):
     return result
 
 
-def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True):
+def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_endpoint_variants=False):
     """Scan templates independently and merge matches at the same written start.
 
     Templates have one common length; no new entry is counted for a second
@@ -88,19 +89,23 @@ def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True):
         for i in range(len(ps)-minimum+1):
             options = []
             for t in templates:
-                for c in grouped_comparisons(t['notes'],ps[i:i+length],minimum):
+                comparisons = grouped_comparisons(t['notes'],ps[i:i+length],minimum)
+                if allow_endpoint_variants:
+                    comparisons.extend(endpoint_variants(t['notes'],ps[i:i+length+1]))
+                for c in comparisons:
                     selected = [by_id[u] for u in c['note_ids']]
                     c['template_id'] = t['id']
                     c['source_event_ids'] = [n['source_event_id'] for n in selected]
+                    offsets = c.get('position_offsets',range(len(selected)))
                     c['chord_positions'] = [{'attack_offset':j,'selected_note_id':n['id'],
                                              'source_event_id':n['source_event_id'],
                                              'selected_midi_key':n['midi_key'],
                                              'other_midi_keys':[x['midi_key'] for x in ps[i+j] if x['id']!=n['id']]}
-                                            for j,n in enumerate(selected) if len(ps[i+j])>1]
+                                            for j,n in zip(offsets,selected) if len(ps[i+j])>1]
                     options.append(c)
             if not options:
                 continue
-            best = max(options,key=lambda c:(c['matched_attacks'],not c['head_extension_ticks'],c['pitch_axis']=='midi_key'))
+            best = max(options,key=lambda c:(c['matched_attacks'],not c.get('endpoint_variant'),not c['head_extension_ticks'],c['pitch_axis']=='midi_key'))
             entries.append({'line':line,'start_tick':ps[i][0]['onset_tick'],'source_row':ps[i][0]['source_row'],
                             'complete':best['complete'],'best':best,'comparisons':options})
     entries.sort(key=lambda e:(e['start_tick'],e['line']))

@@ -2315,6 +2315,39 @@
         "voices.independence",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "motif.notated_endpoint_variants",
+      "name": "Variantes notées aux extrémités d'un modèle thématique",
+      "definition": "Un même corps thématique peut subsister lorsque le début est réécrit par une broderie ou une note de passage, ou lorsque la note terminale change de registre. Les attaques alignées et les événements supplémentaires restent distincts.",
+      "question": "Le corps conserve-t-il ses dates et intervalles chromatiques malgré une modification locale aux extrémités ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Option explicite; modèle et fenêtre monophoniques, au moins quatre attaques, conservation exacte de toutes les dates relatives et transposition chromatique constante des positions 2 à l'avant-dernière.",
+        "Trois variantes non cumulées : passage conjoint entre les deux premières notes, broderie conjointe revenant sur la deuxième note avec réécriture possible de la première, ou déplacement terminal d'une octave. Les notes supplémentaires et les écarts de hauteur sont conservés; les durées sont décrites, non égalisées.",
+        "Les alternatives de patron sont conservées et une occurrence n'est comptée qu'une fois. Un modèle non modifié est préféré en cas d'égalité de couverture. Pas de réécriture interne, inversion ni fonction harmonique ou thématique certifiée."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_entry_variants",
+        "motif.explicit_notated_response_templates",
+        "notation.grouped_attack_positions"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.anchor_preserving_figuration"
+      ]
     }
   ]
 }
