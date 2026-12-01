@@ -131,6 +131,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `terminal_directions.py` relève des triades terminales compatibles avec la dominante d'un appui antérieur, distingue inactivité de touches et fin de mesure, et compare les directions des attaques extrêmes. Deux parcours peuvent partager les mêmes touches terminales tout en arrivant par des directions opposées. Voir [le parcours MUTH-151](examples/terminal-dominant-directions.md).
 
+## Appuis graves persistants
+
+`bass_support_relations.py` suit une touche grave unique dans une même partition source, conserve les identités des événements et les collections supérieures successives. Il distingue un événement tenu des réattaques contiguës, sans assimiler la stabilité du grave à une fonction de pédale. Voir [les quatre parcours musicaux](examples/persistent-bass-support.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

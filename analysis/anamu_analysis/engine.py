@@ -443,6 +443,17 @@ def markdown_report(report):
                              f"{c['first']['terminal_span_ticks'][0]} et {c['second']['terminal_span_ticks'][0]}, "
                              f"directions opposées ; inactivité de fin de mesure identique : "
                              f"{c['same_terminal_key_inactivity_to_measure_end']}. Fonction cadentielle non établie.")
+    lines += ["", "## Appuis graves persistants et sonorités supérieures", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "persistent_bass_support":
+            continue
+        for c in observation["candidate_interpretations"]:
+            part = c["source_partition"]
+            upper = [u["upper_pitch_classes"] for u in c["upper_sonorities"]]
+            lines.append(f"- Ticks {c['span_ticks']} : touche grave {c['bass_midi_key']} "
+                         f"(piste {part['track']}, canal {part['channel']}) ; "
+                         f"{c['bass_event_count']} événements de touche ({c['support_type']}) ; "
+                         f"collections supérieures {upper}. Fonction de pédale non établie.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

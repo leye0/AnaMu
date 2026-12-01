@@ -1839,6 +1839,55 @@
         "harmony.cadence",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "harmony.persistent_bass_support",
+      "name": "Appui grave persistant et mobilité des sonorités supérieures",
+      "definition": "Une même hauteur grave peut rester active à travers plusieurs collections supérieures, sous une tenue ou des réattaques contiguës. La persistance de la hauteur n'établit pas la fonction harmonique de pédale.",
+      "question": "Quel événement grave est réellement tenu ou réattaqué et quelles hauteurs changent au-dessus ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Le bourdon ne fixe pas l’harmonie — Brahms sur un thème de Haendel",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Touche active la plus grave unique, même hauteur absolue et même partition source. Contiguïté exacte des tranches et des réattaques; ambiguïté du grave ou interruption termine la fenêtre. Deux collections supérieures non vides distinctes nécessaires.",
+        "Les intervalles littéraux de touche sont conservés séparément de leur couverture observée; pas de transfert d'octave, de séparation de voix ni de résonance inférée.",
+        "La stabilité de hauteur n'établit ni pédale fonctionnelle ni tonique; même un accord arpégé ou un contrepoint de deuxième espèce peut fournir cet indice."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "harmony.lowest_pitch",
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "sound.sustain",
+        "form.harmonic_return_context",
+        "harmony.function"
+      ]
     }
   ]
 }

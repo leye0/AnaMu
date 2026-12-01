@@ -27,6 +27,7 @@ from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
+from .bass_support_relations import persistent_bass_support
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -326,6 +327,7 @@ def tonal_context(features):
 
 def contrapuntal_context(features):
     result = []
+    notes = {n['id']: n for n in features['notes']}
     for segment in pitched_segments(features):
         for i, current in enumerate(segment):
             if i+1 < len(segment):
@@ -364,6 +366,11 @@ def contrapuntal_context(features):
             result.append(finding("contrapuntal_context", "nested_harmonic_return", ["form.harmonic_return_context"],
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["global tonic", "phrase boundaries", "unique prolongational reading", "structural hierarchy"]))
+        for relation in persistent_bass_support(segment, notes):
+            result.append(finding("contrapuntal_context", "persistent_bass_support", ["harmony.persistent_bass_support"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["actual bass voice", "pedal harmonic function", "tonal center",
+                    "acoustic sustain", "structural hierarchy"]))
     return result
 
 
