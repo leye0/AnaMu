@@ -2057,6 +2057,77 @@
         "harmony.tonicization",
         "harmony.function"
       ]
+    },
+    {
+      "id": "motif.opening_extent_alternatives",
+      "name": "Étendues concurrentes d'un modèle d'ouverture imitatif",
+      "definition": "Les premières entrées peuvent partager des préfixes de longueurs différentes, sans repos qui délimite le sujet. Les étendues candidates modifient la couverture et le recouvrement observé.",
+      "question": "Quelles étendues de l'ouverture ont un soutien inter-couche et comment modifient-elles les entrées complètes et partielles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-215.md",
+          "heading": "Cas sur partition — le retour d’un fragment n’est pas le retour de toute la phrase (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Apprentissage 1 — Exposition polyphonique avec quatre entrées de sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Couche initiale unique, premières fenêtres délimitées par les repos longs, préfixes de quatre attaques au minimum, transposition chromatique et dates relatives exactes. Chaque longueur maximale constatée dans une autre couche est conservée.",
+        "Les alternatives ne constituent pas toutes les segmentations possibles. Une fin de fenêtre ne certifie pas une troncation intentionnelle; aucune identité de sujet ou fonction de strette établie."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "motif.reference_entry_coverage"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.phrase_hierarchy"
+      ]
+    },
+    {
+      "id": "motif.recurring_entry_accompaniment",
+      "name": "Continuation récurrente accompagnant une entrée imitative",
+      "definition": "La voix précédente peut poursuivre un matériau récurrent pendant une autre entrée. Comparer les occurrences et rechercher leur parenté au modèle distingue une répétition accompagnatrice dérivée du sujet d'une autre figure candidate, sans certifier le contre-sujet.",
+      "question": "La continuation de la couche précédente revient-elle au même décalage dans plusieurs entrées, et correspond-elle à un fragment du modèle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q2 — Contre-sujet et contrepoint renversable : exiger la récurrence effective",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Seules les premières entrées complètes successives d'une étendue candidate sont comparées. Les attaques entières de la couche précédente après la fin de son entrée et pendant l'entrée suivante sont sélectionnées, au moins trois par défaut.",
+        "Comparaison chromatique stricte de dates relatives, longueurs en attaques et décalage de départ; recherche de fragments contigus du modèle. Une absence de correspondance stricte ne prouve pas l'indépendance; aucune vérification stylistique du contre-sujet ou du renversement."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "motif.opening_extent_alternatives",
+        "motif.cross_line_transformation"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "voices.independence"
+      ]
     }
   ]
 }

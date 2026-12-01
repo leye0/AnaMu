@@ -514,6 +514,25 @@ def markdown_report(report):
                              f"{len(edge['dominant_arrival_candidates'])} arrivées de dominante compatibles ; "
                              f"déplacement commun des lignes {edge['uniform_line_shift_semitones']}.")
             lines.append("  - Fonction harmonique globale et modulation non établies.")
+    lines += ["", "## Étendues candidates de l'ouverture imitative", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "opening_extent_alternatives":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Ouverture de {c['opening_window_attack_count']} attaques dans {c['reference_line']}.")
+            for a in c["alternatives"]:
+                lines.append(f"  - Modèle de {a['reference_attacks']} attaques : {a['complete_entry_count']} entrées complètes ; "
+                             f"{len(a['delayed_overlaps'])} chevauchements.")
+                for entry in a["entries"]:
+                    lines.append(f"    - {entry['line']}, tick {entry['span_ticks'][0]}, "
+                                 f"{entry['matched_attacks']}/{entry['reference_attacks']}, "
+                                 f"transposition {entry['pitch_shift_semitones']:+d}.")
+                lines.append(f"    - {len(a['continuations'])} continuations observées ; "
+                             f"{len(a['recurring_accompaniments'])} paires récurrentes.")
+                for pair in a["recurring_accompaniments"]:
+                    lines.append(f"      - {pair['first']['line']} → {pair['second']['line']} : "
+                                 f"{pair['relation']}, {pair['comparison']['matched_attacks']} attaques.")
+            lines.append("  - Étendue du sujet et fonction de contre-sujet non établies.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

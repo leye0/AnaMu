@@ -151,6 +151,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `harmonic_sequences.py` compare les chaînes de quintes descendantes des gabarits compatibles avec la position fondamentale aux déplacements parallèles des lignes aux frontières de groupes. Le noyau tonal relève les arrivées compatibles indépendamment de la régularité des chaînes. Voir [le parcours HR-212](examples/harmonic-root-motion-chains.md).
 
+## Étendues de l'ouverture et continuations récurrentes
+
+`opening_relations.py` compare les premières entrées à différentes étendues de l'ouverture, sans imposer une frontière de sujet au premier repos. Il compare les continuations après les entrées complètes successives et cherche leur parenté stricte à un fragment du modèle. Voir [les parcours CP-311 et MUTH-304](examples/opening-extent-alternatives.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

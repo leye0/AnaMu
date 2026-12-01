@@ -31,6 +31,7 @@ from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .subject_relations import entry_coverage
+from .opening_relations import opening_extent_candidates
 from .harmonic_sequences import harmonic_sequence_candidates
 
 
@@ -548,6 +549,12 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["subject identity and extent", "tonal answer", "counter-subject",
                         "stretto function", "inferred voice", "perceptual salience"]))
+        for relation in opening_extent_candidates(lines):
+            result.append(finding("formal_context", "opening_extent_alternatives",
+                ["motif.opening_extent_alternatives", "motif.recurring_entry_accompaniment"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["subject boundary", "tonal answer", "countersubject function",
+                        "invertible counterpoint", "actual voice identity", "perceptual identity"]))
     return result
 
 
