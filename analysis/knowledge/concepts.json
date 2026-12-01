@@ -2250,6 +2250,71 @@
         "harmony.modulation",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "motif.explicit_notated_response_templates",
+      "name": "Patrons explicites de sujet et de réponse adaptée",
+      "definition": "Une réponse adaptée peut constituer un deuxième patron d'entrée, dont les retours s'identifient séparément de ceux du sujet. Une occurrence compatible avec plusieurs patrons reste une seule occurrence.",
+      "question": "Quels départs et quels profils retrouvent chacun des patrons explicitement choisis ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — une réponse tonale dans BWV 847",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Patrons explicitement sélectionnés de même nombre d'attaques monophoniques. Comparaison des graphies, déplacements chromatiques et allongements de tête déjà disponibles; pas de découverte automatique du sujet ou de la réponse.",
+        "Les correspondances sont regroupées par départ et partie, avec toutes les alternatives conservées. La fonction tonale ne découle pas du choix du patron."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_entry_variants"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "notation.grouped_attack_positions",
+      "name": "Positions d'attaque écrites simultanées et continuité du motif",
+      "definition": "Plusieurs notes simultanées dans une partie constituent une position d'attaque. Le patron peut sélectionner une note compatible sans supprimer les autres ni imposer une séparation de voix.",
+      "question": "Le modèle peut-il conserver son trajet à travers une position polyphonique écrite et quelles autres hauteurs coexistent ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — une réponse tonale dans BWV 847",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Groupes simultanés de même durée dans une spine explicite. Les liaisons d'accords de mêmes hauteurs et marqueurs uniformes sont prolongées sans réattaque; les liaisons mixtes restent refusées.",
+        "Patron monophonique fourni, une note compatible unique par position après choix du départ et de l'axe de hauteur; aucune séparation automatique de voix. Les alternatives entre axes et patrons sont conservées."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_entry_variants"
+      ],
+      "distinguish_from": [
+        "voices.independence",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

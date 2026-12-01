@@ -2,7 +2,7 @@
 
 Independent clocks for fixed spines; a labelled sic/ossia branch is allowed.
 Reject other spine changes rather than infer voice identities. Chords are
-preserved as barriers for monophonic entry searches, not split into voices.
+preserved as grouped attacks, including uniform chord ties, not split into voices.
 """
 from fractions import Fraction
 from pathlib import Path
@@ -107,12 +107,34 @@ def read_kern(path: Path, ppq=480):
             onset,release = ticks[i],ticks[i]+duration
             ticks[i] = release
             if len(tokens)>1:
-                if ties[i] is not None or any(p[1] is None or any(x in t for x in '[_]') for t,p in zip(tokens,parsed)):
-                    raise ValueError('Unsupported tied chord at row '+str(row))
-                voices[i].append({'kind':'chord_barrier','onset_tick':onset,'release_tick':release,
-                                  'source_row':row,'source_column':columns[i]+1,'attack_count':len(tokens),
-                                  'id':f'spine:{i+1}:row:{row}:chord',
-                                  'midi_keys':[p[1] for p in parsed],'diatonic_indices':[p[2] for p in parsed]})
+                if any(p[1] is None for p in parsed):
+                    raise ValueError('Rest mixed with chord at row '+str(row))
+                markers = [tuple(c for c in '[_]' if c in t) for t in tokens]
+                if len(set(markers))!=1 or markers[0] not in ((),('[',),('_',),(']',)):
+                    raise ValueError('Unsupported mixed chord ties at row '+str(row))
+                marker = markers[0]
+                pitches = sorted((p[1],p[2]) for p in parsed)
+                if len(set(pitches))!=len(pitches):
+                    raise ValueError('Ambiguous repeated chord pitch at row '+str(row))
+                pending = ties[i]
+                if marker in (('_',),(']',)):
+                    if (pending is None or pending['kind']!='chord_barrier' or pending['release_tick']!=onset
+                            or sorted(zip(pending['midi_keys'],pending['diatonic_indices']))!=pitches):
+                        raise ValueError('Unmatched chord tie at row '+str(row))
+                    pending['release_tick'] = release
+                    pending['source_rows'].append(row)
+                    if marker==(']',):
+                        ties[i] = None
+                    continue
+                if pending is not None:
+                    raise ValueError('New chord before tie ends at row '+str(row))
+                event = {'kind':'chord_barrier','onset_tick':onset,'release_tick':release,
+                         'source_row':row,'source_column':columns[i]+1,'source_rows':[row],'attack_count':len(tokens),
+                         'id':f'spine:{i+1}:row:{row}:chord',
+                         'midi_keys':[p[1] for p in parsed],'diatonic_indices':[p[2] for p in parsed]}
+                voices[i].append(event)
+                if marker==('[',):
+                    ties[i] = event
                 continue
             token = tokens[0]
             _,key,degree = parsed[0]
@@ -122,7 +144,7 @@ def read_kern(path: Path, ppq=480):
                 continue
             if '_' in token or ']' in token:
                 pending = ties[i]
-                if pending is None or pending['release_tick']!=onset or (pending['midi_key'],pending['diatonic_index'])!=(key,degree):
+                if pending is None or pending['kind']!='note' or pending['release_tick']!=onset or (pending['midi_key'],pending['diatonic_index'])!=(key,degree):
                     raise ValueError('Unmatched tie continuation at row '+str(row))
                 pending['release_tick'] = release
                 pending['key_duration_ticks'] = release-pending['onset_tick']

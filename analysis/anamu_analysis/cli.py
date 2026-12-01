@@ -42,6 +42,8 @@ def main(argv=None):
     score.add_argument("--reference-attacks", type=int, required=True)
     score.add_argument("--reference-start-attack", type=int, default=0, help="Zero-based attack offset in selected spine")
     score.add_argument("--min-attacks", type=int, default=3)
+    score.add_argument("--grouped-attacks", action="store_true", help="Allow matching a uniquely selected member of a simultaneous written attack")
+    score.add_argument("--response-reference", action="append", default=[], metavar="SPINE@ATTACK", help="Additional explicit template of the same length; zero-based written attack position")
     score.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-entries")
     args = parser.parse_args(argv)
     try:
@@ -75,7 +77,8 @@ def main(argv=None):
         elif args.command == "score-entries":
             from .score_entries import analyse_score_entries
             report = analyse_score_entries(args.score, args.reference_spine, args.reference_attacks,
-                                           args.reference_start_attack, args.min_attacks)
+                                           args.reference_start_attack, args.min_attacks, args.grouped_attacks,
+                                           args.response_reference)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))

@@ -90,6 +90,15 @@ def scan_notated_entries(reference,runs,min_attacks=3):
                 entries.append({'line':line,'start_tick':ns[i]['onset_tick'],'source_row':ns[i]['source_row'],
                                 'complete':best['complete'],'best':best,'comparisons':options})
     entries.sort(key=lambda e:(e['start_tick'],e['line']))
+    overlaps = entry_overlaps(entries,by_id)
+    return {'entries':entries,'delayed_cross_line_overlaps':overlaps,
+            'reference_attacks':len(reference),'reference_note_ids':[n['id'] for n in reference],
+            'full_length_windows':sum(max(0,len(ns)-len(reference)+1) for line_runs in runs.values() for ns in line_runs),
+            'subject_and_tonal_answer_function':'not_established'}
+
+
+def entry_overlaps(entries, by_id):
+    """Compare ordered entry occurrences using their selected note evidence."""
     overlaps = []
     for i,a in enumerate(entries):
         x = a['best']
@@ -104,7 +113,4 @@ def scan_notated_entries(reference,runs,min_attacks=3):
                              'written_note_overlap_ticks':key_interval_overlap([by_id[u] for u in x['note_ids']],
                                                                                [by_id[u] for u in y['note_ids']]),
                              'both_complete':a['complete'] and b['complete']})
-    return {'entries':entries,'delayed_cross_line_overlaps':overlaps,
-            'reference_attacks':len(reference),'reference_note_ids':[n['id'] for n in reference],
-            'full_length_windows':sum(max(0,len(ns)-len(reference)+1) for line_runs in runs.values() for ns in line_runs),
-            'subject_and_tonal_answer_function':'not_established'}
+    return overlaps

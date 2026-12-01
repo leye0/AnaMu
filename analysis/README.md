@@ -171,6 +171,14 @@ Le même parcours fournit maintenant une carte des premières entrées par voix,
 
 Le parcours compare également les sonorités écrites et les arrivées du noyau cadentiel à la position des entrées complètes. Les accords gardent leurs hauteurs sans séparation de voix. Voir [les arrivées et la poursuite des entrées](examples/notated-arrival-context.md).
 
+Pour une réponse adaptée explicitement choisie et des positions d'attaque simultanées, par exemple BWV 847 :
+
+```sh
+python -m anamu_analysis score-entries /chemin/wtc1f02.krn --reference-spine spine:2 --reference-attacks 20 --response-reference spine:3@0 --grouped-attacks
+```
+
+Les deux options sont indépendantes; `--response-reference` est répétable et ses offsets sont des positions d'attaque à partir de zéro. Lorsque l'une des options est active, l'offset du sujet compte aussi les positions écrites, même si elles comportent un accord; le comportement précédent sans options est inchangé. Les patrons doivent être monophoniques et de même longueur. Voir [le transfert BWV 847](examples/notated-response-templates.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

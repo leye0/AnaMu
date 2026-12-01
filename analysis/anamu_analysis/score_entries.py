@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 from .kern_io import read_kern, monophonic_runs
 from .notated_entry_relations import scan_notated_entries
+from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context
 
@@ -19,23 +20,44 @@ def score_entry_context(features):
     minimum = features['min_attacks']
     if line not in runs or start<0 or minimum<3 or length<minimum:
         raise ValueError('Invalid score entry reference or minimum prefix')
-    # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
-    reference = None
-    offset = start
-    for ns in runs[line]:
-        if offset<len(ns):
-            reference = ns[offset:offset+length]
-            break
-        offset -= len(ns)
-    if reference is None or len(reference)!=length:
-        raise ValueError('Reference extends past a monophonic run or spine')
-    result = scan_notated_entries(reference,runs,minimum)
+    grouped = features.get('grouped_attacks',False)
+    responses = features.get('response_references',[])
+    if grouped or responses:
+        specifications = [(line,start)]
+        for value in responses:
+            try:
+                spine,index = value.rsplit('@',1)
+                index = int(index)
+            except (ValueError,AttributeError) as exc:
+                raise ValueError('Response reference must be SPINE@ATTACK') from exc
+            specifications.append((spine,index))
+        templates = []
+        for i,(spine,index) in enumerate(specifications):
+            if spine not in features['spines']:
+                raise ValueError('Unknown reference spine: '+spine)
+            notes = select_reference(list(attack_positions(features['spines'][spine])),index,length)
+            templates.append({'id':'subject' if i==0 else f'response:{i}', 'line':spine,'start_attack':index,'notes':notes})
+        reference = templates[0]['notes']
+        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped)
+    else:
+        # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
+        reference = None
+        offset = start
+        for ns in runs[line]:
+            if offset<len(ns):
+                reference = ns[offset:offset+length]
+                break
+            offset -= len(ns)
+        if reference is None or len(reference)!=length:
+            raise ValueError('Reference extends past a monophonic run or spine')
+        result = scan_notated_entries(reference,runs,minimum)
     result['reference_spine'] = line
     result['reference_start_attack'] = start
     result['reference_span_ticks'] = [reference[0]['onset_tick'],reference[-1]['release_tick']]
     # Keep source locations through the score event identifiers in the input.
     observations = [{'detector':'score_entry_context','detector_version':1,'kind':'notated_entry_variants',
-             'claim_level':'conditional_structural_candidates','concept_ids':[CONCEPT_ID],
+             'claim_level':'conditional_structural_candidates','concept_ids':[CONCEPT_ID]+(['motif.explicit_notated_response_templates'] if responses else [])
+                        +(['notation.grouped_attack_positions'] if grouped else []),
              'span_ticks':[0,features['end_tick']], 'observed':{'reference_note_ids':result['reference_note_ids'],
                         'full_length_windows':result['full_length_windows']},
              'candidate_interpretations':[result],
@@ -59,10 +81,11 @@ def score_entry_context(features):
 
 
 def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
-                          reference_start_attack=0, min_attacks=3):
+                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=()):
     score = read_kern(path)
     score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
-                 reference_start_attack=reference_start_attack,min_attacks=min_attacks)
+                 reference_start_attack=reference_start_attack,min_attacks=min_attacks,
+                 grouped_attacks=grouped_attacks,response_references=list(response_references))
     observations = score_entry_context(score)
     for i,observation in enumerate(observations):
         observation['id'] = f'observation:{i:06d}'
