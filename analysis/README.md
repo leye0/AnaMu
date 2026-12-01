@@ -213,6 +213,10 @@ Les profils d'appui ajoutent, pour chaque plage de grille ou région candidate, 
 
 Le détecteur `jazz_voicing_context` compare la géométrie enregistrée, les coquilles avec omissions, extensions et collections compatibles, puis les arrivées candidates de dominante et les mouvements des notes-guides sur des couches monophoniques locales. Il réutilise le noyau des classes et les relations tonales. La réallocation exacte entre blocs voisins de 2 à 4 mesures conserve hauteur, dates, durée de touche et vélocité tout en comparant les affectations piste/canal. Profil GM1 et appariements non ambigus requis. Voir [les cinq études de voicings](examples/jazz-voicings-execution.md). Les lectures restent concurrentes et ne sont pas des étiquettes harmoniques certaines.
 
+## Géométrie temporelle des textures orchestrales
+
+`orchestral_texture_context` sépare couches actives, notes, touches distinctes et classes, avec distributions en ticks et silences. Il conserve les ambitus, durées aux extrêmes, coactivité, recouvrements, unissons et octaves par paire de couches, et les attaques de percussion séparées. Les changements d'inventaire aux frontières de grille et les suites d'attaques synchrones à intervalle constant sont distincts. Le profil GM1 et les appariements non ambigus sont exigés; pas de voix, nombre d'interprètes, masquage ou fonction formelle inférés. Voir [les études orchestrales](examples/texture-geometry-execution.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

@@ -2924,6 +2924,142 @@
       "distinguish_from": [
         "pitch.layer_support_contrast"
       ]
+    },
+    {
+      "id": "orchestration.active_texture_density",
+      "name": "Densité temporelle des couches, notes et classes de hauteurs",
+      "definition": "Le nombre de couches sources actives, le nombre de notes, de hauteurs distinctes et de classes distinctes sont des axes indépendants de la texture; leur distribution temporelle conserve également les silences.",
+      "question": "Quelles densités coexistent dans la fenêtre, pendant combien de temps, et quelles parties y contribuent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-441.md",
+          "heading": "Apprentissage 2 — Couches orchestrales et équilibre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/AR-331.md",
+          "heading": "Q1 — De la section réduite au tutti : qualifier la densité avec prudence",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "GM1 explicite, appariements non ambigus. Grille explicite disponible via les profils d'attaques de hauteur, portion terminale marquée; régions sans attaque de hauteur entière peuvent manquer. Les attaques de percussion sont listées séparément, pas traitées comme hauteurs.",
+        "Temps de touche et non temps acoustique; couche piste/canal, pas nombre de voix ni de musiciens. Programme observé dans la piste source seulement."
+      ],
+      "detectors": [
+        "orchestral_texture_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority"
+      ],
+      "distinguish_from": [
+        "harmony.registered_voicing"
+      ]
+    },
+    {
+      "id": "orchestration.registral_layer_geometry",
+      "name": "Recouvrement de registre, unissons et octaves entre couches",
+      "definition": "Deux couches peuvent partager un ambitus simultané, une hauteur enregistrée ou une classe sans coïncider mélodiquement. La position grave ou aiguë, le recouvrement et les intervalles entre notes sont des mesures distinctes.",
+      "question": "Pendant quelles tranches les couches se recouvrent-elles, partagent-elles une hauteur ou une classe, et quels événements soutiennent cette relation ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-341.md",
+          "heading": "Q1 — Registre, écriture transposée et fonction des quatre pupitres",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-441.md",
+          "heading": "Q3 — Équilibre d'un tutti : distinguer densité écrite et puissance acoustique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Intervalles actifs demi-ouverts; histogramme des intervalles pondéré par le temps de chaque paire, pas une distribution de voix. Un recouvrement d'ambitus n'est pas un masquage acoustique, une classe commune n'est pas une doublure mélodique."
+      ],
+      "detectors": [
+        "orchestral_texture_context"
+      ],
+      "prerequisites": [
+        "orchestration.active_texture_density",
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "harmony.registered_voicing"
+      ]
+    },
+    {
+      "id": "orchestration.synchronized_layer_relation",
+      "name": "Attaques parallèles et doublures à décalage fixe",
+      "definition": "Des suites consécutives coattaquées dans deux couches monophoniques peuvent avoir un intervalle enregistré constant, éventuellement un unisson ou une octave. Les durées de touche peuvent néanmoins diverger.",
+      "question": "Les attaques des couches sont-elles synchrones sous une transposition fixe et les relâchements sont-ils aussi synchrones ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-228.md",
+          "heading": "Q1 — Lire le conducteur avec l'audio : fonctions instrumentales et relais",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-341.md",
+          "heading": "Q1 — Registre, écriture transposée et fonction des quatre pupitres",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Trois attaques consécutives au minimum, rupture aux silences étendus selon le noyau mélodique, aux attaques non communes ou aux changements d'intervalle. Couches globalement monophoniques, pas de séparation de voix dans un accord.",
+        "La transposition fixe n'établit pas une intention de doublure ni une unité perceptive; pas de fonction ni de technique de jeu inférée."
+      ],
+      "detectors": [
+        "orchestral_texture_context"
+      ],
+      "prerequisites": [
+        "orchestration.registral_layer_geometry",
+        "motif.cross_line_transformation"
+      ],
+      "distinguish_from": [
+        "pitch.layer_support_contrast"
+      ]
+    },
+    {
+      "id": "orchestration.layer_inventory_transition",
+      "name": "Entrée, retrait et maintien des couches aux frontières de grille",
+      "definition": "Une reprise ou un changement formel peut ajouter, retirer ou remplacer des couches sans que toutes les lignes changent. L'inventaire d'activité est distinct de la densité simultanée et de la fonction des parties.",
+      "question": "Quelles couches apparaissent, disparaissent ou restent actives dans les deux fenêtres successives ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-375.md",
+          "heading": "Apprentissage 1 — Plan de grande forme à quatre régions instrumentales",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/AR-331.md",
+          "heading": "Apprentissage 2 — Partition multi-pupitres : densité et rôle de chaque groupe",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison de fenêtres adjacentes de grille explicite, pas détection de frontière phrastique ni instant exact de relais; le maintien d'une couche ne prouve pas le maintien de son rôle."
+      ],
+      "detectors": [
+        "orchestral_texture_context"
+      ],
+      "prerequisites": [
+        "orchestration.active_texture_density"
+      ],
+      "distinguish_from": [
+        "form.independent_returns"
+      ]
     }
   ]
 }

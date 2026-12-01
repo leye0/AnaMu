@@ -37,6 +37,7 @@ from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
+from .texture_relations import texture_observations
 from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
                                      row_relations, row_recurrences)
 
@@ -648,7 +649,28 @@ def jazz_voicing_context(features):
     return result
 
 
+def orchestral_texture_context(features):
+    lines, excluded = monophonic_source_lines(features)
+    result = []
+    for row in texture_observations(pitched_segments(features),features,lines):
+        kind = row['kind']
+        if kind == 'texture_profile':
+            concepts = ['orchestration.active_texture_density']
+            if row['layer_pairs']:
+                concepts.append('orchestration.registral_layer_geometry')
+        elif kind == 'texture_inventory_change':
+            concepts = ['orchestration.layer_inventory_transition']
+        else:
+            concepts = ['orchestration.synchronized_layer_relation']
+            row['excluded_source_lines'] = excluded
+        result.append(finding('orchestral_texture_context',kind,concepts,row,row['span_ticks'],
+            limits=['musical voice count','thematic or supporting role','acoustic sustain','masking or loudness',
+                    'real instrument or player identity','formal boundaries']))
+    return result
+
+
 DETECTORS = {
+    "orchestral_texture_context": orchestral_texture_context,
     "jazz_voicing_context": jazz_voicing_context,
     "pitch_collection_context": pitch_collection_context, "pitch_paired_context": pitch_paired_context,
     "score_entry_context": score_entry_context,
@@ -667,11 +689,11 @@ def run_detectors(features):
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
+        if name in {"orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"pitch_collection_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
+        if name in {"pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         observations = fn(features)
