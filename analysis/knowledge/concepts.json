@@ -2651,6 +2651,144 @@
         "form.independent_returns",
         "harmony.sonority"
       ]
+    },
+    {
+      "id": "pitch.support_attacks",
+      "name": "Appuis de hauteur selon les attaques et le registre",
+      "definition": "Une même collection peut soutenir plusieurs hauteurs de manière différente. La fréquence d'attaque, la position de début de mesure et les extrêmes des groupes d'attaques décrivent des indices distincts.",
+      "question": "Quelles classes dominent selon chacun de ces indices, dans chaque partition source et dans l'agrégat ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Q2 — Collection de hauteurs → mélodie : distinguer règle de génération et force des notes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Pas de pondération universelle, de tonique, d'accent perçu ni de frontière de phrase déduite. Les hauteurs les plus basses aux attaques ne sont pas forcément les basses actives.",
+        "Grille explicite, ensemble de mesures contiguës ou régions candidates; couches de source, pas voix inférées. Les ornements écrits non mesurés sont conservés à part dans le parcours DCML."
+      ],
+      "detectors": [
+        "pitch_collection_context"
+      ],
+      "prerequisites": [
+        "pitch.collection_class"
+      ],
+      "distinguish_from": [
+        "pitch.scale_membership"
+      ]
+    },
+    {
+      "id": "pitch.inversion_pair_evidence",
+      "name": "Paires d'inversion attestées et axes de symétrie concurrents",
+      "definition": "La symétrie mathématique d'une collection sous I_n ne prouve pas qu'une écriture privilégie cet axe. Des paires enregistrées à une même attaque apportent une preuve locale d'intervalles symétriques, avec milieu réel distinct du paramètre modulo 12.",
+      "question": "Quels axes sont soutenus par des paires explicites, combien de dates et de types de paires distincts les soutiennent, et préservent-ils la collection du passage ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Q1 — Classes de hauteurs : relation mathématique versus fonction musicale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Paires de classes distinctes dans les groupes simultanément attaqués; pas de recherche d'axe mélodique dans des notes successives, de poids perceptif ou de correspondance de voix. Les mêmes classes à différentes octaves peuvent soutenir des milieux enregistrés distincts.",
+        "Tous les axes concurrents sont conservés, sans score global. Les auto-transformations de la collection sont rapportées séparément."
+      ],
+      "detectors": [
+        "pitch_collection_context"
+      ],
+      "prerequisites": [
+        "pitch.collection_class",
+        "pitch.support_attacks"
+      ],
+      "distinguish_from": [
+        "pitch.collection_transformations"
+      ]
+    },
+    {
+      "id": "pitch.support_duration",
+      "name": "Appuis selon la durée et les extrêmes actifs",
+      "definition": "La somme des durées de notes et le temps pendant lequel une classe occupe l'extrême grave ou aigu sont deux quantités distinctes. Une note liée ou tenue garde sa contribution sans nouvelle attaque.",
+      "question": "Les indices d'appui changent-ils lorsque l'on considère les durées et les extrêmes des touches ou segments écrits actifs ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-367.md",
+          "heading": "Q2 — Collection de hauteurs → mélodie : distinguer règle de génération et force des notes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "GM1 et appariements non ambigus, durée de touche et non acoustique; voie distincte DCML pour durées de segments écrits et portées explicites.",
+        "Les intervalles sont coupés à la portée du profil; les extrêmes utilisent le temps écoulé, les durées de notes sont cumulatives. Aucune hiérarchie tonale ou perceptive imposée."
+      ],
+      "detectors": [
+        "pitch_paired_context"
+      ],
+      "prerequisites": [
+        "pitch.support_attacks",
+        "pitch.collection_regions_duration"
+      ],
+      "distinguish_from": [
+        "pitch.scale_membership"
+      ]
+    },
+    {
+      "id": "pitch.layer_support_contrast",
+      "name": "Contrastes d'appuis entre couches et recouvrement temporel",
+      "definition": "Des couches peuvent privilégier des hauteurs différentes selon plusieurs critères, même lorsqu'elles partagent une collection. Leur recouvrement ne suffit pas à prouver deux centres tonals simultanés.",
+      "question": "Quels critères ont des maxima disjoints entre couches, quelles classes sont communes et combien de temps les couches sont-elles actives ensemble ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q2 — Polytonalité : tester deux centres simultanés plutôt qu'un cluster vertical",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-350.md",
+          "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Partitions piste/canal ou portées DCML, sans séparation automatique de voix. Recouvrement des touches ou segments actifs, pas perceptibilité des couches.",
+        "Le résultat ne conclut pas à la polytonalité ; confirmation de trajectoires harmoniques autonomes, contexte, écoute et intention restent à analyser."
+      ],
+      "detectors": [
+        "pitch_paired_context"
+      ],
+      "prerequisites": [
+        "pitch.support_duration"
+      ],
+      "distinguish_from": [
+        "pitch.collection_regions_duration"
+      ]
     }
   ]
 }

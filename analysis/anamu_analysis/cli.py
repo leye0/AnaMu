@@ -51,6 +51,7 @@ def main(argv=None):
     collections.add_argument("notes", type=Path)
     collections.add_argument("measures", type=Path)
     collections.add_argument("--max-outside", default="1/8", help="Per-measure maximum foreign weight, as a fraction")
+    collections.add_argument("--support-range", action="append", default=[], metavar="FIRST:LAST", help="Additional inclusive DCML measure-count range for support profiles")
     collections.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-collections")
     args = parser.parse_args(argv)
     try:
@@ -83,11 +84,16 @@ def main(argv=None):
                 "concepts": [c for c in knowledge["concepts"] if c["id"] in concepts]}, ensure_ascii=False, indent=2))
         elif args.command == "score-collections":
             from .dcml_collections import analyze_dcml_collections
-            report = analyze_dcml_collections(args.notes, args.measures, args.max_outside)
+            ranges = []
+            for value in args.support_range:
+                first,last = map(int,value.split(":"))
+                ranges.append((first,last))
+            report = analyze_dcml_collections(args.notes, args.measures, args.max_outside, ranges)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             print(json.dumps({"note_rows": report["note_rows"], "ordinary_attacks": report["ordinary_attacks"],
-                "measures": len(report["windows"]), "region_counts": {basis: {t: len(r) for t,r in cases.items()}
+                "measures": len(report["windows"]), "support_profiles": len(report["pitch_support"]),
+                "region_counts": {basis: {t: len(r) for t,r in cases.items()}
                     for basis,cases in report["regions"].items()}}, ensure_ascii=False, indent=2))
         elif args.command == "score-entries":
             from .score_entries import analyse_score_entries

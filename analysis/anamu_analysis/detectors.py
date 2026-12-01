@@ -35,6 +35,7 @@ from .opening_relations import opening_extent_candidates
 from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
+from .pitch_support import support_observations
 from .posttonal_observations import (frame_descriptions, frame_relations, measure_relations,
                                      row_relations, row_recurrences)
 
@@ -575,11 +576,17 @@ def pitch_collection_context(features):
             relation, relation['span_ticks'], limits=['tonic or axis', 'harmonic function', 'inferred voice',
             'thematic identity', 'sounding collection', 'formal segmentation']))
     windows = midi_collection_windows(features)
-    for threshold in ('0','1/8'):
-        for region in collection_regions(windows, 'attacks', threshold):
-            result.append(finding('pitch_collection_context', 'attack_collection_region',
-                ['pitch.collection_regions_attacks'], region, region['span_ticks'],
-                limits=['tonal center','formal segmentation','perceived salience','individual note function']))
+    regions = [r for threshold in ('0','1/8') for r in collection_regions(windows, 'attacks', threshold)]
+    for region in regions:
+        result.append(finding('pitch_collection_context', 'attack_collection_region',
+            ['pitch.collection_regions_attacks'], region, region['span_ticks'],
+            limits=['tonal center','formal segmentation','perceived salience','individual note function']))
+    notes = [n for n in features['notes'] if n['channel']!=9]
+    for profile in support_observations(notes,windows,regions,
+            lambda n: f"track:{n['track']}:channel:{n['channel']}"):
+        result.append(finding('pitch_collection_context','attack_pitch_support',
+            ['pitch.support_attacks','pitch.inversion_pair_evidence'],profile,profile['span_ticks'],
+            limits=['tonal center','privileged axis','perceptual salience','inferred voices']))
     return result
 
 
@@ -602,11 +609,18 @@ def pitch_paired_context(features):
                 relation['span_ticks'], limits=['unique row segmentation','serial compositional intent',
                 'serial rhythm or timbre','polyphonic row ordering','inferred voices']))
     windows = midi_collection_windows(features, duration_available=True)
-    for threshold in ('0','1/8'):
-        for region in collection_regions(windows, 'duration_segments', threshold):
-            result.append(finding('pitch_paired_context','key_duration_collection_region',
-                ['pitch.collection_regions_duration'], region, region['span_ticks'],
-                limits=['acoustic sustain','tonal center','formal segmentation','individual note function']))
+    regions = [r for threshold in ('0','1/8') for r in collection_regions(windows,'duration_segments',threshold)]
+    for region in regions:
+        result.append(finding('pitch_paired_context','key_duration_collection_region',
+            ['pitch.collection_regions_duration'], region, region['span_ticks'],
+            limits=['acoustic sustain','tonal center','formal segmentation','individual note function']))
+    notes = [n for n in features['notes'] if n['channel']!=9]
+    scopes = regions + [r for threshold in ('0','1/8') for r in collection_regions(windows,'attacks',threshold)]
+    for profile in support_observations(notes,windows,scopes,
+            lambda n: f"track:{n['track']}:channel:{n['channel']}",True):
+        result.append(finding('pitch_paired_context','duration_pitch_support',
+            ['pitch.support_duration','pitch.layer_support_contrast'],profile,profile['span_ticks'],
+            limits=['acoustic sustain','tonal center','perceptual salience','polytonality','inferred voices']))
     return result
 
 

@@ -207,6 +207,8 @@ python -m anamu_analysis score-collections /chemin/notes.tsv /chemin/measures.ts
 
 Voir [les 64 mesures de Voiles et le transfert aux exemples MIDI](examples/collection-regions-voiles.md). Ce lecteur n'infère ni durée acoustique, ni centres, ni forme, ni réalisation des ornements. Les sources externes ne sont pas redistribuées.
 
+Les profils d'appui ajoutent, pour chaque plage de grille ou région candidate, les leaders séparés par fréquence, début de mesure, extrêmes des attaques, durée de note cumulée et temps aux extrêmes actifs. Les portées ou partitions sources restent distinctes ; le recouvrement temporel est explicite, sans conclure à la polytonalité. Les paires d'inversion aux attaques simultanées distinguent le paramètre modulo 12, les milieux enregistrés et les symétries de la collection. Aucun axe unique ni tonique n'est forcé. Pour ajouter une plage choisie à la comparaison sur partition, utiliser par exemple `--support-range 1:14 --support-range 5:14` (comptes de mesure DCML inclusifs). Voir [les appuis et axes de Voiles](examples/pitch-support-voiles.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

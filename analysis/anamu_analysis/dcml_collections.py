@@ -8,6 +8,7 @@ from fractions import Fraction
 from math import lcm
 from pathlib import Path
 from .collection_regions import collection_windows, collection_regions
+from .pitch_support import support_observations
 
 
 def _read(path, required):
@@ -61,15 +62,20 @@ def read_dcml_collections(notes_path, measures_path):
             'spans': spans, 'notes': notes}
 
 
-def analyze_dcml_collections(notes_path, measures_path, max_outside=Fraction(1,8)):
+def analyze_dcml_collections(notes_path, measures_path, max_outside=Fraction(1,8), support_ranges=()):
     data = read_dcml_collections(notes_path, measures_path)
     windows = collection_windows(data['spans'], data['notes'], duration_available=True)
     threshold = Fraction(max_outside)
+    regions = {basis: {str(t): collection_regions(windows,basis,t)
+            for t in sorted({Fraction(0),threshold})} for basis in ('attacks','duration_segments')}
+    all_regions = [r for cases in regions.values() for rows in cases.values() for r in rows]
+    support = list(support_observations(data['notes'],windows,all_regions,
+        lambda n: f"staff:{n['staff']}",True,support_ranges))
     return {'source': 'DCML note and measure TSV; written segments, not acoustic duration',
         'ticks_per_quarter': data['ticks_per_quarter'],
         'notes_sha256': data['notes_sha256'], 'measures_sha256': data['measures_sha256'],
         'max_outside_fraction': str(threshold), 'note_rows': len(data['notes']),
         'ordinary_attacks': sum(n['attack'] and not n['grace'] for n in data['notes']),
         'grace_rows': sum(bool(n['grace']) for n in data['notes']),
-        'source_note_rows': data['notes'], 'windows': windows, 'regions': {basis: {str(t): collection_regions(windows,basis,t)
-            for t in sorted({Fraction(0),threshold})} for basis in ('attacks','duration_segments')}}
+        'source_note_rows': data['notes'], 'windows': windows, 'regions': regions,
+        'pitch_support': support}
