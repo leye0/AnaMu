@@ -167,6 +167,8 @@ python -m anamu_analysis score-entries /chemin/wtc1f01.krn --reference-spine spi
 
 Ce parcours ne requiert pas de MIDI; le sous-programme `analyse` MIDI continue de traiter les fichiers supplémentaires comme des entrées non alignées/non interprétées. Le fichier externe de partition n'est pas ajouté au dépôt.
 
+Le même parcours fournit maintenant une carte des premières entrées par voix, des intervalles sans entrée complète, des groupes de recouvrements effectifs et des amorces incluses ou non dans un énoncé complet. Voir [l'organisation de BWV 846](examples/notated-entry-architecture.md). Ces indices ne déterminent pas automatiquement la fonction formelle.
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

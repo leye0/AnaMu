@@ -2169,6 +2169,48 @@
         "motif.thematic_identity",
         "motif.opening_extent_alternatives"
       ]
+    },
+    {
+      "id": "form.notated_entry_architecture",
+      "name": "Organisation des entrées notées, recouvrements et intervalles sans sujet complet",
+      "definition": "L'ordre des premières entrées par voix, la couverture temporelle des énoncés complets, leurs recouvrements effectifs et les fragments hors ou dans ces énoncés sont des indices distincts d'organisation imitative.",
+      "question": "Comment les entrées complètes se distribuent-elles, quelles voix se recouvrent effectivement et que poursuivent les voix entre les entrées ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q3 — Fonction des épisodes et des entrées rapprochées dans l'architecture fuguée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q3 — Strette et épisode : mesurer l'imitation sans confondre densité et structure",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Délimitation explicite d'un modèle et résultats du parcours score-entries; intervalles demi-ouverts du premier début à la dernière fin de note écrite. Les recouvrements d'intervalles d'énoncé sont séparés des intersections effectives des notes écrites.",
+        "Groupes connexes par recouvrements retardés effectifs entre voix, pas segmentation imposée de la forme. Une amorce contenue par ses identifiants dans une entrée complète de la même voix reste un indice interne, non une occurrence autonome.",
+        "Les intervalles sans entrée complète conservent l'activité des voix et les amorces; une plage vide de sujet n'est pas nécessairement un épisode. Exposition, strette, épisode, plan tonal et effet perceptif non établis."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_entry_variants",
+        "motif.reference_entry_coverage"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

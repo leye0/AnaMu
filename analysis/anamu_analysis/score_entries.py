@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 from .kern_io import read_kern, monophonic_runs
 from .notated_entry_relations import scan_notated_entries
+from .fugal_architecture import entry_architecture
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -32,13 +33,21 @@ def score_entry_context(features):
     result['reference_start_attack'] = start
     result['reference_span_ticks'] = [reference[0]['onset_tick'],reference[-1]['release_tick']]
     # Keep source locations through the score event identifiers in the input.
-    return [{'detector':'score_entry_context','detector_version':1,'kind':'notated_entry_variants',
+    observations = [{'detector':'score_entry_context','detector_version':1,'kind':'notated_entry_variants',
              'claim_level':'conditional_structural_candidates','concept_ids':[CONCEPT_ID],
              'span_ticks':[0,features['end_tick']], 'observed':{'reference_note_ids':result['reference_note_ids'],
                         'full_length_windows':result['full_length_windows']},
              'candidate_interpretations':[result],
              'not_established':['subject extent','tonal answer function','stretto function','historical style',
                                 'ornament performance','acoustic continuity','MIDI-score alignment']}]
+    architecture = entry_architecture(result['entries'],result['delayed_cross_line_overlaps'],features['spines'],features['end_tick'])
+    if architecture is not None:
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_entry_architecture',
+            'claim_level':'conditional_structural_candidates','concept_ids':['form.notated_entry_architecture'],
+            'span_ticks':architecture['span_ticks'],'observed':{'entry_observation_index':0},
+            'candidate_interpretations':[architecture],
+            'not_established':['exposition function','episode function','stretto function','tonal plan','acoustic continuity']})
+    return observations
 
 
 def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
@@ -47,12 +56,13 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
     score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
                  reference_start_attack=reference_start_attack,min_attacks=min_attacks)
     observations = score_entry_context(score)
-    observations[0]['id'] = 'observation:000000'
+    for i,observation in enumerate(observations):
+        observation['id'] = f'observation:{i:06d}'
     candidates = observations[0]['candidate_interpretations'][0]
     complete = [e for e in candidates['entries'] if e['complete']]
     strict = [e for e in complete if e['best']['pitch_axis']=='midi_key' and not e['best']['head_extension_ticks']]
     extended = [e for e in complete if e['best']['head_extension_ticks']]
-    return {'schema_version':1,'analysis_scope':'notated_entry_comparison_only',
+    return {'schema_version':1,'analysis_scope':'notated_entry_comparison_and_architecture',
             'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],'format':'restricted_humdrum_kern'},
                                 'midi':{'state':'not_provided'}},
             'score':score,'observations':observations,
@@ -64,4 +74,8 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                        'full_length_windows':candidates['full_length_windows'],
                        'monophonic_attacks':sum(e['kind']=='note' for events in score['spines'].values() for e in events),
                        'chord_barrier_attacks':sum(e.get('attack_count',0) for events in score['spines'].values() for e in events),
+                       'architecture': None if len(observations)<2 else {
+                           'complete_entry_coverage_ticks':score['end_tick']-observations[1]['candidate_interpretations'][0]['ticks_by_simultaneous_complete_entry_spans'].get(0,0),
+                           'delayed_overlap_groups':len(observations[1]['candidate_interpretations'][0]['delayed_overlap_groups']),
+                           'complete_entry_gaps':len(observations[1]['candidate_interpretations'][0]['complete_entry_gaps'])},
                        'complete_piece_analysis':False}}
