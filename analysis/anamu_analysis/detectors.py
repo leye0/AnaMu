@@ -30,6 +30,7 @@ from .terminal_directions import terminal_dominant_contexts, contrasting_termina
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
+from .subject_relations import entry_coverage
 
 
 def finding(detector, kind, concepts, observed, span=None, candidates=None, limits=None):
@@ -536,6 +537,11 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["thematic identity", "harmonic sequence", "modulation", "structural rank",
                         "perceived accent", "inferred voice", "unobserved tail"]))
+        for relation in entry_coverage(lines):
+            result.append(finding("formal_context", "reference_entry_coverage", ["motif.reference_entry_coverage"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["subject identity and extent", "tonal answer", "counter-subject",
+                        "stretto function", "inferred voice", "perceptual salience"]))
     return result
 
 

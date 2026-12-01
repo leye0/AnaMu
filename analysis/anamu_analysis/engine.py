@@ -486,6 +486,21 @@ def markdown_report(report):
                 lines.append(f"  - Gamme candidate {names[ref['tonic_pc']]} ({ref['mode']}) ; "
                              f"arrivées de référence {ref['supporting_arrival_ticks']}.")
             lines.append("  - Séquence harmonique et modulation non établies.")
+    lines += ["", "## Couverture des entrées et chevauchements", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "reference_entry_coverage":
+            continue
+        for c in observation["candidate_interpretations"]:
+            lines.append(f"- Référence {c['reference_line']} {c['reference_span_ticks']}, {c['reference_attacks']} attaques.")
+            for i, entry in enumerate(c["entries"], 1):
+                lines.append(f"  - Entrée {i} : {entry['line']} {entry['span_ticks']}, "
+                             f"{entry['matched_attacks']}/{entry['reference_attacks']} attaques, "
+                             f"transposition {entry['pitch_shift_semitones']:+d}, arrêt : {entry['stop_reason']}.")
+            for overlap in c["delayed_cross_line_overlaps"]:
+                lines.append(f"  - Entrées {[i+1 for i in overlap['entry_indices']]} : retard {overlap['delay_ticks']} ticks, "
+                             f"recouvrement de portée {overlap['span_overlap_ticks']}, de touches {overlap['key_interval_overlap_ticks']}, "
+                             f"deux entrées complètes : {overlap['both_complete']}.")
+            lines.append("  - Identité du sujet et fonction de strette non établies.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:

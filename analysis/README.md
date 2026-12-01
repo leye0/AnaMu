@@ -143,6 +143,10 @@ Le noyau `cadential_trajectory.py` compare les destinations successives issues d
 
 `cell_sequences.py` réutilise la comparaison chromatique/diatonique de `phrase_relations.py` sur des cellules métriques adjacentes, distingue la direction des déplacements et relève les attaques intercalaires et sonorités initiales. Les références diatoniques proviennent des arrivées du noyau cadentiel; elles ne prouvent pas une tonalité globale. Voir [les parcours MUCO-242 et MUTH-151](examples/adjacent-cell-sequences.md).
 
+## Couverture des entrées et chevauchements
+
+`subject_relations.py` compare un modèle initial délimité par le repos aux reprises strictement transposées, et conserve les amorces séparément des entrées complètes. Les opérateurs existants de découpage et de recouvrement des touches sont réutilisés. La couverture ne certifie pas la fonction du sujet, ni une strette. Voir [le parcours MUTH-304](examples/reference-entry-coverage.md).
+
 ## Exécuter
 
 Depuis le dossier `analysis/`, avec Python 3.11 ou plus récent :

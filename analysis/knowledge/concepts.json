@@ -1971,6 +1971,48 @@
         "harmony.modulation",
         "harmony.tonicization"
       ]
+    },
+    {
+      "id": "motif.reference_entry_coverage",
+      "name": "Entrées complètes, amorces et chevauchements",
+      "definition": "Comparer un énoncé de référence à ses reprises en distinguant la couverture du modèle, la transposition, la divergence éventuelle et la durée effective de recouvrement des touches.",
+      "question": "Quelle partie du modèle revient dans chaque couche et les énoncés qui se chevauchent sont-ils complets ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Cas intégrateur — le sujet entier et ses fragments dans BWV 846",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q3 — Fonction des épisodes et des entrées rapprochées dans l'architecture fuguée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-215.md",
+          "heading": "Cas sur partition — le retour d’un fragment n’est pas le retour de toute la phrase (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Référence candidate : première fenêtre délimitée par un repos prolongé de la couche qui commence seule; au moins une reprise entière dans une autre couche. Toutes les dates d'attaque relatives et le déplacement chromatique doivent correspondre.",
+        "Trois attaques au minimum pour relever une amorce; durée de touche comparée séparément. Une fenêtre interrompue par un repos est distincte d'une divergence observée.",
+        "Les couches sont des partitions source monophoniques, non des voix séparées automatiquement. La délimitation du sujet, les réponses tonales, le contre-sujet et la fonction de strette nécessitent d'autres preuves."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "motif.cross_line_transformation",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }
