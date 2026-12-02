@@ -19,6 +19,8 @@ from .contrapuntal_relations import grid_position, line_pairs, ornament_relation
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .motif_alignment import alignment_observations, attach_context
+from .motif_discovery import discover_families, midi_family_runs
+from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
@@ -672,6 +674,21 @@ def motif_development_context(features):
     return result
 
 
+def motif_family_context(features):
+    lines, excluded = monophonic_source_lines(features)
+    report = discover_families(midi_family_runs(lines))
+    summary = {k:v for k,v in report.items() if k not in ('families','containment_edges')}
+    summary.update(excluded_source_lines=excluded, included_source_lines=sorted(lines),
+                   family_count=len(report['families']) if report['status']=='observed' else None,
+                   edge_count=len(report['containment_edges']) if report['status']=='observed' else None)
+    candidates = [report] if report.get('families') else []
+    return [finding("motif_family_context", "autonomous_motif_families" if candidates else "motif_family_scope",
+        ["motif.autonomous_families"] if candidates else [], summary, [0,features["end_tick"]],
+        candidates=candidates, limits=["monophonic source partitions, extended rests split search runs",
+            "no inferred subject boundaries, formal function, causal descent or perceptual identity",
+            "window, family, membership and edge budgets; blocked is not empty success"])]
+
+
 def clock_context(features):
     result = []
     for row in clock_observations(features):
@@ -1244,6 +1261,8 @@ def audio_rhythm_context(report):
 
 DETECTORS = {
     "motif_development_context": motif_development_context,
+    "motif_family_context": motif_family_context,
+    "score_motif_context": score_motif_context,
     "audio_rhythm_context": audio_rhythm_context,
     "spectral_voicing_context": spectral_voicing_context,
     "spectral_pitch_context": spectral_pitch_context,
@@ -1268,6 +1287,9 @@ DETECTORS = {
 def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None):
     result, execution = [], []
     for name, fn in DETECTORS.items():
+        if name == "score_motif_context":
+            execution.append({"id": name, "status": "blocked", "reason": "Written pitch coordinates require the score-motifs command"})
+            continue
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
             continue
@@ -1306,11 +1328,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
+        if name in {"motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
+        if name in {"motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
@@ -1326,6 +1348,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         for item in observations:
             item["id"] = f"observation:{len(result):06d}"
             result.append(item)
+        if name == "motif_family_context" and observations and observations[0]["observed"]["status"] == "blocked":
+            execution.append({"id": name, "status": "blocked", "reason": observations[0]["observed"]["reason"],
+                              "observation_count": len(observations)})
+            continue
         execution.append({"id": name, "status": "executed", "observation_count": len(observations),
                           "empty_result_means": "no observation under this limited mechanism, not absence of the musical concept"})
     return result, execution
