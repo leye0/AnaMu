@@ -7,6 +7,7 @@ from .grouped_entry_relations import attack_positions, select_reference, scan_gr
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context
 from .score_counterpoint import score_counterpoint_context
+from .score_counterpoint_report import suspension_observation
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
 
@@ -145,6 +146,7 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
+    observations.append(suspension_observation(features))
     return observations
 
 
@@ -212,4 +214,6 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                                for a in r['associations']).items()))
                            } for o in observations if o['kind']=='written_companion_associations'
                              for r in o['candidate_interpretations']),
+                       'four_phase_suspensions':next(o['observed'] for o in observations
+                           if o['kind']=='written_four_phase_suspensions'),
                        'complete_piece_analysis':False}}
