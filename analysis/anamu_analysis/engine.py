@@ -583,6 +583,12 @@ def markdown_report(report):
                 lines.append(f"- {scenario['id']} / {scope['id']} / {scope['ensemble_id']} : cible {scope['target']}, ensemble {scope['competitors']}; couverture {scope['covered_target_fraction']}; indice conjoint {scope['local_competition_index']}; {scope['measured_target_ticks']} ticks mesurables, {scope['blocked_target_ticks']} bloqués, {scope['unmeasurable_target_ticks']} non mesurables.")
                 for margin in scope['removal_marginals']:
                     lines.append(f"  - retrait conditionnel {margin['removed_layer']} : baisse de couverture {margin['coverage_drop']}, baisse d'indice {margin['local_competition_drop']} (non additives).")
+            phases=scenario.get('layer_exposure',{}).get('note_phases')
+            if phases:
+                for scope in phases['summaries']:
+                    lines.append(f"- {scenario['id']} / {scope['id']} / {scope['ensemble_id']} : {scope['complete_notes']}/{scope['contained_notes']} notes complètement mesurées ; indices moyens par phase {scope['mean_competition_by_phase']} ; baisse/hausse/stabilité {scope['decrease_count']}/{scope['increase_count']}/{scope['unchanged_count']}.")
+                for scope in phases['comparisons']:
+                    lines.append(f"  - comparaison {scope['span_ids']} / {scope['ensemble_id']} : {scope['status']}, {scope.get('complete_pairs',0)} paires complètes ; écarts moyens par phase {scope.get('mean_second_minus_first_by_phase')}.")
 
 
     if report.get("audio_signal"):

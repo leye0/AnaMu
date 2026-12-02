@@ -846,6 +846,23 @@ def spectral_voicing_context(report):
                 span=scope['span_ticks'],limits=report['limits']+[
                     'The joint exposure uses the union of the declared competing components. Removing a layer changes the model, not the recording; marginal drops are not additive.',
                     'Coattack and coactivity are written geometry, not perceptual stream or causal listening evidence.']))
+        phases=scenario.get('layer_exposure',{}).get('note_phases')
+        if phases:
+            provenance={'scenario_id':scenario['id'],'midi_sha256':report['midi_sha256'],
+                'setup_sha256':report.get('setup_sha256'),'near_erb_distance':report['near_erb_distance'],
+                'bins':phases['bins'],'profile_evidence':'spectral_voicing.scenarios[].layer_exposure.note_phases.profiles'}
+            for scope in phases['summaries']:
+                if not scope['complete_notes']:
+                    continue
+                result.append(finding('spectral_voicing_context','note_phase_competition',
+                    ['orchestration.temporal_layer_competition'],dict(scope,**provenance),
+                    span=scope['span_ticks'],limits=report['limits']+phases['limits']))
+            for scope in phases['comparisons']:
+                if not scope.get('complete_pairs'):
+                    continue
+                result.append(finding('spectral_voicing_context','same_written_material_phase_contrast',
+                    ['orchestration.temporal_layer_competition'],dict(scope,**provenance),
+                    limits=report['limits']+phases['limits']))
     if len(report['scenarios'])>1:
         result.append(finding('spectral_voicing_context','explicit_spectral_scenarios',
             ['orchestration.spectral_scenario_sensitivity'],{

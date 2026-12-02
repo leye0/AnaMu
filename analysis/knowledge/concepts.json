@@ -4192,6 +4192,52 @@
         "audio.conditional_spectral_roughness",
         "orchestration.spectral_scenario_sensitivity"
       ]
+    },
+    {
+      "id": "orchestration.temporal_layer_competition",
+      "name": "Trajectoire de concurrence spectrale au cours d'une note et d'un retour écrit",
+      "definition": "Les entrées et sorties des couches concurrentes peuvent modifier les indices spectraux d'une note tenue sans modifier sa hauteur. Des subdivisions relatives de la durée de touche permettent de localiser l'interaction conjointe et les retraits marginaux. Le retour strict du même matériau cible autorise une comparaison appariée des trajectoires dans des contextes différents, sans assimiler ces indices à la saillance entendue.",
+      "question": "Comment la concurrence conditionnelle évolue-t-elle pendant les notes d'une couche déclarée, quels événements concurrents y contribuent, et que devient cette trajectoire lorsque le matériau écrit revient dans un autre environnement ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Q3 — Une transition se juge par la stabilité du nouveau premier plan",
+          "role": "course_document; temporal stability and conditional model, not heard foreground inference"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Q2 — Une couche peut finir, une autre prolonger, une troisième préparer",
+          "role": "course_document; independent layer timing"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Comparateur MIDI — même grille, autres rôles",
+          "role": "course_document; existing musical comparison"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3321.md",
+          "heading": "Apprentissage ou domaine 2 — Masquage, consonance et dissonance perceptive",
+          "role": "course_document; perceptual limits of spectral proxy"
+        }
+      ],
+      "limits": [
+        "Découpage en 2 à 8 phases relatives de gate par ticks entiers ; pas d'enveloppe acoustique, de sonie, de masquage, de fusion ni de saillance perçue. Cible et concurrents déclarés ; les phases polyphoniques, bloquées, manquantes, non mesurables ou vides ne donnent pas une note complète. Les indices sont pondérés par la masse de composantes cibles dans la phase ; la moyenne par phase donne le même poids à chaque note complète. Les retraits marginaux ne sont pas additifs.",
+        "Comparaison appariée seulement sur des spans déclarés de même durée, signatures exactes de date relative, gate, hauteur et vélocité, sans notes traversant les frontières ni signatures dupliquées. Un matériau différent ou une correspondance ambiguë n'est pas assimilé à un retour ; aucune phrase ou voix inférée."
+      ],
+      "detectors": [
+        "spectral_voicing_context"
+      ],
+      "prerequisites": [
+        "notation.key_events",
+        "orchestration.directed_spectral_proximity"
+      ],
+      "distinguish_from": [
+        "sound.masking",
+        "orchestration.spectral_scenario_sensitivity"
+      ]
     }
   ]
 }

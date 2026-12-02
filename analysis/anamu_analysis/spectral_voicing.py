@@ -7,6 +7,7 @@ from math import fsum, isfinite
 from .spectral_pitch import frequency_at_cents, partial_pair, positive, validate_partials
 from .layer_exposure import (exposure_pairs, exposure_frame, exposure_summaries,
     exposure_ensembles, ensemble_frame, ensemble_summaries)
+from .note_exposure import phase_count, phase_comparisons, note_exposure_profiles
 
 
 def _layer(row):
@@ -88,6 +89,7 @@ def analyze_spectral_voicing(features,spec):
         ids.add(s['id'])
     threshold=positive(spec.get('near_erb_distance',1));frames=list(active_frames(notes,end))
     directed_pairs=exposure_pairs(spec,scope);ensembles=exposure_ensembles(spec,scope)
+    bins=phase_count(spec,ensembles);compare_spans=phase_comparisons(spec,spans,bins)
     scenarios=spec['scenarios'];scenario_ids=set();out=[]
     if not 1<=len(scenarios)<=16:raise ValueError('Require 1..16 explicit scenarios')
     @lru_cache(maxsize=4096)
@@ -135,6 +137,8 @@ def analyze_spectral_voicing(features,spec):
             exposure={'frames':exposure_rows,'summaries':exposure_summaries(exposure_rows,directed_pairs,spans,notes)}
             if ensembles:
                 exposure.update(ensemble_frames=ensemble_rows,ensemble_summaries=ensemble_summaries(ensemble_rows,ensembles,spans,notes))
+            if bins is not None:
+                exposure['note_phases']=note_exposure_profiles(ensemble_rows,ensembles,spans,notes,bins,compare_spans)
             scenario_result['layer_exposure']=exposure
         out.append(scenario_result)
     return {'midi_sha256':features['sha256'],'ticks_per_quarter':features['ticks_per_quarter'],
