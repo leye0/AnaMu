@@ -134,14 +134,15 @@ def bridge_families(report,runs,min_head_attacks=5,max_windows=60000,max_head_ch
                             response_line=line,response_note_ids=list(ids),response_span_ticks=[b[0]['onset_tick'],b[-1]['release_tick']],
                             overlapping_reference_member_indices=overlaps))
                     if head_status!='observed': break
-    pairs=0; anchors=[]; anchor_status='observed'
+    pairs=enumerated=0; anchors=[]; anchor_status='observed'
     for fa,fb in combinations(closed,2):
+        enumerated+=1
+        if enumerated>max_family_pairs:
+            anchor_status='blocked_pair_budget'; break
         if fa['attack_count']==fb['attack_count']: continue
         s,l=sorted((fa,fb),key=lambda f:f['attack_count'])
         if l['attack_count']>2*s['attack_count']: continue
         pairs+=1
-        if pairs>max_family_pairs:
-            anchor_status='blocked_pair_budget'; break
         a,b=reps[s['family_index']],reps[l['family_index']]
         options=_anchor_relations(a,b,axis)
         if options:
@@ -155,8 +156,21 @@ def bridge_families(report,runs,min_head_attacks=5,max_windows=60000,max_head_ch
                             'alternatives':options})
     return dict(scope,status='observed' if head_status==anchor_status=='observed' else 'partial_blocked',
                 head={'status':head_status,'window_count':windows,'checks':checks,'relations':head if head_status=='observed' else []},
-                densification={'status':anchor_status,'checked_family_pairs':pairs,'relations':anchors if anchor_status=='observed' else []},
+                densification={'status':anchor_status,'checked_family_pairs':pairs,'enumerated_family_pairs':enumerated,'relations':anchors if anchor_status=='observed' else []},
                 limits=['strict membership unchanged; links are not equivalence or causal lineage',
                         'head gap variation requires contiguous first gate; suffix exact in pitch and proportional onset',
                         'densification requires first-anchored full shorter path, at least one internal addition and length ratio at most two',
                         'closed families only; no substitutions, omitted first anchor, or perceived motif boundary established'])
+
+
+def summarize_bridges(report):
+    if report['status']=='blocked':
+        return dict(report)
+    return {**{k:v for k,v in report.items() if k not in ('head','densification')},
+            **{stage:{**{k:v for k,v in report[stage].items() if k!='relations'},
+                      'relation_count':len(report[stage]['relations']) if report[stage]['status']=='observed' else None}
+               for stage in ('head','densification')}}
+
+
+def has_bridge_evidence(report):
+    return any(report.get(stage,{}).get('relations') for stage in ('head','densification'))
