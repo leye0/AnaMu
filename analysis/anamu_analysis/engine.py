@@ -238,6 +238,33 @@ def markdown_report(report):
             start, end = rel["span_ticks"]
             halves = "deux moitiés égales" if rel["equal_halves"] else "durées inégales"
             lines.append(f"- Ticks {start}–{end} : deux attaques sur une même note grave, {halves}.")
+        elif kind == "polyphonic_rhythmic_role":
+            rel = observed["rhythmic_role"]
+            start, end = rel["span_ticks"]
+            shape = "subdivision égale" if rel["equal_subdivision"] else "subdivision non établie"
+            carry = "; tenue traversant une frontière" if rel["carry_in"] or rel["carry_out"] else ""
+            lines.append(f"- Ticks {start}–{end} : {rel['mobile_line']} sur {rel['anchor_line']}, {rel['attack_count']} attaque(s), {shape}{carry}.")
+        elif kind == "octave_exchange_projection":
+            rel = observed["projection"]
+            start, end = rel["span_ticks"]
+            lines.append(f"- Ticks {start}–{end} : projection à l'octave de {rel['upper_line']} sous {rel['lower_line']}, "
+                         f"{len(rel['consonance_losses'])} tranche(s) perdent la consonance relative, "
+                         f"{len(rel['consonance_gains'])} la gagnent ; échange non observé.")
+        elif kind in ("pair_suspension_trajectory", "contrary_step_perfect_arrival"):
+            rel = observed["trajectory"]
+            start, end = rel["span_ticks"]
+            intervals = " → ".join(str(n) for n in rel["registered_intervals"])
+            if kind == "pair_suspension_trajectory":
+                fourth = " ; perfection distincte candidate" if rel["perfection_candidate"] else " ; perfection distincte non établie"
+                agent = "partenaire immobile" if rel["agent_stationary_at_resolution"] else "partenaire mobile"
+                lines.append(f"- Ticks {start}–{end} : dissonance tenue, résolution {rel['resolution_direction']}, {agent} ; intervalles {intervals} demi-tons{fourth}.")
+            else:
+                lines.append(f"- Ticks {start}–{end} : arrivée parfaite par mouvement contraire, {intervals} demi-tons ; fonction cadentielle non établie.")
+        elif kind == "source_line_articulation_boundary":
+            rel = observed["articulation"]
+            lines.append(f"- Tick {rel['tick']} : {len(rel['breaks'])} interruption(s) de touches, "
+                         f"{len(rel['held_note_ids'])} ligne(s) tenue(s), "
+                         f"{len(rel['attacked_note_ids'])} ligne(s) attaquée(s) ; articulation de phrase non établie.")
         elif kind == "line_pair_motion":
             start = observed["evidence"][1]["span"][0]
             pairs = observed["pair_relations"]
@@ -643,6 +670,27 @@ def markdown_report(report):
                     lines.append(f"      - {pair['first']['line']} → {pair['second']['line']} : "
                                  f"{pair['relation']}, {pair['comparison']['matched_attacks']} attaques.")
             lines.append("  - Étendue du sujet et fonction de contre-sujet non établies.")
+    lines += ["", "## Associations contrapuntiques récurrentes", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "entry_companion_associations":
+            continue
+        scope = observation["observed"]
+        complete = scope["search_complete_under_contract"]
+        entries = scope["complete_entry_count"]
+        lines.append(f"- Référence de {scope['reference_attacks']} attaques : {entries if entries is not None else 'non dénombré'} entrées complètes, "
+                     f"{scope['comparison_count']} comparaisons, recherche dans le périmètre {'achevée' if complete else 'bornée'} ; "
+                     f"{len(observation['candidate_interpretations'])} association(s).")
+        if not complete:
+            lines.append(f"  - Limite : {scope.get('reason','inconnue')}.")
+        for rel in observation["candidate_interpretations"]:
+            first, second = rel["first"], rel["second"]
+            covered = len(rel["companion_attack_indices_covered_by_fragments"])
+            lines.append(f"  - {first['subject_line']}/{first['companion_line']} {first['subject_span_ticks']} → "
+                         f"{second['subject_line']}/{second['companion_line']} {second['subject_span_ticks']} : "
+                         f"{rel['classification']}, décalage relatif {rel['relative_shift_semitones']:+d} demi-tons, "
+                         f"{covered}/{rel['matched_companion_attacks']} attaques accompagnatrices compatibles avec des fragments ; "
+                         f"{len(rel['consonance_changes_on_common_coactive_time'])} changement(s) de consonance relative sur temps coactif commun.")
+        lines.append("  - Fonction de contre-sujet et validité stylistique non établies.")
     if report.get("spectral_voicing"):
         sv=report["spectral_voicing"]
         lines += ["", "## Voicings sous profils spectraux déclarés", "",
