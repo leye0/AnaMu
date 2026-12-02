@@ -265,6 +265,23 @@ def markdown_report(report):
             lines.append(f"- Tick {rel['tick']} : {len(rel['breaks'])} interruption(s) de touches, "
                          f"{len(rel['held_note_ids'])} ligne(s) tenue(s), "
                          f"{len(rel['attacked_note_ids'])} ligne(s) attaquée(s) ; articulation de phrase non établie.")
+        elif kind == "aligned_note_against_note_run":
+            rel = observed["profile"]
+            start,end = rel["span_ticks"]
+            lines.append(f"- Ticks {start}–{end} : {rel['coattack_count']} coattaques successives, "
+                         f"{rel['equal_release_count']} fins synchrones, {rel['pair_consonant_count']} consonances relatives ; espèce non établie.")
+        elif kind == "diatonic_collection_endpoint_evidence":
+            modes = [c for c in observation["candidate_interpretations"] if c["terminal_support_note_ids"]]
+            supported = ", ".join(f"{c['mode_rotation']} sur pc {c['center_pc']} ({len(c['terminal_support_note_ids'])} fin(s))"
+                                  for c in modes) or "aucune rotation soutenue par une fin"
+            lines.append(f"- Collections diatoniques : {observed['best_outside_attack_count']} attaque(s) au minimum hors collection ; "
+                         f"{supported}. Mode historique non établi.")
+        elif kind == "attack_sampled_polyphonic_envelope":
+            rel = observed["profile"]
+            lines.append(f"- Enveloppe polyphonique aux attaques : {len(rel['samples'])} positions, "
+                         f"{rel['max_active_lines']} lignes actives au maximum ; "
+                         f"{rel['transition_counts'].get('opposed_convergence',0)} convergence(s) opposée(s), "
+                         f"{rel['transition_counts'].get('inventory_change',0)} changement(s) d'effectif échantillonné.")
         elif kind == "line_pair_motion":
             start = observed["evidence"][1]["span"][0]
             pairs = observed["pair_relations"]
