@@ -15,8 +15,10 @@ def _qualities(keys):
     return [c for c in chord_candidates(keys) if c['bass_is_root'] and c['root_present']]
 
 
-def harmonic_anchors(features):
+def harmonic_anchors(features, min_pitch_classes=3):
     """Keep coattacks separate from the full active-key sonority at the date."""
+    if min_pitch_classes not in (2, 3):
+        raise ValueError('Expected two or three distinct pitch classes')
     notes = [n for n in features['notes'] if n['channel'] != 9 and
              n['release_tick'] is not None and n['release_tick'] > n['onset_tick']]
     groups = defaultdict(list)
@@ -29,7 +31,7 @@ def harmonic_anchors(features):
         held = list(active)
         active.extend(attacks)
         keys = sorted(n['midi_key'] for n in attacks)
-        if len({k % 12 for k in keys}) < 3:
+        if len({k % 12 for k in keys}) < min_pitch_classes:
             continue
         full = sorted(n['midi_key'] for n in active)
         anchors.append({'tick':tick,'attack_group_index':i,'keys':keys,
@@ -48,7 +50,7 @@ def _edge(a,b):
             'intervening_attack_groups':b['attack_group_index']-a['attack_group_index']-1}
 
 
-def _dominant_edge(a,b):
+def dominant_edge(a,b):
     """Direct fifth or descending-semitone substitute; no inferred voice."""
     if not _roles(a, {'dominant7'}):
         return None
@@ -78,12 +80,12 @@ def harmonic_paths(features, max_gap_quarters=4):
     if len(anchors)>MAX_ANCHORS:
         return {'status':'blocked_anchor_budget','anchor_count':len(anchors),'relations':[]}
     limit = max_gap_quarters*features['ticks_per_quarter']
-    edges = [(_dominant_edge(a,b) if b['tick']-a['tick']<=limit else None)
+    edges = [(dominant_edge(a,b) if b['tick']-a['tick']<=limit else None)
              for a,b in zip(anchors,anchors[1:])]
     paths = []
     for i, edge in enumerate(edges):
         if edge and (edge['target_chords'] or edge['target_dominant_candidates']):
-            paths.append({'kind':'extended_dominant_edge','target_pc':edge['target_root_pc'],
+            paths.append({'kind':'extendeddominant_edge','target_pc':edge['target_root_pc'],
                           'edge':edge,'anchors':anchors[i:i+2]})
     for i,(a,v) in enumerate(zip(anchors,anchors[1:])):
         if v['tick']-a['tick']>limit or not _roles(v,{'dominant7'}):

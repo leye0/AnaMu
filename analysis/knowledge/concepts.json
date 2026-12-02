@@ -1181,6 +1181,48 @@
       ]
     },
     {
+      "id": "rhythm.metric_hierarchy",
+      "name": "Hiérarchies métriques concurrentes et déplacements conditionnels",
+      "definition": "Sur une grille explicite, comparer les départs de groupes, leurs niveaux d'appui et les attaques ou tenues qui les traversent, indépendamment du chiffrage, de la battue perçue et de la fonction harmonique.",
+      "question": "Quelles lectures sont conventionnelles, soutenues par le relief encodé, ou seulement possibles; quels déplacements dépendent de la lecture choisie ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+        }
+      ],
+      "limits": [
+        "Mesures complètes /4 et /8, deux à douze croches, attaques exactement sur la grille; seules partitions en deux et trois croches.",
+        "Niveaux métriques conditionnels et contrastes stricts; aucun classement perceptif ni affirmation de syncope sans contexte. Une tenue de touche n'est ni une liaison notée ni une durée acoustique.",
+        "Pas de tenue de percussion GM, pas de franchissement de barre ni de subdivision plus fine; appariements ambigus bloquent les candidats de tenue."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.encoded_grouping",
+        "rhythm.accent_grouping"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
@@ -4543,6 +4585,46 @@
       "distinguish_from": [
         "motif.exact_recurrence",
         "rhythm.cross_boundary_cycle"
+      ]
+    },
+    {
+      "id": "harmony.diminished_extended_arrival",
+      "name": "Lectures du diminué vers des arrivées enrichies et confirmations",
+      "definition": "Une septième totalement diminuée conserve ses quatre lectures de sensible; les cibles immédiates peuvent être triadiques, enrichies, renversées ou incomplètes, et les arrivées ultérieures constituent des preuves distinctes. Un retour chromatique des mêmes partitions peut soutenir une lecture ornementale.",
+      "question": "Quelle lecture du diminué est étayée par la sonorité suivante, une montée de sensible observée ou des arrivées ultérieures, et quelles alternatives restent ouvertes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Une septième diminuée, quatre destinations",
+          "role": "course_document; four symmetric readings, inversion and later arrival"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document; competing neighbor and leading-tone readings"
+        },
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q1 — Septième diminuée symétrique et résolution de sensible",
+          "role": "course_document; major seventh destination"
+        }
+      ],
+      "limits": [
+        "Coattaques GM1 de deux classes au moins pour ce parcours, diminué exact de quatre classes. La reconnaissance antérieure des chemins garde trois classes au moins. Cibles avec fondamentale et noyau complet, ou dyade fondamentale-tierce sans quinte explicitement moins étayée. La basse de coattaque peut être un renversement; notes tenues et sonorités actives séparées. Correspondance de partitions singleton, pas voix inférée. Voisinage exige correspondance complète des coattaques. Fenêtre des ancrages de quatre noires; suivi rétrospectif borné à 32 noires, interrompu au premier écart excessif. Pas de graphie, tonalité établie, modulation ni cadence prouvée. Plafond de 4096 ancrages."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.diminished_context",
+        "harmony.extended_dominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.notated_enharmonic_context"
       ]
     },
     {
