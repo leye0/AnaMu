@@ -42,3 +42,16 @@ Contraste = 10 log10 du rapport des moyennes de puissance des positions accentu�
 ## Reproduction de la fenêtre
 
 Sur le MP3 intégral, si disponible, deux fenêtres nominales [0,1.5] et [6,7.5] en secondes avec `rhythm` : `periods_seconds=[0.25,0.5,0.75,1,1.5]` ; `subdivision={origin_seconds:0 ou 6,period_seconds:0.25,cycle_subdivisions:6,relative_window_seconds:[0,0.05],hypotheses:[{id:"3+3",accent_phases:[0,3]},{id:"2+2+2",accent_phases:[0,2,4]}]}`. Les résultats de ce rapport sont exclusivement ceux des deux fragments effectivement décodés. Le chemin général d'analyse et la compilation intégrale du corpus n'ont pas été exécutés.
+
+## Sensibilité et parcours CLI
+
+À partir des deux fragments décrits ci-dessus, 24 fenêtres de même durée (1,5 s) ont été évaluées. Pour A : origine nominale, +5 et +10 ms (pas d'origine négative hors PCM), pour B : -10, -5, 0, +5, +10 ms. Chaque variante est observée sur les deux canaux en énergie moyenne, puis sur chaque canal seul. Les décalages sont arrondis en échantillons ; aucun alignement optimal n'est recherché. Les trois périodes candidates sont 0,25, 0,50, 0,75 s. La nouvelle relation `rhythm_sensitivity` conserve les plages et maxima communs, refuse les contrats non comparables et ne classe pas les variantes incomplètes.
+
+| Extrait | Variantes | Période maximale RMS et flux dans toutes les variantes | Hypothèse maximale | Plage de contraste |
+|---|---:|---|---|---:|
+| A | 9 | 0,75 s | 3+3 | +11,344 à +12,124 dB |
+| B | 15 | 0,50 s | 2+2+2 | +11,456 à +12,252 dB |
+
+Flux à la période maximale : 0,985278–0,996784 pour A ; 0,999747–0,999948 pour B. Ces variantes ne sont ni des prises indépendantes ni une validation perceptive ; elles bornent seulement la sensibilité aux choix locaux examinés. Les configurations JSON jointes sont celles pour les fragments (origines locales 0 et 6505/44100 s), pas pour le MP3 intégral.
+
+Vérification d'exécution : `cli.py` blob f78a3abc1c948987feb7abb99dce41c2e9dcd97c, `audio_pulse.py` blob ad3b0b1a2e5f7de23d2cbd17f682a8ba63bc0f21 et `audio_relations.py` blob 2f30d994123e9a2711458e3c3552716be0ce4619 reproduits localement et vérifiés par git hash-object. Les commandes dédiées `spectral-study` (241 intervalles sur les dix pics documentés), `spectral-voicing` (les trois MIDI : 20, 136, 96 attaques retenues) et `audio-study` (deux fragments nominaux, puis deux rapports de sensibilité) ont produit huit rapports JSON lisibles, avec les mêmes résultats que les noyaux directement exécutés, hors ajout des empreintes de spécifications. Les deux rapports de sensibilité contiennent respectivement 414328 et 685579 octets. Pour les commandes dédiées, le seul adaptateur local de knowledge.py fournit sha256 et les chemins ; les fonctions de compilation du corpus, non appelées, échouent explicitement si demandées. Le réseau direct ne permettant pas de récupérer l'intégralité du dépôt, ni `analyse` global ni compilation complète de la connaissance ni suite de tests n'ont été exécutés. Aucune CI ou source de cours modifiée.

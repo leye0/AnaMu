@@ -242,7 +242,11 @@ def analyze_audio(path,spec=None,reference_path=None,midi_features=None):
     if spec.get('gate_profiles'):
         from .audio_persistence import projected_gate_profiles
         gates=projected_gate_profiles(x,sr,projection,spec['gate_profiles'])
-    return {'audio':metadata,'overall_level':signal_level(x),'overview':overview,'windows':windows,'transitions':transitions,
+    sensitivity=[]
+    if spec.get('rhythm_sensitivity'):
+        from .audio_pulse import rhythm_sensitivity
+        sensitivity=[dict(rhythm_sensitivity(windows,item['windows']),id=item['id']) for item in spec['rhythm_sensitivity']]
+    return {'rhythm_sensitivity':sensitivity,'audio':metadata,'overall_level':signal_level(x),'overview':overview,'windows':windows,'transitions':transitions,
             'reference_audio':reference_metadata,'paired_windows':paired,'midi_clock_projection':projection,'gate_profiles':gates,
             'comparisons':comparisons,'spec':spec,'limits':['No SPL calibration, loudness, auditory masking, fusion, instrument identity or acoustic onset inferred.',
                 'A harmonic search uses supplied target and local spectral peaks, not isolated-source proof.',

@@ -856,6 +856,14 @@ def audio_rhythm_context(report):
             result.append(finding('audio_rhythm_context','declared_subdivision_relief',
                 ['audio.subdivision_energy_relief'],dict(provenance,relief=rhythm['subdivision_relief']),
                 limits=rhythm['limits']))
+    for row in report.get('rhythm_sensitivity',[]):
+        concepts=[]
+        if 'recurrence' in row:
+            concepts.append('audio.relative_pulse_recurrence')
+        if 'accent_relief' in row:
+            concepts.append('audio.subdivision_energy_relief')
+        result.append(finding('audio_rhythm_context','declared_rhythm_sensitivity',
+            concepts,dict(row,audio_sha256=report['audio']['sha256']),limits=row['limits']))
     return result
 
 

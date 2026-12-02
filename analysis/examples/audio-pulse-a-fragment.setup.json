@@ -1,0 +1,386 @@
+{
+  "windows": [
+    {
+      "id": "channel-None-shift-0ms",
+      "seconds": [
+        0,
+        1.5
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "channel-None-shift-5ms",
+      "seconds": [
+        0.004988662131519274,
+        1.5049886621315194
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0.004988662131519274,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "channel-None-shift-10ms",
+      "seconds": [
+        0.01,
+        1.51
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0.01,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "channel-0-shift-0ms",
+      "seconds": [
+        0,
+        1.5
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "channel": 0
+    },
+    {
+      "id": "channel-0-shift-5ms",
+      "seconds": [
+        0.004988662131519274,
+        1.5049886621315194
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0.004988662131519274,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "channel": 0
+    },
+    {
+      "id": "channel-0-shift-10ms",
+      "seconds": [
+        0.01,
+        1.51
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0.01,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "channel": 0
+    },
+    {
+      "id": "channel-1-shift-0ms",
+      "seconds": [
+        0,
+        1.5
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "channel": 1
+    },
+    {
+      "id": "channel-1-shift-5ms",
+      "seconds": [
+        0.004988662131519274,
+        1.5049886621315194
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0.004988662131519274,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "channel": 1
+    },
+    {
+      "id": "channel-1-shift-10ms",
+      "seconds": [
+        0.01,
+        1.51
+      ],
+      "rhythm": {
+        "periods_seconds": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "subdivision": {
+          "origin_seconds": 0.01,
+          "period_seconds": 0.25,
+          "cycle_subdivisions": 6,
+          "relative_window_seconds": [
+            0,
+            0.05
+          ],
+          "hypotheses": [
+            {
+              "id": "3+3",
+              "accent_phases": [
+                0,
+                3
+              ]
+            },
+            {
+              "id": "2+2+2",
+              "accent_phases": [
+                0,
+                2,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "channel": 1
+    }
+  ],
+  "rhythm_sensitivity": [
+    {
+      "id": "alignment-and-channel",
+      "windows": [
+        "channel-None-shift-0ms",
+        "channel-None-shift-5ms",
+        "channel-None-shift-10ms",
+        "channel-0-shift-0ms",
+        "channel-0-shift-5ms",
+        "channel-0-shift-10ms",
+        "channel-1-shift-0ms",
+        "channel-1-shift-5ms",
+        "channel-1-shift-10ms"
+      ]
+    }
+  ]
+}

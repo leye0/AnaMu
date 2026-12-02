@@ -604,6 +604,11 @@ def markdown_report(report):
             model=row.get("spectral_model")
             if model and model["status"]=="conditional_model":
                 lines.append(f"- Modèle spectral {name}: {len(model['partial_data'])} pics sélectionnés, projections sur grilles et interactions conditionnelles; aucune conclusion d'écoute.")
+        for row in ar.get("rhythm_sensitivity",[]):
+            lines.append(f"- Sensibilité {row['id']} : {len(row['window_ids'])} variantes explicites.")
+            for group in ("recurrence","accent_relief"):
+                for metric,summary in row.get(group,{}).items():
+                    lines.append(f"  - {group} / {metric} : maxima communs {summary['common_maximizers']} (uniquement si toutes les variantes sont mesurables).")
     if report.get("score_notation"):
         score_report = report["score_notation"]
         score = score_report["score"]

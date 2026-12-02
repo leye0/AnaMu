@@ -159,6 +159,7 @@ def subdivision_relief(x, sr, start, end, spec):
             'rms_pattern_correlation': _correlation(rms, mask.astype(float))})
     return {'origin_seconds': origin/sr, 'period_seconds': period/sr,
             'cycle_subdivisions': count, 'cycles': cycles, 'window_samples': width,
+            'relative_window_seconds': spec['relative_window_seconds'],
             'subdivisions': rows, 'phase_mean_square': powers.tolist(),
             'phase_rms': rms.tolist(), 'hypotheses': hypotheses}
 
@@ -173,10 +174,53 @@ def analyze_rhythm_window(x, sr, start, end, spec):
         features = temporal_features(x,sr,start,end,spec.get('window_seconds',.02),
                                     spec.get('hop_seconds',.01),spec.get('flux_log_scale',1000))
         result['temporal_features'] = features
+        result['min_overlap_fraction'] = spec.get('min_overlap_fraction',.4)
         result['recurrence'] = recurrence_profile(features,sr,spec['periods_seconds'],
                                                    spec.get('min_overlap_fraction',.4))
     if 'subdivision' in spec:
         result['subdivision_relief'] = subdivision_relief(x,sr,start,end,spec['subdivision'])
     if 'recurrence' not in result and 'subdivision_relief' not in result:
         raise ValueError('Specify recurrence periods or a subdivision grid')
+    return result
+
+
+def rhythm_sensitivity(windows, window_ids):
+    """Confront fixed hypotheses across explicitly declared channel/origin variants."""
+    if len(window_ids)<2 or len(set(window_ids))!=len(window_ids):
+        raise ValueError('Require at least two distinct rhythm windows')
+    rows=[windows[name]['rhythm'] for name in window_ids]
+    def contract(row):
+        relief=row.get('subdivision_relief')
+        grid=None if relief is None else (relief['period_seconds'],relief['cycle_subdivisions'],
+            relief['cycles'],relief['window_samples'],relief['relative_window_seconds'],[(h['id'],h['accent_phases']) for h in relief['hypotheses']])
+        feat=row.get('temporal_features')
+        recurrence=None if feat is None else (feat['window_samples'],feat['hop_samples'],feat['flux_log_scale'],row['min_overlap_fraction'],
+            [(p['candidate_seconds'],p['lag_frames']) for p in row['recurrence']])
+        return row['sample_rate'],row['sample_span'][1]-row['sample_span'][0],grid,recurrence
+    if any(contract(row)!=contract(rows[0]) for row in rows[1:]):
+        raise ValueError('Rhythm variants must share periods, frame geometry and accent hypotheses')
+    def summarize(keys, values):
+        # Do not rank incomplete variants as if missing evidence were zero.
+        winners=[]
+        for vals in values:
+            if any(v is None for v in vals):winners.append(None);continue
+            best=max(vals)
+            winners.append([k for k,v in zip(keys,vals) if abs(v-best)<=1e-9])
+        complete=all(w is not None for w in winners)
+        ranges=[]
+        for i,k in enumerate(keys):
+            known=[v[i] for v in values if v[i] is not None]
+            ranges.append({'candidate':k,'measured_variants':len(known),
+                           'min':min(known) if known else None,'max':max(known) if known else None})
+        return {'ranges':ranges,'winners_by_window':dict(zip(window_ids,winners)),
+                'common_maximizers':([k for k in keys if all(k in w for w in winners)] if complete else None)}
+    result={'window_ids':window_ids,'limits':['Descriptive sensitivity only within supplied variants; no estimated alignment or perceptual verdict.']}
+    if 'recurrence' in rows[0]:
+        keys=[p['candidate_seconds'] for p in rows[0]['recurrence']]
+        result['recurrence']={name:summarize(keys,[[p['series'][name]['correlation'] for p in r['recurrence']] for r in rows])
+                              for name in ('rms','positive_log_spectral_flux')}
+    if 'subdivision_relief' in rows[0] and rows[0]['subdivision_relief']['hypotheses']:
+        keys=[h['id'] for h in rows[0]['subdivision_relief']['hypotheses']]
+        result['accent_relief']={name:summarize(keys,[[h[name] for h in r['subdivision_relief']['hypotheses']] for r in rows])
+                                  for name in ('accent_to_other_db','rms_pattern_correlation')}
     return result
