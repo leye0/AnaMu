@@ -317,10 +317,11 @@
       ],
       "limits": [
         "Un emprunt modal et une modulation ne sont pas interchangeables.",
-        "Le mécanisme MIDI compare uniquement les triades et septièmes du mineur naturel parallèle entre deux arrivées majeures compatibles. Il ne prouve ni mode ni fonction ni graphie."
+        "La voie tonal_context compare les triades et septièmes du mineur naturel parallèle entre deux arrivées majeures compatibles. La voie jazz_voicing_context compare les variantes du mineur entre deux triades de tonique majeure candidate, avec au moins une arrivée V–I, notes actives et coattaques séparées; elle conserve les autres arrivées. Aucun mode, fonction ou graphie n'est certifié."
       ],
       "detectors": [
-        "tonal_context"
+        "tonal_context",
+        "jazz_voicing_context"
       ],
       "prerequisites": [
         "harmony.function"
@@ -4583,10 +4584,12 @@
         }
       ],
       "limits": [
-        "Classes de hauteurs des attaques simultanées sous GM1, au moins trois classes distinctes, fondamentale candidate égale à la classe de la touche nouvellement attaquée la plus grave. Les notes tenues et sonorités actives sont exposées séparément. Qualités, omissions et extensions réutilisent chord_candidates; aucune graphie de tension ni fonction unique n'est inférée. Groupes qualifiants adjacents à quatre noires d'écart au plus, groupes intermédiaires moins denses dénombrés; ni segmentation complète, ni liaison de voix, ni clé ou cadence prouvée. Chaînes ordinaires maximales, pas tous les suffixes; plafond 4096 ancrages."
+        "Classes de hauteurs des attaques simultanées sous GM1, au moins trois classes distinctes, fondamentale candidate égale à la classe de la touche nouvellement attaquée la plus grave. Les notes tenues et sonorités actives sont exposées séparément. Qualités, omissions et extensions réutilisent chord_candidates; aucune graphie de tension ni fonction unique n'est inférée. Groupes qualifiants adjacents à quatre noires d'écart au plus, groupes intermédiaires moins denses dénombrés; ni segmentation complète, ni liaison de voix, ni clé ou cadence prouvée. Chaînes ordinaires maximales, pas tous les suffixes; plafond 4096 ancrages.",
+        "Voie complémentaire tonal_context : tranches de touches réellement actives, queues de relâchement prouvées par inclusion d'identifiants, gaps bornés à la plus courte tranche. Chaînes de septièmes exactes et mouvements des lignes sources lorsque monophoniques ; aucune preuve indépendante supplémentaire si les mêmes événements soutiennent les deux voies."
       ],
       "detectors": [
-        "jazz_voicing_context"
+        "jazz_voicing_context",
+        "tonal_context"
       ],
       "prerequisites": [
         "harmony.extended_chord_scale_candidates",
@@ -4624,10 +4627,12 @@
         }
       ],
       "limits": [
-        "Même contrat d'ancrage que extended_dominant_path; préparation minor7 ou half_diminished7 seulement, fondamental bass-root, cible conditionnelle et non centre tonal établi. L'arrivée peut être compatible, dominante seule, qualité non reconnue, différente ou hors horizon. Les lectures concurrentes d'accord sont préservées. Pas de ii triadique, voicing sans fondamentale, résolution contrapuntique, inférence de forme ni validation perceptive."
+        "Même contrat d'ancrage que extended_dominant_path; préparation minor7 ou half_diminished7 seulement, fondamental bass-root, cible conditionnelle et non centre tonal établi. L'arrivée peut être compatible, dominante seule, qualité non reconnue, différente ou hors horizon. Les lectures concurrentes d'accord sont préservées. Pas de ii triadique, voicing sans fondamentale, résolution contrapuntique, inférence de forme ni validation perceptive.",
+        "Voie complémentaire tonal_context : collections exactes de ii triadique ou septième, fondamentale au grave, arrivée effective obligatoire, coquille ♯11 sans quinte explicite ; tranches actives et gaps mesurés, tendances des lignes sources lorsque disponibles. Les limites du détecteur par coattaques ci-dessus restent inchangées."
       ],
       "detectors": [
-        "jazz_voicing_context"
+        "jazz_voicing_context",
+        "tonal_context"
       ],
       "prerequisites": [
         "harmony.extended_dominant_path",
@@ -4860,10 +4865,22 @@
           "path": "docs/courses/berklee/HR-211.md",
           "heading": "Même phrase, la ou la bémol au IV",
           "role": "course_document; parallel minor controlled contrast"
+        },
+        {
+          "path": "docs/courses/mcgill/MUSP-140.md",
+          "heading": "Sources et matière accessible",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Apprentissage 1 — Sixte napolitaine en mode mineur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
         }
       ],
       "limits": [
-        "Ancrages de coattaques GM1 de trois classes au moins, écart maximal quatre noires, fenêtre maximale 32 noires, budget 4096. Une septième de dominante exacte ou sans quinte au grave mène à une tonique majeure/mineure triadique ou septième exacte en position fondamentale. Toute arrivée reconnue de cible/mode différent coupe la continuité; une dominante appliquée peut donc empêcher une fenêtre. Les étiquettes requièrent classes de hauteurs et classe de basse actives identiques à la coattaque. Les degrés tertiaires exacts et les septièmes avec seule quinte omise sont séparés; la collection mélodique ascendante ne prouve pas un mouvement ascendant. Aucun centre établi, graphie, fonction, modulation ni perception déduite."
+        "Ancrages de coattaques GM1 de trois classes au moins, écart maximal quatre noires, fenêtre maximale 32 noires, budget 4096. Une septième de dominante exacte ou sans quinte au grave mène à une tonique majeure/mineure triadique ou septième exacte en position fondamentale. Toute arrivée reconnue de cible/mode différent coupe la continuité; une dominante appliquée peut donc empêcher une fenêtre. Les étiquettes requièrent classes de hauteurs et classe de basse actives identiques à la coattaque. Les degrés tertiaires exacts et les septièmes avec seule quinte omise sont séparés; la collection mélodique ascendante ne prouve pas un mouvement ascendant. Aucun centre établi, graphie, fonction, modulation ni perception déduite.",
+        "Voie complémentaire tonal_mode_relations : compare deux triades de tonique identique avec au moins une arrivée de dominante (triade ou septième), au plus huit arêtes et quatre noires par écart. Elle conserve les arrivées concurrentes à l'intérieur de la fenêtre au lieu de les utiliser comme frontière obligatoire, compare séparément les coattaques et les classes actives, et ne certifie ni mode ni fonction. La voie stricte minor_context conserve son contrat original.",
+        "La collection mélodique ascendante est représentée; le parcours tonal_mode_relations n'a pas observé de sixte haussée distinctive dans les exemples mineurs. Les mêmes événements utilisés par les deux voies ne comptent pas comme deux preuves indépendantes."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -5080,6 +5097,372 @@
       "distinguish_from": [
         "harmony.function",
         "harmony.augmented_symmetry"
+      ]
+    },
+    {
+      "id": "harmony.predominant_path",
+      "name": "Préparation de dominante par ii ou IV",
+      "definition": "Les collections de ii ou IV, triades ou septièmes des modes majeur et mineur naturel, peuvent préparer la dominante d’un centre candidat. Une arrivée locale sur un accord peut simultanément préparer une autre destination.",
+      "question": "Quels degrés, renversements et modes sont compatibles avec cette préparation, et quels appuis distinguent ses lectures ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Application à l'analyse et à la création — un accord, deux fonctions de préparation (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Apprentissage attesté : Dominante secondaire et tonicisation",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q2 — Emprunt au mineur sous-dominant et contraste de couleur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Collections exactes de ii/IV et appui tonique adjacent requis; pas de réduction des notes étrangères.",
+        "Le mode compatible avec la préparation n’est pas nécessairement celui de l’arrivée; la fonction, la graphie et la modulation restent candidates."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.function",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.diatonic_pivot",
+        "harmony.modal_mixture"
+      ]
+    },
+    {
+      "id": "harmony.neapolitan_preparation",
+      "name": "Napolitaine et préparation chromatique de V",
+      "definition": "Une triade majeure sur ♭II, souvent en premier renversement, est compatible avec une préparation napolitaine quand son contexte soutient la dominante du centre envisagé.",
+      "question": "Le ♭II mène-t-il directement à V ou par une collection de sixte et quarte, avec quels mouvements et appuis ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Apprentissage 1 — Sixte napolitaine en mode mineur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Axe approfondi 1 — Sixte napolitaine : orthographe et préparation d'une dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Classes de hauteurs seulement; la sixte napolitaine écrite et la fonction ne sont pas certifiées.",
+        "La conduite des lignes exige une correspondance explicite; aucune réduction automatique."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.predominant_path",
+        "harmony.lowest_pitch"
+      ],
+      "distinguish_from": [
+        "harmony.tritone_substitution",
+        "harmony.modal_mixture"
+      ]
+    },
+    {
+      "id": "harmony.augmented_sixth_variants",
+      "name": "Collections de sixtes augmentées italienne et française",
+      "definition": "Les collections compatibles avec les espèces italienne et française partagent ♭6, 1 et ♯4; la française ajoute 2. Les mouvements opposés vers la dominante et les notes intérieures différencient les lectures, avec graphie à vérifier.",
+      "question": "Les touches et lignes sont-elles compatibles avec une préparation italienne ou française, directe ou via une sixte et quarte ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Axe approfondi 2 — Sixte augmentée : résolution contrariée à vérifier par les voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Graphie et fonction non établies; symétries ou autres interprétations possibles.",
+        "La sixte allemande demeure traitée par harmony.enharmonic_sixth_context.",
+        "Pas de validation musicale positive des espèces italienne et française dans cette itération."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.predominant_path",
+        "harmony.enharmonic_sixth_context"
+      ],
+      "distinguish_from": [
+        "harmony.tritone_substitution"
+      ]
+    },
+    {
+      "id": "harmony.deceptive_mode_arrival",
+      "name": "Arrivée détournée en majeur et mineur",
+      "definition": "La dominante peut conduire à la sous-médiante mineure du majeur (vi) ou à la sous-médiante majeure du mineur (VI), sans réaliser la tonique attendue; la lecture cadentielle dépend de la phrase.",
+      "question": "Quelle arrivée alternative, quel mode local et quels mouvements de tendance soutiennent une résolution détournée plutôt qu'une simple succession ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Cas sur partition — une cadence rompue peut allonger le conséquent (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Sous-médiante en position fondamentale; appuis tonals locaux limités à cinq positions d'ancrage et arrêt devant une septième concurrente ou une rupture temporelle.",
+        "La résolution mineure est représentée mais reste à confronter à un exemple positif; la clôture et la fonction de phrase ne sont pas établies."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.dominant_continuation",
+        "harmony.cadential_arrival_shape"
+      ],
+      "distinguish_from": [
+        "harmony.cadence"
+      ]
+    },
+    {
+      "id": "harmony.third_related_sonorities",
+      "name": "Relations de tierces entre triades et contexte tonal",
+      "definition": "Des fondamentales séparées par une tierce majeure ou mineure (classes 3,4,8,9) peuvent relier des triades diatoniques ou chromatiques. La qualité et les classes communes distinguent notamment les médiantes chromatiques; le changement de région exige des appuis supplémentaires.",
+      "question": "La relation de tierce conserve-t-elle zéro, une ou deux classes, et les appuis tonals locaux favorisent-ils un emprunt, un déplacement de couleur ou un changement de centre à confirmer ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Q1 — Distinguer emprunt modal, dominante secondaire et accord de transition",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Application à l'analyse et à la création — changer la fonction d'un accord sans réécrire ses notes (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Triades majeures/mineures exactes, renversements conservés, déplacements modulo douze; graphie de la tierce et tenue de notes communes non inférées.",
+        "Coattaques successives à quatre noires au plus, appuis de tonique bornés et autres arrivées conservés. Une relation de sonorités n'est pas une relation de régions établie. Aucun exemple positif de double médiante chromatique validé ici."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "harmony.function"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.modal_mixture"
+      ]
+    },
+    {
+      "id": "harmony.functional_unit_candidate",
+      "name": "Unité harmonique fonctionnelle candidate et arrivées locales emboîtées",
+      "definition": "Une unité de discours harmonique inspirée du modèle Beaudet articule une progression de degrés autour d'une dominante principale candidate, avec arrivée sur la tonique, arrivée substituée ou fin ouverte; un parcours plagal est distinct. Une même phrase peut contenir plusieurs unités; une arrivée locale peut participer à un trajet de référence plus large.",
+      "question": "Quel parcours fonctionnel est compatible avec les observations, quelle dominante le structure, quelles frontières restent possibles et quelles arrivées locales ne doivent pas être confondues avec un changement de centre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12041.md",
+          "heading": "Apprentissage 1 — Fonctions de tonique, prédominante et dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12041.md",
+          "heading": "Apprentissage 2 — Enchaînement harmonique et tension de phrase",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
+        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.function",
+        "harmony.dominant_continuation",
+        "harmony.root_motion_chain"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.functional_cycle_intervention",
+      "name": "Substitution, interpolation et déviation dans le cycle fonctionnel",
+      "definition": "Un degré ou une fonction peut occuper la place structurelle d'un autre, ou un événement peut être intercalé entre deux fonctions. Des sauts du parcours vers la dominante sont également possibles. La réduction candidate est distincte des degrés réellement compatibles et des événements observés.",
+      "question": "La progression peut-elle s'expliquer par un voisin du cycle, une substitution, une interpolation ou un saut, et quels indices distinguent l'événement local de son rôle structurel ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12042.md",
+          "heading": "Apprentissage 1 — Tonicisation du deuxième degré par dominante appliquée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-112.md",
+          "heading": "Apprentissage 1 — Dominante secondaire V/ii dans une progression tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Ordre de degrés plutôt que seules quintes parfaites chromatiques. Sous-ensemble des interventions : IV pour II, arrivée détournée, dominante appliquée remplaçant le degré précédent ou s'intercalant après ce degré, juxtaposition de ii/IV et saut vers V. Aucune généralisation aux quatre types de déviation ni catalogue de formules.",
+        "Les slots candidats ne modifient ni les notes ni le degré observé. Dominantes appliquées triadiques diatoniques exclues de cette lecture prudente; le rôle local est distinct de la modulation. Interpolations positives et cas plagal non démontrés par les neuf MIDI du lot."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.functional_unit_candidate",
+        "harmony.tonicization",
+        "harmony.predominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.root_motion_chain",
+        "harmony.tritone_substitution"
+      ]
+    },
+    {
+      "id": "harmony.formula_variants",
+      "name": "Formules harmoniques et réalisations structurelles concurrentes",
+      "definition": "Une formule harmonique relie plusieurs fonctions à une destination tonale. Des réalisations différentes peuvent partager une charpente de degrés tout en changeant les accords, la basse, la qualité, les durées ou la destination effectivement jouée. Une fin ouverte et une arrivée substituée restent distinctes d'une arrivée sur tonique.",
+      "question": "Quels gabarits fonctionnels correspondent au passage, quelles positions reposent sur une substitution, et quels invariants ou différences relient leurs réapparitions ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12041.md",
+          "heading": "Apprentissage 1 — Fonctions de tonique, prédominante et dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12042.md",
+          "heading": "Apprentissage 1 — Tonicisation du deuxième degré par dominante appliquée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Neuf gabarits opérationnels, pas transcription du catalogue des vingt motifs de Beaudet. Trois fonctions ou plus, suffixes contigus des unités candidates, terminal aligné sur la dominante principale. Les degrés réellement observables, substitutions étayées et destinations non réalisées sont séparés; un degré structurel n'est pas un accord joué. Les formules peuvent se chevaucher et ne sont pas des preuves indépendantes.",
+        "Rapprochements consécutifs par gabarit, un ancrage partagé aux frontières admis, sans comparaison exhaustive de toutes les paires. Variantes de basse, classes relatives, mode, rythme des attaques et terminal comparés; pas d'identité perceptuelle, de phrase, de style ou d'inférence de causalité. L'interpolation avec événements sautés et les motifs mélodiques caractéristiques restent hors de ce lot. Les budgets de 4096 ancrages/relations bloquent explicitement."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.functional_unit_candidate",
+        "harmony.functional_cycle_intervention"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "motif.exact_recurrence"
+      ]
+    },
+    {
+      "id": "harmony.multi_sonority_sequence",
+      "name": "Modèle et reproduction transposée de plusieurs sonorités",
+      "definition": "Une marche harmonique candidate répète un modèle de plusieurs sonorités à un autre palier, à distinguer du parallélisme d'une seule sonorité et d'une simple chaîne de quintes. Les intervalles de déplacement, les collections relatives et la symétrie des dates d'attaque documentent plusieurs dimensions distinctes.",
+      "question": "Quel modèle de plusieurs sonorités est reproduit immédiatement, avec quel déplacement de basse et quelles invariances harmoniques et temporelles, et la chaîne peut-elle également recevoir une lecture de dominantes successives ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q2 — Séquence, chromatisme et modulation : quand un mouvement local prépare un nouveau centre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q1 — Chaîne de dominantes : cycle des quintes et destination finale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Modèle de 2 à 6 ancrages coattaqués et reproduction immédiate à déplacement chromatique non nul; classes et basse actives concordantes; collections relatives exactes, pas de voix inférées. La classe de basse n'est pas une fondamentale certifiée. Les modèles à seules quintes demandent symétrie rythmique initiale et diversité de forme ou une arête de septième de dominante vers la basse à la quinte. Les profils des reproductions et mouvements enregistrés sont exposés sans inférer une métrique ou une identité mélodique.",
+        "Témoin HR-216 : modèle E7–A7 puis D7–G7, compatible aussi avec une chaîne de dominantes. Aucun type de marche de Beaudet ni modulation établi; marches diatoniques à qualité variable, variations internes, structure tripartite et modèles à voix non coattaquées restent à approfondir."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.root_motion_chain",
+        "harmony.extended_dominant_path",
+        "harmony.formula_variants"
+      ],
+      "distinguish_from": [
+        "harmony.constant_layer_structure",
+        "harmony.modulation"
       ]
     }
   ]
