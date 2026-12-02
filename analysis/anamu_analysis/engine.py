@@ -577,6 +577,9 @@ def markdown_report(report):
         for scenario in sv["scenarios"]:
             for scope in scenario["summaries"]:
                 lines.append(f"- {scenario['id']} / {scope['id']}: moyenne de somme {scope['mean_between_note_sum_over_eligible_ticks']}; moyenne pondérée {scope['pair_weighted_mean_over_eligible_ticks']}; {scope['eligible_coactive_ticks']} ticks éligibles, {scope['blocked_ticks']} bloqués.")
+            for scope in scenario.get('layer_exposure',{}).get('summaries',[]):
+                lines.append(f"- {scenario['id']} / {scope['id']} : cible {scope['target']}, concurrent {scope['competitor']}; couverture {scope['covered_target_fraction']}; indice local {scope['local_competition_index']}; {scope['measured_target_ticks']} ticks mesurables, {scope['measured_coactive_ticks']} coactifs, {scope['blocked_target_ticks']} bloqués, {scope['unmeasurable_target_ticks']} non mesurables.")
+
     if report.get("audio_signal"):
         ar = report["audio_signal"]
         info = ar["audio"]

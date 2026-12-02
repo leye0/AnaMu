@@ -826,6 +826,16 @@ def spectral_voicing_context(report):
                 ['orchestration.conditional_spectral_voicing'],dict(row,scenario_id=scenario['id'],
                 midi_sha256=report['midi_sha256'],setup_sha256=report.get('setup_sha256')),
                 span=row['span_ticks'],limits=report['limits']))
+        for scope in scenario.get('layer_exposure',{}).get('summaries',[]):
+            if not scope['measured_target_ticks']:
+                continue
+            result.append(finding('spectral_voicing_context','directed_layer_spectral_proximity',
+                ['orchestration.directed_spectral_proximity'],dict(scope,scenario_id=scenario['id'],
+                near_erb_distance=report['near_erb_distance'],midi_sha256=report['midi_sha256'],
+                setup_sha256=report.get('setup_sha256'),frame_evidence='spectral_voicing.scenarios[].layer_exposure.frames'),
+                span=scope['span_ticks'],limits=report['limits']+[
+                    'Coattack geometry does not identify a perceptual stream. Coverage ignores competitor strength; the local competition index is a bounded descriptive model, not a probability of detection.',
+                    'Summary includes target-only ticks; blocked and unmeasurable ticks are excluded from the numerical denominator.']))
     if len(report['scenarios'])>1:
         result.append(finding('spectral_voicing_context','explicit_spectral_scenarios',
             ['orchestration.spectral_scenario_sensitivity'],{
@@ -895,7 +905,8 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
             continue
         if name == "spectral_voicing_context" and (spectral_voicing is None or not any(
-                row['status']=='conditional_model' for s in spectral_voicing['scenarios'] for row in s['frames'])):
+                row['status']=='conditional_model' for s in spectral_voicing['scenarios']
+                for row in s['frames']+s.get('layer_exposure',{}).get('frames',[]))):
             execution.append({"id":name,"status":"blocked","reason":"Explicit spectral assignments and eligible key-down frames required"})
             continue
         if name == "spectral_pitch_context" and (audio_signal is None or not any(

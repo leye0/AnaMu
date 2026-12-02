@@ -5,6 +5,7 @@ from itertools import combinations
 from math import fsum, isfinite
 
 from .spectral_pitch import frequency_at_cents, partial_pair, positive, validate_partials
+from .layer_exposure import exposure_pairs, exposure_frame, exposure_summaries
 
 
 def _layer(row):
@@ -85,6 +86,7 @@ def analyze_spectral_voicing(features,spec):
             raise ValueError('Invalid or duplicate summary span')
         ids.add(s['id'])
     threshold=positive(spec.get('near_erb_distance',1));frames=list(active_frames(notes,end))
+    directed_pairs=exposure_pairs(spec,scope)
     scenarios=spec['scenarios'];scenario_ids=set();out=[]
     if not 1<=len(scenarios)<=16:raise ValueError('Require 1..16 explicit scenarios')
     @lru_cache(maxsize=4096)
@@ -104,8 +106,10 @@ def analyze_spectral_voicing(features,spec):
     for scenario in scenarios:
         sid=scenario['id']
         if not isinstance(sid,str) or not sid or sid in scenario_ids:raise ValueError('Unique scenario IDs required')
-        scenario_ids.add(sid);mapping=_assignments(scenario,profiles,scope);rows=[]
+        scenario_ids.add(sid);mapping=_assignments(scenario,profiles,scope);rows=[];exposure_rows=[]
         for a,b,active in frames:
+            if directed_pairs:
+                exposure_rows.extend(exposure_frame(active,mapping,realized,directed_pairs,threshold,(a,b)))
             row={'span_ticks':[a,b],'note_ids':[n['id'] for n in active],'keys':[n['midi_key'] for n in active]}
             missing=[n['id'] for n in active if _layer(n) not in mapping]
             if missing:rows.append(dict(row,status='blocked_unassigned_profiles',unassigned_note_ids=missing));continue
@@ -123,11 +127,15 @@ def analyze_spectral_voicing(features,spec):
             rows.append(dict(row,status='conditional_model',pairs=pairs,between_note_weighted_sum=rough,
                 amplitude_product_sum=weight,between_note_weighted_mean=rough/weight if weight else None,
                 note_pair_count=len(pairs),near_erb_pair_count=sum(p['near_erb_pair_count'] for p in pairs)))
-        out.append({'id':sid,'assignments':scenario['assignments'],'frames':rows,'summaries':_scope_summaries(rows,spans)})
+        scenario_result={'id':sid,'assignments':scenario['assignments'],'frames':rows,'summaries':_scope_summaries(rows,spans)}
+        if directed_pairs:
+            scenario_result['layer_exposure']={'frames':exposure_rows,'summaries':exposure_summaries(exposure_rows,directed_pairs,spans,notes)}
+        out.append(scenario_result)
     return {'midi_sha256':features['sha256'],'ticks_per_quarter':features['ticks_per_quarter'],
             'scope_layers':sorted(scope),'selected_attacks':len(notes),'excluded_pitched_attacks':len(pitched)-len(notes),
             'excluded_percussion_attacks':len(features['notes'])-len(pitched),'near_erb_distance':threshold,
             'spec':spec,'scenarios':out,'limits':['Conditional frequency-scaled profiles, not actual MIDI render or instrument identity.',
                 'No velocity-to-amplitude mapping, pitch bends, sustain, phase interference, perceptual masking or consonance verdict.',
                 'Literal key-down tick weights; between-note interactions only, not within-note roughness or acoustic energy.',
-                'Missing active assignment blocks whole frame; excluded layers are outside declared scope.']}
+                'Missing active assignment blocks the roughness frame; directed exposure requires only the declared pair. Excluded layers are outside declared scope.',
+                'Directed proximity uses squared component amplitudes within a hard ERB-rate neighborhood (100–10000 Hz), not a calibrated masking filter. Competitors outside the pair are not included.']}

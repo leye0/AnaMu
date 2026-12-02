@@ -4149,6 +4149,48 @@
         "rhythm.encoded_grouping",
         "rhythm.accent_grouping"
       ]
+    },
+    {
+      "id": "orchestration.directed_spectral_proximity",
+      "name": "Proximité spectrale directionnelle et concurrence locale des couches",
+      "definition": "Sous profils spectraux et gains relatifs déclarés, la masse des composantes d'une couche proches des composantes d'une autre peut être dissymétrique. Un indice borné tenant compte des amplitudes et de la durée de touche distingue cette proximité géométrique de la concurrence relative modélisée. Les coattaques et intervalles écrits restent des preuves séparées.",
+      "question": "Quelles composantes d'une couche cible sont proches de celles d'une couche concurrente, sur quelle durée, sous quelles hypothèses spectrales et avec quelle relation d'écriture ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3321.md",
+          "heading": "Apprentissage ou domaine 2 — Masquage, consonance et dissonance perceptive",
+          "role": "course_document; conditional mathematical proxy, not a perceptual threshold"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document; distinction between written relation and perceptual evidence"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Deux lectures du même signal",
+          "role": "course_document; documented spectral profile"
+        }
+      ],
+      "limits": [
+        "Cible et concurrent déclarés, par piste/canal, aucun rôle perceptif inféré. Profil et gain constants par couche, notes sous GM1 explicite. Voisinage ERB-rate dur et domaine 100–10000 Hz. La somme des amplitudes au carré n'est pas une mesure de puissance acoustique calibrée ; une même composante concurrente peut contribuer à plusieurs cibles. Aucun modèle de seuil de masquage, phases, attaques acoustiques, ségrégation, fusion ou saillance perçue. Les ticks sans concurrent sont mesurés à zéro ; cible absente, non mesurable et preuve bloquée restent distinctes."
+      ],
+      "detectors": [
+        "spectral_voicing_context"
+      ],
+      "prerequisites": [
+        "orchestration.conditional_spectral_voicing",
+        "orchestration.synchronized_layer_relation",
+        "audio.erb_frequency_proximity"
+      ],
+      "distinguish_from": [
+        "sound.masking",
+        "audio.conditional_spectral_roughness",
+        "orchestration.spectral_scenario_sensitivity"
+      ]
     }
   ]
 }
