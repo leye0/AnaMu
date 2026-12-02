@@ -68,6 +68,7 @@ from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths, harmonic_anchors
 from .arrival_bridge import bridge_arrival_anchors
 from .tonal_region_paths import tonal_region_paths
+from .ornamental_harmony import ornamental_harmony_context
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
@@ -311,6 +312,16 @@ def tonal_continuation(features):
 def chromatic_context(features):
     result = []
     for segment in pitched_segments(features):
+        for row in ornamental_harmony_context(segment):
+            last = max([row["span_ticks"][1]] + [r["span_ticks"][1] for r in row["enclosing_returns"]])
+            first = min([row["span_ticks"][0]] + [r["span_ticks"][0] for r in row["enclosing_returns"]])
+            result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
+                ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
+                limits=["linked evidence over the same events, not independent confirmation",
+                        "exact diminished seventh collection, contiguous three-frame local context",
+                        "one source-line event differs from pitch reattack; source lines are not inferred voices",
+                        "local return and enclosing tonal return do not establish structural rank",
+                        "ornamental function, spelling and global key not established"]))
         for row in augmented_triad_context(segment):
             result.append(finding("chromatic_context", "augmented_triad_context",
                 ["harmony.augmented_symmetry", "harmony.augmented_triad_destinations"],
