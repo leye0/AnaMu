@@ -4918,6 +4918,47 @@
         "motif.reference_entry_coverage",
         "motif.internal_alignment"
       ]
+    },
+    {
+      "id": "harmony.reharmonized_invariant_line",
+      "name": "Ligne invariante et contraste de contexte harmonique",
+      "definition": "Deux réalisations d'une même suite de hauteurs, d'attaques relatives et de durées peuvent conserver leur identité linéaire tout en changeant les classes de hauteurs et la basse du fond écrit. Les intervalles au grave et les lectures de rôle harmonique conditionnelles expliquent ces différences sans imposer un accord complet ni une intention de réharmonisation.",
+      "question": "Quelles relations verticales ou rôles harmoniques changent pendant les gates correspondants d'une ligne réitérée et lesquels demeurent invariants ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-2316.md",
+          "heading": "Apprentissage 1 — Réharmonisation d'une idée mélodique",
+          "role": "course_document; invariant line over four chord backgrounds"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-233.md",
+          "heading": "Même motif, nouvelle basse — Bach, BWV 78",
+          "role": "course_document; comparison of unchanged upper line with changed bass in pedagogical MIDI"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Même phrase, la ou la bémol au IV",
+          "role": "course_document; single-note contrast with retained lines"
+        }
+      ],
+      "limits": [
+        "Partition monophonique GM1, répétition exacte des touches, dates relatives et gates, au moins quatre attaques avec variation de hauteur; pas de transposition ou de franchissement de silence étendu dans une occurrence. Indexation de graines et prolongement glouton non chevauchant par délai; les fenêtres peuvent se recouvrir entre délais et partitions et ne sont pas des phrases inférées. Les tranches comparent tout le gate par union des frontières du fond écrit, pas les repos entre notes ni la résonance. Classe de basse, collection et disposition enregistrée distinctes; la note cible peut être au-dessous du fond. Les rôles d'accord sont ceux déjà établis conditionnellement par melodic_harmony, absence explicite par liste vide; fond à une ou deux classes reste un intervalle, pas un accord inventé. Budgets de 4096 notes, 1000000 unités partition-note, 20000 paires de graines, 10000 notes appariées et 50000 tranches; blocage sans résultat tronqué. Aucun changement fonctionnel, centre, intention ou jugement perceptif établi."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.melodic_role_against_background",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.modulation",
+        "memory.contextual_continuation"
+      ]
     }
   ]
 }

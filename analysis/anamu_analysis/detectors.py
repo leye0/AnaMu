@@ -49,6 +49,7 @@ from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
 from .altered_dominant import altered_dominant_context
+from .reharmonization import reharmonization
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -830,6 +831,17 @@ def jazz_voicing_context(features):
     for row in altered['relations']:
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
             row['span_ticks'],limits=altered_limits))
+    reharmonized = reharmonization(features, lines, melodic)
+    reharm_limits = ['same monophonic source partition, exact registered pitches, relative onsets and gates, not inferred theme',
+        'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
+        'background comparisons over complete corresponding target gates, not target rests or acoustic sustain',
+        'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
+        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict']
+    result.append(finding('jazz_voicing_context','reharmonization_scope',[],
+        {k:v for k,v in reharmonized.items() if k!='relations'},[0,features['end_tick']],limits=reharm_limits))
+    for row in reharmonized['relations']:
+        result.append(finding('jazz_voicing_context','repeated_line_background_comparison',
+            ['harmony.reharmonized_invariant_line'],row,row['span_ticks'],limits=reharm_limits))
     modes = minor_context(features)
     mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
         'scale membership and exact tertian roles are separate from tonal function',

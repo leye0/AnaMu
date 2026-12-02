@@ -355,3 +355,7 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Altérations de dominante : graphies, voicing et note mélodique
 
 `altered_dominant.py` compose les résultats de `harmonic_paths` et `melodic_harmony` sans redétecter les accords. Les classes 1, 3, 6 et 8 relatives à une dominante candidate gardent leurs hypothèses de graphie et la présence des degrés naturels. Les preuves de coattaque et d'extension mélodique sur fond stable restent distinctes; la destination de fondamentale et les endpoints de partitions singleton ne constituent pas une attribution de voix. La prochaine note mélodique doit être réellement la suivante dans la même fenêtre de fond. Voir [l'exécution](examples/altered-dominant-execution.md).
+
+### Réharmonisation observée d'une ligne invariante
+
+`reharmonization.py` réemploie les comparaisons de lignes de `melodic_relations` et les fonds stables et rôles de `melodic_harmony`. Il rapproche des occurrences non chevauchantes dans la même partition, à hauteurs, dates relatives et gates identiques. Les tranches de fond sont comparées sur toute la durée écrite de chaque note appariée, en séparant changements de collection ou de classe de basse, changements de registre seuls et présence/absence du fond. Un changement vertical n'est pas nécessairement un changement de fonction. Voir [exécution](examples/reharmonization-execution.md).
