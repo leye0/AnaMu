@@ -545,12 +545,15 @@ def rhythmic_context(features):
     result = []
     for row in rhythmic_observations(features):
         concepts = ["rhythm.grid_residual"]
+        if row["metric_readings"]:
+            concepts.append("rhythm.metric_hierarchy")
         if row["grouping_candidates"]:
             concepts.append("rhythm.encoded_grouping")
         result.append(finding("rhythmic_context", "rhythmic_grid_profile", concepts, row,
             row["span_ticks"], candidates=row["grouping_candidates"],
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
-                    "intended microtiming", "acoustic attacks", "phrase boundaries"]))
+                    "intended microtiming", "acoustic attacks", "phrase boundaries",
+                    "conditional metric readings are not established accents; held key is not a notated tie"]))
     return result
 
 

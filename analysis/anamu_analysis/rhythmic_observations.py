@@ -2,6 +2,7 @@
 from collections import defaultdict
 from fractions import Fraction
 from .rhythmic_relations import accent_relations, nearest_grid
+from .metric_hierarchy import metric_hierarchy
 
 
 def rhythmic_observations(features):
@@ -49,9 +50,14 @@ def rhythmic_observations(features):
                         slots[(tick-origin)//unit].append(note["velocity"])
                 on_grid = all(item["nearest_grid_slots"][0]["offset_ticks"] == 0 for item in timing)
                 candidates = accent_relations(slots) if denominator == 8 and on_grid else []
+                reliable_releases = not any(w["kind"] in {"overlapping_same_key", "unmatched_attack", "unmatched_release"}
+                                            for w in features.get("warnings", []))
+                readings = metric_hierarchy((numerator, denominator), slots, unit, origin,
+                                            notes if reliable_releases else (), layer[2] is not None) if on_grid else []
                 yield {"span_ticks": [origin, origin+bar_length], "signature": [numerator, denominator],
                        "meter_anchor_tick": start, "bar_index_in_meter_region": bar,
                        "source_layer": {"track": layer[0], "channel": layer[1], "gm_percussion_key": layer[2]},
                        "grid_unit_ticks": unit, "grid_slot_count": slots_count,
                        "on_grid": on_grid, "attacks": timing, "velocity_slots": slots,
-                       "grouping_candidates": candidates}
+                       "grouping_candidates": candidates, "metric_readings": readings,
+                       "metric_release_pairing_reliable": reliable_releases}
