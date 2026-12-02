@@ -4495,6 +4495,122 @@
       "distinguish_from": [
         "harmony.tritone_substitution"
       ]
+    },
+    {
+      "id": "harmony.directed_dominant_chain",
+      "name": "Chaîne dirigée de septièmes de dominante",
+      "definition": "Une chaîne de septièmes de dominante dont les fondamentales successives coïncident avec les destinations attendues peut converger vers une même arrivée finale, sans stabiliser chaque région intermédiaire.",
+      "question": "Quelles cibles intermédiaires sont des dominantes à leur tour et quelle arrivée terminale est effectivement observée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Apprentissage 1 — Chaîne de dominantes E7→A7→D7→G7→Cmaj7",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q1 — Chaîne de dominantes : cycle des quintes et destination finale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Tromper une résolution n'est pas abolir la fonction dominante — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Deux septièmes successives en position fondamentale au minimum; les triades majeures seules ne suffisent pas.",
+        "Les écarts de temps restent explicites; aucune modulation, fonction exclusive ou graphie n'est certifiée."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.root_motion_chain",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.deceptive_mode_arrival",
+      "name": "Arrivée détournée en majeur et mineur",
+      "definition": "La dominante peut conduire à la sous-médiante mineure du majeur (vi) ou à la sous-médiante majeure du mineur (VI), sans réaliser la tonique attendue; la lecture cadentielle dépend de la phrase.",
+      "question": "Quelle arrivée alternative, quel mode local et quels mouvements de tendance soutiennent une résolution détournée plutôt qu'une simple succession ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Cas sur partition — une cadence rompue peut allonger le conséquent (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Sous-médiante en position fondamentale; appuis tonals locaux limités à cinq positions d'ancrage et arrêt devant une septième concurrente ou une rupture temporelle.",
+        "La résolution mineure est représentée mais reste à confronter à un exemple positif; la clôture et la fonction de phrase ne sont pas établies."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.dominant_continuation",
+        "harmony.cadential_arrival_shape"
+      ],
+      "distinguish_from": [
+        "harmony.cadence"
+      ]
+    },
+    {
+      "id": "harmony.associated_ii_arrival",
+      "name": "ii associé, dominante ordinaire ou substituée et arrivée",
+      "definition": "Le ii du centre de destination peut préparer sa dominante ordinaire ou un substitut tritonique; la cible effectivement réalisée et les notes-guides communes distinguent les parcours.",
+      "question": "Le ii précède-t-il une dominante ordinaire ou substituée qui mène à une arrivée compatible, y compris sur accord de septième ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Apprentissage 1 — Substitution tritonique d'une dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q2 — ii–V et ii associé : chercher une cible harmonique démontrée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Collections exactes de ii avec basse fondamentale, dominante exacte ou coquille ♯11 sans quinte, arrivée fondamentale; pas de réduction polyphonique.",
+        "Le triton commun et la collection ne prouvent ni la graphie ni le style, ni l'identité de voix ou la cadence."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.predominant_path",
+        "harmony.tritone_substitution",
+        "harmony.jazz_guide_arrivals"
+      ],
+      "distinguish_from": [
+        "harmony.diatonic_pivot"
+      ]
     }
   ]
 }
