@@ -4387,6 +4387,114 @@
         "voices.ornament",
         "form.harmonic_return_context"
       ]
+    },
+    {
+      "id": "harmony.predominant_path",
+      "name": "Préparation de dominante par ii ou IV",
+      "definition": "Les collections de ii ou IV, triades ou septièmes des modes majeur et mineur naturel, peuvent préparer la dominante d’un centre candidat. Une arrivée locale sur un accord peut simultanément préparer une autre destination.",
+      "question": "Quels degrés, renversements et modes sont compatibles avec cette préparation, et quels appuis distinguent ses lectures ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Application à l'analyse et à la création — un accord, deux fonctions de préparation (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Apprentissage attesté : Dominante secondaire et tonicisation",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q2 — Emprunt au mineur sous-dominant et contraste de couleur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Collections exactes de ii/IV et appui tonique adjacent requis; pas de réduction des notes étrangères.",
+        "Le mode compatible avec la préparation n’est pas nécessairement celui de l’arrivée; la fonction, la graphie et la modulation restent candidates."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.function",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.diatonic_pivot",
+        "harmony.modal_mixture"
+      ]
+    },
+    {
+      "id": "harmony.neapolitan_preparation",
+      "name": "Napolitaine et préparation chromatique de V",
+      "definition": "Une triade majeure sur ♭II, souvent en premier renversement, est compatible avec une préparation napolitaine quand son contexte soutient la dominante du centre envisagé.",
+      "question": "Le ♭II mène-t-il directement à V ou par une collection de sixte et quarte, avec quels mouvements et appuis ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Apprentissage 1 — Sixte napolitaine en mode mineur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Axe approfondi 1 — Sixte napolitaine : orthographe et préparation d'une dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Classes de hauteurs seulement; la sixte napolitaine écrite et la fonction ne sont pas certifiées.",
+        "La conduite des lignes exige une correspondance explicite; aucune réduction automatique."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.predominant_path",
+        "harmony.lowest_pitch"
+      ],
+      "distinguish_from": [
+        "harmony.tritone_substitution",
+        "harmony.modal_mixture"
+      ]
+    },
+    {
+      "id": "harmony.augmented_sixth_variants",
+      "name": "Collections de sixtes augmentées italienne et française",
+      "definition": "Les collections compatibles avec les espèces italienne et française partagent ♭6, 1 et ♯4; la française ajoute 2. Les mouvements opposés vers la dominante et les notes intérieures différencient les lectures, avec graphie à vérifier.",
+      "question": "Les touches et lignes sont-elles compatibles avec une préparation italienne ou française, directe ou via une sixte et quarte ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Axe approfondi 2 — Sixte augmentée : résolution contrariée à vérifier par les voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Graphie et fonction non établies; symétries ou autres interprétations possibles.",
+        "La sixte allemande demeure traitée par harmony.enharmonic_sixth_context.",
+        "Pas de validation musicale positive des espèces italienne et française dans cette itération."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.predominant_path",
+        "harmony.enharmonic_sixth_context"
+      ],
+      "distinguish_from": [
+        "harmony.tritone_substitution"
+      ]
     }
   ]
 }
