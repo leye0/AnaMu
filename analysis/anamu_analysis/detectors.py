@@ -24,6 +24,7 @@ from .figuration_observations import figuration_observations
 from .continuation_observations import continuation_observations
 from .memory_relations import memory_observations
 from .relational_memory import relational_memory
+from .continuation_context import contextual_continuations
 from .harmonic_memory import harmonic_memory
 from .order_observations import order_observations
 from .contrast_observations import contrast_observations
@@ -430,6 +431,24 @@ def relational_memory_context(features):
         if relation["queries"]:
             result.append(finding("relational_memory_context","affine_continuation_retrieval",
                 ["memory.relational_continuation"],relation,[0,features["end_tick"]],limits=limits))
+    pitched = [dict(n, line=f"track:{n['track']}:channel:{n['channel']}")
+               for n in features["notes"] if n["channel"]!=9 and n["release_tick"] is not None
+               and n["release_tick"]>n["onset_tick"]]
+    context = contextual_continuations(model,pitched,features["end_tick"])
+    contextual_limits = [
+        "Retrospective conditional substitution at attack instants with all other written partitions fixed.",
+        "Accompaniment after query is observed, not predicted; no candidate gate or acoustic duration.",
+        "Historical context contrast uses bass-relative conventional consonance, not perceptual quality.",
+        "Endpoint relations are sampled, not proof of adjacent contrapuntal motion, errors, or cadence.",
+        "Polyphonic background blocks full line-pair correspondence but not pitch-set or target tendency observations.",
+        "Absent accompaniment, different attack date, censored continuation and outside-file projection remain distinct.",
+        "Budget: 4096 pitched notes and 50000 candidate/witness attack samples; no ranking or generation."]
+    result.append(finding("relational_memory_context","contextual_continuation_scope", [],
+        {k:v for k,v in context.items() if k!="relations"},[0,features["end_tick"]],limits=contextual_limits))
+    for relation in context["relations"]:
+        if relation["queries"]:
+            result.append(finding("relational_memory_context","conditional_continuation_context",
+                ["memory.contextual_continuation"],relation,[0,features["end_tick"]],limits=contextual_limits))
     for item in result:
         item["claim_level"]="conditional_model_observation"
     return result

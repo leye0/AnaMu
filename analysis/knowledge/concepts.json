@@ -4346,6 +4346,47 @@
         "form.contrasting_continuations",
         "memory.harmonic_expectation_interaction"
       ]
+    },
+    {
+      "id": "memory.contextual_continuation",
+      "name": "Pertinence contextuelle d'une continuation rappelée",
+      "definition": "Le rappel d'une relation mélodique ne conserve pas nécessairement son environnement vertical. En fixant les autres parties écrites, on peut confronter les attaques projetées aux classes relatives à la basse, aux mouvements entre points échantillonnés et aux cibles de dominante, puis comparer les contextes historiques et la réalisation observée sans classer la qualité musicale.",
+      "question": "Quelles relations sont conservées ou modifiées lorsqu'une continuation mémorisée est placée dans un nouvel environnement, et quelles observations soutiennent ou limitent son interprétation ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q3 — Contrepoint et cadence : transformer une continuité linéaire en direction formelle",
+          "role": "course_document; interaction of imitation, dissonance and harmonic arrivals"
+        },
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document; independence of thematic and vertical relations"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas et MIDI — résoudre le chant ne suffit pas à conclure (13 novembre 2026)",
+          "role": "course_document; contrasting harmonic destinations with same melody"
+        }
+      ],
+      "limits": [
+        "Substitution conditionnelle à l'instant d'attaque uniquement, toutes les autres partitions pitchées GM1 observées fixées. Le fond écrit futur est connu rétrospectivement et ne constitue pas une prédiction causale. Ni gate ni durée acoustique de la note candidate. Les classes basses suivent la convention contrapuntal_relations, non un verdict esthétique. Relations de mouvement entre échantillons non nécessairement adjacents; polyphonie de partition bloque la correspondance globale mais non l'observation de la note cible. Comparaison réelle aux dates de même attaque seulement; absence de fond, censure et hors fichier explicites. Budgets 4096 notes et 50000 échantillons candidats/témoins. Aucun classement, verdict fonctionnel, génération ou validation perceptive."
+      ],
+      "detectors": [
+        "relational_memory_context"
+      ],
+      "prerequisites": [
+        "memory.relational_continuation",
+        "memory.harmonic_expectation_interaction",
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.ornament",
+        "form.harmonic_return_context"
+      ]
     }
   ]
 }
