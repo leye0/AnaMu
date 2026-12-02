@@ -4074,6 +4074,81 @@
       "distinguish_from": [
         "sound.masking"
       ]
+    },
+    {
+      "id": "audio.relative_pulse_recurrence",
+      "name": "Récurrence temporelle du niveau et du flux spectral",
+      "definition": "Des périodes déclarées sont confrontées à la récurrence de deux séries acoustiques, niveau RMS et flux spectral logarithmique positif, par corrélation centrée sur les portions communes. La résolution et le support temporel restent explicites.",
+      "question": "Quelles périodes sont compatibles avec la récurrence du signal observé, et les deux descripteurs convergent-ils ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Apprentissage 1 — un nombre de coups n'indique pas quelle pulsation est interne",
+          "role": "course_document; computational observation extends documented distinction"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Pulsation stable dans une prise, resserrée dans une autre",
+          "role": "course_document; recurrence of spectral flux"
+        }
+      ],
+      "limits": [
+        "Périodes candidates et fenêtre déclarées; corrélation locale, pas détection automatique d'attaques ni estimation certifiée du tempo, du tactus ou du mètre. Les périodes peu soutenues et séries constantes restent sans corrélation. Le flux dépend du fenêtrage, du gain et de la compression."
+      ],
+      "detectors": [
+        "audio_rhythm_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy",
+        "audio.spectral_distribution"
+      ],
+      "distinguish_from": [
+        "rhythm.notated_grid",
+        "rhythm.layer_pulse_relation"
+      ]
+    },
+    {
+      "id": "audio.subdivision_energy_relief",
+      "name": "Relief acoustique sous hypothèses de groupements d'accents",
+      "definition": "Une grille et des positions d'accent déclarées permettent de comparer, sur des fenêtres de même durée, les puissances et le profil RMS de subdivisions homologues, sans confondre nombre d'événements, mètre écrit et battue perçue.",
+      "question": "Quelles hypothèses de groupement sont compatibles avec le relief énergétique, et quels niveaux restent inchangés ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4",
+          "role": "course_document; controlled MIDI and audio example"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Six croches : 6/8 puis 3/4",
+          "role": "course_document; example comparison"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "La battue ressentie n'est pas située exactement sur tous les événements Note On (17 novembre 2026)",
+          "role": "course_document; limits of beat inference"
+        }
+      ],
+      "limits": [
+        "Origine, période, cycles et positions d'accent fournis; fenêtres égales et cycles complets. Niveau énergétique, non sonie calibrée. L'ajustement à une hypothèse n'établit ni alignement automatique, ni mètre perçu, ni cause ou source de l'accent. Un seul cycle reste un témoin local."
+      ],
+      "detectors": [
+        "audio_rhythm_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy",
+        "audio.relative_pulse_recurrence"
+      ],
+      "distinguish_from": [
+        "rhythm.encoded_grouping",
+        "rhythm.accent_grouping"
+      ]
     }
   ]
 }

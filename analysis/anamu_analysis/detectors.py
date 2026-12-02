@@ -836,7 +836,31 @@ def spectral_voicing_context(report):
     return result
 
 
+def audio_rhythm_context(report):
+    result=[]
+    for name,row in report['windows'].items():
+        rhythm=row.get('rhythm')
+        if not rhythm:
+            continue
+        provenance={'window_id':name,'sample_span':row['sample_span'],'channel':row['channel'],
+                    'audio_sha256':report['audio']['sha256'],'coordinate_system':'decoded_audio_samples'}
+        if 'recurrence' in rhythm:
+            measured=any(s['status']=='measured' for p in rhythm['recurrence'] for s in p['series'].values())
+            result.append(finding('audio_rhythm_context','acoustic_feature_recurrence',
+                ['audio.relative_pulse_recurrence'] if measured else [],
+                dict(provenance,recurrence=rhythm['recurrence'],
+                     feature_window_samples=rhythm['temporal_features']['window_samples'],
+                     feature_hop_samples=rhythm['temporal_features']['hop_samples'],
+                     flux_log_scale=rhythm['temporal_features']['flux_log_scale']),limits=rhythm['limits']))
+        if 'subdivision_relief' in rhythm:
+            result.append(finding('audio_rhythm_context','declared_subdivision_relief',
+                ['audio.subdivision_energy_relief'],dict(provenance,relief=rhythm['subdivision_relief']),
+                limits=rhythm['limits']))
+    return result
+
+
 DETECTORS = {
+    "audio_rhythm_context": audio_rhythm_context,
     "spectral_voicing_context": spectral_voicing_context,
     "spectral_pitch_context": spectral_pitch_context,
     "audio_gate_context": audio_gate_context,
@@ -870,6 +894,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
                 row.get('spectral_model',{}).get('status')=='conditional_model' for row in audio_signal['windows'].values())):
             execution.append({"id":name,"status":"blocked","reason":"Selected harmonic peak profile and explicit spectral model required"})
             continue
+        if name == "audio_rhythm_context" and (audio_signal is None or not any(
+                'rhythm' in row for row in audio_signal['windows'].values())):
+            execution.append({"id":name,"status":"blocked","reason":"Explicit rhythm window and candidate periods or subdivision grid required"})
+            continue
         if name == "audio_signal_context" and audio_signal is None:
             execution.append({"id":name,"status":"blocked","reason":"Decoded audio required"})
             continue
@@ -899,7 +927,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context"}:
+        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
             observations = fn(audio_signal)
         elif name == "spectral_voicing_context":
             observations = fn(spectral_voicing)

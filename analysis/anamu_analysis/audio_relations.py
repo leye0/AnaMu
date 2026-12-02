@@ -215,6 +215,9 @@ def analyze_audio(path,spec=None,reference_path=None,midi_features=None):
                     provenance={'audio_sha256':metadata['sha256'],'sample_span':[a,b],'channel':item.get('channel'),
                                 'kind':'selected local peaks, amplitude relative to targeted fundamental'})
                 row['spectral_model']=dict(analyze_spectral_data(model_spec),status='conditional_model',excluded_ranks=excluded)
+        if 'rhythm' in item:
+            from .audio_pulse import analyze_rhythm_window
+            row['rhythm']=analyze_rhythm_window(channels(x,item.get('channel')),sr,a,b,item['rhythm'])
         windows[name]=row
     for item in spec.get('transitions',[]):
         name=item['id'];z=channels(x,item.get('channel'))

@@ -592,6 +592,15 @@ def markdown_report(report):
         if projection:
             lines.append(f"- Projection MIDI/audio: {projection['status']}; {projection.get('projected_attack_count',0)} attaques dans le signal fourni. Décalage déclaré, non estimé.")
         for name,row in ar["windows"].items():
+            rhythm=row.get("rhythm")
+            if rhythm:
+                lines.append(f"- Fenêtre rythmique {name} : {len(rhythm.get('recurrence',[]))} périodes déclarées, "
+                             f"{len(rhythm.get('subdivision_relief',{}).get('hypotheses',[]))} profils d'accents confrontés.")
+                for p in rhythm.get("recurrence",[]):
+                    lines.append(f"  - Période {p['evaluated_seconds']:.3f} s : RMS {p['series']['rms']['correlation']}, flux {p['series']['positive_log_spectral_flux']['correlation']} (corrélations conditionnelles).")
+                for h in rhythm.get("subdivision_relief",{}).get("hypotheses",[]):
+                    lines.append(f"  - {h['id']} : relief accent / autres {h['accent_to_other_db']} dB, corrélation RMS {h['rms_pattern_correlation']}.")
+                lines.append("  - Aucune battue ressentie ni métrique perceptive établie.")
             model=row.get("spectral_model")
             if model and model["status"]=="conditional_model":
                 lines.append(f"- Modèle spectral {name}: {len(model['partial_data'])} pics sélectionnés, projections sur grilles et interactions conditionnelles; aucune conclusion d'écoute.")
