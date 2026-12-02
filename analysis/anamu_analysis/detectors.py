@@ -67,6 +67,7 @@ from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths, harmonic_anchors
 from .arrival_bridge import bridge_arrival_anchors
+from .tonal_region_paths import tonal_region_paths
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
@@ -390,6 +391,17 @@ def tonal_context(features):
             [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
             limits=["established key or mode", "notated spelling", "actual voice identity",
                     "phrase closure", "acoustic continuity", "non-chord-tone reduction"]))
+    for row in tonal_region_paths(frames, features["ticks_per_quarter"]):
+        concepts = ["harmony.tonal_installation_evidence", "harmony.modulation"]
+        if row["boundary_evidence"]["dual_roles"]:
+            concepts.append("harmony.diatonic_pivot")
+        result.append(finding("tonal_context", "tonal_installation_comparison", concepts,
+            row, row["span_ticks"], candidates=[row],
+            limits=["unique seventh-to-tonic candidate arrivals; repeated dates counted once",
+                    "runs separated by active-key gaps longer than one quarter or ambiguous arrivals",
+                    "bounded transition window; exact common tertian roles and semitone class correspondences",
+                    "common-chord or chromatic-link geometry does not certify a pivot",
+                    "no formal boundary, juxtaposition verdict, installed key or modulation established"]))
     # Keep modal bass evidence separate from tonal arrivals and collection-only regions.
     notes = {n["id"]:n for n in features["notes"]}
     for row in modal_bass_context(pitched_segments(features), notes, features["ticks_per_quarter"]):
