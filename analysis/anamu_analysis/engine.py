@@ -381,6 +381,22 @@ def markdown_report(report):
                          f"{lag['lag_summary']['count']} cases partagées non ambiguës ; "
                          f"médiane du décalage {show_tick_fraction(lag['lag_summary']['median_ticks'])} ticks, "
                          f"{len(lag['excluded_multiple_occupancy']) + len(lag['excluded_ambiguous_assignment'])} exclusions.")
+    lines += ["", "## Repères projetés et timelines de deux mesures", ""]
+    for observation in report["observations"]:
+        row = observation["observed"]
+        if observation["kind"] == "reference_layer_change":
+            lines.append(f"- Couche {row['source_layer']} : changement au tick {row['boundary_tick']}, "
+                         f"dates {row['before_relative_dates']} → {row['after_relative_dates']}, "
+                         f"couches invariantes {row['invariant_other_layers']}.")
+        elif observation["kind"] == "reference_layer_gap":
+            lines.append(f"- Couche {row['source_layer']} absente sur {row['span_ticks']} ; "
+                         f"{len(row['projected_unobserved_events'])} événements seulement projetés, "
+                         f"{len(row['invariant_other_layers'])} autres couches invariantes ; "
+                         f"retour du profil : {row['same_profile_at_next_measure']}.")
+        elif observation["kind"] == "two_measure_timeline":
+            lines.append(f"- Couche {row['source_layer']} : paire {row['attack_counts']}, "
+                         f"dates {row['relative_dates_by_measure']}, débuts {row['pair_start_ticks']} ; "
+                         f"phase candidate, sans attribution stylistique.")
     lines += ["", "## Espacement local, tenue et débit rythmique", ""]
     for observation in report["observations"]:
         row = observation["observed"]

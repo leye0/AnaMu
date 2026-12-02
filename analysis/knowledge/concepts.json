@@ -1481,6 +1481,70 @@
       ]
     },
     {
+      "id": "rhythm.reference_projection",
+      "name": "Repère déplacé, raréfié ou absent et projection conditionnelle",
+      "definition": "Comparer les profils récurrents d'une couche, vérifier la stabilité indépendante d'autres couches et projeter les événements non observés pendant une lacune sans leur attribuer une existence.",
+      "question": "Quelle référence encodée change ou cesse, sur quels événements antérieurs repose sa projection et quels autres profils persistent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-5 — ôter le clic sans ôter le temps",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes contiguës de même signature, profils de piste/canal comprenant dates, touches, vélocités ; changement entre deux séries d'au moins deux mesures avec autre couche stable.",
+        "Projection du dernier profil répété au moins deux fois avant l'absence, sans employer un retour futur pour l'établir ; région terminée distinguée d'un retour observé.",
+        "Aucune identité de métronome, battue intériorisée, intention de jouer au clic ou silence acoustique déduite."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.interlayer_timing"
+      ],
+      "distinguish_from": [
+        "rhythm.cross_boundary_cycle",
+        "rhythm.performance_timing_profile"
+      ]
+    },
+    {
+      "id": "rhythm.two_measure_timeline",
+      "name": "Timeline de deux mesures et alternatives d'origine",
+      "definition": "Identifier des répétitions exactes de deux profils de dates distincts et conserver les deux origines possibles du cycle, indépendamment du nombre de notes par mesure et du profil stable des autres couches.",
+      "question": "Les directions 3+2 ou 2+3 sont-elles des propriétés des dates, ou seulement des lectures conditionnées par une origine de paire ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Au moins trois répétitions contiguës d'une paire non vide et non identique de mesures complètes ; dates et multiplicités de piste/canal.",
+        "Les runs chevauchants représentent des origines alternatives, non des sections indépendantes établies. Une couche stable est définie par dates, touches et vélocités.",
+        "Aucune attribution de clave, de genre, d'origine culturelle ou d'appui perceptif ; contexte musical et historique requis."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.measure_period_recurrence"
+      ],
+      "distinguish_from": [
+        "rhythm.layer_pulse_relation",
+        "rhythm.reference_projection"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
