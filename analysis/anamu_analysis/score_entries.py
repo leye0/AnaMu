@@ -6,6 +6,7 @@ from .notated_entry_relations import scan_notated_entries
 from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context
+from .score_counterpoint import score_counterpoint_context
 from .fragment_lineage import scan_fragments, attach_arrivals
 
 
@@ -115,6 +116,21 @@ def score_entry_context(features):
             'candidate_interpretations':[fragments],
             'not_established':['autonomous motif identity','causal thematic descent','episode or stretto function',
                                'tonal closure','acoustic continuity']})
+    counterpoint = score_counterpoint_context(features['spines'], result['entries'],
+                                             tonal['arrivals'] if tonal is not None else ())
+    arrival_index = next((i for i,o in enumerate(observations)
+                          if o['kind']=='written_arrivals_in_entry_context'), None)
+    observations.append({'detector':'score_entry_context','detector_version':1,
+        'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
+        'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
+                       'voices.written_patient_network'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index,
+                    'pair_state_count':counterpoint['pair_state_count']},
+        'candidate_interpretations':[counterpoint],
+        'not_established':['historical style and dissonance convention','metrical accent and tactus',
+            'strict suspension or clausula function','perceptual voice identity','acoustic continuity',
+            'global contrapuntal correctness','phrase closure','MIDI-score alignment']})
     return observations
 
 
@@ -163,4 +179,14 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                            'shared_core_edges':len(f.get('shared_core_edges',[])) if f['status']=='observed' else None}
                            for o in observations if o['kind']=='notated_fragment_lineage' for f in o['candidate_interpretations'])}
                            if thematic_variants else {}),
+                       'written_counterpoint':next({
+                           'pair_states':r['pair_state_count'],
+                           'dissonance_episodes':len(r['dissonance_episodes']),
+                           'role_counts':r['role_counts'],
+                           'contrary_perfect_arrivals':len(r['contrary_perfect_arrivals']),
+                           'distinct_resolved_patients':r['patient_network']['distinct_resolved_patient_note_count'],
+                           'multi_partner_patients':len(r['patient_network']['multi_partner_patient_groups']),
+                           'resolution_to_next_patient_edges':len(r['patient_network']['resolution_to_next_patient_edges'])
+                           } for o in observations if o['kind']=='written_counterpoint_in_entry_context'
+                             for r in o['candidate_interpretations']),
                        'complete_piece_analysis':False}}

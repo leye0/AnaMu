@@ -5646,6 +5646,369 @@
         "motif.thematic_identity",
         "motif.notated_entry_variants"
       ]
+    },
+    {
+      "id": "voices.polyphonic_rhythmic_roles",
+      "name": "Rapports rythmiques relatifs et contrepoint fleuri",
+      "definition": "Le nombre et la répartition des attaques d'une ligne pendant une note porteuse complète d'une autre ligne caractérisent leurs débits relatifs. Une note traversant une frontière n'est pas une nouvelle attaque.",
+      "question": "Quels rapports locaux de débits et de tenues coexistent, dans quels registres et avec quelles rencontres d'intervalles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1111.md",
+          "heading": "Axe approfondi 1 — Superposer une voix en deuxième espèce et une voix fleurie",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "heading": "Axe approfondi 2 — Deuxième espèce en mineur mélodique : dissonance faible et direction de voix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Plan pédagogique public (résumé original)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Lignes sources explicites, couverture continue de la note porteuse et intervalles chromatiques relatifs à la paire; les silences interrompent cette route.",
+        "Rapport 1:1, 2:1, 3:1 ou 4:1 observé ne certifie ni espèce, ni cantus, ni mètre perçu; rapports de plus de deux attaques ne sont pas tous validés sur les exemples."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "voices.rhythmic_relation"
+      ],
+      "distinguish_from": [
+        "voices.suspension",
+        "rhythm.notated_grid"
+      ]
+    },
+    {
+      "id": "voices.octave_exchange",
+      "name": "Échange conditionnel des parties à l'octave",
+      "definition": "Une transposition constante du dessus d'une octave vers le bas peut échanger les positions des voix sans changer leurs intervalles mélodiques. Les rencontres verticales et les mouvements résultants doivent être réévalués.",
+      "question": "Quelles consonances deviennent dissonantes après échange et quelles relations de mouvement persistent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "heading": "Cas de niveau UdeM — renverser les parties sans retourner les mélodies (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1111.md",
+          "heading": "Axe approfondi 3 — Préserver l'indépendance du contrepoint lorsqu'on inverse des parties",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Plan pédagogique public (résumé original)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Projection seulement sur paires explicites à écart strictement compris entre 0 et 12 demi-tons; unissons, octaves, écarts composés et croisements exclus de cette route.",
+        "Convention chromatique relative à la paire, pas de verdict stylistique, examen de la troisième voix ou preuve de récurrence effective."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "motif.cross_line_transformation",
+        "voices.ornament"
+      ]
+    },
+    {
+      "id": "voices.pair_suspension_phases",
+      "name": "Trajectoire de retard relative à une paire",
+      "definition": "Une note maintenue peut devenir dissonante contre une ou plusieurs voix; la résolution conjointe et une éventuelle perfection distincte doivent être examinées séparément.",
+      "question": "Quelles voix préparent et produisent une dissonance tenue, comment se résout-elle et une perfection distincte suit-elle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Retenir une note n'est pas la réattaquer — retard tonal et appoggiature (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Convention chromatique relative à une paire, sans attribution historique, graphie, tactus ni consonance globale.",
+        "Perfection candidate limitée à l'état suivant de la paire, sans chaîne ornée; aucun exemple positif de quatrième phase dans le parcours initial."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.suspension",
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.ornament"
+      ]
+    },
+    {
+      "id": "voices.clausula_geometry",
+      "name": "Géométrie de clausule et arrivée parfaite",
+      "definition": "Deux lignes en mouvement conjoint contraire peuvent contracter une tierce ou élargir une sixte vers un unisson ou une octave, y compris leurs extensions de registre; le profil demi-ton ascendant et ton descendant est distingué.",
+      "question": "Quelles arrivées parfaites reposent sur un mouvement contraire conjoint, indépendamment d'une lecture V–I ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Arrivée géométrique chromatique, pas clausule historique attestée, finalis, cadence, inflexion écrite ni fermeture de phrase.",
+        "Les lectures plagales, les basses de soutien et les clausulae ornées restent à développer."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "harmony.function"
+      ]
+    },
+    {
+      "id": "voices.articulation_boundaries",
+      "name": "Articulations indépendantes des lignes",
+      "definition": "Les interruptions de touches d'une ligne peuvent coïncider avec des tenues, réattaques ou interruptions d'autres lignes. Une interruption locale ne constitue pas nécessairement une clôture collective.",
+      "question": "Quelles lignes s'interrompent, restent tenues ou attaquent au même instant ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Q3 — Cadences et articulation collective : les voix n'arrêtent pas toujours ensemble",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Q3 — Tension à l'échelle de la texture : indépendance des voix et arrivée commune",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Lignes monophoniques sources seulement; écart de touches, pas silence acoustique ni respiration notée.",
+        "Aucun seuil de segmentation phrastique; une fin encodée n'est pas une fin musicale attestée."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "notation.key_events"
+      ],
+      "distinguish_from": [
+        "rhythm.notated_grid"
+      ]
+    },
+    {
+      "id": "voices.entry_companion_association",
+      "name": "Association récurrente d'une entrée et d'une ligne accompagnatrice",
+      "definition": "Une même combinaison peut réapparaître lorsque les attaques d'une ligne accompagnatrice restent transposables aux mêmes positions relatives à une entrée complète candidate. Les fragments du modèle et les attaques appartenant à une autre entrée complète sont des explications concurrentes à la fonction de contre-sujet.",
+      "question": "Quelles associations se répètent, et quelles parties de l'accompagnement s'expliquent par des fragments ou d'autres entrées du sujet candidat ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q2 — Contre-sujet et contrepoint renversable : exiger la récurrence effective",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Étendue candidate existante, lignes sources monophoniques, transposition chromatique exacte, notes entières et au moins trois attaques.",
+        "Une couverture exacte par fragments ne prouve pas leur filiation historique; son absence ne prouve pas l'indépendance du contre-sujet. Recherche bornée."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "motif.reference_entry_coverage",
+        "motif.opening_extent_alternatives",
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "motif.recurring_entry_accompaniment"
+      ]
+    },
+    {
+      "id": "voices.observed_pair_disposition",
+      "name": "Disposition relative d'associations contrapuntiques observées",
+      "definition": "Deux occurrences comparables permettent de mesurer séparément transposition commune, changement de distance entre lignes, échange de registre et changements de consonance relative sur leurs durées réellement coactives communes. Un échange à l'octave exige un décalage relatif d'une octave, un ordre strictement inversé et des tranches coactives correspondantes.",
+      "question": "Les deux lignes conservent-elles leurs rencontres verticales, changent-elles de disposition ou échangent-elles réellement leur registre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q2 — Contre-sujet et contrepoint renversable : exiger la récurrence effective",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Relations de paire uniquement, conventions chromatiques et touches actives, pas de rôle stylistique ou d'évaluation de la texture entière.",
+        "L'échange observé est distinct de la projection conditionnelle; aucun cas positif d'échange strict dans les quatre études exécutées."
+      ],
+      "detectors": [
+        "formal_context"
+      ],
+      "prerequisites": [
+        "voices.entry_companion_association",
+        "voices.octave_exchange"
+      ],
+      "distinguish_from": [
+        "voices.octave_exchange",
+        "orchestration.reciprocal_exchange"
+      ]
+    },
+    {
+      "id": "voices.written_interval_context",
+      "name": "Intervalles écrits et contexte de basse",
+      "definition": "La graphie et l'identité des parties permettent de distinguer les qualités d'intervalles. Une quarte juste entre parties supérieures reste contextuelle ; sa relation à la basse réelle est mesurée sur toutes les tranches de la paire.",
+      "question": "Quelles consonances et dissonances sont compatibles avec les intervalles écrits, et dans quel contexte de basse ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Retenir une note n'est pas la réattaquer — retard tonal et appoggiature (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Convention contrapuntique écrite limitée; pas de validation stylistique, de métrique ni de hiérarchie perceptive.",
+        "Les accords groupés donnent un contexte de basse, mais ne sont pas séparés en voix; une quarte supérieure ou mixte reste indécise."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.suspension"
+      ]
+    },
+    {
+      "id": "voices.written_dissonance_trajectories",
+      "name": "Trajectoires écrites de dissonance en contexte imitatif",
+      "definition": "Un épisode dissonant peut durer plusieurs états entre deux parties. Préparation, note écrite maintenue, partenaire, mouvement conjoint noté, résolution consonante et perfection ultérieure sont distingués. L'appartenance des notes aux entrées reconnues est séparée de leur simple coexistence temporelle.",
+      "question": "Comment une dissonance écrite se prépare et se résout-elle, et comment s'articule-t-elle avec les entrées et arrivées déjà reconnues ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Retenir une note n'est pas la réattaquer — retard tonal et appoggiature (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mouvements conjoints chromatiques et diatoniques, relations par paire; un partenaire mobile ou une résolution ascendante ne prouvent pas un retard strict.",
+        "Une arrivée parfaite compatible ne prouve pas une clausula historique ni une cadence; cas positif baroque, pas validation Renaissance."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "voices.written_interval_context",
+        "voices.pair_suspension_phases",
+        "voices.clausula_geometry",
+        "motif.notated_entry_variants"
+      ],
+      "distinguish_from": [
+        "voices.ornament",
+        "form.notated_arrival_context"
+      ]
+    },
+    {
+      "id": "voices.written_patient_network",
+      "name": "Réseau de notes retenues et résolutions partagées",
+      "definition": "Les relations de dissonance simultanées avec plusieurs partenaires peuvent concerner un seul patient écrit. La même note de résolution peut devenir une préparation maintenue dans une relation suivante, établissant une continuité locale candidate.",
+      "question": "Quelles relations partagent un patient ou une note de résolution devenue préparation, et quelles relations restent distinctes ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Retenir une note n'est pas la réattaquer — retard tonal et appoggiature (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Continuité attestée par identifiants d'événements, non preuve de chaîne de retards stylistiquement correcte.",
+        "Les épisodes par paire ne sont pas un décompte de notes dissonantes indépendantes ni une réduction globale."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "voices.written_dissonance_trajectories"
+      ],
+      "distinguish_from": [
+        "form.local_linear_reduction"
+      ]
     }
   ]
 }

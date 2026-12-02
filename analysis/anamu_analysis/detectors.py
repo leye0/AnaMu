@@ -16,6 +16,8 @@ from .tonal_mode_relations import tonal_mode_relations
 from .functional_units import functional_units
 from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
+from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
+from .modal_counterpoint import modal_trajectories, line_articulations
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .motif_alignment import alignment_observations, attach_context
@@ -48,6 +50,7 @@ from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .subject_relations import entry_coverage
 from .opening_relations import opening_extent_candidates
+from .counterpoint_associations import counterpoint_associations
 from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
@@ -427,6 +430,29 @@ def contrapuntal_context(features):
             result.append(finding("contrapuntal_context", "two_line_rhythm", ["voices.rhythmic_relation"],
                 {"evidence": evidence, "rhythmic_relation": relation}, relation["span_ticks"],
                 limits=["species conformity", "historical practice", "perceived meter"]))
+        for relation in rhythmic_roles(segment):
+            result.append(finding("contrapuntal_context", "polyphonic_rhythmic_role", ["voices.polyphonic_rhythmic_roles"],
+                {"evidence": [segment[j] for j in relation["frame_indices"]], "rhythmic_role": relation},
+                relation["span_ticks"], limits=["source line identity only", "pair-relative consonance, not whole texture",
+                    "no cantus selection, species conformity or perceived meter"]))
+        for relation in octave_exchange_runs(segment):
+            item = finding("contrapuntal_context", "octave_exchange_projection", ["voices.octave_exchange"],
+                {"evidence": [segment[f["frame_index"]] for f in relation["frames"]], "projection": relation},
+                relation["span_ticks"], limits=["conditional projection, not observed inversion",
+                    "chromatic pair-relative convention, no third-part evaluation", "strict original and exchanged register ordering",
+                    "no historical correctness or intent"])
+            item["claim_level"] = "conditional_model_observation"
+            result.append(item)
+        for relation in modal_trajectories(segment):
+            kind = relation["relation"]
+            ids = ["voices.pair_suspension_phases"] if kind == "pair_suspension_trajectory" else ["voices.clausula_geometry"]
+            if relation.get("perfection_candidate"):
+                ids.append("voices.clausula_geometry")
+            result.append(finding("contrapuntal_context", kind, ids,
+                {"trajectory": relation}, relation["span_ticks"], candidates=[relation],
+                limits=["pair-relative chromatic consonance", "actual voice identity",
+                    "historical modal or tonal function", "metrical weight and notated ties",
+                    "candidate perfection only at immediate following pair state"]))
         local = list(local_reductions(segment))
         for relation in local:
             result.append(finding("contrapuntal_context", "local_reduction", ["form.local_linear_reduction"],
@@ -442,6 +468,12 @@ def contrapuntal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual bass voice", "pedal harmonic function", "tonal center",
                     "acoustic sustain", "structural hierarchy"]))
+    source_lines, excluded = monophonic_source_lines(features)
+    for relation in line_articulations(source_lines):
+        result.append(finding("contrapuntal_context", relation["relation"], ["voices.articulation_boundaries"],
+            {"articulation": relation, "excluded_source_lines": excluded}, [relation["tick"], relation["tick"]],
+            limits=["MIDI key-up gap not notated rest or perceived breath", "eligible monophonic source lines only",
+                "no phrase boundary or cadence certified"]))
     return result
 
 
@@ -755,18 +787,37 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["thematic identity", "harmonic sequence", "modulation", "structural rank",
                         "perceived accent", "inferred voice", "unobserved tail"]))
+        association_references = set()
         for relation in entry_coverage(lines):
+            association_references.add(tuple(relation['reference_note_ids']))
             result.append(finding("formal_context", "reference_entry_coverage", ["motif.reference_entry_coverage"],
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["subject identity and extent", "tonal answer", "counter-subject",
                         "stretto function", "inferred voice", "perceptual salience"]))
         for relation in opening_extent_candidates(lines):
+            association_references.update(tuple(a['reference_note_ids']) for a in relation['alternatives'])
             result.append(finding("formal_context", "opening_extent_alternatives",
                 ["motif.opening_extent_alternatives"] + (["motif.recurring_entry_accompaniment"]
                     if any(a["recurring_accompaniments"] for a in relation["alternatives"]) else []),
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["subject boundary", "tonal answer", "countersubject function",
                         "invertible counterpoint", "actual voice identity", "perceptual identity"]))
+        for reference in sorted(association_references):
+            relation = counterpoint_associations(lines, reference)
+            if relation is None:
+                continue
+            combinations = relation["combinations"]
+            item = finding("formal_context", "entry_companion_associations",
+                ["voices.entry_companion_association", "voices.observed_pair_disposition"],
+                {k:v for k,v in relation.items() if k!="combinations"}, [0,features["end_tick"]],
+                candidates=combinations, limits=["exact chromatic and rhythmic matches only",
+                    "complete selected candidate extent, not certified subject",
+                    "companion notes wholly inside entry, at least three attacks, distinct event sets",
+                    "pair-relative consonance, not whole texture or historical correctness",
+                    "absence of exact fragment does not establish independent countersubject",
+                    "register reversal of selected coactive notes only, not whole work",
+                    "bounded search, no inferred voices or acoustic continuity"])
+            result.append(item)
     return result
 
 
