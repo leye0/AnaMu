@@ -1223,6 +1223,48 @@
       ]
     },
     {
+      "id": "rhythm.subdivision_alternatives",
+      "name": "Subdivisions concurrentes et rapports de paires ancrées",
+      "definition": "Comparer des grilles rationnelles indépendantes sur une cellule de durée explicite, distinguer occupation complète et compatibilité partielle, puis mesurer le partage interne des paires ancrées.",
+      "question": "Les attaques soutiennent-elles une division régulière, un partage inégal récurrent ou un écart aux grilles comparées; quelles interprétations demeurent compatibles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes en /4; cellule de noire nominale, divisions 2, 3, 4, 5, 6 et 8. Une attaque sur la borne seule ne départage aucune grille.",
+        "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée et la dernière cellule ne recherche pas hors mesure. Aucun triolet écrit, swing ressenti ou geste intentionnel n'est inféré.",
+        "Les fractions restent exactes; la proximité à un demi-tick est signalée séparément, sans réécriture des attaques. Pas de grille flottante ni de jugement de qualité."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming",
+        "rhythm.metric_hierarchy"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",

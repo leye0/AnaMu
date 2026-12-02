@@ -547,6 +547,8 @@ def rhythmic_context(features):
     result = []
     for row in rhythmic_observations(features):
         concepts = ["rhythm.grid_residual"]
+        if row.get("subdivision_profile") is not None:
+            concepts.append("rhythm.subdivision_alternatives")
         if row["metric_readings"]:
             concepts.append("rhythm.metric_hierarchy")
         if row["grouping_candidates"]:
