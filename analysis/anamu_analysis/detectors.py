@@ -40,6 +40,7 @@ from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .subject_relations import entry_coverage
 from .opening_relations import opening_extent_candidates
+from .counterpoint_associations import counterpoint_associations
 from .score_entries import score_entry_context
 from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
@@ -48,6 +49,8 @@ from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
+from .minor_context import minor_context
+from .altered_dominant import altered_dominant_context
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -578,6 +581,8 @@ def rhythmic_context(features):
     result = []
     for row in rhythmic_observations(features):
         concepts = ["rhythm.grid_residual"]
+        if row.get("subdivision_profile") is not None:
+            concepts.append("rhythm.subdivision_alternatives")
         if row["metric_readings"]:
             concepts.append("rhythm.metric_hierarchy")
         if row["grouping_candidates"]:
@@ -710,18 +715,38 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["thematic identity", "harmonic sequence", "modulation", "structural rank",
                         "perceived accent", "inferred voice", "unobserved tail"]))
+        association_references = set()
         for relation in entry_coverage(lines):
+            association_references.add(tuple(relation['reference_note_ids']))
             result.append(finding("formal_context", "reference_entry_coverage", ["motif.reference_entry_coverage"],
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["subject identity and extent", "tonal answer", "counter-subject",
                         "stretto function", "inferred voice", "perceptual salience"]))
         for relation in opening_extent_candidates(lines):
+            association_references.update(tuple(a['reference_note_ids']) for a in relation['alternatives'])
             result.append(finding("formal_context", "opening_extent_alternatives",
                 ["motif.opening_extent_alternatives"] + (["motif.recurring_entry_accompaniment"]
                     if any(a["recurring_accompaniments"] for a in relation["alternatives"]) else []),
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["subject boundary", "tonal answer", "countersubject function",
                         "invertible counterpoint", "actual voice identity", "perceptual identity"]))
+        for reference in sorted(association_references):
+            relation = counterpoint_associations(lines, reference)
+            if relation is None:
+                continue
+            combinations = relation["combinations"]
+            item = finding("formal_context", "entry_companion_associations",
+                ["voices.entry_companion_association", "voices.observed_pair_disposition"],
+                {k:v for k,v in relation.items() if k!="combinations"}, [0,features["end_tick"]],
+                candidates=combinations, limits=["exact chromatic and rhythmic matches only",
+                    "complete selected candidate extent, not certified subject",
+                    "companion notes wholly inside entry, at least three attacks, distinct event sets",
+                    "pair-relative consonance, not whole texture or historical correctness",
+                    "absence of exact fragment does not establish independent countersubject",
+                    "register reversal of selected coactive notes only, not whole work",
+                    "bounded search, no inferred voices or acoustic continuity"])
+            item["claim_level"] = "conditional_model_observation"
+            result.append(item)
     return result
 
 
@@ -839,6 +864,28 @@ def jazz_voicing_context(features):
     for row in melodic['relations']:
         result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
             row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
+    altered = altered_dominant_context(features, paths, melodic, lines)
+    altered_limits = ['alterations are relative pitch-class spelling hypotheses, not score notation',
+        'coattack bass-root readings and independent stable background readings remain distinct',
+        'anchor endpoints require singleton source partitions, not inferred voice separation or adjacency',
+        'melodic transitions require the actual next note in the same stable background window',
+        'presence of an extension or semitone approach is not a stylistic or functional verdict']
+    result.append(finding('jazz_voicing_context','altered_dominant_scope',[],
+        {k:v for k,v in altered.items() if k!='relations'},[0,features['end_tick']],limits=altered_limits))
+    for row in altered['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
+            row['span_ticks'],limits=altered_limits))
+    modes = minor_context(features)
+    mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
+        'scale membership and exact tertian roles are separate from tonal function',
+        'sevenths missing the fifth are explicit separate alternatives; melodic minor is an ascending collection, not melodic direction',
+        'unmatched intermediate arrival breaks the window, even if a tonicization; no global key inference',
+        'held pitches and bass must match anchor pitch classes and bass class for contextual labels; no perceptual claim']
+    result.append(finding('jazz_voicing_context','mode_collection_scope',[],
+        {k:v for k,v in modes.items() if k!='relations'},[0,features['end_tick']],limits=mode_limits))
+    for row in modes['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.minor_collection_context'],row,
+            row['span_ticks'],limits=mode_limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))

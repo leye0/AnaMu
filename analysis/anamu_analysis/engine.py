@@ -329,6 +329,17 @@ def markdown_report(report):
             lines.append(f"  - Lecture {grouping} ({convention}, {basis}) ; "
                          f"attaques entre appuis {reading['between_group_attacks']} ; "
                          f"{held} tenue(s) traversant un appui plus fort non réattaqué, sous cette lecture.")
+        subdivision = row.get("subdivision_profile")
+        if subdivision:
+            ratios = ", ".join(f"{p['ratio'][0]}:{p['ratio'][1]} ({p['count']})"
+                               for p in subdivision["pair_ratio_counts"])
+            exact = [p["divisions"] for p in subdivision["grid_candidates"]
+                     if p["max_abs_residual_ticks"][0] == 0 and p["informative_exact_cells"]]
+            full = [p["divisions"] for p in subdivision["grid_candidates"] if p["fully_occupied_cells"]]
+            if ratios or exact or any(p["max_abs_residual_ticks"][0] for p in subdivision["grid_candidates"]):
+                lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
+                             f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
+                             "Aucune écriture de tuplet ni sensation de swing inférée.")
     lines += ["", "## Relations entre flux et cycles", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("layer_pulse_relation", "cross_boundary_pulse"):
@@ -606,6 +617,27 @@ def markdown_report(report):
                     lines.append(f"      - {pair['first']['line']} → {pair['second']['line']} : "
                                  f"{pair['relation']}, {pair['comparison']['matched_attacks']} attaques.")
             lines.append("  - Étendue du sujet et fonction de contre-sujet non établies.")
+    lines += ["", "## Associations contrapuntiques récurrentes", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "entry_companion_associations":
+            continue
+        scope = observation["observed"]
+        complete = scope["search_complete_under_contract"]
+        entries = scope["complete_entry_count"]
+        lines.append(f"- Référence de {scope['reference_attacks']} attaques : {entries if entries is not None else 'non dénombré'} entrées complètes, "
+                     f"{scope['comparison_count']} comparaisons, recherche dans le périmètre {'achevée' if complete else 'bornée'} ; "
+                     f"{len(observation['candidate_interpretations'])} association(s).")
+        if not complete:
+            lines.append(f"  - Limite : {scope.get('reason','inconnue')}.")
+        for rel in observation["candidate_interpretations"]:
+            first, second = rel["first"], rel["second"]
+            covered = len(rel["companion_attack_indices_covered_by_fragments"])
+            lines.append(f"  - {first['subject_line']}/{first['companion_line']} {first['subject_span_ticks']} → "
+                         f"{second['subject_line']}/{second['companion_line']} {second['subject_span_ticks']} : "
+                         f"{rel['classification']}, décalage relatif {rel['relative_shift_semitones']:+d} demi-tons, "
+                         f"{covered}/{rel['matched_companion_attacks']} attaques accompagnatrices compatibles avec des fragments ; "
+                         f"{len(rel['consonance_changes_on_common_coactive_time'])} changement(s) de consonance relative sur temps coactif commun.")
+        lines.append("  - Fonction de contre-sujet et validité stylistique non établies.")
     if report.get("spectral_voicing"):
         sv=report["spectral_voicing"]
         lines += ["", "## Voicings sous profils spectraux déclarés", "",
