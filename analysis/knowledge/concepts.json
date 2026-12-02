@@ -1412,6 +1412,75 @@
       ]
     },
     {
+      "id": "rhythm.local_spacing_contrast",
+      "name": "Espacement avant et après un appui, tenue et contraste dynamique",
+      "definition": "Comparer séparément les intervalles entre attaques qui encadrent une note, sa durée de touche et sa vélocité, sous une correspondance mélodique et métrique explicite.",
+      "question": "Un changement local concerne-t-il l'attente avant l'attaque, le temps après, la tenue, la dynamique ou plusieurs axes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/COND-217.md",
+          "heading": "Avant ou après la même attaque",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Triplets de notes successives sans chevauchement des deux premières, hors canal 9 ; hauteurs, phase métrique et tempo constant dans chaque triplet identiques entre occurrences.",
+        "Comparaison à la première occurrence de même profil ; seul le contraste entre les quatre axes mesurés est isolé, pas l'ensemble de l'arrangement.",
+        "Un gate de commande et un intervalle après relâchement ne sont pas une durée acoustique ni un silence. Un contraste ne démontre pas un accent agogique perçu."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.metric_clock_relation"
+      ],
+      "distinguish_from": [
+        "rhythm.metric_hierarchy",
+        "rhythm.performance_timing_profile"
+      ]
+    },
+    {
+      "id": "rhythm.attack_rate_contrast",
+      "name": "Débit d'attaques, subdivision et horloge physique indépendants",
+      "definition": "Comparer le nombre de dates distinctes par noire et par seconde entre fenêtres de même durée métrique, et vérifier les coïncidences initiales en temps écoulé avec une horloge MIDI exacte.",
+      "question": "La variation de débit vient-elle de la durée du cadre métrique, de la densification locale ou de leurs effets combinés ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUSP-240.md",
+          "heading": "Accélérer quoi ? Quatre écoutes avec la même phrase",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/COND-217.md",
+          "heading": "Apprentissage 1 — Rubato et carte de tempos sur une séquence",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres de mesures complètes contiguës de même signature, séparées par des mesures sans attaque ou changements de signature ; comparaison aux trois fenêtres actives précédentes de même taille et mêmes couches.",
+        "Les taux comptent les dates distinctes, non les notes simultanées ; l'égalité d'un préfixe temporel ne démontre pas une identité mélodique ou une pulsation perçue.",
+        "Horloge MIDI encodée (500000 µs/noire par convention avant un tempo explicite) ; moyenne par fenêtre, pas estimation d'un rubato continu ni d'une intention expressive."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.metric_clock_relation"
+      ],
+      "distinguish_from": [
+        "rhythm.subdivision_alternatives",
+        "rhythm.measure_period_recurrence"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
