@@ -347,3 +347,11 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Note mélodique et accord-gamme sur accompagnement indépendant
 
 `melodic_harmony.py` compare chaque note d'une partition monophonique à l'activité écrite des autres partitions, stable en identités de notes sur l'intégralité de son gate. Le noyau de l'accord, son complément, ses extensions modélisées et les notes extérieures sont distingués. Les collections compatibles avec le fond sont confrontées aux notes cibles admissibles, avec leurs classes et les identifiants des notes hors collection. Les quatre lectures du diminué exact sont conservées. Une note sous la basse du fond peut changer la lecture globale; aucune ligne n'est automatiquement déclarée mélodique. Voir [les exécutions](examples/melodic-harmony-execution.md).
+
+### Collections mineures et emprunts dans des fenêtres d'arrivées
+
+`minor_context.py` partage la primitive `diatonic_roles_for_scale` de `tonal_context.py` et les collections de `jazz_voicings`. Des fenêtres de coattaques bornées par deux arrivées concordantes ou une forme initiale de tonique et une arrivée comparent quatre collections, en distinguant rôle tertiaire exact, septième avec seule quinte omise et classes étrangères. Une arrivée concurrente coupe la fenêtre; aucune modulation n'en est déduite. Les étiquettes contextuelles exigent concordance de la coattaque et des classes et basse actives. Voir [les exécutions](examples/minor-collection-context-execution.md).
+
+### Altérations de dominante : graphies, voicing et note mélodique
+
+`altered_dominant.py` compose les résultats de `harmonic_paths` et `melodic_harmony` sans redétecter les accords. Les classes 1, 3, 6 et 8 relatives à une dominante candidate gardent leurs hypothèses de graphie et la présence des degrés naturels. Les preuves de coattaque et d'extension mélodique sur fond stable restent distinctes; la destination de fondamentale et les endpoints de partitions singleton ne constituent pas une attribution de voix. La prochaine note mélodique doit être réellement la suivante dans la même fenêtre de fond. Voir [l'exécution](examples/altered-dominant-execution.md).

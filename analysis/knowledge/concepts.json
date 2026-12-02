@@ -1223,6 +1223,48 @@
       ]
     },
     {
+      "id": "rhythm.subdivision_alternatives",
+      "name": "Subdivisions concurrentes et rapports de paires ancrées",
+      "definition": "Comparer des grilles rationnelles indépendantes sur une cellule de durée explicite, distinguer occupation complète et compatibilité partielle, puis mesurer le partage interne des paires ancrées.",
+      "question": "Les attaques soutiennent-elles une division régulière, un partage inégal récurrent ou un écart aux grilles comparées; quelles interprétations demeurent compatibles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes en /4; cellule de noire nominale, divisions 2, 3, 4, 5, 6 et 8. Une attaque sur la borne seule ne départage aucune grille.",
+        "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée et la dernière cellule ne recherche pas hors mesure. Aucun triolet écrit, swing ressenti ou geste intentionnel n'est inféré.",
+        "Les fractions restent exactes; la proximité à un demi-tick est signalée séparément, sans réécriture des attaques. Pas de grille flottante ni de jugement de qualité."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming",
+        "rhythm.metric_hierarchy"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
@@ -4708,6 +4750,86 @@
       "distinguish_from": [
         "harmony.function",
         "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.minor_collection_context",
+      "name": "Degrés du mineur et emprunts parallèles dans des fenêtres de référence",
+      "definition": "Les accords observés entre deux arrivées de même cible et mode, ou entre un premier appui tonique et une arrivée, peuvent être confrontés aux degrés des collections majeure, mineure naturelle, harmonique et mélodique ascendante. Un degré haussé du mineur et un emprunt à son parallèle sont distingués des simples notes extérieures. Les septièmes sans quinte constituent des hypothèses séparées.",
+      "question": "Quels degrés sont compatibles avec le contexte local, quels accords nécessitent une inflexion du mineur, et lesquels soutiennent une lecture d'emprunt au parallèle sans établir un autre centre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-114.md",
+          "heading": "Apprentissage 1 — Dominante majeure dans une cadence mineure",
+          "role": "course_document; raised leading tone in minor"
+        },
+        {
+          "path": "docs/courses/berklee/HR-114.md",
+          "heading": "Apprentissage 2 — Contraste de couleur autour de VI en mineur",
+          "role": "course_document; diatonic VI negative case"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Même phrase, la ou la bémol au IV",
+          "role": "course_document; parallel minor controlled contrast"
+        }
+      ],
+      "limits": [
+        "Ancrages de coattaques GM1 de trois classes au moins, écart maximal quatre noires, fenêtre maximale 32 noires, budget 4096. Une septième de dominante exacte ou sans quinte au grave mène à une tonique majeure/mineure triadique ou septième exacte en position fondamentale. Toute arrivée reconnue de cible/mode différent coupe la continuité; une dominante appliquée peut donc empêcher une fenêtre. Les étiquettes requièrent classes de hauteurs et classe de basse actives identiques à la coattaque. Les degrés tertiaires exacts et les septièmes avec seule quinte omise sont séparés; la collection mélodique ascendante ne prouve pas un mouvement ascendant. Aucun centre établi, graphie, fonction, modulation ni perception déduite."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.modal_mixture",
+        "harmony.extended_dominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.melodic_role_against_background"
+      ]
+    },
+    {
+      "id": "harmony.altered_dominant_tension_context",
+      "name": "Altérations de dominante dans le voicing ou la mélodie",
+      "definition": "Une lecture de dominante septième peut comporter des classes relatives d'altération. Le contexte sépare leur présence dans une coattaque harmonique et leur apparition dans une ligne sur fond stable, les graphies compatibles, la présence des degrés naturels, la destination de fondamentale et les mouvements effectivement observables.",
+      "question": "La tension est-elle constitutive de la disposition ou apportée par une note de la ligne, quelles lectures enharmoniques restent possibles et quelle continuation est attestée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitution and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q2 — Analyse note par note : rôle d'une tension mélodique dans un accord",
+          "role": "course_document; compare melodic notes with chord context"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document; competing collections"
+        }
+      ],
+      "limits": [
+        "Réutilise les coattaques bass-root de harmonic_paths et le fond indépendant stable de melodic_harmony. Les classes 1,3,6,8 sont des hypothèses de graphie b9, #9/tierce mineure enharmonique, b5/#11, #5/b13; la graphie et la fonction ne sont pas inférées. Les autres degrés naturels sont signalés, sans interdiction stylistique. Un mouvement entre deux ancrages n'est attesté que dans une partition singleton et n'est pas forcément adjacent. Dans une ligne admissible, la prochaine note est réellement la suivante et doit appartenir au même fond stable. Les budgets et abstentions des deux mécanismes sources sont propagés. Pas de résolution imposée, de choix d'échelle, de fonction ou de verdict esthétique."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_dominant_path",
+        "harmony.melodic_role_against_background"
+      ],
+      "distinguish_from": [
+        "harmony.notated_enharmonic_context",
+        "harmony.tritone_substitution"
       ]
     },
     {
