@@ -1545,6 +1545,53 @@
       ]
     },
     {
+      "id": "rhythm.metric_grouping_change",
+      "name": "Regroupement métrique à surface invariante et relief multi-niveaux",
+      "definition": "Comparer les groupements binaires et ternaires soutenus par des tiers de vélocité séparés sur des grilles entièrement occupées, à l'échelle des croches ou des noires, et suivre le déplacement des appuis à dates d'attaque constantes.",
+      "question": "Quelles positions d'appui sont communes, déplacées ou non soutenues lorsque la surface rythmique reste identique, avec ou sans changement de signature ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "C-6 — trois manières de lire neuf croches en 9/8",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "5/4 : cinq noires constantes, deux groupements et une version neutre (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "Jeux composés : douze croches constantes d'une mesure à l'autre (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes /4 ou /8, grille intégralement occupée de 5 à 12 unités, partitions en 2 et 3 ; grille de noires si /4 et aucune attaque intercalaire.",
+        "Seuls les contrastes stricts de vélocités soutiennent ces lectures. Une grille sans contraste ne signifie pas absence de mètre. Les lectures concurrentes sont conservées.",
+        "Comparaison de mesures contiguës de même couche, dates et multiplicités constantes en ticks ; aucune égalité de durée physique, hémiolie notée, saillance perçue ou fonction cadentielle déduite."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.metric_hierarchy",
+        "rhythm.accent_grouping"
+      ],
+      "distinguish_from": [
+        "rhythm.metric_clock_relation",
+        "rhythm.measure_period_recurrence"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
@@ -6580,7 +6627,7 @@
       "id": "motif.measured_block_returns",
       "name": "Retours motiviques mesurés, récitation et continuité à travers les silences",
       "definition": "Une même organisation d'attaques peut revenir sur plusieurs mesures, même si des silences internes coupent les fragments monophoniques ou si les attaques répètent une seule hauteur. La comparaison des retours littéraux, transposés et rythmiques s'effectue à l'échelle de blocs mesurés, indépendamment de l'attribution d'une fonction de refrain ou de phrase.",
-      "question": "Quels blocs mélodiques reviennent à plusieurs échelles métriques, lesquels sont séparés par du matériau contrastant et quels appuis restent identiques au niveau des attaques, des durées et des limites ?",
+      "question": "Quels blocs mélodiques reviennent à plusieurs échelles métriques, lesquels sont séparés par un intervalle temporel et quels appuis restent identiques au niveau des attaques, des durées et des limites ?",
       "requires": [
         "midi"
       ],
