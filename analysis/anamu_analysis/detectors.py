@@ -18,6 +18,7 @@ from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .interlayer_timing import interlayer_observations
+from .performance_timing import performance_timing_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
@@ -569,6 +570,11 @@ def rhythmic_context(features):
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
                 "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
                 "no perceived groove, intention or formal resolution inferred"]))
+    for profile in performance_timing_observations(features):
+        result.append(finding("rhythmic_context", "performance_timing_profile", ["rhythm.performance_timing_profile"],
+            profile, profile["span_ticks"], limits=["conditional sixteenth-grid assignment, no intended notation",
+                "raw key partition on channel 9, no instrument mapping or gesture inference",
+                "shared slot is not necessarily simultaneous; ambiguous assignments excluded from statistics and pairing"]))
     return result
 
 

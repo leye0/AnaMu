@@ -313,6 +313,30 @@ def markdown_report(report):
                 lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
                              f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
                              "Aucune écriture de tuplet ni sensation de swing inférée.")
+    lines += ["", "## Placement sur une grille conditionnelle et dispersion", ""]
+    def show_tick_fraction(value):
+        return "indéterminé" if value is None else (str(value[0]) if value[1] == 1 else f"{value[0]}/{value[1]}")
+    for observation in report["observations"]:
+        if observation["kind"] != "performance_timing_profile":
+            continue
+        row = observation["observed"]
+        profile = row["profile"]
+        layer = row["source_layer"]
+        summary = profile["offset_summary"]
+        lines.append(f"- Ticks {row['span_ticks']}, piste {layer['track']}, canal {layer['channel']} : "
+                     f"{profile['attack_count']} attaques, médiane {show_tick_fraction(summary['median_ticks'])} ticks, "
+                     f"dispersion médiane {show_tick_fraction(summary['median_absolute_deviation_ticks'])} ticks ; "
+                     f"{len(profile['ambiguous'])} affectations ambiguës, "
+                     f"{len(profile['same_key_slot_collisions'])} collisions potentielles non fusionnées.")
+        for key in row["raw_key_profiles"]:
+            p = key["profile"]
+            lines.append(f"  - Touche brute {key['midi_key']} : {p['attack_count']} attaques, "
+                         f"médiane {show_tick_fraction(p['offset_summary']['median_ticks'])} ticks.")
+        for lag in row["raw_key_lags"]:
+            lines.append(f"  - Touches brutes {lag['first_key']} → {lag['second_key']} : "
+                         f"{lag['lag_summary']['count']} cases partagées non ambiguës ; "
+                         f"médiane du décalage {show_tick_fraction(lag['lag_summary']['median_ticks'])} ticks, "
+                         f"{len(lag['excluded_multiple_occupancy']) + len(lag['excluded_ambiguous_assignment'])} exclusions.")
     lines += ["", "## Placement relatif des couches", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("ordered_layer_lag", "layer_timing_change", "layer_timing_return"):
