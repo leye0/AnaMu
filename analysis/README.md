@@ -363,3 +363,7 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Structures constantes et triades de couche
 
 `layered_harmony.py` distingue les blocs de touches exactement co-gatées, leur géométrie enregistrée, le fond actif durant chaque gate et les lectures d'accord du total. Les déplacements à gabarit identique sont observés dans une même partition même sous un fond variable. Les triades co-gatées ne sont pas forcément supérieures en registre; une autre couche peut être interleavée. Deux triades à partitions disjointes et gates simultanés sont des candidats composites, jamais une preuve de bitonalité. Voir [exécution](examples/layered-harmony-execution.md).
+
+### Contrastes de continuations pour une même dominante
+
+`dominant_contrasts.py` combine les ancrages et relations tonales existants. Une même septième exacte ou coquille sans quinte peut être comparée à travers les occurrences de son ensemble de classes et de sa disposition enregistrée. Arrivée directe, nouvelle dominante cible, forme déceptive, translation uniforme, autre destination et censure sont distinctes. Les preuves locales de cible avant/après restent bornées au même segment; les mouvements de partitions singleton ne suffisent pas à établir une fonction. Voir [exécution](examples/dominant-contrast-execution.md).

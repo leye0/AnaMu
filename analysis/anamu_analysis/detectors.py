@@ -26,6 +26,7 @@ from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
+from .structural_rhythm import structural_rhythm_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
@@ -57,6 +58,7 @@ from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
+from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
 from .layered_harmony import layered_harmony
@@ -640,6 +642,11 @@ def rhythmic_context(features):
             profile, profile["span_ticks"], limits=["conditional sixteenth-grid assignment, no intended notation",
                 "raw key partition on channel 9, no instrument mapping or gesture inference",
                 "shared slot is not necessarily simultaneous; ambiguous assignments excluded from statistics and pairing"]))
+    for relation in structural_rhythm_observations(features):
+        concept = "rhythm.preparation_contrast" if relation["kind"] == "rhythmic_preparation_contrast" else "rhythm.measure_period_recurrence"
+        result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
+            relation["span_ticks"], limits=["literal attack profiles, not established formal functions",
+                "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
     return result
 
 
@@ -999,6 +1006,21 @@ def jazz_voicing_context(features):
     for row in layered['relations']:
         concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
+    contrasts = dominant_contrasts(features)
+    contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell on coattack anchors, active classes and bass concordant',
+        'adjacent qualifying anchors with two pitch classes minimum, gap at most four quarters; no complete segmentation',
+        'prior/later direct target support bounded by 32 quarters and same gap-delimited segment, not key inference',
+        'voice tendency and uniform translation need complete singleton partition correspondence',
+        'deceptive and parallel shapes are competing contextual evidence, not cadence, nonfunctional or stylistic verdicts']
+    result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
+        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
+    for row in contrasts['occurrences']:
+        end = (row['following_anchor'] or row['anchor'])['tick']
+        result.append(finding('jazz_voicing_context','dominant_context_occurrence',['harmony.dominant_context_contrast'],row,
+            [row['anchor']['tick'],end],limits=contrast_limits))
+    for row in contrasts['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
+            row['span_ticks'],limits=contrast_limits))
     modes = minor_context(features)
     mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
         'scale membership and exact tertian roles are separate from tonal function',
