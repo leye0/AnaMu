@@ -1351,6 +1351,67 @@
       ]
     },
     {
+      "id": "rhythm.preparation_contrast",
+      "name": "Préparations contrastées d'une continuation commune",
+      "definition": "Comparer les attaques et l'inactivité des touches précédant des continuations identiques, en séparant densité de frappes et nombre d'instants distincts.",
+      "question": "Quelles préparations différentes précèdent un même profil d'arrivée et de continuation ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Témoin PR-2 — une arrivée fixe, trois préparations différentes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres de mesures complètes de même signature ; deux mesures de continuation littéralement égales en dates, touches, couches et vélocités, non équivalentes par transformation.",
+        "Une arrivée est une borne candidate, pas une frontière formelle établie. L'inactivité des touches n'est pas le silence acoustique."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.interlayer_timing"
+      ]
+    },
+    {
+      "id": "rhythm.measure_period_recurrence",
+      "name": "Récurrences rythmiques supra-métriques concurrentes",
+      "definition": "Repérer les séries de profils d'attaque non vides identiques d'une couche, séparés par un nombre constant de mesures, en conservant les périodes coexistantes.",
+      "question": "Quels profils reviennent toutes les deux, trois ou quatre mesures, et où leur périodicité cesse-t-elle d'être soutenue ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Trois mesures ou quatre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes contiguës de même signature ; au moins trois occurrences consécutives d'un profil aux intervalles 2, 3 ou 4 mesures ; une mesure sans attaque d'ensemble rompt la série.",
+        "Dates et multiplicités par piste/canal uniquement ; ni saillance, ni hypermètre perçu, ni fonction formelle certifiés."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.cross_boundary_cycle"
+      ],
+      "distinguish_from": [
+        "rhythm.metric_hierarchy",
+        "rhythm.layer_pulse_relation"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",

@@ -337,6 +337,20 @@ def markdown_report(report):
                          f"{lag['lag_summary']['count']} cases partagées non ambiguës ; "
                          f"médiane du décalage {show_tick_fraction(lag['lag_summary']['median_ticks'])} ticks, "
                          f"{len(lag['excluded_multiple_occupancy']) + len(lag['excluded_ambiguous_assignment'])} exclusions.")
+    lines += ["", "## Préparations et récurrences à l'échelle des mesures", ""]
+    for observation in report["observations"]:
+        row = observation["observed"]
+        if observation["kind"] == "rhythmic_preparation_contrast":
+            lines.append("- Continuations identiques sur deux mesures, précédées de profils différents :")
+            for item in row["occurrences"]:
+                p = item["preparation"]
+                lines.append(f"  - Arrivée au tick {item['arrival_tick']} ; attaques par demi-mesure "
+                             f"{p['half_attack_counts']} ; dates distinctes {p['half_distinct_dates']} ; "
+                             f"inactivité des touches avant arrivée {p['key_inactive_before_arrival_ticks']} ticks.")
+        elif observation["kind"] == "measure_period_recurrence":
+            starts = [o["measure_span_ticks"][0] for o in row["occurrences"]]
+            lines.append(f"- Couche {row['source_layer']} : profil de dates récurrent toutes les "
+                         f"{row['period_measures']} mesures, débuts {starts} ; hypermètre non établi.")
     lines += ["", "## Placement relatif des couches", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("ordered_layer_lag", "layer_timing_change", "layer_timing_return"):

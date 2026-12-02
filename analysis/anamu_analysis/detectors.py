@@ -24,6 +24,7 @@ from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
+from .structural_rhythm import structural_rhythm_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
@@ -608,6 +609,11 @@ def rhythmic_context(features):
             profile, profile["span_ticks"], limits=["conditional sixteenth-grid assignment, no intended notation",
                 "raw key partition on channel 9, no instrument mapping or gesture inference",
                 "shared slot is not necessarily simultaneous; ambiguous assignments excluded from statistics and pairing"]))
+    for relation in structural_rhythm_observations(features):
+        concept = "rhythm.preparation_contrast" if relation["kind"] == "rhythmic_preparation_contrast" else "rhythm.measure_period_recurrence"
+        result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
+            relation["span_ticks"], limits=["literal attack profiles, not established formal functions",
+                "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
     return result
 
 
