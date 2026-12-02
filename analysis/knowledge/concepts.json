@@ -1181,6 +1181,48 @@
       ]
     },
     {
+      "id": "rhythm.metric_hierarchy",
+      "name": "Hiérarchies métriques concurrentes et déplacements conditionnels",
+      "definition": "Sur une grille explicite, comparer les départs de groupes, leurs niveaux d'appui et les attaques ou tenues qui les traversent, indépendamment du chiffrage, de la battue perçue et de la fonction harmonique.",
+      "question": "Quelles lectures sont conventionnelles, soutenues par le relief encodé, ou seulement possibles; quels déplacements dépendent de la lecture choisie ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+        }
+      ],
+      "limits": [
+        "Mesures complètes /4 et /8, deux à douze croches, attaques exactement sur la grille; seules partitions en deux et trois croches.",
+        "Niveaux métriques conditionnels et contrastes stricts; aucun classement perceptif ni affirmation de syncope sans contexte. Une tenue de touche n'est ni une liaison notée ni une durée acoustique.",
+        "Pas de tenue de percussion GM, pas de franchissement de barre ni de subdivision plus fine; appariements ambigus bloquent les candidats de tenue."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.encoded_grouping",
+        "rhythm.accent_grouping"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
