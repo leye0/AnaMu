@@ -4387,6 +4387,82 @@
         "voices.ornament",
         "form.harmonic_return_context"
       ]
+    },
+    {
+      "id": "motif.prefix_variation",
+      "name": "Tête motivique conservée, variation rythmique et changement d'étendue",
+      "definition": "Une tête ordonnée peut conserver ses intervalles chromatiques sous transposition ou inversion alors que ses écarts inter-attaques ou son étendue changent; l'extension, la troncature et les queues divergentes sont distinguées de la transformation affine complète.",
+      "question": "Quels intervalles, proportions temporelles et attaques sont effectivement conservés, et où la continuation diverge-t-elle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Apprentissage : Variation motivique et continuité tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Q2 — Variation harmonique d'un motif : même thème, fonctions différentes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison de têtes de mesures complètes dans une même partition source monophonique vérifiée, minimum trois attaques, sans alignement d'insertions internes; une tête commune n'établit pas un motif.",
+        "Les rapports de dates et les durées de touches sont distincts. Ni réharmonisation, ni fonction formelle, ni identité perçue ne sont déduites de la seule relation."
+      ],
+      "detectors": [
+        "motif_development_context"
+      ],
+      "prerequisites": [
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "motif.cross_line_transformation",
+        "motif.anchor_preserving_figuration",
+        "motif.thematic_identity"
+      ]
+    },
+    {
+      "id": "motif.cyclic_process",
+      "name": "Rotation cyclique et règle de changement à travers plusieurs états",
+      "definition": "Une rotation conserve le multiensemble des attaques dans un cycle déclaré sous translation modulo sa période. La succession de plusieurs états distingue une rotation à paliers, un déplacement à chaque cycle et une variation qui invalide la règle proposée; les symétries restent ambiguës.",
+      "question": "Une règle de rotation et de maintien explique-t-elle plusieurs cycles consécutifs ou les observations la contredisent-elles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Q1 — Processus répétitif : distinguer répétition stable et transformation avec règle",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Cas vérifié et étude MIDI — distinguer une rotation d’une dérive (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Cycles limités aux mesures complètes d'une région métrique et aux dates d'attaque exactes par couche; pas de quantification, ni conservation automatique des hauteurs, durées ou accents.",
+        "Une translation à chaque cycle ne prouve pas une dérive continue entre cycles. L'intention, la saillance et la perception exigent d'autres preuves."
+      ],
+      "detectors": [
+        "motif_development_context"
+      ],
+      "prerequisites": [
+        "rhythm.layer_pulse_relation"
+      ],
+      "distinguish_from": [
+        "motif.exact_recurrence",
+        "rhythm.cross_boundary_cycle"
+      ]
     }
   ]
 }
