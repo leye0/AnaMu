@@ -11,6 +11,7 @@ from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .predominant_relations import predominant_relations
+from .dominant_paths import directed_dominant_paths
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
@@ -361,6 +362,19 @@ def tonal_context(features):
                 [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
                 limits=["established key or mode", "notated spelling", "actual voice identity",
                         "phrase closure", "non-chord-tone reduction", "style"]))
+    # The path relation may cross short, explicitly measured gaps. All
+    # original frames (including release-only tails) remain evidence.
+    path_concepts = {"dominant_chain": "harmony.directed_dominant_chain",
+                     "deceptive_arrival": "harmony.deceptive_mode_arrival",
+                     "associated_ii": "harmony.associated_ii_arrival"}
+    frames = [frame for segment in pitched_segments(features) for frame in segment]
+    for relation in directed_dominant_paths(frames):
+        evidence = [{"frame_index": j, **frames[j]} for j in relation["evidence_indices"]]
+        result.append(finding("tonal_context", "dominant_path", [path_concepts[relation["family"]]],
+            {"evidence": evidence, "line_contract": "one active key per track/channel; source-line correspondence only"},
+            [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
+            limits=["established key or mode", "notated spelling", "actual voice identity",
+                    "phrase closure", "acoustic continuity", "non-chord-tone reduction"]))
     return result
 
 
