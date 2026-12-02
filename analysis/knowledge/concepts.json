@@ -6099,6 +6099,68 @@
         "motif.notated_fragment_lineage",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "voices.written_companion_associations",
+      "name": "Associations contrapuntiques récurrentes sur partition",
+      "definition": "Des entrées candidates déjà reconnues peuvent partager un accompagnement chromatique ou diatonique transposable aux mêmes dates relatives. Les rencontres écrites, les fragments du modèle et l'appartenance à d'autres entrées fournissent des preuves séparées.",
+      "question": "Quelles associations de sujet et accompagnement reviennent et lesquelles restent compatibles avec des fragments du modèle ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison de fenêtres contiguës d'au moins trois attaques, dates relatives égales, notes entières, événements sources distincts; recherche bornée.",
+        "Absence de fragment exact ou d'entrée complète ne certifie pas un contre-sujet indépendant. Les variantes ornées et les accords-barrières peuvent empêcher la comparaison."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "voices.entry_companion_association",
+        "voices.written_interval_context",
+        "motif.notated_entry_variants"
+      ],
+      "distinguish_from": [
+        "motif.recurring_entry_accompaniment"
+      ]
+    },
+    {
+      "id": "voices.written_register_exchange",
+      "name": "Échanges écrits de registre à l'octave, dixième et douzième",
+      "definition": "Deux occurrences d'une association peuvent inverser l'ordre strict de leurs parties avec une grille de rencontres identique et une différence diatonique relative constante de sept, neuf ou onze degrés. L'intervalle chromatique, la qualité écrite et les variations demeurent distincts.",
+      "question": "Quels échanges locaux observés sont compatibles avec une permutation à l'octave, à la dixième ou à la douzième, et quelles rencontres sont modifiées ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-311.md",
+          "heading": "Q2 — Contre-sujet : reconnaître la récurrence d'une deuxième ligne indépendante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Permutation locale des événements coactifs, non certification du contrepoint renversable d'une phrase entière ni d'une intention historique.",
+        "Quarte contextuelle par paire; pas de verdict de texture ni de correction stylistique. Aucun cas positif à la dixième dans le premier témoin."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "voices.written_companion_associations",
+        "voices.observed_pair_disposition",
+        "voices.written_interval_context"
+      ],
+      "distinguish_from": [
+        "voices.octave_exchange"
+      ]
     }
   ]
 }
