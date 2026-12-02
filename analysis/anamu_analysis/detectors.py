@@ -50,6 +50,7 @@ from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
+from .layered_harmony import layered_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -842,6 +843,17 @@ def jazz_voicing_context(features):
     for row in reharmonized['relations']:
         result.append(finding('jazz_voicing_context','repeated_line_background_comparison',
             ['harmony.reharmonized_invariant_line'],row,row['span_ticks'],limits=reharm_limits))
+    layered = layered_harmony(features)
+    layer_limits = ['explicit key intervals with identical attack and release in a source partition or ensemble',
+        'source partition and co-gating do not establish independent musical voices or instrumental roles',
+        'registered geometry, triad readings, background register relation and union chord candidates are separate',
+        'independent triadic blocks require disjoint source partitions and overlapping gates; no polychord or bitonality verdict',
+        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters']
+    result.append(finding('jazz_voicing_context','layered_harmony_scope',[],
+        {k:v for k,v in layered.items() if k!='relations'},[0,features['end_tick']],limits=layer_limits))
+    for row in layered['relations']:
+        concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
+        result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
     modes = minor_context(features)
     mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
         'scale membership and exact tertian roles are separate from tonal function',

@@ -359,3 +359,7 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Réharmonisation observée d'une ligne invariante
 
 `reharmonization.py` réemploie les comparaisons de lignes de `melodic_relations` et les fonds stables et rôles de `melodic_harmony`. Il rapproche des occurrences non chevauchantes dans la même partition, à hauteurs, dates relatives et gates identiques. Les tranches de fond sont comparées sur toute la durée écrite de chaque note appariée, en séparant changements de collection ou de classe de basse, changements de registre seuls et présence/absence du fond. Un changement vertical n'est pas nécessairement un changement de fonction. Voir [exécution](examples/reharmonization-execution.md).
+
+### Structures constantes et triades de couche
+
+`layered_harmony.py` distingue les blocs de touches exactement co-gatées, leur géométrie enregistrée, le fond actif durant chaque gate et les lectures d'accord du total. Les déplacements à gabarit identique sont observés dans une même partition même sous un fond variable. Les triades co-gatées ne sont pas forcément supérieures en registre; une autre couche peut être interleavée. Deux triades à partitions disjointes et gates simultanés sont des candidats composites, jamais une preuve de bitonalité. Voir [exécution](examples/layered-harmony-execution.md).

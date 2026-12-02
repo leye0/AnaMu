@@ -4959,6 +4959,85 @@
         "harmony.modulation",
         "memory.contextual_continuation"
       ]
+    },
+    {
+      "id": "harmony.constant_layer_structure",
+      "name": "Structure constante dans une couche harmonique",
+      "definition": "Un bloc coarticulé peut conserver exactement ses intervalles adjacents en registre en se déplaçant, indépendamment de la basse et des autres activités écrites. La structure constante de la couche ne garantit pas une structure constante de la sonorité totale ni une fonction tonale.",
+      "question": "Le gabarit intervallique d'une couche est-il transposé à l'identique et comment le fond actif, dont la basse, change-t-il pendant ces blocs ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-214.md",
+          "heading": "Q1 — Empilements quartaux : une structure constante n'est pas un accord fonctionnel fixe",
+          "role": "course_document; quartal blocks under pedal"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q1 — Voicings à cinq parties : identifier quartes, registres et doublures",
+          "role": "course_document; five-note quartal geometry"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients",
+          "role": "course_document; separate structure and other layers"
+        }
+      ],
+      "limits": [
+        "Blocs GM1 co-gatés dans une partition source, au moins trois hauteurs distinctes; comparer les groupes consécutifs non chevauchants avec écart au plus quatre noires. Gabarit enregistré exact, déplacement non nul; l'arpeggiation, les notes aux durées différentes ou une réallocation de couche peuvent empêcher l'observation. Fond écrit sur les gates, pas résonance ni rôle fonctionnel. Budgets 4096 notes, 20000 tranches et 20000 vérifications de paires. Aucune déduction de centre ou de modulation."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.registered_voicing"
+      ],
+      "distinguish_from": [
+        "harmony.root_motion_chain",
+        "harmony.persistent_bass_support"
+      ]
+    },
+    {
+      "id": "harmony.layered_triad_context",
+      "name": "Triade coarticulée et lectures de l'accord global",
+      "definition": "Une triade exactement coarticulée peut être intégrée à une sonorité plus riche; ses lectures, son registre par rapport au reste du fond et ses contributions aux extensions de l'accord total doivent être comparés. Des triades simultanées à preuves de partitions disjointes sont des candidats composites, pas une preuve de deux tonalités.",
+      "question": "Quelles triades co-gatées sont attestées, quelles lectures du total restent possibles et quels indices distinguent bloc supérieur, interleavement, enrichissement et couches indépendantes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q3 — Triade supérieure et structure chord-scale : vérifier les deux couches",
+          "role": "course_document; triad and chord-scale layers"
+        },
+        {
+          "path": "docs/courses/berklee/HR-214.md",
+          "heading": "Q3 — Deux couches harmoniques : accord composite ou simple enrichissement ?",
+          "role": "course_document; competing composite readings"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Comparateur MIDI — même grille, autres rôles",
+          "role": "course_document; actual co-gated layer reallocation"
+        }
+      ],
+      "limits": [
+        "Groupes de trois touches distinctes au moins à attaques et gates identiques, au sein d'une partition ou dans l'ensemble. Lectures triadiques exactes par classes (majeur, mineur, augmenté, diminué). Le fond est échantillonné sur tout le gate; registre au-dessus, au-dessous ou interleavé distinct. Les lectures totales réutilisent chord_candidates et exigent une fondamentale présente mais non nécessairement au grave. Une paire de blocs triadiques doit avoir partitions source disjointes et gates en recouvrement; cela ne suffit pas à établir un polyaccord, une autonomie fonctionnelle ou une bitonalité. Aucun arbitrage esthétique. Mêmes budgets que constant_layer_structure. L'étude positive de deux triades indépendantes reste à trouver."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.registered_voicing",
+        "harmony.extended_chord_scale_candidates"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.augmented_symmetry"
+      ]
     }
   ]
 }
