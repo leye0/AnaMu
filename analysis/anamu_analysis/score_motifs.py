@@ -30,7 +30,7 @@ def score_motif_context(score):
     result.append(observation('notated_motif_axis_comparison',
                  {'status':joined['status'],'reason':joined.get('reason'),
                   'link_count':len(joined['links']) if joined['status']=='observed' else None},
-                 [joined] if joined.get('links') else []))
+                 [joined] if (joined.get('links') or joined.get('chromatic_occurrences_without_recurrent_diatonic_family')) else []))
     return result
 
 
