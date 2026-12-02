@@ -4238,6 +4238,74 @@
         "sound.masking",
         "orchestration.spectral_scenario_sensitivity"
       ]
+    },
+    {
+      "id": "memory.within_work_continuation",
+      "name": "Mémoire intra-œuvre et continuations concurrentes",
+      "definition": "Une occurrence antérieure d'un contexte d'attaques écrit peut fournir plusieurs suites observées. La mémoire récente et le rappel historique retiennent séparément leurs preuves disponibles avant le contexte courant. La longueur du contexte et de la suite modifie le support et les ambiguïtés.",
+      "question": "Quelles suites déjà observées deviennent disponibles à ce point de l'œuvre, à différentes échelles, et lesquelles restent concurrentes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Haydn — quand le thème et la tonique reviennent trop tôt",
+          "role": "course_document; exact local returns and divergent continuations"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Q2 — Rondo : la manière de revenir compte autant que le nombre de retours",
+          "role": "course_document; recurrence context"
+        }
+      ],
+      "limits": [
+        "Attaques exactes par piste/canal et dates relatives, 2/4/8 groupes, 1/3 groupes futurs, 16 noires récentes et historique borné à 128 témoins par requête. Dernière attaque de la suite historique strictement avant la première attaque du contexte courant. Pas de durée de touche dans la signature, ni de transposition, de mémoire auditive validée ou de probabilité perceptive ; évaluations rétrospectives séparées. Limite 4096 groupes par périmètre."
+      ],
+      "detectors": [
+        "memory_context"
+      ],
+      "prerequisites": [
+        "motif.exact_recurrence",
+        "form.contrasting_continuations"
+      ],
+      "distinguish_from": [
+        "form.phrase_hierarchy"
+      ]
+    },
+    {
+      "id": "memory.harmonic_expectation_interaction",
+      "name": "Interaction entre rappel intra-œuvre et cible harmonique",
+      "definition": "Une sonorité de septième à forme dominante soutient une cible conditionnelle indépendamment des suites déjà observées. Les sonorités historiques à l'attaque suivante peuvent corroborer ou contredire cette cible, et le résultat réel demeure séparé du rappel causal.",
+      "question": "Les continuations rappelées de contextes identiques comportent-elles des arrivées vers la cible de la dominante actuelle, des destinations trompeuses compatibles ou des suites différentes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas et MIDI — résoudre le chant ne suffit pas à conclure (13 novembre 2026)",
+          "role": "course_document; controlled different bass destinations"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document; contextual expectation, not proof of hierarchical prolongation"
+        }
+      ],
+      "limits": [
+        "Septième dominante candidate au moment de la requête, suite d'une attaque de l'ensemble. Le noyau tonal existant évalue les sonorités historiques attestées (deux témoins au plus par suite), non toutes les fréquences ni une synthèse de gates futurs. La suite peut être séparée par des relâchements ou silences. Compatibilité trompeuse conditionnelle à un contexte majeur, pas une tonalité démontrée. Aucun classement de préférence, verdict cadentiel ou perception humaine."
+      ],
+      "detectors": [
+        "memory_context"
+      ],
+      "prerequisites": [
+        "memory.within_work_continuation",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "form.harmonic_return_context"
+      ]
     }
   ]
 }
