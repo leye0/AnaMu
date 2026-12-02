@@ -4387,6 +4387,87 @@
         "voices.ornament",
         "form.harmonic_return_context"
       ]
+    },
+    {
+      "id": "harmony.extended_dominant_path",
+      "name": "Trajectoires de dominantes vers des accords enrichis",
+      "definition": "Une septième de dominante candidate peut mener à une triade, une sonorité enrichie ou une nouvelle dominante candidate; les déplacements successifs de fondamentale par quarte ascendante forment des chaînes sans impliquer autant de modulations. La substitution tritonique conserve les classes de notes-guides de la dominante ordinaire et peut modifier la basse et les extensions.",
+      "question": "Quelle destination est effectivement compatible, quelle chaîne la prépare et quelles classes de notes-guides sont conservées sans présumer les voix ni la tonalité ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q1 — Chaîne de dominantes : cycle des quintes et destination finale",
+          "role": "course_document; controlled extended dominant chain"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitute and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-112.md",
+          "heading": "Apprentissage 1 — Dominante secondaire V/ii dans une progression tonale",
+          "role": "course_document; applied dominant"
+        }
+      ],
+      "limits": [
+        "Classes de hauteurs des attaques simultanées sous GM1, au moins trois classes distinctes, fondamentale candidate égale à la classe de la touche nouvellement attaquée la plus grave. Les notes tenues et sonorités actives sont exposées séparément. Qualités, omissions et extensions réutilisent chord_candidates; aucune graphie de tension ni fonction unique n'est inférée. Groupes qualifiants adjacents à quatre noires d'écart au plus, groupes intermédiaires moins denses dénombrés; ni segmentation complète, ni liaison de voix, ni clé ou cadence prouvée. Chaînes ordinaires maximales, pas tous les suffixes; plafond 4096 ancrages."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_chord_scale_candidates",
+        "harmony.jazz_guide_arrivals",
+        "harmony.root_motion_chain"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.cadence"
+      ]
+    },
+    {
+      "id": "harmony.associated_ii_preparation",
+      "name": "ii associé, dominante et destination enrichie",
+      "definition": "Une préparation mineure septième ou demi-diminuée peut précéder la dominante ordinaire ou le substitut tritonique d'une cible située une seconde majeure sous la fondamentale de ii. Une dominante appliquée peut aussi mener à ce ii, lequel participe ensuite à une nouvelle trajectoire. Les qualités compatibles de la destination et leur absence sont conservées explicitement.",
+      "question": "Le ii prépare-t-il la même cible que la dominante suivante, la cible est-elle observée et le ii est-il lui-même préparé par une dominante ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q2 — ii–V et ii associé : chercher une cible harmonique démontrée",
+          "role": "course_document; related ii and actual target"
+        },
+        {
+          "path": "docs/courses/berklee/HR-112.md",
+          "heading": "Apprentissage 1 — Dominante secondaire V/ii dans une progression tonale",
+          "role": "course_document; nested preparation"
+        },
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q2 — Forme et hiérarchie des dominantes : corriger une étiquette ii–V–I abusive",
+          "role": "course_document; negative distinction IV and applied dominant"
+        }
+      ],
+      "limits": [
+        "Même contrat d'ancrage que extended_dominant_path; préparation minor7 ou half_diminished7 seulement, fondamental bass-root, cible conditionnelle et non centre tonal établi. L'arrivée peut être compatible, dominante seule, qualité non reconnue, différente ou hors horizon. Les lectures concurrentes d'accord sont préservées. Pas de ii triadique, voicing sans fondamentale, résolution contrapuntique, inférence de forme ni validation perceptive."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_dominant_path",
+        "harmony.tonicization"
+      ],
+      "distinguish_from": [
+        "harmony.cadential_arrival_shape",
+        "harmony.diatonic_pivot"
+      ]
     }
   ]
 }
