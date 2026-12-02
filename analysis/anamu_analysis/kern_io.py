@@ -10,7 +10,7 @@ import re
 from hashlib import sha256
 
 
-TOKEN = re.compile(r'^\(*\[?(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+TOKEN = re.compile(r'^\(*\[?y*(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
 METER = re.compile(r'^\*M([1-9]\d*)/([1-9]\d*)(?:%([1-9]\d*))?$')
 
 
@@ -46,7 +46,11 @@ def read_kern(path: Path, ppq=480):
     terminal_merged = False
     measures = []
     meters = []
+    sections = []
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
+        if line.startswith('!!section:') and voices is not None:
+            if len(set(ticks))==1:
+                sections.append({'tick':ticks[0],'label':line.split(':',1)[1].strip(),'source_row':row})
         if not line or line.startswith('!'):
             continue
         fields = line.split('\t')
@@ -113,9 +117,11 @@ def read_kern(path: Path, ppq=480):
                                'source_tokens':fields})
             continue
         if all(f.startswith('=') for f in fields):
-            if len(set(ticks))!=1 or len(set(fields))!=1:
+            # The trailing '-' hides a printed barline; the numeric time boundary remains.
+            same_number = len({f.rstrip('-') for f in fields})==1 and all(re.fullmatch(r'=\d+-?',f) for f in fields)
+            if len(set(ticks))!=1 or (len(set(fields))!=1 and not same_number):
                 raise ValueError('Asynchronous or mismatched barline at row '+str(row))
-            measures.append({'label':fields[0], 'tick':ticks[0], 'source_row':row})
+            measures.append({'label':fields[0], 'tick':ticks[0], 'source_row':row,'source_labels':fields})
             continue
         for i,field in enumerate(fields):
             if field=='.':
@@ -186,7 +192,7 @@ def read_kern(path: Path, ppq=480):
     return {'sha256':sha256(raw).hexdigest(),'ticks_per_quarter':ppq,'end_tick':ticks[0],
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
             'reading':'sic; ossia excluded; ornaments not expanded; chords not separated',
-            'terminal_split_preserved':terminal_merged,'meter_regions':meters}
+            'terminal_split_preserved':terminal_merged,'meter_regions':meters,'section_markers':sections}
 
 
 def monophonic_runs(events):

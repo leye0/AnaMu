@@ -6814,6 +6814,66 @@
       ]
     },
     {
+      "id": "voices.written_proportional_prefixes",
+      "name": "Canon de mensuration : préfixes proportionnels entre parties écrites",
+      "definition": "Des parties peuvent réaliser une séquence de rangs mélodiques selon des transformations affines de hauteurs et des rapports rationnels de dates. Les durées, le recouvrement réel et les exceptions terminales sont des preuves distinctes; une relation plus lente peut épuiser son matériau plus tôt dans la séquence, sans s'arrêter plus tôt dans le temps.",
+      "question": "Quelles proportions exactes relient les premiers rangs des parties et quelles relations entre trois voix sont corroborées par toutes leurs paires ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Cas documenté — distinguer l’ordre des hauteurs de la vitesse des voix (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Préfixes des parties explicitement délimitées; pas de recherche de tous les canons internes, ni de lecture historique automatique des signes de mensuration.",
+        "Durées réelles et dates distinguées, exceptions et queues non appariées conservées; groupe de trois voix ne certifie pas un canon entier."
+      ],
+      "detectors": [
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "voices.written_suspension_units"
+      ],
+      "distinguish_from": [
+        "voices.aligned_note_against_note"
+      ]
+    },
+    {
+      "id": "voices.written_section_modal_endpoints",
+      "name": "Indices modaux par section écrite, fins et parties",
+      "definition": "Les collections diatoniques les mieux ajustées et les rotations candidates sont confrontées aux fins individuelles et ambitus des parties dans une section marquée par la source. Les parties silencieuses sont distinguées des parties exclues; les finals concurrentes demeurent visibles.",
+      "question": "Comment les collections et fins écrites soutiennent-elles ou contredisent-elles les centres candidats dans une section ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Q2 — Centre modal, finales et inflexions : éviter la lecture fonctionnelle automatique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Réemploi du profil modal descriptif, pas de classification historique authentique/plagale ni détermination de finalis.",
+        "Sections explicitement marquées ou portée entière; pas de segmentation automatique; lignes traversant une frontière, chevauchantes ou avec accords exclues."
+      ],
+      "detectors": [
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.modal_endpoint_evidence",
+        "voices.articulation_boundaries"
+      ],
+      "distinguish_from": [
+        "voices.clausula_geometry"
+      ]
+    },
+    {
       "id": "harmony.cadential_anchor_alignment",
       "name": "Concordance des arrivées cadentielles et des ancrages fonctionnels",
       "definition": "Une arrivée de dominante peut être soutenue par une collection de fondamentale et tierce, sans quinte jouée. La confrontation des tranches actives et des coattaques permet de conserver cet événement comme appui fonctionnel conditionnel sans généraliser aux autres dyades. La concordance est une relation sur les mêmes événements, pas une preuve indépendante.",
