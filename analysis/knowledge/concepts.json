@@ -4306,6 +4306,46 @@
       "distinguish_from": [
         "form.harmonic_return_context"
       ]
+    },
+    {
+      "id": "memory.relational_continuation",
+      "name": "Rappel de continuations sous transformation mélodique",
+      "definition": "Une suite historique peut être projetée dans un contexte présent si les intervalles signés et les proportions inter-attaques du contexte satisfont une même transformation affine de hauteur et de temps. Le rappel littéral, la mobilité entre partitions et l'extension transformationnelle sont comparés sur le même périmètre, sans attribuer une fonction thématique.",
+      "question": "Quelles continuations historiques deviennent compatibles après transposition, inversion ou changement proportionnel du rythme, et quels témoins supplémentaires introduisent de nouvelles alternatives ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document; controlled direct and contrary motion"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document; limits of exact interval correspondence"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document; distinction between common material and continuation"
+        }
+      ],
+      "limits": [
+        "Partitions monophoniques piste/canal sous GM1, coupées par silence étendu selon melodic_relations. Contextes de 4 ou 8 attaques, suites de 1 ou 3, intervalles non tous nuls. Dernière attaque historique de suite strictement avant le début du contexte courant ; témoin limité aux attaques. Transformation affine chromatique et échelle temporelle rationnelle constante, durées de touche du contexte évaluées séparément. Projections hors clés MIDI ou ticks entiers rejetées. Plafonds de 4096 notes et 128 témoins par requête, blocage explicite sans sélection par le résultat. Pas de modèle de mémoire auditive, fonction thématique, ajustements diatoniques, voix inférée, génération, ni classement probabiliste. Fin de segment censurée."
+      ],
+      "detectors": [
+        "relational_memory_context"
+      ],
+      "prerequisites": [
+        "memory.within_work_continuation",
+        "motif.cross_line_transformation"
+      ],
+      "distinguish_from": [
+        "form.contrasting_continuations",
+        "memory.harmonic_expectation_interaction"
+      ]
     }
   ]
 }

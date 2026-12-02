@@ -23,6 +23,7 @@ from .register_observations import register_observations
 from .figuration_observations import figuration_observations
 from .continuation_observations import continuation_observations
 from .memory_relations import memory_observations
+from .relational_memory import relational_memory
 from .harmonic_memory import harmonic_memory
 from .order_observations import order_observations
 from .contrast_observations import contrast_observations
@@ -411,6 +412,27 @@ def monophonic_source_lines(features):
         else:
             lines[line] = notes
     return lines, excluded
+
+
+def relational_memory_context(features):
+    lines, excluded = monophonic_source_lines(features)
+    model = relational_memory(lines)
+    limits = ["Exact affine chromatic pitch and rational attack-time transformations; no diatonic adjustment, ornamentation or retrograde.",
+              "Monophonic track/channel partitions only, split at extended rests; constant-pitch contexts excluded.",
+              "Historical continuation attacks must finish strictly before the query context begins; no future evidence used to choose a transform.",
+              "Four nested comparison scopes on the same eligible queries; at most 128 witnesses, otherwise query explicitly blocked.",
+              "Projected MIDI keys and integer relative ticks only; no gate, velocity, harmony or acoustic prediction.",
+              "Candidate frequency is not a probability, and a right-censored continuation is not an error."]
+    result = [finding("relational_memory_context","relational_memory_scope", [],
+        {**{k:v for k,v in model.items() if k!="relations"},"excluded_source_lines":excluded},
+        [0,features["end_tick"]],limits=limits)]
+    for relation in model.get("relations",[]):
+        if relation["queries"]:
+            result.append(finding("relational_memory_context","affine_continuation_retrieval",
+                ["memory.relational_continuation"],relation,[0,features["end_tick"]],limits=limits))
+    for item in result:
+        item["claim_level"]="conditional_model_observation"
+    return result
 
 
 def memory_context(features):
@@ -955,7 +977,7 @@ DETECTORS = {
     "score_entry_context": score_entry_context,
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
     "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context, "formal_context": formal_context,
-    "memory_context": memory_context,
+    "memory_context": memory_context, "relational_memory_context": relational_memory_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -1002,11 +1024,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context"} and ambiguous_notes:
+        if name in {"orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context"} and features["profile_declared"] != "gm1":
+        if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
