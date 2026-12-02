@@ -26,6 +26,7 @@ from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_transformation_graph import transformation_network, summarize_network
+from .motif_metric_returns import metric_returns, summarize_metric_returns
 from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
@@ -763,6 +764,24 @@ def motif_development_context(features):
     return result
 
 
+def motif_metric_context(features, strict_observation=None):
+    lines, excluded = monophonic_source_lines(features)
+    strict = None
+    if strict_observation is not None:
+        candidates = strict_observation['candidate_interpretations']
+        strict = candidates[0] if candidates else dict(strict_observation['observed'], families=[])
+    report = metric_returns(formal_observations(features, include_partial=True), lines, strict)
+    summary = summarize_metric_returns(report)
+    summary.update(excluded_source_lines=excluded, strict_observation_id=strict_observation.get('id') if strict_observation else None)
+    evidence = [report] if report.get('families') else []
+    return [finding("motif_metric_context", "motif_measured_block_returns" if evidence else "motif_metric_return_scope",
+        ["motif.measured_block_returns"] if evidence else [], summary, [0,features["end_tick"]],
+        candidates=evidence, limits=["complete bars of the same written meter and source partition; no inferred section boundaries",
+            "constant-pitch recitation and internal rests admissible; literal and direct-transposed returns distinguished",
+            "key durations and boundary carry separate; not a chorus classifier or acoustic analysis",
+            "strict-family correspondence optional, independently bounded search"])]
+
+
 def motif_family_context(features):
     lines, excluded = monophonic_source_lines(features)
     runs = midi_family_runs(lines)
@@ -1394,6 +1413,7 @@ def audio_rhythm_context(report):
 DETECTORS = {
     "motif_development_context": motif_development_context,
     "motif_family_context": motif_family_context,
+    "motif_metric_context": motif_metric_context,
     "score_motif_context": score_motif_context,
     "audio_rhythm_context": audio_rhythm_context,
     "spectral_voicing_context": spectral_voicing_context,
@@ -1460,11 +1480,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
+        if name in {"motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
+        if name in {"motif_metric_context", "motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
@@ -1475,6 +1495,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             observations = fn(score_notation)
         elif name == "performance_setup_context":
             observations = fn(features,performance_setup)
+        elif name == "motif_metric_context":
+            strict_observation = next((o for o in result if o["detector"]=="motif_family_context" and
+                o["kind"] in {"autonomous_motif_families","motif_family_scope"}), None)
+            observations = fn(features,strict_observation)
         else:
             observations = fn(features)
         for item in observations:
@@ -1482,6 +1506,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             result.append(item)
         if name == "motif_family_context" and observations and observations[0]["observed"]["status"] == "blocked":
             execution.append({"id": name, "status": "blocked", "reason": observations[0]["observed"]["reason"],
+                              "observation_count": len(observations)})
+            continue
+        if name == "motif_metric_context" and observations and observations[0]["observed"]["status"] != "observed":
+            scope = observations[0]["observed"]
+            execution.append({"id": name, "status": "blocked", "reason": scope.get("reason",scope["status"]),
                               "observation_count": len(observations)})
             continue
         execution.append({"id": name, "status": "executed", "observation_count": len(observations),
