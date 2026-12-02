@@ -12,9 +12,11 @@ from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .predominant_relations import predominant_relations
 from .dominant_paths import directed_dominant_paths
+from .tonal_mode_relations import tonal_mode_relations
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
+from .motif_alignment import alignment_observations, attach_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
@@ -46,6 +48,7 @@ from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
+from .melodic_harmony import melodic_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -575,12 +578,17 @@ def rhythmic_context(features):
     result = []
     for row in rhythmic_observations(features):
         concepts = ["rhythm.grid_residual"]
+        if row.get("subdivision_profile") is not None:
+            concepts.append("rhythm.subdivision_alternatives")
+        if row["metric_readings"]:
+            concepts.append("rhythm.metric_hierarchy")
         if row["grouping_candidates"]:
             concepts.append("rhythm.encoded_grouping")
         result.append(finding("rhythmic_context", "rhythmic_grid_profile", concepts, row,
             row["span_ticks"], candidates=row["grouping_candidates"],
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
-                    "intended microtiming", "acoustic attacks", "phrase boundaries"]))
+                    "intended microtiming", "acoustic attacks", "phrase boundaries",
+                    "conditional metric readings are not established accents; held key is not a notated tie"]))
     return result
 
 
@@ -613,13 +621,28 @@ def motif_development_context(features):
         {"included_source_lines": sorted(lines), "excluded_source_lines": excluded,
          "search_contract": "complete measures in one meter region; within a source line; minimum three attacks"},
         [0, features["end_tick"]], limits=["measure is not an inferred motif boundary"]))
-    for relation in prefix_observations(formal_observations(features), lines):
+    formal_rows = list(formal_observations(features))
+    for relation in prefix_observations(formal_rows, lines):
         candidate = relation["status"] == "candidate"
         result.append(finding("motif_development_context", "motif_prefix_variation" if candidate else "motif_prefix_scope",
             ["motif.prefix_variation"] if candidate else [], relation, relation["span_ticks"],
             candidates=[relation] if candidate else [],
             limits=["chromatic direct or inverted head only; no internal insertion alignment",
                     "harmonic or thematic function", "perceived identity", "notated spelling"]))
+    frames = [frame for segment in pitched_segments(features) for frame in segment]
+    starts = [frame["span"][0] for frame in frames]
+    notes = {n["id"]: n for n in features["notes"]}
+    for relation in alignment_observations(formal_rows, lines):
+        candidate = relation["status"] == "candidate"
+        if candidate:
+            attach_context(relation, frames, notes, starts)
+        result.append(finding("motif_development_context",
+            "motif_internal_alignment" if candidate else "motif_alignment_scope",
+            ["motif.internal_alignment"] if candidate else [], relation, relation["span_ticks"],
+            candidates=[relation] if candidate else [],
+            limits=["bounded nearby complete measures; not inferred motif boundaries",
+                    "chromatic exact matched pitches; substitution is an alternative, not an edit history",
+                    "key-down background; not harmonic function or perceived thematic identity"]))
     return result
 
 
@@ -795,6 +818,24 @@ def jazz_voicing_context(features):
             concepts.append('harmony.extended_dominant_path')
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],
             candidates=[row],limits=limits))
+    # Reuse the observed coattack anchors; do not run another segmentation.
+    if paths['status'] == 'observed':
+        mode_report = tonal_mode_relations(paths['anchors'], features['ticks_per_quarter'])
+    else:
+        mode_report = {'status': paths['status'], 'anchor_count': paths['anchor_count'], 'relations': []}
+    mode_limits = ['exact root-position tonic/dominant coattack shapes; at least one V-to-tonic endpoint',
+        'bounded brackets of up to eight anchor edges and four quarters per onset gap; intervening groups retained by index',
+        'coattack and active-key collections separate; no inferred voices or spelling',
+        'scale variants are conditional chord memberships, not a single governing scale or directional melodic-minor rule',
+        'third-related triads or local arrivals do not establish tonal-region changes']
+    result.append(finding('jazz_voicing_context','tonal_mode_scope',[],
+        {k:v for k,v in mode_report.items() if k!='relations'},[0,features['end_tick']],limits=mode_limits))
+    mode_concepts = {'minor_variant_context':'harmony.minor_variant_context',
+                     'parallel_minor_context':'harmony.modal_mixture',
+                     'third_related_sonorities':'harmony.third_related_sonorities'}
+    for row in mode_report['relations']:
+        result.append(finding('jazz_voicing_context',row['family'],[mode_concepts[row['family']]],
+            row,row['span_ticks'],candidates=[row],limits=mode_limits))
     diminished = diminished_paths(features, paths)
     diminished_limits = limits + ['dyad-inclusive coattack view for diminished destinations only',
         'root-third dyads are weaker than complete core arrivals; inversion kept separate',
@@ -805,6 +846,19 @@ def jazz_voicing_context(features):
     for row in diminished['relations']:
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.diminished_extended_arrival'],row,
             row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
+    lines, excluded = monophonic_source_lines(features)
+    melodic = melodic_harmony(features, lines)
+    melodic_limits = ['stable independent written key activity throughout the entire target note gate',
+        'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
+        'at least three background pitch classes; root-at-bass chord candidates plus all four exact diminished readings',
+        'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
+        'full scale coverage concerns only the covered target notes, not the work or a tonal center']
+    result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
+        {**{k:v for k,v in melodic.items() if k!='relations'},'excluded_source_lines':excluded},
+        [0,features['end_tick']],limits=melodic_limits))
+    for row in melodic['relations']:
+        result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
+            row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))

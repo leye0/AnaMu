@@ -8,10 +8,14 @@ from .tonal_relations import collection, contextual_relations, dominant_roots, t
 SCALES = {'major': (0, 2, 4, 5, 7, 9, 11),
           'natural_minor': (0, 2, 3, 5, 7, 8, 10)}
 
+# Keep the original two-mode search space for phrase/sequence consumers.
+TONAL_SCALE_VARIANTS = {**SCALES, 'harmonic_minor': (0, 2, 3, 5, 7, 8, 11),
+                        'melodic_minor': (0, 2, 3, 5, 7, 9, 11)}
+
 
 def diatonic_roles(keys, tonic, mode):
     """Exact diatonic triads and seventh chords, independent of inversion."""
-    scale = [(tonic + offset) % 12 for offset in SCALES[mode]]
+    scale = [(tonic + offset) % 12 for offset in TONAL_SCALE_VARIANTS[mode]]
     pitches = {k % 12 for k in keys}
     roles = []
     for i, root in enumerate(scale):

@@ -292,6 +292,27 @@ def markdown_report(report):
         groups = "; ".join("+".join(map(str, c["groups"])) + " (" + c["basis"] + ")" for c in row["grouping_candidates"])
         lines.append(f"- Ticks {start}–{end}, {row['signature'][0]}/{row['signature'][1]}, {label} : "
                      f"écarts à la grille de croches {offsets} ticks" + (f" ; groupement compatible {groups}." if groups else "."))
+        for reading in row.get("metric_readings", []):
+            if not (reading["conventional_for_signature"] or reading["accent_support"] or reading["held_displacement_candidates"]):
+                continue
+            grouping = "+".join(map(str, reading["groups"]))
+            basis = reading["accent_support"] or "sans appui strict du relief"
+            held = len(reading["held_displacement_candidates"])
+            convention = "conventionnelle" if reading["conventional_for_signature"] else "alternative"
+            lines.append(f"  - Lecture {grouping} ({convention}, {basis}) ; "
+                         f"attaques entre appuis {reading['between_group_attacks']} ; "
+                         f"{held} tenue(s) traversant un appui plus fort non réattaqué, sous cette lecture.")
+        subdivision = row.get("subdivision_profile")
+        if subdivision:
+            ratios = ", ".join(f"{p['ratio'][0]}:{p['ratio'][1]} ({p['count']})"
+                               for p in subdivision["pair_ratio_counts"])
+            exact = [p["divisions"] for p in subdivision["grid_candidates"]
+                     if p["max_abs_residual_ticks"][0] == 0 and p["informative_exact_cells"]]
+            full = [p["divisions"] for p in subdivision["grid_candidates"] if p["fully_occupied_cells"]]
+            if ratios or exact or any(p["max_abs_residual_ticks"][0] for p in subdivision["grid_candidates"]):
+                lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
+                             f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
+                             "Aucune écriture de tuplet ni sensation de swing inférée.")
     lines += ["", "## Relations entre flux et cycles", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("layer_pulse_relation", "cross_boundary_pulse"):
