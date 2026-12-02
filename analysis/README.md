@@ -290,3 +290,11 @@ Les options MIDI et référence sont indépendantes. Dans le JSON, `paired_windo
 #### Énergie après la fin de commande MIDI
 
 Dans la spécification audio, `gate_profiles` demande des profils sur des notes explicitement choisies par `note_id` (identifiant produit par le lecteur MIDI), avec `id`, `horizon_seconds_after_attack` et `reference_seconds_after_attack` (deux bornes relatives au début nominal de commande). Une projection `midi_clock` valide est nécessaire. Les paramètres facultatifs `thresholds_db` ([-25,-40] par défaut), `window_ms` (10), `hop_ms` (2), `run` (3) et `channel` contrôlent les observations. L'horizon effectif est limité à l'audio disponible et à la prochaine attaque dans le périmètre de projection. Les autres couches, si elles existent dans le mix, ne sont pas supprimées. Le rapport distingue énergie intégrée avant/après le relâchement nominal, fraction d'énergie observée après celui-ci et suite terminale de trames sous seuil relatif au maximum RMS de référence. Un seuil non atteint ou une fin de fenêtre ne donne pas une durée sonore inventée. Voir [les deux réalisations de caisse claire](examples/audio-release-persistence-execution.md).
+
+#### Fréquences, accordage et interactions spectrales conditionnelles
+
+```sh
+python -m anamu_analysis spectral-study mesures.json
+```
+
+Le JSON contient `provenance`, `partials` (objets avec `id`, `frequency_hz`, `amplitude` linéaire relative et éventuellement `rank`), `fundamental_hz` et `reference_hz` facultatifs, `divisions` (12,24,36,72 par défaut), `second_partials` facultatif (même référence d'amplitude nécessaire pour comparer), `scan_offsets_cents` et `second_gain` facultatifs. Les données fournies ne sont pas un nouveau décodage. Dans `audio-study` ou `analyse`, une fenêtre ciblant des harmoniques peut aussi demander un objet `spectral_model` avec `min_relative_db` (−50 par défaut), `reference_hz`, `divisions`, `scan_offsets_cents` et `second_gain`. Les maxima en bord de recherche et les pics sous le seuil déclaré sont exclus et listés. Aucun seuil de perception, aucune source isolée supposée. Les écarts à une grille, les distances ERB et les interactions de rugosité sont des dimensions distinctes. Les sources mathématiques externes et le calcul sur le relevé existant sont documentés dans [l'étude spectrale](examples/spectral-grid-roughness-execution.md).

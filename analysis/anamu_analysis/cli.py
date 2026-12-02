@@ -74,6 +74,9 @@ def main(argv=None):
     audio.add_argument("--midi", type=Path)
     audio.add_argument("--midi-profile", choices=["unknown","gm1"], default="unknown")
     audio.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/audio-study")
+    spectral = commands.add_parser("spectral-study", help="Evaluate explicitly supplied frequency/amplitude data and conditional transpositions")
+    spectral.add_argument("spec", type=Path)
+    spectral.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-study")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -122,6 +125,17 @@ def main(argv=None):
             print(json.dumps({"note_attacks":len(features['notes']),
                 "observations":dict(Counter(r['kind'] for r in observations)),
                 "constraint_observations":dict(Counter(r['kind'] for r in constraints['observations'])) if constraints else {}},indent=2))
+        elif args.command == "spectral-study":
+            from .spectral_pitch import analyze_spectral_data
+            from .knowledge import sha256
+            raw=args.spec.read_bytes()
+            report=analyze_spectral_data(json.loads(raw))
+            report["spec_sha256"]=sha256(raw)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"components":len(report["partial_data"]),
+                "within_weighted_sum":report["interactions"]["within_first"]["weighted_sum"],
+                "sampled_minima":report.get("interval_scan",{}).get("interior_grid_minima",[])},indent=2))
         elif args.command == "audio-study":
             from .audio_relations import analyze_audio
             from .knowledge import sha256

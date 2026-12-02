@@ -3857,6 +3857,145 @@
       "distinguish_from": [
         "sound.masking"
       ]
+    },
+    {
+      "id": "audio.frequency_grid_projection",
+      "name": "Projection des fréquences et écarts en cents sur des grilles déclarées",
+      "definition": "Une fréquence peut être rapprochée de plusieurs grilles d'accordage en calculant le logarithme de son rapport à une référence et en conservant les degrés les plus proches et leurs résidus.",
+      "question": "Quels degrés et écarts en cents décrivent les fréquences observées sous les divisions d'octave spécifiées ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-312.md",
+          "heading": "Q1 — Microtonalité : calculer les écarts réels en cents",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        },
+        {
+          "path": "docs/courses/berklee/CM-312.md",
+          "heading": "Du spectre mesuré à l'écriture",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        }
+      ],
+      "limits": [
+        "Grilles égales, référence déclarée; conservation des ex aequo numériques. Un bon ajustement ne prouve ni tempérament, accordage intentionnel, note autonome, ni tradition microtonale. Le parcours spectral-study accepte également des données de fréquence déjà mesurées avec provenance."
+      ],
+      "detectors": [
+        "spectral_pitch_context"
+      ],
+      "prerequisites": [
+        "audio.targeted_harmonic_peaks"
+      ],
+      "distinguish_from": [
+        "notation.written_concert_pitch"
+      ]
+    },
+    {
+      "id": "audio.erb_frequency_proximity",
+      "name": "Proximité fréquentielle dans une coordonnée de sélectivité auditive",
+      "definition": "La distance en ERB-rate et la largeur ERB estimée permettent de distinguer une séparation en hertz de sa position relative à une échelle de sélectivité auditive.",
+      "question": "Quels couples de pics sont proches dans l'échelle ERB, et dans quel domaine fréquentiel ce modèle est-il applicable ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "La cloche n’a pas repris",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        }
+      ],
+      "limits": [
+        "Approximation Glasberg–Moore 1990 pour audition normale et niveaux modérés; domaine 100 Hz à 10 kHz signalé. La formule est un complément de modélisation externe, pas un contenu attribué au syllabus. Aucun filtre auditif individuel, seuil de masquage ou détection de source estimé."
+      ],
+      "detectors": [
+        "spectral_pitch_context"
+      ],
+      "prerequisites": [
+        "audio.spectral_distribution"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
+    },
+    {
+      "id": "audio.conditional_spectral_roughness",
+      "name": "Interaction conditionnelle de paires spectrales pondérées",
+      "definition": "Une relation de rugosité inspirée de Sethares associe une séparation fréquentielle dépendant du registre à un produit d'amplitudes. Les interactions internes et entre spectres explicitement fournis sont distinguées.",
+      "question": "Quels couples contribuent au modèle et comment changent leurs contributions quand registre ou amplitudes changent ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Deux lectures du même signal",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        },
+        {
+          "path": "docs/courses/berklee/CM-312.md",
+          "heading": "Du spectre mesuré à l'écriture",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        }
+      ],
+      "limits": [
+        "Noyau exponentiel paramétré, pondération produit des amplitudes relatives, unités arbitraires; complément externe Sethares 1993 et revue Harrison–Pearce 2020. Pas de phases, calibration sonore, traitement auditif complet, consonance fonctionnelle ou jugement d'écoute. Pics ciblés non assimilés à sources indépendantes."
+      ],
+      "detectors": [
+        "spectral_pitch_context"
+      ],
+      "prerequisites": [
+        "audio.targeted_harmonic_peaks",
+        "audio.erb_frequency_proximity"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
+    },
+    {
+      "id": "audio.spectral_interval_scan",
+      "name": "Minima échantillonnés d'interaction sous transposition spectrale",
+      "definition": "La mise à l'échelle fréquentielle d'une copie d'un spectre déclaré permet d'évaluer une famille d'intervalles et de relever des minima locaux sur une grille fournie.",
+      "question": "Quels intervalles candidats minimisent localement le modèle sous les hypothèses de spectre et de gain retenues ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-312.md",
+          "heading": "Du spectre mesuré à l'écriture",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Même hauteur et même tenue, autre attaque",
+          "role": "course_document_or_documented_course_level; conditional mathematical extensions identified separately"
+        }
+      ],
+      "limits": [
+        "Transposition fréquentielle contrefactuelle; pas de modèle du changement réel de timbre avec la hauteur. Minima discrets intérieurs, pas d'optimum continu, pas de préférence perceptive ou prescription compositionnelle. Aucun rendu généré."
+      ],
+      "detectors": [
+        "spectral_pitch_context"
+      ],
+      "prerequisites": [
+        "audio.frequency_grid_projection",
+        "audio.conditional_spectral_roughness"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
     }
   ]
 }

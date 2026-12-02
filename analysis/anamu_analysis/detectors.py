@@ -801,7 +801,24 @@ def audio_gate_context(report):
     return result
 
 
+def spectral_pitch_context(report):
+    result=[]
+    for name,row in report['windows'].items():
+        model=row.get('spectral_model')
+        if not model or model['status']!='conditional_model':continue
+        result.append(finding('spectral_pitch_context','spectral_grid_projection',
+            ['audio.frequency_grid_projection'],{'window_id':name,'provenance':model['provenance'],
+                'grid_projections':model['grid_projections'],'excluded_ranks':model['excluded_ranks']},
+            limits=['local spectral peaks, not independent voices','grid fit does not establish tuning system']))
+        concepts=['audio.conditional_spectral_roughness','audio.erb_frequency_proximity']
+        if 'interval_scan' in model:concepts.append('audio.spectral_interval_scan')
+        result.append(finding('spectral_pitch_context','conditional_spectral_interaction',concepts,
+            dict(model,window_id=name),limits=model['interactions']['limits']))
+    return result
+
+
 DETECTORS = {
+    "spectral_pitch_context": spectral_pitch_context,
     "audio_gate_context": audio_gate_context,
     "audio_pair_context": audio_pair_context,
     "audio_midi_clock_context": audio_midi_clock_context,
@@ -824,6 +841,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
     for name, fn in DETECTORS.items():
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "spectral_pitch_context" and (audio_signal is None or not any(
+                row.get('spectral_model',{}).get('status')=='conditional_model' for row in audio_signal['windows'].values())):
+            execution.append({"id":name,"status":"blocked","reason":"Selected harmonic peak profile and explicit spectral model required"})
             continue
         if name == "audio_signal_context" and audio_signal is None:
             execution.append({"id":name,"status":"blocked","reason":"Decoded audio required"})
@@ -854,7 +875,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context"}:
+        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context"}:
             observations = fn(audio_signal)
         elif name == "score_notation_context":
             observations = fn(score_notation)

@@ -577,6 +577,10 @@ def markdown_report(report):
         projection=ar["midi_clock_projection"]
         if projection:
             lines.append(f"- Projection MIDI/audio: {projection['status']}; {projection.get('projected_attack_count',0)} attaques dans le signal fourni. Décalage déclaré, non estimé.")
+        for name,row in ar["windows"].items():
+            model=row.get("spectral_model")
+            if model and model["status"]=="conditional_model":
+                lines.append(f"- Modèle spectral {name}: {len(model['partial_data'])} pics sélectionnés, projections sur grilles et interactions conditionnelles; aucune conclusion d'écoute.")
     if report.get("score_notation"):
         score_report = report["score_notation"]
         score = score_report["score"]

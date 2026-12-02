@@ -203,6 +203,18 @@ def analyze_audio(path,spec=None,reference_path=None,midi_features=None):
         row={'sample_span':[a,b],'channel':item.get('channel'),'level':signal_level(z)}
         if 'bands_hz' in item:row['spectrum']=spectral_profile(z,sr,item['bands_hz'],item.get('nfft'))
         if 'fundamental_hz' in item:row['harmonics']=harmonic_profile(z,sr,item['fundamental_hz'],item.get('search_hz',10),item.get('harmonics',10),item.get('nfft'))
+        if 'spectral_model' in item:
+            from .spectral_pitch import partials_from_harmonic_profile, analyze_spectral_data
+            if 'harmonics' not in row:raise ValueError('Spectral model requires targeted harmonic peaks')
+            model=item['spectral_model']
+            partials,excluded=partials_from_harmonic_profile(row['harmonics'],model.get('min_relative_db',-50))
+            row['spectral_model']={'status':'no_selected_peaks','excluded_ranks':excluded}
+            if partials:
+                model_spec={k:model[k] for k in ('reference_hz','divisions','scan_offsets_cents','second_gain') if k in model}
+                model_spec.update(partials=partials,fundamental_hz=row['harmonics']['fundamental_peak_hz'],
+                    provenance={'audio_sha256':metadata['sha256'],'sample_span':[a,b],'channel':item.get('channel'),
+                                'kind':'selected local peaks, amplitude relative to targeted fundamental'})
+                row['spectral_model']=dict(analyze_spectral_data(model_spec),status='conditional_model',excluded_ranks=excluded)
         windows[name]=row
     for item in spec.get('transitions',[]):
         name=item['id'];z=channels(x,item.get('channel'))
