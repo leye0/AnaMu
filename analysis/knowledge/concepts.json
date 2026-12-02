@@ -3682,6 +3682,110 @@
         "sound.masking",
         "sound.velocity"
       ]
+    },
+    {
+      "id": "audio.corresponding_signal_residual",
+      "name": "Contraste numérique entre signaux correspondants",
+      "definition": "Des signaux à RMS voisins peuvent différer localement en spectre et en forme d'onde. Le résidu de soustraction quantifie leur différence, sans prouver l'identité d'une source retirée.",
+      "question": "Dans des fenêtres explicitement correspondantes, quelle part du contraste est décrite par un gain scalaire et quelles différences spectrales subsistent ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Même vélocité MIDI, présence différente dans le mix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Deux entrées décodées au même taux, fenêtres de même longueur et canaux explicitement choisis. Aucun recalage, correction de gain ou séparation de sources automatique. Le résidu comprend notamment les différences d'encodage; le recouvrement spectral normalisé n'est ni une mesure de masquage ni une probabilité de détection."
+      ],
+      "detectors": [
+        "audio_pair_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy",
+        "audio.spectral_distribution"
+      ],
+      "distinguish_from": [
+        "sound.masking",
+        "audio.level_and_spectrum_contrast"
+      ]
+    },
+    {
+      "id": "audio.sum_energy_interaction",
+      "name": "Interaction énergétique de signaux superposés et gain conditionnel",
+      "definition": "La puissance de la somme comprend les puissances individuelles et le double produit moyen. Un objectif de RMS ne détermine pas nécessairement un gain unique du second signal.",
+      "question": "Quel terme croisé explique la puissance totale, et quels gains non négatifs satisfont une cible de puissance explicitement fixée ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Égaliser le total sans régler la place du thème",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Calcul algébrique sur deux tableaux numériques correspondants, y compris une décomposition référence + résidu. Les deux solutions positives éventuelles restent candidates; pas de sonie, balance de rôles, identité de source ou rendu généré. Un résidu n'est pas une piste isolée."
+      ],
+      "detectors": [
+        "audio_pair_context"
+      ],
+      "prerequisites": [
+        "audio.corresponding_signal_residual"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
+    },
+    {
+      "id": "audio.midi_clock_projection",
+      "name": "Projection déclarée de l'horloge MIDI dans le signal",
+      "definition": "La carte de tempo PPQ définit des dates nominales de commandes. Un décalage temporel fourni permet de projeter ces dates dans les échantillons audio, sans les assimiler aux attaques acoustiques.",
+      "question": "Quels événements et dates nominales sont présents dans la fenêtre décodée, et quelles mesures du signal entourent ces dates sous l'alignement déclaré ?",
+      "requires": [
+        "audio",
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-507.md",
+          "heading": "Q1 — Une attaque avancée dans la session peut produire un unisson à l'écoute",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Décalage et éventuelles couches fournis explicitement; carte tempo SMF exacte, conventions de tempo initial signalées, conflits bloqués. Relâchements seulement si appariements non ambigus. Pas d'estimation d'alignement, détection d'attaque acoustique ou attribution de l'énergie à une voix. Dates hors signal comptées séparément."
+      ],
+      "detectors": [
+        "audio_midi_clock_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy",
+        "rhythm.notated_grid"
+      ],
+      "distinguish_from": [
+        "audio.relative_envelope_transition",
+        "rhythm.metric_clock_relation"
+      ]
     }
   ]
 }

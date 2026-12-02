@@ -275,3 +275,14 @@ python -m anamu_analysis analyse piece.mid --audio piece.mp3 --audio-spec fenetr
 ```
 
 Les indices d'échantillons audio sont distincts des ticks MIDI; aucun alignement implicite. Les résultats numériques n'établissent ni sonie, ni fusion, ni masquage, ni geste. Voir [exécution de l'étude d'attaque](examples/audio-envelope-execution.md).
+
+#### Comparer deux rendus et projeter une horloge MIDI déclarée
+
+```sh
+python -m anamu_analysis audio-study candidat.mp3 --reference temoin.mp3 --midi source.mid --midi-profile gm1 --spec comparaison.json
+python -m anamu_analysis analyse source.mid --audio candidat.mp3 --audio-reference temoin.mp3 --audio-spec comparaison.json --midi-profile gm1
+```
+
+Les options MIDI et référence sont indépendantes. Dans le JSON, `paired_windows` contient des objets avec `id`, `candidate_seconds`, `reference_seconds`, canaux optionnels `candidate_channel` et `reference_channel`, `bands_hz` et `nfft`. Les fenêtres doivent avoir exactement le même nombre d'échantillons et les mêmes taux/canaux sélectionnés. Le résidu est la différence numérique, pas une piste d'instrument. L'option `residual_gain_target_mean_square` demande les gains non négatifs qui atteignent la puissance cible avec référence fixée et résidu numérique; aucun signal n'est rendu. La primitive commune `support_gain_candidates` accepte aussi deux pistes explicitement fournies, sans inférer leur identité.
+
+`midi_clock` contient `audio_seconds_at_midi_tick_zero` (décalage déclaré, non estimé), `layers` optionnel (paires piste/canal base zéro), `channel` audio optionnel, `before_ms` et `after_ms`. La mesure reste celle du mix autour des commandes nominales. Le moteur ne déduit pas les attaques entendues ni la correspondance entre voix. Voir [exécution sur les deux rendus orchestraux](examples/audio-mix-clock-execution.md).

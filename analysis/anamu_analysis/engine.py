@@ -11,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -47,15 +47,15 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
                               "adapter_status":"restricted_linear_musicxml"}
     audio_signal = None
     supplied_audio = (extra_inputs or {}).get("audio")
-    if audio_spec is not None and not supplied_audio:
-        raise ValueError("Audio specification requires an audio input")
+    if (audio_spec is not None or audio_reference is not None) and not supplied_audio:
+        raise ValueError("Audio specification or reference requires a primary audio input")
     if supplied_audio:
         from .audio_relations import analyze_audio
         spec = None
         if audio_spec is not None:
             spec_raw = Path(audio_spec).read_bytes()
             spec = json.loads(spec_raw)
-        audio_signal = analyze_audio(supplied_audio,spec)
+        audio_signal = analyze_audio(supplied_audio,spec,audio_reference,features)
         audio_signal["spec_sha256"] = sha256(spec_raw) if audio_spec is not None else None
         modalities["audio"] = {"state":"parsed","sha256":audio_signal["audio"]["sha256"],
                               "adapter_status":"decoded_pcm_signal_observations"}
@@ -572,6 +572,11 @@ def markdown_report(report):
             "Les coordonnées audio sont des indices d'échantillons, indépendants des ticks MIDI. Aucun masquage, sonie ou fonction perceptive établi."]
         for name,row in ar["transitions"].items():
             lines.append(f"- {name}: {row['direction']}, {row['status']}, durée {row['duration_seconds']} s.")
+        for row in ar["paired_windows"]:
+            lines.append(f"- Comparaison audio {row['id']}: rapport RMS candidat/référence {row['candidate_to_reference_rms_db']} dB; résidu/référence {row['residual_to_reference_rms_db']} dB. Le résidu n'est pas une piste isolée.")
+        projection=ar["midi_clock_projection"]
+        if projection:
+            lines.append(f"- Projection MIDI/audio: {projection['status']}; {projection.get('projected_attack_count',0)} attaques dans le signal fourni. Décalage déclaré, non estimé.")
     if report.get("score_notation"):
         score_report = report["score_notation"]
         score = score_report["score"]

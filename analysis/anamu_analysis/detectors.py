@@ -771,7 +771,25 @@ def audio_signal_context(report):
     return result
 
 
+def audio_pair_context(report):
+    result=[]
+    for row in report['paired_windows']:
+        concepts=['audio.corresponding_signal_residual','audio.sum_energy_interaction']
+        result.append(finding('audio_pair_context','paired_audio_relation',concepts,
+            dict(row,reference_sha256=report['reference_audio']['sha256'],candidate_sha256=report['audio']['sha256']),
+            limits=row['limits']))
+    return result
+
+
+def audio_midi_clock_context(report):
+    row=report['midi_clock_projection']
+    return [finding('audio_midi_clock_context','projected_midi_clock',
+        ['audio.midi_clock_projection'],row,limits=['automatic alignment','acoustic onset','source attribution','perceptual timing'])]
+
+
 DETECTORS = {
+    "audio_pair_context": audio_pair_context,
+    "audio_midi_clock_context": audio_midi_clock_context,
     "audio_signal_context": audio_signal_context,
     "score_notation_context": score_notation_context,
     "percussion_context": percussion_context, "performance_setup_context": performance_setup_context,
@@ -795,6 +813,14 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name == "audio_signal_context" and audio_signal is None:
             execution.append({"id":name,"status":"blocked","reason":"Decoded audio required"})
             continue
+        if name == "audio_pair_context" and (audio_signal is None or not audio_signal.get('paired_windows')):
+            execution.append({"id":name,"status":"blocked","reason":"Explicit corresponding audio windows and reference required"})
+            continue
+        if name == "audio_midi_clock_context" and (audio_signal is None or not audio_signal.get('midi_clock_projection') or
+                audio_signal['midi_clock_projection']['status']!='projected_under_declared_offset'):
+            reason = (audio_signal or {}).get('midi_clock_projection') or {}
+            execution.append({"id":name,"status":"blocked","reason":reason.get('status','Explicit MIDI clock projection required')})
+            continue
         if name == "score_notation_context" and score_notation is None:
             execution.append({"id":name,"status":"blocked","reason":"Supported MusicXML score required"})
             continue
@@ -810,7 +836,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        if name == "audio_signal_context":
+        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context"}:
             observations = fn(audio_signal)
         elif name == "score_notation_context":
             observations = fn(score_notation)

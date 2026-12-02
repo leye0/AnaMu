@@ -195,7 +195,7 @@ def compare_profiles(a,b):
     return result
 
 
-def analyze_audio(path,spec=None):
+def analyze_audio(path,spec=None,reference_path=None,midi_features=None):
     x,sr,metadata=decode_audio(path);spec=spec or {};windows={};transitions={}
     for item in spec.get('windows',[]):
         name=item['id'];a,b=bounds(item['seconds'],sr,len(x));z=channels(x,item.get('channel'))[a:b]
@@ -212,7 +212,19 @@ def analyze_audio(path,spec=None):
     comparisons=[{'windows':[a,b],'relations':compare_profiles(windows[a],windows[b])} for a,b in spec.get('compare_windows',[])]
     # Fixed non-overlapping one-second overview; last segment explicitly shorter.
     overview=[{'sample_span':[a,min(a+sr,len(x))],'level':signal_level(x[a:a+sr])} for a in range(0,len(x),sr)]
+    paired=[];reference_metadata=None;projection=None
+    if reference_path is not None:
+        from .audio_comparison import compare_audio_inputs
+        ref,ref_sr,reference_metadata=decode_audio(reference_path)
+        paired=compare_audio_inputs(x,ref,sr,ref_sr,spec.get('paired_windows',[]))
+    elif spec.get('paired_windows'):
+        raise ValueError('Paired windows require a reference audio input')
+    if 'midi_clock' in spec:
+        from .audio_comparison import project_midi_clock
+        if midi_features is None:raise ValueError('MIDI clock projection requires a MIDI input')
+        projection=project_midi_clock(midi_features,x,sr,spec['midi_clock'])
     return {'audio':metadata,'overall_level':signal_level(x),'overview':overview,'windows':windows,'transitions':transitions,
+            'reference_audio':reference_metadata,'paired_windows':paired,'midi_clock_projection':projection,
             'comparisons':comparisons,'spec':spec,'limits':['No SPL calibration, loudness, auditory masking, fusion, instrument identity or acoustic onset inferred.',
                 'A harmonic search uses supplied target and local spectral peaks, not isolated-source proof.',
                 'Sample windows refer to decoded input, not implicitly to MIDI or original recording time.']}
