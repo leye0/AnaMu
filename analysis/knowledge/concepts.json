@@ -1307,6 +1307,49 @@
       ]
     },
     {
+      "id": "rhythm.performance_timing_profile",
+      "name": "Placement de performance, dispersion et correspondances métriques partielles",
+      "definition": "Évaluer une série d'attaques par rapport à une grille explicite sans la quantifier, conserver les affectations équidistantes et collisions, séparer la dispersion par phase et la relation entre attaques de couches partageant une case non ambiguë.",
+      "question": "Quels écarts sont récurrents par position, quelle variabilité subsiste et quels rapprochements entre attaques restent possibles sans fusion arbitraire ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "Trois batteurs, le même motif à 105 BPM",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "Écoute à l’aveugle : conserver le placement ou le quantifier ?",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Région de signature /4 explicite, grille de double-croches, ancrage sur la signature; un voisinage de case ne prouve pas l'appui voulu. Les queues partielles sont conservées.",
+        "Affectations équidistantes exclues des statistiques ponctuelles et des correspondances; occupations multiples conservées mais non appariées. Les phases agrégées n'établissent pas un hypermètre.",
+        "Les touches du canal 9 sont des partitions brutes sans mapping implicite; aucune mesure acoustique, intention ou qualité du groove déduite."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming",
+        "rhythm.interlayer_timing",
+        "rhythm.subdivision_alternatives"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
