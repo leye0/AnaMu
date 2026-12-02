@@ -56,7 +56,7 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
            for _,ns in raw for x,y in zip(ns,ns[1:])):
         return blocked('non_monophonic_run')
     projected = [[dict(n,midi_key=n[axis]) for n in ns] for _,ns in raw]
-    windows = sum(sum(max(0,len(ns)-length+1) for length in range(min_attacks,max_attacks+1))
+    windows = sum(sum(max(0,len(ns)-length+1) for length in range(min_attacks,min(max_attacks,len(ns))+1))
                   for ns in projected)
     if windows>max_windows:
         return blocked('window_budget',window_count=windows)
@@ -109,7 +109,7 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
             lookup[ri,start,length]=(fid,len(members));members.append(member)
         shape,_=_canonical(tuple((v>0)-(v<0) for v in intervals))
         families.append({'family_index':fid,'attack_count':length,'intervals_canonical':list(intervals),
-                         'gap_proportions':list(gaps),'occurrences':members,
+                         'gap_proportions':list(gaps),'reference_member_index':0,'occurrences':members,
                          'independent_occurrence_count':len(independent),
                          'distinct_lines':sorted({m['line'] for m in members}),
                          'distinct_pitches_in_reference':len({n['midi_key'] for n in reference}),
@@ -144,6 +144,7 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
     return dict(scope,status='observed',window_count=windows,eligible_windows=eligible,
                 memberships=memberships,families=families,containment_edges=edges,
                 closed_family_count=sum(f['closed_within_search_bounds'] for f in families),
+                max_extent_family_count=sum(f['attack_count']==max_attacks for f in families),
                 limits=['no motif boundaries, thematic rank, causal descent or perceptual identity established',
                         'exact affine pitch/time only; no insertion, omission or retrograde in membership',
                         'closure is relative to configured attack lengths and encoded runs'])
