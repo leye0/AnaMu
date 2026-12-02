@@ -6412,6 +6412,105 @@
         "motif.thematic_identity",
         "motif.notated_family_axes"
       ]
+    },
+    {
+      "id": "voices.aligned_note_against_note",
+      "name": "Contrepoint note contre note et alignement des attaques",
+      "definition": "Une suite maximale de coattaques consécutives de deux lignes explicites peut être comparée en séparant les durées, la consonance relative, les mouvements, les ambitus et les arrivées. Un alignement 1:1 n'est pas à lui seul la première espèce.",
+      "question": "Les deux lignes avancent-elles note contre note, et que montrent leurs rencontres et leurs mouvements ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Plan pédagogique public (résumé original)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Coattaques dans des lignes monophoniques de source, sans cantus désigné ni verdict d'espèce.",
+        "Consonance conventionnelle de paire, sans graphie ni évaluation de la texture entière."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "voices.rhythmic_relation"
+      ],
+      "distinguish_from": [
+        "voices.polyphonic_rhythmic_roles"
+      ]
+    },
+    {
+      "id": "voices.modal_endpoint_evidence",
+      "name": "Collections diatoniques, fins de voix et ambitus modaux candidats",
+      "definition": "Les rotations d'une collection diatonique partagent les mêmes hauteurs mais non le centre. Les pertes de collection par attaque et durée, les fins et interruptions de chaque ligne, l'ambitus et les approches des notes finales sont des preuves séparées.",
+      "question": "Quelles rotations diatoniques sont compatibles avec la matière et quels centres reçoivent l'appui des fins de voix ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Q2 — Centre modal, finales et inflexions : éviter la lecture fonctionnelle automatique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Rotations modernes, non certification d'un mode Renaissance, d'une finalis historique, d'un tactus ou de musica ficta.",
+        "Les fins MIDI ne sont pas des fins de phrase; toutes les rotations des meilleures collections selon attaques ou durées sont conservées."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "voices.articulation_boundaries"
+      ],
+      "distinguish_from": [
+        "voices.clausula_geometry"
+      ]
+    },
+    {
+      "id": "voices.attack_sampled_envelope",
+      "name": "Trajectoire de l'enveloppe polyphonique aux attaques",
+      "definition": "L'ambitus simultané, l'effectif actif, les classes et les adjacences chromatiques sont observés à chaque attaque avec les notes déjà tenues. Une convergence des lignes extrêmes opposées se distingue d'une variation d'effectif, d'un changement d'identité des extrêmes et d'une translation.",
+      "question": "Quelles trajectoires de registre et de densité les lignes réalisent-elles ensemble, et quels changements proviennent de leur inventaire plutôt que de leur mouvement ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-350.md",
+          "heading": "Q3 — Asynchronie, accumulation et texture globale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-350.md",
+          "heading": "Polyphonie précisément écrite, lignes peu discernables — Ligeti",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Échantillonnage aux attaques, non enveloppe acoustique continue; intervalles de silence total conservés.",
+        "Aucune attribution de micropolyphonie, liberté temporelle, perception ni intention stylistique depuis les seules commandes MIDI."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.aligned_note_against_note"
+      ]
     }
   ]
 }
