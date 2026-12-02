@@ -4758,6 +4758,58 @@
       ]
     },
     {
+      "id": "harmony.minor_collection_context",
+      "name": "Degrés du mineur et emprunts parallèles dans des fenêtres de référence",
+      "definition": "Les accords observés entre deux arrivées de même cible et mode, ou entre un premier appui tonique et une arrivée, peuvent être confrontés aux degrés des collections majeure, mineure naturelle, harmonique et mélodique ascendante. Un degré haussé du mineur et un emprunt à son parallèle sont distingués des simples notes extérieures. Les septièmes sans quinte constituent des hypothèses séparées.",
+      "question": "Quels degrés sont compatibles avec le contexte local, quels accords nécessitent une inflexion du mineur, et lesquels soutiennent une lecture d'emprunt au parallèle sans établir un autre centre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-114.md",
+          "heading": "Apprentissage 1 — Dominante majeure dans une cadence mineure",
+          "role": "course_document; raised leading tone in minor"
+        },
+        {
+          "path": "docs/courses/berklee/HR-114.md",
+          "heading": "Apprentissage 2 — Contraste de couleur autour de VI en mineur",
+          "role": "course_document; diatonic VI negative case"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Même phrase, la ou la bémol au IV",
+          "role": "course_document; parallel minor controlled contrast"
+        },
+        {
+          "path": "docs/courses/mcgill/MUSP-140.md",
+          "heading": "Sources et matière accessible",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Apprentissage 1 — Sixte napolitaine en mode mineur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Ancrages de coattaques GM1 de trois classes au moins, écart maximal quatre noires, fenêtre maximale 32 noires, budget 4096. Une septième de dominante exacte ou sans quinte au grave mène à une tonique majeure/mineure triadique ou septième exacte en position fondamentale. Toute arrivée reconnue de cible/mode différent coupe la continuité; une dominante appliquée peut donc empêcher une fenêtre. Les étiquettes requièrent classes de hauteurs et classe de basse actives identiques à la coattaque. Les degrés tertiaires exacts et les septièmes avec seule quinte omise sont séparés; la collection mélodique ascendante ne prouve pas un mouvement ascendant. Aucun centre établi, graphie, fonction, modulation ni perception déduite.",
+        "Voie complémentaire tonal_mode_relations : compare deux triades de tonique identique avec au moins une arrivée de dominante (triade ou septième), au plus huit arêtes et quatre noires par écart. Elle conserve les arrivées concurrentes à l'intérieur de la fenêtre au lieu de les utiliser comme frontière obligatoire, compare séparément les coattaques et les classes actives, et ne certifie ni mode ni fonction. La voie stricte minor_context conserve son contrat original.",
+        "La collection mélodique ascendante est représentée; le parcours tonal_mode_relations n'a pas observé de sixte haussée distinctive dans les exemples mineurs. Les mêmes événements utilisés par les deux voies ne comptent pas comme deux preuves indépendantes."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.modal_mixture",
+        "harmony.extended_dominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.melodic_role_against_background"
+      ]
+    },
+    {
       "id": "harmony.predominant_path",
       "name": "Préparation de dominante par ii ou IV",
       "definition": "Les collections de ii ou IV, triades ou septièmes des modes majeur et mineur naturel, peuvent préparer la dominante d’un centre candidat. Une arrivée locale sur un accord peut simultanément préparer une autre destination.",
@@ -4898,53 +4950,6 @@
       ],
       "distinguish_from": [
         "harmony.cadence"
-      ]
-    },
-    {
-      "id": "harmony.minor_variant_context",
-      "name": "Degrés variables et variantes du mineur dans un contexte tonal",
-      "definition": "Dans un contexte compatible avec une tonique mineure, les sixième et septième degrés peuvent varier selon les besoins harmoniques et mélodiques. Les accords compatibles avec le mineur naturel, harmonique ou la collection mélodique ascendante ne constituent pas trois tonalités distinctes. Le VI majeur peut appartenir au mineur sans emprunt au majeur parallèle.",
-      "question": "Quels degrés, renversements, variantes de collection et appuis de dominante sont compatibles avec le passage, et quelles lectures restent concurrentes ?",
-      "requires": [
-        "midi"
-      ],
-      "sources": [
-        {
-          "path": "docs/courses/berklee/HR-114.md",
-          "heading": "Apprentissage 1 — Dominante majeure dans une cadence mineure",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/berklee/HR-114.md",
-          "heading": "Apprentissage 2 — Contraste de couleur autour de VI en mineur",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/mcgill/MUSP-140.md",
-          "heading": "Sources et matière accessible",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/mcgill/MUTH-151.md",
-          "heading": "Apprentissage 1 — Sixte napolitaine en mode mineur",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        }
-      ],
-      "limits": [
-        "Comparaison d'accords exacts aux collections des trois variantes, pas une analyse des gammes mélodiques ascendantes/descendantes ni une affirmation que toutes les notes appartiennent à la même gamme. Les sixième/septième degrés ne sont que des classes relatives à la tonique proposée.",
-        "Deux triades de même tonique candidate avec au moins une arrivée V–i compatible, ancrages d'attaques simultanées, au plus huit arêtes et quatre noires par écart; notes actives et coattaques distinguées. Les autres arrivées restent concurrentes; centre, graphie et voix non certifiés.",
-        "La collection mélodique ascendante est représentée; aucune réalisation qui la distingue positivement par le degré 6 haussé n'a été validée dans ce lot."
-      ],
-      "detectors": [
-        "jazz_voicing_context"
-      ],
-      "prerequisites": [
-        "harmony.function",
-        "harmony.dominant_continuation"
-      ],
-      "distinguish_from": [
-        "harmony.modal_mixture",
-        "harmony.modulation"
       ]
     },
     {
