@@ -1,0 +1,187 @@
+"""Functional formula candidates and multi-chord transposition relations.
+
+The small operational vocabulary is not a transcription of Beaudet's catalogue.
+Observation and structural substitution evidence remain separate.
+"""
+from collections import defaultdict
+from .functional_units import clear
+from .tonal_relations import dominant_roots
+
+FORMULAS = {
+    'predominant_dominant_tonic': (2,5,1),
+    'subdominant_dominant_tonic': (4,5,1),
+    'tonic_subdominant_return': (1,4,5,1),
+    'tonic_supertonic_return': (1,2,5,1),
+    'tonic_submediant_cycle': (1,6,2,5,1),
+    'submediant_cycle': (6,2,5,1),
+    'double_predominant_return': (4,2,5,1),
+    'tonic_double_predominant_return': (1,4,2,5,1),
+    'submediant_to_dominant': (6,5,1),
+}
+MAX_ANCHORS = 4096
+MAX_OCCURRENCES = 4096
+MAX_SEQUENCE_LENGTH = 6
+
+
+def shape(anchor):
+    if not clear(anchor):
+        return None
+    root = anchor['root_pc']
+    return tuple(sorted({(k-root)%12 for k in anchor['keys']}))
+
+
+def evidence(anchor):
+    return {k:anchor[k] for k in ('tick','attack_group_index','root_pc','keys',
+                                   'active_keys','note_ids','held_note_ids')}
+
+
+def formula_match(unit, name, pattern):
+    """Match a terminal-aligned suffix, with explicit per-position evidence.
+
+    No arbitrary skipped events, inferred chords, or cross-unit key choice.
+    An open V is a truncated template, not an invented tonic event.
+    """
+    terminal = unit.get('terminal')
+    if terminal not in ('tonic_arrival','deceptive','open_dominant'):
+        return None
+    expected = pattern[:-1] if terminal=='open_dominant' else pattern
+    if len(expected)<3:
+        return None
+    slots=unit['structural_slot_options'][-len(expected):]
+    rows=unit['rows'][-len(expected):]
+    if len(slots)!=len(expected) or rows[-1 if terminal=='open_dominant' else -2]['anchor_index']!=unit['principal_dominant_index']:
+        return None
+    matched=[]
+    for slot,row,d in zip(slots,rows,expected):
+        if d in slot['observed_degree_options']:
+            basis='observed_degree'
+        elif d in slot['substitution_slot_options']:
+            basis='structural_substitution'
+        else:
+            return None
+        a=row['anchor']
+        matched.append({'anchor_index':row['anchor_index'],'expected_degree':d,'basis':basis,
+                        'observed_degrees':slot['observed_degree_options'],
+                        'substitution_options':slot['substitution_slot_options'],
+                        'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
+                        'degree_readings':row['degree_readings'],'anchor':a})
+    if terminal=='deceptive' and matched[-1]['basis']!='structural_substitution':
+        return None
+    return {'kind':'harmonic_formula_candidate','name':name,'template_degrees':list(pattern),
+            'realized_degrees':list(expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
+            'terminal':terminal,'span_ticks':[matched[0]['anchor']['tick'],matched[-1]['anchor']['tick']],
+            'positions':matched,'unit_indices':[unit['start_index'],unit['end_index']],
+            'nested_arrivals':unit['nested_local_arrivals'],
+            'interventions':unit['interventions'], 'catalogue_identity':'not_established'}
+
+
+def formula_candidates(units):
+    found={}
+    for u in units['relations']:
+        for name,pattern in FORMULAS.items():
+            r=formula_match(u,name,pattern)
+            if r:
+                key=(name,r['tonic_pc'],r['mode'],r['terminal'],tuple(p['anchor_index'] for p in r['positions']))
+                if key not in found:
+                    found[key]=r
+                else:
+                    found[key].setdefault('alternative_unit_indices',[]).append(r['unit_indices'])
+    return list(found.values())
+
+
+def formula_recurrences(formulas):
+    """Compare consecutive realizations; one shared boundary anchor is allowed."""
+    groups=defaultdict(list)
+    for f in formulas:
+        groups[f['name']].append(f)
+    for name,group in groups.items():
+        group.sort(key=lambda f:f['span_ticks'])
+        # Consecutive non-overlapping matches, not every quadratic pair.
+        prior=None
+        for b in group:
+            if prior is None:
+                prior=b;continue
+            a=prior
+            if a['positions'][-1]['anchor_index']>b['positions'][0]['anchor_index']:
+                continue
+            aa,bb=a['positions'],b['positions']
+            paired=list(zip(aa,bb))
+            yield {'kind':'harmonic_formula_recurrence','name':name,'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
+                   'first':a,'second':b,'tonic_displacement_pc':(b['tonic_pc']-a['tonic_pc'])%12,
+                   'mode_changed':a['mode']!=b['mode'],'terminal_changed':a['terminal']!=b['terminal'],
+                   'shared_boundary_anchor':aa[-1]['anchor_index']==bb[0]['anchor_index'],
+                   'unrealized_template_tail_first':a['template_degrees'][len(aa):],
+                   'unrealized_template_tail_second':b['template_degrees'][len(bb):],
+                   'changed_structural_realizations':[p['expected_degree'] for p,q in paired if p['basis']!=q['basis'] or p['observed_degrees']!=q['observed_degrees']],
+                   'changed_relative_bass_degrees':[p['expected_degree'] for p,q in paired if p['bass_relative_pc']!=q['bass_relative_pc']],
+                   'changed_relative_sonorities':[p['expected_degree'] for p,q in paired if
+                       {(k-a['tonic_pc'])%12 for k in p['anchor']['keys']} != {(k-b['tonic_pc'])%12 for k in q['anchor']['keys']}],
+                   'onset_profiles_equal':[p['anchor']['tick']-aa[0]['anchor']['tick'] for p in aa]==[q['anchor']['tick']-bb[0]['anchor']['tick'] for q in bb],
+                   'aligned_onset_profiles_equal':[p['anchor']['tick']-aa[0]['anchor']['tick'] for p,q in paired]==[q['anchor']['tick']-bb[0]['anchor']['tick'] for p,q in paired],
+                   'phrase_or_perceptual_identity':'not_established'}
+            prior=b
+
+
+def sequence_candidates(anchors, ppq, max_gap_quarters=4):
+    """Adjacent multi-sonority model and reproduction, not one-chord planing.
+
+    Exact transposition of bass-anchored collections; compare internal timing and
+    registered bass, without asserting inferred voice identity or a tonal key.
+    Fifth-cycle-only models need temporal symmetry and at least two shapes or
+    actual dominant-seventh-to-fifth bass motion inside the model.
+    """
+    shapes=[shape(a) for a in anchors]
+    roots=[a['root_pc'] for a in anchors]
+    ticks=[a['tick'] for a in anchors]
+    linked=[0<b-a<=ppq*max_gap_quarters for a,b in zip(ticks,ticks[1:])]
+    for n in range(2,MAX_SEQUENCE_LENGTH+1):
+        for i in range(len(anchors)-2*n+1):
+            j=i+n; end=j+n
+            if not all(linked[i:end-1]) or None in shapes[i:end]:
+                continue
+            if shapes[i:j]!=shapes[j:end] or len(set(roots[i:j]))<2:
+                continue
+            shift=(roots[j]-roots[i])%12
+            if not shift or any((roots[k+n]-roots[k])%12!=shift for k in range(i,j)):
+                continue
+            steps=[(roots[k+1]-roots[k])%12 for k in range(i,j-1)]
+            fifth_only=all(s in (5,7) for s in steps)
+            timing=[ticks[k]-ticks[i] for k in range(i,j)]==[ticks[k]-ticks[j] for k in range(j,end)]
+            dominant_edges=[k for k in range(i,j-1) if any(q=='seventh' and (r+5)%12==roots[k+1]
+                            for r,q in dominant_roots(anchors[k]['keys']))]
+            if fifth_only and (not timing or (len(set(shapes[i:j]))==1 and not dominant_edges)):
+                continue
+            # Do not repeat the same shifted block when it is just the suffix
+            # of a longer equal-shift run of this model length.
+            if i>=n and all(linked[i-n:j-1]) and shapes[i-n:i]==shapes[i:j] and all((roots[k+n]-roots[k])%12==shift for k in range(i-n,i)):
+                continue
+            k=end
+            while k+n<=len(anchors) and all(linked[k-1:k+n-1]) and shapes[k:k+n]==shapes[i:j] and all((roots[t]-roots[t-n])%12==shift for t in range(k,k+n)):
+                k+=n
+            blocks=[anchors[t:t+n] for t in range(i,k,n)]
+            bass_moves=[[min(y['keys'])-min(x['keys']) for x,y in zip(a,b)] for a,b in zip(blocks,blocks[1:])]
+            yield {'kind':'multi_sonority_sequence_candidate','span_ticks':[ticks[i],ticks[k-1]],
+                   'model_size':n,'model_bass_pc_steps':steps,'reproduction_shift_pc':shift,
+                   'model_has_dominant_seventh_fifth_edges':dominant_edges,'fifth_only':fifth_only,
+                   'internal_onset_profiles':[ [a['tick']-block[0]['tick'] for a in block] for block in blocks],
+                   'first_reproduction_timing_equal':timing,'registered_bass_displacements':bass_moves,
+                   'blocks':[[evidence(a) for a in block] for block in blocks],
+                   'tonal_sequence_type_and_modulation':'not_established'}
+
+
+def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4):
+    if ppq<=0 or max_gap_quarters<=0:
+        raise ValueError('Positive PPQ and horizon required')
+    if len(anchors)>MAX_ANCHORS or units['status']!='observed':
+        return {'status':'blocked_input_scope','anchor_count':len(anchors),'relations':[]}
+    formulas=formula_candidates(units)
+    if len(formulas)>MAX_OCCURRENCES:
+        return {'status':'blocked_formula_budget','anchor_count':len(anchors),'relations':[]}
+    relations=list(formulas)
+    for group in (formula_recurrences(formulas),sequence_candidates(anchors,ppq,max_gap_quarters)):
+        for r in group:
+            relations.append(r)
+            if len(relations)>MAX_OCCURRENCES:
+                return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
+    return {'status':'observed','anchor_count':len(anchors),'formula_count':len(formulas),
+            'max_gap_quarters':max_gap_quarters,'relations':relations}

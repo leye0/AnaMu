@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from .pitch_class_relations import pitch_classes, collection_relation, transform
 from .tonal_relations import tendency_motion
+from .tonal_context import TONAL_SCALE_VARIANTS
 from .formal_observations import formal_observations
 
 # Required shell, optional fifth, possible extensions (pitch classes, not spelling).
@@ -17,12 +18,12 @@ QUALITIES = {
     'minor_triad': ((0,3),7,()),
 }
 SCALES = {
-    'ionian': (0,2,4,5,7,9,11), 'dorian': (0,2,3,5,7,9,10),
+    'ionian': TONAL_SCALE_VARIANTS['major'], 'dorian': (0,2,3,5,7,9,10),
     'phrygian': (0,1,3,5,7,8,10), 'lydian': (0,2,4,6,7,9,11),
-    'mixolydian': (0,2,4,5,7,9,10), 'aeolian': (0,2,3,5,7,8,10),
-    'locrian': (0,1,3,5,6,8,10), 'melodic_minor': (0,2,3,5,7,9,11),
+    'mixolydian': (0,2,4,5,7,9,10), 'aeolian': TONAL_SCALE_VARIANTS['natural_minor'],
+    'locrian': (0,1,3,5,6,8,10), 'melodic_minor': TONAL_SCALE_VARIANTS['melodic_minor'],
     'lydian_dominant': (0,2,4,6,7,9,10), 'altered': (0,1,3,4,6,8,10),
-    'harmonic_minor': (0,2,3,5,7,8,11), 'whole_tone': (0,2,4,6,8,10),
+    'harmonic_minor': TONAL_SCALE_VARIANTS['harmonic_minor'], 'whole_tone': (0,2,4,6,8,10),
     'octatonic_half_whole': (0,1,3,4,6,7,9,10),
     'octatonic_whole_half': (0,2,3,5,6,8,9,11),
 }
