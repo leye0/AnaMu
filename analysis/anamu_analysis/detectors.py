@@ -32,7 +32,7 @@ from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
-from .grouping_transitions import accent_grid_profiles, metric_grouping_observations
+from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
@@ -700,8 +700,14 @@ def rhythmic_context(features):
     for relation in metric_grouping_observations(rows):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.metric_grouping_change"],
             relation, relation["span_ticks"], candidates=relation["reading_pairs"],
-            limits=["strict velocity-tier support on a fully occupied grid, not a perceived accent",
+            limits=["attack positions and strict observed velocity-tier support; missing slots are not weak accents",
                 "same tick dates do not establish physical tempo equality", "binary/ternary exchange is not proof of a notated or perceived hemiola"]))
+    for relation in metric_grouping_context(rows):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.metric_grouping_change"],
+            relation, relation["span_ticks"], candidates=relation["layers"],
+            limits=["source-layer candidates are not established perceptual groupings",
+                "nested readings may be different hierarchical levels; non-nested readings are not proof of polymeter",
+                "off-grid and sparse velocity-tier-only profiles excluded from interlayer comparison"]))
     for relation in interlayer_observations(rows):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
