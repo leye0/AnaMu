@@ -6009,6 +6009,96 @@
       "distinguish_from": [
         "form.local_linear_reduction"
       ]
+    },
+    {
+      "id": "motif.family_variation_bridges",
+      "name": "Passerelles de variation entre familles motiviques autonomes",
+      "definition": "Des familles définies par des invariants stricts peuvent partager une grille d'appuis même si une tête change de durée ou si des attaques sont insérées entre ces appuis. Les relations sont conservées indépendamment des appartenances.",
+      "question": "Quels candidats isolés prolongent une famille par une modification de tête, et quelles familles courtes et densifiées préservent les mêmes appuis sous transformation ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Familles fermées relatives au périmètre de découverte stricte ; comparaison de leurs premiers représentants, pas de reclassement des occurrences ni de transitivité causale.",
+        "Variantes de tête : cinq attaques au minimum par défaut ; même nombre d'attaques, hauteur affine exacte et grille proportionnelle à partir de la deuxième attaque ; première note contiguë à la seconde dans les deux réalisations. Candidat éventuellement isolé ; chevauchements des événements explicités.",
+        "Densification : même premier appui, correspondance intégrale des attaques de la famille courte par transformation affine ; au moins une insertion interne, longueur de la famille longue au plus double ; toutes les alternatives et au moins une paire de membres disjoints. Gates et résidus chromatiques distincts des appuis.",
+        "Budgets distincts : 60000 fenêtres et 60000 vérifications de tête, 100000 paires énumérées, 20000 relations par étape ; résultats bloqués explicitement. Pas de substitutions, d'identité perceptive, de fonction formelle ou de filiation causale.",
+        "Pistes/canaux monophoniques GM1 et découpage aux silences étendus ; axe chromatique uniquement."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.autonomous_families",
+        "motif.internal_alignment"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.anchor_preserving_figuration",
+        "motif.prefix_variation"
+      ]
+    },
+    {
+      "id": "motif.notated_family_variation_bridges",
+      "name": "Passerelles chromatiques et diatoniques entre familles motiviques notées",
+      "definition": "Une variante de durée initiale ou une densification peut être reliée à une famille notée autonome, même en dehors de son invariant strict. Les axes chromatique et diatonique sont traités séparément et les résidus chromatiques restent observables.",
+      "question": "Quels changements d'attaque initiale ou insertions préservent les intervalles écrits et les appuis du noyau, sans imposer de sujet préalable ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Familles fermées relatives au périmètre de découverte stricte ; comparaison de leurs premiers représentants, pas de reclassement des occurrences ni de transitivité causale.",
+        "Variantes de tête : cinq attaques au minimum par défaut ; même nombre d'attaques, hauteur affine exacte et grille proportionnelle à partir de la deuxième attaque ; première note contiguë à la seconde dans les deux réalisations. Candidat éventuellement isolé ; chevauchements des événements explicités.",
+        "Densification : même premier appui, correspondance intégrale des attaques de la famille courte par transformation affine ; au moins une insertion interne, longueur de la famille longue au plus double ; toutes les alternatives et au moins une paire de membres disjoints. Gates et résidus chromatiques distincts des appuis.",
+        "Budgets distincts : 60000 fenêtres et 60000 vérifications de tête, 100000 paires énumérées, 20000 relations par étape ; résultats bloqués explicitement. Pas de substitutions, d'identité perceptive, de fonction formelle ou de filiation causale.",
+        "Lignes kern monophoniques explicites ; accords barrières, graphie notée et intervalles génériques ; pas d'alignement MIDI-partition."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_family_axes",
+        "motif.notated_endpoint_variants"
+      ],
+      "distinguish_from": [
+        "motif.notated_entry_variants",
+        "motif.notated_fragment_lineage",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

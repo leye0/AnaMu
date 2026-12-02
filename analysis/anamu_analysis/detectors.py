@@ -22,6 +22,7 @@ from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
+from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
@@ -708,17 +709,27 @@ def motif_development_context(features):
 
 def motif_family_context(features):
     lines, excluded = monophonic_source_lines(features)
-    report = discover_families(midi_family_runs(lines))
+    runs = midi_family_runs(lines)
+    report = discover_families(runs)
     summary = {k:v for k,v in report.items() if k not in ('families','containment_edges')}
     summary.update(excluded_source_lines=excluded, included_source_lines=sorted(lines),
                    family_count=len(report['families']) if report['status']=='observed' else None,
                    edge_count=len(report['containment_edges']) if report['status']=='observed' else None)
     candidates = [report] if report.get('families') else []
-    return [finding("motif_family_context", "autonomous_motif_families" if candidates else "motif_family_scope",
+    results = [finding("motif_family_context", "autonomous_motif_families" if candidates else "motif_family_scope",
         ["motif.autonomous_families"] if candidates else [], summary, [0,features["end_tick"]],
         candidates=candidates, limits=["monophonic source partitions, extended rests split search runs",
             "no inferred subject boundaries, formal function, causal descent or perceptual identity",
             "window, family, membership and edge budgets; blocked is not empty success"])]
+    bridges = bridge_families(report, runs)
+    evidence = [bridges] if has_bridge_evidence(bridges) else []
+    results.append(finding("motif_family_context", "motif_family_variation_bridges" if evidence else "motif_family_bridge_scope",
+        ["motif.family_variation_bridges"] if evidence else [], summarize_bridges(bridges), [0,features["end_tick"]],
+        candidates=evidence, limits=["strict membership unchanged; first-anchored densification and isolated head-gap variation only",
+            "closed-family representatives; gates evaluated separately; no inferred causality or motif identity",
+            "independent search budgets for the two stages, blocked stages explicitly identified"]))
+    return results
+
 
 
 def clock_context(features):

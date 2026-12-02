@@ -1,6 +1,7 @@
 """Model-free discovery on explicitly voiced kern notation."""
 from .kern_io import read_kern, monophonic_runs
 from .motif_discovery import discover_families, compare_pitch_axes
+from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 
 
 def _summary(report):
@@ -14,10 +15,10 @@ def score_motif_context(score):
     minimum=score.get('motif_min_attacks',4)
     maximum=score.get('motif_max_attacks',32)
     reports=[discover_families(runs,axis,minimum,maximum) for axis in ('midi_key','diatonic_index')]
-    def observation(kind,observed,candidates):
+    def observation(kind,observed,candidates,concept='motif.notated_family_axes'):
         return {'detector':'score_motif_context','detector_version':1,'kind':kind,
                 'claim_level':'conditional_structural_candidates' if candidates else 'encoded_event_observation',
-                'concept_ids':['motif.notated_family_axes'] if candidates else [],
+                'concept_ids':[concept] if candidates else [],
                 'span_ticks':[0,score['end_tick']],'observed':observed,
                 'candidate_interpretations':candidates,
                 'not_established':['subject boundaries','formal function','causal thematic descent',
@@ -31,6 +32,10 @@ def score_motif_context(score):
                  {'status':joined['status'],'reason':joined.get('reason'),
                   'link_count':len(joined['links']) if joined['status']=='observed' else None},
                  [joined] if (joined.get('links') or joined.get('chromatic_occurrences_without_recurrent_diatonic_family')) else []))
+    for report in reports:
+        bridges=bridge_families(report,runs)
+        result.append(observation('notated_family_variation_bridges',summarize_bridges(bridges),
+                     [bridges] if has_bridge_evidence(bridges) else [],'motif.notated_family_variation_bridges'))
     return result
 
 
@@ -46,4 +51,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
             'score':score,'observations':observations,
             'summary':{'axes':{o['observed']['axis']:o['observed'] for o in observations[:2]},
                        'axis_comparison':observations[2]['observed'],
+                       'family_bridges':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[3:])},
                        'complete_piece_analysis':False}}
