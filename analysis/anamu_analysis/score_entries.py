@@ -7,6 +7,7 @@ from .grouped_entry_relations import attack_positions, select_reference, scan_gr
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context
 from .score_counterpoint import score_counterpoint_context
+from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
 
 
@@ -131,6 +132,19 @@ def score_entry_context(features):
         'not_established':['historical style and dissonance convention','metrical accent and tactus',
             'strict suspension or clausula function','perceptual voice identity','acoustic continuity',
             'global contrapuntal correctness','phrase closure','MIDI-score alignment']})
+    companions = written_companion_associations(features['spines'], result['entries'],
+                                                result['reference_note_ids'], minimum=minimum)
+    observations.append({'detector':'score_entry_context','detector_version':1,
+        'kind':'written_companion_associations','claim_level':'conditional_structural_candidates',
+        'concept_ids':['voices.written_companion_associations','voices.written_register_exchange'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{'entry_observation_index':0,
+                    'counterpoint_observation_index':len(observations)-1,
+                    'search_complete_under_contract':companions['search_complete_under_contract']},
+        'candidate_interpretations':[companions],
+        'not_established':['independent countersubject','historical invertible counterpoint function',
+            'whole-texture consonance or dissonance','global contrapuntal correctness',
+            'ornament equivalence','acoustic continuity','exhaustive association search']})
     return observations
 
 
@@ -188,5 +202,14 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                            'multi_partner_patients':len(r['patient_network']['multi_partner_patient_groups']),
                            'resolution_to_next_patient_edges':len(r['patient_network']['resolution_to_next_patient_edges'])
                            } for o in observations if o['kind']=='written_counterpoint_in_entry_context'
+                             for r in o['candidate_interpretations']),
+                       'written_companion_associations':next({
+                           'eligible_entries':r['eligible_entry_count'],
+                           'comparison_count':r['comparison_count'],
+                           'search_complete_under_contract':r['search_complete_under_contract'],
+                           'association_count':len(r['associations']),
+                           'classification_counts':dict(sorted(Counter(a['classification']
+                               for a in r['associations']).items()))
+                           } for o in observations if o['kind']=='written_companion_associations'
                              for r in o['candidate_interpretations']),
                        'complete_piece_analysis':False}}
