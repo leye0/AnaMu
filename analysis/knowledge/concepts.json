@@ -1266,6 +1266,48 @@
       ]
     },
     {
+      "id": "rhythm.interlayer_timing",
+      "name": "Placement relatif, déplacements différentiels et retours temporels",
+      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver les correspondances ordonnées conditionnelles et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel.",
+      "question": "Quels écarts se conservent entre couches malgré un déplacement par rapport à la mesure, quels écarts changent, et quand un ancien placement revient-il ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Apprentissage B — le groove comme rôles complémentaires de la section rythmique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "P-6 — retarder la caisse claire, puis revenir exactement au point de départ",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "La batterie tout entière peut être en retard sans que ses membres soient désynchronisés — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes contiguës du profil rythmique; appariement ordonné seulement lorsque le nombre de dates distinctes est égal et au moins deux.",
+        "Les comparaisons inter-mesures exigent des couches et multiplicités égales; la référence initiale est la première mesure disponible du segment, pas un groove normal présumé.",
+        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; les touches de percussion ne sont séparées que sous profil GM explicite. Aucun lien causal ni jugement de qualité."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming",
+        "rhythm.layer_pulse_relation"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
@@ -4810,6 +4852,211 @@
       ]
     },
     {
+      "id": "harmony.altered_dominant_tension_context",
+      "name": "Altérations de dominante dans le voicing ou la mélodie",
+      "definition": "Une lecture de dominante septième peut comporter des classes relatives d'altération. Le contexte sépare leur présence dans une coattaque harmonique et leur apparition dans une ligne sur fond stable, les graphies compatibles, la présence des degrés naturels, la destination de fondamentale et les mouvements effectivement observables.",
+      "question": "La tension est-elle constitutive de la disposition ou apportée par une note de la ligne, quelles lectures enharmoniques restent possibles et quelle continuation est attestée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitution and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q2 — Analyse note par note : rôle d'une tension mélodique dans un accord",
+          "role": "course_document; compare melodic notes with chord context"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document; competing collections"
+        }
+      ],
+      "limits": [
+        "Réutilise les coattaques bass-root de harmonic_paths et le fond indépendant stable de melodic_harmony. Les classes 1,3,6,8 sont des hypothèses de graphie b9, #9/tierce mineure enharmonique, b5/#11, #5/b13; la graphie et la fonction ne sont pas inférées. Les autres degrés naturels sont signalés, sans interdiction stylistique. Un mouvement entre deux ancrages n'est attesté que dans une partition singleton et n'est pas forcément adjacent. Dans une ligne admissible, la prochaine note est réellement la suivante et doit appartenir au même fond stable. Les budgets et abstentions des deux mécanismes sources sont propagés. Pas de résolution imposée, de choix d'échelle, de fonction ou de verdict esthétique."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_dominant_path",
+        "harmony.melodic_role_against_background"
+      ],
+      "distinguish_from": [
+        "harmony.notated_enharmonic_context",
+        "harmony.tritone_substitution"
+      ]
+    },
+    {
+      "id": "motif.notated_fragment_lineage",
+      "name": "Fragments internes, noyaux partagés et contexte de réemploi",
+      "definition": "Une réalisation peut reprendre une partie intérieure, initiale ou terminale d'un modèle noté sans reprendre le modèle entier. Deux réalisations de longueurs différentes peuvent conserver un noyau commun dont on compose les transformations; la parenté descriptive ne prouve pas une filiation causale.",
+      "question": "Quelles portions exactes d'un modèle sont réemployées hors des énoncés complets, quels noyaux relient plusieurs occurrences, et comment ces relations se placent-elles par rapport aux entrées et arrivées ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Vérification hors échantillon — le seuil des trois quarts dans BWV 850 et BWV 855",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Modèles explicitement sélectionnés, attaques consécutives d'une partie monophonique écrite; transposition/inversion chromatique exacte et échelle proportionnelle d'attaques, gates évaluées séparément. Minimum de six attaques et deux noires entre première et dernière attaque du modèle; paramètres de recherche, pas définition universelle.",
+        "Les correspondances intégrales sont séparées; les fragments inclus par leurs identifiants dans une entrée complète de la même voix sont écartés de ce relevé. Les étendues concurrentes au même départ sont groupées sans imposer une limite thématique.",
+        "Les relations de noyau partagé composent les transformations des modèles et ne réutilisent pas les mêmes notes comme nouvelle occurrence. Arrivées candidates et entrées sont des observations indépendantes. Pas d'inférence de filiation causale, de modulation, de clôture ou de fonction d'épisode; pas de réécriture interne ni de chemin dans les accords.",
+        "Les budgets de 50000 rapprochements d'amorces, 1000 occurrences et 10000 liens bloquent explicitement la recherche en cas de dépassement."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_thematic_variants",
+        "form.notated_entry_architecture",
+        "form.notated_arrival_context"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.reference_entry_coverage",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "harmony.reharmonized_invariant_line",
+      "name": "Ligne invariante et contraste de contexte harmonique",
+      "definition": "Deux réalisations d'une même suite de hauteurs, d'attaques relatives et de durées peuvent conserver leur identité linéaire tout en changeant les classes de hauteurs et la basse du fond écrit. Les intervalles au grave et les lectures de rôle harmonique conditionnelles expliquent ces différences sans imposer un accord complet ni une intention de réharmonisation.",
+      "question": "Quelles relations verticales ou rôles harmoniques changent pendant les gates correspondants d'une ligne réitérée et lesquels demeurent invariants ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-2316.md",
+          "heading": "Apprentissage 1 — Réharmonisation d'une idée mélodique",
+          "role": "course_document; invariant line over four chord backgrounds"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-233.md",
+          "heading": "Même motif, nouvelle basse — Bach, BWV 78",
+          "role": "course_document; comparison of unchanged upper line with changed bass in pedagogical MIDI"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Même phrase, la ou la bémol au IV",
+          "role": "course_document; single-note contrast with retained lines"
+        }
+      ],
+      "limits": [
+        "Partition monophonique GM1, répétition exacte des touches, dates relatives et gates, au moins quatre attaques avec variation de hauteur; pas de transposition ou de franchissement de silence étendu dans une occurrence. Indexation de graines et prolongement glouton non chevauchant par délai; les fenêtres peuvent se recouvrir entre délais et partitions et ne sont pas des phrases inférées. Les tranches comparent tout le gate par union des frontières du fond écrit, pas les repos entre notes ni la résonance. Classe de basse, collection et disposition enregistrée distinctes; la note cible peut être au-dessous du fond. Les rôles d'accord sont ceux déjà établis conditionnellement par melodic_harmony, absence explicite par liste vide; fond à une ou deux classes reste un intervalle, pas un accord inventé. Budgets de 4096 notes, 1000000 unités partition-note, 20000 paires de graines, 10000 notes appariées et 50000 tranches; blocage sans résultat tronqué. Aucun changement fonctionnel, centre, intention ou jugement perceptif établi."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.melodic_role_against_background",
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.modulation",
+        "memory.contextual_continuation"
+      ]
+    },
+    {
+      "id": "harmony.constant_layer_structure",
+      "name": "Structure constante dans une couche harmonique",
+      "definition": "Un bloc coarticulé peut conserver exactement ses intervalles adjacents en registre en se déplaçant, indépendamment de la basse et des autres activités écrites. La structure constante de la couche ne garantit pas une structure constante de la sonorité totale ni une fonction tonale.",
+      "question": "Le gabarit intervallique d'une couche est-il transposé à l'identique et comment le fond actif, dont la basse, change-t-il pendant ces blocs ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-214.md",
+          "heading": "Q1 — Empilements quartaux : une structure constante n'est pas un accord fonctionnel fixe",
+          "role": "course_document; quartal blocks under pedal"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q1 — Voicings à cinq parties : identifier quartes, registres et doublures",
+          "role": "course_document; five-note quartal geometry"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q3 — Accords composites et structures constantes : diagnostiquer leurs ingrédients",
+          "role": "course_document; separate structure and other layers"
+        }
+      ],
+      "limits": [
+        "Blocs GM1 co-gatés dans une partition source, au moins trois hauteurs distinctes; comparer les groupes consécutifs non chevauchants avec écart au plus quatre noires. Gabarit enregistré exact, déplacement non nul; l'arpeggiation, les notes aux durées différentes ou une réallocation de couche peuvent empêcher l'observation. Fond écrit sur les gates, pas résonance ni rôle fonctionnel. Budgets 4096 notes, 20000 tranches et 20000 vérifications de paires. Aucune déduction de centre ou de modulation."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.registered_voicing"
+      ],
+      "distinguish_from": [
+        "harmony.root_motion_chain",
+        "harmony.persistent_bass_support"
+      ]
+    },
+    {
+      "id": "harmony.layered_triad_context",
+      "name": "Triade coarticulée et lectures de l'accord global",
+      "definition": "Une triade exactement coarticulée peut être intégrée à une sonorité plus riche; ses lectures, son registre par rapport au reste du fond et ses contributions aux extensions de l'accord total doivent être comparés. Des triades simultanées à preuves de partitions disjointes sont des candidats composites, pas une preuve de deux tonalités.",
+      "question": "Quelles triades co-gatées sont attestées, quelles lectures du total restent possibles et quels indices distinguent bloc supérieur, interleavement, enrichissement et couches indépendantes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q3 — Triade supérieure et structure chord-scale : vérifier les deux couches",
+          "role": "course_document; triad and chord-scale layers"
+        },
+        {
+          "path": "docs/courses/berklee/HR-214.md",
+          "heading": "Q3 — Deux couches harmoniques : accord composite ou simple enrichissement ?",
+          "role": "course_document; competing composite readings"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Comparateur MIDI — même grille, autres rôles",
+          "role": "course_document; actual co-gated layer reallocation"
+        }
+      ],
+      "limits": [
+        "Groupes de trois touches distinctes au moins à attaques et gates identiques, au sein d'une partition ou dans l'ensemble. Lectures triadiques exactes par classes (majeur, mineur, augmenté, diminué). Le fond est échantillonné sur tout le gate; registre au-dessus, au-dessous ou interleavé distinct. Les lectures totales réutilisent chord_candidates et exigent une fondamentale présente mais non nécessairement au grave. Une paire de blocs triadiques doit avoir partitions source disjointes et gates en recouvrement; cela ne suffit pas à établir un polyaccord, une autonomie fonctionnelle ou une bitonalité. Aucun arbitrage esthétique. Mêmes budgets que constant_layer_structure. L'étude positive de deux triades indépendantes reste à trouver."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.registered_voicing",
+        "harmony.extended_chord_scale_candidates"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.augmented_symmetry"
+      ]
+    },
+    {
       "id": "harmony.predominant_path",
       "name": "Préparation de dominante par ii ou IV",
       "definition": "Les collections de ii ou IV, triades ou septièmes des modes majeur et mineur naturel, peuvent préparer la dominante d’un centre candidat. Une arrivée locale sur un accord peut simultanément préparer une autre destination.",
@@ -4991,6 +5238,100 @@
       "distinguish_from": [
         "harmony.modulation",
         "harmony.modal_mixture"
+      ]
+    },
+    {
+      "id": "harmony.functional_unit_candidate",
+      "name": "Unité harmonique fonctionnelle candidate et arrivées locales emboîtées",
+      "definition": "Une unité de discours harmonique inspirée du modèle Beaudet articule une progression de degrés autour d'une dominante principale candidate, avec arrivée sur la tonique, arrivée substituée ou fin ouverte; un parcours plagal est distinct. Une même phrase peut contenir plusieurs unités; une arrivée locale peut participer à un trajet de référence plus large.",
+      "question": "Quel parcours fonctionnel est compatible avec les observations, quelle dominante le structure, quelles frontières restent possibles et quelles arrivées locales ne doivent pas être confondues avec un changement de centre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12041.md",
+          "heading": "Apprentissage 1 — Fonctions de tonique, prédominante et dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12041.md",
+          "heading": "Apprentissage 2 — Enchaînement harmonique et tension de phrase",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
+        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.function",
+        "harmony.dominant_continuation",
+        "harmony.root_motion_chain"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.functional_cycle_intervention",
+      "name": "Substitution, interpolation et déviation dans le cycle fonctionnel",
+      "definition": "Un degré ou une fonction peut occuper la place structurelle d'un autre, ou un événement peut être intercalé entre deux fonctions. Des sauts du parcours vers la dominante sont également possibles. La réduction candidate est distincte des degrés réellement compatibles et des événements observés.",
+      "question": "La progression peut-elle s'expliquer par un voisin du cycle, une substitution, une interpolation ou un saut, et quels indices distinguent l'événement local de son rôle structurel ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MTE-12042.md",
+          "heading": "Apprentissage 1 — Tonicisation du deuxième degré par dominante appliquée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-112.md",
+          "heading": "Apprentissage 1 — Dominante secondaire V/ii dans une progression tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Ordre de degrés plutôt que seules quintes parfaites chromatiques. Sous-ensemble des interventions : IV pour II, arrivée détournée, dominante appliquée remplaçant le degré précédent ou s'intercalant après ce degré, juxtaposition de ii/IV et saut vers V. Aucune généralisation aux quatre types de déviation ni catalogue de formules.",
+        "Les slots candidats ne modifient ni les notes ni le degré observé. Dominantes appliquées triadiques diatoniques exclues de cette lecture prudente; le rôle local est distinct de la modulation. Interpolations positives et cas plagal non démontrés par les neuf MIDI du lot."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.functional_unit_candidate",
+        "harmony.tonicization",
+        "harmony.predominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.root_motion_chain",
+        "harmony.tritone_substitution"
       ]
     }
   ]
