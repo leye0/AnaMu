@@ -6908,6 +6908,53 @@
         "harmony.cadence",
         "harmony.modulation"
       ]
+    },
+    {
+      "id": "harmony.tonal_installation_evidence",
+      "name": "Installation tonale et charnières candidates entre régions",
+      "definition": "Une arrivée locale, une répétition d'arrivées vers le même centre et un retour vers le centre précédent apportent des indices différents. Les accords à double lecture et les relations chromatiques entre deux sonorités peuvent éclairer le pivotement, mais la frontière fonctionnelle et formelle doit être établie séparément.",
+      "question": "Le nouveau centre candidat reçoit-il une seule arrivée ou des appuis répétés ? Le centre de référence revient-il, et quelles doubles lectures, connexions chromatiques ou séparations explicites sont observées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document; primary Beaudet model, installation and pivotement"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document; primary Beaudet model"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Même D7–G, deux continuations",
+          "role": "course_document; contrasted pedagogical MIDI"
+        },
+        {
+          "path": "docs/courses/berklee/CM-227.md",
+          "heading": "Q1 — Modulation graduelle avec accord pivot : double lecture vérifiable",
+          "role": "course_document; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Réutilise les arrivées cadentielles compatibles V7–I, une seule lecture de centre et mode par date; rupture en cas d'ambiguïté ou de silence actif supérieur à une noire. Aucune continuité ajoutée. Le prochain appui au-delà d'une rupture reste séparé. Les degrés d'installation ne sont pas un seuil numérique de modulation.",
+        "Fenêtre de 128 tranches et 32 noires entre la dernière arrivée de référence et la première dominante cible. Rôles tertiaires exacts, majeur et variantes mineures distingués; double lecture ne prouve pas un accord pivot. Jonction chromatique candidate : classes communes et une ou deux substitutions de demi-ton à cardinalité égale, tranches contiguës et rôles compatibles. Pas de témoin positif de jonction dans le lot; juxtaposition et classement formel Beaudet non établis. Pas de voix inférée, de tonalité certifiée ni de réduction."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.cadential_arrival_shape",
+        "harmony.diatonic_pivot",
+        "harmony.modulation"
+      ],
+      "distinguish_from": [
+        "harmony.tonicization",
+        "form.cadential_trajectory"
+      ]
     }
   ]
 }
