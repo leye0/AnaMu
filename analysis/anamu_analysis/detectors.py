@@ -13,6 +13,7 @@ from .tonal_context import tonal_context_relations, SCALES
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
+from .motif_alignment import alignment_observations, attach_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
@@ -582,13 +583,28 @@ def motif_development_context(features):
         {"included_source_lines": sorted(lines), "excluded_source_lines": excluded,
          "search_contract": "complete measures in one meter region; within a source line; minimum three attacks"},
         [0, features["end_tick"]], limits=["measure is not an inferred motif boundary"]))
-    for relation in prefix_observations(formal_observations(features), lines):
+    formal_rows = list(formal_observations(features))
+    for relation in prefix_observations(formal_rows, lines):
         candidate = relation["status"] == "candidate"
         result.append(finding("motif_development_context", "motif_prefix_variation" if candidate else "motif_prefix_scope",
             ["motif.prefix_variation"] if candidate else [], relation, relation["span_ticks"],
             candidates=[relation] if candidate else [],
             limits=["chromatic direct or inverted head only; no internal insertion alignment",
                     "harmonic or thematic function", "perceived identity", "notated spelling"]))
+    frames = [frame for segment in pitched_segments(features) for frame in segment]
+    starts = [frame["span"][0] for frame in frames]
+    notes = {n["id"]: n for n in features["notes"]}
+    for relation in alignment_observations(formal_rows, lines):
+        candidate = relation["status"] == "candidate"
+        if candidate:
+            attach_context(relation, frames, notes, starts)
+        result.append(finding("motif_development_context",
+            "motif_internal_alignment" if candidate else "motif_alignment_scope",
+            ["motif.internal_alignment"] if candidate else [], relation, relation["span_ticks"],
+            candidates=[relation] if candidate else [],
+            limits=["bounded nearby complete measures; not inferred motif boundaries",
+                    "chromatic exact matched pitches; substitution is an alternative, not an edit history",
+                    "key-down background; not harmonic function or perceived thematic identity"]))
     return result
 
 
