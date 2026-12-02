@@ -51,6 +51,11 @@ def main(argv=None):
     score.add_argument("--grouped-attacks", action="store_true", help="Allow matching a uniquely selected member of a simultaneous written attack")
     score.add_argument("--response-reference", action="append", default=[], metavar="SPINE@ATTACK", help="Additional explicit template of the same length; zero-based written attack position")
     score.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-entries")
+    motifs = commands.add_parser("score-motifs", help="Discover recurrent written motif families without a reference")
+    motifs.add_argument("score", type=Path)
+    motifs.add_argument("--min-attacks", type=int, default=4)
+    motifs.add_argument("--max-attacks", type=int, default=32)
+    motifs.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-motifs")
     collections = commands.add_parser("score-collections", help="Compare attack and written-duration collection regions from DCML TSV")
     collections.add_argument("notes", type=Path)
     collections.add_argument("measures", type=Path)
@@ -193,6 +198,12 @@ def main(argv=None):
                 "measures": len(report["windows"]), "support_profiles": len(report["pitch_support"]),
                 "region_counts": {basis: {t: len(r) for t,r in cases.items()}
                     for basis,cases in report["regions"].items()}}, ensure_ascii=False, indent=2))
+        elif args.command == "score-motifs":
+            from .score_motifs import analyse_score_motifs
+            report = analyse_score_motifs(args.score, args.min_attacks, args.max_attacks)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
         elif args.command == "score-entries":
             from .score_entries import analyse_score_entries
             report = analyse_score_entries(args.score, args.reference_spine, args.reference_attacks,
