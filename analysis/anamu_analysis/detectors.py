@@ -23,6 +23,7 @@ from .motif_development import prefix_observations, cycle_observations
 from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
+from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
@@ -728,6 +729,13 @@ def motif_family_context(features):
         candidates=evidence, limits=["strict membership unchanged; first-anchored densification and isolated head-gap variation only",
             "closed-family representatives; gates evaluated separately; no inferred causality or motif identity",
             "independent search budgets for the two stages, blocked stages explicitly identified"]))
+    sparse = discover_sparse_variants(report, runs)
+    evidence = [sparse] if sparse.get('relations') else []
+    results.append(finding("motif_family_context", "motif_sparse_family_variants" if evidence else "motif_sparse_variant_scope",
+        ["motif.sparse_family_variants"] if evidence else [], summarize_sparse(sparse), [0,features["end_tick"]],
+        candidates=evidence, limits=["both outer attacks preserved under a single affine pitch/time map",
+            "date-grid and ordinal path alternatives, bounded internal changes, gates evaluated separately",
+            "closed-family reference; disjoint witness required; no causal edit history or perceptual identity"]))
     return results
 
 
