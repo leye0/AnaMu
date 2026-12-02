@@ -4,25 +4,22 @@ Independent clocks for fixed spines; labelled sic/ossia branches and a
 synchronized final-spine terminal split are allowed. Other splits are refused. Chords are
 preserved as grouped attacks, including uniform chord ties, not split into voices.
 """
-from fractions import Fraction
+from .kern_rhythm import reciprocal_ticks
 from pathlib import Path
 import re
 from hashlib import sha256
 
 
-TOKEN = re.compile(r'^\(*\[?(\d+)(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+TOKEN = re.compile(r'^\(*\[?(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+METER = re.compile(r'^\*M([1-9]\d*)/([1-9]\d*)(?:%([1-9]\d*))?$')
 
 
 def _token(token, ppq):
     match = TOKEN.match(token)
-    if not match or '%' in token or 'q' in token or 'Q' in token:
+    if not match or 'q' in token or 'Q' in token:
         raise ValueError('Unsupported kern rhythm or pitch: '+token)
-    number,dots,letters,acc = match.groups()
-    if int(number)<=0:
-        raise ValueError('Unsupported kern reciprocal: '+token)
-    duration = Fraction(4*ppq,int(number))*sum(Fraction(1,2**i) for i in range(len(dots)+1))
-    if duration.denominator!=1:
-        raise ValueError('Duration not represented on selected tick grid: '+token)
+    number,ratio,dots,letters,acc = match.groups()
+    duration = reciprocal_ticks(number,ratio,dots,ppq)
     if letters=='r':
         return int(duration),None,None
     if len(set(letters))!=1 or ('n' in acc and acc!='n') or ('#' in acc and '-' in acc):
@@ -48,6 +45,7 @@ def read_kern(path: Path, ppq=480):
     terminal_split = False
     terminal_merged = False
     measures = []
+    meters = []
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
         if not line or line.startswith('!'):
             continue
@@ -108,6 +106,11 @@ def read_kern(path: Path, ppq=480):
         if len(fields)!=len(voices)-int(terminal_merged):
             raise ValueError('Unexpected spine count at row '+str(row))
         if all(f.startswith('*') or f.startswith('!') for f in fields):
+            if any(f.startswith('*M') and not f.startswith('*MM') for f in fields):
+                match = METER.fullmatch(fields[0]) if len(set(fields))==1 and len(set(ticks))==1 else None
+                signature = [int(match[1]),int(match[2]),int(match[3] or 1)] if match else None
+                meters.append({'tick':min(ticks),'signature':signature,'source_row':row,
+                               'source_tokens':fields})
             continue
         if all(f.startswith('=') for f in fields):
             if len(set(ticks))!=1 or len(set(fields))!=1:
@@ -183,7 +186,7 @@ def read_kern(path: Path, ppq=480):
     return {'sha256':sha256(raw).hexdigest(),'ticks_per_quarter':ppq,'end_tick':ticks[0],
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
             'reading':'sic; ossia excluded; ornaments not expanded; chords not separated',
-            'terminal_split_preserved':terminal_merged}
+            'terminal_split_preserved':terminal_merged,'meter_regions':meters}
 
 
 def monophonic_runs(events):

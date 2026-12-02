@@ -40,6 +40,9 @@ def main(argv=None):
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
+    counterpoint = commands.add_parser("score-counterpoint", help="Analyse written counterpoint and suspension trajectories without a selected theme")
+    counterpoint.add_argument("score", type=Path)
+    counterpoint.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-counterpoint")
     score = commands.add_parser("score-entries", help="Compare explicitly selected notated entries in a restricted kern score")
     score.add_argument("score", type=Path)
     score.add_argument("--reference-spine", required=True, help="Explicit spine identifier, e.g. spine:3")
@@ -201,6 +204,12 @@ def main(argv=None):
         elif args.command == "score-motifs":
             from .score_motifs import analyse_score_motifs
             report = analyse_score_motifs(args.score, args.min_attacks, args.max_attacks)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        elif args.command == "score-counterpoint":
+            from .score_counterpoint_report import analyse_counterpoint_score
+            report = analyse_counterpoint_score(args.score)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
