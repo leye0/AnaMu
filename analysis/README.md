@@ -343,3 +343,7 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Diminués, arrivées enrichies et confirmations différées
 
 `diminished_paths.py` réutilise `diminished_relations`, `chord_candidates` et les chemins de dominantes. Les quatre lectures de sensible restent ouvertes; arrivée renversée, noyau complet ou fondamentale-tierce sans quinte, mouvement des partitions singleton et arrivées ultérieures sont distingués. Une vue de coattaques à deux classes complète la vue de trois classes sans en changer les résultats. Le suivi s'arrête au premier écart dépassant quatre noires ou après 32 noires. Le retour ornemental exact des partitions et la résolution de sensible sont confrontés sans verdict de modulation. Voir [les exécutions](examples/diminished-paths-execution.md).
+
+### Note mélodique et accord-gamme sur accompagnement indépendant
+
+`melodic_harmony.py` compare chaque note d'une partition monophonique à l'activité écrite des autres partitions, stable en identités de notes sur l'intégralité de son gate. Le noyau de l'accord, son complément, ses extensions modélisées et les notes extérieures sont distingués. Les collections compatibles avec le fond sont confrontées aux notes cibles admissibles, avec leurs classes et les identifiants des notes hors collection. Les quatre lectures du diminué exact sont conservées. Une note sous la basse du fond peut changer la lecture globale; aucune ligne n'est automatiquement déclarée mélodique. Voir [les exécutions](examples/melodic-harmony-execution.md).
