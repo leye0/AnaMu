@@ -2,6 +2,7 @@
 from .kern_io import read_kern, monophonic_runs
 from .motif_discovery import discover_families, compare_pitch_axes
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
+from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 
 
 def _summary(report):
@@ -36,6 +37,10 @@ def score_motif_context(score):
         bridges=bridge_families(report,runs)
         result.append(observation('notated_family_variation_bridges',summarize_bridges(bridges),
                      [bridges] if has_bridge_evidence(bridges) else [],'motif.notated_family_variation_bridges'))
+    for report in reports:
+        sparse=discover_sparse_variants(report,runs)
+        result.append(observation('notated_sparse_family_variants',summarize_sparse(sparse),
+                     [sparse] if sparse.get('relations') else [],'motif.notated_sparse_family_variants'))
     return result
 
 
@@ -51,5 +56,6 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
             'score':score,'observations':observations,
             'summary':{'axes':{o['observed']['axis']:o['observed'] for o in observations[:2]},
                        'axis_comparison':observations[2]['observed'],
-                       'family_bridges':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[3:])},
+                       'family_bridges':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[3:5])},
+                       'sparse_variants':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[5:7])},
                        'complete_piece_analysis':False}}
