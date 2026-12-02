@@ -6575,6 +6575,56 @@
       "distinguish_from": [
         "voices.aligned_note_against_note"
       ]
+    },
+    {
+      "id": "motif.measured_block_returns",
+      "name": "Retours motiviques mesurés, récitation et continuité à travers les silences",
+      "definition": "Une même organisation d'attaques peut revenir sur plusieurs mesures, même si des silences internes coupent les fragments monophoniques ou si les attaques répètent une seule hauteur. La comparaison des retours littéraux, transposés et rythmiques s'effectue à l'échelle de blocs mesurés, indépendamment de l'attribution d'une fonction de refrain ou de phrase.",
+      "question": "Quels blocs mélodiques reviennent à plusieurs échelles métriques, lesquels sont séparés par du matériau contrastant et quels appuis restent identiques au niveau des attaques, des durées et des limites ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q1 — Continuité formelle : de la phrase à une région plus vaste",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Q1 — Segmentation formelle : faire dialoguer motif, harmonie et cadence",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Q1 — Forme sonate : le retour du thème et la reprise de la trajectoire ne sont pas le même fait",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Profil GM1 et pistes/canaux monophoniques ; grilles métriques explicites réutilisées, blocs complets de 1 à 32 mesures, au moins trois attaques, même signature et partition source. Aucune hypothèse 4/4 par défaut, blocs ne traversant pas un changement métrique, mesures partielles exclues.",
+        "Conservation exacte des dates relatives à la mesure et transposition chromatique directe ; aucune inversion, mise à l'échelle ou correspondance approximative. Hauteur constante admissible. Les durées et les touches traversant une limite sont des observations distinctes de l'invariant d'attaque.",
+        "Au moins deux blocs disjoints ; un retour séparé exige un intervalle temporel strictement positif entre deux fenêtres, pas nécessairement du matériau contrastant démontré. Fermeture et couverture par identifiants relatives au périmètre, non score perceptif ni reconnaissance automatique du refrain.",
+        "La référence à une famille stricte exige les mêmes identifiants de notes ; cette comparaison facultative ne relance pas sa découverte et peut rester bloquée. Budgets de 25000 fenêtres, 30000 appartenances et 8000 familles. Les transcriptions monophoniques ne prouvent pas les paroles, les accords, les rôles instrumentaux ni la version studio."
+      ],
+      "detectors": [
+        "motif_metric_context"
+      ],
+      "prerequisites": [
+        "motif.exact_recurrence",
+        "motif.autonomous_families",
+        "form.independent_returns"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.phrase_hierarchy",
+        "form.phrase_role_combination"
+      ]
     }
   ]
 }
