@@ -18,6 +18,7 @@ from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
 from .modal_counterpoint import modal_trajectories, line_articulations
+from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_envelope_trajectory
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .motif_alignment import alignment_observations, attach_context
@@ -473,6 +474,37 @@ def contrapuntal_context(features):
                 limits=["actual bass voice", "pedal harmonic function", "tonal center",
                     "acoustic sustain", "structural hierarchy"]))
     source_lines, excluded = monophonic_source_lines(features)
+    note_count = sum(len(ns) for ns in source_lines.values())
+    if 2 <= len(source_lines) <= 32 and note_count <= 4096:
+        for relation in note_against_note_runs(source_lines):
+            result.append(finding("contrapuntal_context", relation["relation"], ["voices.aligned_note_against_note"],
+                {"profile":relation, "excluded_source_lines":excluded}, relation["span_ticks"],
+                limits=["aligned attacks, not necessarily equal sounding gates or continuous notes",
+                    "no selected cantus firmus, species conformity, historical correctness or inferred voice identity",
+                    "pair-relative chromatic convention, other parts not evaluated"]))
+        modal = modal_endpoint_profile(source_lines)
+        if modal:
+            result.append(finding("contrapuntal_context", modal["relation"], ["voices.modal_endpoint_evidence"],
+                {**{k:v for k,v in modal.items() if k!="candidates"}, "excluded_source_lines":excluded},
+                modal["span_ticks"], candidates=modal["candidates"],
+                limits=["modern diatonic rotations, not historical authentic/plagal modes",
+                    "whole eligible-source-line collection, not local modulation or complete texture if lines excluded",
+                    "key-release interruptions are not phrase boundaries or rests in notation",
+                    "no historical finalis, spelling, ficta, or stylistic verdict"]))
+        envelope = attack_envelope_trajectory(source_lines)
+        if envelope:
+            result.append(finding("contrapuntal_context", envelope["relation"], ["voices.attack_sampled_envelope"],
+                {"profile":envelope, "excluded_source_lines":excluded}, envelope["span_ticks"],
+                limits=["attack samples with held keys and intervening total silence, not continuous acoustic envelope",
+                    "continuing source-line identity, not perceived voices or timbre",
+                    "no common-clock prescription, micropolyphony or aleatory function inferred"]))
+    elif len(source_lines) >= 2:
+        result.append(finding("contrapuntal_context", "contrapuntal_profile_scope",
+            ["voices.aligned_note_against_note","voices.modal_endpoint_evidence","voices.attack_sampled_envelope"],
+            {"status":"blocked_profile_budget","eligible_line_count":len(source_lines),
+             "eligible_note_count":note_count,"maximum_lines":32,"maximum_notes":4096,
+             "excluded_source_lines":excluded}, [0,features["end_tick"]],
+            limits=["search not executed; absence of evidence is not evidence of absence"]))
     for relation in line_articulations(source_lines):
         result.append(finding("contrapuntal_context", relation["relation"], ["voices.articulation_boundaries"],
             {"articulation": relation, "excluded_source_lines": excluded}, [relation["tick"], relation["tick"]],
