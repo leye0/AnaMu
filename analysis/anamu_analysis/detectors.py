@@ -65,7 +65,8 @@ from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
-from .harmonic_paths import harmonic_paths
+from .harmonic_paths import harmonic_paths, harmonic_anchors
+from .arrival_bridge import bridge_arrival_anchors
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
@@ -1027,13 +1028,33 @@ def jazz_voicing_context(features):
     for row in mode_report['relations']:
         result.append(finding('jazz_voicing_context',row['family'],[mode_concepts[row['family']]],
             row,row['span_ticks'],candidates=[row],limits=mode_limits))
-    # Functional structure consumes the same observed anchors as harmonic_paths.
+    # Keep the ordinary coattack analysis intact; permit only independently
+    # identified literal root-third arrivals into the functional vocabulary.
     if paths['status'] == 'observed':
-        units = functional_units(paths['anchors'], features['ticks_per_quarter'])
+        dyad_anchors = harmonic_anchors(features, min_pitch_classes=2)
+        bridge = bridge_arrival_anchors(
+            [frame for segment in pitched_segments(features) for frame in segment],
+            paths['anchors'], dyad_anchors)
+        functional_anchors = bridge['anchors']
+        units = functional_units(functional_anchors, features['ticks_per_quarter'])
+        units.update(anchor_basis='coattacks_plus_cadential_root_third_arrivals',
+                     ordinary_anchor_count=bridge['original_anchor_count'],
+                     promoted_anchor_count=bridge['promoted_anchor_count'])
+        bridge_limits = ['same encoded events: alignment is not independent confirmation',
+            'exact active note identities, collections and lowest key at both endpoints',
+            'only root-position V–I candidates with an exact root-third destination are promoted',
+            'no invented fifth or generalized dyad, no inferred voice, center or phrase closure']
+        result.append(finding('jazz_voicing_context','cadential_anchor_alignment_scope',[],
+            {k:v for k,v in bridge.items() if k not in ('anchors','relations')},
+            [0,features['end_tick']],limits=bridge_limits))
+        for row in bridge['relations']:
+            result.append(finding('jazz_voicing_context','cadential_anchor_alignment',
+                ['harmony.cadential_anchor_alignment'],row,row['span_ticks'],
+                candidates=[row],limits=bridge_limits))
     else:
         units = {'status': paths['status'], 'anchor_count': paths['anchor_count'], 'relations': []}
     unit_limits = ['Beaudet-inspired candidate units, not the complete USH method or segmentation',
-        'coattack and active pitch-class/bass agreement; at least three coattack pitch classes',
+        'coattack and active pitch-class/bass agreement; two-class tonic only with explicit cadential alignment',
         'at most twelve anchor edges and four quarters per onset gap; no invented sustain',
         'exact tertian roles and compatible structural slots; substitutions do not replace observed notes',
         'triadic fifth motion requires reference support or chromaticity inside a reference window',
@@ -1048,14 +1069,15 @@ def jazz_voicing_context(features):
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,
             row['span_ticks'],candidates=[row],limits=unit_limits))
     if paths['status'] == 'observed':
-        syntax = harmonic_syntax(paths['anchors'], units, features['ticks_per_quarter'])
+        syntax = harmonic_syntax(functional_anchors, units, features['ticks_per_quarter'])
+        syntax['anchor_basis'] = units['anchor_basis']
     else:
         syntax = {'status': paths['status'], 'anchor_count': paths['anchor_count'], 'relations': []}
     syntax_limits = ['nine operational templates inspired by functional syntax, not the twenty-motif Beaudet catalogue',
         'terminal-aligned contiguous anchor suffixes; observed degrees and substituted structural slots distinct',
         'multiple matches may describe the same events; no frequency estimate or independent proof count',
         'recurrences pair consecutive compatible templates and may share one boundary anchor',
-        'sequence models of two to six bass-anchored collections; exact pitch-class transposition and local timing evidence',
+        'sequence models of two to six bass-anchored collections of at least three classes; promoted dyads remain boundaries',
         'fifth-only models require initial rhythmic symmetry and contrasting shapes or a dominant-seventh fifth edge',
         'no inferred voice identity, complete chord segmentation, tonal sequence type, modulation or phrase verdict']
     result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],

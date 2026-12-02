@@ -5561,8 +5561,9 @@
         }
       ],
       "limits": [
-        "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
-        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot."
+        "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins, sauf arrivée cadentielle fondamentale-tierce explicitement alignée; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
+        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot.",
+        "Une arrivée incomplète peut entrer dans la voie fonctionnelle seulement après concordance des preuves actives et coattaquées, dominante et tonique au grave. La quinte non observée reste absente, aucun autre degré dyadique n'est inventé."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -5656,7 +5657,8 @@
       ],
       "limits": [
         "Neuf gabarits opérationnels, pas transcription du catalogue des vingt motifs de Beaudet. Trois fonctions ou plus, suffixes contigus des unités candidates, terminal aligné sur la dominante principale. Les degrés réellement observables, substitutions étayées et destinations non réalisées sont séparés; un degré structurel n'est pas un accord joué. Les formules peuvent se chevaucher et ne sont pas des preuves indépendantes.",
-        "Rapprochements consécutifs par gabarit, un ancrage partagé aux frontières admis, sans comparaison exhaustive de toutes les paires. Variantes de basse, classes relatives, mode, rythme des attaques et terminal comparés; pas d'identité perceptuelle, de phrase, de style ou d'inférence de causalité. L'interpolation avec événements sautés et les motifs mélodiques caractéristiques restent hors de ce lot. Les budgets de 4096 ancrages/relations bloquent explicitement."
+        "Rapprochements consécutifs par gabarit, un ancrage partagé aux frontières admis, sans comparaison exhaustive de toutes les paires. Variantes de basse, classes relatives, mode, rythme des attaques et terminal comparés; pas d'identité perceptuelle, de phrase, de style ou d'inférence de causalité. L'interpolation avec événements sautés et les motifs mélodiques caractéristiques restent hors de ce lot. Les budgets de 4096 ancrages/relations bloquent explicitement.",
+        "Les arrivées fondamentale-tierce qualifiées par la passerelle cadentielle sont admissibles comme degré I incomplet; les marches plurisonores continuent d'exiger au moins trois classes par ancrage."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -6869,6 +6871,42 @@
       ],
       "distinguish_from": [
         "voices.clausula_geometry"
+      ]
+    },
+    {
+      "id": "harmony.cadential_anchor_alignment",
+      "name": "Concordance des arrivées cadentielles et des ancrages fonctionnels",
+      "definition": "Une arrivée de dominante peut être soutenue par une collection de fondamentale et tierce, sans quinte jouée. La confrontation des tranches actives et des coattaques permet de conserver cet événement comme appui fonctionnel conditionnel sans généraliser aux autres dyades. La concordance est une relation sur les mêmes événements, pas une preuve indépendante.",
+      "question": "Quels ancrages concordent, lesquels manquent ou diffèrent entre les deux voies, et une arrivée incomplète peut-elle être réintroduite sans inventer de note ou de degré ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas et MIDI — résoudre le chant ne suffit pas à conclure (13 novembre 2026)",
+          "role": "course_document; verified comparator with five root-third arrivals"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Même D7–G, deux continuations",
+          "role": "course_document; incomplete arrivals in contrasted tonal trajectories"
+        }
+      ],
+      "limits": [
+        "Réutilise les candidats de cadential_arrivals, les coattaques d'au moins trois classes et une vue à deux classes limitée aux destinations. Identifiants actifs, classes, basse et dates concordants; les deux extrêmes V et I doivent être en position fondamentale pour promouvoir. Les renversements, sons tenus qui modifient la collection, arrivées sans coattaque concordante ou dyades arbitraires restent signalés sans promotion.",
+        "Les unités et formules reçoivent la même liste enrichie avec identifiants et quinte absente. Aucun autre détecteur de chemins jazz ou marches ne reçoit une interprétation dyadique généralisée. Pas de nouvelle preuve indépendante, voix inférée, cadence ou centre global établi."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.cadential_arrival_shape",
+        "harmony.functional_unit_candidate"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "harmony.modulation"
       ]
     }
   ]
