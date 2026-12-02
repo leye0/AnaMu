@@ -6672,6 +6672,66 @@
         "form.phrase_hierarchy",
         "form.phrase_role_combination"
       ]
+    },
+    {
+      "id": "voices.written_suspension_units",
+      "name": "Unité contrapuntique et quatre phases du retard écrit",
+      "definition": "Une note agent tenue peut borner deux phases de durée égale, dissonance et résolution, avant une perfection distincte. La préparation peut être raccourcie; le patient peut présenter une brève excursion de broderie avant la résolution structurelle candidate. La valeur de l'unité est séparée du niveau de groupement métrique écrit.",
+      "question": "Quelles trajectoires écrites soutiennent une lecture en quatre phases, quelle est leur unité et comment s'articule-t-elle avec le mètre écrit ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Modèle limité à résolution descendante conjointe, agent stable, perfection par mouvements contraires et une excursion basse D–voisin–D.",
+        "Groupement compatible avec le mètre encodé, non preuve du tactus ou de la hiérarchie ressentie; l'identification structurale d'une broderie reste candidate."
+      ],
+      "detectors": [
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.written_dissonance_trajectories",
+        "voices.clausula_geometry"
+      ],
+      "distinguish_from": [
+        "voices.suspension"
+      ]
+    },
+    {
+      "id": "voices.shared_agent_suspensions",
+      "name": "Retards simultanés de patients distincts sur un agent commun",
+      "definition": "Plusieurs patients peuvent partager un agent qui provoque leur dissonance, soutient leurs résolutions et avance avec eux vers une perfection à une même date. Une quinte parfaite en mouvement contraire constitue un soutien seulement si un autre patient du même agent atteint un unisson ou une octave par mouvements conjoints contraires.",
+      "question": "Quels retards partagent le même agent, la même unité et la même perfection sans confondre plusieurs relations d'une seule note avec plusieurs patients ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Profil de retards simultanés défini sur événements écrits; une quinte seule n'est pas une clausula.",
+        "Pas de certification exhaustive des chaînes ou des retards doubles hors du modèle, ni de fonction modale historique."
+      ],
+      "detectors": [
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.written_suspension_units",
+        "voices.written_patient_network"
+      ],
+      "distinguish_from": [
+        "voices.written_patient_network"
+      ]
     }
   ]
 }
