@@ -313,6 +313,21 @@ def markdown_report(report):
                 lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
                              f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
                              "Aucune écriture de tuplet ni sensation de swing inférée.")
+    lines += ["", "## Placement relatif des couches", ""]
+    for observation in report["observations"]:
+        if observation["kind"] not in ("ordered_layer_lag", "layer_timing_change", "layer_timing_return"):
+            continue
+        row = observation["observed"]
+        if observation["kind"] == "ordered_layer_lag":
+            lines.append(f"- Ticks {row['span_ticks']} : couches {row['source_layers']}, "
+                         f"écarts ordonnés {row['offset_ticks']} ticks (appariement conditionnel).")
+        elif observation["kind"] == "layer_timing_change":
+            shifts = [(s["source_layer"], s["offset_ticks"]) for s in row["layer_shifts"]]
+            lines.append(f"- {row['reference_span_ticks']} vers {row['current_span_ticks']} : "
+                         f"{row['relation']}, déplacements {shifts} ticks.")
+        else:
+            lines.append(f"- {row['current_span_ticks']} : retour des dates et multiplicités "
+                         f"à {row['reference_span_ticks']}, sans inférence de résolution perçue.")
     lines += ["", "## Relations entre flux et cycles", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("layer_pulse_relation", "cross_boundary_pulse"):

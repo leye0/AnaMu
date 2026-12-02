@@ -1265,6 +1265,48 @@
       ]
     },
     {
+      "id": "rhythm.interlayer_timing",
+      "name": "Placement relatif, déplacements différentiels et retours temporels",
+      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver les correspondances ordonnées conditionnelles et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel.",
+      "question": "Quels écarts se conservent entre couches malgré un déplacement par rapport à la mesure, quels écarts changent, et quand un ancien placement revient-il ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "Apprentissage B — le groove comme rôles complémentaires de la section rythmique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "P-6 — retarder la caisse claire, puis revenir exactement au point de départ",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "heading": "La batterie tout entière peut être en retard sans que ses membres soient désynchronisés — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes contiguës du profil rythmique; appariement ordonné seulement lorsque le nombre de dates distinctes est égal et au moins deux.",
+        "Les comparaisons inter-mesures exigent des couches et multiplicités égales; la référence initiale est la première mesure disponible du segment, pas un groove normal présumé.",
+        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; les touches de percussion ne sont séparées que sous profil GM explicite. Aucun lien causal ni jugement de qualité."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming",
+        "rhythm.layer_pulse_relation"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",

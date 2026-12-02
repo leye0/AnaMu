@@ -17,6 +17,7 @@ from .motif_alignment import alignment_observations, attach_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
+from .interlayer_timing import interlayer_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
@@ -547,7 +548,8 @@ def cadential_context(features):
 
 def rhythmic_context(features):
     result = []
-    for row in rhythmic_observations(features):
+    rows = list(rhythmic_observations(features))
+    for row in rows:
         concepts = ["rhythm.grid_residual"]
         if row.get("subdivision_profile") is not None:
             concepts.append("rhythm.subdivision_alternatives")
@@ -560,6 +562,11 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in interlayer_observations(rows):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
+            relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
+                "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
+                "no perceived groove, intention or formal resolution inferred"]))
     return result
 
 
