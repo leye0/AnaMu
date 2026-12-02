@@ -42,6 +42,7 @@ from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
+from .harmonic_paths import harmonic_paths
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -749,6 +750,20 @@ def jazz_voicing_context(features):
         result.append(finding('jazz_voicing_context',kind,concepts,observation,
             observation['span_ticks'],candidates=candidates,
             limits=['harmonic function','chord spelling','unique chord or scale','inferred voice correspondence','sounding duration']))
+    paths = harmonic_paths(features)
+    limits = ['coattack anchors with at least three distinct pitch classes; not complete chord segmentation',
+              'bass-root candidates restricted to lowest newly attacked key; active and held keys separate',
+              'four-quarter onset horizon; intervening smaller attack groups recorded but not interpreted',
+              'guide pitch-class destinations are not actual voice resolutions; no key or cadence verdict',
+              'rootless voicings, arpeggiated changes and other harmonic functions may be missed']
+    result.append(finding('jazz_voicing_context','harmonic_path_scope',[],
+        {k:v for k,v in paths.items() if k!='relations'},[0,features['end_tick']],limits=limits))
+    for row in paths['relations']:
+        concepts = ['harmony.associated_ii_preparation'] if row['kind']=='associated_ii_path' else ['harmony.extended_dominant_path']
+        if row['kind']=='associated_ii_path' and row['incoming_preparation']:
+            concepts.append('harmony.extended_dominant_path')
+        result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],
+            candidates=[row],limits=limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
