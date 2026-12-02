@@ -6,6 +6,7 @@ from .notated_entry_relations import scan_notated_entries
 from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context
+from .fragment_lineage import scan_fragments, attach_arrivals
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -100,6 +101,20 @@ def score_entry_context(features):
             'candidate_interpretations':variants,
             'not_established':['integral thematic identity','subject extent','episode function','stretto function',
                                'harmonic function of a rewrite','acoustic continuity']})
+    if thematic:
+        fragments = scan_fragments(templates, [(spine, run) for spine, line_runs in runs.items()
+                                               for run in line_runs], result['entries'], features['ticks_per_quarter'])
+        arrival_index = next((i for i,o in enumerate(observations) if o['kind']=='written_arrivals_in_entry_context'),None)
+        if tonal is not None:
+            attach_arrivals(fragments, tonal['arrivals'])
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_fragment_lineage',
+            'claim_level':'conditional_structural_candidates' if fragments['status']=='observed' else 'encoded_event_observation',
+            'concept_ids':['motif.notated_fragment_lineage'],'span_ticks':[0,features['end_tick']],
+            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index,
+                        'search_status':fragments['status']},
+            'candidate_interpretations':[fragments],
+            'not_established':['autonomous motif identity','causal thematic descent','episode or stretto function',
+                               'tonal closure','acoustic continuity']})
     return observations
 
 
@@ -142,4 +157,10 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                        'written_arrival_candidates':sum(len(o['candidate_interpretations'][0]['arrivals']) for o in observations if o['kind']=='written_arrivals_in_entry_context'),
                        **({'thematic_variant_starts':len(next(o['candidate_interpretations'] for o in observations
                            if o['kind']=='notated_thematic_variants'))} if thematic_variants else {}),
+                       **({'fragment_lineage':next({
+                           'status':f['status'],'distinct_start_groups':len(f.get('start_groups',[])) if f['status']=='observed' else None,
+                           'fragment_extents':len(f.get('fragments',[])) if f['status']=='observed' else None,
+                           'shared_core_edges':len(f.get('shared_core_edges',[])) if f['status']=='observed' else None}
+                           for o in observations if o['kind']=='notated_fragment_lineage' for f in o['candidate_interpretations'])}
+                           if thematic_variants else {}),
                        'complete_piece_analysis':False}}
