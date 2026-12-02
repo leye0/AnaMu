@@ -33,10 +33,11 @@ def main(argv=None):
     analyse = commands.add_parser("analyse", help="Produce an evidence-bound first analysis of a MIDI piece")
     analyse.add_argument("midi", type=Path)
     analyse.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
-        analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score; otherwise record input without interpretation")
+        analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
     score = commands.add_parser("score-entries", help="Compare explicitly selected notated entries in a restricted kern score")
     score.add_argument("score", type=Path)
     score.add_argument("--reference-spine", required=True, help="Explicit spine identifier, e.g. spine:3")
@@ -65,6 +66,10 @@ def main(argv=None):
     notation.add_argument("--midi", type=Path)
     notation.add_argument("--midi-profile", choices=["gm1"])
     notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
+    audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
+    audio.add_argument("audio", type=Path)
+    audio.add_argument("--spec", type=Path)
+    audio.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/audio-study")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -113,6 +118,17 @@ def main(argv=None):
             print(json.dumps({"note_attacks":len(features['notes']),
                 "observations":dict(Counter(r['kind'] for r in observations)),
                 "constraint_observations":dict(Counter(r['kind'] for r in constraints['observations'])) if constraints else {}},indent=2))
+        elif args.command == "audio-study":
+            from .audio_relations import analyze_audio
+            from .knowledge import sha256
+            raw = args.spec.read_bytes() if args.spec else None
+            report = analyze_audio(args.audio,json.loads(raw) if raw is not None else None)
+            report["spec_sha256"] = sha256(raw) if raw is not None else None
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"audio":report["audio"],"overall_level":report["overall_level"],
+                "window_count":len(report["windows"]),"transition_count":len(report["transitions"]),
+                "comparison_count":len(report["comparisons"])},indent=2))
         elif args.command == "score-notation":
             from .notation_relations import analyze_score_notation
             from .midi_io import read_midi
@@ -150,7 +166,7 @@ def main(argv=None):
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,
-                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup)
+                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")

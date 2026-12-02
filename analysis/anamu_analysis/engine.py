@@ -11,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -45,7 +45,21 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         score_notation = analyze_score_notation(Path(supplied_score), features if profile=="gm1" else None)
         modalities["score"] = {"state":"parsed","sha256":score_notation["score"]["sha256"],
                               "adapter_status":"restricted_linear_musicxml"}
-    observations, execution = run_detectors(features, setup, score_notation)
+    audio_signal = None
+    supplied_audio = (extra_inputs or {}).get("audio")
+    if audio_spec is not None and not supplied_audio:
+        raise ValueError("Audio specification requires an audio input")
+    if supplied_audio:
+        from .audio_relations import analyze_audio
+        spec = None
+        if audio_spec is not None:
+            spec_raw = Path(audio_spec).read_bytes()
+            spec = json.loads(spec_raw)
+        audio_signal = analyze_audio(supplied_audio,spec)
+        audio_signal["spec_sha256"] = sha256(spec_raw) if audio_spec is not None else None
+        modalities["audio"] = {"state":"parsed","sha256":audio_signal["audio"]["sha256"],
+                              "adapter_status":"decoded_pcm_signal_observations"}
+    observations, execution = run_detectors(features, setup, score_notation, audio_signal)
     by_detector = {d["id"]: d for d in execution}
     counts = Counter(c for observation in observations for c in observation["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
@@ -83,7 +97,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,
-        "features": features, "score_notation": score_notation, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
+        "features": features, "score_notation": score_notation, "audio_signal": audio_signal, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
@@ -95,7 +109,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
             "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
             "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
-            "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Other score formats, audio, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+            "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
             "No composition generator or external model is called.",
         ]}
 
@@ -549,6 +563,15 @@ def markdown_report(report):
                     lines.append(f"      - {pair['first']['line']} → {pair['second']['line']} : "
                                  f"{pair['relation']}, {pair['comparison']['matched_attacks']} attaques.")
             lines.append("  - Étendue du sujet et fonction de contre-sujet non établies.")
+    if report.get("audio_signal"):
+        ar = report["audio_signal"]
+        info = ar["audio"]
+        lines += ["", "## Signal audio décodé", "",
+            f"{info['duration_seconds']:.3f} s, {info['sample_rate']} Hz, {info['channels']} canal(aux).",
+            f"{len(ar['windows'])} fenêtres explicites, {len(ar['transitions'])} transitions examinées, {len(ar['comparisons'])} comparaisons.",
+            "Les coordonnées audio sont des indices d'échantillons, indépendants des ticks MIDI. Aucun masquage, sonie ou fonction perceptive établi."]
+        for name,row in ar["transitions"].items():
+            lines.append(f"- {name}: {row['direction']}, {row['status']}, durée {row['duration_seconds']} s.")
     if report.get("score_notation"):
         score_report = report["score_notation"]
         score = score_report["score"]

@@ -3510,6 +3510,178 @@
       "distinguish_from": [
         "notation.grouped_attack_positions"
       ]
+    },
+    {
+      "id": "audio.signal_energy",
+      "name": "Énergie et niveau numérique du signal",
+      "definition": "L'énergie moyenne des échantillons et le RMS décrivent un signal décodé, par canal ou par moyenne d'énergie des canaux, sans calibration acoustique.",
+      "question": "Quel est le niveau numérique sur une fenêtre commune et quelle part de la variation provient du choix de fenêtre ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Même vélocité MIDI, présence différente dans le mix",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Égaliser le total sans régler la place du thème",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "PCM flottant à fréquence et nombre de canaux natifs, premier flux audio sélectionné. Pas de normalisation, RMS et pic d'échantillon non pondérés; pas de dB SPL, LUFS, sonie ni saillance perceptive. Les fenêtres audio ne sont pas automatiquement alignées au MIDI."
+      ],
+      "detectors": [
+        "audio_signal_context"
+      ],
+      "prerequisites": [],
+      "distinguish_from": [
+        "sound.velocity",
+        "sound.masking"
+      ]
+    },
+    {
+      "id": "audio.relative_envelope_transition",
+      "name": "Montée et décroissance relatives à une tenue explicitée",
+      "definition": "Le franchissement durable de niveaux relatifs d'une enveloppe RMS peut caractériser une montée ou une chute dans une fenêtre, indépendamment du début et de la fin d'une commande de note.",
+      "question": "Quand les niveaux 10 et 90 % d'une référence RMS sont-ils franchis et quel délai en résulte ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Deux lectures du même signal",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Même hauteur et même tenue, autre attaque",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtre de recherche et référence explicites, paramètres de trame et persistance déclarés. Les franchissements absents ou censurés ne produisent pas de durée inventée; pas de détection automatique des sources, du geste, de l'instant de perception ou du temps d'attaque universel."
+      ],
+      "detectors": [
+        "audio_signal_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy"
+      ],
+      "distinguish_from": [
+        "sound.sustain",
+        "percussion.gate_contrast"
+      ]
+    },
+    {
+      "id": "audio.spectral_distribution",
+      "name": "Répartition de puissance par bandes et résolution spectrale",
+      "definition": "Le spectre de puissance fenêtré décrit la distribution des fréquences du signal, distincte de son énergie totale. Le pas de grille FFT et la durée réelle de fenêtre sont distincts.",
+      "question": "Quelles bandes contribuent à la puissance du signal dans la fenêtre déclarée, et avec quelle résolution temporelle ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Mesurer les partiels et l'enveloppe d'une note",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-312.md",
+          "heading": "Q2 — Spectralisme : distinguer partiels acoustiques et simple accord MIDI",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "FFT monolatérale pondérée Hann, puissance moyenne des canaux; bandes déclarées dans Nyquist. Zéro-padding n'ajoute pas de résolution. Pas de séparation de sources, impédance instrumentale, identification de note ou masquage."
+      ],
+      "detectors": [
+        "audio_signal_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
+    },
+    {
+      "id": "audio.targeted_harmonic_peaks",
+      "name": "Pics locaux autour des multiples d'une fondamentale déclarée",
+      "definition": "Les fréquences et niveaux relatifs des pics proches d'une cible fondamentale et de ses multiples peuvent être mesurés indépendamment des classes de hauteurs écrites.",
+      "question": "Quels pics se trouvent près des rangs harmoniques choisis, et quels sont leurs niveaux relatifs à la fondamentale ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Deux lectures du même signal",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-312.md",
+          "heading": "Du spectre mesuré à l'écriture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fondamentale et demi-largeur de recherche fournies; maximum local échantillonné et interpolation logarithmique si possible. Une valeur faible ou en bord de recherche n'atteste pas un partiel distinct; pas d'estimation aveugle de F0, ni d'identification instrumentale ou de spectralisme."
+      ],
+      "detectors": [
+        "audio_signal_context"
+      ],
+      "prerequisites": [
+        "audio.spectral_distribution"
+      ],
+      "distinguish_from": [
+        "harmony.sonority"
+      ]
+    },
+    {
+      "id": "audio.level_and_spectrum_contrast",
+      "name": "Contraste de niveau et de forme spectrale entre fenêtres",
+      "definition": "Deux fenêtres peuvent avoir une énergie globale voisine mais des répartitions différentes, ou des rapports harmoniques voisins avec des enveloppes différentes. Les rapports de niveau, fractions par bande et niveaux relatifs sont comparés séparément.",
+      "question": "Quels axes du signal restent proches, lesquels divergent, et quelles autres informations sont nécessaires pour interpréter l'effet ?",
+      "requires": [
+        "audio"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Même hauteur et même tenue, autre attaque",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MUS-2328.md",
+          "heading": "Couleur sous la loupe — trois façons de changer le même arpège",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Égaliser le total sans régler la place du thème",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres explicitement choisies et profils disponibles; comparaison par bandes identiques et rangs harmoniques déclarés, pas de seuil universel d'égalité. Comparer des conditions compatibles et interpréter les niveaux proches du bruit avec prudence. Pas de causalité, perception, fusion ou masquage inférés."
+      ],
+      "detectors": [
+        "audio_signal_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy",
+        "audio.spectral_distribution"
+      ],
+      "distinguish_from": [
+        "sound.masking",
+        "sound.velocity"
+      ]
     }
   ]
 }

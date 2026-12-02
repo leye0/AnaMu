@@ -747,7 +747,32 @@ def score_notation_context(report):
     return result
 
 
+def audio_signal_context(report):
+    metadata = report['audio']
+    limits = report['limits']
+    result = [finding('audio_signal_context','decoded_audio_level',
+        ['audio.signal_energy'],{'audio':metadata,'overall_level':report['overall_level'],
+        'overview':report['overview'],'coordinate_system':'decoded_audio_samples'},limits=limits)]
+    for name,row in report['windows'].items():
+        concepts = ['audio.signal_energy']
+        if 'spectrum' in row:
+            concepts.append('audio.spectral_distribution')
+        if 'harmonics' in row and row['harmonics']['status']=='observed_peaks':
+            concepts.append('audio.targeted_harmonic_peaks')
+        result.append(finding('audio_signal_context','audio_window_profile',concepts,
+            dict(row,window_id=name,coordinate_system='decoded_audio_samples'),limits=limits))
+    for name,row in report['transitions'].items():
+        concepts = ['audio.relative_envelope_transition'] if row['status']=='observed' else []
+        result.append(finding('audio_signal_context','audio_envelope_transition',concepts,
+            dict(row,transition_id=name,coordinate_system='decoded_audio_samples'),limits=limits))
+    for row in report['comparisons']:
+        result.append(finding('audio_signal_context','audio_window_comparison',
+            ['audio.level_and_spectrum_contrast'],row,limits=limits))
+    return result
+
+
 DETECTORS = {
+    "audio_signal_context": audio_signal_context,
     "score_notation_context": score_notation_context,
     "percussion_context": percussion_context, "performance_setup_context": performance_setup_context,
     "orchestral_texture_context": orchestral_texture_context,
@@ -761,11 +786,14 @@ DETECTORS = {
 }
 
 
-def run_detectors(features, performance_setup=None, score_notation=None):
+def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None):
     result, execution = [], []
     for name, fn in DETECTORS.items():
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "audio_signal_context" and audio_signal is None:
+            execution.append({"id":name,"status":"blocked","reason":"Decoded audio required"})
             continue
         if name == "score_notation_context" and score_notation is None:
             execution.append({"id":name,"status":"blocked","reason":"Supported MusicXML score required"})
@@ -782,7 +810,9 @@ def run_detectors(features, performance_setup=None, score_notation=None):
         if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        if name == "score_notation_context":
+        if name == "audio_signal_context":
+            observations = fn(audio_signal)
+        elif name == "score_notation_context":
             observations = fn(score_notation)
         elif name == "performance_setup_context":
             observations = fn(features,performance_setup)

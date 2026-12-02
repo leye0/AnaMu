@@ -264,3 +264,14 @@ python -m anamu_analysis analyse piece.mid --midi-profile gm1 --score piece.musi
 ```
 
 Le premier parcours accepte aussi une partition seule. Le second intègre les observations de partition à l'analyse MIDI. Les coordonnées en ticks de partition restent séparées de celles du MIDI. Seul le MusicXML linéaire non compressé avec mesures explicites alignées est interprété ici. Les lectures concurrentes du noyau tonal sont enrichies par les graphies, les mouvements de voix explicites et les arrivées locales; l'identité des touches n'établit ni l'identité des fonctions ni une modulation. Les notes de percussion écrites conservent leurs positions graphiques, parties, instruments et éventuelles touches nominales séparément. Le rapprochement avec le MIDI est exact en fractions de noires, sans recalage ni appariement inventé des voix. Voir [exécutions sur quatre partitions](examples/notation-execution.md).
+
+### Signal audio et mesures explicites
+
+Installer l'extra `audio` (NumPy), ainsi que FFmpeg et FFprobe sur le système. Le parcours `audio-study` lit le premier flux audio, préserve fréquence d'échantillonnage et canaux et expose niveau RMS, pic et profils par seconde. Un JSON `--spec` peut déclarer des `windows` (identifiant `id`, intervalle `seconds`, `channel` optionnel, `bands_hz`, `nfft`, `fundamental_hz`, `search_hz`, `harmonics`), des `transitions` (identifiant, `search_seconds`, `reference_seconds`, `direction`, `window_ms`, `hop_ms`, `run`) et des paires `compare_windows`. Sans fenêtres déclarées, aucune tenue, fondamentale ou attaque isolée n'est inventée.
+
+```sh
+python -m anamu_analysis audio-study piece.mp3 --spec fenetres.json
+python -m anamu_analysis analyse piece.mid --audio piece.mp3 --audio-spec fenetres.json
+```
+
+Les indices d'échantillons audio sont distincts des ticks MIDI; aucun alignement implicite. Les résultats numériques n'établissent ni sonie, ni fusion, ni masquage, ni geste. Voir [exécution de l'étude d'attaque](examples/audio-envelope-execution.md).
