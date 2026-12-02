@@ -33,6 +33,7 @@ def main(argv=None):
     analyse = commands.add_parser("analyse", help="Produce an evidence-bound first analysis of a MIDI piece")
     analyse.add_argument("midi", type=Path)
     analyse.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    analyse.add_argument("--spectral-setup", type=Path, help="Explicit conditional spectra and assignments for MIDI voicings")
     analyse.add_argument("--audio-reference", type=Path, help="Reference for explicit paired audio windows")
     analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
@@ -77,6 +78,11 @@ def main(argv=None):
     spectral = commands.add_parser("spectral-study", help="Evaluate explicitly supplied frequency/amplitude data and conditional transpositions")
     spectral.add_argument("spec", type=Path)
     spectral.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-study")
+    voicing = commands.add_parser("spectral-voicing", help="Evaluate written MIDI key-down intervals with explicit conditional spectra")
+    voicing.add_argument("midi", type=Path)
+    voicing.add_argument("--midi-profile", choices=["gm1"], required=True)
+    voicing.add_argument("--setup", type=Path, required=True)
+    voicing.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-voicing")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -125,6 +131,17 @@ def main(argv=None):
             print(json.dumps({"note_attacks":len(features['notes']),
                 "observations":dict(Counter(r['kind'] for r in observations)),
                 "constraint_observations":dict(Counter(r['kind'] for r in constraints['observations'])) if constraints else {}},indent=2))
+        elif args.command == "spectral-voicing":
+            from .midi_io import read_midi
+            from .spectral_voicing import analyze_spectral_voicing
+            from .knowledge import sha256
+            raw=args.setup.read_bytes()
+            report=analyze_spectral_voicing(read_midi(args.midi,args.midi_profile),json.loads(raw))
+            report["setup_sha256"]=sha256(raw)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"selected_attacks":report["selected_attacks"],
+                "scenarios":[{"id":s["id"],"summaries":s["summaries"]} for s in report["scenarios"]]},indent=2))
         elif args.command == "spectral-study":
             from .spectral_pitch import analyze_spectral_data
             from .knowledge import sha256
@@ -187,7 +204,7 @@ def main(argv=None):
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,
-                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference)
+                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")

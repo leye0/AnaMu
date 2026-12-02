@@ -1,0 +1,231 @@
+{
+  "profiles": {
+    "reference": {
+      "fundamental_hz": 220,
+      "partials": [
+        {
+          "id": "1",
+          "rank": 1,
+          "frequency_hz": 220,
+          "amplitude": 1
+        },
+        {
+          "id": "2",
+          "rank": 2,
+          "frequency_hz": 440,
+          "amplitude": 0.01778279410038923
+        },
+        {
+          "id": "3",
+          "rank": 3,
+          "frequency_hz": 659,
+          "amplitude": 0.9015711376059569
+        },
+        {
+          "id": "4",
+          "rank": 4,
+          "frequency_hz": 879,
+          "amplitude": 0.024266100950824168
+        },
+        {
+          "id": "5",
+          "rank": 5,
+          "frequency_hz": 1099,
+          "amplitude": 0.6760829753919818
+        },
+        {
+          "id": "6",
+          "rank": 6,
+          "frequency_hz": 1319,
+          "amplitude": 0.04897788193684462
+        },
+        {
+          "id": "7",
+          "rank": 7,
+          "frequency_hz": 1539,
+          "amplitude": 0.1798870915128788
+        },
+        {
+          "id": "8",
+          "rank": 8,
+          "frequency_hz": 1759,
+          "amplitude": 0.14125375446227545
+        },
+        {
+          "id": "9",
+          "rank": 9,
+          "frequency_hz": 1978,
+          "amplitude": 0.05821032177708716
+        },
+        {
+          "id": "10",
+          "rank": 10,
+          "frequency_hz": 2198,
+          "amplitude": 0.029853826189179603
+        }
+      ],
+      "provenance": "MUS-3322X documented rounded clarinet spectrum, counterfactual scaling"
+    },
+    "fundamental_only": {
+      "fundamental_hz": 220,
+      "partials": [
+        {
+          "id": "1",
+          "rank": 1,
+          "frequency_hz": 220,
+          "amplitude": 1
+        }
+      ],
+      "provenance": "H1 subset of same table, mathematical ablation, not real instrument"
+    }
+  },
+  "layers": [
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      6,
+      5
+    ]
+  ],
+  "spans": [
+    {
+      "id": "1",
+      "span_ticks": [
+        0,
+        7680
+      ]
+    },
+    {
+      "id": "2",
+      "span_ticks": [
+        7680,
+        15360
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "homogeneous",
+      "assignments": [
+        {
+          "track": 1,
+          "channel": 0,
+          "profile": "reference"
+        },
+        {
+          "track": 2,
+          "channel": 1,
+          "profile": "reference"
+        },
+        {
+          "track": 3,
+          "channel": 2,
+          "profile": "reference"
+        },
+        {
+          "track": 4,
+          "channel": 3,
+          "profile": "reference"
+        },
+        {
+          "track": 5,
+          "channel": 4,
+          "profile": "reference"
+        },
+        {
+          "track": 6,
+          "channel": 5,
+          "profile": "reference"
+        }
+      ]
+    },
+    {
+      "id": "fundamental_only",
+      "assignments": [
+        {
+          "track": 1,
+          "channel": 0,
+          "profile": "fundamental_only"
+        },
+        {
+          "track": 2,
+          "channel": 1,
+          "profile": "fundamental_only"
+        },
+        {
+          "track": 3,
+          "channel": 2,
+          "profile": "fundamental_only"
+        },
+        {
+          "track": 4,
+          "channel": 3,
+          "profile": "fundamental_only"
+        },
+        {
+          "track": 5,
+          "channel": 4,
+          "profile": "fundamental_only"
+        },
+        {
+          "track": 6,
+          "channel": 5,
+          "profile": "fundamental_only"
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "assignments": [
+        {
+          "track": 1,
+          "channel": 0,
+          "profile": "reference"
+        },
+        {
+          "track": 2,
+          "channel": 1,
+          "profile": "reference"
+        },
+        {
+          "track": 3,
+          "channel": 2,
+          "profile": "fundamental_only"
+        },
+        {
+          "track": 4,
+          "channel": 3,
+          "profile": "reference"
+        },
+        {
+          "track": 5,
+          "channel": 4,
+          "profile": "reference"
+        },
+        {
+          "track": 6,
+          "channel": 5,
+          "profile": "reference"
+        }
+      ]
+    }
+  ]
+}

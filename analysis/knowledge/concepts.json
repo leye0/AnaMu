@@ -3996,6 +3996,84 @@
       "distinguish_from": [
         "sound.masking"
       ]
+    },
+    {
+      "id": "orchestration.conditional_spectral_voicing",
+      "name": "Interactions spectrales conditionnelles des notes en registre",
+      "definition": "Sous profils de fréquence et d'amplitude déclarés pour des couches écrites, les contributions entre notes simultanément actives peuvent être évaluées par le noyau spectral commun, indépendamment de leur classe de hauteur seule.",
+      "question": "Quelles paires de notes et de composantes contribuent à l'interaction modélisée dans les voicings écrits, et comment évolue-t-elle sur la durée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q1 — Voicings à cinq parties : identifier quartes, registres et doublures",
+          "role": "course_document_or_documented_course_level; conditional model extends documented relations"
+        },
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Q2 — Cluster de secondes et équilibre de texture : mesurer sans confondre dissonance et erreur",
+          "role": "course_document_or_documented_course_level; conditional model extends documented relations"
+        },
+        {
+          "path": "docs/courses/udem/MUS-3322X.md",
+          "heading": "Deux lectures du même signal",
+          "role": "course_document_or_documented_course_level; conditional model extends documented relations"
+        }
+      ],
+      "limits": [
+        "GM1 explicite, gates positifs non ambigus; profils et affectations déclarés (pas de lookup GM), fréquence tempérée de référence et éventuel décalage constant. Mise à l'échelle spectrale contrefactuelle; pas de bend, vélocité convertie, pédale, phase, rendu ni écoute. Indices pondérés sur les ticks de touches, pas d'énergie acoustique; couches non affectées bloquent la trame, densité bornée."
+      ],
+      "detectors": [
+        "spectral_voicing_context"
+      ],
+      "prerequisites": [
+        "orchestration.active_texture_density"
+      ],
+      "distinguish_from": [
+        "sound.masking",
+        "audio.conditional_spectral_roughness"
+      ]
+    },
+    {
+      "id": "orchestration.spectral_scenario_sensitivity",
+      "name": "Sensibilité d'une disposition aux hypothèses de profils et d'affectations",
+      "definition": "Des scénarios de spectres et de gains explicités permettent de confronter des modèles appliqués aux mêmes dates et notes écrites, ou à des blocs de redistribution et de doublure.",
+      "question": "Quelles relations persistent sous les scénarios déclarés, et quelles valeurs changent avec les profils ou affectations ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/AR-201.md",
+          "heading": "Comparateur MIDI — même grille, autres rôles",
+          "role": "course_document_or_documented_course_level; conditional model extends documented relations"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Cas vérifié et étude MIDI — une ligne peut occuper plusieurs portées (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; conditional model extends documented relations"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCWPR-366.md",
+          "heading": "Doublure, fusion et masquage à l'écoute",
+          "role": "course_document_or_documented_course_level; conditional model extends documented relations"
+        }
+      ],
+      "limits": [
+        "Au moins deux scénarios déclarés; comparer seulement des périmètres temporels et références d'amplitude compatibles. Une ablation spectrale est mathématique, pas un instrument réel; pas d'attribution perceptive ou de choix automatique de voicing. Les notes écrites et hypothèses ne constituent pas un rendu."
+      ],
+      "detectors": [
+        "spectral_voicing_context"
+      ],
+      "prerequisites": [
+        "orchestration.conditional_spectral_voicing",
+        "texture.exact_voicing_reallocation"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
     }
   ]
 }

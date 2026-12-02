@@ -817,7 +817,27 @@ def spectral_pitch_context(report):
     return result
 
 
+def spectral_voicing_context(report):
+    result=[]
+    for scenario in report['scenarios']:
+        for row in scenario['frames']:
+            if row['status']!='conditional_model':continue
+            result.append(finding('spectral_voicing_context','conditional_voicing_interaction',
+                ['orchestration.conditional_spectral_voicing'],dict(row,scenario_id=scenario['id'],
+                midi_sha256=report['midi_sha256'],setup_sha256=report.get('setup_sha256')),
+                span=row['span_ticks'],limits=report['limits']))
+    if len(report['scenarios'])>1:
+        result.append(finding('spectral_voicing_context','explicit_spectral_scenarios',
+            ['orchestration.spectral_scenario_sensitivity'],{
+                'midi_sha256':report['midi_sha256'],'setup_sha256':report.get('setup_sha256'),
+                'scope_layers':report['scope_layers'],
+                'scenarios':[{'id':s['id'],'assignments':s['assignments'],'summaries':s['summaries']} for s in report['scenarios']]},
+            limits=report['limits']+['Compare indices only with compatible amplitude references and equal eligible time scope.']))
+    return result
+
+
 DETECTORS = {
+    "spectral_voicing_context": spectral_voicing_context,
     "spectral_pitch_context": spectral_pitch_context,
     "audio_gate_context": audio_gate_context,
     "audio_pair_context": audio_pair_context,
@@ -836,11 +856,15 @@ DETECTORS = {
 }
 
 
-def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None):
+def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None):
     result, execution = [], []
     for name, fn in DETECTORS.items():
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "spectral_voicing_context" and (spectral_voicing is None or not any(
+                row['status']=='conditional_model' for s in spectral_voicing['scenarios'] for row in s['frames'])):
+            execution.append({"id":name,"status":"blocked","reason":"Explicit spectral assignments and eligible key-down frames required"})
             continue
         if name == "spectral_pitch_context" and (audio_signal is None or not any(
                 row.get('spectral_model',{}).get('status')=='conditional_model' for row in audio_signal['windows'].values())):
@@ -877,6 +901,8 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context"}:
             observations = fn(audio_signal)
+        elif name == "spectral_voicing_context":
+            observations = fn(spectral_voicing)
         elif name == "score_notation_context":
             observations = fn(score_notation)
         elif name == "performance_setup_context":

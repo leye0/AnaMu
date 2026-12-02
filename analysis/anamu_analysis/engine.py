@@ -11,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -59,7 +59,13 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         audio_signal["spec_sha256"] = sha256(spec_raw) if audio_spec is not None else None
         modalities["audio"] = {"state":"parsed","sha256":audio_signal["audio"]["sha256"],
                               "adapter_status":"decoded_pcm_signal_observations"}
-    observations, execution = run_detectors(features, setup, score_notation, audio_signal)
+    spectral_voicing = None
+    if spectral_setup is not None:
+        from .spectral_voicing import analyze_spectral_voicing
+        raw = Path(spectral_setup).read_bytes()
+        spectral_voicing = analyze_spectral_voicing(features,json.loads(raw))
+        spectral_voicing["setup_sha256"] = sha256(raw)
+    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing)
     by_detector = {d["id"]: d for d in execution}
     counts = Counter(c for observation in observations for c in observation["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
@@ -97,7 +103,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,
-        "features": features, "score_notation": score_notation, "audio_signal": audio_signal, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
+        "features": features, "score_notation": score_notation, "audio_signal": audio_signal, "spectral_voicing": spectral_voicing, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
@@ -563,6 +569,14 @@ def markdown_report(report):
                     lines.append(f"      - {pair['first']['line']} → {pair['second']['line']} : "
                                  f"{pair['relation']}, {pair['comparison']['matched_attacks']} attaques.")
             lines.append("  - Étendue du sujet et fonction de contre-sujet non établies.")
+    if report.get("spectral_voicing"):
+        sv=report["spectral_voicing"]
+        lines += ["", "## Voicings sous profils spectraux déclarés", "",
+            f"{sv['selected_attacks']} attaques dans le périmètre; {sv['excluded_pitched_attacks']} attaques pitchées exclues.",
+            "Indices conditionnels, pas des mesures acoustiques des instruments ni des verdicts d'écoute."]
+        for scenario in sv["scenarios"]:
+            for scope in scenario["summaries"]:
+                lines.append(f"- {scenario['id']} / {scope['id']}: moyenne de somme {scope['mean_between_note_sum_over_eligible_ticks']}; moyenne pondérée {scope['pair_weighted_mean_over_eligible_ticks']}; {scope['eligible_coactive_ticks']} ticks éligibles, {scope['blocked_ticks']} bloqués.")
     if report.get("audio_signal"):
         ar = report["audio_signal"]
         info = ar["audio"]

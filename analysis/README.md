@@ -298,3 +298,12 @@ python -m anamu_analysis spectral-study mesures.json
 ```
 
 Le JSON contient `provenance`, `partials` (objets avec `id`, `frequency_hz`, `amplitude` linéaire relative et éventuellement `rank`), `fundamental_hz` et `reference_hz` facultatifs, `divisions` (12,24,36,72 par défaut), `second_partials` facultatif (même référence d'amplitude nécessaire pour comparer), `scan_offsets_cents` et `second_gain` facultatifs. Les données fournies ne sont pas un nouveau décodage. Dans `audio-study` ou `analyse`, une fenêtre ciblant des harmoniques peut aussi demander un objet `spectral_model` avec `min_relative_db` (−50 par défaut), `reference_hz`, `divisions`, `scan_offsets_cents` et `second_gain`. Les maxima en bord de recherche et les pics sous le seuil déclaré sont exclus et listés. Aucun seuil de perception, aucune source isolée supposée. Les écarts à une grille, les distances ERB et les interactions de rugosité sont des dimensions distinctes. Les sources mathématiques externes et le calcul sur le relevé existant sont documentés dans [l'étude spectrale](examples/spectral-grid-roughness-execution.md).
+
+#### Voicings sous hypothèses spectrales explicites
+
+```sh
+python -m anamu_analysis spectral-voicing piece.mid --midi-profile gm1 --setup profils.json
+python -m anamu_analysis analyse piece.mid --midi-profile gm1 --spectral-setup profils.json
+```
+
+`profiles` associe des identifiants à `fundamental_hz`, `partials` (même représentation que spectral-study, au plus 32 par profil) et `provenance`. `layers` optionnel restreint les paires piste/canal (base zéro), sinon toutes les couches pitchées sont prises. Chaque `scenarios` contient un `id` et `assignments` avec `track`, `channel`, `profile`, `gain` et `offset_cents` facultatifs. Les références `reference_a4_hz` (440 par défaut) et `near_erb_distance` (1 par défaut) sont des hypothèses explicites; le seuil ERB ne constitue pas un seuil de masquage. `spans` optionnel contient des objets `id` et `span_ticks` demi-ouverts, sinon la durée totale. Pas de conversion vélocité/gain ni de lookup programme GM. Les résultats sont les interactions entre notes (pas les contributions internes), séparant somme et moyenne pondérée. Les trames vides, à une seule note ou bloquées sont comptées. Aucun rendu. Voir [exécutions sur trois études](examples/spectral-voicing-execution.md) et [configuration jazz reproductible](examples/spectral-voicing-jazz.setup.json).
