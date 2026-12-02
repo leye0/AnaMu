@@ -55,6 +55,7 @@ from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
+from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
 from .layered_harmony import layered_harmony
@@ -954,6 +955,21 @@ def jazz_voicing_context(features):
     for row in layered['relations']:
         concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
+    contrasts = dominant_contrasts(features)
+    contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell on coattack anchors, active classes and bass concordant',
+        'adjacent qualifying anchors with two pitch classes minimum, gap at most four quarters; no complete segmentation',
+        'prior/later direct target support bounded by 32 quarters and same gap-delimited segment, not key inference',
+        'voice tendency and uniform translation need complete singleton partition correspondence',
+        'deceptive and parallel shapes are competing contextual evidence, not cadence, nonfunctional or stylistic verdicts']
+    result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
+        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
+    for row in contrasts['occurrences']:
+        end = (row['following_anchor'] or row['anchor'])['tick']
+        result.append(finding('jazz_voicing_context','dominant_context_occurrence',['harmony.dominant_context_contrast'],row,
+            [row['anchor']['tick'],end],limits=contrast_limits))
+    for row in contrasts['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
+            row['span_ticks'],limits=contrast_limits))
     modes = minor_context(features)
     mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
         'scale membership and exact tertian roles are separate from tonal function',

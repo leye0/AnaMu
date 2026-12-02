@@ -5525,6 +5525,47 @@
         "harmony.constant_layer_structure",
         "harmony.modulation"
       ]
+    },
+    {
+      "id": "harmony.dominant_context_contrast",
+      "name": "Identité de dominante et contrastes de continuation",
+      "definition": "Une même coquille de dominante septième et même disposition enregistrée peuvent aboutir à une cible tonique, une nouvelle dominante, une forme de destination déceptive ou un déplacement uniforme. Comparer les occurrences, leurs mouvements de partitions et les arrivées de référence voisines distingue indices de fonction et invariants de couleur sans affirmer une non-fonction.",
+      "question": "Comment les continuations d'une même septième de dominante contrastent-elles, quelles arrivées ou tendances soutiennent la lecture et où la preuve fonctionnelle manque-t-elle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Q1 — Dominante détournée et dominante non fonctionnelle : deux diagnostics distincts",
+          "role": "course_document; distinguish deceptive motion and absent functional evidence"
+        },
+        {
+          "path": "docs/courses/berklee/HR-212.md",
+          "heading": "Résoudre, dévier ou déplacer la sonorité",
+          "role": "course_document; controlled identical dominant in contrasting contexts"
+        },
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q1 — Chaîne de dominantes : cycle des quintes et destination finale",
+          "role": "course_document; fifth-chain comparison"
+        }
+      ],
+      "limits": [
+        "Coattaques GM1 de deux classes au moins, source septième de dominante exacte ou sans quinte au grave, classes de hauteurs et classe de basse active concordantes. Ancrages adjacents à quatre noires au plus, sans preuve de continuité acoustique. Référence par arrivée directe de même cible dans le segment et à 32 noires au plus de distance entre sources, non tonalité établie. Formes déceptives majeures vi ou mineures VI exactes, triade ou septième, avec preuve du mode séparée. Mouvements de tendance et translations exigent une correspondance complète de partitions singleton aux ancrages; pas de voix inférées ni adjacence de notes garantie. Comparaisons d'occurrences par même fondamentale et collection exacte, disposition enregistrée également observée; censure et fond confondu exclus des contrastes. Budget 4096 ancrages. Ni verdict de cadence, fonction absente, style, centre, blues ou modulation."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.dominant_continuation",
+        "harmony.extended_dominant_path",
+        "harmony.root_motion_chain"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.cadence"
+      ]
     }
   ]
 }
