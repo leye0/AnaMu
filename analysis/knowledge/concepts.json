@@ -4626,6 +4626,54 @@
         "harmony.modulation",
         "harmony.notated_enharmonic_context"
       ]
+    },
+    {
+      "id": "motif.internal_alignment",
+      "name": "Correspondances motiviques internes et contexte des appuis",
+      "definition": "Deux réalisations peuvent préserver une sous-suite ordonnée de hauteurs sous une translation chromatique ou une inversion malgré des attaques intercalées, omises ou remplacées. Les alignements concurrents doivent rester distincts; leurs positions métriques, rapports temporels, gates et contextes verticaux fournissent des preuves séparées.",
+      "question": "Quels appuis demeurent, quels événements divergent entre eux, et quelles preuves métriques, temporelles ou contextuelles distinguent les correspondances concurrentes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Q2 — Variation harmonique d'un motif : même thème, fonctions différentes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes proches dans une même partition monophonique, au plus 16 attaques par fenêtre, au plus 8 mesures de distance, 128 mesures par région et 64 alternatives; recherche bloquée plutôt que tronquée en cas de dépassement.",
+        "Sous-suite chromatique maximale, au moins trois attaques non constantes et moitié de chaque fenêtre; des variantes diatoniques ou alignements moins longs mais mieux justifiés peuvent échapper au mécanisme.",
+        "Les contextes verticaux sont échantillonnés aux attaques correspondantes, avec notes tenues d'autres couches. Ni identité du thème, ni structure hiérarchique, ni fonction harmonique, ni intention d'édition ne sont inférées."
+      ],
+      "detectors": [
+        "motif_development_context"
+      ],
+      "prerequisites": [
+        "motif.prefix_variation",
+        "motif.anchor_preserving_figuration"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.notated_endpoint_variants",
+        "motif.cross_line_transformation"
+      ]
     }
   ]
 }
