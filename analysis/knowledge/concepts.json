@@ -6252,6 +6252,97 @@
         "motif.notated_fragment_lineage",
         "motif.thematic_identity"
       ]
+    },
+    {
+      "id": "motif.transformation_network",
+      "name": "Composition de transformations motiviques sur des appuis persistants",
+      "definition": "Les relations descriptives entre familles peuvent se composer si les mêmes positions d'appui intermédiaires survivent et si leur transformation composée est vérifiée sur les réalisations terminales. Une suite temporelle attestée reste distincte de la composition mathématique.",
+      "question": "Quels noyaux persistent à travers deux transformations de famille, et peut-on observer trois réalisations successives qui en conservent les appuis ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Familles strictes récurrentes, relations issues des passerelles de tête, densifications et réécritures éparses ; les occurrences isolées restent dans leurs observations sources. La tête modifiée est exclue de la composition temporelle, seul le corps exact est retenu.",
+        "Normalisation par positions d'appui sur les représentants de familles ; vérification de l'application affine de hauteur et des dates relatives, puis composition sur les positions intermédiaires communes. Quatre appuis minimum par défaut, au moins la moitié des attaques des deux familles terminales. Deux sauts seulement ; pas de regroupement transitif.",
+        "Un témoin chronologique est une suite réelle de trois fenêtres entièrement non chevauchantes dans l'un ou l'autre sens du chemin. Choix par fin croissante, puis vérification directe de la composition sur les événements ; ni causalité ni filiation historique, ni identification automatique du sujet.",
+        "Budgets de 10000 relations normalisées, 100000 paires de relations adjacentes et 10000 chemins ; les blocages des étapes sources sont explicités. Les gates et les fonctions harmoniques ne sont pas composées par ce mécanisme.",
+        "Pistes/canaux monophoniques GM1 et découpage aux silences étendus ; axe chromatique."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.family_variation_bridges",
+        "motif.sparse_family_variants"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment",
+        "motif.autonomous_families"
+      ]
+    },
+    {
+      "id": "motif.notated_transformation_network",
+      "name": "Réseau noté de transformations et témoins chronologiques de noyaux persistants",
+      "definition": "Sur une partition explicitement polyphonique, les familles de chaque axe sont reliées par des appuis communs vérifiables. Les chemins composés et leur réalisation chronologique sont mesurés indépendamment, sans confondre succession écrite et origine compositionnelle.",
+      "question": "Quels appuis chromatiques ou génériques survivent aux relations successives, quels chemins échouent faute d'appuis persistants, et lesquels possèdent des témoins temporels disjoints ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Familles strictes récurrentes, relations issues des passerelles de tête, densifications et réécritures éparses ; les occurrences isolées restent dans leurs observations sources. La tête modifiée est exclue de la composition temporelle, seul le corps exact est retenu.",
+        "Normalisation par positions d'appui sur les représentants de familles ; vérification de l'application affine de hauteur et des dates relatives, puis composition sur les positions intermédiaires communes. Quatre appuis minimum par défaut, au moins la moitié des attaques des deux familles terminales. Deux sauts seulement ; pas de regroupement transitif.",
+        "Un témoin chronologique est une suite réelle de trois fenêtres entièrement non chevauchantes dans l'un ou l'autre sens du chemin. Choix par fin croissante, puis vérification directe de la composition sur les événements ; ni causalité ni filiation historique, ni identification automatique du sujet.",
+        "Budgets de 10000 relations normalisées, 100000 paires de relations adjacentes et 10000 chemins ; les blocages des étapes sources sont explicités. Les gates et les fonctions harmoniques ne sont pas composées par ce mécanisme.",
+        "Lecteur kern restreint et lignes monophoniques explicites ; axes chromatique et diatonique indépendants, pas de fonction tonale déduite."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_family_variation_bridges",
+        "motif.notated_sparse_family_variants",
+        "motif.notated_fragment_lineage"
+      ],
+      "distinguish_from": [
+        "motif.notated_entry_variants",
+        "motif.thematic_identity",
+        "motif.notated_family_axes"
+      ]
     }
   ]
 }
