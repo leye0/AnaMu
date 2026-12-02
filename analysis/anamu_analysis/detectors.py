@@ -31,6 +31,7 @@ from .rhythmic_observations import rhythmic_observations
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
+from .temporal_expression import temporal_expression_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
@@ -651,6 +652,12 @@ def rhythmic_context(features):
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
             relation["span_ticks"], limits=["literal attack profiles, not established formal functions",
                 "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
+    for relation in temporal_expression_observations(features):
+        concept = "rhythm.local_spacing_contrast" if relation["kind"] == "local_spacing_contrast" else "rhythm.attack_rate_contrast"
+        result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
+            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch triples or equal notated windows",
+                "key gate and key inactivity are not acoustic duration or silence",
+                "attack rate is not inferred tactus; perceptual accent, rubato intent and formal function not established"]))
     return result
 
 

@@ -364,6 +364,26 @@ def markdown_report(report):
                          f"{lag['lag_summary']['count']} cases partagées non ambiguës ; "
                          f"médiane du décalage {show_tick_fraction(lag['lag_summary']['median_ticks'])} ticks, "
                          f"{len(lag['excluded_multiple_occupancy']) + len(lag['excluded_ambiguous_assignment'])} exclusions.")
+    lines += ["", "## Espacement local, tenue et débit rythmique", ""]
+    for observation in report["observations"]:
+        row = observation["observed"]
+        if observation["kind"] == "local_spacing_contrast":
+            reference = row["reference"]
+            lines.append(f"- Couche {row['source_layer']}, hauteurs {row['pitch_triple']}, "
+                         f"repère {reference['target_tick']} : avant/après/tenue "
+                         f"{reference['before_ticks']}/{reference['after_ticks']}/{reference['gate_ticks']} ticks, "
+                         f"vélocité {reference['velocity']}.")
+            for item in row["contrasts"]:
+                o = item["occurrence"]
+                lines.append(f"  - Tick {o['target_tick']} : {o['before_ticks']}/{o['after_ticks']}/{o['gate_ticks']} "
+                             f"ticks, vélocité {o['velocity']} ; axes modifiés {item['changed_axes']}.")
+        elif observation["kind"] == "attack_rate_contrast":
+            lines.append(f"- Fenêtres {row['before_span_ticks']} et {row['after_span_ticks']} : "
+                         f"rapport de durée {row['window_duration_ratio']}.")
+            for layer in row["layers"]:
+                lines.append(f"  - Couche {layer['source_layer']} : rapports de dates/noire "
+                             f"{layer['dates_per_quarter_ratio']} et dates/seconde {layer['dates_per_second_ratio']} ; "
+                             f"{layer['equal_elapsed_prefix_dates']} dates initiales coïncidentes en temps relatif.")
     lines += ["", "## Préparations et récurrences à l'échelle des mesures", ""]
     for observation in report["observations"]:
         row = observation["observed"]
