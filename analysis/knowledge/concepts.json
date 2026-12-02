@@ -6955,6 +6955,43 @@
         "harmony.tonicization",
         "form.cadential_trajectory"
       ]
+    },
+    {
+      "id": "harmony.chromatic_elaboration_context",
+      "name": "Élaboration chromatique, note commune et fonction locale ou englobante",
+      "definition": "Une collection symétrique diminuée peut participer à un voisinage autour d'un accord ou à une arrivée locale distincte. La stabilité d'une hauteur peut être tenue ou réattaquée. Un retour harmonique à plus grande échelle ne décide pas de la fonction de l'accord intermédiaire.",
+      "question": "Quels mouvements de lignes, notes communes, réattaques et arrivées locales ou englobantes soutiennent les interprétations concurrentes d'une même sonorité ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document; contrasted MIDI"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Q3 — Hiérarchie locale/globale : une cadence peut prolonger une tension plus vaste",
+          "role": "course_document; local and larger context"
+        }
+      ],
+      "limits": [
+        "Réutilise diminished_relations, local_reductions et harmonic_return_spans sur les mêmes tranches actives contiguës. Exacte septième diminuée et trois tranches au voisinage. Toutes les lectures de sensible sont préservées; correspondance par identifiant de tranche et de note, pas preuve indépendante.",
+        "Hauteur commune à trois tranches, correspondance de ligne et identité d'événement distinctes. Une réattaque n'est pas une tenue. Contexte plus large seulement dans les retours déjà observés, sans suppression d'événements. Autres accords chromatiques ornementaux, graphies, prolongation hiérarchique et fonction certifiée restent à traiter."
+      ],
+      "detectors": [
+        "chromatic_context"
+      ],
+      "prerequisites": [
+        "harmony.diminished_context",
+        "form.local_linear_reduction",
+        "form.harmonic_return_context"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.modulation"
+      ]
     }
   ]
 }
