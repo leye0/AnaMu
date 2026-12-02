@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
-from .voice_leading import six_four_relations
+from .harmonic_geometry import six_four_evidence, augmented_triad_context
+from .modal_bass_context import modal_bass_context
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -219,54 +220,30 @@ def sustain_commands(features):
 
 
 def contextual_six_four(features):
-    # Use the same half-open key spans as the vertical observer. Restrict
-    # correspondence to single active notes per source track/channel.
-    notes = {n["id"]: n for n in features["notes"]}
-    spans = sonority_candidates(features)
-    frames = []
-    for span in spans:
-        ids = span["observed"]["active_note_ids"]
-        lines = {}
-        for uid in ids:
-            n = notes[uid]
-            line = f"track:{n['track']}:channel:{n['channel']}"
-            if line in lines:
-                lines = None
-                break
-            lines[line] = n["midi_key"]
-        frames.append(lines)
-
-    def adjacent(i, j):
-        if 0 <= j < len(spans) and 0 <= i < len(spans):
-            left, right = sorted((i, j))
-            if right == left + 1 and spans[left]["span_ticks"][1] == spans[right]["span_ticks"][0]:
-                return frames[j]
-        return None
-
+    # Shared active-key spans, with source-line evidence only when available.
     result = []
-    for i, current in enumerate(frames):
-        if not current:
-            continue
-        basses = [line for line, pitch in current.items() if pitch == min(current.values())]
-        if len(basses) != 1:
-            continue
-        previous, following = adjacent(i, i-1), adjacent(i, i+1)
-        continuation = adjacent(i+1, i+2) if following else None
-        candidates = six_four_relations(previous, current, following, basses[0], continuation)
-        if not candidates:
-            continue
-        indices = [j for j in (i-1, i, i+1, i+2)
-                   if j == i or (j == i-1 and previous) or (j == i+1 and following)
-                   or (j == i+2 and continuation)]
-        evidence = [{"span_ticks": spans[j]["span_ticks"],
-                     "active_note_ids": spans[j]["observed"]["active_note_ids"],
-                     "pitches_by_source_line": frames[j]} for j in indices]
-        result.append(finding("contextual_six_four", "six_four_context", ["harmony.six_four_context"],
-            {"figure_span_ticks": spans[i]["span_ticks"], "bass_source_line": basses[0],
-             "evidence": evidence, "line_contract": "one active key per track/channel; correspondence is a source-line hypothesis"},
-            [spans[indices[0]]["span_ticks"][0], spans[indices[-1]]["span_ticks"][1]],
-            candidates=candidates, limits=["notated spelling", "independent voice identity",
-                "tonal center", "phrase closure", "stylistic or perceptual confirmation"]))
+    for segment in pitched_segments(features):
+        for i, current in enumerate(segment):
+            previous = segment[i-1] if i else None
+            following = segment[i+1] if i+1 < len(segment) else None
+            continuation = segment[i+2] if i+2 < len(segment) else None
+            candidates = six_four_evidence(previous,current,following,continuation)
+            if not candidates:
+                continue
+            evidence = [{"span_ticks": f["span"], "active_note_ids": f["ids"],
+                         "pitches_by_source_line": f["lines"], "midi_keys": f["keys"]}
+                        for f in (previous,current,following,continuation) if f is not None]
+            basses = [line for line,p in (current["lines"] or {}).items()
+                      if p == min(current["keys"])]
+            result.append(finding("contextual_six_four", "six_four_context", ["harmony.six_four_context"],
+                {"figure_span_ticks": current["span"],
+                 "bass_source_line": basses[0] if len(basses)==1 else None,
+                 "lowest_active_key": min(current["keys"]), "evidence": evidence,
+                 "line_contract": "one active key per track/channel; correspondence is a source-line hypothesis"},
+                [evidence[0]["span_ticks"][0], evidence[-1]["span_ticks"][1]],
+                candidates=candidates, limits=["collection-only geometry is weaker than corresponding-line motion",
+                    "notated spelling", "independent voice identity", "tonal center", "phrase closure",
+                    "stylistic or perceptual confirmation"]))
     return result
 
 
@@ -332,6 +309,14 @@ def tonal_continuation(features):
 def chromatic_context(features):
     result = []
     for segment in pitched_segments(features):
+        for row in augmented_triad_context(segment):
+            result.append(finding("chromatic_context", "augmented_triad_context",
+                ["harmony.augmented_symmetry", "harmony.augmented_triad_destinations"],
+                row, row["span_ticks"], candidates=row["root_readings"],
+                limits=["three symmetric pitch-class roots; spelling not established",
+                        "exact major/minor destination collections, not inferred chord function",
+                        "later collection after one distinct intervening collection is not direct resolution",
+                        "source-line motion only on immediate distinct frames; no inferred voice identity"]))
         refs = {r["edge_index"]: r for r in contextual_relations(segment)}
         for i, current in enumerate(segment):
             previous = segment[i-1] if i else None
@@ -404,6 +389,18 @@ def tonal_context(features):
             [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
             limits=["established key or mode", "notated spelling", "actual voice identity",
                     "phrase closure", "acoustic continuity", "non-chord-tone reduction"]))
+    # Keep modal bass evidence separate from tonal arrivals and collection-only regions.
+    notes = {n["id"]:n for n in features["notes"]}
+    for row in modal_bass_context(pitched_segments(features), notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "modal_bass_context", ["harmony.modal_bass_center"],
+            {k:v for k,v in row.items() if k!="candidates"}, row["span_ticks"],
+            candidates=row["candidates"],
+            limits=["unique lowest key in the same source partition; not an inferred bass voice",
+                    "short explicit gaps at adjacent segment endpoints up to a quarter of a quarter note",
+                    "at least four quarter notes of observed support and five distinct pitch classes",
+                    "attack counts and clipped note ticks distinct; no acoustic sustain through gaps",
+                    "compatible rotation is conditional on bass as center; same collection has other centers",
+                    "no established modal center, function, cadence, historical mode or style"]))
     return result
 
 
