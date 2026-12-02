@@ -4751,6 +4751,46 @@
         "harmony.function",
         "harmony.modulation"
       ]
+    },
+    {
+      "id": "harmony.minor_collection_context",
+      "name": "Degrés du mineur et emprunts parallèles dans des fenêtres de référence",
+      "definition": "Les accords observés entre deux arrivées de même cible et mode, ou entre un premier appui tonique et une arrivée, peuvent être confrontés aux degrés des collections majeure, mineure naturelle, harmonique et mélodique ascendante. Un degré haussé du mineur et un emprunt à son parallèle sont distingués des simples notes extérieures. Les septièmes sans quinte constituent des hypothèses séparées.",
+      "question": "Quels degrés sont compatibles avec le contexte local, quels accords nécessitent une inflexion du mineur, et lesquels soutiennent une lecture d'emprunt au parallèle sans établir un autre centre ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-114.md",
+          "heading": "Apprentissage 1 — Dominante majeure dans une cadence mineure",
+          "role": "course_document; raised leading tone in minor"
+        },
+        {
+          "path": "docs/courses/berklee/HR-114.md",
+          "heading": "Apprentissage 2 — Contraste de couleur autour de VI en mineur",
+          "role": "course_document; diatonic VI negative case"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Même phrase, la ou la bémol au IV",
+          "role": "course_document; parallel minor controlled contrast"
+        }
+      ],
+      "limits": [
+        "Ancrages de coattaques GM1 de trois classes au moins, écart maximal quatre noires, fenêtre maximale 32 noires, budget 4096. Une septième de dominante exacte ou sans quinte au grave mène à une tonique majeure/mineure triadique ou septième exacte en position fondamentale. Toute arrivée reconnue de cible/mode différent coupe la continuité; une dominante appliquée peut donc empêcher une fenêtre. Les étiquettes requièrent classes de hauteurs et classe de basse actives identiques à la coattaque. Les degrés tertiaires exacts et les septièmes avec seule quinte omise sont séparés; la collection mélodique ascendante ne prouve pas un mouvement ascendant. Aucun centre établi, graphie, fonction, modulation ni perception déduite."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.modal_mixture",
+        "harmony.extended_dominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.melodic_role_against_background"
+      ]
     }
   ]
 }

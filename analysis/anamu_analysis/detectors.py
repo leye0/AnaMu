@@ -46,6 +46,7 @@ from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
+from .minor_context import minor_context
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -810,6 +811,17 @@ def jazz_voicing_context(features):
     for row in melodic['relations']:
         result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
             row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
+    modes = minor_context(features)
+    mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
+        'scale membership and exact tertian roles are separate from tonal function',
+        'sevenths missing the fifth are explicit separate alternatives; melodic minor is an ascending collection, not melodic direction',
+        'unmatched intermediate arrival breaks the window, even if a tonicization; no global key inference',
+        'held pitches and bass must match anchor pitch classes and bass class for contextual labels; no perceptual claim']
+    result.append(finding('jazz_voicing_context','mode_collection_scope',[],
+        {k:v for k,v in modes.items() if k!='relations'},[0,features['end_tick']],limits=mode_limits))
+    for row in modes['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.minor_collection_context'],row,
+            row['span_ticks'],limits=mode_limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))

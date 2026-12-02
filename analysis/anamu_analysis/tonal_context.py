@@ -11,15 +11,26 @@ SCALES = {'major': (0, 2, 4, 5, 7, 9, 11),
 
 def diatonic_roles(keys, tonic, mode):
     """Exact diatonic triads and seventh chords, independent of inversion."""
-    scale = [(tonic + offset) % 12 for offset in SCALES[mode]]
+    return diatonic_roles_for_scale(keys, tonic, SCALES[mode])
+
+
+def diatonic_roles_for_scale(keys, tonic, intervals, allow_omitted_fifth=False):
+    """Tertian roles, optionally including seventh chords missing only the fifth."""
+    if len(intervals) != 7 or len(set(intervals)) != 7:
+        raise ValueError('Seven distinct scale degrees required')
+    scale = [(tonic + offset) % 12 for offset in intervals]
     pitches = {k % 12 for k in keys}
     roles = []
     for i, root in enumerate(scale):
         for size in (3, 4):
             chord = {scale[(i+2*j)%7] for j in range(size)}
-            if chord == pitches:
+            omitted = scale[(i+4)%7]
+            missing_fifth = allow_omitted_fifth and size==4 and pitches==chord-{omitted}
+            if chord == pitches or missing_fifth:
                 roles.append({'degree': i+1, 'root_pc': root, 'chord_size': size,
                               'intervals': sorted((p-root)%12 for p in chord)})
+                if missing_fifth:
+                    roles[-1]['omitted_fifth_pc'] = omitted
     return roles
 
 
