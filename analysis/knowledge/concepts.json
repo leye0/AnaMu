@@ -4833,6 +4833,51 @@
       ]
     },
     {
+      "id": "motif.notated_fragment_lineage",
+      "name": "Fragments internes, noyaux partagés et contexte de réemploi",
+      "definition": "Une réalisation peut reprendre une partie intérieure, initiale ou terminale d'un modèle noté sans reprendre le modèle entier. Deux réalisations de longueurs différentes peuvent conserver un noyau commun dont on compose les transformations; la parenté descriptive ne prouve pas une filiation causale.",
+      "question": "Quelles portions exactes d'un modèle sont réemployées hors des énoncés complets, quels noyaux relient plusieurs occurrences, et comment ces relations se placent-elles par rapport aux entrées et arrivées ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Vérification hors échantillon — le seuil des trois quarts dans BWV 850 et BWV 855",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Modèles explicitement sélectionnés, attaques consécutives d'une partie monophonique écrite; transposition/inversion chromatique exacte et échelle proportionnelle d'attaques, gates évaluées séparément. Minimum de six attaques et deux noires entre première et dernière attaque du modèle; paramètres de recherche, pas définition universelle.",
+        "Les correspondances intégrales sont séparées; les fragments inclus par leurs identifiants dans une entrée complète de la même voix sont écartés de ce relevé. Les étendues concurrentes au même départ sont groupées sans imposer une limite thématique.",
+        "Les relations de noyau partagé composent les transformations des modèles et ne réutilisent pas les mêmes notes comme nouvelle occurrence. Arrivées candidates et entrées sont des observations indépendantes. Pas d'inférence de filiation causale, de modulation, de clôture ou de fonction d'épisode; pas de réécriture interne ni de chemin dans les accords.",
+        "Les budgets de 50000 rapprochements d'amorces, 1000 occurrences et 10000 liens bloquent explicitement la recherche en cas de dépassement."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_thematic_variants",
+        "form.notated_entry_architecture",
+        "form.notated_arrival_context"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.reference_entry_coverage",
+        "motif.internal_alignment"
+      ]
+    },
+    {
       "id": "voices.polyphonic_rhythmic_roles",
       "name": "Rapports rythmiques relatifs et contrepoint fleuri",
       "definition": "Le nombre et la répartition des attaques d'une ligne pendant une note porteuse complète d'une autre ligne caractérisent leurs débits relatifs. Une note traversant une frontière n'est pas une nouvelle attaque.",
