@@ -6161,6 +6161,97 @@
       "distinguish_from": [
         "voices.octave_exchange"
       ]
+    },
+    {
+      "id": "motif.sparse_family_variants",
+      "name": "Réécritures internes éparses entre appuis motiviques conservés",
+      "definition": "Un matériau récurrent peut être reconnu dans une fenêtre où quelques attaques internes diffèrent en hauteur, date ou présence, tandis que les extrémités et une majorité d'appuis conservent une transformation affine. Des lectures concurrentes de ces différences peuvent coexister.",
+      "question": "Quels appuis de la famille autonome survivent, quels événements divergent et quelles hypothèses de déplacement, omission, insertion ou substitution sont compatibles avec ces événements ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres monophoniques contiguës : représentant d'une famille fermée d'au moins six attaques par défaut, candidat éventuellement isolé ; deux extrémités exactes sous transformation affine de hauteur et de temps, sans inférer de frontière musicale.",
+        "Deux hypothèses distinctes : grille des dates exactes (substitutions, omissions et insertions internes), ou correspondance ordinale à longueur égale (déplacements d'attaque avec ou sans changement de hauteur). Deux événements modifiés au maximum par défaut ; au moins cinq appuis conjoints exacts et trois quarts de la plus longue fenêtre. Paramètres de recherche, non critères universels.",
+        "Les relations ne modifient pas les appartenances strictes. Au moins un membre de référence disjoint en événements du candidat ; les durées des touches et résidus chromatiques sont observés séparément. Aucun ordre causal ni identité perceptive.",
+        "Budgets de 60000 fenêtres, 250000 comparaisons et 10000 relations ; blocage explicite, sans résultat tronqué. Pas de recherche d'une trajectoire à travers les accords, de changements aux extrémités ou d'une segmentation libre.",
+        "Piste/canal monophonique GM1 ; axe chromatique et silences étendus selon le mécanisme de découverte existant."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.autonomous_families",
+        "motif.family_variation_bridges",
+        "motif.internal_alignment"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.anchor_preserving_figuration"
+      ]
+    },
+    {
+      "id": "motif.notated_sparse_family_variants",
+      "name": "Réécritures internes chromatiques et diatoniques de familles notées",
+      "definition": "Une famille découverte sans sujet imposé peut admettre des variantes éparses de hauteur ou de rythme, dont les preuves sont évaluées séparément selon les intervalles chromatiques ou les intervalles génériques écrits. Une différence de graphie ou de date ne prouve pas une intention de transformation.",
+      "question": "Quelles variantes internes conservent les appuis sur chacun des deux axes, et quels résidus de hauteur et de temps différencient les correspondances ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres monophoniques contiguës : représentant d'une famille fermée d'au moins six attaques par défaut, candidat éventuellement isolé ; deux extrémités exactes sous transformation affine de hauteur et de temps, sans inférer de frontière musicale.",
+        "Deux hypothèses distinctes : grille des dates exactes (substitutions, omissions et insertions internes), ou correspondance ordinale à longueur égale (déplacements d'attaque avec ou sans changement de hauteur). Deux événements modifiés au maximum par défaut ; au moins cinq appuis conjoints exacts et trois quarts de la plus longue fenêtre. Paramètres de recherche, non critères universels.",
+        "Les relations ne modifient pas les appartenances strictes. Au moins un membre de référence disjoint en événements du candidat ; les durées des touches et résidus chromatiques sont observés séparément. Aucun ordre causal ni identité perceptive.",
+        "Budgets de 60000 fenêtres, 250000 comparaisons et 10000 relations ; blocage explicite, sans résultat tronqué. Pas de recherche d'une trajectoire à travers les accords, de changements aux extrémités ou d'une segmentation libre.",
+        "Lecteur kern restreint, lignes écrites monophoniques ; graphie diatonique indépendante de l'axe chromatique, sans supposition de tonalité."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_family_axes",
+        "motif.notated_family_variation_bridges",
+        "motif.notated_thematic_variants"
+      ],
+      "distinguish_from": [
+        "motif.notated_entry_variants",
+        "motif.notated_fragment_lineage",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }
