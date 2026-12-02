@@ -1,0 +1,49 @@
+"""Model-free discovery on explicitly voiced kern notation."""
+from .kern_io import read_kern, monophonic_runs
+from .motif_discovery import discover_families, compare_pitch_axes
+
+
+def _summary(report):
+    return {**{k:v for k,v in report.items() if k not in ('families','containment_edges')},
+            'family_count':len(report['families']) if report['status']=='observed' else None,
+            'edge_count':len(report['containment_edges']) if report['status']=='observed' else None}
+
+
+def score_motif_context(score):
+    runs=[(line,run) for line,events in score['spines'].items() for run in monophonic_runs(events)]
+    minimum=score.get('motif_min_attacks',4)
+    maximum=score.get('motif_max_attacks',32)
+    reports=[discover_families(runs,axis,minimum,maximum) for axis in ('midi_key','diatonic_index')]
+    def observation(kind,observed,candidates):
+        return {'detector':'score_motif_context','detector_version':1,'kind':kind,
+                'claim_level':'conditional_structural_candidates' if candidates else 'encoded_event_observation',
+                'concept_ids':['motif.notated_family_axes'] if candidates else [],
+                'span_ticks':[0,score['end_tick']],'observed':observed,
+                'candidate_interpretations':candidates,
+                'not_established':['subject boundaries','formal function','causal thematic descent',
+                                   'perceptual identity','acoustic continuity']}
+    result=[]
+    for report in reports:
+        result.append(observation('notated_motif_families',_summary(report),
+                      [report] if report.get('families') else []))
+    joined=compare_pitch_axes(*reports)
+    result.append(observation('notated_motif_axis_comparison',
+                 {'status':joined['status'],'reason':joined.get('reason'),
+                  'link_count':len(joined['links']) if joined['status']=='observed' else None},
+                 [joined] if (joined.get('links') or joined.get('chromatic_occurrences_without_recurrent_diatonic_family')) else []))
+    return result
+
+
+def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
+    score=read_kern(path)
+    score.update(motif_min_attacks=min_attacks,motif_max_attacks=max_attacks)
+    observations=score_motif_context(score)
+    for i,o in enumerate(observations):
+        o['id']=f'observation:{i:06d}'
+    return {'schema_version':1,'analysis_scope':'model_free_notated_motif_families',
+            'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],'format':'restricted_humdrum_kern'},
+                                'midi':{'state':'not_provided'}},
+            'score':score,'observations':observations,
+            'summary':{'axes':{o['observed']['axis']:o['observed'] for o in observations[:2]},
+                       'axis_comparison':observations[2]['observed'],
+                       'complete_piece_analysis':False}}
