@@ -14,6 +14,7 @@ from .predominant_relations import predominant_relations
 from .dominant_paths import directed_dominant_paths
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
+from .motif_development import prefix_observations, cycle_observations
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
@@ -43,6 +44,7 @@ from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
+from .harmonic_paths import harmonic_paths
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -364,14 +366,14 @@ def tonal_context(features):
                         "phrase closure", "non-chord-tone reduction", "style"]))
     # The path relation may cross short, explicitly measured gaps. All
     # original frames (including release-only tails) remain evidence.
-    path_concepts = {"dominant_chain": "harmony.directed_dominant_chain",
+    path_concepts = {"dominant_chain": "harmony.extended_dominant_path",
                      "deceptive_arrival": "harmony.deceptive_mode_arrival",
-                     "associated_ii": "harmony.associated_ii_arrival"}
+                     "associated_ii": "harmony.associated_ii_preparation"}
     frames = [frame for segment in pitched_segments(features) for frame in segment]
     for relation in directed_dominant_paths(frames):
         evidence = [{"frame_index": j, **frames[j]} for j in relation["evidence_indices"]]
-        result.append(finding("tonal_context", "dominant_path", [path_concepts[relation["family"]]],
-            {"evidence": evidence, "line_contract": "one active key per track/channel; source-line correspondence only"},
+        result.append(finding("tonal_context", "active_key_dominant_path", [path_concepts[relation["family"]]],
+            {"observation_basis": "active_key_spans", "evidence": evidence, "line_contract": "one active key per track/channel; source-line correspondence only"},
             [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
             limits=["established key or mode", "notated spelling", "actual voice identity",
                     "phrase closure", "acoustic continuity", "non-chord-tone reduction"]))
@@ -591,6 +593,35 @@ def pulse_context(features):
     return result
 
 
+def motif_development_context(features):
+    result = []
+    for relation in cycle_observations(rhythmic_observations(features)):
+        result.append(finding("motif_development_context", "cyclic_motif_process",
+            ["motif.cyclic_process"], relation, relation["span_ticks"], candidates=[relation],
+            limits=["cycle is a complete encoded measure, not an inferred ostinato boundary",
+                    "attack timing only; not pitch, accent, continuous drift or perceived phase",
+                    "rotation rule is conditional on the observed contiguous run"]))
+    ambiguous = any(w["kind"] in {"unmatched_attack", "unmatched_release", "overlapping_same_key"}
+                    for w in features["warnings"])
+    if ambiguous:
+        result.append(finding("motif_development_context", "motif_prefix_scope", [],
+            {"status": "blocked_ambiguous_note_pairing"}, [0, features["end_tick"]]))
+        return result
+    lines, excluded = monophonic_source_lines(features)
+    result.append(finding("motif_development_context", "motif_prefix_scope", [],
+        {"included_source_lines": sorted(lines), "excluded_source_lines": excluded,
+         "search_contract": "complete measures in one meter region; within a source line; minimum three attacks"},
+        [0, features["end_tick"]], limits=["measure is not an inferred motif boundary"]))
+    for relation in prefix_observations(formal_observations(features), lines):
+        candidate = relation["status"] == "candidate"
+        result.append(finding("motif_development_context", "motif_prefix_variation" if candidate else "motif_prefix_scope",
+            ["motif.prefix_variation"] if candidate else [], relation, relation["span_ticks"],
+            candidates=[relation] if candidate else [],
+            limits=["chromatic direct or inverted head only; no internal insertion alignment",
+                    "harmonic or thematic function", "perceived identity", "notated spelling"]))
+    return result
+
+
 def clock_context(features):
     result = []
     for row in clock_observations(features):
@@ -749,6 +780,20 @@ def jazz_voicing_context(features):
         result.append(finding('jazz_voicing_context',kind,concepts,observation,
             observation['span_ticks'],candidates=candidates,
             limits=['harmonic function','chord spelling','unique chord or scale','inferred voice correspondence','sounding duration']))
+    paths = harmonic_paths(features)
+    limits = ['coattack anchors with at least three distinct pitch classes; not complete chord segmentation',
+              'bass-root candidates restricted to lowest newly attacked key; active and held keys separate',
+              'four-quarter onset horizon; intervening smaller attack groups recorded but not interpreted',
+              'guide pitch-class destinations are not actual voice resolutions; no key or cadence verdict',
+              'rootless voicings, arpeggiated changes and other harmonic functions may be missed']
+    result.append(finding('jazz_voicing_context','harmonic_path_scope',[],
+        {k:v for k,v in paths.items() if k!='relations'},[0,features['end_tick']],limits=limits))
+    for row in paths['relations']:
+        concepts = ['harmony.associated_ii_preparation'] if row['kind']=='associated_ii_path' else ['harmony.extended_dominant_path']
+        if row['kind']=='associated_ii_path' and row['incoming_preparation']:
+            concepts.append('harmony.extended_dominant_path')
+        result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],
+            candidates=[row],limits=limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
@@ -1011,6 +1056,7 @@ def audio_rhythm_context(report):
 
 
 DETECTORS = {
+    "motif_development_context": motif_development_context,
     "audio_rhythm_context": audio_rhythm_context,
     "spectral_voicing_context": spectral_voicing_context,
     "spectral_pitch_context": spectral_pitch_context,
@@ -1077,7 +1123,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
+        if name in {"motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:

@@ -4389,6 +4389,167 @@
       ]
     },
     {
+      "id": "harmony.extended_dominant_path",
+      "name": "Trajectoires de dominantes vers des accords enrichis",
+      "definition": "Une septième de dominante candidate peut mener à une triade, une sonorité enrichie ou une nouvelle dominante candidate; les déplacements successifs de fondamentale par quarte ascendante forment des chaînes sans impliquer autant de modulations. La substitution tritonique conserve les classes de notes-guides de la dominante ordinaire et peut modifier la basse et les extensions.",
+      "question": "Quelle destination est effectivement compatible, quelle chaîne la prépare et quelles classes de notes-guides sont conservées sans présumer les voix ni la tonalité ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q1 — Chaîne de dominantes : cycle des quintes et destination finale",
+          "role": "course_document; controlled extended dominant chain"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitute and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-112.md",
+          "heading": "Apprentissage 1 — Dominante secondaire V/ii dans une progression tonale",
+          "role": "course_document; applied dominant"
+        }
+      ],
+      "limits": [
+        "Classes de hauteurs des attaques simultanées sous GM1, au moins trois classes distinctes, fondamentale candidate égale à la classe de la touche nouvellement attaquée la plus grave. Les notes tenues et sonorités actives sont exposées séparément. Qualités, omissions et extensions réutilisent chord_candidates; aucune graphie de tension ni fonction unique n'est inférée. Groupes qualifiants adjacents à quatre noires d'écart au plus, groupes intermédiaires moins denses dénombrés; ni segmentation complète, ni liaison de voix, ni clé ou cadence prouvée. Chaînes ordinaires maximales, pas tous les suffixes; plafond 4096 ancrages.",
+        "Voie complémentaire tonal_context : tranches de touches réellement actives, queues de relâchement prouvées par inclusion d'identifiants, gaps bornés à la plus courte tranche. Chaînes de septièmes exactes et mouvements des lignes sources lorsque monophoniques ; aucune preuve indépendante supplémentaire si les mêmes événements soutiennent les deux voies."
+      ],
+      "detectors": [
+        "jazz_voicing_context",
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_chord_scale_candidates",
+        "harmony.jazz_guide_arrivals",
+        "harmony.root_motion_chain"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.cadence"
+      ]
+    },
+    {
+      "id": "harmony.associated_ii_preparation",
+      "name": "ii associé, dominante et destination enrichie",
+      "definition": "Une préparation mineure septième ou demi-diminuée peut précéder la dominante ordinaire ou le substitut tritonique d'une cible située une seconde majeure sous la fondamentale de ii. Une dominante appliquée peut aussi mener à ce ii, lequel participe ensuite à une nouvelle trajectoire. Les qualités compatibles de la destination et leur absence sont conservées explicitement.",
+      "question": "Le ii prépare-t-il la même cible que la dominante suivante, la cible est-elle observée et le ii est-il lui-même préparé par une dominante ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q2 — ii–V et ii associé : chercher une cible harmonique démontrée",
+          "role": "course_document; related ii and actual target"
+        },
+        {
+          "path": "docs/courses/berklee/HR-112.md",
+          "heading": "Apprentissage 1 — Dominante secondaire V/ii dans une progression tonale",
+          "role": "course_document; nested preparation"
+        },
+        {
+          "path": "docs/courses/berklee/HR-216.md",
+          "heading": "Q2 — Forme et hiérarchie des dominantes : corriger une étiquette ii–V–I abusive",
+          "role": "course_document; negative distinction IV and applied dominant"
+        }
+      ],
+      "limits": [
+        "Même contrat d'ancrage que extended_dominant_path; préparation minor7 ou half_diminished7 seulement, fondamental bass-root, cible conditionnelle et non centre tonal établi. L'arrivée peut être compatible, dominante seule, qualité non reconnue, différente ou hors horizon. Les lectures concurrentes d'accord sont préservées. Pas de ii triadique, voicing sans fondamentale, résolution contrapuntique, inférence de forme ni validation perceptive.",
+        "Voie complémentaire tonal_context : collections exactes de ii triadique ou septième, fondamentale au grave, arrivée effective obligatoire, coquille ♯11 sans quinte explicite ; tranches actives et gaps mesurés, tendances des lignes sources lorsque disponibles. Les limites du détecteur par coattaques ci-dessus restent inchangées."
+      ],
+      "detectors": [
+        "jazz_voicing_context",
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_dominant_path",
+        "harmony.tonicization"
+      ],
+      "distinguish_from": [
+        "harmony.cadential_arrival_shape",
+        "harmony.diatonic_pivot"
+      ]
+    },
+    {
+      "id": "motif.prefix_variation",
+      "name": "Tête motivique conservée, variation rythmique et changement d'étendue",
+      "definition": "Une tête ordonnée peut conserver ses intervalles chromatiques sous transposition ou inversion alors que ses écarts inter-attaques ou son étendue changent; l'extension, la troncature et les queues divergentes sont distinguées de la transformation affine complète.",
+      "question": "Quels intervalles, proportions temporelles et attaques sont effectivement conservés, et où la continuation diverge-t-elle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Apprentissage : Variation motivique et continuité tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Q2 — Variation harmonique d'un motif : même thème, fonctions différentes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaison de têtes de mesures complètes dans une même partition source monophonique vérifiée, minimum trois attaques, sans alignement d'insertions internes; une tête commune n'établit pas un motif.",
+        "Les rapports de dates et les durées de touches sont distincts. Ni réharmonisation, ni fonction formelle, ni identité perçue ne sont déduites de la seule relation."
+      ],
+      "detectors": [
+        "motif_development_context"
+      ],
+      "prerequisites": [
+        "motif.exact_recurrence"
+      ],
+      "distinguish_from": [
+        "motif.cross_line_transformation",
+        "motif.anchor_preserving_figuration",
+        "motif.thematic_identity"
+      ]
+    },
+    {
+      "id": "motif.cyclic_process",
+      "name": "Rotation cyclique et règle de changement à travers plusieurs états",
+      "definition": "Une rotation conserve le multiensemble des attaques dans un cycle déclaré sous translation modulo sa période. La succession de plusieurs états distingue une rotation à paliers, un déplacement à chaque cycle et une variation qui invalide la règle proposée; les symétries restent ambiguës.",
+      "question": "Une règle de rotation et de maintien explique-t-elle plusieurs cycles consécutifs ou les observations la contredisent-elles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Q1 — Processus répétitif : distinguer répétition stable et transformation avec règle",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Cas vérifié et étude MIDI — distinguer une rotation d’une dérive (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Cycles limités aux mesures complètes d'une région métrique et aux dates d'attaque exactes par couche; pas de quantification, ni conservation automatique des hauteurs, durées ou accents.",
+        "Une translation à chaque cycle ne prouve pas une dérive continue entre cycles. L'intention, la saillance et la perception exigent d'autres preuves."
+      ],
+      "detectors": [
+        "motif_development_context"
+      ],
+      "prerequisites": [
+        "rhythm.layer_pulse_relation"
+      ],
+      "distinguish_from": [
+        "motif.exact_recurrence",
+        "rhythm.cross_boundary_cycle"
+      ]
+    },
+    {
       "id": "harmony.predominant_path",
       "name": "Préparation de dominante par ii ou IV",
       "definition": "Les collections de ii ou IV, triades ou septièmes des modes majeur et mineur naturel, peuvent préparer la dominante d’un centre candidat. Une arrivée locale sur un accord peut simultanément préparer une autre destination.",
@@ -4497,46 +4658,6 @@
       ]
     },
     {
-      "id": "harmony.directed_dominant_chain",
-      "name": "Chaîne dirigée de septièmes de dominante",
-      "definition": "Une chaîne de septièmes de dominante dont les fondamentales successives coïncident avec les destinations attendues peut converger vers une même arrivée finale, sans stabiliser chaque région intermédiaire.",
-      "question": "Quelles cibles intermédiaires sont des dominantes à leur tour et quelle arrivée terminale est effectivement observée ?",
-      "requires": [
-        "midi"
-      ],
-      "sources": [
-        {
-          "path": "docs/courses/berklee/HR-216.md",
-          "heading": "Apprentissage 1 — Chaîne de dominantes E7→A7→D7→G7→Cmaj7",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/berklee/HR-216.md",
-          "heading": "Q1 — Chaîne de dominantes : cycle des quintes et destination finale",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/berklee/HR-212.md",
-          "heading": "Tromper une résolution n'est pas abolir la fonction dominante — 17 novembre 2026",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        }
-      ],
-      "limits": [
-        "Deux septièmes successives en position fondamentale au minimum; les triades majeures seules ne suffisent pas.",
-        "Les écarts de temps restent explicites; aucune modulation, fonction exclusive ou graphie n'est certifiée."
-      ],
-      "detectors": [
-        "tonal_context"
-      ],
-      "prerequisites": [
-        "harmony.root_motion_chain",
-        "harmony.dominant_continuation"
-      ],
-      "distinguish_from": [
-        "harmony.modulation"
-      ]
-    },
-    {
       "id": "harmony.deceptive_mode_arrival",
       "name": "Arrivée détournée en majeur et mineur",
       "definition": "La dominante peut conduire à la sous-médiante mineure du majeur (vi) ou à la sous-médiante majeure du mineur (VI), sans réaliser la tonique attendue; la lecture cadentielle dépend de la phrase.",
@@ -4569,47 +4690,6 @@
       ],
       "distinguish_from": [
         "harmony.cadence"
-      ]
-    },
-    {
-      "id": "harmony.associated_ii_arrival",
-      "name": "ii associé, dominante ordinaire ou substituée et arrivée",
-      "definition": "Le ii du centre de destination peut préparer sa dominante ordinaire ou un substitut tritonique; la cible effectivement réalisée et les notes-guides communes distinguent les parcours.",
-      "question": "Le ii précède-t-il une dominante ordinaire ou substituée qui mène à une arrivée compatible, y compris sur accord de septième ?",
-      "requires": [
-        "midi"
-      ],
-      "sources": [
-        {
-          "path": "docs/courses/berklee/HR-213.md",
-          "heading": "Apprentissage 1 — Substitution tritonique d'une dominante",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/berklee/HR-213.md",
-          "heading": "Q2 — ii–V et ii associé : chercher une cible harmonique démontrée",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        },
-        {
-          "path": "docs/courses/berklee/HR-213.md",
-          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
-          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
-        }
-      ],
-      "limits": [
-        "Collections exactes de ii avec basse fondamentale, dominante exacte ou coquille ♯11 sans quinte, arrivée fondamentale; pas de réduction polyphonique.",
-        "Le triton commun et la collection ne prouvent ni la graphie ni le style, ni l'identité de voix ou la cadence."
-      ],
-      "detectors": [
-        "tonal_context"
-      ],
-      "prerequisites": [
-        "harmony.predominant_path",
-        "harmony.tritone_substitution",
-        "harmony.jazz_guide_arrivals"
-      ],
-      "distinguish_from": [
-        "harmony.diatonic_pivot"
       ]
     }
   ]
