@@ -30,6 +30,7 @@ from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
+from .grouping_transitions import accent_grid_profiles, metric_grouping_observations
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
@@ -659,7 +660,10 @@ def rhythmic_context(features):
     result = []
     rows = list(rhythmic_observations(features))
     for row in rows:
+        row["accent_grid_profiles"] = list(accent_grid_profiles(row))
         concepts = ["rhythm.grid_residual"]
+        if row["accent_grid_profiles"]:
+            concepts.append("rhythm.metric_grouping_change")
         if row.get("subdivision_profile") is not None:
             concepts.append("rhythm.subdivision_alternatives")
         if row["metric_readings"]:
@@ -671,6 +675,11 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in metric_grouping_observations(rows):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.metric_grouping_change"],
+            relation, relation["span_ticks"], candidates=relation["reading_pairs"],
+            limits=["strict velocity-tier support on a fully occupied grid, not a perceived accent",
+                "same tick dates do not establish physical tempo equality", "binary/ternary exchange is not proof of a notated or perceived hemiola"]))
     for relation in interlayer_observations(rows):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",

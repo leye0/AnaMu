@@ -346,6 +346,11 @@ def markdown_report(report):
             lines.append(f"  - Lecture {grouping} ({convention}, {basis}) ; "
                          f"attaques entre appuis {reading['between_group_attacks']} ; "
                          f"{held} tenue(s) traversant un appui plus fort non réattaqué, sous cette lecture.")
+        for profile in row.get("accent_grid_profiles", []):
+            if profile["grid_ticks"] != row["grid_unit_ticks"]:
+                groups = [r["groups"] for r in profile["supported_groupings"]]
+                lines.append(f"  - Relief à l'échelle des noires ({profile['grid_ticks']} ticks) : "
+                             f"{groups or 'aucun contraste strict de vélocités'}.")
         subdivision = row.get("subdivision_profile")
         if subdivision:
             ratios = ", ".join(f"{p['ratio'][0]}:{p['ratio'][1]} ({p['count']})"
@@ -357,6 +362,20 @@ def markdown_report(report):
                 lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
                              f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
                              "Aucune écriture de tuplet ni sensation de swing inférée.")
+    lines += ["", "## Regroupements à surface rythmique constante", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "metric_grouping_change":
+            continue
+        row = observation["observed"]
+        a, b = row["before"], row["after"]
+        lines.append(f"- Tick {row['boundary_tick']} : {row['change_type']}, "
+                     f"signature {a['signature']} → {b['signature']}, grille {a['grid_ticks']} ticks, "
+                     "dates et multiplicités d'attaque conservées.")
+        for pair in row["reading_pairs"]:
+            lines.append(f"  - {pair['before_groups']} → {pair['after_groups']} ; "
+                         f"appuis communs {pair['common_group_starts']}, retirés {pair['lost_group_starts']}, "
+                         f"nouveaux {pair['new_group_starts']} ; rapport de nombre de groupes {pair['group_count_ratio']}. "
+                         "Lecture conditionnelle, pas d'hémiolie attestée.")
     lines += ["", "## Placement sur une grille conditionnelle et dispersion", ""]
     def show_tick_fraction(value):
         return "indéterminé" if value is None else (str(value[0]) if value[1] == 1 else f"{value[0]}/{value[1]}")
