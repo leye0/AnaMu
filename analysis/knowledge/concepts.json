@@ -3365,6 +3365,151 @@
       "distinguish_from": [
         "percussion.gate_contrast"
       ]
+    },
+    {
+      "id": "notation.written_concert_pitch",
+      "name": "Hauteur écrite, hauteur de concert et parties",
+      "definition": "La graphie diatonique et l'altération sont distinctes de la touche de concert; les parties, portées et voix explicitement notées sont des identifiants de source.",
+      "question": "Quelles hauteurs et parties sont écrites et quelle transposition explicite permet de calculer les hauteurs de concert ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-342.md",
+          "heading": "Q1 — Parties extraites et transpositions de conducteur",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "MusicXML linéaire score-partwise, grilles de mesures alignées et divisions explicites. Transposition non ambiguë requise pour calculer la graphie de concert; pas de déduction de voix implicites ni d'instrument réel. Reprises, ornements de grâce, microtons et changements d'attributs intra-mesure non pris en charge."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [],
+      "distinguish_from": [
+        "notation.key_events"
+      ]
+    },
+    {
+      "id": "harmony.notated_enharmonic_context",
+      "name": "Graphies enharmoniques et résolutions écrites concurrentes",
+      "definition": "Les mêmes touches peuvent correspondre à des intervalles et accords écrits différents; les mouvements explicites et les arrivées locales permettent de confronter des hypothèses.",
+      "question": "Quelles lectures diminuées, dominantes ou de sixte allemande sont compatibles avec la graphie, le mouvement de voix et la suite ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Fa♯ ou sol♭ : même verticale, deux suites",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Une septième diminuée, quatre destinations",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Gabarits orthographiques exacts et contextes contigus du noyau tonal partagé; singleton par voix explicitement identifiée pour les tendances. Les autres lectures chromatiques sont conservées; aucune fonction ou modulation globale certifiée."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "harmony.sonority"
+      ]
+    },
+    {
+      "id": "harmony.notated_guide_resolution",
+      "name": "Résolution écrite des notes-guides d'une substitution",
+      "definition": "Une substitution tritonique peut préserver les classes de tierce et septième tout en changeant leur orthographe, puis résoudre dans les voix écrites.",
+      "question": "Une dominante de substitution orthographiée résout-elle les notes-guides et la basse vers une cible compatible ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Substituer la dominante, conserver deux notes-guides",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Critères structuraux de substitution du noyau tonal partagé, septième complète et basse descendante d'un demi-ton. Pas d'attribution stylistique ni de comparaison automatique de toute une grille."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "harmony.notated_enharmonic_context"
+      ],
+      "distinguish_from": [
+        "harmony.jazz_guide_arrivals"
+      ]
+    },
+    {
+      "id": "notation.unpitched_part_layout",
+      "name": "Répartition écrite de percussion non pitchée",
+      "definition": "La position graphique sur la portée ne constitue pas une hauteur musicale; les instruments nommés, les parties et les déclarations de percussion MIDI sont conservés séparément.",
+      "question": "Quels événements écrits et coattaques appartiennent aux parties et instruments déclarés ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "Partition de travail : trois exécutants sur les peaux et accessoires",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Profils d'attaque sur mesures explicites, touches nominales seulement si déclaration présente. Aucune vélocité, hauteur acoustique, nombre réel d'exécutants ou jouabilité inférés."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "percussion.attack_layout"
+      ]
+    },
+    {
+      "id": "notation.exact_score_midi_alignment",
+      "name": "Concordance événementielle partition–MIDI",
+      "definition": "Le multiensemble des dates en noires et touches de concert peut être comparé sans inventer de correspondance entre parties ou voix, ni de décalage temporel.",
+      "question": "Combien d'attaques coïncident exactement et quelles durées écrites et commandes MIDI concordent ou divergent ?",
+      "requires": [
+        "score",
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-342.md",
+          "heading": "Cas comparatif — aligner l’Aria des Goldberg entre partition, MIDI et enregistrement (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "GM1 déclaré, comparaison exacte sans recalage; percussion seulement avec déclaration nominale sur canal 10. Durées comparées par multiensembles en cas de relâchements non ambigus. Liaisons de prolongation écrites regroupées; aucun alignement expressif, acoustique ou identité de voix inférée."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch",
+        "notation.key_events"
+      ],
+      "distinguish_from": [
+        "notation.grouped_attack_positions"
+      ]
     }
   ]
 }

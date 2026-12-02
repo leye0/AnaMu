@@ -38,7 +38,14 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         raw = Path(performance_setup).read_bytes()
         setup = json.loads(raw)
         setup_sha256 = sha256(raw)
-    observations, execution = run_detectors(features, setup)
+    score_notation = None
+    supplied_score = (extra_inputs or {}).get("score")
+    if supplied_score and Path(supplied_score).suffix.lower() in {".musicxml",".xml"}:
+        from .notation_relations import analyze_score_notation
+        score_notation = analyze_score_notation(Path(supplied_score), features if profile=="gm1" else None)
+        modalities["score"] = {"state":"parsed","sha256":score_notation["score"]["sha256"],
+                              "adapter_status":"restricted_linear_musicxml"}
+    observations, execution = run_detectors(features, setup, score_notation)
     by_detector = {d["id"]: d for d in execution}
     counts = Counter(c for observation in observations for c in observation["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
@@ -51,6 +58,8 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             state = "documented_not_implemented"
         elif missing:
             state = "blocked_missing_interpreted_inputs"
+        elif concept["id"] == "notation.exact_score_midi_alignment" and profile != "gm1":
+            state = "blocked_detector_contract"
         elif any(by_detector[d]["status"] == "blocked" for d in concept["detectors"]):
             state = "blocked_detector_contract"
         elif counts[concept["id"]]:
@@ -74,7 +83,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,
-        "features": features, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
+        "features": features, "score_notation": score_notation, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
@@ -86,7 +95,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
             "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
             "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
-            "Supplementary inputs are not interpreted in the MIDI analyse command. The separate score-entries command handles a restricted explicitly voiced kern score; no MIDI-score alignment, audio, lyrics or contextual interpretation is implemented.",
+            "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Other score formats, audio, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
             "No composition generator or external model is called.",
         ]}
 
@@ -540,6 +549,20 @@ def markdown_report(report):
                     lines.append(f"      - {pair['first']['line']} → {pair['second']['line']} : "
                                  f"{pair['relation']}, {pair['comparison']['matched_attacks']} attaques.")
             lines.append("  - Étendue du sujet et fonction de contre-sujet non établies.")
+    if report.get("score_notation"):
+        score_report = report["score_notation"]
+        score = score_report["score"]
+        lines += ["", "## Partition MusicXML et comparaison avec le MIDI", "",
+            f"{len(score['measures'])} mesures, {len(score['parts'])} parties, {sum(n['attack'] for n in score['notes'])} attaques écrites.",
+            f"{len(score_report['enharmonic_groups'])} groupes enharmoniques, {len(score_report['spelling_contexts'])} contextes harmoniques, {len(score_report['percussion_layouts'])} profils de percussion écrite.",
+            "Les coordonnées de partition sont indépendantes des ticks du MIDI."]
+        for group in score_report["enharmonic_groups"]:
+            lines.append(f"- Touches {group['registered_multiset']} : {len(group['variants'])} graphies; occurrences et notes dans le JSON.")
+        alignment = score_report["midi_alignment"]
+        if alignment is not None:
+            lines.append(f"- Attaques communes exactes : {alignment['matched_attack_events']} sur {alignment['score_mapped_attacks']} attaques écrites mappées et {alignment['midi_attacks']} MIDI.")
+        else:
+            lines.append("- Comparaison MIDI bloquée : profil GM1 non déclaré.")
     lines += ["", "## État de chaque connaissance rapprochée", "",
         "| Concept | État | Observations | Source / section |", "|---|---|---:|---|"]
     for concept in report["concept_plan"]:
@@ -550,6 +573,6 @@ def markdown_report(report):
         "Le JSON contient une ligne d'audit pour chaque cours, les références exactes des concepts, les observations "
         "et les événements qui les établissent. Une ligne sans concept rapproché est une lacune d'intégration explicite.", "",
         "La fonction harmonique, les cadences, les voix, la forme perceptive, les instruments réels et le texte chanté "
-        "ne sont pas déduits automatiquement. Les entrées supplémentaires fournies restent signalées comme non interprétées.", "",
+        "ne sont pas déduits automatiquement. Les entrées supplémentaires non prises en charge restent signalées comme non interprétées.", "",
         f"Empreinte des sources de connaissance : `{report['knowledge_source_fingerprint']}`.", ""]
     return "\n".join(lines)

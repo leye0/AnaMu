@@ -717,7 +717,38 @@ def performance_setup_context(features, setup):
     return result
 
 
+def score_notation_context(report):
+    score = report["score"]
+    limits = ["global tonal function", "perceptual articulation", "actual performance"]
+    result = [finding("score_notation_context", "written_score_inventory",
+        ["notation.written_concert_pitch"], {"score_sha256":score["sha256"],
+        "ticks_per_quarter":score["ticks_per_quarter"], "measure_count":len(score["measures"]),
+        "written_attack_count":sum(n["attack"] for n in score["notes"]),
+        "note_ids":[n["id"] for n in score["notes"]], "evidence":"score_notation.score"},
+        limits=limits)]
+    for row in report["spelling_contexts"]:
+        concepts = ["harmony.notated_enharmonic_context"]
+        if any(h["relation"]=="tritone_substitution_candidate" for h in row["candidates"]):
+            concepts.append("harmony.notated_guide_resolution")
+        result.append(finding("score_notation_context", "notated_harmonic_context", concepts,
+            dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
+            candidates=row["candidates"], limits=limits))
+    for row in report["enharmonic_groups"]:
+        result.append(finding("score_notation_context","notated_enharmonic_contrast",
+            ["harmony.notated_enharmonic_context"], row,limits=limits))
+    for row in report["percussion_layouts"]:
+        result.append(finding("score_notation_context","notated_percussion_layout",
+            ["notation.unpitched_part_layout"],dict(row,coordinate_system="score_ticks",
+                ticks_per_quarter=score["ticks_per_quarter"]),limits=["physical performer count","playing gesture","acoustic decay"]))
+    if report["midi_alignment"] is not None:
+        result.append(finding("score_notation_context","exact_score_midi_comparison",
+            ["notation.exact_score_midi_alignment"],report["midi_alignment"],
+            limits=["voice correspondence","performed timing alignment","acoustic duration"]))
+    return result
+
+
 DETECTORS = {
+    "score_notation_context": score_notation_context,
     "percussion_context": percussion_context, "performance_setup_context": performance_setup_context,
     "orchestral_texture_context": orchestral_texture_context,
     "jazz_voicing_context": jazz_voicing_context,
@@ -730,11 +761,14 @@ DETECTORS = {
 }
 
 
-def run_detectors(features, performance_setup=None):
+def run_detectors(features, performance_setup=None, score_notation=None):
     result, execution = [], []
     for name, fn in DETECTORS.items():
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "score_notation_context" and score_notation is None:
+            execution.append({"id":name,"status":"blocked","reason":"Supported MusicXML score required"})
             continue
         if name == "performance_setup_context" and performance_setup is None:
             execution.append({"id":name,"status":"blocked","reason":"Explicit performer and surface setup required"})
@@ -748,7 +782,12 @@ def run_detectors(features, performance_setup=None):
         if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        observations = fn(features,performance_setup) if name == "performance_setup_context" else fn(features)
+        if name == "score_notation_context":
+            observations = fn(score_notation)
+        elif name == "performance_setup_context":
+            observations = fn(features,performance_setup)
+        else:
+            observations = fn(features)
         for item in observations:
             item["id"] = f"observation:{len(result):06d}"
             result.append(item)

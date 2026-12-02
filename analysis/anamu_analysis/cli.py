@@ -36,7 +36,7 @@ def main(argv=None):
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
-        analyse.add_argument("--" + modality, type=Path, help="Record a supplied input; interpretation adapter is not yet implemented")
+        analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score; otherwise record input without interpretation")
     score = commands.add_parser("score-entries", help="Compare explicitly selected notated entries in a restricted kern score")
     score.add_argument("score", type=Path)
     score.add_argument("--reference-spine", required=True, help="Explicit spine identifier, e.g. spine:3")
@@ -60,6 +60,11 @@ def main(argv=None):
     percussion.add_argument("--block-measures", type=int, default=4)
     percussion.add_argument("--setup", type=Path)
     percussion.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/percussion-study")
+    notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
+    notation.add_argument("score", type=Path)
+    notation.add_argument("--midi", type=Path)
+    notation.add_argument("--midi-profile", choices=["gm1"])
+    notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -108,6 +113,19 @@ def main(argv=None):
             print(json.dumps({"note_attacks":len(features['notes']),
                 "observations":dict(Counter(r['kind'] for r in observations)),
                 "constraint_observations":dict(Counter(r['kind'] for r in constraints['observations'])) if constraints else {}},indent=2))
+        elif args.command == "score-notation":
+            from .notation_relations import analyze_score_notation
+            from .midi_io import read_midi
+            if args.midi and args.midi_profile != "gm1":
+                raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            report = analyze_score_notation(args.score, read_midi(args.midi,"gm1") if args.midi else None)
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"written_attacks":sum(n["attack"] for n in report["score"]["notes"]),
+                "measures":len(report["score"]["measures"]),"pitched_frames":len(report["pitched_frames"]),
+                "enharmonic_groups":len(report["enharmonic_groups"]),"spelling_contexts":len(report["spelling_contexts"]),
+                "percussion_layouts":len(report["percussion_layouts"]),
+                "matched_midi_attacks":report["midi_alignment"]["matched_attack_events"] if report["midi_alignment"] else None},indent=2))
         elif args.command == "score-collections":
             from .dcml_collections import analyze_dcml_collections
             ranges = []

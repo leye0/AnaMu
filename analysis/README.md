@@ -255,3 +255,12 @@ Les prochains développements sont les relations entre voix, sonorités, basses,
 
 Les [rapports de démonstration](examples/) montrent la portée réelle de cette première version ; ils ne constituent pas une expertise indépendante.
 
+
+### Notation MusicXML, graphies et comparaison événementielle
+
+```bash
+python -m anamu_analysis score-notation piece.musicxml --midi piece.mid --midi-profile gm1
+python -m anamu_analysis analyse piece.mid --midi-profile gm1 --score piece.musicxml
+```
+
+Le premier parcours accepte aussi une partition seule. Le second intègre les observations de partition à l'analyse MIDI. Les coordonnées en ticks de partition restent séparées de celles du MIDI. Seul le MusicXML linéaire non compressé avec mesures explicites alignées est interprété ici. Les lectures concurrentes du noyau tonal sont enrichies par les graphies, les mouvements de voix explicites et les arrivées locales; l'identité des touches n'établit ni l'identité des fonctions ni une modulation. Les notes de percussion écrites conservent leurs positions graphiques, parties, instruments et éventuelles touches nominales séparément. Le rapprochement avec le MIDI est exact en fractions de noires, sans recalage ni appariement inventé des voix. Voir [exécutions sur quatre partitions](examples/notation-execution.md).

@@ -1,0 +1,195 @@
+"""Restricted linear score-partwise MusicXML reader, with explicit written evidence."""
+from collections import defaultdict
+from fractions import Fraction
+from math import lcm
+from pathlib import Path
+import hashlib
+import xml.etree.ElementTree as ET
+
+STEPS='CDEFGAB'
+NATURAL=(0,2,4,5,7,9,11)
+
+
+def pitch_coordinates(diatonic,key):
+    if diatonic is None:
+        return {'key':key,'diatonic':None,'step':None,'alter':None,'octave':None}
+    octave,step=divmod(diatonic,7)
+    return {'key':key,'diatonic':diatonic,'step':STEPS[step],
+            'alter':key-12*(octave+1)-NATURAL[step],'octave':octave}
+
+
+def _int(value):
+    f=Fraction(value)
+    if f.denominator!=1:raise ValueError('Noninteger notation value: '+str(value))
+    return int(f)
+
+
+def _pitch(node):
+    step=STEPS.index(node.findtext('step'));octave=_int(node.findtext('octave'))
+    alter=_int(node.findtext('alter','0'))
+    return pitch_coordinates(7*octave+step,12*(octave+1)+NATURAL[step]+alter)
+
+
+def _transpose(node):
+    if node.find('double') is not None:raise ValueError('Transposition doubling is unsupported')
+    chromatic=_int(node.findtext('chromatic'))
+    octave=_int(node.findtext('octave-change','0'))
+    diatonic=node.findtext('diatonic')
+    return {'chromatic':chromatic+12*octave,
+            'diatonic':(_int(diatonic)+7*octave if diatonic is not None else 7*octave if chromatic==0 else None)}
+
+
+def _parts(root):
+    parts={}
+    for p in root.findall('part-list/score-part'):
+        pid=p.attrib['id']
+        if pid in parts:raise ValueError('Duplicate score-part '+pid)
+        instruments={x.attrib['id']:{'name':x.findtext('instrument-name')} for x in p.findall('score-instrument')}
+        for node in p.findall('midi-instrument'):
+            info=instruments.setdefault(node.attrib['id'],{})
+            for tag in ('midi-channel','midi-program','midi-unpitched'):
+                value=node.findtext(tag)
+                if value is not None:
+                    n=_int(value)
+                    if not 1<=n<=(16 if tag=='midi-channel' else 128):raise ValueError('Invalid MusicXML MIDI declaration')
+                    info[tag+'_zero_based']=n-1
+        parts[pid]={'name':p.findtext('part-name'),'instruments':instruments}
+    return parts
+
+
+def _ties(notes):
+    pending={}
+    for n in sorted(notes,key=lambda n:(n['onset_tick'],n['id'])):
+        if n['kind']=='rest':continue
+        flags=set(n['tie_types'])
+        if not flags<={'start','stop'}:raise ValueError('Unsupported tie type')
+        if n['kind']!='pitched':
+            if flags:raise ValueError('Unpitched ties are unsupported')
+            n['attack']=True;n['tie_chain_id']=n['id'];continue
+        identity=(n['line'],n['written_pitch']['diatonic'],n['written_pitch']['key'],n['concert_pitch']['key'])
+        previous=pending.pop(identity,None)
+        if 'stop' in flags:
+            if previous is None or previous['release_tick']!=n['onset_tick']:
+                raise ValueError('Missing or noncontiguous tie predecessor: '+n['id'])
+            n['attack']=False;n['tie_chain_id']=previous['tie_chain_id']
+        else:
+            if previous is not None:raise ValueError('Open tie before reattack: '+n['id'])
+            n['attack']=True;n['tie_chain_id']=n['id']
+        if 'start' in flags:pending[identity]=n
+    if pending:raise ValueError('Unclosed sound ties')
+
+
+def read_musicxml(path):
+    raw=Path(path).read_bytes()
+    if b'<!ENTITY' in raw.upper():raise ValueError('XML entities are unsupported')
+    try:
+        root=ET.fromstring(raw)
+    except ET.ParseError as exc:
+        raise ValueError('Malformed MusicXML: '+str(exc)) from exc
+    if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
+    if root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound')):
+        raise ValueError('Nonlinear playback navigation is unsupported')
+    parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set()
+    for part in root.findall('part'):
+        pid=part.attrib['id']
+        if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
+        seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None
+        default={'chromatic':0,'diatonic':0};staff_transpositions={}
+        for index,measure in enumerate(part.findall('measure'),1):
+            cursor=extent=Fraction(0);anchor=None;ordinal=0
+            label=measure.attrib.get('number',str(index))
+            for node in measure:
+                tag=node.tag
+                if tag=='attributes':
+                    if cursor!=0 or extent!=0:raise ValueError('Mid-measure attributes unsupported')
+                    if node.find('divisions') is not None:
+                        divisions=_int(node.findtext('divisions'))
+                        if divisions<=0:raise ValueError('Nonpositive divisions')
+                        divs.append(divisions)
+                    time=node.find('time')
+                    if time is not None:
+                        if len(time.findall('beats'))!=1 or len(time.findall('beat-type'))!=1:raise ValueError('Compound time declaration unsupported')
+                        meter=(_int(time.findtext('beats')),_int(time.findtext('beat-type')))
+                        if min(meter)<=0:raise ValueError('Invalid meter')
+                    for tr in node.findall('transpose'):
+                        value=_transpose(tr)
+                        if tr.get('number') is None:default=value;staff_transpositions={}
+                        else:staff_transpositions[tr.get('number')]=value
+                    anchor=None
+                elif tag in ('backup','forward','note','direction'):
+                    if divisions is None:raise ValueError('Explicit divisions required')
+                    if tag=='direction':
+                        offset=Fraction(node.findtext('offset','0'))/divisions
+                        directions.append({'part':pid,'measure_index':index,'tick':origin+cursor+offset,
+                            'staff':node.findtext('staff'),'voice':node.findtext('voice'),
+                            'words':[x.text for x in node.findall('direction-type/words')],
+                            'rehearsals':[x.text for x in node.findall('direction-type/rehearsal')],
+                            'dynamics':[x.tag for x in node.findall('direction-type/dynamics/*')],
+                            'sound_commands':[dict(x.attrib) for x in node.findall('sound')]})
+                        anchor=None;continue
+                    if node.find('grace') is not None or node.find('cue') is not None:raise ValueError('Grace and cue notes unsupported')
+                    duration=Fraction(node.findtext('duration'))/divisions
+                    if duration<=0:raise ValueError('Nonpositive written duration')
+                    if tag in ('backup','forward'):
+                        cursor+=duration if tag=='forward' else -duration
+                        if cursor<0:raise ValueError('Backup precedes measure start')
+                        extent=max(extent,cursor);anchor=None;continue
+                    ordinal+=1;staff=node.findtext('staff','1');voice=node.findtext('voice','1')
+                    line=f'part:{pid}:staff:{staff}:voice:{voice}'
+                    is_chord=node.find('chord') is not None
+                    if is_chord:
+                        if anchor is None or anchor[1]!=line or duration>anchor[2] or anchor[3]:raise ValueError('Unsupported chord anchor')
+                        onset=anchor[0]
+                    else:
+                        onset=cursor;cursor+=duration;anchor=(onset,line,duration,node.find('rest') is not None)
+                    extent=max(extent,onset+duration,cursor)
+                    kind='rest' if node.find('rest') is not None else 'pitched' if node.find('pitch') is not None else 'unpitched' if node.find('unpitched') is not None else None
+                    if kind is None or (kind=='rest' and is_chord):raise ValueError('Unsupported note content')
+                    ids=[x.attrib['id'] for x in node.findall('instrument')]
+                    if not ids and len(info['instruments'])==1:ids=list(info['instruments'])
+                    if len(ids)>1 or any(i not in info['instruments'] for i in ids):raise ValueError('Unsupported instrument assignment')
+                    instrument=ids[0] if ids else None;inst=info['instruments'].get(instrument,{})
+                    n={'id':f'{pid}:measure:{index}:note:{ordinal}','part':pid,'staff':staff,'voice':voice,'line':line,
+                       'measure_index':index,'measure_label':label,'onset_tick':origin+onset,'release_tick':origin+onset+duration,
+                       'kind':kind,'chord_member':is_chord,'instrument_id':instrument,'attack':False,
+                       'tie_types':[x.attrib['type'] for x in node.findall('tie')],
+                       'notation_ties':[dict(x.attrib) for x in node.findall('notations/tied')],
+                       'articulations':[x.tag for x in node.findall('notations/articulations/*')],
+                       'notehead':node.findtext('notehead'),'printed_accidental':node.findtext('accidental')}
+                    if kind=='pitched':
+                        w=_pitch(node.find('pitch'));tr=staff_transpositions.get(staff,default)
+                        key=w['key']+tr['chromatic']
+                        if not 0<=key<=127:raise ValueError('Concert pitch outside MIDI range')
+                        n.update(written_pitch=w,transposition=tr,concert_pitch=pitch_coordinates(w['diatonic']+tr['diatonic'] if tr['diatonic'] is not None else None,key))
+                    elif kind=='unpitched':
+                        u=node.find('unpitched');n.update(display_step=u.findtext('display-step'),display_octave=u.findtext('display-octave'),
+                            nominal_midi_key=inst.get('midi-unpitched_zero_based'),nominal_midi_channel=inst.get('midi-channel_zero_based'))
+                    notes.append(n)
+                elif tag=='harmony':
+                    # Keep literal harmony annotation separate from derived candidates.
+                    if divisions is None:raise ValueError('Explicit divisions required')
+                    directions.append({'part':pid,'measure_index':index,'tick':origin+cursor+Fraction(node.findtext('offset','0'))/divisions,
+                        'harmony_xml':ET.tostring(node,encoding='unicode')})
+                    anchor=None
+                elif tag not in ('print','barline','sound','grouping','link','bookmark'):
+                    raise ValueError('Unsupported measure child '+tag)
+            if meter is None:raise ValueError('Explicit meter required')
+            nominal=Fraction(4*meter[0],meter[1]);implicit=measure.get('implicit')=='yes'
+            if extent<=0 or extent>nominal or (extent!=nominal and not implicit):raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
+            grid.append({'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
+                         'signature':list(meter),'implicit':implicit})
+            origin+=extent
+        grids.append(grid)
+    if seen!=set(parts) or not grids or not grids[0] or any(g!=grids[0] for g in grids):raise ValueError('Parts must have identical explicit measure grids')
+    ppq=lcm(*divs,*(d['tick'].denominator for d in directions),
+            *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
+            *(t.denominator for m in grids[0] for t in m['span_ticks']))
+    for m in grids[0]:m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
+    for n in notes:
+        for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
+        n['written_duration_ticks']=n['release_tick']-n['onset_tick']
+    for d in directions:d['tick']=int(d['tick']*ppq)
+    _ties(notes)
+    return {'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
+            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0],'notes':notes,'directions':directions,
+            'end_tick':grids[0][-1]['span_ticks'][1]}
