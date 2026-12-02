@@ -31,7 +31,7 @@ Les quatre recherches se terminent sans blocage. Ces comptes ne sont ni un inven
 
 ### BWV 846 : l'occurrence jusque-là manquante
 
-La famille diatonique stricte de 14 attaques (index 52 pour ce relevé) compte toujours ses 21 occurrences. La passerelle retrouve un candidat supplémentaire, dans `spine:1`, de 31680 à 34680 ticks : premier intervalle d'attaque de 240 à 480 ticks, première note contiguë, corps à échelle 1, 13 durées de corps exactement conservées. Transposition de -6 degrés, six résidus chromatiques non nuls de -1 demi-ton. Aucun identifiant de note partagé avec les membres stricts, aucun autre candidat de tête pour cette famille. Le candidat n'appartient à aucune famille stricte récurrente.
+La famille diatonique stricte de 14 attaques (index 52 pour ce relevé) compte toujours ses 21 occurrences. La passerelle retrouve un candidat supplémentaire, dans `spine:1`, de 31680 à 34680 ticks : premier intervalle d'attaque de 240 à 480 ticks, première note contiguë, corps à échelle 1, 13 durées de corps exactement conservées. Transposition de -6 degrés, cinq résidus chromatiques non nuls de -1 demi-ton. Aucun identifiant de note partagé avec les membres stricts, aucun autre candidat de tête pour cette famille. Le candidat n'appartient à aucune famille stricte récurrente.
 
 L'union descriptive famille stricte + cette variante atteint donc 22/22 départs du relevé local à références explicites. BWV 855 reste à 8/8 départs sans nouvelle variante de tête de sa famille diatonique de 25 attaques. Total : 30/30 pour les deux familles ciblées après découverte, sans départ supplémentaire dans ces deux familles évaluées. Ce n'est pas une mesure de précision sur toutes les relations découvertes ni la preuve d'une segmentation automatique.
 
