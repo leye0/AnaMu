@@ -351,3 +351,7 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Collections mineures et emprunts dans des fenêtres d'arrivées
 
 `minor_context.py` partage la primitive `diatonic_roles_for_scale` de `tonal_context.py` et les collections de `jazz_voicings`. Des fenêtres de coattaques bornées par deux arrivées concordantes ou une forme initiale de tonique et une arrivée comparent quatre collections, en distinguant rôle tertiaire exact, septième avec seule quinte omise et classes étrangères. Une arrivée concurrente coupe la fenêtre; aucune modulation n'en est déduite. Les étiquettes contextuelles exigent concordance de la coattaque et des classes et basse actives. Voir [les exécutions](examples/minor-collection-context-execution.md).
+
+### Altérations de dominante : graphies, voicing et note mélodique
+
+`altered_dominant.py` compose les résultats de `harmonic_paths` et `melodic_harmony` sans redétecter les accords. Les classes 1, 3, 6 et 8 relatives à une dominante candidate gardent leurs hypothèses de graphie et la présence des degrés naturels. Les preuves de coattaque et d'extension mélodique sur fond stable restent distinctes; la destination de fondamentale et les endpoints de partitions singleton ne constituent pas une attribution de voix. La prochaine note mélodique doit être réellement la suivante dans la même fenêtre de fond. Voir [l'exécution](examples/altered-dominant-execution.md).

@@ -4791,6 +4791,46 @@
         "harmony.modulation",
         "harmony.melodic_role_against_background"
       ]
+    },
+    {
+      "id": "harmony.altered_dominant_tension_context",
+      "name": "Altérations de dominante dans le voicing ou la mélodie",
+      "definition": "Une lecture de dominante septième peut comporter des classes relatives d'altération. Le contexte sépare leur présence dans une coattaque harmonique et leur apparition dans une ligne sur fond stable, les graphies compatibles, la présence des degrés naturels, la destination de fondamentale et les mouvements effectivement observables.",
+      "question": "La tension est-elle constitutive de la disposition ou apportée par une note de la ligne, quelles lectures enharmoniques restent possibles et quelle continuation est attestée ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitution and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q2 — Analyse note par note : rôle d'une tension mélodique dans un accord",
+          "role": "course_document; compare melodic notes with chord context"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document; competing collections"
+        }
+      ],
+      "limits": [
+        "Réutilise les coattaques bass-root de harmonic_paths et le fond indépendant stable de melodic_harmony. Les classes 1,3,6,8 sont des hypothèses de graphie b9, #9/tierce mineure enharmonique, b5/#11, #5/b13; la graphie et la fonction ne sont pas inférées. Les autres degrés naturels sont signalés, sans interdiction stylistique. Un mouvement entre deux ancrages n'est attesté que dans une partition singleton et n'est pas forcément adjacent. Dans une ligne admissible, la prochaine note est réellement la suivante et doit appartenir au même fond stable. Les budgets et abstentions des deux mécanismes sources sont propagés. Pas de résolution imposée, de choix d'échelle, de fonction ou de verdict esthétique."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_dominant_path",
+        "harmony.melodic_role_against_background"
+      ],
+      "distinguish_from": [
+        "harmony.notated_enharmonic_context",
+        "harmony.tritone_substitution"
+      ]
     }
   ]
 }

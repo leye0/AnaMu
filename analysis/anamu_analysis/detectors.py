@@ -47,6 +47,7 @@ from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
 from .minor_context import minor_context
+from .altered_dominant import altered_dominant_context
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -811,6 +812,17 @@ def jazz_voicing_context(features):
     for row in melodic['relations']:
         result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
             row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
+    altered = altered_dominant_context(features, paths, melodic, lines)
+    altered_limits = ['alterations are relative pitch-class spelling hypotheses, not score notation',
+        'coattack bass-root readings and independent stable background readings remain distinct',
+        'anchor endpoints require singleton source partitions, not inferred voice separation or adjacency',
+        'melodic transitions require the actual next note in the same stable background window',
+        'presence of an extension or semitone approach is not a stylistic or functional verdict']
+    result.append(finding('jazz_voicing_context','altered_dominant_scope',[],
+        {k:v for k,v in altered.items() if k!='relations'},[0,features['end_tick']],limits=altered_limits))
+    for row in altered['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
+            row['span_ticks'],limits=altered_limits))
     modes = minor_context(features)
     mode_limits = ['bounded coattack windows between matching dominant arrivals or initial tonic shape and arrival',
         'scale membership and exact tertian roles are separate from tonal function',
