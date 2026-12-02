@@ -245,7 +245,7 @@ python -m venv .venv
 
 Les sorties peuvent être écrites sous `analysis/` ou dans un dossier extérieur, pas dans les sources du reste du dépôt. Elles restent ignorées sous `.cache/`. La dépendance de lecture est `mido==1.3.3`; aucun appel à un modèle externe ni service payant n'est effectué.
 
-Les options `--audio`, `--score`, `--lyrics`, `--context` enregistrent la présence et l'empreinte d'autres fichiers. **Leurs adaptateurs ne sont pas implémentés** : fournir ces fichiers ne rend pas leurs connaissances automatiquement analysables.
+Les options `--audio`, `--score`, `--lyrics`, `--context` enregistrent la présence et l'empreinte d'autres fichiers. Les adaptateurs audio et MusicXML couvrent les opérations restreintes décrites ci-dessous; les paroles et le contexte restent non interprétés. Fournir un fichier ne rend pas toutes les connaissances de sa modalité analysables.
 
 ## Étendre la connaissance et les mécanismes
 
@@ -286,3 +286,7 @@ python -m anamu_analysis analyse source.mid --audio candidat.mp3 --audio-referen
 Les options MIDI et référence sont indépendantes. Dans le JSON, `paired_windows` contient des objets avec `id`, `candidate_seconds`, `reference_seconds`, canaux optionnels `candidate_channel` et `reference_channel`, `bands_hz` et `nfft`. Les fenêtres doivent avoir exactement le même nombre d'échantillons et les mêmes taux/canaux sélectionnés. Le résidu est la différence numérique, pas une piste d'instrument. L'option `residual_gain_target_mean_square` demande les gains non négatifs qui atteignent la puissance cible avec référence fixée et résidu numérique; aucun signal n'est rendu. La primitive commune `support_gain_candidates` accepte aussi deux pistes explicitement fournies, sans inférer leur identité.
 
 `midi_clock` contient `audio_seconds_at_midi_tick_zero` (décalage déclaré, non estimé), `layers` optionnel (paires piste/canal base zéro), `channel` audio optionnel, `before_ms` et `after_ms`. La mesure reste celle du mix autour des commandes nominales. Le moteur ne déduit pas les attaques entendues ni la correspondance entre voix. Voir [exécution sur les deux rendus orchestraux](examples/audio-mix-clock-execution.md).
+
+#### Énergie après la fin de commande MIDI
+
+Dans la spécification audio, `gate_profiles` demande des profils sur des notes explicitement choisies par `note_id` (identifiant produit par le lecteur MIDI), avec `id`, `horizon_seconds_after_attack` et `reference_seconds_after_attack` (deux bornes relatives au début nominal de commande). Une projection `midi_clock` valide est nécessaire. Les paramètres facultatifs `thresholds_db` ([-25,-40] par défaut), `window_ms` (10), `hop_ms` (2), `run` (3) et `channel` contrôlent les observations. L'horizon effectif est limité à l'audio disponible et à la prochaine attaque dans le périmètre de projection. Les autres couches, si elles existent dans le mix, ne sont pas supprimées. Le rapport distingue énergie intégrée avant/après le relâchement nominal, fraction d'énergie observée après celui-ci et suite terminale de trames sous seuil relatif au maximum RMS de référence. Un seuil non atteint ou une fin de fenêtre ne donne pas une durée sonore inventée. Voir [les deux réalisations de caisse claire](examples/audio-release-persistence-execution.md).

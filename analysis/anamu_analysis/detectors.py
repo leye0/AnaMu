@@ -787,7 +787,22 @@ def audio_midi_clock_context(report):
         ['audio.midi_clock_projection'],row,limits=['automatic alignment','acoustic onset','source attribution','perceptual timing'])]
 
 
+def audio_gate_context(report):
+    result=[]
+    for row in report['gate_profiles']:
+        concepts=[]
+        if 'post_release_observed_energy_fraction' in row:
+            concepts.append('audio.post_release_observed_energy')
+        if row['status']=='observed':
+            concepts.append('audio.finite_window_decay_thresholds')
+        result.append(finding('audio_gate_context','projected_gate_profile',concepts,
+            dict(row,audio_sha256=report['audio']['sha256']),
+            limits=['nominal MIDI offset','finite mixed signal window','no acoustic source attribution','no audibility or actual sound end']))
+    return result
+
+
 DETECTORS = {
+    "audio_gate_context": audio_gate_context,
     "audio_pair_context": audio_pair_context,
     "audio_midi_clock_context": audio_midi_clock_context,
     "audio_signal_context": audio_signal_context,
@@ -813,6 +828,9 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name == "audio_signal_context" and audio_signal is None:
             execution.append({"id":name,"status":"blocked","reason":"Decoded audio required"})
             continue
+        if name == "audio_gate_context" and (audio_signal is None or not audio_signal.get('gate_profiles')):
+            execution.append({"id":name,"status":"blocked","reason":"Explicit projected gate profile required"})
+            continue
         if name == "audio_pair_context" and (audio_signal is None or not audio_signal.get('paired_windows')):
             execution.append({"id":name,"status":"blocked","reason":"Explicit corresponding audio windows and reference required"})
             continue
@@ -836,7 +854,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name in {"percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
-        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context"}:
+        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context"}:
             observations = fn(audio_signal)
         elif name == "score_notation_context":
             observations = fn(score_notation)

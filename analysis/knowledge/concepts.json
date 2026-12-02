@@ -3786,6 +3786,77 @@
         "audio.relative_envelope_transition",
         "rhythm.metric_clock_relation"
       ]
+    },
+    {
+      "id": "audio.post_release_observed_energy",
+      "name": "Énergie observée avant et après une fin de commande",
+      "definition": "Sur des spans audio finis délimités par une attaque et un relâchement MIDI projetés, le rapport des intégrales numériques d'énergie sépare la durée de commande de la distribution temporelle du signal. Le signal après le Note Off n'est pas nécessairement issu de cette seule note.",
+      "question": "Quelle fraction de l'énergie du span déclaré se trouve après le relâchement nominal, et quelles bornes limitent ce constat ?",
+      "requires": [
+        "audio",
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O6 — snare : deux durées de note MIDI n'établissent pas deux durées de son",
+          "role": "course_document_or_documented_course_level; original controlled study and limits"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "De la commande à la résonance : deux banques, gain commun (18 novembre 2026)",
+          "role": "course_document_or_documented_course_level; existing rendered comparators"
+        }
+      ],
+      "limits": [
+        "Identifiant de note, projection MIDI explicite, appariement non ambigu et horizon déclaré. Arrêt au plus tôt à la prochaine attaque projetée, à la borne audio ou à l'horizon. Les autres voix, résonances précédentes et artefacts ne sont pas séparés; pas de durée totale, causalité instrumentale ni seuil perceptif."
+      ],
+      "detectors": [
+        "audio_gate_context"
+      ],
+      "prerequisites": [
+        "audio.signal_energy",
+        "audio.midi_clock_projection"
+      ],
+      "distinguish_from": [
+        "sound.sustain",
+        "sound.masking"
+      ]
+    },
+    {
+      "id": "audio.finite_window_decay_thresholds",
+      "name": "Persistance numérique à plusieurs seuils relatifs",
+      "definition": "Une enveloppe RMS postérieure à une fin de commande peut rester au-dessus d'un seuil relatif à une référence de crête ou présenter une suite terminale de trames sous ce seuil. Un seuil n'établit pas à lui seul la fin audible du son.",
+      "question": "Quels seuils relatifs restent dépassés ou présentent une suite terminale suffisante dans la fenêtre observée, sans extrapoler au-delà ?",
+      "requires": [
+        "audio",
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "O6 — snare : deux durées de note MIDI n'établissent pas deux durées de son",
+          "role": "course_document_or_documented_course_level; original controlled study and limits"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "heading": "De la commande à la résonance : deux banques, gain commun (18 novembre 2026)",
+          "role": "course_document_or_documented_course_level; existing rendered comparators"
+        }
+      ],
+      "limits": [
+        "Référence et paramètres de trames déclarés. Seuils négatifs relatifs au maximum RMS de la référence; le début du segment terminal sous seuil est rapporté seulement si le nombre minimal de trames est disponible. Une référence silencieuse ou une fenêtre trop courte bloque cette mesure; aucun silence perceptif ou temps de réverbération estimé."
+      ],
+      "detectors": [
+        "audio_gate_context"
+      ],
+      "prerequisites": [
+        "audio.post_release_observed_energy",
+        "audio.relative_envelope_transition"
+      ],
+      "distinguish_from": [
+        "sound.masking"
+      ]
     }
   ]
 }
