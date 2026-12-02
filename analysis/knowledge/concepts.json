@@ -1181,6 +1181,48 @@
       ]
     },
     {
+      "id": "rhythm.metric_hierarchy",
+      "name": "Hiérarchies métriques concurrentes et déplacements conditionnels",
+      "definition": "Sur une grille explicite, comparer les départs de groupes, leurs niveaux d'appui et les attaques ou tenues qui les traversent, indépendamment du chiffrage, de la battue perçue et de la fonction harmonique.",
+      "question": "Quelles lectures sont conventionnelles, soutenues par le relief encodé, ou seulement possibles; quels déplacements dépendent de la lecture choisie ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+        }
+      ],
+      "limits": [
+        "Mesures complètes /4 et /8, deux à douze croches, attaques exactement sur la grille; seules partitions en deux et trois croches.",
+        "Niveaux métriques conditionnels et contrastes stricts; aucun classement perceptif ni affirmation de syncope sans contexte. Une tenue de touche n'est ni une liaison notée ni une durée acoustique.",
+        "Pas de tenue de percussion GM, pas de franchissement de barre ni de subdivision plus fine; appariements ambigus bloquent les candidats de tenue."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.notated_grid",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.encoded_grouping",
+        "rhythm.accent_grouping"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",
@@ -4546,6 +4588,94 @@
       ]
     },
     {
+      "id": "harmony.diminished_extended_arrival",
+      "name": "Lectures du diminué vers des arrivées enrichies et confirmations",
+      "definition": "Une septième totalement diminuée conserve ses quatre lectures de sensible; les cibles immédiates peuvent être triadiques, enrichies, renversées ou incomplètes, et les arrivées ultérieures constituent des preuves distinctes. Un retour chromatique des mêmes partitions peut soutenir une lecture ornementale.",
+      "question": "Quelle lecture du diminué est étayée par la sonorité suivante, une montée de sensible observée ou des arrivées ultérieures, et quelles alternatives restent ouvertes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Une septième diminuée, quatre destinations",
+          "role": "course_document; four symmetric readings, inversion and later arrival"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document; competing neighbor and leading-tone readings"
+        },
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q1 — Septième diminuée symétrique et résolution de sensible",
+          "role": "course_document; major seventh destination"
+        }
+      ],
+      "limits": [
+        "Coattaques GM1 de deux classes au moins pour ce parcours, diminué exact de quatre classes. La reconnaissance antérieure des chemins garde trois classes au moins. Cibles avec fondamentale et noyau complet, ou dyade fondamentale-tierce sans quinte explicitement moins étayée. La basse de coattaque peut être un renversement; notes tenues et sonorités actives séparées. Correspondance de partitions singleton, pas voix inférée. Voisinage exige correspondance complète des coattaques. Fenêtre des ancrages de quatre noires; suivi rétrospectif borné à 32 noires, interrompu au premier écart excessif. Pas de graphie, tonalité établie, modulation ni cadence prouvée. Plafond de 4096 ancrages."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.diminished_context",
+        "harmony.extended_dominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.notated_enharmonic_context"
+      ]
+    },
+    {
+      "id": "motif.internal_alignment",
+      "name": "Correspondances motiviques internes et contexte des appuis",
+      "definition": "Deux réalisations peuvent préserver une sous-suite ordonnée de hauteurs sous une translation chromatique ou une inversion malgré des attaques intercalées, omises ou remplacées. Les alignements concurrents doivent rester distincts; leurs positions métriques, rapports temporels, gates et contextes verticaux fournissent des preuves séparées.",
+      "question": "Quels appuis demeurent, quels événements divergent entre eux, et quelles preuves métriques, temporelles ou contextuelles distinguent les correspondances concurrentes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Q2 — Variation harmonique d'un motif : même thème, fonctions différentes",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes proches dans une même partition monophonique, au plus 16 attaques par fenêtre, au plus 8 mesures de distance, 128 mesures par région et 64 alternatives; recherche bloquée plutôt que tronquée en cas de dépassement.",
+        "Sous-suite chromatique maximale, au moins trois attaques non constantes et moitié de chaque fenêtre; des variantes diatoniques ou alignements moins longs mais mieux justifiés peuvent échapper au mécanisme.",
+        "Les contextes verticaux sont échantillonnés aux attaques correspondantes, avec notes tenues d'autres couches. Ni identité du thème, ni structure hiérarchique, ni fonction harmonique, ni intention d'édition ne sont inférées."
+      ],
+      "detectors": [
+        "motif_development_context"
+      ],
+      "prerequisites": [
+        "motif.prefix_variation",
+        "motif.anchor_preserving_figuration"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.notated_endpoint_variants",
+        "motif.cross_line_transformation"
+      ]
+    },
+    {
       "id": "voices.polyphonic_rhythmic_roles",
       "name": "Rapports rythmiques relatifs et contrepoint fleuri",
       "definition": "Le nombre et la répartition des attaques d'une ligne pendant une note porteuse complète d'une autre ligne caractérisent leurs débits relatifs. Une note traversant une frontière n'est pas une nouvelle attaque.",
@@ -4624,6 +4754,105 @@
       "distinguish_from": [
         "motif.cross_line_transformation",
         "voices.ornament"
+      ]
+    },
+    {
+      "id": "voices.pair_suspension_phases",
+      "name": "Trajectoire de retard relative à une paire",
+      "definition": "Une note maintenue peut devenir dissonante contre une ou plusieurs voix; la résolution conjointe et une éventuelle perfection distincte doivent être examinées séparément.",
+      "question": "Quelles voix préparent et produisent une dissonance tenue, comment se résout-elle et une perfection distincte suit-elle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Retenir une note n'est pas la réattaquer — retard tonal et appoggiature (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Convention chromatique relative à une paire, sans attribution historique, graphie, tactus ni consonance globale.",
+        "Perfection candidate limitée à l'état suivant de la paire, sans chaîne ornée; aucun exemple positif de quatrième phase dans le parcours initial."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.suspension",
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.ornament"
+      ]
+    },
+    {
+      "id": "voices.clausula_geometry",
+      "name": "Géométrie de clausule et arrivée parfaite",
+      "definition": "Deux lignes en mouvement conjoint contraire peuvent contracter une tierce ou élargir une sixte vers un unisson ou une octave, y compris leurs extensions de registre; le profil demi-ton ascendant et ton descendant est distingué.",
+      "question": "Quelles arrivées parfaites reposent sur un mouvement contraire conjoint, indépendamment d'une lecture V–I ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Arrivée géométrique chromatique, pas clausule historique attestée, finalis, cadence, inflexion écrite ni fermeture de phrase.",
+        "Les lectures plagales, les basses de soutien et les clausulae ornées restent à développer."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "harmony.function"
+      ]
+    },
+    {
+      "id": "voices.articulation_boundaries",
+      "name": "Articulations indépendantes des lignes",
+      "definition": "Les interruptions de touches d'une ligne peuvent coïncider avec des tenues, réattaques ou interruptions d'autres lignes. Une interruption locale ne constitue pas nécessairement une clôture collective.",
+      "question": "Quelles lignes s'interrompent, restent tenues ou attaquent au même instant ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Q3 — Cadences et articulation collective : les voix n'arrêtent pas toujours ensemble",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-204.md",
+          "heading": "Q3 — Tension à l'échelle de la texture : indépendance des voix et arrivée commune",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Lignes monophoniques sources seulement; écart de touches, pas silence acoustique ni respiration notée.",
+        "Aucun seuil de segmentation phrastique; une fin encodée n'est pas une fin musicale attestée."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "notation.key_events"
+      ],
+      "distinguish_from": [
+        "rhythm.notated_grid"
       ]
     }
   ]

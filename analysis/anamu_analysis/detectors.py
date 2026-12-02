@@ -12,8 +12,10 @@ from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
+from .modal_counterpoint import modal_trajectories, line_articulations
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
+from .motif_alignment import alignment_observations, attach_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
@@ -44,6 +46,7 @@ from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths
+from .diminished_paths import diminished_paths
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -395,6 +398,16 @@ def contrapuntal_context(features):
                     "no historical correctness or intent"])
             item["claim_level"] = "conditional_model_observation"
             result.append(item)
+        for relation in modal_trajectories(segment):
+            kind = relation["relation"]
+            ids = ["voices.pair_suspension_phases"] if kind == "pair_suspension_trajectory" else ["voices.clausula_geometry"]
+            if relation.get("perfection_candidate"):
+                ids.append("voices.clausula_geometry")
+            result.append(finding("contrapuntal_context", kind, ids,
+                {"trajectory": relation}, relation["span_ticks"], candidates=[relation],
+                limits=["pair-relative chromatic consonance", "actual voice identity",
+                    "historical modal or tonal function", "metrical weight and notated ties",
+                    "candidate perfection only at immediate following pair state"]))
         local = list(local_reductions(segment))
         for relation in local:
             result.append(finding("contrapuntal_context", "local_reduction", ["form.local_linear_reduction"],
@@ -410,6 +423,12 @@ def contrapuntal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual bass voice", "pedal harmonic function", "tonal center",
                     "acoustic sustain", "structural hierarchy"]))
+    source_lines, excluded = monophonic_source_lines(features)
+    for relation in line_articulations(source_lines):
+        result.append(finding("contrapuntal_context", relation["relation"], ["voices.articulation_boundaries"],
+            {"articulation": relation, "excluded_source_lines": excluded}, [relation["tick"], relation["tick"]],
+            limits=["MIDI key-up gap not notated rest or perceived breath", "eligible monophonic source lines only",
+                "no phrase boundary or cadence certified"]))
     return result
 
 
@@ -558,12 +577,15 @@ def rhythmic_context(features):
     result = []
     for row in rhythmic_observations(features):
         concepts = ["rhythm.grid_residual"]
+        if row["metric_readings"]:
+            concepts.append("rhythm.metric_hierarchy")
         if row["grouping_candidates"]:
             concepts.append("rhythm.encoded_grouping")
         result.append(finding("rhythmic_context", "rhythmic_grid_profile", concepts, row,
             row["span_ticks"], candidates=row["grouping_candidates"],
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
-                    "intended microtiming", "acoustic attacks", "phrase boundaries"]))
+                    "intended microtiming", "acoustic attacks", "phrase boundaries",
+                    "conditional metric readings are not established accents; held key is not a notated tie"]))
     return result
 
 
@@ -596,13 +618,28 @@ def motif_development_context(features):
         {"included_source_lines": sorted(lines), "excluded_source_lines": excluded,
          "search_contract": "complete measures in one meter region; within a source line; minimum three attacks"},
         [0, features["end_tick"]], limits=["measure is not an inferred motif boundary"]))
-    for relation in prefix_observations(formal_observations(features), lines):
+    formal_rows = list(formal_observations(features))
+    for relation in prefix_observations(formal_rows, lines):
         candidate = relation["status"] == "candidate"
         result.append(finding("motif_development_context", "motif_prefix_variation" if candidate else "motif_prefix_scope",
             ["motif.prefix_variation"] if candidate else [], relation, relation["span_ticks"],
             candidates=[relation] if candidate else [],
             limits=["chromatic direct or inverted head only; no internal insertion alignment",
                     "harmonic or thematic function", "perceived identity", "notated spelling"]))
+    frames = [frame for segment in pitched_segments(features) for frame in segment]
+    starts = [frame["span"][0] for frame in frames]
+    notes = {n["id"]: n for n in features["notes"]}
+    for relation in alignment_observations(formal_rows, lines):
+        candidate = relation["status"] == "candidate"
+        if candidate:
+            attach_context(relation, frames, notes, starts)
+        result.append(finding("motif_development_context",
+            "motif_internal_alignment" if candidate else "motif_alignment_scope",
+            ["motif.internal_alignment"] if candidate else [], relation, relation["span_ticks"],
+            candidates=[relation] if candidate else [],
+            limits=["bounded nearby complete measures; not inferred motif boundaries",
+                    "chromatic exact matched pitches; substitution is an alternative, not an edit history",
+                    "key-down background; not harmonic function or perceived thematic identity"]))
     return result
 
 
@@ -778,6 +815,16 @@ def jazz_voicing_context(features):
             concepts.append('harmony.extended_dominant_path')
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],
             candidates=[row],limits=limits))
+    diminished = diminished_paths(features, paths)
+    diminished_limits = limits + ['dyad-inclusive coattack view for diminished destinations only',
+        'root-third dyads are weaker than complete core arrivals; inversion kept separate',
+        'singleton source partition motion, not inferred voice identity',
+        'later fifth arrivals bounded by 32 quarters and first gap beyond anchor horizon; no modulation verdict']
+    result.append(finding('jazz_voicing_context','diminished_path_scope',[],
+        {k:v for k,v in diminished.items() if k!='relations'},[0,features['end_tick']],limits=diminished_limits))
+    for row in diminished['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.diminished_extended_arrival'],row,
+            row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))

@@ -250,6 +250,21 @@ def markdown_report(report):
             lines.append(f"- Ticks {start}–{end} : projection à l'octave de {rel['upper_line']} sous {rel['lower_line']}, "
                          f"{len(rel['consonance_losses'])} tranche(s) perdent la consonance relative, "
                          f"{len(rel['consonance_gains'])} la gagnent ; échange non observé.")
+        elif kind in ("pair_suspension_trajectory", "contrary_step_perfect_arrival"):
+            rel = observed["trajectory"]
+            start, end = rel["span_ticks"]
+            intervals = " → ".join(str(n) for n in rel["registered_intervals"])
+            if kind == "pair_suspension_trajectory":
+                fourth = " ; perfection distincte candidate" if rel["perfection_candidate"] else " ; perfection distincte non établie"
+                agent = "partenaire immobile" if rel["agent_stationary_at_resolution"] else "partenaire mobile"
+                lines.append(f"- Ticks {start}–{end} : dissonance tenue, résolution {rel['resolution_direction']}, {agent} ; intervalles {intervals} demi-tons{fourth}.")
+            else:
+                lines.append(f"- Ticks {start}–{end} : arrivée parfaite par mouvement contraire, {intervals} demi-tons ; fonction cadentielle non établie.")
+        elif kind == "source_line_articulation_boundary":
+            rel = observed["articulation"]
+            lines.append(f"- Tick {rel['tick']} : {len(rel['breaks'])} interruption(s) de touches, "
+                         f"{len(rel['held_note_ids'])} ligne(s) tenue(s), "
+                         f"{len(rel['attacked_note_ids'])} ligne(s) attaquée(s) ; articulation de phrase non établie.")
         elif kind == "line_pair_motion":
             start = observed["evidence"][1]["span"][0]
             pairs = observed["pair_relations"]
@@ -304,6 +319,16 @@ def markdown_report(report):
         groups = "; ".join("+".join(map(str, c["groups"])) + " (" + c["basis"] + ")" for c in row["grouping_candidates"])
         lines.append(f"- Ticks {start}–{end}, {row['signature'][0]}/{row['signature'][1]}, {label} : "
                      f"écarts à la grille de croches {offsets} ticks" + (f" ; groupement compatible {groups}." if groups else "."))
+        for reading in row.get("metric_readings", []):
+            if not (reading["conventional_for_signature"] or reading["accent_support"] or reading["held_displacement_candidates"]):
+                continue
+            grouping = "+".join(map(str, reading["groups"]))
+            basis = reading["accent_support"] or "sans appui strict du relief"
+            held = len(reading["held_displacement_candidates"])
+            convention = "conventionnelle" if reading["conventional_for_signature"] else "alternative"
+            lines.append(f"  - Lecture {grouping} ({convention}, {basis}) ; "
+                         f"attaques entre appuis {reading['between_group_attacks']} ; "
+                         f"{held} tenue(s) traversant un appui plus fort non réattaqué, sous cette lecture.")
     lines += ["", "## Relations entre flux et cycles", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("layer_pulse_relation", "cross_boundary_pulse"):
