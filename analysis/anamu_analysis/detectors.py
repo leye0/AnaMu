@@ -10,6 +10,7 @@ from .voice_leading import six_four_relations
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
+from .predominant_relations import predominant_relations
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .cadential_relations import cadential_arrivals
@@ -345,6 +346,21 @@ def tonal_context(features):
                 [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
                 limits=["established key", "notated spelling", "unique pivot interpretation",
                         "style", "phrase closure", "non-chord-tone reduction"]))
+    # Extend the existing detector contract and reuse the same event frames.
+    preparation_concepts = {"diatonic_predominant": "harmony.predominant_path",
+                            "neapolitan": "harmony.neapolitan_preparation",
+                            "italian_sixth": "harmony.augmented_sixth_variants",
+                            "french_sixth": "harmony.augmented_sixth_variants"}
+    for segment in pitched_segments(features):
+        for relation in predominant_relations(segment):
+            i = relation["frame_index"]
+            evidence = [{"segment_frame_index": j, **segment[j]} for j in relation["evidence_indices"]]
+            result.append(finding("tonal_context", "predominant_path", [preparation_concepts[relation["family"]]],
+                {"chord_span_ticks": segment[i]["span"], "evidence": evidence,
+                 "line_contract": "one active key per track/channel; source-line correspondence only"},
+                [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=[relation],
+                limits=["established key or mode", "notated spelling", "actual voice identity",
+                        "phrase closure", "non-chord-tone reduction", "style"]))
     return result
 
 
