@@ -3,6 +3,7 @@ from .kern_io import read_kern, monophonic_runs
 from .motif_discovery import discover_families, compare_pitch_axes
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
+from .motif_transformation_graph import transformation_network, summarize_network
 
 
 def _summary(report):
@@ -33,14 +34,22 @@ def score_motif_context(score):
                  {'status':joined['status'],'reason':joined.get('reason'),
                   'link_count':len(joined['links']) if joined['status']=='observed' else None},
                  [joined] if (joined.get('links') or joined.get('chromatic_occurrences_without_recurrent_diatonic_family')) else []))
+    bridge_reports=[]
     for report in reports:
         bridges=bridge_families(report,runs)
+        bridge_reports.append(bridges)
         result.append(observation('notated_family_variation_bridges',summarize_bridges(bridges),
                      [bridges] if has_bridge_evidence(bridges) else [],'motif.notated_family_variation_bridges'))
+    sparse_reports=[]
     for report in reports:
         sparse=discover_sparse_variants(report,runs)
+        sparse_reports.append(sparse)
         result.append(observation('notated_sparse_family_variants',summarize_sparse(sparse),
                      [sparse] if sparse.get('relations') else [],'motif.notated_sparse_family_variants'))
+    for report,bridges,sparse in zip(reports,bridge_reports,sparse_reports):
+        network=transformation_network(report,bridges,sparse,runs)
+        result.append(observation('notated_motif_transformation_network',summarize_network(network),
+                     [network] if network.get('edges') else [],'motif.notated_transformation_network'))
     return result
 
 
@@ -58,4 +67,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'axis_comparison':observations[2]['observed'],
                        'family_bridges':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[3:5])},
                        'sparse_variants':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[5:7])},
+                       'transformation_networks':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[7:9])},
                        'complete_piece_analysis':False}}

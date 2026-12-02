@@ -24,6 +24,7 @@ from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
+from .motif_transformation_graph import transformation_network, summarize_network
 from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
@@ -743,6 +744,13 @@ def motif_family_context(features):
         candidates=evidence, limits=["both outer attacks preserved under a single affine pitch/time map",
             "date-grid and ordinal path alternatives, bounded internal changes, gates evaluated separately",
             "closed-family reference; disjoint witness required; no causal edit history or perceptual identity"]))
+    network = transformation_network(report, bridges, sparse, runs)
+    evidence = [network] if network.get('edges') else []
+    results.append(finding("motif_family_context", "motif_transformation_network" if evidence else "motif_network_scope",
+        ["motif.transformation_network"] if evidence else [], summarize_network(network), [0,features["end_tick"]],
+        candidates=evidence, limits=["two-hop transformations composed on common exact anchor offsets",
+            "chronological nonoverlapping witnesses are verified separately; no inferred causal descent",
+            "strict families unchanged; singleton endpoints excluded and upstream blockages explicit"]))
     return results
 
 
