@@ -812,7 +812,7 @@
     {
       "id": "harmony.six_four_context",
       "name": "Sixte et quarte en contexte",
-      "definition": "La figure 6/4 décrit une quarte et une sixte au-dessus de la basse; la conduite des lignes et la continuation distinguent les lectures cadentielle, de passage et de pédale.",
+      "definition": "La figure 6/4 décrit une quarte et une sixte au-dessus de la basse; la conduite des lignes et la continuation distinguent les lectures cadentielle, de passage et de pédale. Quand la correspondance des lignes est indisponible, la géométrie de la collection et du grave fournit des alternatives moins étayées; une collection inchangée avec renversement différent permet aussi une lecture arpégiante candidate.",
       "question": "Quels mouvements de basse et des lignes supérieures rendent ces lectures compatibles avec le passage?",
       "requires": [
         "midi"
@@ -827,11 +827,17 @@
           "path": "docs/courses/berklee/CM-211.md",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
           "heading": "Q3 — Conduite des voix : préserver des lignes sous des fonctions identiques"
+        },
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "heading": "Trois sixtes-et-quartes, trois fonctions",
+          "role": "course_document; three variants in original MIDI with identified source lines"
         }
       ],
       "limits": [
         "Candidats chromatiques sur lignes sources monophoniques contiguës; ne confirme ni graphie ni cadence réelle.",
-        "Le modèle ne couvre pas tous les cas de 6/4 ni les textures arpégées ou ambiguës."
+        "Le modèle ne couvre pas tous les cas de 6/4 ni les textures arpégées ou ambiguës.",
+        "Les tranches actives contiguës avec quarte et sixte majeures ou mineures peuvent fournir des lectures géométriques de cadence, passage, pédale ou arpégiation, séparées de la preuve par lignes. Une basse identique n'est pas forcément la même voix; le retour des classes ne prouve pas des broderies. Les lectures géométriques ne sont pas comptées comme preuves indépendantes d'une même lecture par lignes. La lecture arpégiante n'a pas de témoin positif dans le lot."
       ],
       "detectors": [
         "contextual_six_four"
@@ -6671,6 +6677,78 @@
         "motif.thematic_identity",
         "form.phrase_hierarchy",
         "form.phrase_role_combination"
+      ]
+    },
+    {
+      "id": "harmony.augmented_triad_destinations",
+      "name": "Triade augmentée : fondamentales symétriques et destinations concurrentes",
+      "definition": "Trois fondamentales compatibles avec une collection augmentée donnent des destinations distinctes : abaissement de la quinte augmentée vers une triade majeure de même fondamentale, élévation de cette note vers la relative mineure, ou destination à la quinte descendante compatible avec une lecture de dominante augmentée. Une arrivée directe et une triade rencontrée après une autre collection sont des indices différents, jamais une preuve de fonction ni de graphie.",
+      "question": "Quelles lectures théoriques de la triade sont compatibles avec la collection, le grave, les classes communes et les arrivées effectivement observées ? Une autre sonorité sépare-t-elle le départ de la destination ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Apprentissage 1 — Triade augmentée et division symétrique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Q1 — Symétrie de l'accord et fonction dans la phrase : deux niveaux distincts",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Collection augmentée exacte de trois classes, trois fondamentales retenues. Regroupement de tranches contiguës de même collection sans perte d'événements. Destination majeure/mineure exacte, à tout renversement; recherche bornée aux deux collections distinctes suivantes sans traverser le silence.",
+        "Mouvements de lignes disponibles seulement pour l'arrivée directe et les lignes correspondantes; classes communes ne prouvent ni mouvement individuel ni orthographe. Une destination après un intermédiaire n'est pas une résolution directe. Témoin MUTH-251 avec retour à C après B°7; pas de preuve positive de résolution directe ni de toutes les destinations."
+      ],
+      "detectors": [
+        "chromatic_context"
+      ],
+      "prerequisites": [
+        "harmony.augmented_symmetry",
+        "harmony.dominant_continuation"
+      ],
+      "distinguish_from": [
+        "harmony.diminished_context",
+        "harmony.function"
+      ]
+    },
+    {
+      "id": "harmony.modal_bass_center",
+      "name": "Collections diatoniques et rotations modales sous appui grave récurrent",
+      "definition": "Un grave récurrent en hauteur enregistrée, dans une même partition source, permet d'évaluer les sept rotations diatoniques conditionnelles à ce centre candidat. Les autres centres partageant la même collection, les classes manquantes et étrangères et les pertes par attaques ou durées actives restent distincts. Les écarts entre événements de basse restent des silences explicites.",
+      "question": "Quelles rotations sont compatibles avec les hauteurs du passage si le grave est pris comme centre candidat ? Les degrés caractéristiques sont-ils réellement observés, les lectures concurrentes exclues et les appuis persistants ou seulement réattaqués ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-214.md",
+          "heading": "Apprentissage 2 — Centre modal ré dorien et pédale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/HR-214.md",
+          "heading": "Q2 — Centre ré dorien : comparer collection et centre auditif",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Réutilise les appuis graves de même hauteur et partition source, uniques au grave, avec mobilité des sonorités supérieures. Jonction seulement d'appuis aux extrémités de segments adjacents séparés d'un silence explicite d'au plus un quart de noire. Au moins quatre noires de support observé cumulé et cinq classes. Ces seuils bornent la recherche, ne définissent pas la perception modale.",
+        "Chaque attaque comptée une fois dans les appuis, durées écrites/actives recoupées sans résonance ajoutée; sept rotations de la même collection diatonique moderne, pas des modes historiques. Exactitude et complétude sont distinctes, autres centres de la collection conservés. HR-214 : ré dorien complet compatible, CM-211 : rotations concurrentes, MTE-1221 : aucune rotation exacte dans une fenêtre cadentielle. Ni fonction de pédale, ni centre perçu, style, cadence ou modulation établis."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.persistent_bass_support",
+        "voices.modal_endpoint_evidence"
+      ],
+      "distinguish_from": [
+        "harmony.modal_mixture",
+        "harmony.modulation"
       ]
     }
   ]
