@@ -10,7 +10,9 @@ def exposure_pairs(spec, scope):
     config = spec.get('layer_exposure')
     if config is None:
         return []
-    pairs = [(tuple(p['target']), tuple(p['competitor'])) for p in config['pairs']]
+    pairs = [(tuple(p['target']), tuple(p['competitor'])) for p in config.get('pairs',[])]
+    if not pairs and config.get('ensembles'):
+        return []
     if not 1 <= len(pairs) <= 12 or len(set(pairs)) != len(pairs):
         raise ValueError('Require 1..12 distinct directed layer pairs')
     if any(a == b or a not in scope or b not in scope for a, b in pairs):
@@ -18,7 +20,7 @@ def exposure_pairs(spec, scope):
     return pairs
 
 
-def directional_proximity(target, competitor, threshold):
+def directional_proximity(target, competitor, threshold, include_evidence=True):
     """Components have note_id, id, frequency_hz, amplitude in common relative units.
 
     Sum squared component amplitudes in a declared ERB-rate neighborhood.
@@ -48,6 +50,7 @@ def directional_proximity(target, competitor, threshold):
         q = fsum(q for _,q,_ in near)
         if near:
             exposed.append(p)
+        if near and include_evidence:
             best = max(near, key=lambda x:x[1])
             evidence.append({'target_note_id':r['note_id'],'target_partial_id':r['id'],
                 'target_frequency_hz':r['frequency_hz'],'target_squared_amplitude':p,
@@ -65,8 +68,7 @@ def directional_proximity(target, competitor, threshold):
         'near_component_evidence':evidence}
 
 
-def exposure_frame(active, mapping, realized, pairs, threshold, span):
-    """Reuse the exact scenario realization of spectral_voicing, including gains."""
+def _active_spectra(active, mapping, realized):
     grouped = defaultdict(list)
     for n in active:
         grouped[(n['track'],n['channel'])].append(n)
@@ -77,6 +79,12 @@ def exposure_frame(active, mapping, realized, pairs, threshold, span):
             spectra[layer] = [dict(r,note_id=n['id']) for n in grouped[layer]
                 for r in realized(name,n['midi_key'],gain,offset)]
         return spectra[layer]
+    return grouped,components
+
+
+def exposure_frame(active, mapping, realized, pairs, threshold, span):
+    """Reuse the exact scenario realization of spectral_voicing, including gains."""
+    grouped,components = _active_spectra(active,mapping,realized)
     result = []
     for a,b in pairs:
         if not grouped[a]:
@@ -111,28 +119,98 @@ def written_pair_context(notes, a, b, span):
         'coattack_interval_counts':sorted(intervals.items()),'coattack_evidence':evidence}
 
 
+def _span_values(rows, lo, hi):
+    """Aggregate a single declared target/competitor scope, without imputing missing data."""
+    measured=blocked=unmeasurable=coactive=0; totals=[]; powers=[]; covered=[]; competition=[]
+    for r in rows:
+        x,y=r['span_ticks'];dt=max(0,min(hi,y)-max(lo,x))
+        if not dt:continue
+        if r['status']=='blocked':blocked+=dt;continue
+        if r['status']!='conditional_model':unmeasurable+=dt;continue
+        measured+=dt;coactive+=dt*bool(r['competitor_note_ids'])
+        totals.append(dt*r['target_squared_amplitude']);powers.append(dt*r['in_scope_target_squared_amplitude'])
+        covered.append(dt*r['covered_target_squared_amplitude']);competition.append(dt*r['weighted_local_competition_sum'])
+    p=fsum(powers);total=fsum(totals)
+    return {'measured_target_ticks':measured,'blocked_target_ticks':blocked,'unmeasurable_target_ticks':unmeasurable,
+        'absent_target_ticks':hi-lo-measured-blocked-unmeasurable,'measured_coactive_ticks':coactive,
+        'in_scope_target_mass_ticks':p,'in_scope_target_mass_fraction':p/total if total else None,
+        'covered_target_fraction':fsum(covered)/p if p else None,
+        'local_competition_index':fsum(competition)/p if p else None}
+
+
 def exposure_summaries(rows, pairs, spans, notes):
     """Keep absent target, missing assignments, and measured zero distinct."""
     out=[]
     for span in spans:
         lo,hi=span['span_ticks']
         for a,b in pairs:
-            measured=blocked=unmeasurable=coactive=0; totals=[]; powers=[]; covered=[]; competition=[]
-            for r in rows:
-                if r['target']!=list(a) or r['competitor']!=list(b):continue
-                x,y=r['span_ticks'];dt=max(0,min(hi,y)-max(lo,x))
-                if not dt:continue
-                if r['status']=='blocked':blocked+=dt;continue
-                if r['status']!='conditional_model':unmeasurable+=dt;continue
-                measured+=dt;coactive+=dt*bool(r['competitor_note_ids'])
-                totals.append(dt*r['target_squared_amplitude']);powers.append(dt*r['in_scope_target_squared_amplitude'])
-                covered.append(dt*r['covered_target_squared_amplitude']);competition.append(dt*r['weighted_local_competition_sum'])
-            p=fsum(powers);total=fsum(totals)
-            out.append({'id':span['id'],'span_ticks':[lo,hi],'target':list(a),'competitor':list(b),
-                'measured_target_ticks':measured,'blocked_target_ticks':blocked,'unmeasurable_target_ticks':unmeasurable,
-                'absent_target_ticks':hi-lo-measured-blocked-unmeasurable,'measured_coactive_ticks':coactive,
-                'in_scope_target_mass_ticks':p,'in_scope_target_mass_fraction':p/total if total else None,
-                'covered_target_fraction':fsum(covered)/p if p else None,
-                'local_competition_index':fsum(competition)/p if p else None,
-                'written_context':written_pair_context(notes,a,b,(lo,hi))})
+            selected=[r for r in rows if r['target']==list(a) and r['competitor']==list(b)]
+            out.append(dict(_span_values(selected,lo,hi),id=span['id'],span_ticks=[lo,hi],
+                target=list(a),competitor=list(b),written_context=written_pair_context(notes,a,b,(lo,hi))))
+    return out
+
+
+def exposure_ensembles(spec, scope):
+    """Declare a target and a set of jointly considered competitors, not a sum of pair scores."""
+    config=spec.get('layer_exposure') or {}
+    ensembles=[];ids=set()
+    for row in config.get('ensembles',[]):
+        uid=row['id'];a=tuple(row['target']);others=tuple(tuple(x) for x in row['competitors'])
+        if not isinstance(uid,str) or not uid or uid in ids or a not in scope:
+            raise ValueError('Invalid ensemble ID or target')
+        if not 1<=len(others)<=8 or len(set(others))!=len(others) or a in others or not set(others)<=scope:
+            raise ValueError('Require 1..8 distinct selected competitor layers, excluding target')
+        ids.add(uid);ensembles.append((uid,a,others))
+    if len(ensembles)>6:raise ValueError('At most six declared ensembles')
+    return ensembles
+
+
+def ensemble_frame(active,mapping,realized,ensembles,threshold,span):
+    """Union of competing components and conditional leave-one-layer-out evaluations."""
+    grouped,components=_active_spectra(active,mapping,realized);result=[]
+    for uid,a,others in ensembles:
+        if not grouped[a]:continue
+        row={'ensemble_id':uid,'target':list(a),'competitors':[list(b) for b in others],
+            'span_ticks':list(span),'target_note_ids':[n['id'] for n in grouped[a]],
+            'competitor_note_ids':[n['id'] for b in others for n in grouped[b]]}
+        missing=[list(b) for b in (a,)+others if grouped[b] and b not in mapping]
+        if len(active)>32 or missing:
+            result.append(dict(row,status='blocked',missing_active_layers=missing,
+                reason='density' if len(active)>32 else 'missing_assignment'));continue
+        first=components(a);second={b:components(b) if grouped[b] else [] for b in others}
+        full=directional_proximity(first,[r for b in others for r in second[b]],threshold)
+        status='conditional_model' if full['in_scope_target_squared_amplitude'] else 'no_positive_in_scope_target'
+        removals=[]
+        if status=='conditional_model':
+            for b in others:
+                remaining=directional_proximity(first,[r for c in others if c!=b for r in second[c]],threshold,False) if second[b] else full
+                removals.append({'removed_layer':list(b),'removed_note_ids':[n['id'] for n in grouped[b]],
+                    'covered_mass_drop':max(0,full['covered_target_squared_amplitude']-remaining['covered_target_squared_amplitude']),
+                    'competition_sum_drop':max(0,full['weighted_local_competition_sum']-remaining['weighted_local_competition_sum'])})
+        result.append(dict(row,status=status,removals=removals,**full))
+    return result
+
+
+def ensemble_summaries(rows,ensembles,spans,notes):
+    """Marginal changes use exactly the same measured target mass/time denominator."""
+    out=[]
+    for span in spans:
+        lo,hi=span['span_ticks']
+        for uid,a,others in ensembles:
+            selected=[r for r in rows if r['ensemble_id']==uid]
+            values=_span_values(selected,lo,hi);p=values['in_scope_target_mass_ticks'];removals=[]
+            for b in others:
+                covered=[];competition=[];coactive=0
+                for row in selected:
+                    x,y=row['span_ticks'];dt=max(0,min(hi,y)-max(lo,x))
+                    if not dt or row['status']!='conditional_model':continue
+                    r=next(r for r in row['removals'] if r['removed_layer']==list(b))
+                    covered.append(dt*r['covered_mass_drop']);competition.append(dt*r['competition_sum_drop'])
+                    coactive+=dt*bool(r['removed_note_ids'])
+                removals.append({'removed_layer':list(b),'measured_coactive_ticks':coactive,
+                    'coverage_drop':fsum(covered)/p if p else None,
+                    'local_competition_drop':fsum(competition)/p if p else None,
+                    'written_context':written_pair_context(notes,a,b,(lo,hi))})
+            out.append(dict(values,id=span['id'],span_ticks=[lo,hi],ensemble_id=uid,target=list(a),
+                competitors=[list(b) for b in others],removal_marginals=removals))
     return out

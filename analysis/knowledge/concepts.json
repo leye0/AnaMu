@@ -4153,8 +4153,8 @@
     {
       "id": "orchestration.directed_spectral_proximity",
       "name": "Proximité spectrale directionnelle et concurrence locale des couches",
-      "definition": "Sous profils spectraux et gains relatifs déclarés, la masse des composantes d'une couche proches des composantes d'une autre peut être dissymétrique. Un indice borné tenant compte des amplitudes et de la durée de touche distingue cette proximité géométrique de la concurrence relative modélisée. Les coattaques et intervalles écrits restent des preuves séparées.",
-      "question": "Quelles composantes d'une couche cible sont proches de celles d'une couche concurrente, sur quelle durée, sous quelles hypothèses spectrales et avec quelle relation d'écriture ?",
+      "definition": "Sous profils spectraux et gains relatifs déclarés, la masse des composantes d'une couche proches des composantes d'une autre peut être dissymétrique. Un indice borné tenant compte des amplitudes et de la durée de touche distingue cette proximité géométrique de la concurrence relative modélisée. Les coattaques et intervalles écrits restent des preuves séparées. Une union de plusieurs couches concurrentes conserve les recouvrements partagés ; le retrait conditionnel d'une seule couche évalue sa contribution marginale sans additionner les indices des couples.",
+      "question": "Quelles composantes d'une couche cible sont proches de celles d'une couche concurrente, sur quelle durée, sous quelles hypothèses spectrales et avec quelle relation d'écriture ? Que reste-t-il lorsque plusieurs couches concourent ensemble et lorsqu'une couche est retirée du modèle ?",
       "requires": [
         "midi"
       ],
@@ -4176,7 +4176,8 @@
         }
       ],
       "limits": [
-        "Cible et concurrent déclarés, par piste/canal, aucun rôle perceptif inféré. Profil et gain constants par couche, notes sous GM1 explicite. Voisinage ERB-rate dur et domaine 100–10000 Hz. La somme des amplitudes au carré n'est pas une mesure de puissance acoustique calibrée ; une même composante concurrente peut contribuer à plusieurs cibles. Aucun modèle de seuil de masquage, phases, attaques acoustiques, ségrégation, fusion ou saillance perçue. Les ticks sans concurrent sont mesurés à zéro ; cible absente, non mesurable et preuve bloquée restent distinctes."
+        "Cible et concurrent déclarés, par piste/canal, aucun rôle perceptif inféré. Profil et gain constants par couche, notes sous GM1 explicite. Voisinage ERB-rate dur et domaine 100–10000 Hz. La somme des amplitudes au carré n'est pas une mesure de puissance acoustique calibrée ; une même composante concurrente peut contribuer à plusieurs cibles. Aucun modèle de seuil de masquage, phases, attaques acoustiques, ségrégation, fusion ou saillance perçue. Les ticks sans concurrent sont mesurés à zéro ; cible absente, non mesurable et preuve bloquée restent distinctes.",
+        "Jusqu'à six ensembles déclarés, chacun de huit concurrents au plus. La somme de leurs composantes dans les voisinages cibles est une hypothèse de modèle sans phase ; les retraits un à un conservent le dénominateur de cible et ne sont ni des parts additives ni des preuves causales d'écoute. Une affectation active manquante bloque l'ensemble."
       ],
       "detectors": [
         "spectral_voicing_context"

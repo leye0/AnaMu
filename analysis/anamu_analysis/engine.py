@@ -579,6 +579,11 @@ def markdown_report(report):
                 lines.append(f"- {scenario['id']} / {scope['id']}: moyenne de somme {scope['mean_between_note_sum_over_eligible_ticks']}; moyenne pondérée {scope['pair_weighted_mean_over_eligible_ticks']}; {scope['eligible_coactive_ticks']} ticks éligibles, {scope['blocked_ticks']} bloqués.")
             for scope in scenario.get('layer_exposure',{}).get('summaries',[]):
                 lines.append(f"- {scenario['id']} / {scope['id']} : cible {scope['target']}, concurrent {scope['competitor']}; couverture {scope['covered_target_fraction']}; indice local {scope['local_competition_index']}; {scope['measured_target_ticks']} ticks mesurables, {scope['measured_coactive_ticks']} coactifs, {scope['blocked_target_ticks']} bloqués, {scope['unmeasurable_target_ticks']} non mesurables.")
+            for scope in scenario.get('layer_exposure',{}).get('ensemble_summaries',[]):
+                lines.append(f"- {scenario['id']} / {scope['id']} / {scope['ensemble_id']} : cible {scope['target']}, ensemble {scope['competitors']}; couverture {scope['covered_target_fraction']}; indice conjoint {scope['local_competition_index']}; {scope['measured_target_ticks']} ticks mesurables, {scope['blocked_target_ticks']} bloqués, {scope['unmeasurable_target_ticks']} non mesurables.")
+                for margin in scope['removal_marginals']:
+                    lines.append(f"  - retrait conditionnel {margin['removed_layer']} : baisse de couverture {margin['coverage_drop']}, baisse d'indice {margin['local_competition_drop']} (non additives).")
+
 
     if report.get("audio_signal"):
         ar = report["audio_signal"]

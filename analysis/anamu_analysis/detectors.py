@@ -836,6 +836,16 @@ def spectral_voicing_context(report):
                 span=scope['span_ticks'],limits=report['limits']+[
                     'Coattack geometry does not identify a perceptual stream. Coverage ignores competitor strength; the local competition index is a bounded descriptive model, not a probability of detection.',
                     'Summary includes target-only ticks; blocked and unmeasurable ticks are excluded from the numerical denominator.']))
+        for scope in scenario.get('layer_exposure',{}).get('ensemble_summaries',[]):
+            if not scope['measured_target_ticks']:
+                continue
+            result.append(finding('spectral_voicing_context','ensemble_layer_spectral_proximity',
+                ['orchestration.directed_spectral_proximity'],dict(scope,scenario_id=scenario['id'],
+                near_erb_distance=report['near_erb_distance'],midi_sha256=report['midi_sha256'],
+                setup_sha256=report.get('setup_sha256'),frame_evidence='spectral_voicing.scenarios[].layer_exposure.ensemble_frames'),
+                span=scope['span_ticks'],limits=report['limits']+[
+                    'The joint exposure uses the union of the declared competing components. Removing a layer changes the model, not the recording; marginal drops are not additive.',
+                    'Coattack and coactivity are written geometry, not perceptual stream or causal listening evidence.']))
     if len(report['scenarios'])>1:
         result.append(finding('spectral_voicing_context','explicit_spectral_scenarios',
             ['orchestration.spectral_scenario_sensitivity'],{
@@ -843,6 +853,8 @@ def spectral_voicing_context(report):
                 'scope_layers':report['scope_layers'],
                 'scenarios':[{'id':s['id'],'assignments':s['assignments'],'summaries':s['summaries']} for s in report['scenarios']]},
             limits=report['limits']+['Compare indices only with compatible amplitude references and equal eligible time scope.']))
+    for item in result:
+        item['claim_level']='conditional_model_observation'
     return result
 
 
@@ -906,7 +918,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         if name == "spectral_voicing_context" and (spectral_voicing is None or not any(
                 row['status']=='conditional_model' for s in spectral_voicing['scenarios']
-                for row in s['frames']+s.get('layer_exposure',{}).get('frames',[]))):
+                for row in s['frames']+s.get('layer_exposure',{}).get('frames',[])+s.get('layer_exposure',{}).get('ensemble_frames',[]))):
             execution.append({"id":name,"status":"blocked","reason":"Explicit spectral assignments and eligible key-down frames required"})
             continue
         if name == "spectral_pitch_context" and (audio_signal is None or not any(
