@@ -3,6 +3,7 @@ from collections import defaultdict
 from fractions import Fraction
 from .rhythmic_relations import accent_relations, nearest_grid
 from .metric_hierarchy import metric_hierarchy
+from .subdivision_relations import subdivision_profile
 
 
 def rhythmic_observations(features):
@@ -60,4 +61,6 @@ def rhythmic_observations(features):
                        "grid_unit_ticks": unit, "grid_slot_count": slots_count,
                        "on_grid": on_grid, "attacks": timing, "velocity_slots": slots,
                        "grouping_candidates": candidates, "metric_readings": readings,
-                       "metric_release_pairing_reliable": reliable_releases}
+                       "metric_release_pairing_reliable": reliable_releases,
+                       "subdivision_profile": subdivision_profile(timing, origin, ppq, numerator)
+                       if denominator == 4 else None}
