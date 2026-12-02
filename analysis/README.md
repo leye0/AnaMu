@@ -339,3 +339,7 @@ Le détecteur relationnel relie les projections d'attaques de `relational_memory
 ### Trajectoires harmoniques enrichies : ii associé et chaînes de dominantes
 
 `harmonic_paths.py` réutilise `chord_candidates` dans `jazz_voicings.py` pour relier les coattaques bass-root (trois classes au moins) : ii mineur7/demi-diminué, dominante ordinaire ou substituée, cible triadique/enrichie ou dominante suivante. Les notes maintenues, les sonorités actives et les groupes d'attaques intermédiaires restent distincts. Une dominante appliquée peut préparer le ii lui-même; les chaînes ordinaires maximales ne sont pas des suites de modulations. Le seuil de quatre noires borne une recherche, non une segmentation harmonique. Voir [exécution comparative](examples/harmonic-paths-execution.md).
+
+### Diminués, arrivées enrichies et confirmations différées
+
+`diminished_paths.py` réutilise `diminished_relations`, `chord_candidates` et les chemins de dominantes. Les quatre lectures de sensible restent ouvertes; arrivée renversée, noyau complet ou fondamentale-tierce sans quinte, mouvement des partitions singleton et arrivées ultérieures sont distingués. Une vue de coattaques à deux classes complète la vue de trois classes sans en changer les résultats. Le suivi s'arrête au premier écart dépassant quatre noires ou après 32 noires. Le retour ornemental exact des partitions et la résolution de sensible sont confrontés sans verdict de modulation. Voir [les exécutions](examples/diminished-paths-execution.md).

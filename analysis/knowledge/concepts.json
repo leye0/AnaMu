@@ -4586,6 +4586,46 @@
         "motif.exact_recurrence",
         "rhythm.cross_boundary_cycle"
       ]
+    },
+    {
+      "id": "harmony.diminished_extended_arrival",
+      "name": "Lectures du diminué vers des arrivées enrichies et confirmations",
+      "definition": "Une septième totalement diminuée conserve ses quatre lectures de sensible; les cibles immédiates peuvent être triadiques, enrichies, renversées ou incomplètes, et les arrivées ultérieures constituent des preuves distinctes. Un retour chromatique des mêmes partitions peut soutenir une lecture ornementale.",
+      "question": "Quelle lecture du diminué est étayée par la sonorité suivante, une montée de sensible observée ou des arrivées ultérieures, et quelles alternatives restent ouvertes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Une septième diminuée, quatre destinations",
+          "role": "course_document; four symmetric readings, inversion and later arrival"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document; competing neighbor and leading-tone readings"
+        },
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q1 — Septième diminuée symétrique et résolution de sensible",
+          "role": "course_document; major seventh destination"
+        }
+      ],
+      "limits": [
+        "Coattaques GM1 de deux classes au moins pour ce parcours, diminué exact de quatre classes. La reconnaissance antérieure des chemins garde trois classes au moins. Cibles avec fondamentale et noyau complet, ou dyade fondamentale-tierce sans quinte explicitement moins étayée. La basse de coattaque peut être un renversement; notes tenues et sonorités actives séparées. Correspondance de partitions singleton, pas voix inférée. Voisinage exige correspondance complète des coattaques. Fenêtre des ancrages de quatre noires; suivi rétrospectif borné à 32 noires, interrompu au premier écart excessif. Pas de graphie, tonalité établie, modulation ni cadence prouvée. Plafond de 4096 ancrages."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.diminished_context",
+        "harmony.extended_dominant_path"
+      ],
+      "distinguish_from": [
+        "harmony.modulation",
+        "harmony.notated_enharmonic_context"
+      ]
     }
   ]
 }

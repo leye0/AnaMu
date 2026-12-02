@@ -43,6 +43,7 @@ from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths
+from .diminished_paths import diminished_paths
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -767,6 +768,16 @@ def jazz_voicing_context(features):
             concepts.append('harmony.extended_dominant_path')
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],
             candidates=[row],limits=limits))
+    diminished = diminished_paths(features, paths)
+    diminished_limits = limits + ['dyad-inclusive coattack view for diminished destinations only',
+        'root-third dyads are weaker than complete core arrivals; inversion kept separate',
+        'singleton source partition motion, not inferred voice identity',
+        'later fifth arrivals bounded by 32 quarters and first gap beyond anchor horizon; no modulation verdict']
+    result.append(finding('jazz_voicing_context','diminished_path_scope',[],
+        {k:v for k,v in diminished.items() if k!='relations'},[0,features['end_tick']],limits=diminished_limits))
+    for row in diminished['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.diminished_extended_arrival'],row,
+            row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
