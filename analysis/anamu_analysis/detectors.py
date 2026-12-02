@@ -11,6 +11,7 @@ from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
+from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .cadential_relations import cadential_arrivals
@@ -381,6 +382,19 @@ def contrapuntal_context(features):
             result.append(finding("contrapuntal_context", "two_line_rhythm", ["voices.rhythmic_relation"],
                 {"evidence": evidence, "rhythmic_relation": relation}, relation["span_ticks"],
                 limits=["species conformity", "historical practice", "perceived meter"]))
+        for relation in rhythmic_roles(segment):
+            result.append(finding("contrapuntal_context", "polyphonic_rhythmic_role", ["voices.polyphonic_rhythmic_roles"],
+                {"evidence": [segment[j] for j in relation["frame_indices"]], "rhythmic_role": relation},
+                relation["span_ticks"], limits=["source line identity only", "pair-relative consonance, not whole texture",
+                    "no cantus selection, species conformity or perceived meter"]))
+        for relation in octave_exchange_runs(segment):
+            item = finding("contrapuntal_context", "octave_exchange_projection", ["voices.octave_exchange"],
+                {"evidence": [segment[f["frame_index"]] for f in relation["frames"]], "projection": relation},
+                relation["span_ticks"], limits=["conditional projection, not observed inversion",
+                    "chromatic pair-relative convention, no third-part evaluation", "strict original and exchanged register ordering",
+                    "no historical correctness or intent"])
+            item["claim_level"] = "conditional_model_observation"
+            result.append(item)
         local = list(local_reductions(segment))
         for relation in local:
             result.append(finding("contrapuntal_context", "local_reduction", ["form.local_linear_reduction"],

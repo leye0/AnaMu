@@ -238,6 +238,18 @@ def markdown_report(report):
             start, end = rel["span_ticks"]
             halves = "deux moitiés égales" if rel["equal_halves"] else "durées inégales"
             lines.append(f"- Ticks {start}–{end} : deux attaques sur une même note grave, {halves}.")
+        elif kind == "polyphonic_rhythmic_role":
+            rel = observed["rhythmic_role"]
+            start, end = rel["span_ticks"]
+            shape = "subdivision égale" if rel["equal_subdivision"] else "subdivision non établie"
+            carry = "; tenue traversant une frontière" if rel["carry_in"] or rel["carry_out"] else ""
+            lines.append(f"- Ticks {start}–{end} : {rel['mobile_line']} sur {rel['anchor_line']}, {rel['attack_count']} attaque(s), {shape}{carry}.")
+        elif kind == "octave_exchange_projection":
+            rel = observed["projection"]
+            start, end = rel["span_ticks"]
+            lines.append(f"- Ticks {start}–{end} : projection à l'octave de {rel['upper_line']} sous {rel['lower_line']}, "
+                         f"{len(rel['consonance_losses'])} tranche(s) perdent la consonance relative, "
+                         f"{len(rel['consonance_gains'])} la gagnent ; échange non observé.")
         elif kind == "line_pair_motion":
             start = observed["evidence"][1]["span"][0]
             pairs = observed["pair_relations"]
