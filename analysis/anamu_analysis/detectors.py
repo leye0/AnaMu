@@ -47,6 +47,7 @@ from .pitch_support import support_observations
 from .jazz_voicings import jazz_observations, reallocation_observations
 from .harmonic_paths import harmonic_paths
 from .diminished_paths import diminished_paths
+from .melodic_harmony import melodic_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -825,6 +826,19 @@ def jazz_voicing_context(features):
     for row in diminished['relations']:
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.diminished_extended_arrival'],row,
             row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
+    lines, excluded = monophonic_source_lines(features)
+    melodic = melodic_harmony(features, lines)
+    melodic_limits = ['stable independent written key activity throughout the entire target note gate',
+        'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
+        'at least three background pitch classes; root-at-bass chord candidates plus all four exact diminished readings',
+        'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
+        'full scale coverage concerns only the covered target notes, not the work or a tonal center']
+    result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
+        {**{k:v for k,v in melodic.items() if k!='relations'},'excluded_source_lines':excluded},
+        [0,features['end_tick']],limits=melodic_limits))
+    for row in melodic['relations']:
+        result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
+            row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))

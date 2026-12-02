@@ -4676,6 +4676,41 @@
       ]
     },
     {
+      "id": "harmony.melodic_role_against_background",
+      "name": "Rôle harmonique de la note mélodique et comparaison accord-gamme",
+      "definition": "Les hauteurs d'une partie peuvent être comparées à une harmonie d'accompagnement indépendante et stable. Appartenance au noyau, complément d'un noyau incomplet, extension modélisée et absence du modèle sont des observations distinctes; plusieurs collections accord-gamme peuvent rester compatibles ou exclure certaines notes.",
+      "question": "Quelles fonctions conditionnelles et quelles lectures accord-gamme sont compatibles avec les notes d'une partie sous un même accompagnement écrit, et quelles notes distinguent les hypothèses ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q2 — Analyse note par note : rôle d'une tension mélodique dans un accord",
+          "role": "course_document; melodic notes over independently observed accompaniment"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document; competing chord-scale readings"
+        }
+      ],
+      "limits": [
+        "Partitions monophoniques source; ne déclare pas une voix, mélodie ou basse musicale. Activité écrite indépendante constante en identités de notes sur la totalité de chaque gate cible, au moins trois classes de hauteurs. Accompagnement seul: fondamentales présentes au grave et noyaux complets ou quinte omise; quatre lectures de sensible pour le diminué exact. Les notes situées sous la basse d'accompagnement peuvent modifier la lecture globale. Extensions et collections issues des tables existantes, non autorisations stylistiques. La couverture de gamme concerne uniquement les notes admissibles de la fenêtre; aucune étiquette d'ornement ou erreur. Les causes d'abstention et budgets de 4096 notes et 1000000 unités de travail partition-note sont explicites."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.extended_chord_scale_candidates",
+        "harmony.diminished_extended_arrival"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.modulation"
+      ]
+    },
+    {
       "id": "voices.polyphonic_rhythmic_roles",
       "name": "Rapports rythmiques relatifs et contrepoint fleuri",
       "definition": "Le nombre et la répartition des attaques d'une ligne pendant une note porteuse complète d'une autre ligne caractérisent leurs débits relatifs. Une note traversant une frontière n'est pas une nouvelle attaque.",
