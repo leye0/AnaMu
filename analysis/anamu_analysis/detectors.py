@@ -14,6 +14,7 @@ from .predominant_relations import predominant_relations
 from .dominant_paths import directed_dominant_paths
 from .tonal_mode_relations import tonal_mode_relations
 from .functional_units import functional_units
+from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
@@ -22,6 +23,7 @@ from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .interlayer_timing import interlayer_observations
+from .performance_timing import performance_timing_observations
 from .pulse_observations import pulse_observations
 from .tempo_observations import clock_observations
 from .formal_observations import formal_observations
@@ -601,6 +603,11 @@ def rhythmic_context(features):
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
                 "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
                 "no perceived groove, intention or formal resolution inferred"]))
+    for profile in performance_timing_observations(features):
+        result.append(finding("rhythmic_context", "performance_timing_profile", ["rhythm.performance_timing_profile"],
+            profile, profile["span_ticks"], limits=["conditional sixteenth-grid assignment, no intended notation",
+                "raw key partition on channel 9, no instrument mapping or gesture inference",
+                "shared slot is not necessarily simultaneous; ambiguous assignments excluded from statistics and pairing"]))
     return result
 
 
@@ -868,6 +875,23 @@ def jazz_voicing_context(features):
             concepts.append('harmony.functional_cycle_intervention')
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,
             row['span_ticks'],candidates=[row],limits=unit_limits))
+    if paths['status'] == 'observed':
+        syntax = harmonic_syntax(paths['anchors'], units, features['ticks_per_quarter'])
+    else:
+        syntax = {'status': paths['status'], 'anchor_count': paths['anchor_count'], 'relations': []}
+    syntax_limits = ['nine operational templates inspired by functional syntax, not the twenty-motif Beaudet catalogue',
+        'terminal-aligned contiguous anchor suffixes; observed degrees and substituted structural slots distinct',
+        'multiple matches may describe the same events; no frequency estimate or independent proof count',
+        'recurrences pair consecutive compatible templates and may share one boundary anchor',
+        'sequence models of two to six bass-anchored collections; exact pitch-class transposition and local timing evidence',
+        'fifth-only models require initial rhythmic symmetry and contrasting shapes or a dominant-seventh fifth edge',
+        'no inferred voice identity, complete chord segmentation, tonal sequence type, modulation or phrase verdict']
+    result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],
+        {k:v for k,v in syntax.items() if k!='relations'},[0,features['end_tick']],limits=syntax_limits))
+    for row in syntax['relations']:
+        cid = 'harmony.multi_sonority_sequence' if row['kind']=='multi_sonority_sequence_candidate' else 'harmony.formula_variants'
+        result.append(finding('jazz_voicing_context',row['kind'],[cid],row,
+            row['span_ticks'],candidates=[row],limits=syntax_limits))
     diminished = diminished_paths(features, paths)
     diminished_limits = limits + ['dyad-inclusive coattack view for diminished destinations only',
         'root-third dyads are weaker than complete core arrivals; inversion kept separate',
