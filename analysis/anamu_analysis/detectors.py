@@ -29,6 +29,7 @@ from .motif_family_variants import bridge_families, summarize_bridges, has_bridg
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_metric_returns import metric_returns, summarize_metric_returns
+from .exact_recurrence import source_partition_recurrences
 from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
@@ -148,6 +149,21 @@ def sonority_candidates(features):
              "time_basis": "key-down intervals; not acoustical sounding intervals"},
             [tick, ticks[i + 1]], candidates=candidates,
             limits=["spelling", "established tonic", "harmonic function", "cadential function", "bass voice assignment", "perceptual fusion"]))
+    return result
+
+
+def maximal_recurrence_context(features):
+    result = []
+    for report in source_partition_recurrences(features):
+        groups = report.get("groups", [])
+        span = [groups[0]["tick"], max(g["last_release_tick"] for g in groups)] if groups else [0, features["end_tick"]]
+        has_pairs = bool(report.get("pairs"))
+        result.append(finding("maximal_recurrence_context", "source_partition_maximal_recurrence" if has_pairs else "source_partition_recurrence_scope",
+            ["motif.exact_recurrence"] if has_pairs else [], report, span,
+            limits=["source track/channel, not inferred voice; no motif identity or function established",
+                "exact relative attack dates, literal pitch or direct shift; gates separate",
+                "maximal aligned pairs encode all subwindows; event overlap distinguished from acoustic overlap",
+                "explicit pair and output budgets; blocked partitions are not negative results"]))
     return result
 
 
@@ -1476,6 +1492,7 @@ DETECTORS = {
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
     "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context, "formal_context": formal_context,
     "memory_context": memory_context, "relational_memory_context": relational_memory_context,
+    "maximal_recurrence_context": maximal_recurrence_context,
     "exact_recurrence": exact_recurrence, "notated_timing": notated_timing,
     "velocity_commands": velocity_commands, "sustain_commands": sustain_commands,
 }
@@ -1525,7 +1542,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
+        if name in {"motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "maximal_recurrence_context", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
@@ -1558,6 +1575,14 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             execution.append({"id": name, "status": "blocked", "reason": scope.get("reason",scope["status"]),
                               "observation_count": len(observations)})
             continue
+        if name == "maximal_recurrence_context":
+            blocked = [o["observed"] for o in observations if o["observed"]["status"] == "blocked"]
+            if blocked:
+                execution.append({"id": name, "status": "blocked" if len(blocked)==len(observations) else "executed",
+                    "reason": "One or more source partitions exceeded recurrence scope",
+                    "blocked_partitions": [{"track": r["track"], "channel_zero_based": r["channel_zero_based"], "reason": r["reason"]} for r in blocked],
+                    "observation_count": len(observations)})
+                continue
         execution.append({"id": name, "status": "executed", "observation_count": len(observations),
                           "empty_result_means": "no observation under this limited mechanism, not absence of the musical concept"})
     return result, execution

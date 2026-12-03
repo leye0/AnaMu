@@ -416,8 +416,8 @@
     {
       "id": "motif.exact_recurrence",
       "name": "Récurrence exacte d'événements",
-      "definition": "Des fenêtres ont les mêmes hauteurs et rythmes notés, ou les mêmes relations après transposition globale constante.",
-      "question": "Quelles fenêtres d'attaques se répètent exactement ou par une même transposition ?",
+      "definition": "Des fenêtres contiguës de groupes d'attaques ont des hauteurs et dates relatives identiques, éventuellement sous une translation constante de hauteur. L'égalité des durées de touches constitue un invariant distinct. Les paires maximales encodent toutes les sous-fenêtres égales dans le périmètre de recherche.",
+      "question": "Quelles étendues d'attaques se répètent exactement, avec ou sans transposition constante, et lesquelles conservent également les durées des touches ?",
       "requires": [
         "midi"
       ],
@@ -435,10 +435,14 @@
       ],
       "limits": [
         "Une récurrence exacte n'est pas une preuve de motif entendu, sujet, retour formel ou développement.",
-        "Les fenêtres sont prises par piste/canal, pas par voix supposée."
+        "Les fenêtres sont prises par piste/canal, pas par voix supposée.",
+        "Par défaut au moins trois groupes d'attaques contigus, silences internes et simultanéités conservés ; pas de limite de longueur de motif. La transposition est autorisée uniquement pour les canaux mélodiques sous profil GM1 déclaré ; le canal 9 GM1 et le profil inconnu restent littéraux.",
+        "Comparaison indépendante des attaques et des attaques avec durées de touches ; les dénombrements rythmiques ignorent les hauteurs et multiplicités. Chevauchement des événements distinct d'un chevauchement acoustique.",
+        "Deux millions de paires de départs et vingt mille paires maximales par partition par défaut, paramètres du noyau ; dépassement explicite sans relevé tronqué. Les anciens relevés de trois groupes restent disponibles. Les inversions, changements d'échelle temporelle, variantes approximatives et fonctions relèvent d'autres concepts."
       ],
       "detectors": [
-        "exact_recurrence"
+        "exact_recurrence",
+        "maximal_recurrence_context"
       ],
       "prerequisites": [
         "notation.key_events"
