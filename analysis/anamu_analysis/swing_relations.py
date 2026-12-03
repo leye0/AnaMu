@@ -192,21 +192,52 @@ def swing_contexts(features,near_fraction=Fraction(1,16)):
                 if not evidence['phases']:continue
                 kick=[]
                 for k,kn in sorted(notes_by_layer.items()):
-                    if k[1]==9 and k[2] in (35,36) and k[0]==snare[0]:
-                        kick.extend((k[2],n['onset_tick']-start,n['velocity']) for n in kn if start<=n['onset_tick']<end)
+                    if k[1]==9 and k[2] in (35,36):
+                        kick.extend((list(k),n['onset_tick']-start,n['velocity']) for n in kn if start<=n['onset_tick']<end)
                 key=(hat,snare)
                 state={'ratios':ratios,'snare_layout':[(p['quarter_phase'],p['velocities']) for p in evidence['phases']],
                        'kick_layout':sorted(kick),
-                       'quarter_us':rational(clock.between(start,start+ppq)) if clock else None}
+                       'quarter_us':[rational(clock.between(start+i*ppq,start+(i+1)*ppq)) for i in range(4)] if clock else None}
                 prior=last.get(key)
                 change=None
                 if prior and prior[0]==start:
                     change={'subdivision_changed':state['ratios']!=prior[1]['ratios'],
                             'snare_commands_changed':state['snare_layout']!=prior[1]['snare_layout'],
                             'kick_commands_changed':state['kick_layout']!=prior[1]['kick_layout'],
-                            'initial_quarter_duration_changed':state['quarter_us']!=prior[1]['quarter_us']}
+                            'quarter_durations_changed':state['quarter_us']!=prior[1]['quarter_us']}
                 last[key]=(end,state)
                 yield {'kind':'subdivision_backbeat_context','span_ticks':[start,end],
                        'subdivision_source':list(hat),'snare_source':list(snare),
                        'ratios':ratios,'snare_evidence':evidence,'kick_layout':state['kick_layout'],
+                       'quarter_durations_us':state['quarter_us'],
                        'change_from_previous_bar':change,'style':None}
+
+
+def paired_phase_energy(x,sr,clock,parent_starts,period,phases,offset_seconds=0,window_seconds=.04):
+    """Compare equal windows at explicit alternative phases of the same parents.
+
+    No offset estimation, separation of instruments or perceptual loudness.
+    A candidate is comparable only when every declared window fits the signal.
+    """
+    from .audio_relations import signal_level
+    if period<=0 or sr<=0 or window_seconds<=0:
+        raise ValueError('positive period, sample rate and window required')
+    result=[]
+    for phase in phases:
+        if not 0<phase<1:raise ValueError('internal phases required')
+        windows=[]
+        for start in parent_starts:
+            t=float(clock.at(start+phase*period))/1e6+offset_seconds
+            a,z=round(t*sr),round((t+window_seconds)*sr)
+            if 0<=a<z<=len(x):
+                windows.append({'start_sample':a,'end_sample':z,
+                                'mean_square':signal_level(x[a:z])['mean_square']})
+        mean=sum(w['mean_square'] for w in windows)/len(windows) if windows else None
+        result.append({'phase':rational(phase),'windows':windows,
+                       'complete':len(windows)==len(parent_starts),
+                       'mean_square':mean})
+    comparable=bool(parent_starts) and all(r['complete'] for r in result)
+    maxima=[r['phase'] for r in result if r['mean_square']==max(q['mean_square'] for q in result)] if comparable and result else []
+    return {'assumed_offset_seconds':offset_seconds,'window_seconds':window_seconds,
+            'parent_count':len(parent_starts),'phase_profiles':result,
+            'comparable':comparable,'energy_maximizers':maxima,'perceived_swing':None}
