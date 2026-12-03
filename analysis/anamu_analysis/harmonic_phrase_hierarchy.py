@@ -116,6 +116,12 @@ def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
                       {t for t,aa in groups.items() if any(a['target_pc']==pc and mode in a['modes'] for a in aa)}))
     if roles:
         specs.append(('formal_role_span_partition',None,{t for r in roles for t in r['span_ticks']}))
+        # Internal role units are subphrase evidence, not additional
+        # cadential closures. Their cuts need not refine arrival partitions.
+        role_cuts={t for r in roles for a,b in r['role_windows_ticks']
+                   if r['span_ticks'][0]<=a<b<=r['span_ticks'][1] for t in (a,b)}
+        if role_cuts:
+            specs.append(('formal_role_unit_partition',None,role_cuts|{t for r in roles for t in r['span_ticks']}))
     policies=[]
     for name,reference,cuts in specs:
         cuts=sorted({start,end}|{t for t in cuts if start<t<end})
