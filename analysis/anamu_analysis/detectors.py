@@ -1021,8 +1021,9 @@ def motif_family_context(features):
         candidates=evidence, limits=["maximal absolute interval matches, signed segments and independent temporal scales",
             "one-gap or one-interval segments are local evidence, not thematic units",
             "ordinal attack mapping, no inferred edits or thematic identity"]))
-    order_frames = [frame for segment in pitched_segments(features) for frame in segment]
-    order_arrivals = [order_frames[a['arrival_index']]['span'][0] for a in cadential_arrivals(order_frames)]
+    order_segments = list(pitched_segments(features))
+    order_frames = [frame for segment in order_segments for frame in segment]
+    order_arrivals = [segment[a['arrival_index']]['span'][0] for segment in order_segments for a in cadential_arrivals(segment)]
     for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
         ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
                                          include_order=order,include_extents=extents)
