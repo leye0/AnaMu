@@ -1,6 +1,7 @@
 """Adjacent cell transformations and their harmonic evidence."""
 from bisect import bisect_left, bisect_right
 from fractions import Fraction
+from itertools import chain
 from .phrase_relations import pattern_relation
 from .cadential_relations import cadential_arrivals
 from .tonal_relations import collection
@@ -49,6 +50,81 @@ def _describe_run(cells,start,end,relations,field):
             'displacement_kind':displacement_kind(shifts),
             'direction_reversal_observed':any(d>0 for d in shifts) and any(d<0 for d in shifts),
             'stationary_edges':sum(d==0 for d in shifts), 'pair_relations':relations}
+
+
+def interrupted_cell_runs(cells, scale=None, min_attacks=3, max_skipped=2):
+    """Link successive occurrences of one invariant, not inferred missing notes.
+
+    A gap is bounded by a declared number of intervening comparison cells.
+    Keep all such cells as evidence; an interrupted return is not automatically
+    a continuous sequence, even if displacement per elapsed cell is constant.
+    """
+    if max_skipped < 1:
+        return
+    field = 'diatonic_shift' if scale else 'chromatic_shift'
+    groups = {}
+    for i, cell in enumerate(cells):
+        notes = cell['anchors']
+        keys = [n['midi_key'] for n in notes]
+        if len(keys) < min_attacks or len(set(keys)) < 2:
+            continue
+        if scale:
+            if any(k % 12 not in scale for k in keys):
+                continue
+            keys = [(k // 12) * len(scale) + scale.index(k % 12) for k in keys]
+        signature = (tuple(n['onset_tick']-cell['start'] for n in notes),
+                     tuple(k-keys[0] for k in keys))
+        groups.setdefault(signature, []).append(i)
+    for indices in groups.values():
+        runs = [[]]
+        for i in indices:
+            if runs[-1] and i-runs[-1][-1] > max_skipped+1:
+                runs.append([])
+            runs[-1].append(i)
+        for run in runs:
+            steps = [b-a for a,b in zip(run,run[1:])]
+            if len(run)<3 or not any(step>1 for step in steps):
+                continue
+            relations = [pattern_relation(cells[a]['anchors'],cells[b]['anchors'],
+                         cells[a]['start'],cells[b]['start'],scale) for a,b in zip(run,run[1:])]
+            if any(r is None or r[field] is None for r in relations):
+                continue
+            result = _describe_run(cells,run[0],run[-1]+1,relations,field)
+            rates = [Fraction(d,step) for d,step in zip(result['shifts'],steps)]
+            yield dict(result, relation='interrupted_cell_return_candidate',
+                       matched_cell_indices=run, skipped_cell_indices=[i for i in range(run[0],run[-1]+1) if i not in run],
+                       elapsed_cell_steps=steps, max_skipped_cells_per_edge=max_skipped,
+                       displacement_per_elapsed_cell=[str(rate) for rate in rates],
+                       constant_displacement_per_elapsed_cell=len(set(rates))==1,
+                       continuous_sequence='not_established')
+
+
+def fragmentation_candidates(cells, scale=None, min_attacks=3):
+    """A proper prefix or suffix of a longer preceding pattern recurs.
+
+    Compare only adjacent one/two-cell source windows and complete selected
+    target cells; keep both boundary readings when both are compatible.
+    A smaller attack count alone is not evidence of fragmentation.
+    """
+    field = 'diatonic_shift' if scale else 'chromatic_shift'
+    for run in adjacent_cell_runs(cells,scale,min_attacks):
+        a,b = run['cell_indices']
+        target = cells[a]['anchors']
+        for width in (1,2):
+            if a<width:
+                continue
+            source = [n for cell in cells[a-width:a] for n in cell['anchors']]
+            if len(source)<=len(target):
+                continue
+            for boundary, fragment in (('prefix',source[:len(target)]),('suffix',source[-len(target):])):
+                rel = pattern_relation(fragment,target,fragment[0]['onset_tick'],target[0]['onset_tick'],scale)
+                if rel is None or rel[field] is None:
+                    continue
+                yield dict(run, relation='shorter_cell_fragmentation_candidate',
+                           source_cell_indices=[a-width,a], source_anchor_note_ids=[n['id'] for n in source],
+                           source_anchor_count=len(source), fragment_anchor_count=len(fragment),
+                           fragment_boundary=boundary, source_fragment_relation=rel,
+                           progressive_fragmentation_and_formal_function='not_established')
 
 
 def sequence_observations(frames, lines, features, scales):
@@ -103,32 +179,47 @@ def sequence_observations(frames, lines, features, scales):
                                   'anchors':anchors,'interstitial':extra})
                 chromatic = set()
                 for key,scale in scale_options:
-                    for rel in adjacent_cell_runs(cells,scale):
+                    for rel in chain(adjacent_cell_runs(cells,scale),
+                                     interrupted_cell_runs(cells,scale),
+                                     fragmentation_candidates(cells,scale)):
                         a,b = rel['cell_indices']
-                        if not any(rel['shifts']):
-                            continue  # exact repetition is already reported elsewhere
+                        fragment = rel.get('source_fragment_relation')
+                        if not any(rel['shifts']) and fragment is None:
+                            continue  # stationary returns are reported elsewhere
+                        indices = rel.get('matched_cell_indices',list(range(a,b)))
+                        source_indices = rel.get('source_cell_indices')
+                        shape = (rel['relation'],tuple(indices),
+                                 tuple(source_indices or ()),rel.get('fragment_boundary'))
                         if scale is None:
-                            chromatic.add((a,b))
-                        elif (a,b) in chromatic and all(r['chromatic_shift'] is not None for r in rel['pair_relations']):
-                            # The chromatic relation already describes this exact run;
-                            # retain diatonic runs only when they add coverage or evidence.
+                            chromatic.add(shape)
+                        elif (shape in chromatic
+                              and all(r['chromatic_shift'] is not None for r in rel['pair_relations'])
+                              and (fragment is None or fragment['chromatic_shift'] is not None)):
                             continue
-                        chosen = cells[a:b]
-                        signature = (rel['shift_basis'],key,tuple(tuple(n['id'] for n in cell['anchors']) for cell in chosen))
+                        chosen = [cells[i] for i in indices]
+                        signature = (rel['shift_basis'],key,rel['relation'],rel.get('fragment_boundary'),
+                                     tuple(rel.get('source_anchor_note_ids',())),
+                                     tuple(tuple(n['id'] for n in cell['anchors']) for cell in chosen))
                         if signature in seen:
                             continue
                         seen.add(signature)
-                        occurrences = []
-                        for cell in chosen:
-                            occurrences.append({'span_ticks':[cell['start'],cell['end']],
-                                                'nominal_end_tick':cell['nominal_end'],
-                                                'anchor_note_ids':[n['id'] for n in cell['anchors']],
-                                                'anchor_keys':[n['midi_key'] for n in cell['anchors']],
-                                                'interstitial_note_ids':[n['id'] for n in cell['interstitial']],
-                                                'attack_count':len(cell['anchors'])+len(cell['interstitial']),
-                                                'initial_sonority':evidence(at(cell['start']))})
-                        yield dict(rel, source_line=line, span_ticks=[chosen[0]['start'],chosen[-1]['end']],
-                                   comparison_grid_ticks=grid, encoded_beat_ticks=beat, occurrences=occurrences,
+                        def occurrence(cell):
+                            return {'span_ticks':[cell['start'],cell['end']],
+                                    'nominal_end_tick':cell['nominal_end'],
+                                    'anchor_note_ids':[n['id'] for n in cell['anchors']],
+                                    'anchor_keys':[n['midi_key'] for n in cell['anchors']],
+                                    'interstitial_note_ids':[n['id'] for n in cell['interstitial']],
+                                    'attack_count':len(cell['anchors'])+len(cell['interstitial']),
+                                    'initial_sonority':evidence(at(cell['start']))}
+                        detail = {}
+                        if 'skipped_cell_indices' in rel:
+                            detail['skipped_occurrences'] = [occurrence(cells[j]) for j in rel['skipped_cell_indices']]
+                        if source_indices:
+                            detail['source_occurrences'] = [occurrence(c) for c in cells[source_indices[0]:source_indices[1]]]
+                        yield dict(rel, source_line=line,
+                                   span_ticks=[cells[source_indices[0]]['start'] if source_indices else chosen[0]['start'],chosen[-1]['end']],
+                                   comparison_grid_ticks=grid, encoded_beat_ticks=beat,
+                                   occurrences=[occurrence(cell) for cell in chosen],
                                    scale_reference=None if key is None else {'tonic_pc':key[0],'mode':key[1],
                                        'supporting_arrival_ticks':refs[key]},
-                                   harmonic_sequence_and_modulation='not_established')
+                                   harmonic_sequence_and_modulation='not_established', **detail)
