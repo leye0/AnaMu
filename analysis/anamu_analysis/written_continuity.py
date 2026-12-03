@@ -10,15 +10,20 @@ def written_continuity(score):
     """
     notes = score['notes']
     end = score['end_tick']
-    lines = sorted({n['line'] for n in notes})
+    starts = score.get('line_start_ticks', {})
+    lines = sorted({n['line'] for n in notes} | starts.keys())
     changes = defaultdict(lambda: {'start': [], 'end': []})
     changes[0]; changes[end]
+    for start in starts.values():
+        if not 0 <= start <= end:
+            raise ValueError('Invalid written line start')
+        changes[start]
     for m in score['measures']:
         for tick in m['span_ticks']:
             changes[tick]
     for n in notes:
         a, b = n['onset_tick'], n['release_tick']
-        if not 0 <= a < b <= end:
+        if not starts.get(n['line'], 0) <= a < b <= end:
             raise ValueError('Written event outside score extent: ' + n['id'])
         changes[a]['start'].append(n)
         changes[b]['end'].append(n)
@@ -39,7 +44,8 @@ def written_continuity(score):
             material = [n for n in events.values() if n['kind'] != 'rest']
             rests = [n for n in events.values() if n['kind'] == 'rest']
             chains = {n['tie_chain_id'] for n in material}
-            state = ('mixed_written_evidence' if material and rests else
+            state = ('outside_line_scope' if a < starts.get(line, 0) else
+                     'mixed_written_evidence' if material and rests else
                      'material' if material else 'explicit_rest' if rests else 'unspecified')
             totals[line][state] += b-a
             states[line] = {'state': state,
@@ -48,8 +54,8 @@ def written_continuity(score):
                             'attack_ids': sorted(n['id'] for n in material if n['attack'] and n['onset_tick'] == a),
                             'continuing_chain_ids': sorted(previous[line] & chains),
                             'ended_chain_ids': sorted(previous[line] - chains)}
-        kinds = {s['state'] for s in states.values()}
-        if not lines or kinds == {'unspecified'}:
+        kinds = {s['state'] for s in states.values()} - {'outside_line_scope'}
+        if not kinds or kinds == {'unspecified'}:
             status = 'unspecified'
         elif 'mixed_written_evidence' in kinds:
             status = 'mixed_written_evidence'
@@ -64,8 +70,18 @@ def written_continuity(score):
         collective[status] += b-a
         frames.append({'span_ticks': [a,b], 'state': status, 'lines': states})
     return {'ticks_per_quarter': score['ticks_per_quarter'], 'line_addresses': lines,
+            'line_start_ticks': {line: starts.get(line, 0) for line in lines},
             'line_state_ticks': {line: dict(counts) for line, counts in totals.items()},
             'collective_state_ticks': dict(collective), 'frames': frames,
             'contract': 'Written events only; all observed lines excludes unencoded parts/voices. '
                         'Continuity is tie-chain identity, not pitch equality, phrase or acoustic sustain. '
-                        'Unspecified spans are not explicit rests; coincident material and rest are retained.'}
+                        'Unspecified spans are not explicit rests; coincident material and rest are retained. '
+                        'Lines not yet introduced are outside the encoded scope.'}
+
+
+def kern_written_continuity(score):
+    """Use the same sweep on validated kern segments; barlines partition the clock."""
+    boundaries = sorted({0, score['end_tick'], *(m['tick'] for m in score['barlines'])})
+    return written_continuity({'notes': score['written_events'], 'end_tick': score['end_tick'],
+        'ticks_per_quarter': score['ticks_per_quarter'], 'line_start_ticks': score['line_start_ticks'],
+        'measures': [{'span_ticks': [a,b]} for a,b in zip(boundaries, boundaries[1:])]})
