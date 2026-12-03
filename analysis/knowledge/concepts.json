@@ -7993,6 +7993,48 @@
         "motif.thematic_identity",
         "motif.internal_alignment"
       ]
+    },
+    {
+      "id": "harmony.notated_dominant_degree",
+      "name": "Degrés écrits de dominante et résolution des notes-guides",
+      "definition": "Les classes de tierce, septième, quinte altérée et tensions d'une dominante candidate se confrontent aux degrés diatoniques effectivement écrits par rapport à une fondamentale observée. La même classe chromatique peut porter plusieurs degrés écrits. Les mouvements réels des lignes et les groupes MIDI correspondants restent distincts de la fonction.",
+      "question": "La graphie de la fondamentale, du noyau et des tensions est-elle compatible avec la lecture candidate, et quelle résolution chromatique et diatonique est observée ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitution and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q3 — Accord diminué et graphie enharmonique : éviter de multiplier les fonctions fictives",
+          "role": "course_document; enharmonic alternatives"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Fa♯ ou sol♭ : même verticale, deux suites",
+          "role": "course_document; written contrast"
+        }
+      ],
+      "limits": [
+        "Réutilise les candidats de voicing de dominante dont la fondamentale est observée, en position fondamentale ou septième complète renversée. Les coordonnées diatoniques inconnues restent inconnues; les contradictions de graphie du noyau ne suppriment pas la lecture chromatique. Les tensions conservent leur degré écrit et les autres possibilités chromatiques.",
+        "Les résolutions de sensible, septième, convergence de sixte allemande et substitution réutilisent les candidats du noyau écrit; mouvement adjacent dans une ligne singleton seulement. Un demi-ton peut être une seconde ou un unisson chromatique. Une différence d'orthographe ne constitue pas automatiquement une erreur.",
+        "Confrontation MIDI par groupes d'attaques et chaîne de liaison écrite; aucune identité de voix, aucune graphie tirée du MIDI, aucune résolution fonctionnelle unique. La réorthographie de même touche exige un événement attaqué distinct. Symboles d'accord, racines absentes et trajectoires retardées restent à approfondir."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch",
+        "harmony.notated_enharmonic_context"
+      ],
+      "distinguish_from": [
+        "harmony.altered_dominant_tension_context",
+        "harmony.notated_guide_resolution"
+      ]
     }
   ]
 }
