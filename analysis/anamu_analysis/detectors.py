@@ -29,6 +29,7 @@ from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_transformation_graph import transformation_network, summarize_network
+from .motif_direct_transpositions import direct_transpositions, summarize_transpositions
 from .motif_metric_returns import metric_returns, summarize_metric_returns
 from .exact_recurrence import source_partition_recurrences
 from .score_motifs import score_motif_context
@@ -829,6 +830,20 @@ def motif_metric_context(features, strict_observation=None):
             "strict-family correspondence optional, independently bounded search"])]
 
 
+def motif_direct_transposition_context(features):
+    lines, excluded = monophonic_source_lines(features)
+    report = direct_transpositions(list(lines.items()))
+    summary = summarize_transpositions(report)
+    summary.update(excluded_source_lines=excluded, included_source_lines=sorted(lines))
+    evidence = [report] if report.get('pairs') else []
+    return [finding("motif_direct_transposition_context", "maximal_direct_pitch_transpositions" if evidence else "direct_transposition_scope",
+        ["motif.direct_pitch_transposition"] if evidence else [], summary, [0,features["end_tick"]],
+        candidates=evidence, limits=["explicit GM1 monophonic source lines, no inferred voice or diatonic spelling",
+            "pitch-only and proportional onset relations independent; rests retained",
+            "no motif boundaries, tonal function, approximate identity or perceptual identity",
+            "bounded pair enumeration and evidence; blocked is not absence of transposition"])]
+
+
 def motif_family_context(features):
     lines, excluded = monophonic_source_lines(features)
     runs = midi_family_runs(lines)
@@ -1481,6 +1496,7 @@ def audio_rhythm_context(report):
 DETECTORS = {
     "motif_development_context": motif_development_context,
     "motif_family_context": motif_family_context,
+    "motif_direct_transposition_context": motif_direct_transposition_context,
     "motif_metric_context": motif_metric_context,
     "score_motif_context": score_motif_context,
     "audio_rhythm_context": audio_rhythm_context,
@@ -1549,11 +1565,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
-        if name in {"motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "maximal_recurrence_context", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
+        if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "maximal_recurrence_context", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
             continue
-        if name in {"motif_metric_context", "motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
+        if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
@@ -1573,7 +1589,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         for item in observations:
             item["id"] = f"observation:{len(result):06d}"
             result.append(item)
-        if name == "motif_family_context" and observations and observations[0]["observed"]["status"] == "blocked":
+        if name in {"motif_family_context", "motif_direct_transposition_context"} and observations and observations[0]["observed"]["status"] == "blocked":
             execution.append({"id": name, "status": "blocked", "reason": observations[0]["observed"]["reason"],
                               "observation_count": len(observations)})
             continue
