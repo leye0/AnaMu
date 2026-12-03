@@ -68,6 +68,7 @@ from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
+from .motif_piecewise import piecewise_relations, summarize_piecewise
 from .subject_relations import entry_coverage
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_relations import opening_extent_candidates
@@ -972,6 +973,13 @@ def motif_family_context(features):
         candidates=evidence, limits=["both outer attacks preserved under a single affine pitch/time map",
             "date-grid and ordinal path alternatives, bounded internal changes, gates evaluated separately",
             "closed-family reference; disjoint witness required; no causal edit history or perceptual identity"]))
+    piecewise = piecewise_relations(runs)
+    evidence = [piecewise] if piecewise.get('relations') else []
+    results.append(finding("motif_family_context", "motif_piecewise_transformations" if evidence else "motif_piecewise_scope",
+        ["motif.piecewise_transformations"] if evidence else [], summarize_piecewise(piecewise), [0,features["end_tick"]],
+        candidates=evidence, limits=["maximal absolute interval matches, signed segments and independent temporal scales",
+            "one-gap or one-interval segments are local evidence, not thematic units",
+            "ordinal attack mapping, no inferred edits or thematic identity"]))
     network = transformation_network(report, bridges, sparse, runs,
                                      frames=[frame for segment in pitched_segments(features) for frame in segment])
     evidence = [network] if network.get('edges') else []

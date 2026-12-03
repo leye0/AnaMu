@@ -7436,6 +7436,104 @@
         "motif.thematic_identity",
         "motif.notated_entry_variants"
       ]
+    },
+    {
+      "id": "motif.piecewise_transformations",
+      "name": "Inversions et transformations temporelles par segments",
+      "definition": "Deux fenêtres ordinales de mêmes amplitudes intervalliques peuvent conserver ou inverser les directions par segments. Les proportions successives des dates et des durées sont indépendantes des orientations de hauteur.",
+      "question": "Quels segments sont directs ou inversés, quels pivots sont possibles, quelles proportions d'attaque survivent et comment les durées de touche se comportent-elles aux jointures ?",
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Inverser la cellule sans inverser la phrase — Rachmaninoff",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres maximales contiguës ordinales non constantes, amplitudes intervalliques exactes, quatre attaques minimum par défaut, sans plafond de longueur supplémentaire. Sous-fenêtres récupérables par restriction. Signes locaux, axes de réflexion rationnels, pivots ambigus sur notes répétées et résidus chromatiques.",
+        "Proportions positives exactes d'attaque par segments maximaux, échelles entrante/sortante et rapport de gate par note ; première durée contiguë distinguée de l'écart de tête. Un seul intervalle ou une seule proportion locale ne constitue pas une unité thématique.",
+        "Toutes les réalisations admissibles plutôt que les premiers représentants seulement. Budgets par axe : deux millions de paires de départ, 60000 fenêtres maximales, un million d'attaques de preuve ; blocage explicite.",
+        "Pas d'insertion, omission, réécriture de l'amplitude sur l'axe choisi, ni causalité, intention, fonction tonale ou identité perceptive.",
+        "Lignes MIDI monophoniques GM1, axe chromatique seulement ; séparation aux silences étendus par le fournisseur de runs."
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.cross_line_transformation",
+        "motif.direct_pitch_transposition"
+      ]
+    },
+    {
+      "id": "motif.notated_piecewise_transformations",
+      "name": "Inversions chromatiques et écrites, pivots et proportions temporelles par segments",
+      "definition": "Deux fenêtres ordinales de mêmes amplitudes intervalliques peuvent conserver ou inverser les directions par segments. Les proportions successives des dates et des durées sont indépendantes des orientations de hauteur.",
+      "question": "Quels segments sont directs ou inversés, quels pivots sont possibles, quelles proportions d'attaque survivent et comment les durées de touche se comportent-elles aux jointures ?",
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Inverser la cellule sans inverser la phrase — Rachmaninoff",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres maximales contiguës ordinales non constantes, amplitudes intervalliques exactes, quatre attaques minimum par défaut, sans plafond de longueur supplémentaire. Sous-fenêtres récupérables par restriction. Signes locaux, axes de réflexion rationnels, pivots ambigus sur notes répétées et résidus chromatiques.",
+        "Proportions positives exactes d'attaque par segments maximaux, échelles entrante/sortante et rapport de gate par note ; première durée contiguë distinguée de l'écart de tête. Un seul intervalle ou une seule proportion locale ne constitue pas une unité thématique.",
+        "Toutes les réalisations admissibles plutôt que les premiers représentants seulement. Budgets par axe : deux millions de paires de départ, 60000 fenêtres maximales, un million d'attaques de preuve ; blocage explicite.",
+        "Pas d'insertion, omission, réécriture de l'amplitude sur l'axe choisi, ni causalité, intention, fonction tonale ou identité perceptive.",
+        "Graphie écrite indépendante des demi-tons ; accords barrières, spines explicites, aucune tonalité supposée."
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_direct_pitch_transposition",
+        "motif.notated_thematic_variants"
+      ]
     }
   ]
 }
