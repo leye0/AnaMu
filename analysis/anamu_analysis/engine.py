@@ -352,6 +352,17 @@ def markdown_report(report):
                          f"{profile['occupied_slots']}/{len(profile['velocity_slots'])} positions occupées, "
                          f"{len(profile['off_grid_note_ids'])} attaques hors grille exclues du relief ; "
                          f"lectures {groups or 'sans soutien différentiel observé'}.")
+        pulse = row.get("pulse_levels")
+        if pulse:
+            exact = [(l["period_ticks"], l["phase_ticks"]) for l in pulse["levels"]
+                     if l["complete_grid"] and l["all_attacks_on_grid"]]
+            tier = [(l["period_ticks"], l["phase_ticks"]) for l in pulse["levels"]
+                    if l["complete_grid"] and l["strict_velocity_tier"]]
+            mixed = sorted({tuple(g["cell_durations_ticks"]) for g in pulse["grouping_readings"]
+                            if not g["equal_group_durations"]})
+            lines.append(f"  - Niveaux de pulsation (période, phase en ticks) : flux exacts {exact}, "
+                         f"niveaux complets à relief strict {tier}, groupes inégaux {mixed}. "
+                         "Aucune sélection de tactus.")
         subdivision = row.get("subdivision_profile")
         if subdivision:
             ratios = ", ".join(f"{p['ratio'][0]}:{p['ratio'][1]} ({p['count']})"
@@ -363,6 +374,15 @@ def markdown_report(report):
                 lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
                              f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
                              "Aucune écriture de tuplet ni sensation de swing inférée.")
+    lines += ["", "## Subdivision stable et changements de lecture", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "stable_surface_pulse_readings":
+            continue
+        row = observation["observed"]
+        lines.append(f"- Tick {row['boundary_tick']} : flux exact(s) conservé(s) "
+                     f"{row['stable_exact_levels']}, relief régulier {row['before_tier_levels']} "
+                     f"→ {row['after_tier_levels']}, cellules {row['before_group_durations']} "
+                     f"→ {row['after_group_durations']} ticks. Pas de tactus imposé.")
     lines += ["", "## Regroupements à surface rythmique constante", ""]
     for observation in report["observations"]:
         if observation["kind"] != "metric_grouping_change":
