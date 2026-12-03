@@ -24,7 +24,7 @@ MAX_SEQUENCE_LENGTH = 6
 
 
 def shape(anchor):
-    if not clear(anchor):
+    if not clear(anchor) or len({k%12 for k in anchor['keys']}) < 3:
         return None
     root = anchor['root_pc']
     return tuple(sorted({(k-root)%12 for k in anchor['keys']}))

@@ -416,8 +416,8 @@
     {
       "id": "motif.exact_recurrence",
       "name": "Récurrence exacte d'événements",
-      "definition": "Des fenêtres ont les mêmes hauteurs et rythmes notés, ou les mêmes relations après transposition globale constante.",
-      "question": "Quelles fenêtres d'attaques se répètent exactement ou par une même transposition ?",
+      "definition": "Des fenêtres contiguës de groupes d'attaques ont des hauteurs et dates relatives identiques, éventuellement sous une translation constante de hauteur. L'égalité des durées de touches constitue un invariant distinct. Les paires maximales encodent toutes les sous-fenêtres égales dans le périmètre de recherche.",
+      "question": "Quelles étendues d'attaques se répètent exactement, avec ou sans transposition constante, et lesquelles conservent également les durées des touches ?",
       "requires": [
         "midi"
       ],
@@ -435,10 +435,14 @@
       ],
       "limits": [
         "Une récurrence exacte n'est pas une preuve de motif entendu, sujet, retour formel ou développement.",
-        "Les fenêtres sont prises par piste/canal, pas par voix supposée."
+        "Les fenêtres sont prises par piste/canal, pas par voix supposée.",
+        "Par défaut au moins trois groupes d'attaques contigus, silences internes et simultanéités conservés ; pas de limite de longueur de motif. La transposition est autorisée uniquement pour les canaux mélodiques sous profil GM1 déclaré ; le canal 9 GM1 et le profil inconnu restent littéraux.",
+        "Comparaison indépendante des attaques et des attaques avec durées de touches ; les dénombrements rythmiques ignorent les hauteurs et multiplicités. Chevauchement des événements distinct d'un chevauchement acoustique.",
+        "Deux millions de paires de départs et vingt mille paires maximales par partition par défaut, paramètres du noyau ; dépassement explicite sans relevé tronqué. Les anciens relevés de trois groupes restent disponibles. Les inversions, changements d'échelle temporelle, variantes approximatives et fonctions relèvent d'autres concepts."
       ],
       "detectors": [
-        "exact_recurrence"
+        "exact_recurrence",
+        "maximal_recurrence_context"
       ],
       "prerequisites": [
         "notation.key_events"
@@ -812,7 +816,7 @@
     {
       "id": "harmony.six_four_context",
       "name": "Sixte et quarte en contexte",
-      "definition": "La figure 6/4 décrit une quarte et une sixte au-dessus de la basse; la conduite des lignes et la continuation distinguent les lectures cadentielle, de passage et de pédale. Quand la correspondance des lignes est indisponible, la géométrie de la collection et du grave fournit des alternatives moins étayées; une collection inchangée avec renversement différent permet aussi une lecture arpégiante candidate.",
+      "definition": "La figure 6/4 décrit une quarte et une sixte au-dessus de la basse; la conduite des lignes et la continuation distinguent les lectures cadentielle, de passage et de pédale. Quand la correspondance des lignes est indisponible, la géométrie de la collection et du grave fournit des alternatives moins étayées; une collection inchangée avec renversement différent permet aussi une lecture arpégiante candidate. Toute figure triadique exacte de sixte et quarte est inventoriée, même sans fonction locale compatible. Les tranches contiguës de même collection et grave enregistré sont regroupées sans effacer leurs événements ; la place sur la grille métrique explicite reste une observation distincte de l'accent entendu.",
       "question": "Quels mouvements de basse et des lignes supérieures rendent ces lectures compatibles avec le passage?",
       "requires": [
         "midi"
@@ -837,7 +841,8 @@
       "limits": [
         "Candidats chromatiques sur lignes sources monophoniques contiguës; ne confirme ni graphie ni cadence réelle.",
         "Le modèle ne couvre pas tous les cas de 6/4 ni les textures arpégées ou ambiguës.",
-        "Les tranches actives contiguës avec quarte et sixte majeures ou mineures peuvent fournir des lectures géométriques de cadence, passage, pédale ou arpégiation, séparées de la preuve par lignes. Une basse identique n'est pas forcément la même voix; le retour des classes ne prouve pas des broderies. Les lectures géométriques ne sont pas comptées comme preuves indépendantes d'une même lecture par lignes. La lecture arpégiante n'a pas de témoin positif dans le lot."
+        "Les tranches actives contiguës avec quarte et sixte majeures ou mineures peuvent fournir des lectures géométriques de cadence, passage, pédale ou arpégiation, séparées de la preuve par lignes. Une basse identique n'est pas forcément la même voix; le retour des classes ne prouve pas des broderies. Les lectures géométriques ne sont pas comptées comme preuves indépendantes d'une même lecture par lignes. La lecture arpégiante n'a pas de témoin positif dans le lot.",
+        "Inventaire de figures exactes {0,5,8}/{0,5,9} par rapport au grave : regroupement contigu à grave enregistré et collection constants, évaluation des relations sur les tranches originales, identifiants communs distincts des réattaques. Si aucun candidat n'est soutenu, observation sans interprétation. La place sur la grille de mesure partagée est conditionnelle à la signature déclarée et n'établit ni accent, ni fonction, ni phrasé. Les deux partitions pédagogiques sont confrontées hors CLI aux MIDI correspondants ; les graphies ne sont pas déduites des classes MIDI."
       ],
       "detectors": [
         "contextual_six_four"
@@ -1553,8 +1558,8 @@
     {
       "id": "rhythm.metric_grouping_change",
       "name": "Regroupement métrique à surface invariante et relief multi-niveaux",
-      "definition": "Comparer les groupements binaires et ternaires soutenus par des tiers de vélocité séparés sur des grilles entièrement occupées, à l'échelle des croches ou des noires, et suivre le déplacement des appuis à dates d'attaque constantes.",
-      "question": "Quelles positions d'appui sont communes, déplacées ou non soutenues lorsque la surface rythmique reste identique, avec ou sans changement de signature ?",
+      "definition": "Comparer les appuis candidats sur des grilles de croches et de noires, par positions d'attaque et tiers stricts de vélocité sur les positions observées ; retrouver des cellules de deux unités ou davantage, suivre les changements de lecture à surface constante et comparer les lectures de plusieurs couches.",
+      "question": "Quels groupements sont soutenus, sur quel niveau de grille et par quelle preuve ? Quelles lectures sont conservées, modifiées, emboîtées ou concurrentes ?",
       "requires": [
         "midi"
       ],
@@ -1578,12 +1583,33 @@
           "path": "docs/courses/berklee-online/OCMUS-105.md",
           "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-4 — 7/8 maintenu, trois accents sans une seule note supplémentaire",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Audit du témoin 5/8 : le groupement n'est pas une polyrythmie attestée (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Six croches deux reliefs",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Réemploi de la carte GM : une mesure change de longueur, pas seulement d'accent (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
         }
       ],
       "limits": [
-        "Mesures complètes /4 ou /8, grille intégralement occupée de 5 à 12 unités, partitions en 2 et 3 ; grille de noires si /4 et aucune attaque intercalaire.",
-        "Seuls les contrastes stricts de vélocités soutiennent ces lectures. Une grille sans contraste ne signifie pas absence de mètre. Les lectures concurrentes sont conservées.",
-        "Comparaison de mesures contiguës de même couche, dates et multiplicités constantes en ticks ; aucune égalité de durée physique, hémiolie notée, saillance perçue ou fonction cadentielle déduite."
+        "Mesures complètes /4 ou /8, grille de croches entière ou de noires compatible, cellules d'au moins deux unités ; les signatures hors contrat et les mesures partielles ne sont pas interprétées.",
+        "Une grille clairsemée propose des appuis sans nier les appuis non observés ; les tiers de vélocité sur positions observées ne traitent pas les trous comme faibles. Les attaques hors grille restent référencées et excluent les comparaisons de transition et inter-couches.",
+        "Les candidats de couches sont comparés sur leurs positions relatives en ticks, sans fusion de sources ni inférence de voix, de mètre perçu, de ligatures, de polymétrie ou de fonction cadentielle. L'absence de candidat commun n'est pas une contradiction certaine.",
+        "Dates constantes en ticks ne signifient pas égalité en secondes ; combiner avec rhythm.metric_clock_relation. La notation additive ou irrationnelle non encodée et l'écoute humaine demandent des entrées distinctes."
       ],
       "detectors": [
         "rhythmic_context"
@@ -5561,8 +5587,9 @@
         }
       ],
       "limits": [
-        "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
-        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot."
+        "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins, sauf arrivée cadentielle fondamentale-tierce explicitement alignée; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
+        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot.",
+        "Une arrivée incomplète peut entrer dans la voie fonctionnelle seulement après concordance des preuves actives et coattaquées, dominante et tonique au grave. La quinte non observée reste absente, aucun autre degré dyadique n'est inventé."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -5656,7 +5683,8 @@
       ],
       "limits": [
         "Neuf gabarits opérationnels, pas transcription du catalogue des vingt motifs de Beaudet. Trois fonctions ou plus, suffixes contigus des unités candidates, terminal aligné sur la dominante principale. Les degrés réellement observables, substitutions étayées et destinations non réalisées sont séparés; un degré structurel n'est pas un accord joué. Les formules peuvent se chevaucher et ne sont pas des preuves indépendantes.",
-        "Rapprochements consécutifs par gabarit, un ancrage partagé aux frontières admis, sans comparaison exhaustive de toutes les paires. Variantes de basse, classes relatives, mode, rythme des attaques et terminal comparés; pas d'identité perceptuelle, de phrase, de style ou d'inférence de causalité. L'interpolation avec événements sautés et les motifs mélodiques caractéristiques restent hors de ce lot. Les budgets de 4096 ancrages/relations bloquent explicitement."
+        "Rapprochements consécutifs par gabarit, un ancrage partagé aux frontières admis, sans comparaison exhaustive de toutes les paires. Variantes de basse, classes relatives, mode, rythme des attaques et terminal comparés; pas d'identité perceptuelle, de phrase, de style ou d'inférence de causalité. L'interpolation avec événements sautés et les motifs mélodiques caractéristiques restent hors de ce lot. Les budgets de 4096 ancrages/relations bloquent explicitement.",
+        "Les arrivées fondamentale-tierce qualifiées par la passerelle cadentielle sont admissibles comme degré I incomplet; les marches plurisonores continuent d'exiger au moins trois classes par ancrage."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -6809,6 +6837,288 @@
       "distinguish_from": [
         "harmony.modal_mixture",
         "harmony.modulation"
+      ]
+    },
+    {
+      "id": "voices.written_proportional_prefixes",
+      "name": "Canon de mensuration : préfixes proportionnels entre parties écrites",
+      "definition": "Des parties peuvent réaliser une séquence de rangs mélodiques selon des transformations affines de hauteurs et des rapports rationnels de dates. Les durées, le recouvrement réel et les exceptions terminales sont des preuves distinctes; une relation plus lente peut épuiser son matériau plus tôt dans la séquence, sans s'arrêter plus tôt dans le temps.",
+      "question": "Quelles proportions exactes relient les premiers rangs des parties et quelles relations entre trois voix sont corroborées par toutes leurs paires ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Cas documenté — distinguer l’ordre des hauteurs de la vitesse des voix (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Préfixes des parties explicitement délimitées; pas de recherche de tous les canons internes, ni de lecture historique automatique des signes de mensuration.",
+        "Durées réelles et dates distinguées, exceptions et queues non appariées conservées; groupe de trois voix ne certifie pas un canon entier."
+      ],
+      "detectors": [
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.independence",
+        "voices.written_suspension_units"
+      ],
+      "distinguish_from": [
+        "voices.aligned_note_against_note"
+      ]
+    },
+    {
+      "id": "voices.written_section_modal_endpoints",
+      "name": "Indices modaux par section écrite, fins et parties",
+      "definition": "Les collections diatoniques les mieux ajustées et les rotations candidates sont confrontées aux fins individuelles et ambitus des parties dans une section marquée par la source. Les parties silencieuses sont distinguées des parties exclues; les finals concurrentes demeurent visibles.",
+      "question": "Comment les collections et fins écrites soutiennent-elles ou contredisent-elles les centres candidats dans une section ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-202.md",
+          "heading": "Q2 — Centre modal, finales et inflexions : éviter la lecture fonctionnelle automatique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Réemploi du profil modal descriptif, pas de classification historique authentique/plagale ni détermination de finalis.",
+        "Sections explicitement marquées ou portée entière; pas de segmentation automatique; lignes traversant une frontière, chevauchantes ou avec accords exclues."
+      ],
+      "detectors": [
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.modal_endpoint_evidence",
+        "voices.articulation_boundaries"
+      ],
+      "distinguish_from": [
+        "voices.clausula_geometry"
+      ]
+    },
+    {
+      "id": "harmony.cadential_anchor_alignment",
+      "name": "Concordance des arrivées cadentielles et des ancrages fonctionnels",
+      "definition": "Une arrivée de dominante peut être soutenue par une collection de fondamentale et tierce, sans quinte jouée. La confrontation des tranches actives et des coattaques permet de conserver cet événement comme appui fonctionnel conditionnel sans généraliser aux autres dyades. La concordance est une relation sur les mêmes événements, pas une preuve indépendante.",
+      "question": "Quels ancrages concordent, lesquels manquent ou diffèrent entre les deux voies, et une arrivée incomplète peut-elle être réintroduite sans inventer de note ou de degré ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "heading": "Cas et MIDI — résoudre le chant ne suffit pas à conclure (13 novembre 2026)",
+          "role": "course_document; verified comparator with five root-third arrivals"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Même D7–G, deux continuations",
+          "role": "course_document; incomplete arrivals in contrasted tonal trajectories"
+        }
+      ],
+      "limits": [
+        "Réutilise les candidats de cadential_arrivals, les coattaques d'au moins trois classes et une vue à deux classes limitée aux destinations. Identifiants actifs, classes, basse et dates concordants; les deux extrêmes V et I doivent être en position fondamentale pour promouvoir. Les renversements, sons tenus qui modifient la collection, arrivées sans coattaque concordante ou dyades arbitraires restent signalés sans promotion.",
+        "Les unités et formules reçoivent la même liste enrichie avec identifiants et quinte absente. Aucun autre détecteur de chemins jazz ou marches ne reçoit une interprétation dyadique généralisée. Pas de nouvelle preuve indépendante, voix inférée, cadence ou centre global établi."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.cadential_arrival_shape",
+        "harmony.functional_unit_candidate"
+      ],
+      "distinguish_from": [
+        "harmony.cadence",
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "harmony.tonal_installation_evidence",
+      "name": "Installation tonale et charnières candidates entre régions",
+      "definition": "Une arrivée locale, une répétition d'arrivées vers le même centre et un retour vers le centre précédent apportent des indices différents. Les accords à double lecture et les relations chromatiques entre deux sonorités peuvent éclairer le pivotement, mais la frontière fonctionnelle et formelle doit être établie séparément.",
+      "question": "Le nouveau centre candidat reçoit-il une seule arrivée ou des appuis répétés ? Le centre de référence revient-il, et quelles doubles lectures, connexions chromatiques ou séparations explicites sont observées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document; primary Beaudet model, installation and pivotement"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Contenu conceptuel effectivement expliqué",
+          "role": "course_document; primary Beaudet model"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "heading": "Même D7–G, deux continuations",
+          "role": "course_document; contrasted pedagogical MIDI"
+        },
+        {
+          "path": "docs/courses/berklee/CM-227.md",
+          "heading": "Q1 — Modulation graduelle avec accord pivot : double lecture vérifiable",
+          "role": "course_document; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Réutilise les arrivées cadentielles compatibles V7–I, une seule lecture de centre et mode par date; rupture en cas d'ambiguïté ou de silence actif supérieur à une noire. Aucune continuité ajoutée. Le prochain appui au-delà d'une rupture reste séparé. Les degrés d'installation ne sont pas un seuil numérique de modulation.",
+        "Fenêtre de 128 tranches et 32 noires entre la dernière arrivée de référence et la première dominante cible. Rôles tertiaires exacts, majeur et variantes mineures distingués; double lecture ne prouve pas un accord pivot. Jonction chromatique candidate : classes communes et une ou deux substitutions de demi-ton à cardinalité égale, tranches contiguës et rôles compatibles. Pas de témoin positif de jonction dans le lot; juxtaposition et classement formel Beaudet non établis. Pas de voix inférée, de tonalité certifiée ni de réduction."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.cadential_arrival_shape",
+        "harmony.diatonic_pivot",
+        "harmony.modulation"
+      ],
+      "distinguish_from": [
+        "harmony.tonicization",
+        "form.cadential_trajectory"
+      ]
+    },
+    {
+      "id": "harmony.chromatic_elaboration_context",
+      "name": "Élaboration chromatique, note commune et fonction locale ou englobante",
+      "definition": "Une collection symétrique diminuée peut participer à un voisinage autour d'un accord ou à une arrivée locale distincte. La stabilité d'une hauteur peut être tenue ou réattaquée. Un retour harmonique à plus grande échelle ne décide pas de la fonction de l'accord intermédiaire.",
+      "question": "Quels mouvements de lignes, notes communes, réattaques et arrivées locales ou englobantes soutiennent les interprétations concurrentes d'une même sonorité ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document; contrasted MIDI"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Q3 — Hiérarchie locale/globale : une cadence peut prolonger une tension plus vaste",
+          "role": "course_document; local and larger context"
+        }
+      ],
+      "limits": [
+        "Réutilise diminished_relations, local_reductions et harmonic_return_spans sur les mêmes tranches actives contiguës. Exacte septième diminuée et trois tranches au voisinage. Toutes les lectures de sensible sont préservées; correspondance par identifiant de tranche et de note, pas preuve indépendante.",
+        "Hauteur commune à trois tranches, correspondance de ligne et identité d'événement distinctes. Une réattaque n'est pas une tenue. Contexte plus large seulement dans les retours déjà observés, sans suppression d'événements. Autres accords chromatiques ornementaux, graphies, prolongation hiérarchique et fonction certifiée restent à traiter."
+      ],
+      "detectors": [
+        "chromatic_context"
+      ],
+      "prerequisites": [
+        "harmony.diminished_context",
+        "form.local_linear_reduction",
+        "form.harmonic_return_context"
+      ],
+      "distinguish_from": [
+        "harmony.function",
+        "harmony.modulation"
+      ]
+    },
+    {
+      "id": "voices.pair_motion_geometry",
+      "name": "Géométrie des mouvements, croisements et intervalles parfaits",
+      "definition": "Les déplacements signés de deux identités explicites déterminent immobilité, oblique, contraire, parallèle exact ou similaire. Croisement strict, contact à l'unisson et chevauchement du registre précédent sont distincts. Intervalles parfaits exacts et classes composées, arrivées similaires et répétitions sont conservés séparément.",
+      "question": "Comment deux parties explicites se déplacent-elles, et quels changements d'ordre ou rencontres parfaites produisent-elles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Apprentissage 2 — Analyser les mouvements de deux lignes simultanées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Géométrie chromatique de deux états contigus; pas de liaison à travers un silence, d'inférence des voix ou de verdict stylistique.",
+        "Chevauchement évalué seulement sous ordre strict conservé; classe d'octave distincte d'unisson, graphie non disponible."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.aligned_note_against_note"
+      ]
+    },
+    {
+      "id": "voices.written_motion_geometry",
+      "name": "Mouvements écrits et arrivées parfaites avec graphie",
+      "definition": "La géométrie des mouvements se confronte aux intervalles écrits et à la direction diatonique de la voix supérieure à l'arrivée. Les graphies et classes chromatiques peuvent différer; une arrivée similaire avec pas conjoint écrit n'est pas une interdiction stylistique.",
+      "question": "La graphie confirme-t-elle une rencontre parfaite répétée ou nouvelle et quelle est l'approche mélodique de la partie supérieure ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Apprentissage 2 — Analyser les mouvements de deux lignes simultanées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "États de paires contigus, sans extrapoler à travers silence ni accords-barrières.",
+        "Approche conjointe écrite définie par un degré et un ou deux demi-tons; l'enharmonie, le style et les voix perceptives ne sont pas déduits."
+      ],
+      "detectors": [
+        "score_entry_context",
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.pair_motion_geometry",
+        "voices.written_interval_context"
+      ],
+      "distinguish_from": [
+        "voices.clausula_geometry"
+      ]
+    },
+    {
+      "id": "voices.unison_order_trajectory",
+      "name": "Trajectoire d'ordre des voix à travers un unisson",
+      "definition": "Un unisson contigu de deux parties identifiées est une rencontre, pas la fusion de leurs identités. Lorsque deux états d'ordre strict encadrent la rencontre, un changement de signe de l'écart distingue un croisement par unisson d'un contact suivi d'un retour.",
+      "question": "Les parties changent-elles d'ordre après l'unisson ou retrouvent-elles leur ordre précédent ?",
+      "requires": [
+        "midi",
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Pas de continuité inférée au-delà de silences, accords-barrières ou unissons non encadrés.",
+        "Unisson chromatique; graphie et style non certifiés par cette relation."
+      ],
+      "detectors": [
+        "contrapuntal_context",
+        "score_entry_context",
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.pair_motion_geometry"
+      ],
+      "distinguish_from": [
+        "voices.written_motion_geometry"
       ]
     }
   ]

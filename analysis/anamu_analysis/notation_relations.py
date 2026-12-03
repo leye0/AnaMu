@@ -8,22 +8,12 @@ from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .percussion_relations import attack_layout, gate_evidence_available
 from .musicxml_io import NATURAL, read_musicxml
 from .score_event_correspondence import attack_group_evidence, summarize_attack_groups
+from .written_continuity import written_continuity
 
 
 def spelled_interval(a,b):
-    semitones=b['key']-a['key']
-    if a['diatonic'] is None or b['diatonic'] is None:
-        return {'semitones':semitones,'diatonic_steps':None,'quality':None}
-    steps=b['diatonic']-a['diatonic'];octaves,simple=divmod(abs(steps),7)
-    distance=semitones*(1 if steps>0 else -1) if steps else abs(semitones)
-    delta=distance-(12*octaves+NATURAL[simple])
-    perfect=simple in (0,3,4)
-    if delta==0:quality,degree=('perfect' if perfect else 'major'),0
-    elif delta>0:quality,degree='augmented',delta
-    elif delta==-1 and not perfect:quality,degree='minor',0
-    else:quality,degree='diminished',-delta-(0 if perfect else 1)
-    return {'semitones':semitones,'diatonic_steps':steps,'number':abs(steps)+1,
-            'simple_number':simple+1,'quality':quality,'alteration_degree':degree}
+    from .pitch_coordinates import spelled_interval as relation
+    return relation(a,b)
 
 
 SHAPES={'diminished7':((0,0),(2,3),(4,6),(6,9)),
@@ -191,7 +181,7 @@ def score_midi_alignment(score,midi):
 
 def analyze_score_notation(path,midi=None):
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
-    return {'score':score,'pitched_frames':frames,'spelling_contexts':list(spelling_contexts(frames,lookup)),
+    return {'score':score,'written_continuity':written_continuity(score),'pitched_frames':frames,'spelling_contexts':list(spelling_contexts(frames,lookup)),
             'enharmonic_groups':list(enharmonic_groups(frames,lookup)),
             'percussion_layouts':list(score_percussion_layouts(score)),
             'midi_alignment':score_midi_alignment(score,midi) if midi is not None else None}

@@ -24,12 +24,25 @@ def dominants(anchor):
 
 
 def tonics(anchor, target):
-    return tonic_shapes(anchor,target) if clear(anchor) else []
+    if not clear(anchor):
+        return []
+    shapes = tonic_shapes(anchor,target)
+    if len({k%12 for k in anchor['keys']}) == 2:
+        return [dict(t, shape='root_third_dyad') for t in shapes
+                if any(e['target_pc']==target and t['mode'] in e['modes']
+                       for e in anchor.get('arrival_bridge_evidence', []))]
+    return shapes
 
 
 def degree_readings(anchor, target, mode):
     if not clear(anchor):
         return []
+    if len({k%12 for k in anchor['keys']}) == 2:
+        return ([{'degree':1, 'root_pc':target, 'chord_size':2,
+                 'intervals':sorted({(k-target)%12 for k in anchor['keys']}),
+                 'collection':'cadential_root_third', 'parallel_borrowing':False,
+                 'bass_interval':0, 'unobserved_fifth_pc':(target+7)%12}]
+                if any(t['mode']==mode for t in tonics(anchor,target)) else [])
     families = ('major','natural_minor') if mode=='major' else (
         'natural_minor','harmonic_minor','melodic_minor')
     return [dict(r,collection=m,parallel_borrowing=m=='natural_minor' and mode=='major',
@@ -75,7 +88,7 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
         if any(r==(target+7)%12 for r,q in ds) and 5 not in degrees(rs):
             rs=rs+[{'degree':5,'root_pc':(target+7)%12,'collection':'dominant_shell',
                     'parallel_borrowing':False,'bass_interval':0}]
-        rows.append({'anchor_index':i,'anchor':{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')},'degree_readings':rs,
+        rows.append({'anchor_index':i,'anchor':{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys','arrival_bridge_evidence') if k in a},'degree_readings':rs,
                      'dominant_candidates':[{'root_pc':r,'quality':q,'expected_target_pc':(r+5)%12} for r,q in ds],
                      'preparation_shapes':list(preparation_shapes(a,target)) if clear(a) and i==v-1 else []})
     edges=[]; interventions=[]

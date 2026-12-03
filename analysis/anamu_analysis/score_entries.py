@@ -125,7 +125,7 @@ def score_entry_context(features):
     observations.append({'detector':'score_entry_context','detector_version':1,
         'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
         'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
-                       'voices.written_patient_network'],
+                       'voices.written_patient_network','voices.written_motion_geometry','voices.unison_order_trajectory'],
         'span_ticks':[0,features['end_tick']],
         'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index,
                     'pair_state_count':counterpoint['pair_state_count']},

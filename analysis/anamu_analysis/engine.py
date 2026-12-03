@@ -347,10 +347,11 @@ def markdown_report(report):
                          f"attaques entre appuis {reading['between_group_attacks']} ; "
                          f"{held} tenue(s) traversant un appui plus fort non réattaqué, sous cette lecture.")
         for profile in row.get("accent_grid_profiles", []):
-            if profile["grid_ticks"] != row["grid_unit_ticks"]:
-                groups = [r["groups"] for r in profile["supported_groupings"]]
-                lines.append(f"  - Relief à l'échelle des noires ({profile['grid_ticks']} ticks) : "
-                             f"{groups or 'aucun contraste strict de vélocités'}.")
+            groups = [(r["groups"], r["basis"]) for r in profile["supported_groupings"]]
+            lines.append(f"  - Grille de {profile['grid_ticks']} ticks : "
+                         f"{profile['occupied_slots']}/{len(profile['velocity_slots'])} positions occupées, "
+                         f"{len(profile['off_grid_note_ids'])} attaques hors grille exclues du relief ; "
+                         f"lectures {groups or 'sans soutien différentiel observé'}.")
         subdivision = row.get("subdivision_profile")
         if subdivision:
             ratios = ", ".join(f"{p['ratio'][0]}:{p['ratio'][1]} ({p['count']})"
@@ -371,11 +372,23 @@ def markdown_report(report):
         lines.append(f"- Tick {row['boundary_tick']} : {row['change_type']}, "
                      f"signature {a['signature']} → {b['signature']}, grille {a['grid_ticks']} ticks, "
                      "dates et multiplicités d'attaque conservées.")
+        if row.get("retained_groupings"):
+            lines.append(f"  - Lectures conservées {row['retained_groupings']}.")
         for pair in row["reading_pairs"]:
             lines.append(f"  - {pair['before_groups']} → {pair['after_groups']} ; "
                          f"appuis communs {pair['common_group_starts']}, retirés {pair['lost_group_starts']}, "
                          f"nouveaux {pair['new_group_starts']} ; rapport de nombre de groupes {pair['group_count_ratio']}. "
                          "Lecture conditionnelle, pas d'hémiolie attestée.")
+    lines += ["", "## Lectures métriques entre couches", ""]
+    for observation in report["observations"]:
+        if observation["kind"] != "metric_grouping_context":
+            continue
+        row = observation["observed"]
+        lines.append(f"- Ticks {row['span_ticks']} : {row['relation']}, "
+                     f"appuis communs candidats {row['common_supported_starts_ticks']}.")
+        for pair in row["pairwise_relations"]:
+            lines.append(f"  - Couches {pair['source_layers']} : {pair['possible_relations']} ; "
+                         "relation d'appuis conditionnelle, non polymétrie établie.")
     lines += ["", "## Placement sur une grille conditionnelle et dispersion", ""]
     def show_tick_fraction(value):
         return "indéterminé" if value is None else (str(value[0]) if value[1] == 1 else f"{value[0]}/{value[1]}")
