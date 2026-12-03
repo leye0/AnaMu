@@ -20,6 +20,7 @@ from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
 from .modal_counterpoint import modal_trajectories, line_articulations, pair_runs
+from .ornament_episodes import scan_ornament_episodes, ornament_role_network
 from .pair_motion import unison_path_relations
 from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_envelope_trajectory
 from .melodic_relations import cross_line_transformations
@@ -544,6 +545,16 @@ def contrapuntal_context(features):
                     dict(relation,lines=pair), relation["unison_span_ticks"],
                     limits=["contiguous explicit pair identities only", "chromatic unison, not perceptual fusion",
                             "no interpolation across silence or stylistic judgement"]))
+        ornament_episodes = []
+        for pair, run in pair_runs(segment):
+            ornament_episodes.extend(scan_ornament_episodes(pair, run, notes,
+                metric_at=lambda tick: grid_position(tick, features["ticks_per_quarter"], features["time_signature_events"])))
+        if ornament_episodes:
+            result.append(finding("contrapuntal_context", "pair_ornament_episodes", ["voices.ornament"],
+                {"episodes": ornament_episodes, "role_network": ornament_role_network(ornament_episodes)},
+                [segment[0]["span"][0], segment[-1]["span"][1]],
+                limits=["pair-relative chromatic convention", "alternative patient roles are not exclusive",
+                        "encoded meter is not perceived accent", "harmonic function and written spelling not established"]))
         for relation in modal_trajectories(segment):
             kind = relation["relation"]
             ids = ["voices.pair_suspension_phases"] if kind == "pair_suspension_trajectory" else ["voices.clausula_geometry"]
