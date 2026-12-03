@@ -1,5 +1,5 @@
 {
-  "purpose": "H27 première passe : graphies de noyaux de dominante et degrés altérés, mouvements de notes-guides et groupes d'attaques MIDI exacts, sur six comparateurs écrits existants.",
+  "purpose": "H27 première passe : graphies de noyaux de dominante et degrés altérés, mouvements de notes-guides et groupes d'attaques MIDI exacts, sur six comparateurs écrits existants. Deuxième passe : exemples concrets de conflits de graphie et de demi-tons à graphie distincte.",
   "cases": [
     {
       "id": "mte1221",
