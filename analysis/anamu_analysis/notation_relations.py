@@ -7,6 +7,7 @@ from .tonal_context import tritone_substitution
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .percussion_relations import attack_layout, gate_evidence_available
 from .musicxml_io import NATURAL, read_musicxml
+from .score_event_correspondence import attack_group_evidence, summarize_attack_groups
 from .written_continuity import written_continuity
 
 
@@ -160,9 +161,10 @@ def score_midi_alignment(score,midi):
         kind='unpitched' if n['channel']==9 else 'pitched';t=Fraction(n['onset_tick'],midi['ticks_per_quarter'])
         duration=Fraction(n['key_duration_ticks'],midi['ticks_per_quarter']) if n['key_duration_ticks'] is not None else None
         b[kind,t,n['midi_key']].append((n['id'],duration))
-    gates=gate_evidence_available(midi);matched=0;different=[];duration_matches=0
+    gates=gate_evidence_available(midi);matched=0;different=[];duration_matches=0;groups=[]
     for key in sorted(a.keys()|b.keys()):
         x,y=a[key],b[key];matched+=min(len(x),len(y))
+        groups.append(attack_group_evidence(*key,x,y,gates))
         equal_duration=gates and len(x)==len(y) and Counter(d for _,d in x)==Counter(d for _,d in y)
         if equal_duration:duration_matches+=len(x)
         if len(x)!=len(y) or gates and not equal_duration:
@@ -173,6 +175,7 @@ def score_midi_alignment(score,midi):
     return {'midi_sha256':midi['sha256'],'score_mapped_attacks':na,'score_unmapped_note_ids':unmapped,'midi_attacks':nb,
             'matched_attack_events':matched,'all_attacks_match':matched==na==nb and not unmapped,
             'duration_equal_events_in_equal_groups':duration_matches if gates else None,'differences':different,
+            'attack_groups':groups,'correspondence_summary':summarize_attack_groups(groups,gates),
             'contract':'exact unshifted quarter-date and registered key multiset; no alignment of voices, ornaments, performance or spelling from MIDI'}
 
 
