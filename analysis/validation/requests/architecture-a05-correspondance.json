@@ -1,82 +1,6 @@
 {
-  "purpose": "A05 : correspondances temporelles dans le moteur réel, études de batterie et analyse générale MTE-1221. Comparer aussi la fenêtre élargie sur les deux études, sans changer les sources.",
+  "purpose": "A05 : carte temporelle déclarée, comparaison de fenêtres MIDI originales, contrôles de périmètre et moteur général.",
   "cases": [
-    {
-      "id": "batterie-1-kit-seul",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
-        "--midi",
-        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks",
-        "midi_alignment.temporal_candidates.by_kind",
-        "midi_alignment.offset_hypotheses.candidates",
-        "midi_alignment.temporal_candidates.quarter_tolerance"
-      ]
-    },
-    {
-      "id": "batterie-1-batterie",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
-        "--midi",
-        "docs/courses/berklee-online/OMPRD-386/passage-batterie-1.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks",
-        "midi_alignment.temporal_candidates.by_kind",
-        "midi_alignment.offset_hypotheses.candidates",
-        "midi_alignment.temporal_candidates.quarter_tolerance"
-      ]
-    },
-    {
-      "id": "batterie-2-kit-seul",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee-online/OMPRD-386/partition-batterie-2.musicxml",
-        "--midi",
-        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-2.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks",
-        "midi_alignment.temporal_candidates.by_kind",
-        "midi_alignment.offset_hypotheses.candidates",
-        "midi_alignment.temporal_candidates.quarter_tolerance"
-      ]
-    },
-    {
-      "id": "batterie-2-batterie",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee-online/OMPRD-386/partition-batterie-2.musicxml",
-        "--midi",
-        "docs/courses/berklee-online/OMPRD-386/passage-batterie-2.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks",
-        "midi_alignment.temporal_candidates.by_kind",
-        "midi_alignment.offset_hypotheses.candidates",
-        "midi_alignment.temporal_candidates.quarter_tolerance"
-      ]
-    },
     {
       "id": "mte-1221-full-analysis",
       "args": [
@@ -92,7 +16,7 @@
       ]
     },
     {
-      "id": "batterie-1-kit-seul-fenetre-large",
+      "id": "score-batterie-ancres",
       "args": [
         "score-notation",
         "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
@@ -100,37 +24,145 @@
         "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
         "--midi-profile",
         "gm1",
-        "--attack-tolerance",
-        "1/2"
+        "--alignment-anchor",
+        "0:0",
+        "--alignment-anchor",
+        "8:8",
+        "--alignment-anchor",
+        "16:16"
       ],
       "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks",
-        "midi_alignment.temporal_candidates.by_kind",
-        "midi_alignment.offset_hypotheses.candidates",
-        "midi_alignment.temporal_candidates.quarter_tolerance"
+        "midi_alignment.anchored_candidates.by_kind",
+        "midi_alignment.anchored_candidates.segments",
+        "midi_alignment.anchored_candidates.excluded_counts"
       ]
     },
     {
-      "id": "batterie-2-kit-seul-fenetre-large",
+      "id": "microtiming-a-b",
       "args": [
-        "score-notation",
-        "docs/courses/berklee-online/OMPRD-386/partition-batterie-2.musicxml",
-        "--midi",
-        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-2.mid",
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
         "--midi-profile",
         "gm1",
-        "--attack-tolerance",
-        "1/2"
+        "--alignment-anchor",
+        "0:16",
+        "--alignment-anchor",
+        "16:32"
       ],
       "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks",
-        "midi_alignment.temporal_candidates.by_kind",
-        "midi_alignment.offset_hypotheses.candidates",
-        "midi_alignment.temporal_candidates.quarter_tolerance"
+        "alignment.by_kind",
+        "alignment.anchors",
+        "alignment.segments",
+        "alignment.excluded_counts",
+        "alignment.singleton_residuals_by_key"
+      ]
+    },
+    {
+      "id": "microtiming-a-c",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "--midi-profile",
+        "gm1",
+        "--alignment-anchor",
+        "0:32",
+        "--alignment-anchor",
+        "16:48"
+      ],
+      "report_fields": [
+        "alignment.by_kind",
+        "alignment.anchors",
+        "alignment.segments",
+        "alignment.excluded_counts",
+        "alignment.singleton_residuals_by_key"
+      ]
+    },
+    {
+      "id": "microtiming-a-d-grille",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "--midi-profile",
+        "gm1",
+        "--alignment-anchor",
+        "0:48",
+        "--alignment-anchor",
+        "16:64"
+      ],
+      "report_fields": [
+        "alignment.by_kind",
+        "alignment.anchors",
+        "alignment.segments",
+        "alignment.excluded_counts",
+        "alignment.singleton_residuals_by_key"
+      ]
+    },
+    {
+      "id": "microtiming-a-d-translation",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "--midi-profile",
+        "gm1",
+        "--alignment-anchor",
+        "0:1441/30",
+        "--alignment-anchor",
+        "16:1921/30"
+      ],
+      "report_fields": [
+        "alignment.by_kind",
+        "alignment.anchors",
+        "alignment.segments",
+        "alignment.excluded_counts",
+        "alignment.singleton_residuals_by_key"
+      ]
+    },
+    {
+      "id": "microtiming-basse-a-d",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-avec-basse-fixe.mid",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-avec-basse-fixe.mid",
+        "--midi-profile",
+        "gm1",
+        "--alignment-anchor",
+        "0:48",
+        "--alignment-anchor",
+        "16:64"
+      ],
+      "report_fields": [
+        "alignment.by_kind",
+        "alignment.anchors",
+        "alignment.segments",
+        "alignment.excluded_counts",
+        "alignment.singleton_residuals_by_key"
+      ]
+    },
+    {
+      "id": "quantification-a-c",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/quantization-groove-quatre-variables.mid",
+        "docs/courses/berklee-online/OMPRD-386/quantization-groove-quatre-variables.mid",
+        "--midi-profile",
+        "gm1",
+        "--alignment-anchor",
+        "0:32",
+        "--alignment-anchor",
+        "8:40",
+        "--alignment-anchor",
+        "16:48"
+      ],
+      "report_fields": [
+        "alignment.by_kind",
+        "alignment.anchors",
+        "alignment.segments",
+        "alignment.excluded_counts",
+        "alignment.singleton_residuals_by_key"
       ]
     }
   ]

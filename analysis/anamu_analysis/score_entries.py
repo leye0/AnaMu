@@ -7,7 +7,9 @@ from .written_layout import kern_layout
 from .notated_entry_relations import scan_notated_entries
 from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
-from .score_tonal_context import score_arrival_context
+from .score_tonal_context import score_arrival_context, written_frames
+from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
+from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation
 from .score_companions import written_companion_associations
@@ -59,6 +61,13 @@ def score_entry_context(features):
         if reference is None or len(reference)!=length:
             raise ValueError('Reference extends past a monophonic run or spine')
         result = scan_notated_entries(reference,runs,minimum)
+    # An independent full-model reading: no second response template is required.
+    # Do not silently promote this broader comparison into the legacy entry count.
+    answer_frames=written_frames(features['spines'])
+    answers=reference_answers(reference,{spine:list(attack_positions(events)) for spine,events in features['spines'].items()},
+                              line,allow_chords=grouped,frames=answer_frames)
+    attach_arrival_context(answers,answer_frames,cadential_arrivals(answer_frames))
+    result['single_reference_answer_comparisons']=answers
     variants = result.pop('thematic_variants',None)
     result['reference_spine'] = line
     result['reference_start_attack'] = start
@@ -182,6 +191,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                        'prefix_only_candidates':len(candidates['entries'])-len(complete),
                        'complete_by_spine':dict(sorted(Counter(e['line'] for e in complete).items())),
                        'full_length_windows':candidates['full_length_windows'],
+                       'single_reference_answers':summarize_imitations(candidates['single_reference_answer_comparisons']),
                        'monophonic_attacks':sum(e['kind']=='note' for events in score['spines'].values() for e in events),
                        'chord_barrier_attacks':sum(e.get('attack_count',0) for events in score['spines'].values() for e in events),
                        'architecture': None if not any(o['kind']=='notated_entry_architecture' for o in observations) else {

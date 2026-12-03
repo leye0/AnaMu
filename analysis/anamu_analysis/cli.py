@@ -78,7 +78,15 @@ def main(argv=None):
     notation.add_argument("--attack-tolerance", default="1/16", help="Conditional symmetric attack window in quarter notes (fraction)")
     notation.add_argument("--attack-offset", default="0", help="Declared constant MIDI minus score shift in quarter notes")
     notation.add_argument("--offset-radius", default="1/2", help="Radius of candidate exact shifts in quarter notes")
+    notation.add_argument("--alignment-anchor", action="append", metavar="SCORE:MIDI", help="Declared quarter-coordinate anchor; at least two, ordered")
     notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
+    compare = commands.add_parser("midi-correspondence", help="Compare two declared MIDI windows with the shared attack clock map")
+    compare.add_argument("reference", type=Path)
+    compare.add_argument("target", type=Path)
+    compare.add_argument("--midi-profile", choices=["gm1"], required=True)
+    compare.add_argument("--alignment-anchor", action="append", required=True, metavar="REFERENCE:TARGET")
+    compare.add_argument("--attack-tolerance", default="1/16")
+    compare.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/midi-correspondence")
     audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
     audio.add_argument("audio", type=Path)
     audio.add_argument("--spec", type=Path)
@@ -183,8 +191,12 @@ def main(argv=None):
             from .midi_io import read_midi
             if args.midi and args.midi_profile != "gm1":
                 raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            from .anchored_correspondence import parse_anchors
+            if args.alignment_anchor and not args.midi:
+                raise ValueError("Alignment anchors require MIDI")
             report = analyze_score_notation(args.score, read_midi(args.midi,"gm1") if args.midi else None,
-                tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius)
+                tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius,
+                anchors=parse_anchors(args.alignment_anchor) if args.alignment_anchor else None)
             out = output_directory(args.out,args.repo)
             write_json(out / "report.json",report)
             print(json.dumps({"written_attacks":sum(n["attack"] for n in report["score"]["notes"]),
@@ -192,6 +204,14 @@ def main(argv=None):
                 "enharmonic_groups":len(report["enharmonic_groups"]),"spelling_contexts":len(report["spelling_contexts"]),
                 "percussion_layouts":len(report["percussion_layouts"]),
                 "matched_midi_attacks":report["midi_alignment"]["matched_attack_events"] if report["midi_alignment"] else None},indent=2))
+        elif args.command == "midi-correspondence":
+            from .midi_io import read_midi
+            from .anchored_correspondence import compare_midi_windows, parse_anchors
+            report = compare_midi_windows(read_midi(args.reference,args.midi_profile), read_midi(args.target,args.midi_profile),
+                parse_anchors(args.alignment_anchor), args.attack_tolerance)
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["alignment"]["by_kind"],indent=2))
         elif args.command == "score-collections":
             from .dcml_collections import analyze_dcml_collections
             ranges = []

@@ -146,7 +146,7 @@ def score_percussion_layouts(score):
             time_basis='written attacks; nominal percussion keys from declarations; no velocity or sound duration inferred')
 
 
-def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2)):
+def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2), anchors=None):
     """Exact attack multiset comparison in quarter-note coordinates, not voice assignment."""
     if midi['profile_declared']!='gm1':raise ValueError('Explicit GM1 profile required for alignment')
     a,b=defaultdict(list),defaultdict(list);unmapped=[];ends={}
@@ -174,19 +174,22 @@ def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offs
                 'score':[(uid,str(d)) for uid,d in x],'midi':[(uid,str(d) if gates and d is not None else None) for uid,d in y],
                 'attack_count_equal':len(x)==len(y)})
     na,nb=sum(map(len,a.values())),sum(map(len,b.values()))
+    from .anchored_correspondence import anchored_correspondence
+    anchored = anchored_correspondence(a,b,anchors,tolerance) if anchors is not None else None
     return {'midi_sha256':midi['sha256'],'score_mapped_attacks':na,'score_unmapped_note_ids':unmapped,'midi_attacks':nb,
             'matched_attack_events':matched,'all_attacks_match':matched==na==nb and not unmapped,
             'duration_equal_events_in_equal_groups':duration_matches if gates else None,'differences':different,
             'attack_groups':groups,'correspondence_summary':summarize_attack_groups(groups,gates),
             'temporal_candidates':temporal_correspondence(a,b,tolerance,offset),
             'offset_hypotheses':offset_hypotheses(a,b,offset_radius),
+            'anchored_candidates':anchored,
             'contract':'exact unshifted quarter-date and registered key multiset; no alignment of voices, ornaments, performance or spelling from MIDI'}
 
 
-def analyze_score_notation(path,midi=None, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2)):
+def analyze_score_notation(path,midi=None, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2), anchors=None):
     from .notated_six_four import notated_six_four
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
     return {'score':score,'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),
             'enharmonic_groups':list(enharmonic_groups(frames,lookup)),
             'percussion_layouts':list(score_percussion_layouts(score)),
-            'midi_alignment':score_midi_alignment(score,midi,tolerance=tolerance,offset=offset,offset_radius=offset_radius) if midi is not None else None}
+            'midi_alignment':score_midi_alignment(score,midi,tolerance=tolerance,offset=offset,offset_radius=offset_radius,anchors=anchors) if midi is not None else None}
