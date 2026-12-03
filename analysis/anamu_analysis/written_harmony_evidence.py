@@ -17,6 +17,7 @@ DOMINANT_DEGREES = {
     (3,5):'natural_eleventh', (3,6):'sharp_eleventh',
     (4,6):'flat_fifth', (4,8):'sharp_fifth',
     (5,8):'flat_thirteenth', (5,9):'natural_thirteenth',
+    (5,10):'augmented_sixth',
 }
 
 
@@ -168,7 +169,27 @@ def summarize_written_harmony(row):
     ds=row['dominant_readings'];paths=row['guide_paths']
     notes=[n for d in ds for n in d['notes'] if 'alteration_hypotheses' in n]
     guides=[g for p in paths for g in p['guide_evidence']]
+    # Small concrete witnesses in CLI logs; complete rows remain in JSON.
+    def pitch_label(p):
+        return [p['step'],p['alter'],p['octave'],p['key']]
+    conflicts=[]
+    for d in ds:
+        for n in d['notes']:
+            if n['score_note_id'] in d['contradicting_note_ids']:
+                conflicts.append({'frame_index':d['frame_index'],'root':pitch_label(d['root_concert_pitch']),
+                    'note':pitch_label(n['concert_pitch']),'role':n['role'],
+                    'expected':n.get('expected_core_role')})
+    alternate=[]
+    for p in paths:
+        for g in p['guide_evidence']:
+            if g['status']=='chromatic_with_other_spelling':
+                alternate.append({'frame_index':p['frame_index'],'relation':p['candidate']['relation'],
+                    'role':g['role'],'source':pitch_label(g['source']['concert_pitch']),
+                    'destination':pitch_label(g['motion']['destination']['concert_pitch']),
+                    'interval':g['motion']['concert_interval']})
     return {'dominant_reading_count':len(ds),
+        'core_conflict_examples':conflicts[:4],
+        'chromatic_other_spelling_examples':alternate[:4],
         'core_status_counts':dict(Counter(d['written_core_status'] for d in ds)),
         'written_alteration_role_counts':dict(Counter(n['role'] or n['status'] for n in notes)),
         'guide_path_counts':dict(Counter(p['candidate']['relation'] for p in paths)),
