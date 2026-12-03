@@ -65,6 +65,7 @@ from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
 from .harmonic_reduction import metric_reduction
+from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
@@ -78,6 +79,7 @@ from .imitative_answers import autonomous_imitations, summarize_imitations, atta
 from .opening_relations import opening_extent_candidates
 from .counterpoint_associations import counterpoint_associations
 from .score_entries import score_entry_context
+from .score_counterpoint import score_counterpoint_context
 from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
@@ -326,7 +328,7 @@ def _register_continuity_finding(detector, concept, frames, ppq, coordinates, wr
                 "perceptual continuity and actual performer identity"])]
 
 
-def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_keys, ppq, coordinates):
+def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_keys, ppq, coordinates, phrase_roles=(), extent=None):
     if not frames or not grid:
         return []
     row = metric_reduction(frames, attacks, grid, CHORD_TEMPLATES, note_keys=note_keys)
@@ -350,7 +352,8 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
     supported = [i for i in row['coarsest_supported_partition']
                  if row['windows'][i]['support']!='unresolved']
     candidates['supported_window_indices'] = supported
-    return [finding(detector, "metric_harmonic_reduction", [concept], observed,
+    hierarchy = phrase_hierarchy(row, frames, phrase_roles, extent)
+    result = [finding(detector, "metric_harmonic_reduction", [concept], observed,
         [min(g[0] for g in grid),max(g[1] for g in grid)],
         candidates=[candidates] if any(candidates.values()) else [],
         limits=["accumulated collection is not a simultaneous chord",
@@ -358,6 +361,17 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
                 "no inferred voices, acoustic continuity, unique function or phrase hierarchy",
                 "unresolved windows interrupt functional return search",
                 "bass event intersection is not a proof of continuous holding"])]
+    if hierarchy is not None:
+        hierarchy_concept = ("form.written_harmonic_phrase_hierarchy" if coordinates=="score_ticks"
+                             else "form.harmonic_phrase_hierarchy")
+        result.append(finding(detector,"harmonic_phrase_hierarchy",[hierarchy_concept],
+            dict(summarize_phrase_hierarchy(hierarchy),coordinate_system=coordinates,ticks_per_quarter=ppq),
+            hierarchy["span_ticks"],candidates=[hierarchy],
+            limits=["candidate partition, not certified phrase boundaries",
+                    "overlapping literal and projected arrivals are not independent evidence",
+                    "same opening/closing tonic compatibility is not global key",
+                    "formal role model is bounded; no selected Schenkerian hierarchy"]))
+    return result
 
 
 def tonal_continuation(features):
@@ -397,10 +411,17 @@ def tonal_continuation(features):
                        for r in formal_observations(features, include_partial=True) for s in r["spans"]})
         notes = [n for n in features["notes"] if n["channel"]!=9
                  and n["release_tick"] is not None and n["release_tick"]>n["onset_tick"]]
+        reduction_frames = [f for seg in segments for f in seg]
+        roles = []
+        if not any(w["kind"] in {"unmatched_attack", "unmatched_release", "overlapping_same_key"}
+                   for w in features["warnings"]):
+            lines, _ = monophonic_source_lines(features)
+            roles = list(phrase_windows(reduction_frames, lines, features, SCALES))
         result.extend(_metric_reduction_finding("tonal_continuation",
-            "form.harmonic_reduction_metric", [f for seg in segments for f in seg],
+            "form.harmonic_reduction_metric", reduction_frames,
             [(n["onset_tick"],n["midi_key"],n["id"]) for n in notes],grid,
-            {n["id"]:n["midi_key"] for n in notes},features["ticks_per_quarter"],"midi_ticks"))
+            {n["id"]:n["midi_key"] for n in notes},features["ticks_per_quarter"],"midi_ticks",
+            roles, [0,features["end_tick"]]))
     return result
 
 
@@ -1514,7 +1535,8 @@ def score_notation_context(report):
         [(n["onset_tick"],n["concert_pitch"]["key"],n["id"]) for n in pitched if n["attack"]],
         [m["span_ticks"] for m in score["measures"]],
         {n["id"]:n["concert_pitch"]["key"] for n in pitched},
-        score["ticks_per_quarter"],"score_ticks"))
+        score["ticks_per_quarter"],"score_ticks",
+        list(written_phrase_roles(score,reduction_frames,SCALES)), [0,score["end_tick"]]))
     for row in report.get("six_four_contexts", []):
         result.append(finding("score_notation_context","notated_six_four_context",
             ["harmony.notated_six_four_context"],{k:v for k,v in row.items() if k!="candidates"},
@@ -1712,6 +1734,7 @@ DETECTORS = {
     "jazz_voicing_context": jazz_voicing_context,
     "pitch_collection_context": pitch_collection_context, "pitch_paired_context": pitch_paired_context,
     "score_entry_context": score_entry_context,
+    "score_counterpoint_context": score_counterpoint_context,
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
     "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context, "formal_context": formal_context,
     "memory_context": memory_context, "relational_memory_context": relational_memory_context,
@@ -1729,6 +1752,9 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "score_counterpoint_context":
+            execution.append({"id": name, "status": "blocked", "reason": "Written contrapuntal spines require the score-counterpoint command"})
             continue
         if name == "spectral_voicing_context" and (spectral_voicing is None or not any(
                 row['status']=='conditional_model' for s in spectral_voicing['scenarios']
