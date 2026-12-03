@@ -37,3 +37,26 @@ Les deux MusicXML pédagogiques existants (`4fa8f23ae604769683c07c0c52571f8f680a
 ## Clôture
 
 Les quatre lectures locales du 6/4 exact, les formes majeure/mineure, l'identité du grave, les réattaques, les résolutions simultanées/décalées et interrompues, les graphies explicites et les interprétations concurrentes disposent maintenant de preuves proportionnées dans le périmètre défini. Clôture proposée du noyau H07 à 100 % pour ce périmètre seulement. Restent explicitement hors de ce périmètre : réduction d'arpèges non simultanés, excursions résolutives ornées, graphies non disponibles, hiérarchie et clôture formelle, exécution de la CLI complète et confrontation à l'écoute. Les sujets transversaux H18/H26/H28/H29 restent ouverts et ne reçoivent aucun palier supplémentaire par cette clôture. Aucune prétention à l'analyse complète des œuvres ni à une certification de l'intention.
+
+
+## Complément : parcours ciblé à partir des fichiers musicaux intégraux
+
+Les deux nouveaux MIDI originaux ont ensuite été transférés sans perte depuis GitHub et leurs empreintes Git recalculées : Rameau 3 `68176d401a78778d4d5feb56c0b4a0787f4dc41c`, Rameau 35 `b47ef87a3e0ea57a9522f5d30b366831afdc7d82`. Le lecteur natif `midi_io.py` (`7aa93f64995d5b80156998184184f7957531df99`) est exécuté sur les fichiers intégraux, avec profil explicite GM1 ; aucune alerte du lecteur. Les corps de contextual_six_four, pitched_segments, sonority_candidates, finding et les gabarits du détecteur sont repris dans le paquet local minimal. Le module formal_observations (`35964e794efd2f427e5115df4c6aa228b025523f`) est exécuté pour la grille ; les deux fonctions de profil formel sans effet sur H07 sont substituées localement. Les autres modules et extraits harmoniques sont ceux vérifiés précédemment. La primitive de hachage du lecteur est reproduite localement. Sans profil explicite, le détecteur retourne zéro observation dans les deux cas.
+
+| Entrée intégrale | Attaques | Tranches | Figures | Lectures candidates | Résolutions compatibles |
+|---|---:|---:|---:|---:|---:|
+| Rameau 3 | 196 | 124 | 2 | 1 | 1 décalée |
+| Rameau 35 | 360 | 67 | 5 | 2 | 1 simultanée |
+| Total | 556 | 191 | 7 | 3 | 2 |
+
+Les 124 tranches supplémentaires par rapport aux fenêtres de ces deux fichiers ne produisent aucune figure supplémentaire. Les cinq figures non classées restent non classées ; les deux traces interrompues par changement de grave dans Rameau 35 restent ouvertes, sans fausse résolution. Les dates, lignes, identités et alternatives citées plus haut sont reproduites. Ces exécutions remplacent les fenêtres de ces deux témoins dans le bilan : 273 tranches MIDI distinctes parcourues dans les cinq entrées (191 par le parcours ciblé depuis le lecteur natif, 82 précédemment par adaptateur), 15 figures et 7 résolutions compatibles au total, dont une décalée. Aucun double comptage des témoins.
+
+Les deux MusicXML intégraux, aux empreintes originales déjà indiquées, sont également lus par read_musicxml du module natif actualisé sur main (`50909f9a771b39ab13d8a8cf4c565312a45a8794`, incluant les apports concurrents de l'agent architecture). Le corps de score_frames est repris pour les événements, lignes et tranches, à l'exception de spelled_shapes qui n'est pas utilisé par H07 ; le module notated_six_four exact est exécuté. Les sorties JSON sont sérialisées.
+
+| Partition intégrale | Notes | Tranches | Figures | Graphies compatibles | Résolutions compatibles |
+|---|---:|---:|---:|---:|---:|
+| CM-211 | 108 | 27 | 3 | 3 | 2 |
+| MTE-1221 | 64 | 16 | 1 | 1 | 1 |
+| Total | 172 | 43 | 4 | 4 | 3 |
+
+Les six mouvements conjoints écrits des trois résolutions sont confirmés. CM-211 conserve le concurrent de pédale et la figure de passage ; MTE-1221 distingue la sixte mineure écrite. Les coordonnées métriques de la partition sont conservées. Cette passe renforce les preuves H07, sans certifier l'intégration globale : les lecteurs natifs et les mécanismes ciblés ont été exécutés, mais pas la CLI complète, ni tous les détecteurs ni l'écoute. Le clonage Git reste impossible depuis le terminal (DNS) ; les entrées, modules et commits ont été obtenus via le connecteur. Aucun test automatisé, changement CI ou nouveau morceau. Les extensions H18/H26/H28/H29 demeurent ouvertes.
