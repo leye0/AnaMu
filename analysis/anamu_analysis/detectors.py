@@ -315,6 +315,12 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
         candidates['return_network'] = row['return_network']
     if row['held_bass_six_four_projections']:
         candidates['held_bass_six_four_projections'] = row['held_bass_six_four_projections']
+    irregular = row['irregular_reduction']
+    observed['irregular_unresolved_runs'] = irregular['unresolved_runs']
+    observed['irregular_search_limits'] = irregular['skipped']
+    if irregular['contexts']:
+        candidates['irregular_reduction'] = {k:irregular[k] for k in
+            ('contexts','arrival_candidates','adjacent_core_comparisons')}
     supported = [i for i in row['coarsest_supported_partition']
                  if row['windows'][i]['support']!='unresolved']
     candidates['supported_window_indices'] = supported
