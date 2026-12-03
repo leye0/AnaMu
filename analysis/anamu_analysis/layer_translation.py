@@ -92,7 +92,9 @@ def compare_layer(first,second,origin_a,origin_b,clock,gates):
             'uniform_shift_ticks':uniform,'shift_range_ticks':[min(shifts),max(shifts)],
             'adjacent_interval_changes_ticks':[v-u for u,v in zip(shifts,shifts[1:])],
             'uniform_relative_time_change_us':rational(physical[0]) if physical and len(set(physical))==1 else None,
-            'physical_available':bool(clock),'pairs':pairs,'attributes':attributes}
+            'physical_available':bool(clock),
+            'relative_time_change_range_us':[rational(min(physical)),rational(max(physical))] if physical else None,
+            'pairs':pairs,'attributes':attributes}
 
 
 def compare_translation(first,second,origin_a,origin_b,clock=None,gates=False):
@@ -130,7 +132,14 @@ def compare_translation(first,second,origin_a,origin_b,clock=None,gates=False):
     for a,b in combinations(comparable,2):
         x,y=a['shift_range_ticks'];u,v=b['shift_range_ticks']
         bounds=[u-y,v-x]
+        physical_bounds=None
+        if a['relative_time_change_range_us'] is not None and b['relative_time_change_range_us'] is not None:
+            ax,ay=map(lambda t:Fraction(*t),a['relative_time_change_range_us'])
+            bx,by=map(lambda t:Fraction(*t),b['relative_time_change_range_us'])
+            physical_bounds=[rational(bx-ay),rational(by-ax)]
         relative.append({'first_layer':a['source_layer'],'second_layer':b['source_layer'],
+                         'physical_lag_change_range_us':physical_bounds,
+                         'all_physical_lags_preserved':physical_bounds==[[0,1],[0,1]] if physical_bounds is not None else None,
                          'lag_change_range_ticks':bounds,
                          'all_cross_layer_lags_preserved':bounds==[0,0],
                          'conditional_on_single_date':a['single_date_only'] or b['single_date_only']})
@@ -138,7 +147,9 @@ def compare_translation(first,second,origin_a,origin_b,clock=None,gates=False):
             'relative_lag_changes':relative,'complete_multi_date_support':full,
             'physical_translation_classes':[{'relative_time_change_us':list(d),'layers':[list(k) for k in ks]}
                                             for d,ks in sorted(physical_classes.items())],
-            'clock_available':bool(clock),'expressive_intention':None}
+            'clock_available':bool(clock),'expressive_intention':None,
+            'all_comparable_tick_dates_unchanged':bool(comparable) and all(r['shift_range_ticks']==[0,0] for r in comparable),
+            'any_comparable_physical_date_changed':any(r['relative_time_change_range_us']!=[[0,1],[0,1]] for r in comparable if r['physical_available']) if clock else None}
 
 
 def translation_contexts(features):
