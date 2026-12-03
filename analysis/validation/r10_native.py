@@ -51,6 +51,16 @@ for path in paths:
         if p["ordered_alternatives"][1].get("max_pairs")!=q["max_pairs"]:
             counts["bound_changes_pairs"]+=1
             examples.setdefault("bound",{"span":p["span_ticks"],"layers":p["source_layers"],"alternatives":[p["ordered_alternatives"][1],q]})
+        holds=p.get("independent_held_relations")
+        if holds:
+            for direction,relations in holds.items():
+                counts["attack_against_hold"]+=len(relations)
+                if relations:
+                    examples.setdefault("independent_hold",{"span":p["span_ticks"],"layers":p["source_layers"],
+                                                           "direction":direction,"relation":relations[0]})
+                    if q["max_pairs"]==0:
+                        examples.setdefault("hold_without_pair",{"span":p["span_ticks"],"layers":p["source_layers"],
+                                                               "direction":direction,"relation":relations[0]})
         for x in p["polyphonic_contexts"]:
             counts["polyphonic_contexts"]+=1
             if x["local_motion_relation"]:
@@ -61,6 +71,11 @@ for path in paths:
                 examples.setdefault("held",{"span":p["span_ticks"],"layers":p["source_layers"],"context":x})
         if p["shared_sixteenth_slots"]["excluded"]:
             examples.setdefault("slot_exclusions",{"span":p["span_ticks"],"layers":p["source_layers"],"excluded":p["shared_sixteenth_slots"]["excluded"][:2]})
+    if "retard-appoggiature" in str(path):
+        examples["dissonance_holds"]=[{"span":p["span_ticks"],"layers":p["source_layers"],
+                                        "holds":p["independent_held_relations"]}
+                                      for p in rows if p["independent_held_relations"] and
+                                      any(q["attack_tick"]==1920 for v in p["independent_held_relations"].values() for q in v)]
     if "basse-kick" in str(path) or "trois-phases" in str(path):
         target=([1,9,36],[2,0,-1]) if "basse-kick" in str(path) else ([1,9,76],[2,9,77])
         selected=[p for p in rows if p["source_layers"]==list(target)]
