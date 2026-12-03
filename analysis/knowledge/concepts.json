@@ -7892,6 +7892,107 @@
         "motif.thematic_identity",
         "form.phrase_hierarchy"
       ]
+    },
+    {
+      "id": "motif.combined_rewrites",
+      "name": "Réécritures motiviques combinées et alignements conditionnels",
+      "definition": "Plusieurs insertions, omissions, substitutions ou changements d'offset peuvent affecter une réalisation tout en préservant une charpente de dates et de hauteurs. Les appuis conjoints, les segments d'offset et les alignements de matériau non apparié constituent des preuves distinctes.",
+      "question": "Quelles correspondances exactes subsistent sous un rapport temporel fourni, quels segments de transposition ou inversion sont étayés, et quelles frontières et lectures d'édition restent possibles ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tous les appuis conjoints sur les dates d'un rapport temporel fourni (1, 1/2, 2 par défaut), offsets signés globaux et groupes maximaux d'offset constant sur la grille appariée ; minimum 5 appuis et moitié de chaque fenêtre, segments non constants d'au moins 3 appuis.",
+        "Pas de plafond de modifications ni d'obligation d'appui aux extrémités ; toutes les frontières de réponse contenant les appuis dans la plage nominale sont conservées. Les références restent choisies ou dérivées de familles strictes.",
+        "Grille des dates distincte de tous les chemins ordinaux de coût unitaire minimal conditionnels aux appuis fixés, DAG compact par lacune ; le coût ne désigne pas une histoire de composition ni un optimum indépendant des appuis.",
+        "Résidus chromatiques et gates, indices des tranches verticales triées par date, offsets segmentaires et jointures conservés. Pas de fonction tonale inférée. Temps non uniforme et changements d'orientation segmentaires restent dans des mécanismes distincts.",
+        "Budgets indépendants de références (64 membres par défaut pour la route familiale), de cartes, de travail, de relations et de preuves ; blocage explicite, aucune sortie partielle annoncée exhaustive. Route à références explicites indépendante des familles."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.sparse_family_variants",
+        "motif.piecewise_transformations",
+        "motif.free_extent_alternatives"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_combined_rewrites",
+      "name": "Réécritures combinées de motifs notés sur deux axes",
+      "definition": "Plusieurs insertions, omissions, substitutions ou changements d'offset peuvent affecter une réalisation tout en préservant une charpente de dates et de hauteurs. Les appuis conjoints, les segments d'offset et les alignements de matériau non apparié constituent des preuves distinctes.",
+      "question": "Quelles correspondances exactes subsistent sous un rapport temporel fourni, quels segments de transposition ou inversion sont étayés, et quelles frontières et lectures d'édition restent possibles ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tous les appuis conjoints sur les dates d'un rapport temporel fourni (1, 1/2, 2 par défaut), offsets signés globaux et groupes maximaux d'offset constant sur la grille appariée ; minimum 5 appuis et moitié de chaque fenêtre, segments non constants d'au moins 3 appuis.",
+        "Pas de plafond de modifications ni d'obligation d'appui aux extrémités ; toutes les frontières de réponse contenant les appuis dans la plage nominale sont conservées. Les références restent choisies ou dérivées de familles strictes.",
+        "Grille des dates distincte de tous les chemins ordinaux de coût unitaire minimal conditionnels aux appuis fixés, DAG compact par lacune ; le coût ne désigne pas une histoire de composition ni un optimum indépendant des appuis.",
+        "Résidus chromatiques et gates, indices des tranches verticales triées par date, offsets segmentaires et jointures conservés. Pas de fonction tonale inférée. Temps non uniforme et changements d'orientation segmentaires restent dans des mécanismes distincts.",
+        "Budgets indépendants de références (64 membres par défaut pour la route familiale), de cartes, de travail, de relations et de preuves ; blocage explicite, aucune sortie partielle annoncée exhaustive. Route à références explicites indépendante des familles."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_motif_context",
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_sparse_family_variants",
+        "motif.notated_piecewise_transformations",
+        "motif.notated_free_extent_alternatives"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
     }
   ]
 }

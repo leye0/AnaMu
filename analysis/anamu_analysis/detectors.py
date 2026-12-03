@@ -29,6 +29,7 @@ from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
+from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import direct_transpositions, summarize_transpositions
 from .motif_metric_returns import metric_returns, summarize_metric_returns
@@ -1063,6 +1064,18 @@ def motif_family_context(features):
     order_segments = list(pitched_segments(features))
     order_frames = [frame for segment in order_segments for frame in segment]
     order_arrivals = [segment[a['arrival_index']]['span'][0] for segment in order_segments for a in cadential_arrivals(segment)]
+    if 'motif_rewrite_references' in features:
+        rewrites=explicit_rewrite_scan(features['motif_rewrite_references'],runs,frames=order_frames)
+    else:
+        rewrites=family_rewrite_scan(report,runs,frames=order_frames,
+                                      max_references=features.get('motif_rewrite_max_references',64))
+    evidence=[rewrites] if rewrites.get('relations') else []
+    results.append(finding("motif_family_context","motif_combined_rewrites",
+        ["motif.combined_rewrites"] if evidence else [],summarize_rewrites(rewrites),
+        [0,features["end_tick"]],candidates=evidence,
+        limits=["explicit reference or all eligible closed-family members under a scope budget",
+                "independent date grid and conditional ordinal gap DAGs; no fixed edit-count ceiling",
+                "supplied rational time scales, supported pitch-offset segments, no inferred edit history"]))
     for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
         ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
                                          include_order=order,include_extents=extents)
