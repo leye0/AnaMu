@@ -45,6 +45,7 @@ from .metric_displacement import displacement_observations, ornament_metric_cont
 from .pulse_levels import pulse_level_profile, stable_surface_observations
 from .pulse_contextual import contextual_pulse_observations
 from .interlayer_timing import interlayer_observations
+from .layer_translation import translation_contexts
 from .partial_layer_timing import partial_layer_contexts
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
@@ -900,6 +901,13 @@ def rhythmic_context(features):
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
                 "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
                 "no perceived groove, intention or formal resolution inferred"]))
+    for relation in translation_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
+            relation, relation["span_ticks"],
+            limits=["complete explicit measure references; equal date multiplicity for full ordinal support",
+                "translation classes preserve all conditional cross-layer lags, not actual gesture identity",
+                "partial overlap alternatives are not full translations; single dates do not establish a shape",
+                "tick geometry, physical clock and command attributes independent; no expressive intention inferred"]))
     for relation in partial_layer_contexts(features):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
             relation, relation["span_ticks"],
