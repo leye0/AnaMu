@@ -42,8 +42,26 @@ def six_four_geometry(previous, current, following, continuation=None):
     same = [side for side, f in (('previous',previous),('following',following)) if f and pcset(f)==p
             and min(f['keys'])%12!=bass%12]
     if same:
+        paths=[]
+        for side, f in (('previous',previous),('following',following)):
+            if side not in same:continue
+            a,b = (f,current) if side=='previous' else (current,f)
+            lo_a,lo_b = min(a['keys']),min(b['keys'])
+            source_a,source_b = a.get('lines'),b.get('lines')
+            if source_a is None or source_b is None:continue
+            aligned = sorted(line for line,pitch in source_a.items()
+                             if pitch==lo_a and source_b.get(line)==lo_b)
+            ia,ib = a.get('line_note_ids') or {},b.get('line_note_ids') or {}
+            paths.append({'side':side,'from_span_ticks':a['span'],'to_span_ticks':b['span'],
+                          'lowest_key_motion_semitones':lo_b-lo_a,
+                          'corresponding_bass_lines':aligned,
+                          'same_pitch_lines':sorted(line for line,pitch in source_a.items()
+                                                    if source_b.get(line)==pitch),
+                          'same_event_lines':sorted(line for line in ia.keys()&ib.keys()
+                                                    if ia[line]==ib[line])})
         result.append({'relation':'arpeggiating_six_four_candidate','basis':'collection_and_lowest_key',
-                       'same_collection_sides':same,'line_resolution':'not_established'})
+                       'same_collection_sides':same,'bass_path_evidence':paths,
+                       'line_resolution':'not_established','function':'not_established'})
     return result
 
 

@@ -814,6 +814,42 @@
       "distinguish_from": []
     },
     {
+      "id": "harmony.notated_six_four_context",
+      "name": "Sixte et quarte : graphies et lignes écrites",
+      "definition": "Les relations du noyau commun de sixte et quarte sont confrontées aux intervalles écrits, aux voix explicites et aux identités de liaison, sans déduire la graphie du MIDI.",
+      "question": "Les graphies et les mouvements conjoints écrits corroborent-ils ou contredisent-ils les trajectoires chromatiques de la figure 6/4 ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "heading": "Trois sixtes et quartes, trois fonctions — 17 novembre 2026",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "heading": "Q2 — Basse chiffrée : lire le rapport aux intervalles, pas le nom d'accord seul",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Route MusicXML linéaire; les accords ambigus sur une même voix n'inventent pas de lignes. Coordonnées de partition distinctes du MIDI. Les graphies contradictoires ne suppriment pas les lectures chromatiques.",
+        "Une fonction harmonique, une cadence, une accentuation perçue ou une intention ne sont pas établies par le seul mouvement écrit."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch",
+        "harmony.six_four_context"
+      ],
+      "distinguish_from": [
+        "harmony.six_four_context",
+        "harmony.cadence"
+      ]
+    },
+    {
       "id": "harmony.six_four_context",
       "name": "Sixte et quarte en contexte",
       "definition": "La figure 6/4 décrit une quarte et une sixte au-dessus de la basse; la conduite des lignes et la continuation distinguent les lectures cadentielle, de passage et de pédale. Quand la correspondance des lignes est indisponible, la géométrie de la collection et du grave fournit des alternatives moins étayées; une collection inchangée avec renversement différent permet aussi une lecture arpégiante candidate. Toute figure triadique exacte de sixte et quarte est inventoriée, même sans fonction locale compatible. Les tranches contiguës de même collection et grave enregistré sont regroupées sans effacer leurs événements ; la place sur la grille métrique explicite reste une observation distincte de l'accent entendu.",
@@ -841,8 +877,8 @@
       "limits": [
         "Candidats chromatiques sur lignes sources monophoniques contiguës; ne confirme ni graphie ni cadence réelle.",
         "Le modèle ne couvre pas tous les cas de 6/4 ni les textures arpégées ou ambiguës.",
-        "Les tranches actives contiguës avec quarte et sixte majeures ou mineures peuvent fournir des lectures géométriques de cadence, passage, pédale ou arpégiation, séparées de la preuve par lignes. Une basse identique n'est pas forcément la même voix; le retour des classes ne prouve pas des broderies. Les lectures géométriques ne sont pas comptées comme preuves indépendantes d'une même lecture par lignes. La lecture arpégiante n'a pas de témoin positif dans le lot.",
-        "Inventaire de figures exactes {0,5,8}/{0,5,9} par rapport au grave : regroupement contigu à grave enregistré et collection constants, évaluation des relations sur les tranches originales, identifiants communs distincts des réattaques. Si aucun candidat n'est soutenu, observation sans interprétation. La place sur la grille de mesure partagée est conditionnelle à la signature déclarée et n'établit ni accent, ni fonction, ni phrasé. Les deux partitions pédagogiques sont confrontées hors CLI aux MIDI correspondants ; les graphies ne sont pas déduites des classes MIDI."
+        "Les tranches actives contiguës avec quarte et sixte majeures ou mineures peuvent fournir des lectures géométriques de cadence, passage, pédale ou arpégiation, séparées de la preuve par lignes. Une basse identique n'est pas forcément la même voix; le retour des classes ne prouve pas des broderies. Les lectures géométriques ne sont pas comptées comme preuves indépendantes d'une même lecture par lignes. La lecture arpégiante est attestée comme candidate géométrique dans Rameau, Les Fêtes de Ramire, item 35 ; elle peut coexister avec une résolution cadentielle compatible. Le rôle fonctionnel exige davantage de contexte.",
+        "Inventaire de figures exactes {0,5,8}/{0,5,9} par rapport au grave : regroupement contigu à grave enregistré et collection constants, évaluation des relations sur les tranches originales, identifiants communs distincts des réattaques. Si aucun candidat n'est soutenu, observation sans interprétation. La place sur la grille de mesure partagée est conditionnelle à la signature déclarée et n'établit ni accent, ni fonction, ni phrasé. Le parcours MusicXML réutilise le même noyau et conserve les graphies explicites ; le concept écrit distinct ne déduit pas la graphie des classes MIDI. Le parcours de résolution borné admet une arrivée décalée et des basses doublées, sans traverser de silence ni supposer un résultat fonctionnel."
       ],
       "detectors": [
         "contextual_six_four"
@@ -2447,7 +2483,7 @@
         }
       ],
       "limits": [
-        "Cellules d'une mesure alignées sur une signature déclarée, comparaisons sur les temps ou demi-temps encodés, au moins trois attaques sélectionnées non constantes. Une mesure terminale partielle garde sa borne réelle et nominale.",
+        "Cellules d'une mesure alignées sur une signature déclarée, comparaisons sur les temps ou demi-temps encodés, au moins trois attaques sélectionnées non constantes. Une mesure terminale partielle garde sa borne réelle et nominale. Retours interrompus : au moins trois occurrences, deux cellules intercalaires au plus par lien ; fragmentation : préfixe ou suffixe propre d'une fenêtre précédente d'une ou deux mesures, puis reprise de la cellule. Les limites de la recherche et les cellules intercalaires sont déclarées.",
         "Le déplacement diatonique est évalué dans des gammes candidates associées à des arrivées de septième de dominante dans la même région métrique; la référence peut être éloignée, ne constitue pas une clé établie.",
         "Les attaques intercalaires, sonorités initiales et identifiants de notes restent disponibles. Une cellule de trois attaques ou un déplacement isolé ne prouve pas une séquence harmonique, une modulation ni une identité thématique."
       ],
