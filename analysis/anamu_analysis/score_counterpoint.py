@@ -7,6 +7,8 @@ from collections import defaultdict, Counter
 from .modal_counterpoint import pair_runs, clausula_geometry
 from .notation_relations import spelled_interval
 from .pair_motion import pair_motion_geometry, written_perfect_evidence, unison_path_relations
+from .ornament_episodes import episode_roles, ornament_role_network
+from .contrapuntal_relations import stepwise_ornament_role
 
 
 def _frames(spines):
@@ -99,8 +101,8 @@ def _role(before, phases, after, notes):
             kind = 'prepared_held_step_resolution' if resolved and out_step else 'prepared_held_resolution_not_established'
         elif len(phases)==1 and pre and post and not retained and prepared and resolved and partner_stable and out_step:
             if in_step:
-                kind = 'passing' if (n['midi_key']-pre['midi_key'])*(post['midi_key']-n['midi_key'])>0 else (
-                    'neighbor' if pre['midi_key']==post['midi_key'] else None)
+                kind = stepwise_ornament_role(n['midi_key']-pre['midi_key'], post['midi_key']-n['midi_key'],
+                    pre['midi_key']==post['midi_key'] and pre['diatonic_index']==post['diatonic_index'])
             elif abs(n['midi_key']-pre['midi_key'])>2:
                 kind = 'leap_approached_step_resolution'
         if kind:
@@ -181,7 +183,7 @@ def patient_network(episodes):
             'multi_partner_patient_groups':groups,'resolution_to_next_patient_edges':edges}
 
 
-def score_counterpoint_context(spines, entries, arrivals=()):
+def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
     """Relate written pair states to existing recognized entries and arrivals.
 
     A fourth above another bass remains undecided; it cannot silently become
@@ -233,11 +235,13 @@ def score_counterpoint_context(spines, entries, arrivals=()):
             before=run[i-1] if i else None
             after=run[j] if j<len(run) else None
             roles=_role(before,phases,after,notes)
+            candidates=episode_roles(pair,before,phases,after,notes,basis='written',metric_at=metric_at)
             later=run[j+1] if j+1<len(run) else None
             perfection=_perfect(after,later,notes) if after and later and any(r['role']=='prepared_held_step_resolution' for r in roles) else None
             start,end=phases[0]['span_ticks'][0],phases[-1]['span_ticks'][1]
             episodes.append({'lines':pair,'dissonance_span_ticks':[start,end],'preparation':before,
                 'dissonant_phases':phases,'following_state':after,'roles':roles,
+                'candidates':candidates,'ornament_status':'alternative_patients' if len(candidates)>1 else 'candidate' if candidates else 'undetermined',
                 'perfection_candidate':{'relation':perfection,'phase':later} if perfection else None,
                 'entry_context':_entry_context(pair,phases,complete),
                 'harmonic_arrival_indices_at_resolution':[k for k,r in enumerate(arrivals) if after and r['arrival_tick']==end]})
@@ -248,6 +252,7 @@ def score_counterpoint_context(spines, entries, arrivals=()):
             'states_by_interval_context':dict(sorted(counts.items())),
             'pair_ticks_by_interval_context':dict(sorted(durations.items())),
             'dissonance_episodes':episodes,'patient_network':patient_network(episodes),
+            'ornament_role_network':ornament_role_network(episodes),
             'pair_motion_transitions':sorted(motions,key=lambda r:(r['tick'],r['lines'])),
             'pair_motion_counts':dict(sorted(Counter(r['motion'] for r in motions).items())),
             'unison_paths':sorted(unison_paths,key=lambda r:(r['unison_span_ticks'],r['lines'])),
