@@ -26,7 +26,8 @@ def partial_ordered(first,second,bound,minimum_distance=True):
     Maximize number of pairs inside an inclusive absolute lag bound. Optionally
     minimize total absolute lag at that cardinality. Prefix/suffix optimum
     tables expose all optimal transitions without enumerating alignments.
-    A skip is possible iff some optimum contains it. No tie is broken by
+    A skip is possible iff some optimum contains it. The union of possible
+    edges need not be jointly realizable. No tie is broken by
     source order or arbitrary choice. Each date group remains indivisible.
     """
     if bound<0:raise ValueError('negative lag bound')
@@ -122,30 +123,46 @@ def shared_date_slots(first,second,origin,step):
     return {'pairs':pairs,'excluded':excluded}
 
 
-def polyphonic_context(pair,first_notes,second_notes,gates):
-    """Contextualize a candidate via held keys and neighboring pitch motions.
-
-    Pitch motion is asserted only between adjacent singleton attack groups,
-    with reliable release before reattack. Neither track nor chord is a voice.
-    """
-    def side(notes,own,other,ids):
-        selected=[n for n in notes if n['id'] in ids]
-        held=[n['id'] for n in notes if n['onset_tick']<other and
-              n.get('release_tick') is not None and other<n['release_tick']] if gates else None
-        dates=defaultdict(list)
-        for n in notes:dates[n['onset_tick']].append(n)
-        ts=sorted(dates);i=bisect_left(ts,own)
+def pitched_layer_evidence(notes,query_dates,gates):
+    """Sweep literal attacks/releases once; retain strict interior key holds."""
+    from heapq import heappush,heappop
+    groups=defaultdict(list)
+    for n in notes:groups[n['onset_tick']].append(n)
+    dates=sorted(groups)
+    active={};releases=[];cursor=0;held={};motions={}
+    for t in sorted(set(query_dates)|set(dates)):
+        while cursor<len(dates) and dates[cursor]<t:
+            for n in groups[dates[cursor]]:
+                if gates and n.get('release_tick') is not None:
+                    active[n['id']]=n
+                    heappush(releases,(n['release_tick'],n['id']))
+            cursor+=1
+        while releases and releases[0][0]<=t:
+            _,uid=heappop(releases);active.pop(uid,None)
+        held[t]=sorted(active) if gates else None
+        if t not in groups:continue
+        # Local motion is between consecutive singleton attacks without
+        # sounding overlap of earlier keys at the new attack.
+        pos=bisect_left(dates,t)
         motion=None
-        if gates and len(selected)==1 and i>0 and len(dates[ts[i-1]])==1:
-            p=dates[ts[i-1]][0];q=selected[0]
-            if p.get('release_tick') is not None and p['release_tick']<=own:
+        if gates and not active and len(groups[t])==1 and pos>0 and len(groups[dates[pos-1]])==1:
+            p=groups[dates[pos-1]][0];q=groups[t][0]
+            if p.get('release_tick') is not None and p['release_tick']<=t:
                 motion={'previous_id':p['id'],'current_id':q['id'],
                         'semitones':q['midi_key']-p['midi_key'],
-                        'inter_attack_ticks':own-p['onset_tick']}
-        return {'attack_keys':sorted(n['midi_key'] for n in selected),
-                'held_ids_at_other_attack':held,'previous_singleton_motion':motion}
-    a=side(first_notes,pair['first_tick'],pair['second_tick'],pair['first_ids'])
-    b=side(second_notes,pair['second_tick'],pair['first_tick'],pair['second_ids'])
+                        'inter_attack_ticks':t-p['onset_tick']}
+        motions[t]=motion
+    return {'held':held,'motions':motions,'notes':{n['id']:n for n in notes}}
+
+
+def polyphonic_context(pair,first,second):
+    """Contextualize a candidate without assuming voice or gesture identity."""
+    def side(evidence,own,other,ids):
+        return {'attack_keys':sorted(evidence['notes'][uid]['midi_key'] for uid in ids),
+                'held_ids_at_other_attack':evidence['held'].get(other),
+                'previous_singleton_motion':evidence['motions'].get(own)}
+    a=side(first,pair['first_tick'],pair['second_tick'],pair['first_ids'])
+    b=side(second,pair['second_tick'],pair['first_tick'],pair['second_ids'])
     x,y=a['previous_singleton_motion'],b['previous_singleton_motion']
     relation=None
     if x is not None and y is not None:
@@ -154,6 +171,12 @@ def polyphonic_context(pair,first_notes,second_notes,gates):
                   'same_direction' if u*v>0 else 'opposite_direction')
     return {'first':a,'second':b,'local_motion_relation':relation,
             'gesture_identity':'unresolved'}
+
+
+def held_against_attacks(attacks,other):
+    """One layer attacks while another holds keys: no paired attack required."""
+    return [{'attack_tick':t,'attack_ids':ids,'other_held_ids':other['held'][t]}
+            for t,ids in attacks if other['held'].get(t)]
 
 
 def partial_layer_contexts(features):
@@ -172,6 +195,11 @@ def partial_layer_contexts(features):
     for key,ns in layers.items():
         ns.sort(key=lambda n:(n['onset_tick'],n['id']))
         ordered[key]=[n['onset_tick'] for n in ns]
+    pitched={}
+    if gm:
+        # One sweep per pitched layer over actual pitched attack dates.
+        all_dates={n['onset_tick'] for k,ns in layers.items() if k[1]!=9 for n in ns}
+        pitched={k:pitched_layer_evidence(ns,all_dates,gates) for k,ns in layers.items() if k[1]!=9}
     for span in measure_grid(features):
         if span['partial']:continue
         start,end=span['span_ticks']
@@ -182,8 +210,15 @@ def partial_layer_contexts(features):
             dates=defaultdict(list)
             for n in ns[a:z]:dates[n['onset_tick']].append(n['id'])
             local[k]=sorted(dates.items())
-        for ka,kb in combinations(sorted(local),2):
-            a,b=local[ka],local[kb]
+        # Include pitched layers holding across a measure with no new attack.
+        active_keys=set(local)
+        if pitched and gates:
+            query={t for k,ds in local.items() if k in pitched for t,_ in ds}
+            active_keys.update(k for k,e in pitched.items() if any(e['held'].get(t) for t in query))
+        for ka,kb in combinations(sorted(active_keys),2):
+            a,b=local.get(ka,[]),local.get(kb,[])
+            if not a and not b:continue
+            if (not a or not b) and not (ka in pitched and kb in pitched):continue
             exact=exact_coincidences(a,b)
             shared=shared_date_slots(a,b,start,Fraction(ppq,4))
             alternatives=[]
@@ -196,15 +231,17 @@ def partial_layer_contexts(features):
                             p['lag_us']=rational(clock.between(p['first_tick'],p['second_tick'])) if clock else None
                     alternatives.append(q)
             # Literal pitched-layer context only under GM1 (channel 9 excluded).
-            contexts=[]
-            if gm and ka[1]!=9 and kb[1]!=9:
+            contexts=[];holds=None
+            if ka in pitched and kb in pitched:
+                holds={'first_attacks_against_second_holds':held_against_attacks(a,pitched[kb]),
+                       'second_attacks_against_first_holds':held_against_attacks(b,pitched[ka])} if gates else None
                 q=alternatives[-1]
                 for p in q.get('possible_pairs',[]):
                     if p['forced_in_all_optima']:
                         contexts.append({'first_ids':p['first_ids'],'second_ids':p['second_ids'],
-                                         **polyphonic_context(p,layers[ka],layers[kb],gates)})
+                                         **polyphonic_context(p,pitched[ka],pitched[kb])})
             yield {'kind':'partial_layer_correspondence','span_ticks':[start,end],
                    'signature':span['signature'],'source_layers':[list(ka),list(kb)],
                    'exact_date_relation':exact,'shared_sixteenth_slots':shared,
-                   'ordered_alternatives':alternatives,'polyphonic_contexts':contexts,
+                   'ordered_alternatives':alternatives,'polyphonic_contexts':contexts,'independent_held_relations':holds,
                    'gate_pairing_reliable':gates,'source_partition':'raw_channel9_key_or_track_channel'}
