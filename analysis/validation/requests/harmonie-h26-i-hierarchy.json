@@ -1,5 +1,5 @@
 {
-  "purpose": "H26.i : comparer plusieurs partitions candidates de phrase et de prolongation sur entrées existantes, sans test ni génération. Relever preuves formelles indépendantes et retours traversant les coupes.",
+  "purpose": "H26.i : comparer plusieurs partitions candidates de phrase et de prolongation sur entrées existantes, sans test ni génération. Relever preuves formelles indépendantes et retours traversant les coupes. Deuxième exécution après reconnaissance explicite de la route séparée score-counterpoint.",
   "cases": [
     {
       "id": "rameau-3",
