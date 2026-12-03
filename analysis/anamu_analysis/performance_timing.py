@@ -4,6 +4,7 @@ from fractions import Fraction
 from itertools import combinations
 from statistics import median
 from .rhythmic_relations import nearest_grid
+from .phase_trajectories import phase_trajectories
 
 
 def rational(value):
@@ -55,9 +56,11 @@ def timing_profile(attacks, origin, step, slots_per_bar):
     phases = [{'phase_slot': phase, **distribution(offsets(events)),
                'median_velocity': rational(median(Fraction(e['velocity']) for e in events))}
               for phase, events in sorted(by_phase.items())]
-    return {'attack_count': len(attacks), 'assigned': assigned, 'ambiguous': ties,
-            'offset_summary': distribution(offsets(assigned)), 'phase_summaries': phases,
-            'same_key_slot_collisions': collisions}
+    profile = {'attack_count': len(attacks), 'assigned': assigned, 'ambiguous': ties,
+               'offset_summary': distribution(offsets(assigned)), 'phase_summaries': phases,
+               'same_key_slot_collisions': collisions}
+    profile['phase_trajectories'] = phase_trajectories(profile, slots_per_bar)
+    return profile
 
 
 def shared_slot_lags(first, second):
