@@ -59,6 +59,7 @@ from .order_observations import order_observations
 from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
+from .harmonic_reduction import metric_reduction
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -295,9 +296,34 @@ def pitched_segments(features):
     return segments
 
 
+def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_keys, ppq, coordinates):
+    if not frames or not grid:
+        return []
+    row = metric_reduction(frames, attacks, grid, CHORD_TEMPLATES, note_keys=note_keys)
+    # The full window inventory is the evidence; references in the relations
+    # refer to those window indices rather than copying or synthesizing notes.
+    observed = {k:row[k] for k in ('windows','coarsest_supported_partition',
+                                   'return_horizon_windows','structural_rank')}
+    observed.update(coordinate_system=coordinates,ticks_per_quarter=ppq)
+    candidates = {k:row[k] for k in ('edges','projected_six_four_contexts',
+                                     'collection_returns','registered_bass_contexts')}
+    supported = [i for i in row['coarsest_supported_partition']
+                 if row['windows'][i]['support']!='unresolved']
+    candidates['supported_window_indices'] = supported
+    return [finding(detector, "metric_harmonic_reduction", [concept], observed,
+        [min(g[0] for g in grid),max(g[1] for g in grid)],
+        candidates=[candidates] if any(candidates.values()) else [],
+        limits=["accumulated collection is not a simultaneous chord",
+                "declared measure grid and binary subdivisions are search candidates",
+                "no inferred voices, acoustic continuity, unique function or phrase hierarchy",
+                "unresolved windows interrupt functional return search",
+                "bass event intersection is not a proof of continuous holding"])]
+
+
 def tonal_continuation(features):
     result = []
-    for segment in pitched_segments(features):
+    segments = pitched_segments(features)
+    for segment in segments:
         for relation in contextual_relations(segment):
             i = relation["edge_index"]
             indices = {i, i+1}
@@ -323,6 +349,15 @@ def tonal_continuation(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["inversions and ambiguous roots", "harmonic function", "modulation",
                         "formal sequence", "actual voice identity", "acoustic continuity"]))
+    if segments:
+        grid = sorted({tuple(s["span_ticks"])
+                       for r in formal_observations(features, include_partial=True) for s in r["spans"]})
+        notes = [n for n in features["notes"] if n["channel"]!=9
+                 and n["release_tick"] is not None and n["release_tick"]>n["onset_tick"]]
+        result.extend(_metric_reduction_finding("tonal_continuation",
+            "form.harmonic_reduction_metric", [f for seg in segments for f in seg],
+            [(n["onset_tick"],n["midi_key"],n["id"]) for n in notes],grid,
+            {n["id"]:n["midi_key"] for n in notes},features["ticks_per_quarter"],"midi_ticks"))
     return result
 
 
@@ -1335,6 +1370,14 @@ def score_notation_context(report):
         result.append(finding("score_notation_context", "notated_harmonic_context", concepts,
             dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
             candidates=row["candidates"], limits=limits))
+    pitched = [n for n in score["notes"] if n["kind"]=="pitched"]
+    result.extend(_metric_reduction_finding("score_notation_context",
+        "form.written_harmonic_reduction_metric",
+        [dict(f,ids=f["note_ids"]) for f in report["pitched_frames"]],
+        [(n["onset_tick"],n["concert_pitch"]["key"],n["id"]) for n in pitched if n["attack"]],
+        [m["span_ticks"] for m in score["measures"]],
+        {n["id"]:n["concert_pitch"]["key"] for n in pitched},
+        score["ticks_per_quarter"],"score_ticks"))
     for row in report.get("six_four_contexts", []):
         result.append(finding("score_notation_context","notated_six_four_context",
             ["harmony.notated_six_four_context"],{k:v for k,v in row.items() if k!="candidates"},
