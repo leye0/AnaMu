@@ -10,6 +10,7 @@ from pathlib import Path
 from .collection_regions import collection_windows, collection_regions
 from .pitch_support import support_observations
 from .dcml_continuity import dcml_written_continuity
+from .written_layout import dcml_layout
 
 
 def _read(path, required):
@@ -72,6 +73,7 @@ def analyze_dcml_collections(notes_path, measures_path, max_outside=Fraction(1,8
     all_regions = [r for cases in regions.values() for rows in cases.values() for r in rows]
     support = list(support_observations(data['notes'],windows,all_regions,
         lambda n: f"staff:{n['staff']}",True,support_ranges))
+    continuity = dcml_written_continuity(data)
     return {'source': 'DCML note and measure TSV; written segments, not acoustic duration',
         'ticks_per_quarter': data['ticks_per_quarter'],
         'notes_sha256': data['notes_sha256'], 'measures_sha256': data['measures_sha256'],
@@ -79,4 +81,4 @@ def analyze_dcml_collections(notes_path, measures_path, max_outside=Fraction(1,8
         'ordinary_attacks': sum(n['attack'] and not n['grace'] for n in data['notes']),
         'grace_rows': sum(bool(n['grace']) for n in data['notes']),
         'source_note_rows': data['notes'], 'windows': windows, 'regions': regions,
-        'pitch_support': support, 'written_continuity': dcml_written_continuity(data)}
+        'pitch_support': support, 'written_continuity': continuity, 'written_layout': dcml_layout(data, continuity)}
