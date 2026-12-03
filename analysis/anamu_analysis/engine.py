@@ -156,7 +156,8 @@ def markdown_report(report):
             continue
         start, end = observation["observed"]["figure_span_ticks"]
         for candidate in observation["candidate_interpretations"]:
-            lines.append(f"- Ticks {start}–{end}: {candidate['explanation']} (lecture candidate).")
+            description = candidate.get("explanation") or candidate.get("relation", "relation harmonique non libellée")
+            lines.append(f"- Ticks {start}–{end}: {description} (lecture candidate).")
     lines += ["", "## Dominantes et continuations tonales candidates", ""]
     names = ("do", "do♯/ré♭", "ré", "ré♯/mi♭", "mi", "fa", "fa♯/sol♭", "sol", "sol♯/la♭", "la", "la♯/si♭", "si")
     labels = {"dominant_target_arrival_candidate": "arrivée compatible avec la cible",
