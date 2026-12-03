@@ -64,6 +64,7 @@ from .terminal_directions import terminal_dominant_contexts, contrasting_termina
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
+from .motif_sequence_paths import sequence_context, summarize_sequences
 from .subject_relations import entry_coverage
 from .opening_relations import opening_extent_candidates
 from .counterpoint_associations import counterpoint_associations
@@ -994,6 +995,14 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual phrase boundaries", "half cadence at midpoint", "thematic identity",
                         "historical style", "complete formal taxonomy", "global tonality"]))
+        for report in sequence_context(list(lines.items()), frames):
+            summary = summarize_sequences(report)
+            candidates = [report] if report.get('paths') else []
+            result.append(finding("formal_context", "free_cell_sequence_paths", ["motif.adjacent_cell_sequence"] if candidates else [],
+                summary, [0,features["end_tick"]], candidates=candidates,
+                limits=["encoded line and exact relative attack dates; no inferred voice or perceptual boundaries",
+                        "bounded gap search; two-attack cells are weak evidence; blocked is not absence",
+                        "harmonic sequence, modulation, causal development and formal function not established"]))
         for relation in sequence_observations(frames, lines, features, SCALES):
             result.append(finding("formal_context", "adjacent_cell_sequence", ["motif.adjacent_cell_sequence"],
                 relation, relation["span_ticks"], candidates=[relation],

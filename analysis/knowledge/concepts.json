@@ -2628,7 +2628,7 @@
       "limits": [
         "Cellules d'une mesure alignées sur une signature déclarée, comparaisons sur les temps ou demi-temps encodés, au moins trois attaques sélectionnées non constantes. Une mesure terminale partielle garde sa borne réelle et nominale. Retours interrompus : au moins trois occurrences, deux cellules intercalaires au plus par lien ; fragmentation : préfixe ou suffixe propre d'une fenêtre précédente d'une ou deux mesures, puis reprise de la cellule. Les limites de la recherche et les cellules intercalaires sont déclarées.",
         "Le déplacement diatonique est évalué dans des gammes candidates associées à des arrivées de septième de dominante dans la même région métrique; la référence peut être éloignée, ne constitue pas une clé établie.",
-        "Les attaques intercalaires, sonorités initiales et identifiants de notes restent disponibles. Une cellule de trois attaques ou un déplacement isolé ne prouve pas une séquence harmonique, une modulation ni une identité thématique."
+        "Les attaques intercalaires, sonorités initiales et identifiants de notes restent disponibles. Une cellule de trois attaques ou un déplacement isolé ne prouve pas une séquence harmonique, une modulation ni une identité thématique. Route sans grille : cellules de 2 à 32 attaques par défaut (paramétrables), toutes phases, dates relatives exactes, chemins adjacents maximaux et plus proche retour disjoint à huit attaques intercalaires au plus; fragmentation entre parcours répétés par sous-fenêtres propres. Deux attaques donnent une preuve d'identité faible. Les budgets bloquent explicitement la recherche."
       ],
       "detectors": [
         "formal_context"
@@ -6076,7 +6076,7 @@
       "limits": [
         "Lecteur kern restreint, lignes explicites, accords barrières ; intervalles diatoniques tirés de la graphie, non d'une tonalité supposée. Pas de recherche à travers les accords ni de correspondance MIDI-partition.",
         "Deux axes affines indépendants, fenêtres de 4 à 32 attaques par défaut et mêmes budgets que la découverte MIDI ; les résidus chromatiques et l'appartenance exacte restent observables. Les familles fermées sont relatives à l'étendue de recherche, non aux limites d'un sujet.",
-        "Pas d'insertion, d'omission ou de rétrograde dans l'appartenance ; absence de hiérarchie perceptive, fonction formelle, interprétation causale ou historique."
+        "Pas d'insertion, d'omission ou de rétrograde dans l'appartenance ; absence de hiérarchie perceptive, fonction formelle, interprétation causale ou historique. Route complémentaire de séquences exactes sur tous les départs et tailles 2–32 par défaut : axes écrits et chromatiques séparés, retours interrompus bornés, graphe de fragmentation à étendues décroissantes, sonorités d'appui. Pas de causalité ni de marche harmonique déduite."
       ],
       "detectors": [
         "score_motif_context"

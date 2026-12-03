@@ -5,6 +5,8 @@ from .motif_family_variants import bridge_families, summarize_bridges, has_bridg
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
+from .motif_sequence_paths import sequence_context, summarize_sequences
+from .score_tonal_context import written_frames
 
 
 def _summary(report):
@@ -54,6 +56,9 @@ def score_motif_context(score):
     for report in score_direct_transposition_reports(score):
         result.append(observation('notated_direct_transpositions',summarize_transpositions(report),
                      [report] if report.get('pairs') else [],'motif.notated_direct_pitch_transposition'))
+    for report in sequence_context(runs, written_frames(score['spines']), ('midi_key','diatonic_index')):
+        result.append(observation('notated_cell_sequence_paths',summarize_sequences(report),
+                      [report] if report.get('paths') else [],'motif.notated_family_axes'))
     return result
 
 
@@ -73,4 +78,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'sparse_variants':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[5:7])},
                        'transformation_networks':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[7:9])},
                        'direct_transpositions':{o['observed']['axis']:o['observed'] for o in observations[9:11]},
+                       'cell_sequences':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_cell_sequence_paths'},
                        'complete_piece_analysis':False}}
