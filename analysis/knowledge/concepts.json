@@ -1710,6 +1710,66 @@
       ]
     },
     {
+      "id": "rhythm.contextual_pulse_evidence",
+      "name": "Grilles de pulsation conditionnelles, preuves inter-couches et phase",
+      "definition": "Évaluer une période et une phase explicites par les attaques réellement observées, les positions non articulées, le pas attesté et le relief strict ; comparer les phases d'une même période par inclusion des ensembles de preuves, et suivre un flux régulier au-delà des barres sans inférer une battue perçue.",
+      "question": "Quels niveaux et phases sont articulés ou simplement compatibles ? Quelles phases disposent de preuves non dominées dans les couches sources et quel flux conserve sa phase absolue alors que les barres se déplacent ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Apprentissage 1 — un nombre de coups n'indique pas quelle pulsation est interne",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Apprentissage 2 — le métronome ne doit pas être pris pour le premier temps de la musique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-3 — trois phases du même 3:2 : coïncidence au début, au milieu, aucune",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-5 — ôter le clic sans ôter le temps",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "C-7 — un 4/4 explicitement noté avec un cycle concurrent de trois noires",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "heading": "Six croches deux reliefs",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes /4 et /8 du pont rythmique ; période entière candidate issue des subdivisions usuelles, de 2 à 12 divisions de mesure ou des intervalles adjacents effectivement observés ; au plus une demi-mesure localement, deux positions distinctes minimum.",
+        "Les phases non observées, les positions manquantes et les périodes compatibles mais sans pas articulé ne prouvent aucun événement. Une grille complète d'occupation peut être un sous-ensemble du flux dense, sans accent différentiel.",
+        "Départage des phases à période identique par inclusion des ensembles de preuves, non comparaison perceptive des vitesses ni vote des instruments. Les sources ne sont pas supposées indépendantes statistiquement. Relation de réseaux infinie, non preuve de coïncidence dans une fenêtre.",
+        "Flux flottants exacts de trois attaques consécutives ou davantage, période inférieure à la barre et non diviseur de celle-ci ; aucune extrapolation hors flux, aucun pont à travers une mesure absente, pas de dérive continue ni de retour humain après silence.",
+        "Ticks uniquement ; le changement de durée physique dépend de l'horloge. Aucune battue intérieure, identification de geste ni attribution stylistique."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.competing_pulse_levels",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.reference_projection",
+        "rhythm.layer_pulse_relation",
+        "rhythm.metric_clock_relation"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",

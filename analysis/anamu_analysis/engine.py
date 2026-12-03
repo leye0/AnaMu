@@ -374,6 +374,27 @@ def markdown_report(report):
                 lines.append(f"  - Partages nominaux de noire : {ratios or 'aucune paire ancrée'} ; "
                              f"grilles exactes informatives {exact} ; cellules entièrement occupées {full}. "
                              "Aucune écriture de tuplet ni sensation de swing inférée.")
+    lines += ["", "## Pulsation conditionnelle : phases et preuves entre couches", ""]
+    for observation in report["observations"]:
+        row = observation["observed"]
+        if observation["kind"] == "contextual_pulse_grid":
+            span = row["span_ticks"]
+            for comparison in row["phase_comparisons"]:
+                maxima = comparison["maximal_evidence_phases"]
+                lines.append(f"- Ticks {span}, période {comparison['period_ticks']} : phases absolues "
+                             f"non dominées par les preuves {maxima} ; aucune battue imposée.")
+            for pair in row["complete_layer_pairs"]:
+                a,b = (row["layers"][i]["source_layer"] for i in pair["layer_indices"])
+                lines.append(f"  - Couches {a} / {b} : grilles complètes communes "
+                             f"{pair['common_complete_lattices']}, relations possibles {pair['possible_relations']}.")
+        elif observation["kind"] == "contextual_phase_change":
+            lines.append(f"- Ticks {row['span_ticks']}, couche {row['source_layer']} : "
+                         f"changements de phases absolues {row['changes']}.")
+        elif observation["kind"] == "floating_pulse_run":
+            phases = [p["local_phase_ticks"] for p in row["measure_phases"]]
+            lines.append(f"- Ticks {row['span_ticks']}, période observée {row['period_ticks']}, "
+                         f"phases relatives aux barres {phases} ; retour arithmétique après "
+                         f"{row['phase_repeat_measures']} mesures, pas de projection au-delà du flux.")
     lines += ["", "## Subdivision stable et changements de lecture", ""]
     for observation in report["observations"]:
         if observation["kind"] != "stable_surface_pulse_readings":
