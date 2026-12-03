@@ -7534,6 +7534,70 @@
         "motif.notated_direct_pitch_transposition",
         "motif.notated_thematic_variants"
       ]
+    },
+    {
+      "id": "form.harmonic_register_continuity",
+      "name": "Continuité de registre et échanges harmoniques sur événements MIDI",
+      "definition": "Un déplacement d'octave sur une ligne explicite, un échange réciproque de notes entre deux lignes et un relais à travers des silences écrits sont trois relations distinctes. La compatibilité harmonique, les graphies, les événements tenus et les doublures concurrentes étayent ou limitent une lecture de continuité sans inventer une voix structurelle.",
+      "question": "Quelles continuités de registre ou de parties sont étayées par les appuis et les événements observés, et lesquelles restent de simples redistributions ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q3 — Transfert de registre, voix échangées et continuité sous changement de texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tranches contiguës et correspondances explicites non ambiguës. Déplacement d'octave sur tranches adjacentes, collection harmonique exacte aux deux extrémités et fond stationnaire; distinguer tenue et réattaque.",
+        "Échange réciproque de deux classes distinctes, mouvements contraires, appuis de même collection exacte, horizon de huit tranches et chemins de deux à cinq événements, conjoints monotones s'ils comportent des intermédiaires. Les doublures externes et contradictions de graphie restent des lectures ambiguës; les alternatives temporelles sont gardées. Ce n'est pas le contrepoint renversable.",
+        "Relais écrit : départ et entrée contigus de même classe, vrais silences dans la partie réceptrice avant et dans la partie sortante après, unicité de la classe aux extrémités et au moins un événement ou une chaîne de liaison écrite tenu en arrière-plan. Les collections avant/après peuvent différer. Ne pas déduire les silences écrits d'un MIDI ni l'identité instrumentale d'une adresse de ligne.",
+        "Aucun choix de voix structurelle, de prolongation, de phrase, de style ou de continuité perceptive certifié; relais chevauchants, mélodiques à classes différentes et appuis hors des conditions restent ouverts."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "tonal_continuation"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "form.harmonic_return_context"
+      ],
+      "distinguish_from": [
+        "form.harmonic_reduction_metric"
+      ]
+    },
+    {
+      "id": "form.written_harmonic_register_continuity",
+      "name": "Continuité de registre, échanges et relais harmoniques écrits",
+      "definition": "Un déplacement d'octave sur une ligne explicite, un échange réciproque de notes entre deux lignes et un relais à travers des silences écrits sont trois relations distinctes. La compatibilité harmonique, les graphies, les événements tenus et les doublures concurrentes étayent ou limitent une lecture de continuité sans inventer une voix structurelle.",
+      "question": "Quelles continuités de registre ou de parties sont étayées par les appuis et les événements observés, et lesquelles restent de simples redistributions ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q3 — Transfert de registre, voix échangées et continuité sous changement de texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tranches contiguës et correspondances explicites non ambiguës. Déplacement d'octave sur tranches adjacentes, collection harmonique exacte aux deux extrémités et fond stationnaire; distinguer tenue et réattaque.",
+        "Échange réciproque de deux classes distinctes, mouvements contraires, appuis de même collection exacte, horizon de huit tranches et chemins de deux à cinq événements, conjoints monotones s'ils comportent des intermédiaires. Les doublures externes et contradictions de graphie restent des lectures ambiguës; les alternatives temporelles sont gardées. Ce n'est pas le contrepoint renversable.",
+        "Relais écrit : départ et entrée contigus de même classe, vrais silences dans la partie réceptrice avant et dans la partie sortante après, unicité de la classe aux extrémités et au moins un événement ou une chaîne de liaison écrite tenu en arrière-plan. Les collections avant/après peuvent différer. Ne pas déduire les silences écrits d'un MIDI ni l'identité instrumentale d'une adresse de ligne.",
+        "Aucun choix de voix structurelle, de prolongation, de phrase, de style ou de continuité perceptive certifié; relais chevauchants, mélodiques à classes différentes et appuis hors des conditions restent ouverts."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "form.harmonic_register_continuity",
+        "form.written_harmonic_reduction_metric"
+      ]
     }
   ]
 }
