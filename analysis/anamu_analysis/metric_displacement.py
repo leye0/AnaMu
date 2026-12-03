@@ -188,6 +188,54 @@ def displacement_observations(features):
                        'readings':readings}
 
 
+def ornament_accent_evidence(a, b, c, candidate, notes, rank_lookup):
+    """Describe the physical commands and metric relation, not heard accent.
+
+    Compare ranks only within a single unchanged explicit hierarchy. Do not
+    combine independent choices across windows into a fictitious reading.
+    The bass-relative frame change is not a classification of tonal function.
+    """
+    patient = notes[candidate['note_ids'][1]]
+    resolution = notes[candidate['note_ids'][2]]
+    line = candidate['upper_line']
+    onset, dissonance, arrival = patient['onset_tick'], b['span'][0], c['span'][0]
+    # A frame may change because of release rather than an attack.
+    def event(frame, tick):
+        ids = list(frame['line_note_ids'].values())
+        attacks = [uid for uid in ids if notes[uid]['onset_tick'] == tick]
+        return {'tick': tick, 'active_note_ids': ids, 'attacking_note_ids': attacks,
+                'patient_attacks': frame['line_note_ids'][line] in attacks,
+                'distinct_active_pitches': sorted(set(frame['lines'].values()))}
+    rb, rc = rank_lookup(dissonance), rank_lookup(arrival)
+    def key(r):
+        return (tuple(r['slot_strengths']), r['conventional_for_signature'],
+                r['meter_region_anchor_tick'])
+    end = {key(r):r for r in rc}
+    comparisons = []
+    for r in rb:
+        q = end.get(key(r))
+        if q is None:
+            continue
+        delta = q['strength'] - r['strength']
+        comparisons.append({'slot_strengths':r['slot_strengths'],
+            'conventional_for_signature':r['conventional_for_signature'],
+            'meter_region_anchor_tick':r['meter_region_anchor_tick'],
+            'dissonance_strength':r['strength'], 'resolution_strength':q['strength'],
+            'relation':'resolution_weaker' if delta<0 else
+                       'resolution_stronger' if delta>0 else 'equal_rank'})
+    return {'preparation_frame':event(a,a['span'][0]),
+            'dissonance_frame':event(b,dissonance), 'resolution_frame':event(c,arrival),
+            'patient_held_at_dissonance':onset<dissonance,
+            'patient_velocity':patient['velocity'], 'resolution_velocity':resolution['velocity'],
+            'velocity_delta_resolution_minus_dissonant_note':resolution['velocity']-patient['velocity'],
+            'dissonance_frame_ticks':b['span'][1]-dissonance,
+            'resolution_frame_ticks':c['span'][1]-arrival,
+            'patient_ticks_before_dissonance':dissonance-onset,
+            'metric_rank_comparisons':comparisons,
+            'perceived_accent':{'status':'unknown','requires':'listener_evidence',
+                'reason':'metric rank, attack commands, velocity and frame duration are distinct proxies'}}
+
+
 def ornament_metric_context(segments, features, profiles):
     """Relate the existing contrapuntal candidates to fine metric readings.
 
@@ -202,6 +250,7 @@ def ornament_metric_context(segments, features, profiles):
     windows=sorted(by_window)
     starts=[w[0] for w in windows]
     notes={n['id']:n for n in features['notes']}
+    meter_anchors=sorted({s['tick'] for s in features['time_signature_events']})
     step=Fraction(features['ticks_per_quarter'],4)
     if step<=0:
         return
@@ -212,7 +261,11 @@ def ornament_metric_context(segments, features, profiles):
         pos=Fraction(tick-windows[i][0])/step
         if pos.denominator!=1:
             return []
+        anchor_index=bisect_right(meter_anchors,tick)-1
+        if anchor_index<0:
+            return []
         return [{'slot_strengths':list(levels),'conventional_for_signature':conv,
+                 'meter_region_anchor_tick':meter_anchors[anchor_index],
                  'slot':int(pos),'strength':levels[int(pos)]}
                 for levels,conv in sorted(by_window[windows[i]].items())]
     for segment in segments:
@@ -227,4 +280,5 @@ def ornament_metric_context(segments, features, profiles):
                        'candidate':candidate,'dissonant_note_attack_tick':note['onset_tick'],
                        'dissonance_tick':tick,'resolution_tick':c['span'][0],
                        'attack_ranks':ranks(note['onset_tick']),
-                       'dissonance_ranks':ranks(tick),'resolution_ranks':ranks(c['span'][0])}
+                       'dissonance_ranks':ranks(tick),'resolution_ranks':ranks(c['span'][0]),
+                       'accent_evidence':ornament_accent_evidence(a,b,c,candidate,notes,ranks)}
