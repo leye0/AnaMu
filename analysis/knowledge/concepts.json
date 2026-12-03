@@ -7625,8 +7625,9 @@
         }
       ],
       "limits": [
-        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "Fenêtres libres contiguës disjointes : comparaison maximale R/RI sans plafond de longueur supplémentaire, par trois bases indépendantes ; ancien relevé borné conservé. Permutations de 4–12 attaques par défaut, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
         "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Permutations rythmiques indépendantes : multiensembles proportionnels des durées de touche et des écarts d'attaque, exclusion des ordres direct et renversé sur chaque base ; preuve conjointe hauteur/durée pour les opérateurs de permutation de hauteur. Pas de bijection unique pour les répétitions.",
         "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
         "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
       ],
@@ -7668,8 +7669,9 @@
         }
       ],
       "limits": [
-        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "Fenêtres libres contiguës disjointes : comparaison maximale R/RI sans plafond de longueur supplémentaire, par trois bases indépendantes ; ancien relevé borné conservé. Permutations de 4–12 attaques par défaut, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
         "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Permutations rythmiques indépendantes : multiensembles proportionnels des durées de touche et des écarts d'attaque, exclusion des ordres direct et renversé sur chaque base ; preuve conjointe hauteur/durée pour les opérateurs de permutation de hauteur. Pas de bijection unique pour les répétitions.",
         "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
         "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
       ],
@@ -7712,6 +7714,7 @@
       "limits": [
         "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
         "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Comparaison aux frontières proposées indépendamment : grille écrite/métrique, intervalles entre arrivées candidates, ou fenêtres explicites munies d'une provenance et d'un rôle fourni. Les portes coupant la frontière et les fenêtres traversant plusieurs runs sont exclues ; relations maximales de tête/queue, troncatures et divergences relatives à la fenêtre. Pas de verdict de phrase ou de rôle formel déduit.",
         "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
         "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
       ],
@@ -7755,6 +7758,7 @@
       "limits": [
         "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
         "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Comparaison aux frontières proposées indépendamment : grille écrite/métrique, intervalles entre arrivées candidates, ou fenêtres explicites munies d'une provenance et d'un rôle fourni. Les portes coupant la frontière et les fenêtres traversant plusieurs runs sont exclues ; relations maximales de tête/queue, troncatures et divergences relatives à la fenêtre. Pas de verdict de phrase ou de rôle formel déduit.",
         "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
         "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
       ],

@@ -8,6 +8,8 @@ from .motif_direct_transpositions import score_direct_transposition_reports, sum
 from .motif_sequence_paths import sequence_context, summarize_sequences
 from .motif_piecewise import piecewise_relations, summarize_piecewise
 from .motif_order_extents import discover_order_extents, summarize_order_extents
+from .motif_long_order import maximal_retrogrades, rhythmic_permutation_search, summarize_long_order
+from .motif_boundary_context import boundary_spans, boundary_extent_context, summarize_boundary_extents
 from .score_tonal_context import written_frames
 from .grouped_entry_relations import attack_positions
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
@@ -77,6 +79,24 @@ def score_motif_context(score):
         evidence=[ordered] if any(ordered.get(k) for k in ('reversals','permutations','extent_relations')) else []
         result.append(observation('notated_order_rewriting' if order else 'notated_extent_alternatives',
                     summarize_order_extents(ordered),evidence,'motif.notated_ordered_rewriting' if order else 'motif.notated_free_extent_alternatives'))
+    for axis in ('midi_key','diatonic_index','pitch_class'):
+        retro=maximal_retrogrades(runs,axis,minimum)
+        result.append(observation('notated_maximal_retrogrades',summarize_long_order(retro),
+                    [retro] if retro.get('relations') else [],'motif.notated_ordered_rewriting'))
+    rhythm=rhythmic_permutation_search(runs,minimum,max(12,minimum))
+    result.append(observation('notated_rhythmic_permutations',summarize_long_order(rhythm),
+                [rhythm] if rhythm.get('relations') else [],'motif.notated_ordered_rewriting'))
+    boundary_windows=list(score.get('motif_boundary_windows',[]))
+    bar_ticks=[b['tick'] for b in score.get('barlines',[])]
+    if bar_ticks:
+        boundary_windows.extend(boundary_spans([0,*bar_ticks,score['end_tick']],'written_bar',max_intervals=2))
+    if arrival_ticks:
+        boundary_windows.extend(boundary_spans([0,*arrival_ticks,score['end_tick']],
+                                               'cadential_candidate_interval',max_intervals=2))
+    for axis in ('midi_key','diatonic_index'):
+        bounded=boundary_extent_context(runs,boundary_windows,axis,minimum,arrival_ticks,frames)
+        result.append(observation('notated_boundary_extent_alternatives',summarize_boundary_extents(bounded),
+                    [bounded] if bounded.get('relations') else [],'motif.notated_free_extent_alternatives'))
     imitation=autonomous_imitations({line:list(attack_positions(events)) for line,events in score['spines'].items()},frames=frames)
     attach_arrival_context(imitation,frames,cadential_arrivals(frames))
     result.append(observation('notated_autonomous_imitations',summarize_imitations(imitation),
@@ -105,4 +125,7 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'piecewise_transformations':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_piecewise_transformations'},
                        'ordered_rewriting':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_order_rewriting'},
                        'extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_extent_alternatives'},
+                       'maximal_retrogrades':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_maximal_retrogrades'},
+                       'rhythmic_permutations':next(o['observed'] for o in observations if o['kind']=='notated_rhythmic_permutations'),
+                       'boundary_extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_boundary_extent_alternatives'},
                        'complete_piece_analysis':False}}

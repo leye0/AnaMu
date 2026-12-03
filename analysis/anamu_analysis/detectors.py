@@ -74,6 +74,8 @@ from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
 from .motif_piecewise import piecewise_relations, summarize_piecewise
 from .motif_order_extents import discover_order_extents, summarize_order_extents
+from .motif_long_order import maximal_retrogrades, rhythmic_permutation_search, summarize_long_order
+from .motif_boundary_context import boundary_spans, boundary_extent_context, summarize_boundary_extents
 from .subject_relations import entry_coverage
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_relations import opening_extent_candidates
@@ -1055,6 +1057,41 @@ def motif_family_context(features):
             limits=["explicit monophonic runs, independent order and sounding-interval reflection",
                     "multiset alternatives are not ordered identity; no phrase or cadence function inferred",
                     "bounded reversal/permutation search and separately bounded affine extent search"]))
+    for axis in ('midi_key','pitch_class'):
+        retro = maximal_retrogrades(runs,axis)
+        evidence = [retro] if retro.get('relations') else []
+        results.append(finding("motif_family_context","motif_maximal_retrogrades",
+            ["motif.ordered_rewriting"] if evidence else [],summarize_long_order(retro),
+            [0,features["end_tick"]],candidates=evidence,
+            limits=["maximal disjoint reverse windows by independent pitch, attack, and interval bases",
+                    "no fixed attack ceiling; bounded work and evidence; no thematic identity"]))
+    rhythm = rhythmic_permutation_search(runs)
+    evidence = [rhythm] if rhythm.get('relations') else []
+    results.append(finding("motif_family_context","motif_rhythmic_permutations",
+        ["motif.ordered_rewriting"] if evidence else [],summarize_long_order(rhythm),
+        [0,features["end_tick"]],candidates=evidence,
+        limits=["independent gate and onset-gap multisets, rational scaling, nontrivial order",
+                "not a unique editing history; 4–12 attacks by default"]))
+    boundary_windows = list(features.get('motif_boundary_windows',[]))
+    for row in formal_observations(features, include_partial=True):
+        layer=row['source_partition']
+        line=f"track:{layer['track']}:channel:{layer['channel']}"
+        if line not in lines:continue
+        dates=[span['span_ticks'][0] for span in row['spans']]+[row['spans'][-1]['span_ticks'][1]]
+        boundary_windows.extend(boundary_spans(dates,'explicit_meter_grid',line,max_intervals=2))
+    for segment in order_segments:
+        if not segment:continue
+        dates=[segment[a['arrival_index']]['span'][0] for a in cadential_arrivals(segment)]
+        if dates:
+            boundary_windows.extend(boundary_spans([segment[0]['span'][0],*dates,segment[-1]['span'][1]],
+                                                   'cadential_candidate_interval',max_intervals=2))
+    bounded=boundary_extent_context(runs,boundary_windows,arrivals=order_arrivals,frames=order_frames)
+    evidence=[bounded] if bounded.get('relations') else []
+    results.append(finding("motif_family_context","motif_boundary_extent_alternatives",
+        ["motif.free_extent_alternatives"] if evidence else [],summarize_boundary_extents(bounded),
+        [0,features["end_tick"]],candidates=evidence,
+        limits=["independently supplied bounds, complete gates, no crossing run barrier",
+                "candidate arrivals and explicit roles do not establish phrase functions"]))
     network = transformation_network(report, bridges, sparse, runs,
                                      frames=[frame for segment in pitched_segments(features) for frame in segment])
     evidence = [network] if network.get('edges') else []

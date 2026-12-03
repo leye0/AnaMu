@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations
+from .motif_long_order import rhythmic_permutation
 
 
 def rat(x):
@@ -61,6 +62,7 @@ def compare_permutation(a,b,axis='midi_key'):
             direct=lcs(z,y);back=[[n-1-i,j] for i,j in lcs(z[::-1],y)]
             result.append(dict(sign=sign,offset=c,exact_forward=z==y,exact_reverse=z[::-1]==y,
                 ordered_witness=direct,reversed_witness=back,
+                rhythm= rhythmic_permutation(a,b,axis,sign,c),
                 pitch_groups=[dict(pitch=k,source_offsets=[i for i,v in enumerate(z) if v==k],response_offsets=[i for i,v in enumerate(y) if v==k]) for k in sorted(set(y))]))
     return result
 
