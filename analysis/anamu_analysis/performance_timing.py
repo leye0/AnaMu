@@ -5,6 +5,7 @@ from itertools import combinations
 from statistics import median
 from .rhythmic_relations import nearest_grid
 from .phase_trajectories import phase_trajectories
+from .grid_projection import grid_resolutions
 
 
 def rational(value):
@@ -142,4 +143,5 @@ def performance_timing_observations(features):
             yield {'span_ticks': [start, end], 'signature': [n, d],
                    'grid_step_ticks': rational(step), 'grid_origin_tick': start,
                    'source_layer': {'track': track, 'channel': channel},
-                   'profile': profile, 'raw_key_profiles': keys, 'raw_key_lags': lags}
+                   'profile': profile, 'raw_key_profiles': keys, 'raw_key_lags': lags,
+                   'competing_grid_resolutions': grid_resolutions(notes, start, ppq)}
