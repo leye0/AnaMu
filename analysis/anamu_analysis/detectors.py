@@ -1328,6 +1328,11 @@ def score_notation_context(report):
         result.append(finding("score_notation_context", "notated_harmonic_context", concepts,
             dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
             candidates=row["candidates"], limits=limits))
+    for row in report.get("six_four_contexts", []):
+        result.append(finding("score_notation_context","notated_six_four_context",
+            ["harmony.notated_six_four_context"],{k:v for k,v in row.items() if k!="candidates"},
+            candidates=row["candidates"],limits=limits+["chromatic compatibility is not written spelling",
+                "written interval paths do not establish cadential function","score ticks are not MIDI performance ticks"]))
     for row in report["enharmonic_groups"]:
         result.append(finding("score_notation_context","notated_enharmonic_contrast",
             ["harmony.notated_enharmonic_context"], row,limits=limits))
