@@ -72,6 +72,7 @@ from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
 from .motif_piecewise import piecewise_relations, summarize_piecewise
+from .motif_order_extents import discover_order_extents, summarize_order_extents
 from .subject_relations import entry_coverage
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_relations import opening_extent_candidates
@@ -1020,6 +1021,19 @@ def motif_family_context(features):
         candidates=evidence, limits=["maximal absolute interval matches, signed segments and independent temporal scales",
             "one-gap or one-interval segments are local evidence, not thematic units",
             "ordinal attack mapping, no inferred edits or thematic identity"]))
+    order_segments = list(pitched_segments(features))
+    order_frames = [frame for segment in order_segments for frame in segment]
+    order_arrivals = [segment[a['arrival_index']]['span'][0] for segment in order_segments for a in cadential_arrivals(segment)]
+    for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
+        ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
+                                         include_order=order,include_extents=extents)
+        evidence = [ordered] if any(ordered.get(k) for k in ('reversals','permutations','extent_relations')) else []
+        results.append(finding("motif_family_context", "motif_order_rewriting" if order else "motif_extent_alternatives",
+            ["motif.ordered_rewriting" if order else "motif.free_extent_alternatives"] if evidence else [],
+            summarize_order_extents(ordered), [0,features["end_tick"]], candidates=evidence,
+            limits=["explicit monophonic runs, independent order and sounding-interval reflection",
+                    "multiset alternatives are not ordered identity; no phrase or cadence function inferred",
+                    "bounded reversal/permutation search and separately bounded affine extent search"]))
     network = transformation_network(report, bridges, sparse, runs,
                                      frames=[frame for segment in pitched_segments(features) for frame in segment])
     evidence = [network] if network.get('edges') else []
