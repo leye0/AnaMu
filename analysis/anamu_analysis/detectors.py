@@ -79,6 +79,7 @@ from .imitative_answers import autonomous_imitations, summarize_imitations, atta
 from .opening_relations import opening_extent_candidates
 from .counterpoint_associations import counterpoint_associations
 from .score_entries import score_entry_context
+from .score_counterpoint import score_counterpoint_context
 from .harmonic_sequences import harmonic_sequence_candidates
 from .collection_regions import collection_regions, midi_collection_windows
 from .pitch_support import support_observations
@@ -1733,6 +1734,7 @@ DETECTORS = {
     "jazz_voicing_context": jazz_voicing_context,
     "pitch_collection_context": pitch_collection_context, "pitch_paired_context": pitch_paired_context,
     "score_entry_context": score_entry_context,
+    "score_counterpoint_context": score_counterpoint_context,
     "event_inventory": event_inventory, "sonority_candidates": sonority_candidates,
     "contextual_six_four": contextual_six_four, "tonal_continuation": tonal_continuation, "chromatic_context": chromatic_context, "tonal_context": tonal_context, "contrapuntal_context": contrapuntal_context, "cross_line_melodic": cross_line_melodic, "cadential_context": cadential_context, "rhythmic_context": rhythmic_context, "pulse_context": pulse_context, "clock_context": clock_context, "formal_context": formal_context,
     "memory_context": memory_context, "relational_memory_context": relational_memory_context,
@@ -1750,6 +1752,9 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            continue
+        if name == "score_counterpoint_context":
+            execution.append({"id": name, "status": "blocked", "reason": "Written contrapuntal spines require the score-counterpoint command"})
             continue
         if name == "spectral_voicing_context" and (spectral_voicing is None or not any(
                 row['status']=='conditional_model' for s in spectral_voicing['scenarios']
