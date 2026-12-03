@@ -75,6 +75,9 @@ def main(argv=None):
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
     notation.add_argument("--midi-profile", choices=["gm1"])
+    notation.add_argument("--attack-tolerance", default="1/16", help="Conditional symmetric attack window in quarter notes (fraction)")
+    notation.add_argument("--attack-offset", default="0", help="Declared constant MIDI minus score shift in quarter notes")
+    notation.add_argument("--offset-radius", default="1/2", help="Radius of candidate exact shifts in quarter notes")
     notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
     audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
     audio.add_argument("audio", type=Path)
@@ -180,7 +183,8 @@ def main(argv=None):
             from .midi_io import read_midi
             if args.midi and args.midi_profile != "gm1":
                 raise ValueError("Explicit --midi-profile gm1 required with --midi")
-            report = analyze_score_notation(args.score, read_midi(args.midi,"gm1") if args.midi else None)
+            report = analyze_score_notation(args.score, read_midi(args.midi,"gm1") if args.midi else None,
+                tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius)
             out = output_directory(args.out,args.repo)
             write_json(out / "report.json",report)
             print(json.dumps({"written_attacks":sum(n["attack"] for n in report["score"]["notes"]),

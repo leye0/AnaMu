@@ -117,12 +117,15 @@ def offset_hypotheses(score_groups, midi_groups, radius):
     if radius<0:
         raise ValueError('Negative offset radius')
     axes=defaultdict(list)
-    for kind,t,key in midi_groups:
-        axes[kind,key].append(t)
+    for (kind,t,key),rows in midi_groups.items():
+        if rows:
+            axes[kind,key].append(t)
     for ts in axes.values():
         ts.sort()
     scores=defaultdict(int); scores[Fraction(0)]=0
     for (kind,t,key),rows in score_groups.items():
+        if not rows:
+            continue
         ts=axes[kind,key]
         for u in ts[bisect_left(ts,t-radius):bisect_right(ts,t+radius)]:
             scores[u-t]+=min(len(rows),len(midi_groups[kind,u,key]))

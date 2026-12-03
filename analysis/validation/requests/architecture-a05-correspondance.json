@@ -1,5 +1,5 @@
 {
-  "purpose": "A05 : correspondances temporelles dans le moteur réel, études de batterie et analyse générale MTE-1221.",
+  "purpose": "A05 : correspondances temporelles dans le moteur réel, études de batterie et analyse générale MTE-1221. Comparer aussi la fenêtre élargie sur les deux études, sans changer les sources.",
   "cases": [
     {
       "id": "batterie-1-kit-seul",
@@ -89,6 +89,48 @@
       ],
       "report_fields": [
         "summary"
+      ]
+    },
+    {
+      "id": "batterie-1-kit-seul-fenetre-large",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
+        "--midi-profile",
+        "gm1",
+        "--attack-tolerance",
+        "1/2"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks",
+        "midi_alignment.temporal_candidates.by_kind",
+        "midi_alignment.offset_hypotheses.candidates",
+        "midi_alignment.temporal_candidates.quarter_tolerance"
+      ]
+    },
+    {
+      "id": "batterie-2-kit-seul-fenetre-large",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-2.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-2.mid",
+        "--midi-profile",
+        "gm1",
+        "--attack-tolerance",
+        "1/2"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks",
+        "midi_alignment.temporal_candidates.by_kind",
+        "midi_alignment.offset_hypotheses.candidates",
+        "midi_alignment.temporal_candidates.quarter_tolerance"
       ]
     }
   ]
