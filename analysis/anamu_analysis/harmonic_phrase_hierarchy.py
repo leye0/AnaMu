@@ -70,6 +70,28 @@ def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
                 'reference_pc':r.get('reference_pc'),'reference_mode':r.get('reference_mode'),
                 'role_windows_ticks':r.get('role_windows_ticks',[]),
                 'evidence':r})
+    # Match overlapping literal and projected evidence by target, mode and
+    # intersection of both the preparation and destination supports.
+    def support_span(ref):
+        if 'frame_index' in ref:return frames[ref['frame_index']]['span']
+        if 'window_index' in ref:return windows[ref['window_index']]['span_ticks']
+        return cores[ref['core_id']]['span_ticks']
+    def intersects(x,y):return x[0]<y[1] and y[0]<x[1]
+    linked=[]
+    literals=defaultdict(list)
+    for a in arrivals:
+        if a['source']=='literal_cadential_shape':
+            literals[a['target_pc']].append(a)
+    for p in arrivals:
+        if p['source']=='literal_cadential_shape':continue
+        for l in literals[p['target_pc']]:
+            if (set(p['modes'])&set(l['modes'])
+                    and intersects(support_span(p['anchor']),support_span(l['anchor']))
+                    and intersects(support_span(p['destination']),support_span(l['destination']))):
+                linked.append({'literal_id':l['id'],'projected_id':p['id'],
+                    'same_cut_tick':l['candidate_cut_tick']==p['candidate_cut_tick'],
+                    'common_modes':sorted(set(p['modes'])&set(l['modes'])),
+                    'independent_confirmation':False})
     # Same opening and closing root-position readings are a candidate frame of
     # reference; do not choose a center from a histogram of chord frequencies.
     def anchors(f):
@@ -151,11 +173,31 @@ def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
                 'interior_target_pcs':sorted({x['target_pc'] for x in inside}),
                 'different_target_arrival_ids':[x['id'] for x in inside if x['target_pc'] not in
                     {r['root_pc'] for r in windows[n['window_indices'][0]]['exact_collection_readings']} ]})
+    # A hierarchy of partitions exists only when all cuts of one partition
+    # are present in another. Preserve nonnested competing decompositions.
+    relations=[]
+    for i,(x,a) in enumerate(alternatives.items()):
+        for y,b in list(alternatives.items())[i+1:]:
+            cx,cy=set(x),set(y)
+            if cx<cy or cy<cx:
+                coarse,fine=(a,b) if cx<cy else (b,a)
+                groups=[]
+                for j,u in enumerate(coarse['units']):
+                    x0,x1=u['span_ticks']
+                    groups.append({'coarse_unit_index':j,'fine_unit_indices':[k for k,v in enumerate(fine['units'])
+                        if x0<=v['span_ticks'][0] and v['span_ticks'][1]<=x1]})
+                relations.append({'relation':'partition_refinement','coarse_id':coarse['id'],'fine_id':fine['id'],
+                    'unit_correspondences':groups,'structural_dependency':'not_established'})
+            else:
+                relations.append({'relation':'nonnested_competing_partitions','alternative_ids':[a['id'],b['id']],
+                    'shared_cut_ticks':sorted((cx&cy)-{start,end}),
+                    'exclusive_cut_ticks':[sorted(cx-cy),sorted(cy-cx)]})
     # Compare every alternative with the same extent and independent role spans.
     out={'span_ticks':[start,end],'opening_reference_candidates':[{'pc':p,'mode':m} for p,m in sorted(opening)],
          'closing_reference_candidates':[{'pc':p,'mode':m} for p,m in sorted(closing)],
          'shared_reference_candidates':[{'pc':p,'mode':m} for p,m in references],
-         'arrivals':arrivals,'formal_roles':roles,'alternatives':list(alternatives.values()),
+         'arrivals':arrivals,'arrival_correspondences':linked,'formal_roles':roles,'alternatives':list(alternatives.values()),
+         'partition_relations':relations,
          'returns_with_interior_arrivals':nested,
          'global_tonality_and_phrase_hierarchy':'not_established'}
     return out
@@ -169,6 +211,8 @@ def summarize_phrase_hierarchy(row):
         'shared_reference_candidates':row['shared_reference_candidates'],
         'arrival_counts_by_source':dict(Counter(a['source'] for a in row['arrivals'])),
         'arrival_targets':dict(Counter(str(a['target_pc']) for a in row['arrivals'] if a['modes'])),
+        'overlapping_literal_projected_arrivals':len(row['arrival_correspondences']),
+        'partition_relation_counts':dict(Counter(r['relation'] for r in row['partition_relations'])),
         'formal_role_count':len(row['formal_roles']),
         'formal_role_kinds':dict(Counter(r['relation'] for r in row['formal_roles'])),
         'alternatives':[{'policies':a['policies'],'references':a['references'],
