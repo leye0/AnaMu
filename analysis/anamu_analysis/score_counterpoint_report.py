@@ -1,5 +1,6 @@
 """Independent written-counterpoint route; no subject reference is required."""
 from .kern_io import read_kern
+from .contrapuntal_relations import grid_position
 from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
 from .mensuration_relations import written_section_profiles
@@ -127,7 +128,8 @@ def evaluate_written_florid_counterpoint(report, cantus_line, mobile_line, **pro
 
 def analyse_counterpoint_score(path):
     score=read_kern(path)
-    relation=score_counterpoint_context(score['spines'],[])
+    signatures=_written_metric_signatures(score)
+    relation=score_counterpoint_context(score['spines'],[],metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures))
     observations=[{'detector':'score_counterpoint_context','detector_version':1,
         'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
         'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
@@ -165,6 +167,7 @@ def analyse_counterpoint_score(path):
                        'pair_motion_counts':relation['pair_motion_counts'],
                        'unison_path_count':len(relation['unison_paths']),
                        'dissonance_episodes':len(relation['dissonance_episodes']),
+                       'ornament_role_counts':relation['ornament_role_network']['role_counts'],
                        'four_phase_suspensions':observations[1]['observed'],
                        'written_section_profiles':[o['observed'] for o in observations
                            if o['kind']=='written_section_proportional_and_modal_evidence'],
