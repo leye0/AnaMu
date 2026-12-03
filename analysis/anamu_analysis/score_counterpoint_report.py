@@ -5,6 +5,7 @@ from .cadential_suspensions import four_phase_profiles
 from .mensuration_relations import written_section_profiles
 from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
+from .first_species import evaluate_first_species
 
 
 def suspension_observation(features):
@@ -52,6 +53,12 @@ def evaluate_written_pair_context(report, pair, constraints):
     rows = [r for r in relations['pair_motion_transitions'] if tuple(r['lines']) == selected]
     paths = [p for p in relations['unison_paths'] if tuple(p['lines']) == selected]
     return dict(assess_pair_context(rows, paths, constraints, written=True), lines=list(selected))
+
+
+def evaluate_written_first_species(report, cantus_line, counterpoint_line, **convention):
+    """Evaluate two explicitly designated complete written lines."""
+    return evaluate_first_species(report['score']['spines'], cantus_line,
+                                  counterpoint_line, basis='written', **convention)
 
 
 def analyse_counterpoint_score(path):
