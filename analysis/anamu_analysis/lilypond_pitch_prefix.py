@@ -111,17 +111,21 @@ def read_prefix(path,variable,count):
     return {"sha256":hashlib.sha256(raw).hexdigest(),"variable":variable,"notes":notes,"end":t}
 
 
-def analyze_transposition_prefix(declaration,source,voices,midi,track):
+def analyze_transposition_prefix(declaration,source,voices,midi,track, *, chromatic_only=False):
     from .midi_io import read_midi
     if not voices or any(n<=0 or n>64 for _,n in voices):raise ValueError("Bounded positive prefix counts required")
     meta=read_declaration(declaration,[v for v,_ in voices])
+    relation=meta["relation"]
+    if chromatic_only:
+        relation=transposition(relation["declared_chromatic"],None,relation["declared_octave_change"],
+                              origin="controlled_chromatic_only_projection",declaration_id=relation["declaration_id"])
     prefixes=[read_prefix(source,v,n) for v,n in voices]
     end=min(p["end"] for p in prefixes)
     expected=Counter();written=Counter();rows=[]
     for p in prefixes:
         for n in p["notes"]:
             if n["quarter_onset"]>=end:continue
-            evidence=pitch_projection_evidence(n["written_pitch"],meta["relation"])
+            evidence=pitch_projection_evidence(n["written_pitch"],relation)
             t=n["quarter_onset"];key=evidence["concert_pitch"]["key"]
             expected[t,key]+=1;written[t,n["written_pitch"]["key"]]+=1
             rows.append(dict(n,quarter_onset=str(t),quarter_duration=str(n["quarter_duration"]),projection=evidence))
@@ -137,11 +141,13 @@ def analyze_transposition_prefix(declaration,source,voices,midi,track):
     return {"declaration":meta,"source_path":str(source),"source_sha256":prefixes[0]["sha256"],
             "selected_voices":[v for v,_ in voices],"midi_sha256":m["sha256"],"midi_track":m["tracks"][track],
             "quarter_span":["0",str(end)],"written_projections":rows,"observed_midi":observed,
+            "effective_relation":relation,"projection_mode":"chromatic_only" if chromatic_only else "literal_declaration",
             "summary":{"written_attacks":sum(expected.values()),"midi_attacks":sum(actual.values()),
                        "concert_matches":count(expected,actual),"untransposed_matches":count(written,actual),
                        "registered_roundtrips":sum(row["projection"]["registered_roundtrip"] for row in rows),
                        "known_spelling_roundtrips":sum(row["projection"]["spelling_roundtrip"] is True for row in rows),
-                       "chromatic":meta["relation"]["chromatic"],"diatonic":meta["relation"]["diatonic"],
+                       "chromatic":relation["chromatic"],"diatonic":relation["diatonic"],
+                       "unknown_concert_spelling":sum(row["projection"]["concert_spelling_status"]=="unknown" for row in rows),
                        "written_keys":[row["written_pitch"]["key"] for row in rows],
                        "concert_keys":[row["projection"]["concert_pitch"]["key"] for row in rows]},
             "contract":"Declared source variable prefixes and selected MIDI track, literal quarter-date/key multisets. No full LilyPond parser, include execution, staff assignment, duration or physical-instrument validation."}

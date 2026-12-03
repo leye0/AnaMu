@@ -76,6 +76,69 @@
         "instrument_transposition.summary",
         "midi_alignment.correspondence_summary"
       ]
+    },
+    {
+      "id": "mozart-clarinettes-chromatique-seul",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/clarinettib.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "clarinettibI:2",
+        "--voice-prefix",
+        "clarinettibII:2",
+        "--track",
+        "9",
+        "--chromatic-only"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs",
+        "projection_mode",
+        "effective_relation"
+      ]
+    },
+    {
+      "id": "mozart-piccolo-clef",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/piccolo.ily",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/MF13-Arie.ly",
+        "corpus/opera/items/mutopia-251-main/score.mid",
+        "--voice-prefix",
+        "piccolo:6",
+        "--track",
+        "1"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.clefs",
+        "declaration.instrument_label_source"
+      ]
+    },
+    {
+      "id": "mozart-clarinettes-en-c",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/clarinettic.ily",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/MF13-Arie.ly",
+        "corpus/opera/items/mutopia-251-main/score.mid",
+        "--voice-prefix",
+        "clarinettiI:3",
+        "--voice-prefix",
+        "clarinettiII:1",
+        "--track",
+        "3"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source"
+      ]
     }
   ]
 }

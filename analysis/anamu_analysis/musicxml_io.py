@@ -113,7 +113,7 @@ def read_musicxml(path):
                             'sign':clef.findtext('sign'),'line':clef.findtext('line'),'clef_octave_change':clef.findtext('clef-octave-change')})
                     for extraction in node.findall('for-part'):
                         part_extraction_metadata.append({'part':pid,'measure_index':index,'tick':origin,'xml':ET.tostring(extraction,encoding='unicode')})
-                    seen_scopes=set()
+                    seen_scopes=set();block_transpositions=[]
                     for tr in node.findall('transpose'):
                         staff_scope=tr.get('number')
                         if staff_scope is not None:
@@ -125,13 +125,14 @@ def read_musicxml(path):
                         if concert_score_declared and (value['declared_chromatic'] or value['declared_diatonic'] not in (None,0)):
                             raise ValueError('Non-octave transpose in declared concert score')
                         value.update(origin='staff_declaration' if staff_scope is not None else 'part_declaration',
-                                     declaration_id=f'{pid}:measure:{index}:transpose:{staff_scope or "all"}')
-                        transposition_declarations.append(dict(value,part=pid,staff=staff_scope,measure_index=index,tick=origin))
+                                     declaration_id=f'{pid}:measure:{index}:transpose:{staff_scope or "all"}:{len(transposition_declarations)+1}')
+                        record=dict(value,part=pid,staff=staff_scope,measure_index=index,tick=origin)
+                        transposition_declarations.append(record);block_transpositions.append(record)
                     # A part-wide declaration resets overrides; explicit staff
                     # declarations in the same attributes block take precedence.
-                    for value in [v for v in transposition_declarations if v['part']==pid and v['measure_index']==index and v['staff'] is None]:
+                    for value in [v for v in block_transpositions if v['staff'] is None]:
                         default={k:v for k,v in value.items() if k not in ('part','staff','measure_index','tick')};staff_transpositions={}
-                    for value in [v for v in transposition_declarations if v['part']==pid and v['measure_index']==index and v['staff'] is not None]:
+                    for value in [v for v in block_transpositions if v['staff'] is not None]:
                         staff_transpositions[value['staff']]={k:v for k,v in value.items() if k not in ('part','staff','measure_index','tick')}
                     anchor=None
                 elif tag in ('backup','forward','note','direction'):

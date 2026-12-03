@@ -81,6 +81,7 @@ def main(argv=None):
     transp.add_argument("source", type=Path)
     transp.add_argument("midi", type=Path)
     transp.add_argument("--voice-prefix", action="append", required=True, metavar="VARIABLE:COUNT")
+    transp.add_argument("--chromatic-only",action="store_true",help="Controlled information-loss projection; do not claim source omitted spelling")
     transp.add_argument("--track", type=int, required=True)
     transp.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/transposition-study")
     audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
@@ -185,7 +186,7 @@ def main(argv=None):
         elif args.command == "transposition-study":
             from .lilypond_pitch_prefix import analyze_transposition_prefix
             voices=[(v.rsplit(":",1)[0],int(v.rsplit(":",1)[1])) for v in args.voice_prefix]
-            report=analyze_transposition_prefix(args.declaration,args.source,voices,args.midi,args.track)
+            report=analyze_transposition_prefix(args.declaration,args.source,voices,args.midi,args.track,chromatic_only=args.chromatic_only)
             out=output_directory(args.out,args.repo)
             write_json(out / "report.json",report)
             print(json.dumps(report["summary"],indent=2))
