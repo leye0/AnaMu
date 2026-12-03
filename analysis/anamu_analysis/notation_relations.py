@@ -7,7 +7,8 @@ from .tonal_context import tritone_substitution
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .percussion_relations import attack_layout, gate_evidence_available
 from .musicxml_io import NATURAL, read_musicxml
-from .score_event_correspondence import attack_group_evidence, summarize_attack_groups
+from .score_event_correspondence import (attack_group_evidence, summarize_attack_groups,
+    temporal_correspondence, offset_hypotheses)
 from .written_continuity import written_continuity
 from .written_layout import musicxml_layout
 
@@ -145,7 +146,7 @@ def score_percussion_layouts(score):
             time_basis='written attacks; nominal percussion keys from declarations; no velocity or sound duration inferred')
 
 
-def score_midi_alignment(score,midi):
+def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2)):
     """Exact attack multiset comparison in quarter-note coordinates, not voice assignment."""
     if midi['profile_declared']!='gm1':raise ValueError('Explicit GM1 profile required for alignment')
     a,b=defaultdict(list),defaultdict(list);unmapped=[];ends={}
@@ -177,6 +178,8 @@ def score_midi_alignment(score,midi):
             'matched_attack_events':matched,'all_attacks_match':matched==na==nb and not unmapped,
             'duration_equal_events_in_equal_groups':duration_matches if gates else None,'differences':different,
             'attack_groups':groups,'correspondence_summary':summarize_attack_groups(groups,gates),
+            'temporal_candidates':temporal_correspondence(a,b,tolerance,offset),
+            'offset_hypotheses':offset_hypotheses(a,b,offset_radius),
             'contract':'exact unshifted quarter-date and registered key multiset; no alignment of voices, ornaments, performance or spelling from MIDI'}
 
 
