@@ -10,6 +10,7 @@ from fractions import Fraction
 from itertools import permutations, combinations
 from .score_counterpoint import written_interval
 from .modal_counterpoint import clausula_geometry
+from .suspension_meter import grouping_hypotheses, compare_groupings
 
 
 def _pitch(n):
@@ -119,7 +120,8 @@ def four_phase_profiles(spines, barlines=(), meters=(), ppq=480):
                 'preparation_ticks':t-prep,'perfection_ticks':perfection_end-end,
                 'perfection_kind':'contrary_unison_or_octave' if primary else 'supporting_fifth',
                 'clausula_geometry':geometry if primary else None,
-                'metric_evidence':_meter_support(unit,end,meters,barlines,ppq)})
+                'metric_evidence':_meter_support(unit,end,meters,barlines,ppq),
+                'grouping_hypotheses':grouping_hypotheses(unit,t,end,meters,barlines,ppq)})
     primary_keys={(r['agent_note_id'],r['unit_ticks'],r['perfection']['span_ticks'][0]) for r in raw if r['perfection_kind']=='contrary_unison_or_octave'}
     rows=[r for r in raw if (r['agent_note_id'],r['unit_ticks'],r['perfection']['span_ticks'][0]) in primary_keys]
     rows.sort(key=lambda r:(r['dissonance']['span_ticks'][0],r['agent_line'],r['patient_line']))
@@ -130,4 +132,5 @@ def four_phase_profiles(spines, barlines=(), meters=(), ppq=480):
              for k,indices in groups.items() if len({rows[i]['patient_line'] for i in indices})>1]
     return {'profiles':rows,'shared_agent_groups':doubles,
             'grouping_counts':dict(Counter(r['metric_evidence']['grouping_candidate'] for r in rows)),
+            'grouping_comparisons':compare_groupings(rows),
             'historical_classification':'candidate_only'}

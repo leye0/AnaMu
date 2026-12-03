@@ -1273,7 +1273,7 @@
     {
       "id": "rhythm.subdivision_alternatives",
       "name": "Subdivisions concurrentes et rapports de paires ancrées",
-      "definition": "Comparer des grilles rationnelles indépendantes sur une cellule de durée explicite, distinguer occupation complète et compatibilité partielle, puis mesurer le partage interne des paires ancrées.",
+      "definition": "Comparer des grilles rationnelles indépendantes sur des cellules explicites simples, composées et additives; distinguer occupation complète, compatibilité partielle, arrondi de représentation et subdivisions locales imbriquées; mesurer le partage des paires ancrées et des chaînes de trois dates observées, avec comparaison indépendante des appuis de caisse claire.",
       "question": "Les attaques soutiennent-elles une division régulière, un partage inégal récurrent ou un écart aux grilles comparées; quelles interprétations demeurent compatibles ?",
       "requires": [
         "midi"
@@ -1296,9 +1296,9 @@
         }
       ],
       "limits": [
-        "Mesures complètes en /4; cellule de noire nominale, divisions 2, 3, 4, 5, 6 et 8. Une attaque sur la borne seule ne départage aucune grille.",
-        "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée et la dernière cellule ne recherche pas hors mesure. Aucun triolet écrit, swing ressenti ou geste intentionnel n'est inféré.",
-        "Les fractions restent exactes; la proximité à un demi-tick est signalée séparément, sans réécriture des attaques. Pas de grille flottante ni de jugement de qualité."
+        "Mesures complètes intégrales /2, /4, /8, /16; cellules de noire, unité du dénominateur, composée conventionnelle, mesure entière /8 et groupement additif observé. Divisions 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 21. Une attaque sur la borne seule ne départage aucune grille.",
+        "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée, y compris à la barre. Les chemins de factorisation partagent une même grille; les enfants localement complets proposent des subdivisions imbriquées sans prouver une notation. Les marques MusicXML restent une preuve distincte.",
+        "Les fractions et résidus signés restent exacts; la compatibilité à un demi-tick avec affectation unique de toutes les cases ne constitue pas une tolérance d'interprétation. Les chaînes de paires conservent les deux parités, la phase par rapport au parent déclaré et les écarts de période sous borne explicite; les rapports en ticks et temps physique utilisent l'horloge MIDI. Les appuis de caisse claire sont conditionnels à GM1 déclaré. Pas de swing perçu, inférence de tuplet écrit ni jugement de qualité."
       ],
       "detectors": [
         "rhythmic_context"
@@ -7435,6 +7435,339 @@
       "distinguish_from": [
         "motif.thematic_identity",
         "motif.notated_entry_variants"
+      ]
+    },
+    {
+      "id": "motif.piecewise_transformations",
+      "name": "Inversions et transformations temporelles par segments",
+      "definition": "Deux fenêtres ordinales de mêmes amplitudes intervalliques peuvent conserver ou inverser les directions par segments. Les proportions successives des dates et des durées sont indépendantes des orientations de hauteur.",
+      "question": "Quels segments sont directs ou inversés, quels pivots sont possibles, quelles proportions d'attaque survivent et comment les durées de touche se comportent-elles aux jointures ?",
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Inverser la cellule sans inverser la phrase — Rachmaninoff",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres maximales contiguës ordinales non constantes, amplitudes intervalliques exactes, quatre attaques minimum par défaut, sans plafond de longueur supplémentaire. Sous-fenêtres récupérables par restriction. Signes locaux, axes de réflexion rationnels, pivots ambigus sur notes répétées et résidus chromatiques.",
+        "Proportions positives exactes d'attaque par segments maximaux, échelles entrante/sortante et rapport de gate par note ; première durée contiguë distinguée de l'écart de tête. Un seul intervalle ou une seule proportion locale ne constitue pas une unité thématique.",
+        "Toutes les réalisations admissibles plutôt que les premiers représentants seulement. Budgets par axe : deux millions de paires de départ, 60000 fenêtres maximales, un million d'attaques de preuve ; blocage explicite.",
+        "Pas d'insertion, omission, réécriture de l'amplitude sur l'axe choisi, ni causalité, intention, fonction tonale ou identité perceptive.",
+        "Lignes MIDI monophoniques GM1, axe chromatique seulement ; séparation aux silences étendus par le fournisseur de runs."
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.cross_line_transformation",
+        "motif.direct_pitch_transposition"
+      ]
+    },
+    {
+      "id": "motif.notated_piecewise_transformations",
+      "name": "Inversions chromatiques et écrites, pivots et proportions temporelles par segments",
+      "definition": "Deux fenêtres ordinales de mêmes amplitudes intervalliques peuvent conserver ou inverser les directions par segments. Les proportions successives des dates et des durées sont indépendantes des orientations de hauteur.",
+      "question": "Quels segments sont directs ou inversés, quels pivots sont possibles, quelles proportions d'attaque survivent et comment les durées de touche se comportent-elles aux jointures ?",
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Inverser la cellule sans inverser la phrase — Rachmaninoff",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres maximales contiguës ordinales non constantes, amplitudes intervalliques exactes, quatre attaques minimum par défaut, sans plafond de longueur supplémentaire. Sous-fenêtres récupérables par restriction. Signes locaux, axes de réflexion rationnels, pivots ambigus sur notes répétées et résidus chromatiques.",
+        "Proportions positives exactes d'attaque par segments maximaux, échelles entrante/sortante et rapport de gate par note ; première durée contiguë distinguée de l'écart de tête. Un seul intervalle ou une seule proportion locale ne constitue pas une unité thématique.",
+        "Toutes les réalisations admissibles plutôt que les premiers représentants seulement. Budgets par axe : deux millions de paires de départ, 60000 fenêtres maximales, un million d'attaques de preuve ; blocage explicite.",
+        "Pas d'insertion, omission, réécriture de l'amplitude sur l'axe choisi, ni causalité, intention, fonction tonale ou identité perceptive.",
+        "Graphie écrite indépendante des demi-tons ; accords barrières, spines explicites, aucune tonalité supposée."
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_direct_pitch_transposition",
+        "motif.notated_thematic_variants"
+      ]
+    },
+    {
+      "id": "form.harmonic_register_continuity",
+      "name": "Continuité de registre et échanges harmoniques sur événements MIDI",
+      "definition": "Un déplacement d'octave sur une ligne explicite, un échange réciproque de notes entre deux lignes et un relais à travers des silences écrits sont trois relations distinctes. La compatibilité harmonique, les graphies, les événements tenus et les doublures concurrentes étayent ou limitent une lecture de continuité sans inventer une voix structurelle.",
+      "question": "Quelles continuités de registre ou de parties sont étayées par les appuis et les événements observés, et lesquelles restent de simples redistributions ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q3 — Transfert de registre, voix échangées et continuité sous changement de texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tranches contiguës et correspondances explicites non ambiguës. Déplacement d'octave sur tranches adjacentes, collection harmonique exacte aux deux extrémités et fond stationnaire; distinguer tenue et réattaque.",
+        "Échange réciproque de deux classes distinctes, mouvements contraires, appuis de même collection exacte, horizon de huit tranches et chemins de deux à cinq événements, conjoints monotones s'ils comportent des intermédiaires. Les doublures externes et contradictions de graphie restent des lectures ambiguës; les alternatives temporelles sont gardées. Ce n'est pas le contrepoint renversable.",
+        "Relais écrit : départ et entrée contigus de même classe, vrais silences dans la partie réceptrice avant et dans la partie sortante après, unicité de la classe aux extrémités et au moins un événement ou une chaîne de liaison écrite tenu en arrière-plan. Les collections avant/après peuvent différer. Ne pas déduire les silences écrits d'un MIDI ni l'identité instrumentale d'une adresse de ligne.",
+        "Aucun choix de voix structurelle, de prolongation, de phrase, de style ou de continuité perceptive certifié; relais chevauchants, mélodiques à classes différentes et appuis hors des conditions restent ouverts."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "tonal_continuation"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "form.harmonic_return_context"
+      ],
+      "distinguish_from": [
+        "form.harmonic_reduction_metric"
+      ]
+    },
+    {
+      "id": "form.written_harmonic_register_continuity",
+      "name": "Continuité de registre, échanges et relais harmoniques écrits",
+      "definition": "Un déplacement d'octave sur une ligne explicite, un échange réciproque de notes entre deux lignes et un relais à travers des silences écrits sont trois relations distinctes. La compatibilité harmonique, les graphies, les événements tenus et les doublures concurrentes étayent ou limitent une lecture de continuité sans inventer une voix structurelle.",
+      "question": "Quelles continuités de registre ou de parties sont étayées par les appuis et les événements observés, et lesquelles restent de simples redistributions ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q3 — Transfert de registre, voix échangées et continuité sous changement de texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tranches contiguës et correspondances explicites non ambiguës. Déplacement d'octave sur tranches adjacentes, collection harmonique exacte aux deux extrémités et fond stationnaire; distinguer tenue et réattaque.",
+        "Échange réciproque de deux classes distinctes, mouvements contraires, appuis de même collection exacte, horizon de huit tranches et chemins de deux à cinq événements, conjoints monotones s'ils comportent des intermédiaires. Les doublures externes et contradictions de graphie restent des lectures ambiguës; les alternatives temporelles sont gardées. Ce n'est pas le contrepoint renversable.",
+        "Relais écrit : départ et entrée contigus de même classe, vrais silences dans la partie réceptrice avant et dans la partie sortante après, unicité de la classe aux extrémités et au moins un événement ou une chaîne de liaison écrite tenu en arrière-plan. Les collections avant/après peuvent différer. Ne pas déduire les silences écrits d'un MIDI ni l'identité instrumentale d'une adresse de ligne.",
+        "Aucun choix de voix structurelle, de prolongation, de phrase, de style ou de continuité perceptive certifié; relais chevauchants, mélodiques à classes différentes et appuis hors des conditions restent ouverts."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "form.harmonic_register_continuity",
+        "form.written_harmonic_reduction_metric"
+      ]
+    },
+    {
+      "id": "motif.ordered_rewriting",
+      "name": "Rétrogrades mélodiques, réflexion temporelle et permutations",
+      "definition": "Le rétrograde ordonné, éventuellement inversé et transposé, inverse les rangs ; la réflexion des intervalles sonores et le renversement des dates d'attaque sont deux contraintes indépendantes. Une permutation peut conserver un multiensemble sans préserver son ordre.",
+      "question": "Quels opérateurs de hauteur et de renversement temporel sont exacts, quelles alternatives directes subsistent, et quelle portion d'ordre est conservée dans les autres permutations ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q3 — Atonalité libre et série : différence vérifiable sans conclure par absence",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Douze sons ne suffisent pas à établir une série",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
+        "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.cross_line_transformation",
+        "motif.piecewise_transformations"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_ordered_rewriting",
+      "name": "Rétrogrades et permutations des mélodies écrites",
+      "definition": "Le rétrograde ordonné, éventuellement inversé et transposé, inverse les rangs ; la réflexion des intervalles sonores et le renversement des dates d'attaque sont deux contraintes indépendantes. Une permutation peut conserver un multiensemble sans préserver son ordre.",
+      "question": "Quels opérateurs de hauteur et de renversement temporel sont exacts, quelles alternatives directes subsistent, et quelle portion d'ordre est conservée dans les autres permutations ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q3 — Atonalité libre et série : différence vérifiable sans conclure par absence",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Douze sons ne suffisent pas à établir une série",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
+        "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_piecewise_transformations"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.free_extent_alternatives",
+      "name": "Étendues motiviques concurrentes à départ libre",
+      "definition": "Les têtes et fins communes de plusieurs réalisations peuvent soutenir des étendues concurrentes sans déterminer une seule frontière de motif. Les divergences des voisins, la fin du run et la contrainte de disjonction sont des observations distinctes.",
+      "question": "Quelles extensions ou troncatures sont vérifiables relativement à une fenêtre proposée, quelles longueurs alternatives possèdent des témoins indépendants et quels indices verticaux ou d'arrivée entourent leurs frontières ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Apprentissage : Variation motivique et continuité tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — une réponse tonale dans BWV 847",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
+        "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
+        "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.autonomous_families",
+        "motif.prefix_variation"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_free_extent_alternatives",
+      "name": "Étendues et continuations concurrentes des motifs écrits",
+      "definition": "Les têtes et fins communes de plusieurs réalisations peuvent soutenir des étendues concurrentes sans déterminer une seule frontière de motif. Les divergences des voisins, la fin du run et la contrainte de disjonction sont des observations distinctes.",
+      "question": "Quelles extensions ou troncatures sont vérifiables relativement à une fenêtre proposée, quelles longueurs alternatives possèdent des témoins indépendants et quels indices verticaux ou d'arrivée entourent leurs frontières ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Apprentissage : Variation motivique et continuité tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — une réponse tonale dans BWV 847",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
+        "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
+        "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_family_axes",
+        "motif.notated_thematic_variants"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
       ]
     }
   ]

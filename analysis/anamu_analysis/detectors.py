@@ -20,6 +20,7 @@ from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
 from .modal_counterpoint import modal_trajectories, line_articulations, pair_runs
+from .ornament_episodes import scan_ornament_episodes, ornament_role_network
 from .pair_motion import unison_path_relations
 from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_envelope_trajectory
 from .melodic_relations import cross_line_transformations
@@ -36,6 +37,8 @@ from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
+from .subdivision_relations import subdivision_contexts
+from .swing_relations import swing_contexts
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .accent_evidence import accent_contexts
 from .metric_displacement import displacement_observations, ornament_metric_context
@@ -62,11 +65,14 @@ from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
 from .harmonic_reduction import metric_reduction
+from .register_continuity import register_continuity
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
+from .motif_piecewise import piecewise_relations, summarize_piecewise
+from .motif_order_extents import discover_order_extents, summarize_order_extents
 from .subject_relations import entry_coverage
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_relations import opening_extent_candidates
@@ -300,6 +306,26 @@ def pitched_segments(features):
     return segments
 
 
+def _register_continuity_finding(detector, concept, frames, ppq, coordinates, written_notes=()):
+    if not frames:
+        return []
+    relation = register_continuity(frames, CHORD_TEMPLATES, written_notes)
+    fields = ('register_transfers','voice_exchanges','redistributions','written_relay_candidates')
+    counts = {k:len(relation[k]) for k in fields}
+    if not any(counts.values()):
+        return []
+    return [finding(detector, "harmonic_register_continuity", [concept],
+        {"coordinate_system":coordinates,"ticks_per_quarter":ppq,"frame_count":len(frames),
+         "relation_counts":counts,"source_geometry_counts":relation['counts'],
+         "horizon_frames":relation['horizon_frames']},
+        [frames[0]['span'][0],frames[-1]['span'][1]], candidates=[relation],
+        limits=["source line address is not structural voice identity",
+                "literal octave motion and reciprocal exchange are distinct from invertible counterpoint",
+                "written relay requires explicit rests; MIDI silence is not written rest",
+                "harmonic collection compatibility, not unique prolongation or phrase function",
+                "perceptual continuity and actual performer identity"])]
+
+
 def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_keys, ppq, coordinates):
     if not frames or not grid:
         return []
@@ -364,6 +390,9 @@ def tonal_continuation(features):
                 limits=["inversions and ambiguous roots", "harmonic function", "modulation",
                         "formal sequence", "actual voice identity", "acoustic continuity"]))
     if segments:
+        result.extend(_register_continuity_finding("tonal_continuation",
+            "form.harmonic_register_continuity", [f for seg in segments for f in seg],
+            features["ticks_per_quarter"],"midi_ticks"))
         grid = sorted({tuple(s["span_ticks"])
                        for r in formal_observations(features, include_partial=True) for s in r["spans"]})
         notes = [n for n in features["notes"] if n["channel"]!=9
@@ -544,6 +573,16 @@ def contrapuntal_context(features):
                     dict(relation,lines=pair), relation["unison_span_ticks"],
                     limits=["contiguous explicit pair identities only", "chromatic unison, not perceptual fusion",
                             "no interpolation across silence or stylistic judgement"]))
+        ornament_episodes = []
+        for pair, run in pair_runs(segment):
+            ornament_episodes.extend(scan_ornament_episodes(pair, run, notes,
+                metric_at=lambda tick: grid_position(tick, features["ticks_per_quarter"], features["time_signature_events"])))
+        if ornament_episodes:
+            result.append(finding("contrapuntal_context", "pair_ornament_episodes", ["voices.ornament"],
+                {"episodes": ornament_episodes, "role_network": ornament_role_network(ornament_episodes)},
+                [segment[0]["span"][0], segment[-1]["span"][1]],
+                limits=["pair-relative chromatic convention", "alternative patient roles are not exclusive",
+                        "encoded meter is not perceived accent", "harmonic function and written spelling not established"]))
         for relation in modal_trajectories(segment):
             kind = relation["relation"]
             ids = ["voices.pair_suspension_phases"] if kind == "pair_suspension_trajectory" else ["voices.clausula_geometry"]
@@ -770,6 +809,20 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in subdivision_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["explicit complete parent cells, not inferred tactus",
+                "half-tick compatibility is distinct from exact occupancy and not performance tolerance",
+                "factor paths share a lattice, not necessarily written nested tuplets",
+                "next boundary is observed separately; no invented attack or stylistic reading"]))
+    for relation in swing_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["conditional parent period and consecutive actual attacks; both parity readings retained",
+                "near-parent deviation is an explicit candidate bound, not a timing or perceptual norm",
+                "GM1 only for named kit sources; independent snare command tier and subdivision",
+                "no stylistic or perceptual swing identification"]))
     displacement_profiles = list(displacement_observations(features))
     for profile in displacement_profiles:
         result.append(finding("rhythmic_context", profile["kind"], ["rhythm.metric_hierarchy"],
@@ -961,6 +1014,26 @@ def motif_family_context(features):
         candidates=evidence, limits=["both outer attacks preserved under a single affine pitch/time map",
             "date-grid and ordinal path alternatives, bounded internal changes, gates evaluated separately",
             "closed-family reference; disjoint witness required; no causal edit history or perceptual identity"]))
+    piecewise = piecewise_relations(runs)
+    evidence = [piecewise] if piecewise.get('relations') else []
+    results.append(finding("motif_family_context", "motif_piecewise_transformations" if evidence else "motif_piecewise_scope",
+        ["motif.piecewise_transformations"] if evidence else [], summarize_piecewise(piecewise), [0,features["end_tick"]],
+        candidates=evidence, limits=["maximal absolute interval matches, signed segments and independent temporal scales",
+            "one-gap or one-interval segments are local evidence, not thematic units",
+            "ordinal attack mapping, no inferred edits or thematic identity"]))
+    order_segments = list(pitched_segments(features))
+    order_frames = [frame for segment in order_segments for frame in segment]
+    order_arrivals = [segment[a['arrival_index']]['span'][0] for segment in order_segments for a in cadential_arrivals(segment)]
+    for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
+        ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
+                                         include_order=order,include_extents=extents)
+        evidence = [ordered] if any(ordered.get(k) for k in ('reversals','permutations','extent_relations')) else []
+        results.append(finding("motif_family_context", "motif_order_rewriting" if order else "motif_extent_alternatives",
+            ["motif.ordered_rewriting" if order else "motif.free_extent_alternatives"] if evidence else [],
+            summarize_order_extents(ordered), [0,features["end_tick"]], candidates=evidence,
+            limits=["explicit monophonic runs, independent order and sounding-interval reflection",
+                    "multiset alternatives are not ordered identity; no phrase or cadence function inferred",
+                    "bounded reversal/permutation search and separately bounded affine extent search"]))
     network = transformation_network(report, bridges, sparse, runs,
                                      frames=[frame for segment in pitched_segments(features) for frame in segment])
     evidence = [network] if network.get('edges') else []
@@ -1432,6 +1505,9 @@ def score_notation_context(report):
     reduction_frames = [dict(f,ids=f["note_ids"],
         line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
         if f.get("lines") is not None else None) for f in report["pitched_frames"]]
+    result.extend(_register_continuity_finding("score_notation_context",
+        "form.written_harmonic_register_continuity", reduction_frames,
+        score["ticks_per_quarter"],"score_ticks",score["notes"]))
     result.extend(_metric_reduction_finding("score_notation_context",
         "form.written_harmonic_reduction_metric",
         reduction_frames,

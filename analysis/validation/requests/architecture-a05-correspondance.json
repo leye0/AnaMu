@@ -1,5 +1,5 @@
 {
-  "purpose": "A05 : carte temporelle déclarée, comparaison de fenêtres MIDI originales, contrôles de périmètre et moteur général.",
+  "purpose": "A05 : inférence bornée d'ancres, occurrences concurrentes et déformation de l'horloge en secondes.",
   "cases": [
     {
       "id": "mte-1221-full-analysis",
@@ -16,7 +16,132 @@
       ]
     },
     {
-      "id": "score-batterie-ancres",
+      "id": "microtiming-recherche",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:16",
+        "--discover-target",
+        "16:64",
+        "--clock-axis",
+        "quarters",
+        "--attack-tolerance",
+        "1/16"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.reference_boundaries",
+        "discovery.target_search_span"
+      ]
+    },
+    {
+      "id": "rubato-c-quarts",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:3:6:9",
+        "--discover-target",
+        "18:27",
+        "--clock-axis",
+        "quarters",
+        "--attack-tolerance",
+        "1/16"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.reference_boundaries",
+        "discovery.target_search_span"
+      ]
+    },
+    {
+      "id": "rubato-c-secondes",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:3:6:9",
+        "--discover-target",
+        "18:27",
+        "--clock-axis",
+        "seconds",
+        "--attack-tolerance",
+        "1/1000"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.reference_boundaries",
+        "discovery.target_search_span"
+      ]
+    },
+    {
+      "id": "rubato-b-secondes",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:3:6:9",
+        "--discover-target",
+        "9:18",
+        "--clock-axis",
+        "seconds",
+        "--attack-tolerance",
+        "1/1000"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.reference_boundaries",
+        "discovery.target_search_span"
+      ]
+    },
+    {
+      "id": "retours-decales",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee-online/OCOMP-367/retours-decales.mid",
+        "docs/courses/berklee-online/OCOMP-367/retours-decales.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:4",
+        "--discover-target",
+        "4:24",
+        "--clock-axis",
+        "quarters",
+        "--attack-tolerance",
+        "1/16"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.reference_boundaries",
+        "discovery.target_search_span"
+      ]
+    },
+    {
+      "id": "score-batterie-recherche",
       "args": [
         "score-notation",
         "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
@@ -24,145 +149,15 @@
         "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
         "--midi-profile",
         "gm1",
-        "--alignment-anchor",
-        "0:0",
-        "--alignment-anchor",
-        "8:8",
-        "--alignment-anchor",
-        "16:16"
+        "--discover-reference",
+        "0:4",
+        "--discover-target",
+        "0:128"
       ],
       "report_fields": [
-        "midi_alignment.anchored_candidates.by_kind",
-        "midi_alignment.anchored_candidates.segments",
-        "midi_alignment.anchored_candidates.excluded_counts"
-      ]
-    },
-    {
-      "id": "microtiming-a-b",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "--midi-profile",
-        "gm1",
-        "--alignment-anchor",
-        "0:16",
-        "--alignment-anchor",
-        "16:32"
-      ],
-      "report_fields": [
-        "alignment.by_kind",
-        "alignment.anchors",
-        "alignment.segments",
-        "alignment.excluded_counts",
-        "alignment.singleton_residuals_by_key"
-      ]
-    },
-    {
-      "id": "microtiming-a-c",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "--midi-profile",
-        "gm1",
-        "--alignment-anchor",
-        "0:32",
-        "--alignment-anchor",
-        "16:48"
-      ],
-      "report_fields": [
-        "alignment.by_kind",
-        "alignment.anchors",
-        "alignment.segments",
-        "alignment.excluded_counts",
-        "alignment.singleton_residuals_by_key"
-      ]
-    },
-    {
-      "id": "microtiming-a-d-grille",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "--midi-profile",
-        "gm1",
-        "--alignment-anchor",
-        "0:48",
-        "--alignment-anchor",
-        "16:64"
-      ],
-      "report_fields": [
-        "alignment.by_kind",
-        "alignment.anchors",
-        "alignment.segments",
-        "alignment.excluded_counts",
-        "alignment.singleton_residuals_by_key"
-      ]
-    },
-    {
-      "id": "microtiming-a-d-translation",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "--midi-profile",
-        "gm1",
-        "--alignment-anchor",
-        "0:1441/30",
-        "--alignment-anchor",
-        "16:1921/30"
-      ],
-      "report_fields": [
-        "alignment.by_kind",
-        "alignment.anchors",
-        "alignment.segments",
-        "alignment.excluded_counts",
-        "alignment.singleton_residuals_by_key"
-      ]
-    },
-    {
-      "id": "microtiming-basse-a-d",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-avec-basse-fixe.mid",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-avec-basse-fixe.mid",
-        "--midi-profile",
-        "gm1",
-        "--alignment-anchor",
-        "0:48",
-        "--alignment-anchor",
-        "16:64"
-      ],
-      "report_fields": [
-        "alignment.by_kind",
-        "alignment.anchors",
-        "alignment.segments",
-        "alignment.excluded_counts",
-        "alignment.singleton_residuals_by_key"
-      ]
-    },
-    {
-      "id": "quantification-a-c",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/quantization-groove-quatre-variables.mid",
-        "docs/courses/berklee-online/OMPRD-386/quantization-groove-quatre-variables.mid",
-        "--midi-profile",
-        "gm1",
-        "--alignment-anchor",
-        "0:32",
-        "--alignment-anchor",
-        "8:40",
-        "--alignment-anchor",
-        "16:48"
-      ],
-      "report_fields": [
-        "alignment.by_kind",
-        "alignment.anchors",
-        "alignment.segments",
-        "alignment.excluded_counts",
-        "alignment.singleton_residuals_by_key"
+        "midi_alignment.discovered_clock_maps.status",
+        "midi_alignment.discovered_clock_maps.best_rank",
+        "midi_alignment.discovered_clock_maps.best_path_count"
       ]
     }
   ]

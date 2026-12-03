@@ -6,6 +6,8 @@ from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
 from .motif_sequence_paths import sequence_context, summarize_sequences
+from .motif_piecewise import piecewise_relations, summarize_piecewise
+from .motif_order_extents import discover_order_extents, summarize_order_extents
 from .score_tonal_context import written_frames
 from .grouped_entry_relations import attack_positions
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
@@ -62,7 +64,19 @@ def score_motif_context(score):
     for report in sequence_context(runs, written_frames(score['spines']), ('midi_key','diatonic_index')):
         result.append(observation('notated_cell_sequence_paths',summarize_sequences(report),
                       [report] if report.get('paths') else [],'motif.notated_family_axes'))
+    for axis in ('midi_key','diatonic_index'):
+        piecewise=piecewise_relations(runs,axis,minimum)
+        result.append(observation('notated_piecewise_transformations',summarize_piecewise(piecewise),
+                      [piecewise] if piecewise.get('relations') else [],'motif.notated_piecewise_transformations'))
     frames=written_frames(score['spines'])
+    arrival_ticks=[frames[a['arrival_index']]['span'][0] for a in cadential_arrivals(frames)]
+    for axis,order,extents in (('midi_key',True,False),('diatonic_index',True,False),('pitch_class',True,False),
+                               ('midi_key',False,True),('diatonic_index',False,True)):
+        ordered=discover_order_extents(runs,axis,minimum,maximum,permutation_max=max(minimum,12),
+                    frames=frames,arrivals=arrival_ticks,include_order=order,include_extents=extents)
+        evidence=[ordered] if any(ordered.get(k) for k in ('reversals','permutations','extent_relations')) else []
+        result.append(observation('notated_order_rewriting' if order else 'notated_extent_alternatives',
+                    summarize_order_extents(ordered),evidence,'motif.notated_ordered_rewriting' if order else 'motif.notated_free_extent_alternatives'))
     imitation=autonomous_imitations({line:list(attack_positions(events)) for line,events in score['spines'].items()},frames=frames)
     attach_arrival_context(imitation,frames,cadential_arrivals(frames))
     result.append(observation('notated_autonomous_imitations',summarize_imitations(imitation),
@@ -88,4 +102,7 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'direct_transpositions':{o['observed']['axis']:o['observed'] for o in observations[9:11]},
                        'cell_sequences':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_cell_sequence_paths'},
                        'imitative_relations':next(o['observed'] for o in observations if o['kind']=='notated_autonomous_imitations'),
+                       'piecewise_transformations':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_piecewise_transformations'},
+                       'ordered_rewriting':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_order_rewriting'},
+                       'extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_extent_alternatives'},
                        'complete_piece_analysis':False}}
