@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the actual analysis package
-        run: python -m pip install './analysis[audio]'
+        run: python -m pip install -e './analysis[audio]'
       - name: Execute requested musical passages
         env:
           REQUEST_NAME: ${{ inputs.request }}

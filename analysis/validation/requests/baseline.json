@@ -72,6 +72,20 @@
         "midi_alignment.temporal_candidates.by_kind",
         "midi_alignment.offset_hypotheses.candidates"
       ]
+    },
+    {
+      "id": "mte-1221-full-analysis",
+      "args": [
+        "analyse",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml"
+      ],
+      "report_fields": [
+        "summary"
+      ]
     }
   ]
 }
