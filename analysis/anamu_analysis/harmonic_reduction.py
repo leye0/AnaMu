@@ -57,7 +57,10 @@ def metric_reduction(frames, attacks, grid, templates, return_horizon=12, note_k
         complete = sum({k%12 for k in f['keys']}==pcs for f in span_frames)
         readings = readings_for(keys)
         bass = next(iter(basses)) if len(basses)==1 else None
+        known_ids = bool(active_ids) and active_ids<=note_keys.keys()
         bass_ids = sorted(uid for uid in active_ids if uid in note_keys and note_keys[uid]==bass)
+        held_bass_ids = (sorted(set.intersection(*(set(f['note_ids']) & set(bass_ids) for f in span_frames)))
+                         if known_ids and bass is not None and not silence else None)
         # The removed pitch is registered, not the entire pitch class.
         upper = keys-{bass} if bass is not None else set()
         row = {'window_index':index,'span_ticks':[a,b],'level':level,'parent_index':parent,
@@ -68,7 +71,8 @@ def metric_reduction(frames, attacks, grid, templates, return_horizon=12, note_k
                'attack_note_ids':[uid for _,_,uid in aa],'attack_profile':profile,
                'complete_literal_frame_count':complete,'exact_collection_readings':readings,
                'repeated_registered_attack_pattern':False,
-               'bass_event_ids':bass_ids if note_keys and bass is not None else None,
+               'bass_event_ids':bass_ids if known_ids and bass is not None else None,
+               'bass_events_covering_window':held_bass_ids,
                'upper_collection_without_registered_bass':sorted({k%12 for k in upper}) if bass is not None else None,
                'upper_exact_readings':readings_for(upper),
                'support':'literal_invariant_collection' if readings and span_frames and not silence
@@ -113,9 +117,28 @@ def metric_reduction(frames, attacks, grid, templates, return_horizon=12, note_k
         rows=[windows[i] for i in run]
         ids=[r['bass_event_ids'] for r in rows]
         common=sorted(set.intersection(*(set(x) for x in ids))) if all(x is not None for x in ids) else None
+        held=[r['bass_events_covering_window'] for r in rows]
+        continuous=sorted(set.intersection(*(set(x) for x in held))) if all(x is not None for x in held) else None
+        # A return under a stable bass need not traverse fully classified
+        # chords. Only pattern-supported or literal windows entered this run.
+        # Keep the unresolved interior rather than promote it to a function.
+        returns_under_bass=[]
+        for q,right in enumerate(rows):
+            differing=False
+            for p in range(q-1,max(-1,q-return_horizon-1),-1):
+                left=rows[p];same=left['pitch_classes']==right['pitch_classes']
+                if same and differing:
+                    returns_under_bass.append({'window_indices':[run[p],run[q]],
+                        'span_ticks':[left['span_ticks'][0],right['span_ticks'][1]],
+                        'collection':left['pitch_classes'],'interior_windows':run[p+1:q],
+                        'unresolved_interior_windows':[run[j] for j in range(p+1,q)
+                            if rows[j]['support']=='unresolved'],
+                        'function':'not_established'})
+                differing=differing or not same
         pedal_runs.append({'window_indices':list(run),'span_ticks':[rows[0]['span_ticks'][0],rows[-1]['span_ticks'][1]],
             'registered_bass':rows[0]['lowest_registered_keys'][0],
             'bass_event_ids_by_window':ids,'shared_bass_event_ids':common,
+            'continuous_bass_event_ids':continuous,'collection_returns_under_bass':returns_under_bass,
             'changing_full_collections':[r['pitch_classes'] for r in rows],
             'upper_readings_by_window':[r['upper_exact_readings'] for r in rows],
             'pedal_function':'candidate_not_established'})
