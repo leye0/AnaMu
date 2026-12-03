@@ -1,0 +1,81 @@
+{
+  "purpose": "A06 : transpositions instrumentales littérales de parties Mozart, comparaison de préfixes réels aux pistes MIDI correspondantes, contre-cas MusicXML",
+  "cases": [
+    {
+      "id": "mozart-clarinettes",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/clarinettib.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "clarinettibI:2",
+        "--voice-prefix",
+        "clarinettibII:2",
+        "--track",
+        "9"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs"
+      ]
+    },
+    {
+      "id": "mozart-cors",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/cornie.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "cornieI:2",
+        "--voice-prefix",
+        "cornieII:2",
+        "--track",
+        "10"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs"
+      ]
+    },
+    {
+      "id": "mozart-contrebasse",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/contrabasso.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "contrabasso:4",
+        "--track",
+        "6"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs"
+      ]
+    },
+    {
+      "id": "mte-notation",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "instrument_transposition.summary",
+        "midi_alignment.correspondence_summary"
+      ]
+    }
+  ]
+}
