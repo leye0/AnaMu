@@ -308,6 +308,8 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
     observed.update(coordinate_system=coordinates,ticks_per_quarter=ppq)
     candidates = {k:row[k] for k in ('edges','projected_six_four_contexts',
                                      'collection_returns','registered_bass_contexts')}
+    if row['return_network']['nodes']:
+        candidates['return_network'] = row['return_network']
     supported = [i for i in row['coarsest_supported_partition']
                  if row['windows'][i]['support']!='unresolved']
     candidates['supported_window_indices'] = supported
@@ -1380,9 +1382,13 @@ def score_notation_context(report):
             dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
             candidates=row["candidates"], limits=limits))
     pitched = [n for n in score["notes"] if n["kind"]=="pitched"]
+    pitched_by_id = {n["id"]:n for n in pitched}
+    reduction_frames = [dict(f,ids=f["note_ids"],
+        line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
+        if f.get("lines") is not None else None) for f in report["pitched_frames"]]
     result.extend(_metric_reduction_finding("score_notation_context",
         "form.written_harmonic_reduction_metric",
-        [dict(f,ids=f["note_ids"]) for f in report["pitched_frames"]],
+        reduction_frames,
         [(n["onset_tick"],n["concert_pitch"]["key"],n["id"]) for n in pitched if n["attack"]],
         [m["span_ticks"] for m in score["measures"]],
         {n["id"]:n["concert_pitch"]["key"] for n in pitched},
