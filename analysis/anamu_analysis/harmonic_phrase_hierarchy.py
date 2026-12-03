@@ -8,6 +8,7 @@ from collections import defaultdict, Counter
 from bisect import bisect_left, bisect_right
 from .cadential_relations import cadential_arrivals
 from .tonal_relations import tonic_modes
+from .phrase_relations import phrase_windows
 
 
 def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
@@ -181,3 +182,54 @@ def summarize_phrase_hierarchy(row):
         'returns_with_interior_arrivals':len(row['returns_with_interior_arrivals']),
         'returns_with_different_target_arrivals':sum(bool(n['different_target_arrival_ids']) for n in row['returns_with_interior_arrivals']),
         'global_tonality_and_phrase_hierarchy':row['global_tonality_and_phrase_hierarchy']}
+
+
+def written_phrase_roles(score, frames, scales):
+    """Adapt explicit written addresses and tie chains to the common role operator.
+
+    Only full aligned metric regions are admitted by this particular formal
+    model; an implicit/partial bar restarts the region after its actual end.
+    A chord in one written line excludes that line, not the other parts.
+    """
+    ppq=score['ticks_per_quarter']
+    lines=defaultdict(list)
+    for n in score['notes']:
+        if n['kind']=='pitched':
+            lines[n['line']].append(n)
+    usable={}
+    for line,notes in sorted(lines.items()):
+        notes.sort(key=lambda n:(n['onset_tick'],n['id']))
+        if any(a['release_tick']>b['onset_tick'] for a,b in zip(notes,notes[1:])):
+            continue
+        events=[]; chains={}
+        for n in notes:
+            chain=n.get('tie_chain_id')
+            if n['attack']:
+                event={'id':n['id'],'midi_key':n['concert_pitch']['key'],
+                       'onset_tick':n['onset_tick'],'release_tick':n['release_tick'],
+                       'key_duration_ticks':n['release_tick']-n['onset_tick']}
+                events.append(event)
+                if chain is not None:chains[chain]=event
+            elif chain in chains and chains[chain]['release_tick']==n['onset_tick'] and chains[chain]['midi_key']==n['concert_pitch']['key']:
+                event=chains[chain];event['release_tick']=n['release_tick']
+                event['key_duration_ticks']=event['release_tick']-event['onset_tick']
+            else:
+                events=[];break
+        if events:usable[line]=events
+    # Split at meter changes, gaps and partial measures; use actual bar
+    # origins. No extrapolation of an incomplete bar into a formal model.
+    regions=[]
+    for m in score['measures']:
+        a,b=m['span_ticks'];num,den=m['signature']
+        if m.get('implicit') or (b-a)*den!=4*num*ppq:
+            continue
+        sig=(num,den)
+        if regions and regions[-1][1]==a and regions[-1][2]==sig:
+            regions[-1][1]=b
+        else:regions.append([a,b,sig])
+    for a,b,(num,den) in regions:
+        fs=[f for f in frames if a<=f['span'][0] and f['span'][1]<=b]
+        if not fs:continue
+        features={'time_signature_events':[{'tick':a,'numerator':num,'denominator':den}],
+                  'ticks_per_quarter':ppq,'end_tick':b}
+        yield from phrase_windows(fs,usable,features,scales)
