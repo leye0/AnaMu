@@ -3,6 +3,7 @@ from .kern_io import read_kern
 from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
 from .mensuration_relations import written_section_profiles
+from .pair_motion import assess_motion_constraints
 
 
 def suspension_observation(features):
@@ -21,13 +22,30 @@ def suspension_observation(features):
                                'global modal or cadential function','stylistic correctness']}
 
 
+def evaluate_written_motion_pair(report, pair, constraints):
+    """Explicit pair and rule selection; never infer a style or modify the score."""
+    selected=tuple(sorted(pair))
+    if len(selected)!=2 or selected[0]==selected[1]:
+        raise ValueError('Select exactly two distinct written spines')
+    if any(line not in report['score']['spines'] for line in selected):
+        raise ValueError('Unknown source spine')
+    relations=next(o['candidate_interpretations'][0] for o in report['observations']
+                   if o['kind']=='written_counterpoint_in_entry_context')
+    rows=[{'tick':r['tick'],'before_note_ids':r['before_note_ids'],'after_note_ids':r['after_note_ids'],
+           'assessment':assess_motion_constraints(r,constraints,written=True)}
+          for r in relations['pair_motion_transitions'] if tuple(r['lines'])==selected]
+    return {'lines':list(selected),'declared_constraints':sorted(set(constraints)),
+            'status':'observed' if rows else 'no_contiguous_pair_transition',
+            'transitions':rows,'global_style_compliance':'not_established'}
+
+
 def analyse_counterpoint_score(path):
     score=read_kern(path)
     relation=score_counterpoint_context(score['spines'],[])
     observations=[{'detector':'score_counterpoint_context','detector_version':1,
         'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
         'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
-                       'voices.written_patient_network','voices.written_motion_geometry'],
+                       'voices.written_patient_network','voices.written_motion_geometry','voices.unison_order_trajectory'],
         'span_ticks':[0,score['end_tick']],
         'observed':{'pair_state_count':relation['pair_state_count'],'entry_context':'not_requested'},
         'candidate_interpretations':[relation],
@@ -59,6 +77,7 @@ def analyse_counterpoint_score(path):
             'score':score,'observations':observations,
             'summary':{'pair_states':relation['pair_state_count'],
                        'pair_motion_counts':relation['pair_motion_counts'],
+                       'unison_path_count':len(relation['unison_paths']),
                        'dissonance_episodes':len(relation['dissonance_episodes']),
                        'four_phase_suspensions':observations[1]['observed'],
                        'written_section_profiles':[o['observed'] for o in observations

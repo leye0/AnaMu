@@ -7088,6 +7088,38 @@
       "distinguish_from": [
         "voices.clausula_geometry"
       ]
+    },
+    {
+      "id": "voices.unison_order_trajectory",
+      "name": "Trajectoire d'ordre des voix à travers un unisson",
+      "definition": "Un unisson contigu de deux parties identifiées est une rencontre, pas la fusion de leurs identités. Lorsque deux états d'ordre strict encadrent la rencontre, un changement de signe de l'écart distingue un croisement par unisson d'un contact suivi d'un retour.",
+      "question": "Les parties changent-elles d'ordre après l'unisson ou retrouvent-elles leur ordre précédent ?",
+      "requires": [
+        "midi",
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Pas de continuité inférée au-delà de silences, accords-barrières ou unissons non encadrés.",
+        "Unisson chromatique; graphie et style non certifiés par cette relation."
+      ],
+      "detectors": [
+        "contrapuntal_context",
+        "score_entry_context",
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.pair_motion_geometry"
+      ],
+      "distinguish_from": [
+        "voices.written_motion_geometry"
+      ]
     }
   ]
 }

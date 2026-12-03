@@ -6,7 +6,7 @@ voices. No historical style, phrase or perceptual judgement is asserted.
 from collections import defaultdict, Counter
 from .modal_counterpoint import pair_runs, clausula_geometry
 from .notation_relations import spelled_interval
-from .pair_motion import pair_motion_geometry, written_perfect_evidence
+from .pair_motion import pair_motion_geometry, written_perfect_evidence, unison_path_relations
 
 
 def _frames(spines):
@@ -192,6 +192,7 @@ def score_counterpoint_context(spines, entries, arrivals=()):
     complete = [(i,e) for i,e in enumerate(entries) if e['complete']]
     episodes, perfects = [], []
     motions = []
+    unison_paths = []
     durations, counts = Counter(), Counter()
     pair_states = run_count = 0
     dissonant = {'dissonant','bass_fourth'}
@@ -199,6 +200,7 @@ def score_counterpoint_context(spines, entries, arrivals=()):
         run_count += 1
         run = [_enrich(r,frames,notes) for r in raw]
         pair_states += len(run)
+        unison_paths.extend(dict(path,lines=pair) for path in unison_path_relations(run))
         for r in run:
             label=r['interval_context']
             counts[label]+=1
@@ -248,6 +250,7 @@ def score_counterpoint_context(spines, entries, arrivals=()):
             'dissonance_episodes':episodes,'patient_network':patient_network(episodes),
             'pair_motion_transitions':sorted(motions,key=lambda r:(r['tick'],r['lines'])),
             'pair_motion_counts':dict(sorted(Counter(r['motion'] for r in motions).items())),
+            'unison_paths':sorted(unison_paths,key=lambda r:(r['unison_span_ticks'],r['lines'])),
             'contrary_perfect_arrivals':sorted(perfects,key=lambda x:(x['arrival_tick'],x['lines'])),
             'role_counts':dict(sorted(Counter(r['role'] for e in episodes for r in e['roles']).items())),
             'historical_style_and_phrase_function':'not_established'}
