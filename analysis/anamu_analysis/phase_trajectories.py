@@ -32,12 +32,32 @@ def _describe_run(events):
               'delta_ticks':_ratio(values[b['first_index']]-values[a['last_index']])}
              for a,b in zip(plateaus,plateaus[1:])
              if a['last_index']+1 == b['first_index']]
+    # Strict directional segments, not a statistical drift estimator. A
+    # reversal or zero delta ends the segment; neighbouring segments may
+    # share their boundary observation.
+    directional = []
+    i = 0
+    while i < len(differences):
+        d = differences[i]
+        if not d:
+            i += 1
+            continue
+        j = i+1
+        while j < len(differences) and differences[j]*d > 0:
+            j += 1
+        if j-i >= 2:
+            directional.append({'first_index':i,'last_index':j,
+                                'direction':'later' if d>0 else 'earlier',
+                                'net_delta_ticks':_ratio(values[j]-values[i]),
+                                'exact_affine':len(set(differences[i:j]))==1})
+        i = j
     return {'slots':[e['slot'] for e in events],
             'note_ids':[e['note_id'] for e in events],
             'shape':shape,'residuals_ticks':[_ratio(v) for v in values],
             'successive_deltas_ticks':[_ratio(d) for d in differences],
             'net_delta_ticks':_ratio(values[-1]-values[0]),
-            'exact_plateaus':plateaus,'adjacent_plateau_steps':steps}
+            'exact_plateaus':plateaus,'adjacent_plateau_steps':steps,
+            'directional_segments':directional}
 
 
 def phase_trajectories(profile, cycle_slots):
