@@ -2672,7 +2672,7 @@
       "limits": [
         "Référence candidate : première fenêtre délimitée par un repos prolongé de la couche qui commence seule; au moins une reprise entière dans une autre couche. Toutes les dates d'attaque relatives et le déplacement chromatique doivent correspondre.",
         "Trois attaques au minimum pour relever une amorce; durée de touche comparée séparément. Une fenêtre interrompue par un repos est distincte d'une divergence observée.",
-        "Les couches sont des partitions source monophoniques, non des voix séparées automatiquement. La délimitation du sujet, les réponses tonales, le contre-sujet et la fonction de strette nécessitent d'autres preuves."
+        "Les couches sont des partitions source monophoniques, non des voix séparées automatiquement. La délimitation du sujet, les réponses tonales, le contre-sujet et la fonction de strette nécessitent d'autres preuves. Route autonome complémentaire : 4–64 attaques par défaut, toutes phases, départs strictement différés dans des lignes distinctes et dates proportionnelles ; décalage chromatique constant et gates séparées. Pas de graphie inférée ni de réponse tonale déduite. Budgets avec blocage explicite."
       ],
       "detectors": [
         "formal_context"
@@ -2829,10 +2829,10 @@
       "limits": [
         "Commande score-entries : référence et nombre d'attaques explicitement sélectionnés. Lecteur kern restreint aux spines écrites, lectures sic/ossia explicitement étiquetées, valeurs réciproques représentables en ticks et liaisons de prolongation; autres réorganisations de spines refusées. Accords non séparés, ornements non développés.",
         "Comparaison chromatique ou diatonique fondée sur les lettres et registres effectivement notés, non sur une tonalité supposée. L'allongement de tête requiert un premier son écrit plus long et l'absence de silence avant la seconde attaque; la suite conserve tous les écarts d'attaque.",
-        "Les variantes et amorces sont candidates. Aucune attribution de fonction tonale, de sujet, de strette ou de validité stylistique. Pas d'alignement MIDI-partition ni de rendu des ornements."
+        "Les variantes et amorces sont candidates. Aucune attribution de fonction tonale, de sujet, de strette ou de validité stylistique. Pas d'alignement MIDI-partition ni de rendu des ornements. Route complémentaire : comparaison intégrale d'un seul modèle et recherche autonome inter-spines de 6–64 attaques par défaut, dates proportionnelles, transpositions chromatiques et écrites indépendantes. Un échange de quarte/quinte parfaite dans les quatre premières positions au plus, reste en translation générique constante ; alternatives des membres simultanés et tranches/arrivées référencées. La fin de recherche n'est pas la fin du sujet."
       ],
       "detectors": [
-        "score_entry_context"
+        "score_entry_context", "score_motif_context"
       ],
       "prerequisites": [
         "motif.reference_entry_coverage"

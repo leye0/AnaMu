@@ -7,6 +7,9 @@ from .motif_transformation_graph import transformation_network, summarize_networ
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
 from .motif_sequence_paths import sequence_context, summarize_sequences
 from .score_tonal_context import written_frames
+from .grouped_entry_relations import attack_positions
+from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
+from .cadential_relations import cadential_arrivals
 
 
 def _summary(report):
@@ -59,6 +62,11 @@ def score_motif_context(score):
     for report in sequence_context(runs, written_frames(score['spines']), ('midi_key','diatonic_index')):
         result.append(observation('notated_cell_sequence_paths',summarize_sequences(report),
                       [report] if report.get('paths') else [],'motif.notated_family_axes'))
+    frames=written_frames(score['spines'])
+    imitation=autonomous_imitations({line:list(attack_positions(events)) for line,events in score['spines'].items()},frames=frames)
+    attach_arrival_context(imitation,frames,cadential_arrivals(frames))
+    result.append(observation('notated_autonomous_imitations',summarize_imitations(imitation),
+                  [imitation] if imitation.get('relations') else [],'motif.notated_entry_variants'))
     return result
 
 
@@ -79,4 +87,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'transformation_networks':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[7:9])},
                        'direct_transpositions':{o['observed']['axis']:o['observed'] for o in observations[9:11]},
                        'cell_sequences':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_cell_sequence_paths'},
+                       'imitative_relations':next(o['observed'] for o in observations if o['kind']=='notated_autonomous_imitations'),
                        'complete_piece_analysis':False}}
