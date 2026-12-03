@@ -150,3 +150,78 @@ def link_projected_six_fours(windows, selected, projected_rows, frames, attacks,
                         'basis':'successive_projected_collections_not_voice_resolution','function':'not_established'})
                 break
     return projected_rows
+
+
+def held_bass_arpeggio_projections(frames, attacks, grid, note_keys):
+    """Identify non-simultaneous triadic 6/4 geometry over a literal bass event.
+
+    This complementary observation uses the event's own span, not an invented
+    meter subdivision. It does not change the selected metric partition.
+    Require a recurrent registered upper-attack profile on distinct support
+    spans; a three-class union alone is insufficient. No function is assigned.
+    """
+    if not note_keys or not grid:
+        return []
+    occurrences = defaultdict(list)
+    for i, f in enumerate(frames):
+        for uid in f['ids']:
+            occurrences[uid].append(i)
+    attack_by_id = {uid:(tick,key) for tick,key,uid in attacks}
+    grid_starts = [a for a,b in grid]
+    profiles = defaultdict(list)
+    for uid, indices in occurrences.items():
+        event = attack_by_id.get(uid)
+        if event is None or uid not in note_keys or len(indices)<3:
+            continue
+        start,end = indices[0],indices[-1]
+        bass = note_keys[uid]
+        a,b = frames[start]['span'][0],frames[end]['span'][1]
+        measure = bisect_right(grid_starts,a)-1
+        if measure<0 or b>grid[measure][1] or event!=(a,bass) or len(indices)!=end-start+1:
+            continue
+        part = frames[start:end+1]
+        if any(x['span'][1]!=y['span'][0] for x,y in zip(part,part[1:])):
+            continue
+        upper_ids = set(); surface=[]; valid=True
+        for f in part:
+            ids = set(f['ids'])
+            if not ids<=note_keys.keys() or set(f['keys'])!={note_keys[k] for k in ids} or min(f['keys'])!=bass:
+                valid=False;break
+            # A doubled bass is not the strictly single-event witness sought here.
+            other = ids-{uid}
+            if len(other)>1 or any(note_keys[k]<=bass for k in other):
+                valid=False;break
+            upper_ids.update(other)
+            surface.append({'span_ticks':f['span'],'keys':f['keys'],'note_ids':f['ids']})
+        if not valid or len(upper_ids)<3 or not upper_ids<=attack_by_id.keys():
+            continue
+        upper = sorted((attack_by_id[k][0],note_keys[k],k) for k in upper_ids)
+        if not all(a<=t<b and attack_by_id[k]==(t,key) and frames[occurrences[k][-1]]['span'][1]<=b for t,key,k in upper):
+            continue
+        if len({t for t,_,_ in upper})!=len(upper) or any(len(f['note_ids'])!=2 for f in surface if f['span_ticks'][0]>=upper[0][0]):
+            continue
+        keys = sorted({bass}|{key for _,key,_ in upper})
+        profile = (b-a,tuple((t-a,key) for t,key,_ in upper))
+        profiles[profile].append({'span_ticks':[a,b],'measure_span_ticks':list(grid[measure]),
+            'bass_key':bass,'bass_event_id':uid,'keys':keys,'pitch_classes':sorted({k%12 for k in keys}),
+            'upper_attacks':[{'offset_ticks':t-a,'key':key,'event_id':k} for t,key,k in upper],
+            'surface_frames':surface})
+    result=[]
+    for group in profiles.values():
+        if len(group)<2:
+            continue
+        for row in group:
+            a,b=row['span_ticks'];key=figure_key(row)
+            if key is None or any(figure_key(f)==key for f in row['surface_frames']):
+                continue
+            peers=[p for p in group if p['span_ticks'][1]<=a or b<=p['span_ticks'][0]]
+            if not peers:
+                continue
+            peers.sort(key=lambda p:(abs(p['span_ticks'][0]-a),p['span_ticks'][0]))
+            result.append(dict(row,relation='held_bass_non_simultaneous_six_four_candidate',
+                interval_classes_above_bass=list(key[1]),candidate_root_pc=(key[0]+5)%12,
+                triad_quality='major' if 9 in key[1] else 'minor',literal_six_four_frame_count=0,
+                profile_peer_count=len(peers),profile_peers=[{k:p[k] for k in ('span_ticks','bass_key','bass_event_id','pitch_classes','upper_attacks')} for p in peers[:8]],
+                basis='continuous_bass_event_and_recurrent_registered_upper_attacks',
+                function='not_established',voice_resolution='not_established'))
+    return sorted(result,key=lambda r:r['span_ticks'])
