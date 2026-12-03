@@ -1273,7 +1273,7 @@
     {
       "id": "rhythm.subdivision_alternatives",
       "name": "Subdivisions concurrentes et rapports de paires ancrées",
-      "definition": "Comparer des grilles rationnelles indépendantes sur une cellule de durée explicite, distinguer occupation complète et compatibilité partielle, puis mesurer le partage interne des paires ancrées.",
+      "definition": "Comparer des grilles rationnelles indépendantes sur des cellules explicites simples, composées et additives; distinguer occupation complète, compatibilité partielle, arrondi de représentation et subdivisions locales imbriquées; mesurer le partage des paires ancrées.",
       "question": "Les attaques soutiennent-elles une division régulière, un partage inégal récurrent ou un écart aux grilles comparées; quelles interprétations demeurent compatibles ?",
       "requires": [
         "midi"
@@ -1296,9 +1296,9 @@
         }
       ],
       "limits": [
-        "Mesures complètes en /4; cellule de noire nominale, divisions 2, 3, 4, 5, 6 et 8. Une attaque sur la borne seule ne départage aucune grille.",
-        "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée et la dernière cellule ne recherche pas hors mesure. Aucun triolet écrit, swing ressenti ou geste intentionnel n'est inféré.",
-        "Les fractions restent exactes; la proximité à un demi-tick est signalée séparément, sans réécriture des attaques. Pas de grille flottante ni de jugement de qualité."
+        "Mesures complètes intégrales /2, /4, /8, /16; cellules de noire, unité du dénominateur, composée conventionnelle, mesure entière /8 et groupement additif observé. Divisions 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 21. Une attaque sur la borne seule ne départage aucune grille.",
+        "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée, y compris à la barre. Les chemins de factorisation partagent une même grille; les enfants localement complets proposent des subdivisions imbriquées sans prouver une notation. Les marques MusicXML restent une preuve distincte.",
+        "Les fractions et résidus signés restent exacts; la compatibilité à un demi-tick avec affectation unique de toutes les cases ne constitue pas une tolérance d'interprétation. Pas de grille flottante, swing perçu, inférence de tuplet écrit ni jugement de qualité."
       ],
       "detectors": [
         "rhythmic_context"

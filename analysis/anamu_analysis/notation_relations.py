@@ -9,6 +9,7 @@ from .percussion_relations import attack_layout, gate_evidence_available
 from .musicxml_io import NATURAL, read_musicxml
 from .score_event_correspondence import attack_group_evidence, summarize_attack_groups
 from .written_continuity import written_continuity
+from .written_subdivision import written_subdivision
 from .written_layout import musicxml_layout
 
 
@@ -183,7 +184,7 @@ def score_midi_alignment(score,midi):
 def analyze_score_notation(path,midi=None):
     from .notated_six_four import notated_six_four
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
-    return {'score':score,'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),
+    return {'score':score,'written_subdivision':written_subdivision(score),'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),
             'enharmonic_groups':list(enharmonic_groups(frames,lookup)),
             'percussion_layouts':list(score_percussion_layouts(score)),
             'midi_alignment':score_midi_alignment(score,midi) if midi is not None else None}

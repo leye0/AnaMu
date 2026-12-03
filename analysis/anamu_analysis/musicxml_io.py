@@ -155,7 +155,24 @@ def read_musicxml(path):
                        'tie_types':[x.attrib['type'] for x in node.findall('tie')],
                        'notation_ties':[dict(x.attrib) for x in node.findall('notations/tied')],
                        'articulations':[x.tag for x in node.findall('notations/articulations/*')],
-                       'notehead':node.findtext('notehead'),'printed_accidental':node.findtext('accidental')}
+                       'notehead':node.findtext('notehead'),'printed_accidental':node.findtext('accidental'),
+                       'written_note_type':node.findtext('type'),
+                       'written_dot_count':len(node.findall('dot')),
+                       'time_modification':None,
+                       'tuplet_marks':[{'attributes':dict(t.attrib),
+                           'actual':{'number':t.findtext('tuplet-actual/tuplet-number'),
+                                     'type':t.findtext('tuplet-actual/tuplet-type'),
+                                     'dots':len(t.findall('tuplet-actual/tuplet-dot'))},
+                           'normal':{'number':t.findtext('tuplet-normal/tuplet-number'),
+                                     'type':t.findtext('tuplet-normal/tuplet-type'),
+                                     'dots':len(t.findall('tuplet-normal/tuplet-dot'))}}
+                           for t in node.findall('notations/tuplet')]}
+                    tm=node.find('time-modification')
+                    if tm is not None:
+                        n['time_modification']={'actual_notes':tm.findtext('actual-notes'),
+                            'normal_notes':tm.findtext('normal-notes'),
+                            'normal_type':tm.findtext('normal-type'),
+                            'normal_dots':len(tm.findall('normal-dot'))}
                     if kind=='pitched':
                         w=_pitch(node.find('pitch'));tr=staff_transpositions.get(staff,default)
                         key=w['key']+tr['chromatic']

@@ -37,6 +37,7 @@ from .score_motifs import score_motif_context
 from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
+from .subdivision_relations import subdivision_contexts
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .accent_evidence import accent_contexts
 from .metric_displacement import displacement_observations, ornament_metric_context
@@ -806,6 +807,13 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in subdivision_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["explicit complete parent cells, not inferred tactus",
+                "half-tick compatibility is distinct from exact occupancy and not performance tolerance",
+                "factor paths share a lattice, not necessarily written nested tuplets",
+                "next boundary is observed separately; no invented attack or stylistic reading"]))
     displacement_profiles = list(displacement_observations(features))
     for profile in displacement_profiles:
         result.append(finding("rhythmic_context", profile["kind"], ["rhythm.metric_hierarchy"],
