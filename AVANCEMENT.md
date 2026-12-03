@@ -340,3 +340,46 @@ _À compléter par l'agent responsable. Avancement : non évalué._
 _À compléter par l'agent responsable. Avancement : non évalué._
 
 <!-- END D12 -->
+
+## D13 — Représentation musicale et architecture
+
+<!-- BEGIN D13 -->
+Responsabilité : agent architecture. Mise à jour : 2 décembre 2026, PR [#65](https://github.com/leye0/AnaMu/pull/65), [#71](https://github.com/leye0/AnaMu/pull/71) et [#78](https://github.com/leye0/AnaMu/pull/78) fusionnées sur main. Les paliers suivent l'échelle commune ; les exécutions ciblées sur projections sont distinguées de la CLI intégrale, non exécutée (blocage réseau du clonage). Les capacités non vérifiées restent ouvertes. Aucun pourcentage global déduit.
+
+| ID | Chantier | Avancement | Acquis / preuve | Suite prioritaire |
+|---|---|---:|---|---|
+| A01 | Noyau des coordonnées et intervalles orthographiés 12-TET | 100 % | [Noyau réversible](analysis/examples/pitch-coordinates-execution.md) : 724 notes, 2 332 reconstructions exactes ; périmètre limité aux coordonnées entières, graphies explicites et relations dirigées. | Clos dans ce périmètre ; transposition instrumentale, graphies inconnues et microtons suivis séparément. Vérifier aussi la CLI lors du prochain parcours complet. |
+| A02 | Identité, provenance et distinction des événements encodés | 60 % | [Notation](analysis/examples/notation-execution.md), [continuité](analysis/examples/written-continuity-execution.md) ; identifiants de source et horloges distinctes. | Vérifier stabilité des identités après transformations, versions et changements de représentation. |
+| A03 | Durées, liaisons, repos et continuité écrite | 60 % | [Continuité](analysis/examples/written-continuity-execution.md) : repos collectifs et locaux, coattaques, événements maintenus. | Chercher témoins de liaisons et de lacunes d'encodage ; vérifier la lecture complète. |
+| A04 | Parties, portées, voix et instruments déclarés | 60 % | [Notation](analysis/examples/notation-execution.md) : distinction des adresses, touches nominales et parties. | Vérifier croisements, divisi, changements de portée et identité de voix. |
+| A05 | Correspondance exacte partition–MIDI | 60 % | [Correspondances](analysis/examples/score-event-correspondence-execution.md) : 352 attaques concordantes, 288 différences de durée. | Vérifier groupes ambigus, attaques orphelines, reprises, correspondances non exactes. |
+| A06 | Transpositions instrumentales et graphies inconnues | 40 % | Primitive partagée, branche de lecteur MusicXML existante ; absence de témoin positif dans les huit partitions pitchées. | Trouver partitions d'instruments transpositeurs ; vérifier orthographe de concert et cas indéterminés. |
+| A07 | Formats de notation complexes, reprises et ornements | 20 % | Limites explicites des lecteurs dans [notation](analysis/examples/notation-execution.md). | Étudier parcours répétés, notes de grâce, changements intra-mesure et représentation des occurrences. |
+| A08 | Microtonalité et systèmes de hauteur non 12-TET | 20 % | Lacune identifiée ; hors contrat de A01. | Identifier matière pertinente et témoins, définir les coordonnées sans arrondir. |
+| A09 | Représentation hiérarchique multi-échelles | 40 % | Relations et portées prévues dans [contrat](analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md), mécanismes locaux existants. | Vérifier liens entre événement, cellule, phrase et section sans imposer une hiérarchie unique. |
+| A10 | Correspondance entre symbolique et audio | 40 % | Adaptateurs audio et notation existants, horloges distinctes. | Construire correspondances avec incertitude, répétitions et ornements, sur prises documentées. |
+| A11 | Interprétations concurrentes et provenance des preuves | 60 % | [Contrat de raisonnement](analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md), lectures concurrentes [notées](analysis/examples/notation-execution.md). | Propager appuis et objections sans compter une preuve deux fois. |
+| A12 | Révision des interprétations avec nouvelles preuves | 20 % | Exigences de révision identifiées dans le contrat. | Mettre en œuvre une révision bornée et traçable sur un cas musical réel. |
+| A13 | Réemploi du noyau entre analyse et composition | 60 % | [Intervalles réversibles](analysis/examples/pitch-coordinates-execution.md), relations communes réutilisables. | Étendre aux conditions et contraintes conjointes, sans moteur de composition de production. |
+| A14 | Validation du parcours intégré | 40 % | Rapports ciblés sur projections musicales, limites documentées. | Exécuter la CLI avec partitions et MIDI existants, examiner les sorties intégrées ; pas de suites de tests ni changement de CI. |
+
+### Sous-sujets et paliers
+
+| Chantier | Sous-sujets |
+|---|---|
+| A01 | A01.a coordonnées chromatiques et diatoniques entières — 100 % ; A01.b graphie enharmonique explicite — 100 % ; A01.c intervalles signés, simples et composés — 100 % ; A01.d reconstruction de destination dans ce périmètre — 100 %. |
+| A02 | A02.a identifiants d'événements source — 60 % ; A02.b distinction des horloges — 60 % ; A02.c provenance après transformations — 40 % ; A02.d stabilité interversions — 20 %. |
+| A03 | A03.a repos locaux et collectifs — 60 % ; A03.b réattaques et matériau maintenu — 60 % ; A03.c liaisons de prolongation — 40 % ; A03.d absence d'encodage et preuves mixtes — 40 %. |
+| A04 | A04.a parties et portées explicites — 60 % ; A04.b voix encodées et coattaques — 60 % ; A04.c instruments nominaux et percussions — 60 % ; A04.d voix implicites, divisi et croisements — 20 %. |
+| A05 | A05.a coordonnées exactes et paires singleton — 60 % ; A05.b différence de durée écrite/MIDI — 60 % ; A05.c cardinalités ambiguës et orphelins — 40 % ; A05.d recalage et reprises — 20 %. |
+| A06 | A06.a transposition chromatique et diatonique déclarée — 40 % ; A06.b graphie de concert inconnue — 40 % ; A06.c preuve sur instruments transpositeurs — 20 %. |
+| A07 | A07.a parcours de reprises — 20 % ; A07.b ornements et notes de grâce — 20 % ; A07.c attributs intra-mesure, grilles complexes — 20 %. |
+| A08 | A08.a hauteurs fractionnaires et systèmes alternatifs — 20 % ; A08.b altérations microtonales et preuve acoustique — 20 %. |
+| A09 | A09.a portées locales — 60 % ; A09.b emboîtements et chevauchements — 40 % ; A09.c hiérarchies concurrentes — 20 % ; A09.d propagation inter-échelles — 20 %. |
+| A10 | A10.a distinction horloges audio et symboliques — 60 % ; A10.b alignement de prises et incertitude — 40 % ; A10.c reprises et ornements réalisés — 20 %. |
+| A11 | A11.a alternatives interprétatives — 60 % ; A11.b liens aux événements — 60 % ; A11.c objections et indépendance des preuves — 40 %. |
+| A12 | A12.a déclencheurs de révision — 20 % ; A12.b dépendances et invalidation — 20 % ; A12.c réexamen borné — 20 %. |
+| A13 | A13.a opérateurs communs réversibles sur hauteurs — 100 % (A01) ; A13.b évaluation de réalisations proposées — 60 % ; A13.c contraintes combinées — 20 %. |
+| A14 | A14.a parcours ciblés sur musique existante — 60 % ; A14.b parcours CLI intégral contrasté — 40 % ; A14.c examen des interactions inter-domaines — 40 %. |
+
+<!-- END D13 -->
