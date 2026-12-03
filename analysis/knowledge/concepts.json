@@ -8035,6 +8035,42 @@
         "harmony.altered_dominant_tension_context",
         "harmony.notated_guide_resolution"
       ]
+    },
+    {
+      "id": "harmony.written_symbol_context",
+      "name": "Symboles d'accord déclarés, degrés écrits et contenu réellement noté",
+      "definition": "Un symbole explicite propose fondamentale, qualité, degrés ajoutés, altérés ou soustraits et basse éventuelle. Une partie écrite peut n'en réaliser qu'un sous-ensemble, ou porter une ligne mélodique indépendante. Les notes de même classe chromatique mais de degré écrit différent ne sont pas assimilées.",
+      "question": "Quels degrés du symbole sont effectivement notés, quelles graphies concordent, quels degrés sont absents de la partie observée et quelles notes restent extérieures ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document; symbol and melodic context"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered symbol and omitted fifth"
+        }
+      ],
+      "limits": [
+        "Déclarations MusicXML root/kind/bass/degree structurées, portée et partie explicites, intervalle jusqu'à prochaine déclaration de même portée/partie. Les accords simultanément déclarés restent séparés. Sémantique degree-alter selon MusicXML 4.0, https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/degree-alter/ ; soustraction de degré unique avec altération relative nulle. Les symboles non modélisés restent littéraux.",
+        "Confrontation en coordonnées écrites de la partie annotée; aucune déduction de transposition du symbole, de basse d'ensemble, de fondamentale sonore absente ni d'accompagnement implicite. Les candidats de voicing indépendants sont ceux du noyau commun. Degré non observé et note étrangère ne sont pas des erreurs. Pas de choix de gamme ou fonction par symbole, pas de parsing de texte libre, symboles polychordaux ni chiffres romains implicites."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch",
+        "harmony.notated_dominant_degree"
+      ],
+      "distinguish_from": [
+        "harmony.altered_dominant_tension_context",
+        "harmony.notated_enharmonic_context"
+      ]
     }
   ]
 }
