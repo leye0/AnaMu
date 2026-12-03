@@ -1,8 +1,8 @@
 """Literal MusicXML harmony declarations versus sounding written evidence.
 
 A symbol is a claim made by an annotator, not a generated voicing or a
-certified harmonic function. Degree alterations are relative to the
-unaltered major/perfect degree, except subtract which removes that degree.
+certified harmonic function. MusicXML 4.0 degree-alter is relative to the dominant scale for add,
+and to the existing kind for alter/subtract.
 """
 from collections import Counter, defaultdict
 from bisect import bisect_right
@@ -83,13 +83,13 @@ def decode_harmony(xml):
                 raise ValueError('unmodeled_degree')
             prior=sorted(t for t in degrees if t[0]==value)
             if op=='subtract':
-                if not prior or (value,alter) not in degrees:raise ValueError('subtract_without_matching_degree')
-                degrees.remove((value,alter))
+                if len(prior)!=1 or alter!=0:raise ValueError('nonzero_or_ambiguous_subtraction')
+                degrees.remove(prior[0])
             elif op=='alter':
                 if len(prior)!=1:raise ValueError('alter_without_unique_existing_degree')
                 degrees.difference_update(prior)
                 degrees.add((value,prior[0][1]+alter))
-            else:degrees.add((value,alter))
+            else:degrees.add((value,alter-(1 if (value-1)%7==6 else 0)))
             operations.append({'degree':value,'alteration':alter,'type':op,'prior_degrees':prior})
     except (TypeError,ValueError,AttributeError,ZeroDivisionError) as e:
         return dict(row,reason=str(e))
