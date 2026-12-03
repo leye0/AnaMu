@@ -36,7 +36,7 @@ for path in cases:
         if any(len(c["layers"])>1 and c["shift_ticks"]!=0 for c in q["translation_classes"]):
             counts["moving_multilayer_classes"]+=1
             examples.setdefault("moving_class",q)
-        if q["relation"]=="unchanged" and any(r.get("physical_available") and r.get("uniform_relative_time_change_us")!=[0,1] for r in q["layer_evidence"]):
+        if q["all_comparable_tick_dates_unchanged"] and q["any_comparable_physical_date_changed"]:
             counts["unchanged_ticks_clock_changed"]+=1
             examples.setdefault("clock",q)
         if any(r.get("attributes",{}).get("key_velocity_preserved") is False for r in q["layer_evidence"]):
@@ -52,3 +52,29 @@ for path in cases:
                               "attributes":r.get("attributes")} for r in q["layer_evidence"]]} for q in rows]
     print(json.dumps({"case":str(path),"attacks":len(f["notes"]),"observations":len(obs),"contexts":len(rows),
                       "counts":dict(counts),"examples":examples,"selected":selected},ensure_ascii=False,allow_nan=False),flush=True)
+
+# Existing two full renders, explicit equal windows, no inferred alignment.
+# Compare middle two measures of block A and D to reduce edge effects.
+from fractions import Fraction
+from anamu_analysis.audio_relations import decode_audio
+from anamu_analysis.audio_comparison import paired_signal_relation
+from anamu_analysis.local_performance import clock_for
+for name in ("microtiming-snare-kick-tous-instruments","microtiming-avec-basse-fixe"):
+    path=root/"OMPRD-386"/(name+".mid")
+    f=read_midi(path,"gm1")
+    clock=clock_for(f);ppq=f["ticks_per_quarter"]
+    audio,sr,info=decode_audio(path.with_suffix(".mp3"))
+    start_a=round(clock.at(4*ppq)*sr/1000000)
+    start_d=round(clock.at(52*ppq)*sr/1000000)
+    size=round(clock.between(4*ppq,12*ppq)*sr/1000000)
+    shift=round(clock.between(0,16)*sr/1000000)
+    rows=[]
+    for lag in (-shift,0,shift):
+        a=audio[start_a:start_a+size];d=audio[start_d+lag:start_d+lag+size]
+        relation=paired_signal_relation(a,d,sr,[(40,200),(200,2000),(2000,12000)])
+        rows.append({"lag_samples":lag,"lag_ms":lag*1000/sr,"cosine":relation["uncentered_cosine"],
+                     "residual_db":relation["residual_to_reference_rms_db"],
+                     "bands":[{"hz":b["band_hz"],"residual_db":b["residual_to_reference_power_db"]} for b in relation["bands"]]})
+    print(json.dumps({"audio":name,"info":info,"reference_samples":[start_a,start_a+size],
+                      "nominal_candidate_samples":[start_d,start_d+size],"candidate_lags":rows},
+                     ensure_ascii=False,allow_nan=False),flush=True)
