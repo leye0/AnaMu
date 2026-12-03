@@ -155,17 +155,20 @@ def exact_occurrence_inventory(models,span,reference,target):
             date=m["scale"]*t+m["offset"]
             other=target.get((kind,date,key),[])
             group=attack_group_evidence(kind,date,key,notes,other,False)
+            group["target_date"]=group.pop("quarter_onset")
             group["reference_date"]=str(t)
             group["reference_occurrence_ids"]=[f"{occurrence_id}:{uid}" for uid in group["score_attack_ids"]]
             groups.append(group)
         rows.append({"occurrence_id":occurrence_id,"target_span":[str(m["lo"]),str(m["hi"])],
                      "reference_span":list(map(str,span)),"scale":str(m["scale"]),
-                     "max_pairs":m["pairs"],"chosen_in_unique_maximum_schedule":i in chosen,
+                     "max_pairs":m["pairs"],"ambiguous_coordinate_groups":sum(g["coordinate_status"]=="ambiguous_group" for g in groups),
+                     "chosen_in_unique_maximum_schedule":i in chosen,
                      "attack_groups":groups})
     return {"candidate_count":len(candidates),"max_disjoint_occurrences":size,
             "optimal_schedule_count":count,
             "unique_schedule_spans":[[str(candidates[i]["lo"]),str(candidates[i]["hi"])] for i in sample] if count==1 else None,
             "occurrences":rows,"details_truncated":len(visible)<len(candidates),
+            "displayed_ambiguous_coordinate_groups":sum(r["ambiguous_coordinate_groups"] for r in rows),
             "contract":"Exact bidirectional windows under seeded affine maps; distinct occurrence namespace; overlapping alternatives cannot both be consumed. Not an inference of repeat marks, formal function or performance order."}
 
 

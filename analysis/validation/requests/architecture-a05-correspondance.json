@@ -1,5 +1,5 @@
 {
-  "purpose": "A05 clôture : inférer les frontières temporelles et inventorier les occurrences disjointes; étendre les parcours partition-MIDI aux sources existantes.",
+  "purpose": "A05 derniers témoins : autres partitions existantes, véritable coattaque de même hauteur dans le corpus Haendel et maintien des ambiguïtés, vérification de l'intégration.",
   "cases": [
     {
       "id": "mte-1221-full-analysis",
@@ -68,32 +68,6 @@
       ]
     },
     {
-      "id": "rubato-c-quarts-auto",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
-        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
-        "--midi-profile",
-        "gm1",
-        "--discover-reference",
-        "0:9",
-        "--discover-target",
-        "18:27",
-        "--clock-axis",
-        "quarters",
-        "--attack-tolerance",
-        "1/16",
-        "--auto-segments"
-      ],
-      "report_fields": [
-        "discovery.status",
-        "discovery.best_rank",
-        "discovery.best_path_count",
-        "discovery.best_path_maps",
-        "discovery.candidate_reference_cuts"
-      ]
-    },
-    {
       "id": "score-batterie-recherche",
       "args": [
         "score-notation",
@@ -118,128 +92,93 @@
       ]
     },
     {
-      "id": "retours-decales",
+      "id": "hr211-iv",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/HR-211/partition-une-note-change-iv-majeur-mineur.musicxml",
+        "--midi",
+        "docs/courses/berklee/HR-211/une-note-change-iv-majeur-mineur.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "muth251-ornement",
+      "args": [
+        "score-notation",
+        "docs/courses/mcgill/MUTH-251/partition-diminue-ornement-ou-dominante.musicxml",
+        "--midi",
+        "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "cm343",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml",
+        "--midi",
+        "docs/courses/berklee/CM-343/peaux-en-relais.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "handel-coattaques",
       "args": [
         "midi-correspondence",
-        "docs/courses/berklee-online/OCOMP-367/retours-decales.mid",
-        "docs/courses/berklee-online/OCOMP-367/retours-decales.mid",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
         "--midi-profile",
         "gm1",
         "--discover-reference",
-        "0:4",
+        "5:9",
         "--discover-target",
-        "4:24",
-        "--clock-axis",
-        "quarters",
+        "5:9",
         "--attack-tolerance",
-        "1/16"
+        "0"
       ],
       "report_fields": [
         "discovery.status",
         "discovery.best_rank",
         "discovery.best_path_count",
-        "discovery.reference_boundaries",
-        "discovery.target_search_span",
-        "discovery.best_path_maps",
-        "discovery.exact_full_path_count",
-        "discovery.exact_full_path_spans",
         "discovery.occurrence_summary"
       ]
     },
     {
-      "id": "mte-notation",
+      "id": "handel-coattaques-ancres",
       "args": [
-        "score-notation",
-        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
-        "--midi",
-        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "midi-correspondence",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
         "--midi-profile",
-        "gm1"
+        "gm1",
+        "--alignment-anchor",
+        "5:5",
+        "--alignment-anchor",
+        "9:9",
+        "--attack-tolerance",
+        "0"
       ],
       "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks"
-      ]
-    },
-    {
-      "id": "cm211",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml",
-        "--midi",
-        "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks"
-      ]
-    },
-    {
-      "id": "cm212",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee/CM-212/partition-tonicisation-ou-region-en-sol.musicxml",
-        "--midi",
-        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks"
-      ]
-    },
-    {
-      "id": "hr211",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee/HR-211/partition-substitution-deux-notes-guides.musicxml",
-        "--midi",
-        "docs/courses/berklee/HR-211/substitution-deux-notes-guides.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks"
-      ]
-    },
-    {
-      "id": "hr212",
-      "args": [
-        "score-notation",
-        "docs/courses/berklee/HR-212/partition-dominante-resout-devie-ou-glisse.musicxml",
-        "--midi",
-        "docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks"
-      ]
-    },
-    {
-      "id": "muth251",
-      "args": [
-        "score-notation",
-        "docs/courses/mcgill/MUTH-251/partition-septieme-diminuee-quatre-destinations.musicxml",
-        "--midi",
-        "docs/courses/mcgill/MUTH-251/septieme-diminuee-quatre-destinations.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "midi_alignment.correspondence_summary",
-        "midi_alignment.score_mapped_attacks",
-        "midi_alignment.midi_attacks"
+        "alignment.by_kind",
+        "alignment.excluded_counts"
       ]
     }
   ]
