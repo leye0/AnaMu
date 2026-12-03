@@ -1,5 +1,5 @@
 {
-  "purpose": "A05 : inférence bornée d'ancres, occurrences concurrentes et déformation de l'horloge en secondes.",
+  "purpose": "A05 clôture : inférer les frontières temporelles et inventorier les occurrences disjointes; étendre les parcours partition-MIDI aux sources existantes.",
   "cases": [
     {
       "id": "mte-1221-full-analysis",
@@ -16,35 +16,7 @@
       ]
     },
     {
-      "id": "microtiming-recherche",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
-        "--midi-profile",
-        "gm1",
-        "--discover-reference",
-        "0:16",
-        "--discover-target",
-        "16:1921/30",
-        "--clock-axis",
-        "quarters",
-        "--attack-tolerance",
-        "1/16"
-      ],
-      "report_fields": [
-        "discovery.status",
-        "discovery.best_rank",
-        "discovery.best_path_count",
-        "discovery.reference_boundaries",
-        "discovery.target_search_span",
-        "discovery.best_path_maps",
-        "discovery.exact_full_path_count",
-        "discovery.exact_full_path_spans"
-      ]
-    },
-    {
-      "id": "rubato-c-quarts",
+      "id": "rubato-c-secondes-auto",
       "args": [
         "midi-correspondence",
         "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
@@ -52,55 +24,25 @@
         "--midi-profile",
         "gm1",
         "--discover-reference",
-        "0:3:6:9",
-        "--discover-target",
-        "18:27",
-        "--clock-axis",
-        "quarters",
-        "--attack-tolerance",
-        "1/16"
-      ],
-      "report_fields": [
-        "discovery.status",
-        "discovery.best_rank",
-        "discovery.best_path_count",
-        "discovery.reference_boundaries",
-        "discovery.target_search_span",
-        "discovery.best_path_maps",
-        "discovery.exact_full_path_count",
-        "discovery.exact_full_path_spans"
-      ]
-    },
-    {
-      "id": "rubato-c-secondes",
-      "args": [
-        "midi-correspondence",
-        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
-        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
-        "--midi-profile",
-        "gm1",
-        "--discover-reference",
-        "0:3:6:9",
+        "0:9",
         "--discover-target",
         "18:27",
         "--clock-axis",
         "seconds",
         "--attack-tolerance",
-        "1/1000"
+        "1/1000",
+        "--auto-segments"
       ],
       "report_fields": [
         "discovery.status",
         "discovery.best_rank",
         "discovery.best_path_count",
-        "discovery.reference_boundaries",
-        "discovery.target_search_span",
         "discovery.best_path_maps",
-        "discovery.exact_full_path_count",
-        "discovery.exact_full_path_spans"
+        "discovery.candidate_reference_cuts"
       ]
     },
     {
-      "id": "rubato-b-secondes",
+      "id": "rubato-b-secondes-auto",
       "args": [
         "midi-correspondence",
         "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
@@ -108,23 +50,71 @@
         "--midi-profile",
         "gm1",
         "--discover-reference",
-        "0:3:6:9",
+        "0:9",
         "--discover-target",
         "9:18",
         "--clock-axis",
         "seconds",
         "--attack-tolerance",
-        "3/25"
+        "3/25",
+        "--auto-segments"
       ],
       "report_fields": [
         "discovery.status",
         "discovery.best_rank",
         "discovery.best_path_count",
-        "discovery.reference_boundaries",
-        "discovery.target_search_span",
         "discovery.best_path_maps",
-        "discovery.exact_full_path_count",
-        "discovery.exact_full_path_spans"
+        "discovery.candidate_reference_cuts"
+      ]
+    },
+    {
+      "id": "rubato-c-quarts-auto",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:9",
+        "--discover-target",
+        "18:27",
+        "--clock-axis",
+        "quarters",
+        "--attack-tolerance",
+        "1/16",
+        "--auto-segments"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.best_path_maps",
+        "discovery.candidate_reference_cuts"
+      ]
+    },
+    {
+      "id": "score-batterie-recherche",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:4",
+        "--discover-target",
+        "0:64"
+      ],
+      "report_fields": [
+        "midi_alignment.discovered_clock_maps.status",
+        "midi_alignment.discovered_clock_maps.best_rank",
+        "midi_alignment.discovered_clock_maps.best_path_count",
+        "midi_alignment.discovered_clock_maps.best_path_maps",
+        "midi_alignment.discovered_clock_maps.exact_full_path_count",
+        "midi_alignment.discovered_clock_maps.exact_full_path_spans",
+        "midi_alignment.discovered_clock_maps.occurrence_summary"
       ]
     },
     {
@@ -152,30 +142,104 @@
         "discovery.target_search_span",
         "discovery.best_path_maps",
         "discovery.exact_full_path_count",
-        "discovery.exact_full_path_spans"
+        "discovery.exact_full_path_spans",
+        "discovery.occurrence_summary"
       ]
     },
     {
-      "id": "score-batterie-recherche",
+      "id": "mte-notation",
       "args": [
         "score-notation",
-        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
         "--midi",
-        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
         "--midi-profile",
-        "gm1",
-        "--discover-reference",
-        "0:4",
-        "--discover-target",
-        "0:64"
+        "gm1"
       ],
       "report_fields": [
-        "midi_alignment.discovered_clock_maps.status",
-        "midi_alignment.discovered_clock_maps.best_rank",
-        "midi_alignment.discovered_clock_maps.best_path_count",
-        "midi_alignment.discovered_clock_maps.best_path_maps",
-        "midi_alignment.discovered_clock_maps.exact_full_path_count",
-        "midi_alignment.discovered_clock_maps.exact_full_path_spans"
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "cm211",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml",
+        "--midi",
+        "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "cm212",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/CM-212/partition-tonicisation-ou-region-en-sol.musicxml",
+        "--midi",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "hr211",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/HR-211/partition-substitution-deux-notes-guides.musicxml",
+        "--midi",
+        "docs/courses/berklee/HR-211/substitution-deux-notes-guides.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "hr212",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/HR-212/partition-dominante-resout-devie-ou-glisse.musicxml",
+        "--midi",
+        "docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "muth251",
+      "args": [
+        "score-notation",
+        "docs/courses/mcgill/MUTH-251/partition-septieme-diminuee-quatre-destinations.musicxml",
+        "--midi",
+        "docs/courses/mcgill/MUTH-251/septieme-diminuee-quatre-destinations.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
       ]
     }
   ]

@@ -178,7 +178,7 @@ def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offs
     from .anchored_correspondence import anchored_correspondence
     anchored = anchored_correspondence(a,b,anchors,tolerance) if anchors is not None else None
     from .clock_discovery import discover_clock_maps
-    discovered = discover_clock_maps(a,b,*discovery,tolerance) if discovery is not None else None
+    discovered = discover_clock_maps(a,b,discovery[0],discovery[1],tolerance,auto_segments=bool(discovery[2]) if len(discovery)>2 else False) if discovery is not None else None
     return {'midi_sha256':midi['sha256'],'score_mapped_attacks':na,'score_unmapped_note_ids':unmapped,'midi_attacks':nb,
             'matched_attack_events':matched,'all_attacks_match':matched==na==nb and not unmapped,
             'duration_equal_events_in_equal_groups':duration_matches if gates else None,'differences':different,

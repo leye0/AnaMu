@@ -117,7 +117,124 @@ def _public(m,span,reference,target):
                             for k,t,u in witnesses]}
 
 
-def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, axis="quarters"):
+def exact_occurrence_inventory(models,span,reference,target):
+    """An exact complete occurrence may reuse a reference, never a target event.
+
+    Enumerate exact bidirectional maps of one reference span. The maximum
+    number of mutually disjoint windows is a bound, not a repeat instruction.
+    """
+    from bisect import bisect_right
+    from .score_event_correspondence import attack_group_evidence
+    candidates=sorted((m for m in models if m["ns"] and m["exact"]==m["ns"]==m["nt"]),
+                      key=lambda m:(m["hi"],m["lo"]))
+    ends=[m["hi"] for m in candidates]
+    # DP interval scheduling, including all tied optimal selections.
+    states=[(0,1,[])]
+    for i,m in enumerate(candidates):
+        previous=bisect_right(ends,m["lo"],0,i)
+        size,count,sample=states[previous]
+        take=(size+1,count,sample+[i])
+        skip=states[-1]
+        if take[0]>skip[0]:
+            states.append(take)
+        elif skip[0]>take[0]:
+            states.append(skip)
+        else:
+            states.append((take[0],take[1]+skip[1],skip[2]))
+    size,count,sample=states[-1]
+    chosen=set(sample) if count==1 else set()
+    visible=sorted(set(range(min(12,len(candidates)))) | set(sample[:12]))
+    rows=[]
+    source=_window(reference,span)
+    for i in visible:
+        m=candidates[i]
+        occurrence_id=f"occurrence:{i+1}"
+        # Original IDs remain intact, occurrence IDs are separate namespaces.
+        groups=[]
+        for (kind,t,key),notes in sorted(source.items()):
+            date=m["scale"]*t+m["offset"]
+            other=target.get((kind,date,key),[])
+            group=attack_group_evidence(kind,date,key,notes,other,False)
+            group["reference_date"]=str(t)
+            group["reference_occurrence_ids"]=[f"{occurrence_id}:{uid}" for uid in group["score_attack_ids"]]
+            groups.append(group)
+        rows.append({"occurrence_id":occurrence_id,"target_span":[str(m["lo"]),str(m["hi"])],
+                     "reference_span":list(map(str,span)),"scale":str(m["scale"]),
+                     "max_pairs":m["pairs"],"chosen_in_unique_maximum_schedule":i in chosen,
+                     "attack_groups":groups})
+    return {"candidate_count":len(candidates),"max_disjoint_occurrences":size,
+            "optimal_schedule_count":count,
+            "unique_schedule_spans":[[str(candidates[i]["lo"]),str(candidates[i]["hi"])] for i in sample] if count==1 else None,
+            "occurrences":rows,"details_truncated":len(visible)<len(candidates),
+            "contract":"Exact bidirectional windows under seeded affine maps; distinct occurrence namespace; overlapping alternatives cannot both be consumed. Not an inference of repeat marks, formal function or performance order."}
+
+
+def discover_segment_boundaries(reference,target,span,search,tolerance,axis):
+    """Infer a continuous piecewise affine clock from observed reference dates.
+
+    Outer windows are supplied. Interior candidates are observed attack dates.
+    At least two distinct attack dates must support each segment, including
+    two distinct seed dates for non-unit slopes. Score coverage, exactness,
+    extra target material, then parsimony (fewest segments). Count all best ties.
+    """
+    start,end=span
+    dates=sorted({t for (_,t,_),rows in reference.items() if rows and start<=t<end})
+    cuts=sorted({start,end,*dates})
+    result={"axis":axis,"tolerance":str(tolerance),"reference_boundaries":[str(start),str(end)],
+            "target_search_span":list(map(str,search)),"candidate_reference_cuts":list(map(str,cuts)),
+            "contract":"Interior cuts proposed at observed attack dates; exact contiguous target joins, no extrapolation; at most eight segments. Two distinct reference seed dates required. Rank is pairs, exact pairs, negative extras, negative segments. Bounded seeded model search, not exhaustive arbitrary warps."}
+    if len(cuts)>26:
+        return dict(result,status="blocked",reason="too_many_candidate_cuts")
+    states=[{} for _ in cuts]
+    checks=0; scored=0
+    for j in range(1,len(cuts)):
+        for i in range(j):
+            if i and not states[i]:
+                continue
+            window=cuts[i],cuts[j]
+            if sum(window[0]<=t<window[1] for t in dates)<2:
+                continue
+            budget=min(50000,400000-checks)
+            if budget<=0:
+                return dict(result,status="blocked",reason="total_seed_budget_exceeded",seed_checks=checks)
+            models,stats=_models(reference,target,window,search,tolerance,seed_limit=budget)
+            checks+=stats["seed_checks"];scored+=stats["models"]
+            if models is None or scored>30000:
+                return dict(result,status="blocked",reason=stats.get("reason","total_model_budget_exceeded"),seed_checks=checks,models=scored)
+            for m in models:
+                if len({t for _,t,_ in m["witness"]})<2:
+                    continue
+                if i:
+                    incoming=[(k,v) for k,v in states[i].items() if k[0]==m["lo"] and k[1]<8]
+                else:
+                    incoming=[((m["lo"],0),((0,0,0,0),1,[[]]))]
+                for (_,segments),(rank,count,paths) in incoming:
+                    new_rank=tuple(a+b for a,b in zip(rank,(*_rank(m),-1)))
+                    key=m["hi"],segments+1
+                    new_paths=[p+[(window,m)] for p in paths]
+                    old=states[j].get(key)
+                    if old is None or new_rank>old[0]:
+                        states[j][key]=(new_rank,count,new_paths[:12])
+                    elif new_rank==old[0]:
+                        states[j][key]=(new_rank,count+old[1],(old[2]+new_paths)[:12])
+    result.update(seed_checks=checks,models=scored)
+    if not states[-1]:
+        return dict(result,status="no_contiguous_path")
+    rank=max(v[0] for v in states[-1].values())
+    paths=[];count=0
+    for _,(r,n,rows) in sorted(states[-1].items()):
+        if r==rank:
+            count+=n;paths.extend(rows[:max(0,12-len(paths))])
+    result.update(status="candidate_paths",best_rank=list(rank),best_path_count=count,
+        best_paths_truncated=count>12,
+        best_path_maps=[[{"reference_span":list(map(str,s)),"target_span":[str(m["lo"]),str(m["hi"])],
+                          "scale":str(m["scale"]),"offset":str(m["offset"]),"max_pairs":m["pairs"],
+                          "max_exact_pairs":m["exact"]} for s,m in path] for path in paths],
+        best_paths=[[_public(m,s,reference,target) for s,m in path] for path in paths])
+    return result
+
+
+def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, axis="quarters", auto_segments=False):
     """Compare every seeded affine map within a declared search region.
 
     Interior reference boundaries are optional declared segmentation, not
@@ -128,6 +245,10 @@ def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, ax
     tolerance=Fraction(tolerance)
     if not 2<=len(points)<=9 or any(a>=b for a,b in zip(points,points[1:])) or len(search)!=2 or search[0]>=search[1] or tolerance<0:
         raise ValueError("Invalid discovery bounds or tolerance")
+    if auto_segments:
+        if len(points)!=2:
+            raise ValueError("Automatic segmentation takes only outer reference bounds")
+        return discover_segment_boundaries(reference,target,tuple(points),search,tolerance,axis)
     spans=list(zip(points,points[1:]))
     result={"axis":axis,"tolerance":str(tolerance),"reference_boundaries":list(map(str,points)),
             "target_search_span":list(map(str,search)),"segments":[],
@@ -175,6 +296,10 @@ def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, ax
             count+=n; paths.extend(rows[:max(0,12-len(paths))])
     result.update(status="candidate_paths",best_rank=list(best_rank),best_path_count=count,
         best_paths_truncated=count>12,best_path_maps=[[{"scale":str(m["scale"]),"offset":str(m["offset"]),"target_span":[str(m["lo"]),str(m["hi"])],"max_pairs":m["pairs"],"max_exact_pairs":m["exact"]} for m in path] for path in paths],best_paths=[[_public(m,s,reference,target) for m,s in zip(path,spans)] for path in paths])
+    if len(spans)==1:
+        result["occurrence_inventory"]=exact_occurrence_inventory(all_models[0],spans[0],reference,target)
+        inventory=result["occurrence_inventory"]
+        result["occurrence_summary"]={k:v for k,v in inventory.items() if k!="occurrences"}
     # Separately retain fully exact source occurrences, regardless of extra target
     # material. Counting distinct map paths is not counting repeat signs.
     exact_states={}
@@ -214,7 +339,7 @@ def midi_clock(midi):
     return TempoClock(midi["ticks_per_quarter"],[(t,next(iter(v))) for t,v in tempos.items()])
 
 
-def discover_midi_maps(reference,target,boundaries,target_span,tolerance,axis):
+def discover_midi_maps(reference,target,boundaries,target_span,tolerance,axis, *, auto_segments=False):
     from .anchored_correspondence import midi_attack_groups
     if axis not in ("quarters","seconds"):
         raise ValueError("Unsupported clock axis")
@@ -229,7 +354,7 @@ def discover_midi_maps(reference,target,boundaries,target_span,tolerance,axis):
         a,b=convert(a,clocks[0]),convert(b,clocks[1])
         points=[date(t,clocks[0]) for t in points]
         bounds=[date(t,clocks[1]) for t in bounds]
-    result=discover_clock_maps(a,b,points,bounds,tolerance,axis=axis)
+    result=discover_clock_maps(a,b,points,bounds,tolerance,axis=axis,auto_segments=auto_segments)
     result.update(reference_sha256=reference["sha256"],target_sha256=target["sha256"],
                   declared_reference_quarters=list(map(str,boundaries)),declared_target_quarters=list(map(str,target_span)))
     return result

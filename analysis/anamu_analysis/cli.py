@@ -81,6 +81,7 @@ def main(argv=None):
     notation.add_argument("--alignment-anchor", action="append", metavar="SCORE:MIDI", help="Declared quarter-coordinate anchor; at least two, ordered")
     notation.add_argument("--discover-reference", help="Reference quarter boundaries separated by colons")
     notation.add_argument("--discover-target", help="Target search quarter start:end")
+    notation.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
     notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
     compare = commands.add_parser("midi-correspondence", help="Compare two declared MIDI windows with the shared attack clock map")
     compare.add_argument("reference", type=Path)
@@ -91,6 +92,7 @@ def main(argv=None):
     compare.add_argument("--discover-target", help="Target search quarter start:end")
     compare.add_argument("--clock-axis", choices=["quarters","seconds"], default="quarters")
     compare.add_argument("--attack-tolerance", default="1/16")
+    compare.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
     compare.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/midi-correspondence")
     audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
     audio.add_argument("audio", type=Path)
@@ -201,7 +203,9 @@ def main(argv=None):
                 raise ValueError("Alignment anchors require MIDI")
             if bool(args.discover_reference)!=bool(args.discover_target):
                 raise ValueError("Both discovery windows required")
-            discovery=(args.discover_reference.split(":"),args.discover_target.split(":")) if args.discover_reference else None
+            if args.auto_segments and not args.discover_reference:
+                raise ValueError("Automatic segmentation requires discovery windows")
+            discovery=(args.discover_reference.split(":"),args.discover_target.split(":"),args.auto_segments) if args.discover_reference else None
             report = analyze_score_notation(args.score, read_midi(args.midi,"gm1") if args.midi else None,
                 tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius,
                 anchors=parse_anchors(args.alignment_anchor) if args.alignment_anchor else None,discovery=discovery)
@@ -218,9 +222,11 @@ def main(argv=None):
             reference,target=read_midi(args.reference,args.midi_profile),read_midi(args.target,args.midi_profile)
             if bool(args.discover_reference)!=bool(args.discover_target) or bool(args.alignment_anchor)==bool(args.discover_reference):
                 raise ValueError("Choose declared anchors or both discovery windows")
+            if args.auto_segments and not args.discover_reference:
+                raise ValueError("Automatic segmentation requires discovery windows")
             if args.discover_reference:
                 from .clock_discovery import discover_midi_maps
-                report={"discovery":discover_midi_maps(reference,target,args.discover_reference.split(":"),args.discover_target.split(":"),args.attack_tolerance,args.clock_axis)}
+                report={"discovery":discover_midi_maps(reference,target,args.discover_reference.split(":"),args.discover_target.split(":"),args.attack_tolerance,args.clock_axis,auto_segments=args.auto_segments)}
                 summary={k:report["discovery"].get(k) for k in ("status","best_rank","best_path_count")}
             else:
                 if args.clock_axis!="quarters":raise ValueError("Declared anchor mode uses quarters")
