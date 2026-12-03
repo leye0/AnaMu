@@ -7,6 +7,7 @@ from .tonal_context import tritone_substitution
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .percussion_relations import attack_layout, gate_evidence_available
 from .musicxml_io import NATURAL, read_musicxml
+from .written_continuity import written_continuity
 
 
 def spelled_interval(a,b):
@@ -188,7 +189,7 @@ def score_midi_alignment(score,midi):
 
 def analyze_score_notation(path,midi=None):
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
-    return {'score':score,'pitched_frames':frames,'spelling_contexts':list(spelling_contexts(frames,lookup)),
+    return {'score':score,'written_continuity':written_continuity(score),'pitched_frames':frames,'spelling_contexts':list(spelling_contexts(frames,lookup)),
             'enharmonic_groups':list(enharmonic_groups(frames,lookup)),
             'percussion_layouts':list(score_percussion_layouts(score)),
             'midi_alignment':score_midi_alignment(score,midi) if midi is not None else None}
