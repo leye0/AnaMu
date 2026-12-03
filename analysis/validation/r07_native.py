@@ -4,7 +4,7 @@ from collections import Counter
 from fractions import Fraction
 import json
 from anamu_analysis.midi_io import read_midi
-from anamu_analysis.swing_relations import swing_contexts
+from anamu_analysis.swing_relations import swing_contexts, paired_phase_energy
 from anamu_analysis.detectors import rhythmic_context
 from anamu_analysis.audio_relations import decode_audio, signal_level
 from anamu_analysis.tempo_relations import TempoClock
@@ -49,7 +49,7 @@ for path in cases:
           "native_observations":len(obs),"contexts":summaries,
           "backbeat":[{"span":p["span_ticks"],"hat":p["subdivision_source"],"snare":p["snare_source"],
                        "ratios":p["ratios"],"patterns":[[v["pattern"],v["support"]] for v in p["snare_evidence"]["patterns"]],
-                       "change":p["change_from_previous_bar"]} for p in backbeats]})
+                       "kick_count":len(p["kick_layout"]),"quarter_durations_us":p["quarter_durations_us"],"change":p["change_from_previous_bar"]} for p in backbeats]})
 # Existing rendered audio: compare onset-window energy at declared phases
 # (not isolated hi-hat, not listener salience; no synchronization inferred).
 path=root/"OPERC-160/shuffle-droit-inegal-demi-temps.mid"
@@ -60,15 +60,9 @@ rows=[]
 ppq=f["ticks_per_quarter"]
 for block in range(3):
     for offset in (-.01,0,.01):
-        values={}
-        for phase in (Fraction(1,2),Fraction(2,3)):
-            levels=[]
-            for bar in range(block*4,(block+1)*4):
-                for beat in range(4):
-                    t=float(clock.at((bar*4+beat+phase)*ppq))/1e6+offset
-                    a,z=round(t*sr),round((t+.04)*sr)
-                    if 0<=a<z<=len(x):
-                        levels.append(signal_level(x[a:z])["mean_square"])
-            values[str(phase)]={"windows":len(levels),"mean_square":sum(levels)/len(levels) if levels else None}
-        rows.append({"block":block,"assumed_offset_seconds":offset,"phases":values})
+        value=paired_phase_energy(x,sr,clock,[i*ppq for i in range(block*16,(block+1)*16)],ppq,
+                                  [Fraction(1,2),Fraction(2,3)],offset,.04)
+        rows.append({"block":block,"assumed_offset_seconds":offset,"maximizers":value["energy_maximizers"],
+                     "phases":[{"phase":p["phase"],"windows":len(p["windows"]),"mean_square":p["mean_square"]}
+                               for p in value["phase_profiles"]]})
 emit({"audio":info,"phase_energy":rows})
