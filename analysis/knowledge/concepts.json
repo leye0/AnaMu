@@ -7120,6 +7120,93 @@
       "distinguish_from": [
         "voices.written_motion_geometry"
       ]
+    },
+    {
+      "id": "motif.direct_pitch_transposition",
+      "name": "Transpositions chromatiques directes maximales, indépendantes du rythme",
+      "definition": "Une suite contiguë de hauteurs enregistrées se transpose directement si toutes ses différences homologues sont constantes. La conservation des proportions d'attaque et des durées constitue une preuve indépendante.",
+      "question": "Quelles étendues de hauteur se correspondent sous déplacement chromatique constant, et lesquelles conservent également leur organisation temporelle ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaisons intra/inter-lignes monophoniques explicitement encodées, fenêtres contiguës d'au moins trois attaques par défaut, toutes longueurs admissibles ; silences internes conservés. Les paires maximales encodent toutes les sous-fenêtres exactes, sans inférer de limite motivique.",
+        "Deux bases indépendantes : hauteur seule (intervalle signé exact) et hauteur avec proportions positives exactes des dates d'attaque ; durée de touche comparée séparément quand le rapport temporel est défini. Les motifs de hauteur constante sont signalés ; recouvrement des événements distinct de l'indépendance statistique.",
+        "Les budgets par axe (deux millions de paires de départs comme borne supérieure, vingt mille paires maximales, deux millions d'attaques de preuve) bloquent explicitement sans préfixe tronqué.",
+        "Aucune inversion, déformation approximative, fonction tonale, modulation ou identité perceptive déduite. La parenté de hauteur seule ne constitue pas une preuve de récurrence rythmique.",
+        "Profil GM1 explicite, pistes/canaux monophoniques, percussion exclue ; aucune graphie diatonique inventée."
+      ],
+      "detectors": [
+        "motif_direct_transposition_context"
+      ],
+      "prerequisites": [
+        "motif.exact_recurrence",
+        "motif.cross_line_transformation"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_direct_pitch_transposition",
+      "name": "Transpositions directes notées : axes chromatique et diatonique maximaux",
+      "definition": "Le déplacement constant en demi-tons et le déplacement constant en degrés écrits sont des invariants distincts. Leurs résidus, proportions temporelles et durées permettent de distinguer une transposition complète des coordonnées, une conservation générique et une conservation chromatique seule.",
+      "question": "Quelles étendues se transposent exactement selon chacun des deux axes, où l'autre coordonnée varie-t-elle, et quels rapports rythmiques sont conservés ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Comparaisons intra/inter-lignes monophoniques explicitement encodées, fenêtres contiguës d'au moins trois attaques par défaut, toutes longueurs admissibles ; silences internes conservés. Les paires maximales encodent toutes les sous-fenêtres exactes, sans inférer de limite motivique.",
+        "Deux bases indépendantes : hauteur seule (intervalle signé exact) et hauteur avec proportions positives exactes des dates d'attaque ; durée de touche comparée séparément quand le rapport temporel est défini. Les motifs de hauteur constante sont signalés ; recouvrement des événements distinct de l'indépendance statistique.",
+        "Les budgets par axe (deux millions de paires de départs comme borne supérieure, vingt mille paires maximales, deux millions d'attaques de preuve) bloquent explicitement sans préfixe tronqué.",
+        "Aucune inversion, déformation approximative, fonction tonale, modulation ou identité perceptive déduite. La parenté de hauteur seule ne constitue pas une preuve de récurrence rythmique.",
+        "Lecteur kern restreint, accords barrières ; coordonnées génériques tirées de la graphie explicite et non d'une gamme ou d'une tonalité supposée. Aucune correspondance MIDI-partition implicite."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_family_axes"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.notated_entry_variants"
+      ]
     }
   ]
 }
