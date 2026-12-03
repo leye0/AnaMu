@@ -50,8 +50,10 @@ def return_network(windows, selected, strict, pedals, edges):
                 if v<=q:contained.append(m)
                 elif p< u <= q:overlaps.append({'other_id':m['id'],'kind':'shared_anchor' if u==q else 'crossing_interval','common_windows':selected[u:q+1]})
         # Cover relation of interval inclusion, not a selected prolongational tree.
-        direct=[m for m in contained if not any(t is not m and t['partition_positions'][0]<=m['partition_positions'][0]
-            and m['partition_positions'][1]<=t['partition_positions'][1] for t in contained)]
+        direct=[]; furthest=-1
+        for m in sorted(contained,key=lambda z:(z['partition_positions'][0],-z['partition_positions'][1])):
+            if m['partition_positions'][1]>furthest:
+                direct.append(m);furthest=m['partition_positions'][1]
         n['direct_contained_ids']=[m['id'] for m in direct]
         n['all_contained_ids']=[m['id'] for m in contained]
         n['nesting_depth']=1+max((m['nesting_depth'] for m in direct),default=0)
@@ -65,7 +67,7 @@ def return_network(windows, selected, strict, pedals, edges):
             'hierarchy':'alternative_interval_inclusion_not_structural_dependency'}
 
 
-def link_projected_six_fours(windows, selected, projected_rows, frames, attacks, horizon=4):
+def link_projected_six_fours(windows, selected, projected_rows, frames, attacks, network, horizon=4):
     """Confront projected geometry with literal H07 evidence and delayed classes.
 
     A class-level path may cross a repeated but unclassified window only when
@@ -91,6 +93,11 @@ def link_projected_six_fours(windows, selected, projected_rows, frames, attacks,
         return groups
     def frame(i):return {'keys':windows[i]['keys'],'lines':None,'span':windows[i]['span_ticks']}
     def classes(i,bass):return {(k-bass)%12 for k in windows[i]['keys']}
+    bass_returns=defaultdict(list)
+    for n in network['nodes']:
+        if 'stable_registered_bass_path' in n['support_types']:
+            p,q=n['partition_positions']
+            for k in selected[p:q+1]:bass_returns[k].append(n)
     for row in projected_rows:
         i=row['window_index']; w=windows[i];a,b=w['span_ticks'];p=positions[i];bass=min(w['keys']);origin=figure_key(frame(i))[1]
         linked=[]
@@ -136,7 +143,10 @@ def link_projected_six_fours(windows, selected, projected_rows, frames, attacks,
                         'interval_classes_by_window':[sorted(s) for s in states],
                         'fourth_replaced_window':resolved[5],'sixth_replaced_window':resolved[sixth],
                         'unclassified_interior_windows':[k for k in path[1:-1] if windows[k]['support']=='unresolved'],
-                        'outer_geometry_candidates':readings,'corresponding_attack_slots':slots,
+                        'outer_geometry_candidates':readings,'outer_geometry_basis':'nonadjacent_endpoint_comparison',
+                        'enclosing_stable_bass_return_ids':[n['id'] for n in bass_returns[i]
+                            if n['partition_positions'][1]>=positions[j]],
+                        'corresponding_attack_slots':slots,
                         'basis':'successive_projected_collections_not_voice_resolution','function':'not_established'})
                 break
     return projected_rows
