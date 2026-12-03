@@ -6,16 +6,7 @@ from pathlib import Path
 import hashlib
 import xml.etree.ElementTree as ET
 
-STEPS='CDEFGAB'
-NATURAL=(0,2,4,5,7,9,11)
-
-
-def pitch_coordinates(diatonic,key):
-    if diatonic is None:
-        return {'key':key,'diatonic':None,'step':None,'alter':None,'octave':None}
-    octave,step=divmod(diatonic,7)
-    return {'key':key,'diatonic':diatonic,'step':STEPS[step],
-            'alter':key-12*(octave+1)-NATURAL[step],'octave':octave}
+from .pitch_coordinates import STEPS, NATURAL, pitch_coordinates, transpose_pitch
 
 
 def _int(value):
@@ -160,7 +151,7 @@ def read_musicxml(path):
                         w=_pitch(node.find('pitch'));tr=staff_transpositions.get(staff,default)
                         key=w['key']+tr['chromatic']
                         if not 0<=key<=127:raise ValueError('Concert pitch outside MIDI range')
-                        n.update(written_pitch=w,transposition=tr,concert_pitch=pitch_coordinates(w['diatonic']+tr['diatonic'] if tr['diatonic'] is not None else None,key))
+                        n.update(written_pitch=w,transposition=tr,concert_pitch=transpose_pitch(w,tr['chromatic'],tr['diatonic']))
                     elif kind=='unpitched':
                         u=node.find('unpitched');n.update(display_step=u.findtext('display-step'),display_octave=u.findtext('display-octave'),
                             nominal_midi_key=inst.get('midi-unpitched_zero_based'),nominal_midi_channel=inst.get('midi-channel_zero_based'))
