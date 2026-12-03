@@ -10,6 +10,7 @@ from .formal_relations import attack_profile
 from .harmonic_geometry import six_four_geometry
 from .six_four_inventory import figure_key
 from .tonal_relations import dominant_relation
+from .reduction_context import return_network, link_projected_six_fours
 
 
 def metric_reduction(frames, attacks, grid, templates, return_horizon=12, note_keys=None):
@@ -193,6 +194,8 @@ def metric_reduction(frames, attacks, grid, templates, return_horizon=12, note_k
             if r['return_id']!=row['return_id'] and r['partition_positions'][1]<=q]
         row['contained_dominant_edges']=[arrival_edges[selected[j]] for j in range(p,q)
             if selected[j] in arrival_edges]
-    return {'windows':windows,'coarsest_supported_partition':selected,'edges':edges,
+    network = return_network(windows, selected, returns, pedal_runs, edges)
+    link_projected_six_fours(windows, selected, six_fours, frames, attacks)
+    return {'return_network':network, 'windows':windows,'coarsest_supported_partition':selected,'edges':edges,
             'projected_six_four_contexts':six_fours,'collection_returns':returns,'registered_bass_contexts':pedal_runs,
             'return_horizon_windows':return_horizon,'structural_rank':'not_established'}
