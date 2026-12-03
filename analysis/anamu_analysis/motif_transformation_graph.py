@@ -40,8 +40,10 @@ def _compose(x,y):
     return e*a,e*b+f,g*c,g*d+h
 
 
-def transformation_network(report,bridges,sparse,runs,min_anchors=4,max_edges=10000,max_checks=100000,max_paths=10000):
-    """Normalize evidence to actual family representatives, then compose two hops.
+def transformation_network(report,bridges,sparse,runs,min_anchors=4,max_edges=10000,max_checks=100000,max_paths=10000,
+                           frames=None,lineage_max_hops=None,lineage_max_checks=200000,
+                           lineage_max_paths=10000,lineage_max_evidence=1000000):
+    """Normalize evidence to actual family representatives, then compose persistent paths.
 
     Only recurrent family endpoints are joined; singleton variants remain in
     upstream reports. Reverse traversal is a mathematical inverse, not a
@@ -51,6 +53,9 @@ def transformation_network(report,bridges,sparse,runs,min_anchors=4,max_edges=10
         raise ValueError('invalid transformation network limits')
     if report['status']!='observed':
         return {'status':'blocked','reason':'strict_families_blocked'}
+    from .motif_lineage_paths import lineage_paths, chronological_lineage_witness, vertical_support_lookup
+    runs=list(runs)
+    frames=list(frames) if frames is not None else None
     axis=report['axis'];by_id={n['id']:n for _,ns in runs for n in ns}
     families={f['family_index']:f for f in report['families']}
     reps={i:[by_id[u] for u in f['occurrences'][0]['note_ids']] for i,f in families.items()}
@@ -109,26 +114,13 @@ def transformation_network(report,bridges,sparse,runs,min_anchors=4,max_edges=10
         adjacency[f].append((g,eid,pairs,_affine(reps[f],reps[g],pairs,axis)))
         rev=tuple((j,i) for i,j in pairs)
         adjacency[g].append((f,eid,rev,_affine(reps[g],reps[f],rev,axis)))
-    # Earliest finishing occurrence is sufficient for an existence witness of
-    # three nonoverlapping spans in a specified family order. This is not a
-    # ranking of musical realizations, and no causal order is inferred.
+    # Earliest finishing occurrence proves existence of nonoverlapping windows
+    # in the specified order. Reuse the same witness operation at every depth.
     ordered={fid:sorted(enumerate(f['occurrences']),key=lambda x:(x[1]['span_ticks'][1],x[1]['span_ticks'][0],x[0]))
              for fid,f in families.items() if fid in adjacency}
+    support,at=vertical_support_lookup(frames)
     def chronological_witness(ids,triples):
-        selected=[];end=None
-        for fid in ids:
-            match=next(((i,o) for i,o in ordered[fid] if end is None or o['span_ticks'][0]>=end),None)
-            if match is None:return None
-            i,o=match;selected.append((i,o));end=o['span_ticks'][1]
-        seqs=[[by_id[u] for u in o['note_ids']] for _,o in selected]
-        first=_affine(seqs[0],seqs[1],[(i,j) for i,j,k in triples],axis)
-        second=_affine(seqs[1],seqs[2],[(j,k) for i,j,k in triples],axis)
-        direct=_affine(seqs[0],seqs[2],[(i,k) for i,j,k in triples],axis)
-        if first is None or second is None or direct is None or direct!=_compose(first,second):
-            raise ValueError('strict membership failed chronological composition')
-        return {'families':list(ids),'member_indices':[i for i,o in selected],
-                'lines':[o['line'] for i,o in selected],'span_ticks':[o['span_ticks'] for i,o in selected],
-                'composed_transform':_describe(direct)}
+        return chronological_lineage_witness(ids,triples,ordered,by_id,axis,at if frames is not None else None)
     paths=[];checks=0;rejected=Counter();chronological=0
     for middle in sorted(adjacency):
         adjacent=sorted(adjacency[middle],key=lambda x:(x[0],x[1]))
@@ -155,15 +147,24 @@ def transformation_network(report,bridges,sparse,runs,min_anchors=4,max_edges=10
             paths.append({'families':[a,middle,c],'edge_indices':[e1,e2],
                           'surviving_anchor_offsets':triples,'anchor_count':len(pairs),'required_anchor_count':required,
                           'composed_transform':_describe(direct),'chronological_witnesses':witnesses})
+    extended=lineage_paths(list(families.values()),rows,runs,axis,frames=frames,min_anchors=min_anchors,
+                           max_hops=lineage_max_hops,max_checks=lineage_max_checks,
+                           max_paths=lineage_max_paths,max_evidence=lineage_max_evidence)
+    extended['upstream_status']=upstream
+    # Keep the established two-hop contract and independent extended-search budget.
     return dict(scope,status='observed' if all(x=='observed' for x in upstream.values()) else 'partial_upstream_blocked',
                 edges=rows,paths=paths,path_checks=checks,paths_with_chronological_witness=chronological,skipped_edge_evidence=dict(skipped),rejected_path_counts=dict(rejected),
-                limits=['two-hop paths only; chronological witnesses are actual nonoverlapping spans, not causal descent',
+                lineage=extended,two_hop_support_by_tick=support,
+                limits=['legacy paths are two-hop; lineage contains 3+ hops with separate budgets; no causal descent',
                         'common anchors cover at least half of both endpoint representatives',
                         'representatives normalized on exact anchor offsets, then composition verified against encoded events',
                         'singletons and other upstream observations stay in their original reports'])
 
 
 def summarize_network(report):
-    return {**{k:v for k,v in report.items() if k not in ('edges','paths')},
+    from .motif_lineage_paths import summarize_lineage
+    return {**{k:v for k,v in report.items() if k not in ('edges','paths','lineage','two_hop_support_by_tick')},
             'edge_count':len(report['edges']) if 'edges' in report else None,
-            'verified_path_count':len(report['paths']) if 'paths' in report else None}
+            'verified_path_count':len(report['paths']) if 'paths' in report else None,
+            'two_hop_support_tick_count':len(report['two_hop_support_by_tick']) if 'two_hop_support_by_tick' in report else None,
+            'lineage':summarize_lineage(report['lineage']) if 'lineage' in report else None}
