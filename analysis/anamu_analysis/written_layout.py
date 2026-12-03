@@ -73,7 +73,7 @@ def musicxml_layout(score):
         addresses[n['line']] = {'part': n['part'], 'staff': n['staff'], 'voice_label': n['voice'],
             'address_kind': 'part_staff_voice', 'part_name': score['parts'][n['part']]['name']}
         events.append(dict(n, key=n['concert_pitch']['key'] if n['kind'] == 'pitched' else None))
-    result = written_layout(events, addresses, instruments=instruments)
+    result = written_layout(events, addresses, topology=score.get('staff_declarations', ()), instruments=instruments)
     result['address_evidence'] = [{'id': n['id'], 'staff_origin': n.get('staff_origin'),
         'voice_origin': n.get('voice_origin'), 'instrument_origin': n.get('instrument_origin')} for n in events]
     result['declared_parts'] = sorted(score['parts'])

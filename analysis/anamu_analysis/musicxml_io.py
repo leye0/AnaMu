@@ -80,7 +80,7 @@ def read_musicxml(path):
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
     if root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound')):
         raise ValueError('Nonlinear playback navigation is unsupported')
-    parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set()
+    parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[]
     for part in root.findall('part'):
         pid=part.attrib['id']
         if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
@@ -97,6 +97,11 @@ def read_musicxml(path):
                         divisions=_int(node.findtext('divisions'))
                         if divisions<=0:raise ValueError('Nonpositive divisions')
                         divs.append(divisions)
+                    if node.find('staves') is not None:
+                        count=_int(node.findtext('staves'))
+                        if count<=0:raise ValueError('Nonpositive staff count')
+                        staff_declarations.append({'kind':'staff_count_declaration','part':pid,
+                            'measure_index':index,'tick':origin,'staff_count':count})
                     time=node.find('time')
                     if time is not None:
                         if len(time.findall('beats'))!=1 or len(time.findall('beat-type'))!=1:raise ValueError('Compound time declaration unsupported')
@@ -184,7 +189,8 @@ def read_musicxml(path):
         for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
         n['written_duration_ticks']=n['release_tick']-n['onset_tick']
     for d in directions:d['tick']=int(d['tick']*ppq)
+    for d in staff_declarations:d['tick']=int(d['tick']*ppq)
     _ties(notes)
     return {'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
             'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0],'notes':notes,'directions':directions,
-            'end_tick':grids[0][-1]['span_ticks'][1]}
+            'end_tick':grids[0][-1]['span_ticks'][1],'staff_declarations':staff_declarations}
