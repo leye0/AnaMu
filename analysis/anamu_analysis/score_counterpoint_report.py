@@ -4,6 +4,7 @@ from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
 from .mensuration_relations import written_section_profiles
 from .pair_motion import assess_motion_constraints
+from .motion_context import assess_pair_context
 
 
 def suspension_observation(features):
@@ -37,6 +38,20 @@ def evaluate_written_motion_pair(report, pair, constraints):
     return {'lines':list(selected),'declared_constraints':sorted(set(constraints)),
             'status':'observed' if rows else 'no_contiguous_pair_transition',
             'transitions':rows,'global_style_compliance':'not_established'}
+
+
+def evaluate_written_pair_context(report, pair, constraints):
+    """Evaluate selected local and plateau constraints on one explicit pair."""
+    selected = tuple(sorted(pair))
+    if len(selected) != 2 or selected[0] == selected[1]:
+        raise ValueError('Select exactly two distinct written spines')
+    if any(line not in report['score']['spines'] for line in selected):
+        raise ValueError('Unknown source spine')
+    relations = next(o['candidate_interpretations'][0] for o in report['observations']
+                     if o['kind'] == 'written_counterpoint_in_entry_context')
+    rows = [r for r in relations['pair_motion_transitions'] if tuple(r['lines']) == selected]
+    paths = [p for p in relations['unison_paths'] if tuple(p['lines']) == selected]
+    return dict(assess_pair_context(rows, paths, constraints, written=True), lines=list(selected))
 
 
 def analyse_counterpoint_score(path):
