@@ -8,6 +8,7 @@ from __future__ import annotations
 from itertools import combinations
 
 from .voice_leading import step
+from .pair_motion import pair_motion_geometry
 
 # Fourths against the bass, seconds, sevenths and the tritone are treated as
 # dissonant only in this declared conventional bass-relative model.
@@ -42,28 +43,11 @@ def line_pairs(before, after):
     ids1,ids2 = before.get('line_note_ids') or {},after.get('line_note_ids') or {}
     result=[]
     for x,y in combinations(sorted(a.keys() & b.keys()),2):
-        dx,dy=b[x]-a[x],b[y]-a[y]
-        intervals=[a[y]-a[x],b[y]-b[x]]
-        classes=[abs(interval)%12 for interval in intervals]
-        if not (dx or dy):
-            kind='stationary'
-        elif not dx or not dy:
-            kind='oblique'
-        elif dx*dy<0:
-            kind='contrary'
-        elif dx==dy:
-            kind='parallel_exact'
-        else:
-            kind='similar'
+        geometry=pair_motion_geometry((a[x],a[y]),(b[x],b[y]))
         held=[line for line in (x,y) if line in ids1 and ids1[line]==ids2.get(line)]
-        if kind=='stationary' and len(held)==2:
+        if geometry['motion']=='stationary' and len(held)==2:
             continue
-        result.append({'lines':[x,y],'moves_semitones':[dx,dy],
-                       'signed_vertical_intervals':intervals,'interval_classes':classes,'motion':kind,
-                       'same_note_event_lines':held if ids1 and ids2 else None,
-                       'strict_order_reversal':intervals[0]*intervals[1]<0,
-                       'similar_motion_repeated_perfect_class':bool(dx*dy>0 and
-                           classes[0]==classes[1] and classes[0] in (0,7) and intervals[0]*intervals[1]>0)})
+        result.append(dict(geometry,lines=[x,y],same_note_event_lines=held if ids1 and ids2 else None))
     return result
 
 

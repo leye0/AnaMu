@@ -7013,6 +7013,76 @@
         "harmony.function",
         "harmony.modulation"
       ]
+    },
+    {
+      "id": "voices.pair_motion_geometry",
+      "name": "Géométrie des mouvements, croisements et intervalles parfaits",
+      "definition": "Les déplacements signés de deux identités explicites déterminent immobilité, oblique, contraire, parallèle exact ou similaire. Croisement strict, contact à l'unisson et chevauchement du registre précédent sont distincts. Intervalles parfaits exacts et classes composées, arrivées similaires et répétitions sont conservés séparément.",
+      "question": "Comment deux parties explicites se déplacent-elles, et quels changements d'ordre ou rencontres parfaites produisent-elles ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Apprentissage 2 — Analyser les mouvements de deux lignes simultanées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Géométrie chromatique de deux états contigus; pas de liaison à travers un silence, d'inférence des voix ou de verdict stylistique.",
+        "Chevauchement évalué seulement sous ordre strict conservé; classe d'octave distincte d'unisson, graphie non disponible."
+      ],
+      "detectors": [
+        "contrapuntal_context"
+      ],
+      "prerequisites": [
+        "voices.independence"
+      ],
+      "distinguish_from": [
+        "voices.aligned_note_against_note"
+      ]
+    },
+    {
+      "id": "voices.written_motion_geometry",
+      "name": "Mouvements écrits et arrivées parfaites avec graphie",
+      "definition": "La géométrie des mouvements se confronte aux intervalles écrits et à la direction diatonique de la voix supérieure à l'arrivée. Les graphies et classes chromatiques peuvent différer; une arrivée similaire avec pas conjoint écrit n'est pas une interdiction stylistique.",
+      "question": "La graphie confirme-t-elle une rencontre parfaite répétée ou nouvelle et quelle est l'approche mélodique de la partie supérieure ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Apprentissage 2 — Analyser les mouvements de deux lignes simultanées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CP-210.md",
+          "heading": "Q3 — Autonomie des deux lignes versus doublure harmonisée",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "États de paires contigus, sans extrapoler à travers silence ni accords-barrières.",
+        "Approche conjointe écrite définie par un degré et un ou deux demi-tons; l'enharmonie, le style et les voix perceptives ne sont pas déduits."
+      ],
+      "detectors": [
+        "score_entry_context",
+        "score_counterpoint_context"
+      ],
+      "prerequisites": [
+        "voices.pair_motion_geometry",
+        "voices.written_interval_context"
+      ],
+      "distinguish_from": [
+        "voices.clausula_geometry"
+      ]
     }
   ]
 }

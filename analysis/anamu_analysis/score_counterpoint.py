@@ -6,6 +6,7 @@ voices. No historical style, phrase or perceptual judgement is asserted.
 from collections import defaultdict, Counter
 from .modal_counterpoint import pair_runs, clausula_geometry
 from .notation_relations import spelled_interval
+from .pair_motion import pair_motion_geometry, written_perfect_evidence
 
 
 def _frames(spines):
@@ -190,6 +191,7 @@ def score_counterpoint_context(spines, entries, arrivals=()):
     notes = {n['id']:n for ns in spines.values() for n in ns if n['kind']=='note'}
     complete = [(i,e) for i,e in enumerate(entries) if e['complete']]
     episodes, perfects = [], []
+    motions = []
     durations, counts = Counter(), Counter()
     pair_states = run_count = 0
     dissonant = {'dissonant','bass_fourth'}
@@ -203,6 +205,14 @@ def score_counterpoint_context(spines, entries, arrivals=()):
             durations[label]+=r['span_ticks'][1]-r['span_ticks'][0]
         for i in range(1,len(run)):
             a,b=run[i-1:i+1]
+            geometry=pair_motion_geometry(a['pitches'],b['pitches'])
+            evidence=written_perfect_evidence(geometry,a['written_interval'],b['written_interval'],
+                [notes[uid]['diatonic_index'] for uid in a['note_ids']],
+                [notes[uid]['diatonic_index'] for uid in b['note_ids']])
+            motions.append(dict(geometry,**evidence,lines=pair,tick=b['span_ticks'][0],
+                before_note_ids=a['note_ids'],after_note_ids=b['note_ids'],
+                before_source_rows=a['source_rows'],after_source_rows=b['source_rows'],
+                same_note_event_lines=[line for line,u,v in zip(pair,a['note_ids'],b['note_ids']) if u==v]))
             candidate=_perfect(a,b,notes)
             if candidate:
                 tick=b['span_ticks'][0]
@@ -236,6 +246,8 @@ def score_counterpoint_context(spines, entries, arrivals=()):
             'states_by_interval_context':dict(sorted(counts.items())),
             'pair_ticks_by_interval_context':dict(sorted(durations.items())),
             'dissonance_episodes':episodes,'patient_network':patient_network(episodes),
+            'pair_motion_transitions':sorted(motions,key=lambda r:(r['tick'],r['lines'])),
+            'pair_motion_counts':dict(sorted(Counter(r['motion'] for r in motions).items())),
             'contrary_perfect_arrivals':sorted(perfects,key=lambda x:(x['arrival_tick'],x['lines'])),
             'role_counts':dict(sorted(Counter(r['role'] for e in episodes for r in e['roles']).items())),
             'historical_style_and_phrase_function':'not_established'}
