@@ -68,6 +68,7 @@ from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
 from .subject_relations import entry_coverage
+from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_relations import opening_extent_candidates
 from .counterpoint_associations import counterpoint_associations
 from .score_entries import score_entry_context
@@ -1040,6 +1041,15 @@ def formal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["thematic identity", "harmonic sequence", "modulation", "structural rank",
                         "perceived accent", "inferred voice", "unobserved tail"]))
+        imitation = autonomous_imitations({line:[[n] for n in notes] for line,notes in lines.items()},
+                                          minimum=4,head_limit=3,frames=frames)
+        attach_arrival_context(imitation,frames,cadential_arrivals(frames))
+        evidence = [imitation] if imitation.get('relations') else []
+        result.append(finding("formal_context", "autonomous_cross_line_imitations", ["motif.reference_entry_coverage"] if evidence else [],
+            summarize_imitations(imitation), [0,features["end_tick"]], candidates=evidence,
+            limits=["explicit monophonic source lines; no inferred spelling or tonal adaptation from MIDI",
+                    "searched extents not subject boundaries; strictly delayed distinct lines",
+                    "overlap of spans is not a stretto verdict; blocked is not absence"]))
         association_references = set()
         for relation in entry_coverage(lines):
             association_references.add(tuple(relation['reference_note_ids']))
