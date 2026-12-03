@@ -20,6 +20,30 @@ CASES=[
 ('Jos/Jos1101d-Missa_Hercules_dux_Ferrarie-Sanctus.krn','80e62a833c83d3688cbc73454baa29b8eb9ef028')]
 def emit(obj):
     print(json.dumps(obj,ensure_ascii=False,allow_nan=False),flush=True)
+def pitched_projection(raw):
+    """Fixed **kern column projection; preserve every original row number."""
+    lines=raw.decode('utf-8').splitlines()
+    header=next(i for i,l in enumerate(lines) if l.startswith('**'))
+    fields=lines[header].split('\t')
+    cols=[i for i,v in enumerate(fields) if v=='**kern']
+    if not cols or any(v not in ('**kern','**text') for v in fields):
+        raise ValueError('Unsupported projection')
+    result=lines[:header]
+    for l in lines[header:]:
+        if not l or l.startswith('!!'):
+            result.append(l)
+            continue
+        fs=l.split('\t')
+        if len(fs)!=len(fields) or any(v in ('*^','*v','*x','*+') for v in fs):
+            raise ValueError('Nonfixed source columns')
+        selected=[fs[i] for i in cols]
+        if all(v in ('=','=-') for v in selected) and len(set(selected))>1:
+            # Anonymous partially hidden bar: no invented common printed bar.
+            result.append('!! anonymous mixed-visibility boundary omitted from metric projection')
+        else:
+            result.append('\t'.join(selected))
+    return ('\n'.join(result)+'\n').encode(),[i+1 for i in cols]
+
 with TemporaryDirectory() as tmp:
     for name,expected in CASES:
         try:
@@ -30,7 +54,14 @@ with TemporaryDirectory() as tmp:
                 raise ValueError('JRP blob mismatch: '+digest)
             path=Path(tmp)/Path(name).name
             path.write_bytes(raw)
-            report=analyse_counterpoint_score(path)
+            projection=None
+            try:
+                report=analyse_counterpoint_score(path)
+            except ValueError as original:
+                projected,cols=pitched_projection(raw)
+                projection={'reason':str(original),'original_kern_columns':cols,'row_numbers_preserved':True,'anonymous_bar_metadata_omitted':True}
+                path.write_bytes(projected)
+                report=analyse_counterpoint_score(path)
             relation=next(o['candidate_interpretations'][0] for o in report['observations'] if o['kind']=='written_four_phase_suspensions')
             profiles=relation['profiles']
             counts=Counter()
@@ -39,7 +70,7 @@ with TemporaryDirectory() as tmp:
                 counts.update(x['relation'] for x in el['before_structural_resolution'])
                 counts.update(x['relation'] for x in el['during_structural_resolution'])
                 counts.update([p['agent_trajectory']['kind']])
-            emit({'case':name,'blob':digest,'status':'observed','attacks':sum(len(ns) for ns in report['score']['spines'].values()),
+            emit({'case':name,'blob':digest,'status':'observed','projection':projection,'attacks':sum(len(ns) for ns in report['score']['spines'].values()),
                   'end_tick':report['score']['end_tick'],'profiles':len(profiles),'counts':dict(counts),
                   'groupings':relation['grouping_counts'],
                   'comparisons':[{k:v for k,v in c.items() if k!='witnesses'}|{'dates':[w['perfection_tick'] for w in c['witnesses']]} for c in relation['grouping_comparisons']],
