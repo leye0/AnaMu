@@ -11,19 +11,8 @@ from .written_continuity import written_continuity
 
 
 def spelled_interval(a,b):
-    semitones=b['key']-a['key']
-    if a['diatonic'] is None or b['diatonic'] is None:
-        return {'semitones':semitones,'diatonic_steps':None,'quality':None}
-    steps=b['diatonic']-a['diatonic'];octaves,simple=divmod(abs(steps),7)
-    distance=semitones*(1 if steps>0 else -1) if steps else abs(semitones)
-    delta=distance-(12*octaves+NATURAL[simple])
-    perfect=simple in (0,3,4)
-    if delta==0:quality,degree=('perfect' if perfect else 'major'),0
-    elif delta>0:quality,degree='augmented',delta
-    elif delta==-1 and not perfect:quality,degree='minor',0
-    else:quality,degree='diminished',-delta-(0 if perfect else 1)
-    return {'semitones':semitones,'diatonic_steps':steps,'number':abs(steps)+1,
-            'simple_number':simple+1,'quality':quality,'alteration_degree':degree}
+    from .pitch_coordinates import spelled_interval as relation
+    return relation(a,b)
 
 
 SHAPES={'diminished7':((0,0),(2,3),(4,6),(6,9)),
