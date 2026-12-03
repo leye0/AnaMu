@@ -37,6 +37,7 @@ from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
+from .pulse_levels import pulse_level_profile, stable_surface_observations
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
@@ -704,7 +705,8 @@ def rhythmic_context(features):
     rows = list(rhythmic_observations(features))
     for row in rows:
         row["accent_grid_profiles"] = list(accent_grid_profiles(row))
-        concepts = ["rhythm.grid_residual"]
+        row["pulse_levels"] = pulse_level_profile(row, features["ticks_per_quarter"])
+        concepts = ["rhythm.grid_residual", "rhythm.competing_pulse_levels"]
         if row["accent_grid_profiles"]:
             concepts.append("rhythm.metric_grouping_change")
         if row.get("subdivision_profile") is not None:
@@ -718,6 +720,12 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in stable_surface_observations(row["pulse_levels"] for row in rows):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.competing_pulse_levels"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["exact distinct attack dates in ticks, not preserved pitch, velocity or multiplicity",
+                "coarse grid occupancy and equal group durations do not prove tactus",
+                "physical duration equality requires the separate tempo clock"]))
     for relation in metric_grouping_observations(rows):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.metric_grouping_change"],
             relation, relation["span_ticks"], candidates=relation["reading_pairs"],

@@ -1624,6 +1624,56 @@
       ]
     },
     {
+      "id": "rhythm.competing_pulse_levels",
+      "name": "Niveaux de pulsation concurrents et subdivisions stables",
+      "definition": "Séparer la couverture des positions d'une grille régulière, la coïncidence de toutes les attaques avec cette grille, le contraste strict de vélocité et les durées de groupes égales ou inégales ; suivre les changements de lecture sur un flux de dates invariant.",
+      "question": "Quels niveaux réguliers sont intégralement articulés, quels niveaux sont seulement inclus dans un flux plus dense, quels appuis sont soutenus et quels groupements restent inégaux ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Apprentissage 1 — un nombre de coups n'indique pas quelle pulsation est interne",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "heading": "C-6 — trois manières de lire neuf croches en 9/8",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "heading": "5/4 : cinq noires constantes, deux groupements et une version neutre (17 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Mesures complètes prises dans les régions /4 et /8 du pont rythmique, grilles en ticks entiers divisant la mesure ; deux à douze positions candidates, valeurs usuelles et flux circulaires exacts supplémentaires.",
+        "Phase zéro et phases réellement observées ; seules les phases non nulles complètes sont conservées. Pas de recherche de phase flottante, ajustement continu ni quantification.",
+        "La stricte séparation des vélocités est distincte de la couverture ; les positions non attaquées ne sont pas traitées comme des accents faibles. Des groupes inégaux ne constituent pas une grille isochrone.",
+        "La relation temporelle exige même couche, mesures contiguës de même longueur, dates distinctes identiques et un flux exact conservé. Elle ne prouve ni une même durée en secondes ni une multiplicité, hauteur ou articulation inchangée.",
+        "Aucun classement perceptif, tactus intérieur, fonction de phrase ou identification stylistique."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.metric_grouping_change",
+        "rhythm.grid_residual"
+      ],
+      "distinguish_from": [
+        "rhythm.layer_pulse_relation",
+        "rhythm.metric_clock_relation",
+        "rhythm.reference_projection"
+      ]
+    },
+    {
       "id": "rhythm.encoded_grouping",
       "name": "Groupements binaires et ternaires compatibles avec le relief encodé",
       "definition": "Les départs de cellules de deux et trois croches peuvent correspondre exactement aux attaques d'une couche ou aux positions dont toutes les vélocités dépassent les autres positions.",

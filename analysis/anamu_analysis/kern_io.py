@@ -47,6 +47,8 @@ def read_kern(path: Path, ppq=480):
     measures = []
     meters = []
     sections = []
+    written_events = []
+    line_starts = {}
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
         if line.startswith('!!section:') and voices is not None:
             if len(set(ticks))==1:
@@ -60,6 +62,7 @@ def read_kern(path: Path, ppq=480):
             voices = [[] for _ in fields]
             ticks = [0]*len(fields)
             ties = [None]*len(fields)
+            line_starts = {f"spine:{i+1}": 0 for i in range(len(fields))}
             continue
         if ended:
             raise ValueError('Data after spine termination')
@@ -96,6 +99,7 @@ def read_kern(path: Path, ppq=480):
                     or any(ties) or any(f.startswith(('*','!','=')) for f in fields)):
                 raise ValueError('Unsupported unlabelled spine split')
             voices.append([])
+            line_starts[f"spine:{len(voices)}"] = ticks[-1]
             ticks.append(ticks[-1])
             ties.append(None)
             branch = None
@@ -133,6 +137,19 @@ def read_kern(path: Path, ppq=480):
             duration = parsed[0][0]
             onset,release = ticks[i],ticks[i]+duration
             ticks[i] = release
+            # Retain literal segments alongside the existing merged attack inventory.
+            # Invalid ties/chords still fail the original checks below; no partial result.
+            address = f'spine:{i+1}'
+            for token, (_, key, degree) in zip(tokens, parsed):
+                continuation = key is not None and ('_' in token or ']' in token)
+                root = ties[i]['source_row'] if continuation and ties[i] is not None else row
+                suffix = ':rest' if key is None else f':chord:{key}:{degree}' if len(tokens)>1 else ''
+                written_events.append({'id': f'{address}:row:{row}{suffix}', 'line': address,
+                    'kind': 'rest' if key is None else 'pitched', 'onset_tick': onset,
+                    'release_tick': release, 'attack': key is not None and not continuation,
+                    'tie_chain_id': None if key is None else f'{address}:row:{root}{suffix}',
+                    'source_row': row, 'source_column': columns[i]+1,
+                    'midi_key': key, 'diatonic_index': degree})
             if len(tokens)>1:
                 if any(p[1] is None for p in parsed):
                     raise ValueError('Rest mixed with chord at row '+str(row))
@@ -192,7 +209,8 @@ def read_kern(path: Path, ppq=480):
     return {'sha256':sha256(raw).hexdigest(),'ticks_per_quarter':ppq,'end_tick':ticks[0],
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
             'reading':'sic; ossia excluded; ornaments not expanded; chords not separated',
-            'terminal_split_preserved':terminal_merged,'meter_regions':meters,'section_markers':sections}
+            'terminal_split_preserved':terminal_merged,'meter_regions':meters,'section_markers':sections,
+            'written_events':written_events,'line_start_ticks':line_starts}
 
 
 def monophonic_runs(events):
