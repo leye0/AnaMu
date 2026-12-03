@@ -71,6 +71,7 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
+from .harmony_symbols import symbol_contexts, summarize_symbols
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -1581,6 +1582,15 @@ def score_notation_context(report):
         "written_attack_count":sum(n["attack"] for n in score["notes"]),
         "note_ids":[n["id"] for n in score["notes"]], "evidence":"score_notation.score"},
         limits=limits)]
+    symbols = symbol_contexts(report)
+    if symbols:
+        result.append(finding("score_notation_context","declared_harmony_symbols",
+            ["harmony.written_symbol_context"],
+            dict(summarize_symbols(symbols),coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=symbols,
+            limits=["declared symbol is not a certified functional chord",
+                    "missing pitches in a written part are not omitted voicing notes unless accompaniment is established",
+                    "written part bass is not ensemble bass", "MIDI spelling not inferred"]))
     written_harmony = written_harmonic_evidence(report)
     if any(written_harmony[k] for k in ("dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
