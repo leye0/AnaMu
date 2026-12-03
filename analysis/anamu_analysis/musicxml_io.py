@@ -137,12 +137,16 @@ def read_musicxml(path):
                     kind='rest' if node.find('rest') is not None else 'pitched' if node.find('pitch') is not None else 'unpitched' if node.find('unpitched') is not None else None
                     if kind is None or (kind=='rest' and is_chord):raise ValueError('Unsupported note content')
                     ids=[x.attrib['id'] for x in node.findall('instrument')]
+                    instrument_origin='explicit_note' if ids else 'sole_part_declaration' if len(info['instruments'])==1 else 'unassigned'
                     if not ids and len(info['instruments'])==1:ids=list(info['instruments'])
                     if len(ids)>1 or any(i not in info['instruments'] for i in ids):raise ValueError('Unsupported instrument assignment')
                     instrument=ids[0] if ids else None;inst=info['instruments'].get(instrument,{})
                     n={'id':f'{pid}:measure:{index}:note:{ordinal}','part':pid,'staff':staff,'voice':voice,'line':line,
                        'measure_index':index,'measure_label':label,'onset_tick':origin+onset,'release_tick':origin+onset+duration,
                        'kind':kind,'chord_member':is_chord,'instrument_id':instrument,'attack':False,
+                       'staff_origin':'explicit' if node.find('staff') is not None else 'reader_default',
+                       'voice_origin':'explicit' if node.find('voice') is not None else 'reader_default',
+                       'instrument_origin':instrument_origin,
                        'tie_types':[x.attrib['type'] for x in node.findall('tie')],
                        'notation_ties':[dict(x.attrib) for x in node.findall('notations/tied')],
                        'articulations':[x.tag for x in node.findall('notations/articulations/*')],
