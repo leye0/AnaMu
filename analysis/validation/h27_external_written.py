@@ -28,8 +28,19 @@ SOURCES=[
     ('beethoven18-2','beethoven/opus18no1/movement2.mxl','8ddefece3120491d9c8ceb3ed1746c3b74afeb4e'),
     ('mozart458-2','mozart/k458/movement2.mxl','7de706316ae89a456d9043b06773c31d7e24149c'),
 ]
-def load(path,blob):
-    url=f'https://raw.githubusercontent.com/cuthbertLab/music21/{REV}/music21/corpus/{path}'
+EWLD_REV='ec03cbd809ca5296ee708591b970d0423dcbe31c'
+EWLD=[
+    ('sweet-georgia-brown','dataset/Ben_Bernie-Kenneth_Casey-Maceo_Pinkard/Sweet_Georgia_Brown/Sweet_Georgia_Brown.mxl','b25c4619574e37e0e19ac03293dbe16c0880e76a'),
+    ('west-end-blues','dataset/Clarence_Williams-King_Oliver/West_End_Blues/West_End_Blues.mxl','2645c9afbdcb953744d49f5040a6c0c903f35924'),
+    ('limehouse-blues','dataset/Douglas_Furber-Philip_Braham/Limehouse_Blues/Limehouse_Blues.mxl','ba48285af3cb378a108aa745de8c33cb648f986f'),
+    ('honeysuckle-rose','dataset/Andy_Razaf-Fats_Waller/Honeysuckle_Rose/Honeysuckle_Rose.mxl','4acf45d26da4b1ec38e6808c62de4a9c9ff5d497'),
+    ('after-youve-gone',"dataset/Henry_Creamer-Turner_Layton/After_You've_Gone/After_You've_Gone.mxl",'9b32bd1281d516694fc084321aa68ba76173074b'),
+    ('misbehavin',"dataset/Andy_Razaf-Fats_Waller-Harry_Brooks/Ain't_Misbehavin'/Ain't_Misbehavin'.mxl",'8ec9e9bc757110ef5796c2261a554d23e5996b56'),
+    ('i-got-rhythm','dataset/George_Gershwin-Ira_Gershwin/I_Got_Rhythm/I_Got_Rhythm.mxl','8c4c5380dcda75be54ab6a51dfb3cd178b622b54'),
+]
+from urllib.parse import quote
+def load(path,blob,repo,revision):
+    url=f'https://raw.githubusercontent.com/{repo}/{revision}/{quote(path)}'
     with urllib.request.urlopen(url,timeout=25) as r:raw=r.read(3_000_001)
     if len(raw)>3_000_000:raise ValueError('archive exceeds budget')
     if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=blob:
@@ -57,10 +68,12 @@ def main():
     out=Path(os.environ['RUNNER_TEMP'])/'h27-external'
     out.mkdir(parents=True,exist_ok=True)
     results=[]
-    for label,path,blob in SOURCES:
-        row={'id':label,'source_blob':blob,'source_revision':REV,'source_path':path}
+    sources=[(label,'music21/corpus/'+path,blob,'cuthbertLab/music21',REV) for label,path,blob in SOURCES]
+    sources += [(label,path,blob,'00sapo/OpenEWLD',EWLD_REV) for label,path,blob in EWLD]
+    for label,path,blob,repo,revision in sources:
+        row={'id':label,'source_blob':blob,'source_revision':revision,'source_path':path,'source_repository':repo}
         try:
-            raw,url=load(path,blob)
+            raw,url=load(path,blob,repo,revision)
             row['source_url']=url;row['xml_sha256']=hashlib.sha256(raw).hexdigest()
             row['raw_symbol_count']=len(ET.fromstring(raw).findall('.//harmony'))
             with tempfile.TemporaryDirectory() as tmp:
