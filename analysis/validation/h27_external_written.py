@@ -1,0 +1,108 @@
+"""Read-only musical execution on pinned public Music21 score archives.
+
+No corpus is committed or exported. Prefer native reader. If it rejects
+playback navigation, use a literal written pass (strip navigation only,
+preserve every pitch, duration, tie and harmony). Unsupported scores abstain.
+"""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
+from collections import Counter
+from anamu_analysis.notation_relations import analyze_score_notation
+from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
+from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
+from anamu_analysis.detectors import score_notation_context
+
+REV='40e95ae567fe8b8e35317447dc74d5cdbb2fb83d'
+SOURCES=[
+    ('berlin','leadSheet/berlinAlexandersRagtime.mxl','1d948e8af0b0ebe608ebfb3a5112f52b176f2e12'),
+    ('foster','leadSheet/fosterBrownHair.mxl','3a04c91d61fb89f42557d5cf50681efe3c11082d'),
+    ('bach66','bach/bwv66.6.mxl','051b44200b1507b432d8944314edac082997a4bc'),
+    ('mozart545','mozart/k545/movement1_exposition.mxl','457f1b63aca0b11ae8ba08d6c6ac7d7333201a1c'),
+    ('beethoven18-2','beethoven/opus18no1/movement2.mxl','8ddefece3120491d9c8ceb3ed1746c3b74afeb4e'),
+    ('mozart458-2','mozart/k458/movement2.mxl','7de706316ae89a456d9043b06773c31d7e24149c'),
+]
+def load(path,blob):
+    url=f'https://raw.githubusercontent.com/cuthbertLab/music21/{REV}/music21/corpus/{path}'
+    with urllib.request.urlopen(url,timeout=25) as r:raw=r.read(3_000_001)
+    if len(raw)>3_000_000:raise ValueError('archive exceeds budget')
+    if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=blob:
+        raise ValueError('source blob mismatch')
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        manifest=ET.fromstring(z.read('META-INF/container.xml'))
+        name=manifest.find('.//rootfile').get('full-path')
+        if z.getinfo(name).file_size>12_000_000:raise ValueError('score exceeds budget')
+        xml=z.read(name)
+    return xml,url
+
+def written_pass(raw):
+    root=ET.fromstring(raw)
+    removed=Counter()
+    for parent in root.iter():
+        for child in list(parent):
+            if child.tag in ('repeat','ending'):
+                parent.remove(child);removed[child.tag]+=1
+        if parent.tag=='sound':
+            for attr in ('dacapo','dalsegno','tocoda','fine','segno','coda'):
+                if attr in parent.attrib:del parent.attrib[attr];removed['sound:'+attr]+=1
+    return ET.tostring(root,encoding='utf-8'),dict(removed)
+
+def main():
+    out=Path(os.environ['RUNNER_TEMP'])/'h27-external'
+    out.mkdir(parents=True,exist_ok=True)
+    results=[]
+    for label,path,blob in SOURCES:
+        row={'id':label,'source_blob':blob,'source_revision':REV,'source_path':path}
+        try:
+            raw,url=load(path,blob)
+            row['source_url']=url;row['xml_sha256']=hashlib.sha256(raw).hexdigest()
+            row['raw_symbol_count']=len(ET.fromstring(raw).findall('.//harmony'))
+            with tempfile.TemporaryDirectory() as tmp:
+                p=Path(tmp)/'score.musicxml';p.write_bytes(raw)
+                try:
+                    report=analyze_score_notation(p)
+                    row['read_mode']='native_original_xml'
+                except ValueError as e:
+                    row['native_abstention']=str(e)
+                    if 'Nonlinear playback navigation' not in str(e):raise
+                    linear,removed=written_pass(raw)
+                    p.write_bytes(linear);report=analyze_score_notation(p)
+                    row.update(read_mode='linear_written_pass_no_repeat_expansion',removed_navigation=removed)
+                # The same operators used by the integrated score route; no MIDI
+                # is fabricated. Capture the detector output, not corpus bytes.
+                symbols=symbol_contexts(report)
+                written=written_harmonic_evidence(report)
+                row['score_ticks_per_quarter']=report['score']['ticks_per_quarter']
+                row['written_attacks']=sum(n['attack'] for n in report['score']['notes'])
+                row['frames']=len(report['pitched_frames'])
+                row['symbols']=summarize_symbols(symbols)
+                row['written_harmony']=summarize_written_harmony(written)
+                ds=[]
+                for d in written['dominant_readings']:
+                    if d['written_core_status']!='compatible_written_core':continue
+                    for n in d['notes']:
+                        if 'alteration_hypotheses' not in n:continue
+                        ds.append({'span_ticks':d['span_ticks'],'frame_index':d['frame_index'],
+                          'root':d['root_concert_pitch'],'note':n['concert_pitch'],'role':n['role'],
+                          'motion':n['next_contiguous_line_motion']['concert_interval'] if n['next_contiguous_line_motion'] else None})
+                row['compatible_core_alteration_counts']=dict(Counter(d['role'] or 'unrecognized' for d in ds))
+                row['alteration_examples']=ds[:8]
+                # Exercise full written detector on modest source scores.
+                if len(report['pitched_frames'])<=500:
+                    findings=score_notation_context(report)
+                    row['integrated_kinds']=[f['kind'] for f in findings if f['kind'] in
+                      ('declared_harmony_symbols','written_harmonic_evidence')]
+                row['status']='executed'
+        except Exception as e:
+            row.update(status='abstained',reason=type(e).__name__+': '+str(e))
+        print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
+    (out/'execution.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+    if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):
+        raise SystemExit('No musical symbol witness available')
+if __name__=='__main__':main()
