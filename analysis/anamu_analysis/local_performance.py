@@ -78,7 +78,6 @@ def local_timing(profile,start,end,step,slots_per_bar,ppq,clock,bars_per_window=
     outside_ties=sorted({uid for s,ids in tied.items() if not 0<=s<admissible_slots for uid in ids})
     crossing=[]
     if clock is not None:
-        from bisect import bisect_right
         for e in profile['assigned']:
             nominal=start+e['slot']*step
             a,z=sorted((nominal,e['onset_tick']))
@@ -88,7 +87,14 @@ def local_timing(profile,start,end,step,slots_per_bar,ppq,clock,bars_per_window=
                 crossing.append({'note_id':e['note_id'],'nominal_tick':[Fraction(nominal).numerator,Fraction(nominal).denominator],
                     'actual_tick':e['onset_tick'],'tempo_boundaries':ts,
                     'offset_ticks':e['offset_ticks'],'offset_us':_rat(physical_offset(e,start,step,clock))})
-    return {'bars_per_window':bars_per_window,'windows':windows,
+    global_phases=[]
+    for phase in sorted({e['slot']%slots_per_bar for es in occupied.values() for e in es}):
+        es=[events[0] for slot,events in sorted(occupied.items())
+            if 0<=slot<admissible_slots and slot%slots_per_bar==phase and len(events)==1 and not tied.get(slot)]
+        if es:
+            global_phases.append({'phase':phase,'note_ids':[e['note_id'] for e in es],
+                                  'statistics':stats(es,start,step,ppq,clock)})
+    return {'bars_per_window':bars_per_window,'windows':windows,'exclusive_global_phases':global_phases,
             'out_of_region_assigned_ids':outside,'out_of_region_tied_ids':outside_ties,
             'clock_basis':'smf_piecewise_tempo_or_default' if clock else 'unavailable',
             'cross_tempo_residuals':crossing,
@@ -116,8 +122,16 @@ def compare_windows(a,b,origin_a,origin_b,step_a,step_b,ppq_a,ppq_b,clock_a,cloc
     x,y=indexed(a),indexed(b)
     common=sorted(x.keys()&y.keys())
     pairs=[{'relative_slot':s,'phase':s%cycle_slots,'raw_key':k,
-            'first_id':x[s,k]['note_id'],'second_id':y[s,k]['note_id']} for s,k in common]
+            'first_id':x[s,k]['note_id'],'second_id':y[s,k]['note_id'],
+            'first_velocity':x[s,k]['velocity'],'second_velocity':y[s,k]['velocity'],
+            'second_minus_first_quarter_fraction':_rat(Fraction(*y[s,k]['offset_ticks'])/ppq_b-Fraction(*x[s,k]['offset_ticks'])/ppq_a)} for s,k in common]
     ex=[x[k] for k in common];ey=[y[k] for k in common]
+    phase_rows=[]
+    for phase,key in sorted({(s%cycle_slots,k) for s,k in common}):
+        ks=[(s,k) for s,k in common if s%cycle_slots==phase and k==key]
+        phase_rows.append({'phase':phase,'raw_key':key,'count':len(ks),
+                           'first':stats([x[k] for k in ks],origin_a,step_a,ppq_a,clock_a),
+                           'second':stats([y[k] for k in ks],origin_b,step_b,ppq_b,clock_b)})
     return {'status':'common_support' if common else 'no_common_support',
             'first_exclusive_count':len(x),'second_exclusive_count':len(y),
             'common_count':len(common),'first_unmatched_count':len(x)-len(common),
@@ -125,6 +139,7 @@ def compare_windows(a,b,origin_a,origin_b,step_a,step_b,ppq_a,ppq_b,clock_a,cloc
             'first':stats(ex,origin_a,step_a,ppq_a,clock_a),
             'second':stats(ey,origin_b,step_b,ppq_b,clock_b),
             'phase_key_counts':[{'phase':p,'raw_key':k,'count':n} for (p,k),n in sorted(Counter((s%cycle_slots,k) for s,k in common).items())],
+            'common_phase_key_profiles':phase_rows,
             'first_common_velocities':[e['velocity'] for e in ex],
             'second_common_velocities':[e['velocity'] for e in ey]}
 
