@@ -63,6 +63,7 @@ from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
 from .harmonic_reduction import metric_reduction
+from .register_continuity import register_continuity
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -302,6 +303,26 @@ def pitched_segments(features):
     return segments
 
 
+def _register_continuity_finding(detector, concept, frames, ppq, coordinates, written_notes=()):
+    if not frames:
+        return []
+    relation = register_continuity(frames, CHORD_TEMPLATES, written_notes)
+    fields = ('register_transfers','voice_exchanges','redistributions','written_relay_candidates')
+    counts = {k:len(relation[k]) for k in fields}
+    if not any(counts.values()):
+        return []
+    return [finding(detector, "harmonic_register_continuity", [concept],
+        {"coordinate_system":coordinates,"ticks_per_quarter":ppq,"frame_count":len(frames),
+         "relation_counts":counts,"source_geometry_counts":relation['counts'],
+         "horizon_frames":relation['horizon_frames']},
+        [frames[0]['span'][0],frames[-1]['span'][1]], candidates=[relation],
+        limits=["source line address is not structural voice identity",
+                "literal octave motion and reciprocal exchange are distinct from invertible counterpoint",
+                "written relay requires explicit rests; MIDI silence is not written rest",
+                "harmonic collection compatibility, not unique prolongation or phrase function",
+                "perceptual continuity and actual performer identity"])]
+
+
 def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_keys, ppq, coordinates):
     if not frames or not grid:
         return []
@@ -366,6 +387,9 @@ def tonal_continuation(features):
                 limits=["inversions and ambiguous roots", "harmonic function", "modulation",
                         "formal sequence", "actual voice identity", "acoustic continuity"]))
     if segments:
+        result.extend(_register_continuity_finding("tonal_continuation",
+            "form.harmonic_register_continuity", [f for seg in segments for f in seg],
+            features["ticks_per_quarter"],"midi_ticks"))
         grid = sorted({tuple(s["span_ticks"])
                        for r in formal_observations(features, include_partial=True) for s in r["spans"]})
         notes = [n for n in features["notes"] if n["channel"]!=9
@@ -1451,6 +1475,9 @@ def score_notation_context(report):
     reduction_frames = [dict(f,ids=f["note_ids"],
         line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
         if f.get("lines") is not None else None) for f in report["pitched_frames"]]
+    result.extend(_register_continuity_finding("score_notation_context",
+        "form.written_harmonic_register_continuity", reduction_frames,
+        score["ticks_per_quarter"],"score_ticks",score["notes"]))
     result.extend(_metric_reduction_finding("score_notation_context",
         "form.written_harmonic_reduction_metric",
         reduction_frames,
