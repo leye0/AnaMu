@@ -207,11 +207,15 @@ def summarize_symbols(rows):
             if not f['declared_root_sounding'] and f['independent_voicing_candidates']:
                 rootless.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
                     'root':d['root'],'independent_voicing_candidates':f['independent_voicing_candidates']})
+    # Prefer one witness for each spelling/status combination, so common
+    # reiterations do not hide the less frequent enharmonic contrast.
+    distinct={}
+    for a in alterations:distinct.setdefault((a['role'],a['status']),a)
     return {'declaration_count':len(rows),
         'operation_examples':operations[:6],
         'dominant_alteration_role_counts':dict(Counter(a['role'] for a in alterations)),
         'declared_alteration_matches':dict(Counter(a['role'] for a in alterations if a['status']=='written_member')),
-        'alteration_examples':alterations[:6],
+        'alteration_examples':list(distinct.values())[:12],
         'rootless_independent_shell_count':len(rootless),
         'rootless_independent_shell_examples':rootless[:3],'declaration_status_counts':dict(Counter(r['declaration']['status'] for r in rows)),
         'kind_counts':dict(Counter(r['declaration']['kind'] or 'unspecified' for r in rows)),
