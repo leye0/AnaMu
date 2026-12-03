@@ -4,6 +4,7 @@ from .motif_discovery import discover_families, compare_pitch_axes
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_transformation_graph import transformation_network, summarize_network
+from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
 
 
 def _summary(report):
@@ -50,6 +51,9 @@ def score_motif_context(score):
         network=transformation_network(report,bridges,sparse,runs)
         result.append(observation('notated_motif_transformation_network',summarize_network(network),
                      [network] if network.get('edges') else [],'motif.notated_transformation_network'))
+    for report in score_direct_transposition_reports(score):
+        result.append(observation('notated_direct_transpositions',summarize_transpositions(report),
+                     [report] if report.get('pairs') else [],'motif.notated_direct_pitch_transposition'))
     return result
 
 
@@ -68,4 +72,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'family_bridges':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[3:5])},
                        'sparse_variants':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[5:7])},
                        'transformation_networks':{report['observed'].get('axis',axis):report['observed'] for axis,report in zip(('midi_key','diatonic_index'),observations[7:9])},
+                       'direct_transpositions':{o['observed']['axis']:o['observed'] for o in observations[9:11]},
                        'complete_piece_analysis':False}}
