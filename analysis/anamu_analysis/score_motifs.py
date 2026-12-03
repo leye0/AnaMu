@@ -3,6 +3,7 @@ from .kern_io import read_kern, monophonic_runs
 from .motif_discovery import discover_families, compare_pitch_axes
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
+from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
 from .motif_sequence_paths import sequence_context, summarize_sequences
@@ -72,6 +73,14 @@ def score_motif_context(score):
                       [piecewise] if piecewise.get('relations') else [],'motif.notated_piecewise_transformations'))
     frames=written_frames(score['spines'])
     arrival_ticks=[frames[a['arrival_index']]['span'][0] for a in cadential_arrivals(frames)]
+    for report in reports:
+        if 'motif_rewrite_references' in score:
+            rewrites=explicit_rewrite_scan(score['motif_rewrite_references'],runs,report['axis'],frames=frames)
+        else:
+            rewrites=family_rewrite_scan(report,runs,frames=frames,
+                                         max_references=score.get('motif_rewrite_max_references',64))
+        result.append(observation('notated_combined_rewrites',summarize_rewrites(rewrites),
+                      [rewrites] if rewrites.get('relations') else [],'motif.notated_combined_rewrites'))
     for axis,order,extents in (('midi_key',True,False),('diatonic_index',True,False),('pitch_class',True,False),
                                ('midi_key',False,True),('diatonic_index',False,True)):
         ordered=discover_order_extents(runs,axis,minimum,maximum,permutation_max=max(minimum,12),
@@ -128,4 +137,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
                        'maximal_retrogrades':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_maximal_retrogrades'},
                        'rhythmic_permutations':next(o['observed'] for o in observations if o['kind']=='notated_rhythmic_permutations'),
                        'boundary_extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_boundary_extent_alternatives'},
+                       'combined_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_combined_rewrites'},
                        'complete_piece_analysis':False}}
