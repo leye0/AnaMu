@@ -115,6 +115,10 @@ def cell_grid_evidence(dates, start, end, division):
     exact=sum(any(Fraction(*v['residual_ticks'])==0 for v in a['nearest']) for a in assigned)
     close=sum(any(abs(Fraction(*v['residual_ticks']))<=Fraction(1,2) for v in a['nearest']) for a in assigned)
     informative=any(Fraction(*a['tick'])!=start for a in assigned)
+    internal_close=[any(0<=v['slot']<division and abs(Fraction(*v['residual_ticks']))<=Fraction(1,2)
+                        for v in a['nearest']) for a in assigned]
+    non_origin_close=any(0<v['slot']<division and abs(Fraction(*v['residual_ticks']))<=Fraction(1,2)
+                         for a in assigned for v in a['nearest'])
     full=complete_with(0)
     rounded=complete_with(Fraction(1,2))
     # A complete observed lattice also admits multiple ordered factorisations.
@@ -122,7 +126,7 @@ def cell_grid_evidence(dates, start, end, division):
     return {'divisions':division,'step_ticks':rational(step),
             'exact_dates':exact,'within_half_tick_dates':close,
             'informative_exact':bool(informative and exact==len(assigned)),
-            'informative_half_tick':bool(informative and close==len(assigned)),
+            'informative_half_tick':bool(non_origin_close and all(internal_close)),
             'complete_exact':full,'complete_half_tick':rounded,
             'nonintegral_step':step.denominator!=1,
             'factor_paths':[list(p) for p in factor_paths(division) if len(p)>1],
@@ -222,6 +226,8 @@ def subdivision_contexts(features, divisions=FINE_DIVISIONS):
                 schemes.setdefault(Fraction(ppq),[]).append('quarter')
             if num>=6 and num%3==0 and den>=8:
                 schemes.setdefault(3*unit,[]).append('compound_conventional')
+            if den==8 and num>=5:
+                schemes.setdefault(Fraction(end-start),[]).append('whole_measure_partition')
             # For an exact eighth-grid surface, reuse observed grouping
             # support for additive parent cells (e.g. 3+2+2 in 7/8).
             eighth=Fraction(ppq,2)
