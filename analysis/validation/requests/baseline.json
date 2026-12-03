@@ -1,0 +1,91 @@
+{
+  "purpose": "Comparer la partition de batterie avec le kit seul et l'accompagnement complet ; observer la concordance et les périmètres de matière différents.",
+  "cases": [
+    {
+      "id": "batterie-1-kit-seul",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks",
+        "midi_alignment.temporal_candidates.by_kind",
+        "midi_alignment.offset_hypotheses.candidates"
+      ]
+    },
+    {
+      "id": "batterie-1-batterie",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-batterie-1.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks",
+        "midi_alignment.temporal_candidates.by_kind",
+        "midi_alignment.offset_hypotheses.candidates"
+      ]
+    },
+    {
+      "id": "batterie-2-kit-seul",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-2.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-2.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks",
+        "midi_alignment.temporal_candidates.by_kind",
+        "midi_alignment.offset_hypotheses.candidates"
+      ]
+    },
+    {
+      "id": "batterie-2-batterie",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-2.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-batterie-2.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks",
+        "midi_alignment.temporal_candidates.by_kind",
+        "midi_alignment.offset_hypotheses.candidates"
+      ]
+    },
+    {
+      "id": "mte-1221-full-analysis",
+      "args": [
+        "analyse",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml"
+      ],
+      "report_fields": [
+        "summary"
+      ]
+    }
+  ]
+}
