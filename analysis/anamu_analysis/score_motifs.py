@@ -50,7 +50,7 @@ def score_motif_context(score):
         result.append(observation('notated_sparse_family_variants',summarize_sparse(sparse),
                      [sparse] if sparse.get('relations') else [],'motif.notated_sparse_family_variants'))
     for report,bridges,sparse in zip(reports,bridge_reports,sparse_reports):
-        network=transformation_network(report,bridges,sparse,runs)
+        network=transformation_network(report,bridges,sparse,runs,frames=written_frames(score['spines']))
         result.append(observation('notated_motif_transformation_network',summarize_network(network),
                      [network] if network.get('edges') else [],'motif.notated_transformation_network'))
     for report in score_direct_transposition_reports(score):

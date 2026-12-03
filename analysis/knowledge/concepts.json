@@ -2370,7 +2370,7 @@
       "limits": [
         "Fenêtres sur grille déclarée et subdivisions binaires; répétition exacte d'au moins trois groupes d'attaques par demi-fenêtre, collection complète de gabarit partagé et absence de silence, ou invariance verticale littérale. Ce sont des conditions de recherche, non des lois musicales.",
         "Une union de classes n'est pas une sonorité simultanée. Les basses enregistrées, les événements et les collections supérieures sont distincts; aucun maintien, voix ou fonction n'est inventé.",
-        "Horizon borné de retours; aucune hiérarchie structurelle, clôture formelle, graphie non lue ou réduction schenkerienne complète certifiée. Les fenêtres non étayées interrompent le parcours fonctionnel."
+        "Horizon de 24 fenêtres pour les retours; réseau d'inclusions directes, chevauchements et arrivées locales, sans hiérarchie structurelle unique. Les fenêtres non étayées interrompent le parcours fonctionnel strict. Les retours sous grave stable et les trajectoires décalées des classes 4/6 peuvent conserver une fenêtre répétitive non classée; comparaison des extrémités et des slots d'attaques, non résolution de voix inférée. Les figures littérales et leurs trajectoires H07 sont liées sans double comptage. Une route complémentaire reconnaît la géométrie 6/4 entièrement non simultanée sur la durée d'un seul événement grave continu, avec une succession monophonique supérieure et un profil d'attaques enregistré identique sur un autre appui distinct. Les appuis pairs, leurs événements, les tranches originales et le zéro de figures littérales sont conservés; cette relation ne modifie pas la partition métrique et ne décide pas de la fonction. Aucune clôture formelle ni réduction schenkerienne complète certifiée."
       ],
       "requires": [
         "midi"
@@ -2412,7 +2412,7 @@
       "limits": [
         "Fenêtres sur grille déclarée et subdivisions binaires; répétition exacte d'au moins trois groupes d'attaques par demi-fenêtre, collection complète de gabarit partagé et absence de silence, ou invariance verticale littérale. Ce sont des conditions de recherche, non des lois musicales.",
         "Une union de classes n'est pas une sonorité simultanée. Les basses enregistrées, les événements et les collections supérieures sont distincts; aucun maintien, voix ou fonction n'est inventé.",
-        "Horizon borné de retours; aucune hiérarchie structurelle, clôture formelle, graphie non lue ou réduction schenkerienne complète certifiée. Les fenêtres non étayées interrompent le parcours fonctionnel."
+        "Horizon de 24 fenêtres pour les retours; réseau d'inclusions directes, chevauchements et arrivées locales, sans hiérarchie structurelle unique. Les fenêtres non étayées interrompent le parcours fonctionnel strict. Les retours sous grave stable et les trajectoires décalées des classes 4/6 peuvent conserver une fenêtre répétitive non classée; comparaison des extrémités et des slots d'attaques, non résolution de voix inférée. Les figures littérales et leurs trajectoires H07 sont liées sans double comptage. Une route complémentaire reconnaît la géométrie 6/4 entièrement non simultanée sur la durée d'un seul événement grave continu, avec une succession monophonique supérieure et un profil d'attaques enregistré identique sur un autre appui distinct. Les appuis pairs, leurs événements, les tranches originales et le zéro de figures littérales sont conservés; cette relation ne modifie pas la partition métrique et ne décide pas de la fonction. Aucune clôture formelle ni réduction schenkerienne complète certifiée."
       ],
       "requires": [
         "score"
@@ -6700,7 +6700,7 @@
       "id": "motif.transformation_network",
       "name": "Composition de transformations motiviques sur des appuis persistants",
       "definition": "Les relations descriptives entre familles peuvent se composer si les mêmes positions d'appui intermédiaires survivent et si leur transformation composée est vérifiée sur les réalisations terminales. Une suite temporelle attestée reste distincte de la composition mathématique.",
-      "question": "Quels noyaux persistent à travers deux transformations de famille, et peut-on observer trois réalisations successives qui en conservent les appuis ?",
+      "question": "Quels noyaux persistent à travers plusieurs transformations de famille, et peut-on observer des réalisations successives qui en conservent les appuis ?",
       "requires": [
         "midi"
       ],
@@ -6723,9 +6723,9 @@
       ],
       "limits": [
         "Familles strictes récurrentes, relations issues des passerelles de tête, densifications et réécritures éparses ; les occurrences isolées restent dans leurs observations sources. La tête modifiée est exclue de la composition temporelle, seul le corps exact est retenu.",
-        "Normalisation par positions d'appui sur les représentants de familles ; vérification de l'application affine de hauteur et des dates relatives, puis composition sur les positions intermédiaires communes. Quatre appuis minimum par défaut, au moins la moitié des attaques des deux familles terminales. Deux sauts seulement ; pas de regroupement transitif.",
-        "Un témoin chronologique est une suite réelle de trois fenêtres entièrement non chevauchantes dans l'un ou l'autre sens du chemin. Choix par fin croissante, puis vérification directe de la composition sur les événements ; ni causalité ni filiation historique, ni identification automatique du sujet.",
-        "Budgets de 10000 relations normalisées, 100000 paires de relations adjacentes et 10000 chemins ; les blocages des étapes sources sont explicités. Les gates et les fonctions harmoniques ne sont pas composées par ce mécanisme.",
+        "Normalisation par positions d'appui sur les représentants de familles ; vérification de l'application affine de hauteur et des dates relatives, puis composition sur les positions intermédiaires communes. Quatre appuis minimum par défaut, au moins la moitié des attaques des deux familles terminales. Deux sauts et chemins simples plus longs sur familles distinctes, sans plafond de profondeur dans le parcours intégré sauf budgets (paramétrable) ; aucun appui perdu n'est réintroduit et aucun regroupement transitif.",
+        "Un témoin chronologique est une suite réelle de fenêtres entièrement non chevauchantes dans l'un ou l'autre sens du chemin ; les appuis sont vérifiés à chaque saut et aux extrémités. Choix par fin croissante, puis vérification directe de la composition sur les événements ; ni causalité ni filiation historique, ni identification automatique du sujet.",
+        "Budgets de 10000 relations normalisées, 100000 paires de relations adjacentes et 10000 chemins de deux sauts ; recherche longue distincte (200000 vérifications, 10000 chemins, 1000000 appuis-étapes). Blocages explicites sans effacer les chemins de deux sauts. Gates comparées à chaque saut, décalages chromatiques et tranches verticales encodées référencées par date ; aucune fonction harmonique ou formelle déduite.",
         "Pistes/canaux monophoniques GM1 et découpage aux silences étendus ; axe chromatique."
       ],
       "detectors": [
@@ -6768,9 +6768,9 @@
       ],
       "limits": [
         "Familles strictes récurrentes, relations issues des passerelles de tête, densifications et réécritures éparses ; les occurrences isolées restent dans leurs observations sources. La tête modifiée est exclue de la composition temporelle, seul le corps exact est retenu.",
-        "Normalisation par positions d'appui sur les représentants de familles ; vérification de l'application affine de hauteur et des dates relatives, puis composition sur les positions intermédiaires communes. Quatre appuis minimum par défaut, au moins la moitié des attaques des deux familles terminales. Deux sauts seulement ; pas de regroupement transitif.",
-        "Un témoin chronologique est une suite réelle de trois fenêtres entièrement non chevauchantes dans l'un ou l'autre sens du chemin. Choix par fin croissante, puis vérification directe de la composition sur les événements ; ni causalité ni filiation historique, ni identification automatique du sujet.",
-        "Budgets de 10000 relations normalisées, 100000 paires de relations adjacentes et 10000 chemins ; les blocages des étapes sources sont explicités. Les gates et les fonctions harmoniques ne sont pas composées par ce mécanisme.",
+        "Normalisation par positions d'appui sur les représentants de familles ; vérification de l'application affine de hauteur et des dates relatives, puis composition sur les positions intermédiaires communes. Quatre appuis minimum par défaut, au moins la moitié des attaques des deux familles terminales. Deux sauts et chemins simples plus longs sur familles distinctes, sans plafond de profondeur dans le parcours intégré sauf budgets (paramétrable) ; aucun appui perdu n'est réintroduit et aucun regroupement transitif.",
+        "Un témoin chronologique est une suite réelle de fenêtres entièrement non chevauchantes dans l'un ou l'autre sens du chemin ; les appuis sont vérifiés à chaque saut et aux extrémités. Choix par fin croissante, puis vérification directe de la composition sur les événements ; ni causalité ni filiation historique, ni identification automatique du sujet.",
+        "Budgets de 10000 relations normalisées, 100000 paires de relations adjacentes et 10000 chemins de deux sauts ; recherche longue distincte (200000 vérifications, 10000 chemins, 1000000 appuis-étapes). Blocages explicites sans effacer les chemins de deux sauts. Gates comparées à chaque saut, décalages chromatiques et tranches verticales encodées référencées par date ; aucune fonction harmonique ou formelle déduite.",
         "Lecteur kern restreint et lignes monophoniques explicites ; axes chromatique et diatonique indépendants, pas de fonction tonale déduite."
       ],
       "detectors": [

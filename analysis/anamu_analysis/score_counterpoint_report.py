@@ -8,6 +8,8 @@ from .motion_context import assess_pair_context
 from .first_species import evaluate_first_species
 from .species_convention import evaluate_species_convention
 from .subdivided_species import evaluate_subdivided_species
+from .fourth_species import evaluate_fourth_species
+from .florid_counterpoint import evaluate_florid_counterpoint
 
 
 def suspension_observation(features):
@@ -69,9 +71,8 @@ def evaluate_written_species_convention(report, cantus_line, counterpoint_line, 
                                        counterpoint_line, basis='written', **profile)
 
 
-def evaluate_written_subdivided_species(report, cantus_line, mobile_line, **profile):
+def _written_metric_signatures(score):
     """Use literal meter and bar origins; unsupported meters remain unknown."""
-    score = report['score']
     regions = score.get('meter_regions', [])
     dates = sorted({r['tick'] for r in regions} | {r['tick'] for r in score.get('barlines', [])})
     signatures = []
@@ -82,9 +83,46 @@ def evaluate_written_subdivided_species(report, cantus_line, mobile_line, **prof
             signatures.append({'tick': tick, 'numerator': sig[0], 'denominator': sig[1] // sig[2]})
         else:
             signatures.append({'tick': tick, 'numerator': 0, 'denominator': 0})
+    return signatures
+
+
+def evaluate_written_subdivided_species(report, cantus_line, mobile_line, **profile):
+    score = report['score']
     return evaluate_subdivided_species(score['spines'], cantus_line, mobile_line, basis='written',
-                                      ticks_per_quarter=score['ticks_per_quarter'], signatures=signatures,
+                                      ticks_per_quarter=score['ticks_per_quarter'], signatures=_written_metric_signatures(score),
                                       **profile)
+
+
+def evaluate_written_fourth_species(report, cantus_line, patient_line, **profile):
+    """Evaluate declared cantus boundaries; preserve literal tie continuations."""
+    score = report['score']
+    spines = score['spines']
+    if 'written_events' in score:
+        ties = {}
+        for event in score['written_events']:
+            if event.get('kind')=='pitched' and event.get('attack') is False and event.get('tie_chain_id'):
+                ties.setdefault(event['tie_chain_id'], []).append(event['onset_tick'])
+        spines = {line:[dict(n, tie_continuation_ticks=ties.get(n['id'], [])) for n in spines[line]]
+                  for line in (cantus_line, patient_line)}
+    return evaluate_fourth_species(spines, cantus_line, patient_line, basis='written',
+                                   ticks_per_quarter=score['ticks_per_quarter'], signatures=_written_metric_signatures(score),
+                                   **profile)
+
+
+def evaluate_written_florid_counterpoint(report, cantus_line, mobile_line, **profile):
+    """Inspect mixed rhythms and contrapuntal roles in explicitly chosen lines."""
+    score = report['score']
+    spines = score['spines']
+    if 'written_events' in score:
+        ties = {}
+        for event in score['written_events']:
+            if event.get('kind')=='pitched' and event.get('attack') is False and event.get('tie_chain_id'):
+                ties.setdefault(event['tie_chain_id'], []).append(event['onset_tick'])
+        spines = {line:[dict(n, tie_continuation_ticks=ties.get(n['id'], [])) for n in spines[line]]
+                  for line in (cantus_line, mobile_line)}
+    return evaluate_florid_counterpoint(spines, cantus_line, mobile_line, basis='written',
+                                        ticks_per_quarter=score['ticks_per_quarter'],
+                                        signatures=_written_metric_signatures(score), **profile)
 
 
 def analyse_counterpoint_score(path):

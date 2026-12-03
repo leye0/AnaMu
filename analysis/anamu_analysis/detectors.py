@@ -37,6 +37,8 @@ from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
+from .accent_evidence import accent_contexts
+from .metric_displacement import displacement_observations, ornament_metric_context
 from .pulse_levels import pulse_level_profile, stable_surface_observations
 from .pulse_contextual import contextual_pulse_observations
 from .interlayer_timing import interlayer_observations
@@ -308,6 +310,10 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
     observed.update(coordinate_system=coordinates,ticks_per_quarter=ppq)
     candidates = {k:row[k] for k in ('edges','projected_six_four_contexts',
                                      'collection_returns','registered_bass_contexts')}
+    if row['return_network']['nodes']:
+        candidates['return_network'] = row['return_network']
+    if row['held_bass_six_four_projections']:
+        candidates['held_bass_six_four_projections'] = row['held_bass_six_four_projections']
     supported = [i for i in row['coarsest_supported_partition']
                  if row['windows'][i]['support']!='unresolved']
     candidates['supported_window_indices'] = supported
@@ -757,6 +763,31 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    displacement_profiles = list(displacement_observations(features))
+    for profile in displacement_profiles:
+        result.append(finding("rhythmic_context", profile["kind"], ["rhythm.metric_hierarchy"],
+            profile, profile["span_ticks"],
+            limits=["fine rational grid conditional on explicit complete measures",
+                "weak attack alone is not a syncopation; half-open key intervals are not acoustic duration",
+                "repeated candidate hierarchy stops at a new meter anchor or partial bar",
+                "same-source attacks are not inferred voices; no perceived accent"]))
+    if (features.get("profile_declared") == "gm1" and
+            not any(w["kind"] in {"overlapping_same_key", "unmatched_attack", "unmatched_release"}
+                    for w in features.get("warnings", []))):
+        for relation in ornament_metric_context(pitched_segments(features), features, displacement_profiles):
+            result.append(finding("rhythmic_context", relation["kind"], ["rhythm.metric_hierarchy"],
+                relation, relation["span_ticks"], candidates=[relation["candidate"]],
+                limits=["same contrapuntal candidates, not independent confirmation",
+                    "dissonance onset, note attack and resolution dates are distinct",
+                    "bass-relative chromatic convention; no unique harmonic function, tie or perceived accent"]))
+    for relation in accent_contexts(rows, features["notes"]):
+        result.append(finding("rhythmic_context", relation["kind"],
+            ["rhythm.metric_hierarchy", "rhythm.metric_grouping_change", "rhythm.local_spacing_contrast"],
+            relation, relation["span_ticks"],
+            limits=["strict range evidence per source and hierarchical cut; no weighted vote or perceptual accent",
+                "attack occupancy differs from multiplicity; missing attacks are not weak velocities",
+                "gate ticks are not acoustic duration; percussion and unreliable release pairing excluded",
+                "off-grid layers abstain; no ranking of instruments or structural phrase functions"]))
     for relation in contextual_pulse_observations(rows, features["ticks_per_quarter"]):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.contextual_pulse_evidence"],
             relation, relation["span_ticks"], candidates=[relation],
@@ -923,11 +954,12 @@ def motif_family_context(features):
         candidates=evidence, limits=["both outer attacks preserved under a single affine pitch/time map",
             "date-grid and ordinal path alternatives, bounded internal changes, gates evaluated separately",
             "closed-family reference; disjoint witness required; no causal edit history or perceptual identity"]))
-    network = transformation_network(report, bridges, sparse, runs)
+    network = transformation_network(report, bridges, sparse, runs,
+                                     frames=[frame for segment in pitched_segments(features) for frame in segment])
     evidence = [network] if network.get('edges') else []
     results.append(finding("motif_family_context", "motif_transformation_network" if evidence else "motif_network_scope",
         ["motif.transformation_network"] if evidence else [], summarize_network(network), [0,features["end_tick"]],
-        candidates=evidence, limits=["two-hop transformations composed on common exact anchor offsets",
+        candidates=evidence, limits=["two-hop and longer transformations composed on common exact persistent anchor offsets",
             "chronological nonoverlapping witnesses are verified separately; no inferred causal descent",
             "strict families unchanged; singleton endpoints excluded and upstream blockages explicit"]))
     return results
@@ -1380,9 +1412,13 @@ def score_notation_context(report):
             dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
             candidates=row["candidates"], limits=limits))
     pitched = [n for n in score["notes"] if n["kind"]=="pitched"]
+    pitched_by_id = {n["id"]:n for n in pitched}
+    reduction_frames = [dict(f,ids=f["note_ids"],
+        line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
+        if f.get("lines") is not None else None) for f in report["pitched_frames"]]
     result.extend(_metric_reduction_finding("score_notation_context",
         "form.written_harmonic_reduction_metric",
-        [dict(f,ids=f["note_ids"]) for f in report["pitched_frames"]],
+        reduction_frames,
         [(n["onset_tick"],n["concert_pitch"]["key"],n["id"]) for n in pitched if n["attack"]],
         [m["span_ticks"] for m in score["measures"]],
         {n["id"]:n["concert_pitch"]["key"] for n in pitched},
