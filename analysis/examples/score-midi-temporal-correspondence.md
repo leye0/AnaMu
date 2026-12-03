@@ -31,3 +31,19 @@ L'examen des journaux a aussi révélé deux décalages à score nul issus des g
 ## Carte temporelle déclarée et comparaison des réalisations
 
 OMPRD-386.md, apprentissages A et B et « quatre choix de référence temporelle » : la grille, la translation de tout le kit et le décalage d'une seule couche ne sont pas interchangeables. Une carte affine par segments est une hypothèse fournie par l'appelant, définie par ancres rationnelles croissantes dans les deux horloges. Elle ne crée ni attaque ni durée, ne réaffecte pas les notes, n'extrapole pas hors de ses fenêtres semi-ouvertes. Le même opérateur compare une partition à un MIDI ou deux fenêtres de réalisations MIDI déjà existantes. Le résidu signé par touche est calculé uniquement pour les composantes singleton ; les candidats multiples ne sont pas convertis en mesure d'expression. Le rapport distingue résidu après carte et après translation de la première ancre. Les coordonnées écrites originales sont préservées. Les nouvelles commandes exécutent des hypothèses sur les études existantes, pas des suites de tests. Les résultats doivent être lus dans le run de la branche. Aucun véritable recalage non linéaire attesté ni reprise automatique n'est revendiqué à ce stade.
+
+### Résultats natifs — 3 décembre 2026
+
+Run [47095196131](https://github.com/leye0/AnaMu/actions/runs/47095196131), commit 3d0a7e4c080c27f547261aedcc4ad51089b67084, artefact 15713545235 (77 948 octets). Les sept parcours spécialisés ont abouti ; les journaux ont été lus. MTE-1221 analyse générale échoue toujours avant analyse sur le contrat de contrepoint absent, sans impact sur les sept rapports spécialisés.
+
+| Parcours | Paires singleton | Résidu après carte |
+|---|---:|---|
+| Batterie 1, partition–kit, quatre premières mesures, ancres 0:0, 8:8, 16:16 | 54 | Correspondances complètes dans le périmètre ; 362 événements exclus de chaque côté, non orphelins |
+| Microtiming A→B, ancre sur grille | 48 | 8 caisses +1/30 noire, 40 autres à zéro |
+| Microtiming A→C, ancre sur grille | 48 | 8 kicks +1/30 noire, 40 autres à zéro |
+| Microtiming A→D, ancre sur grille | 48 | Les 48 coups à +1/30 noire |
+| Microtiming A→D, ancre translatée de +1/30 | 48 | Les 48 coups à zéro |
+| Microtiming avec basse fixe, A→D, ancre sur grille | 64 | 16 notes de basse à zéro, 48 coups à +1/30 noire |
+| Quantification A→C, trois ancres sur grille | 48 | 16 charlestons +1/20 noire, 32 attaques à zéro |
+
+Tolérance 1/16 de noire pour tous ; aucune composante multiple dans ces fenêtres. À PPQ 480, 1/30 et 1/20 représentent exactement 16 et 24 ticks. Les données sont les fichiers d'études existants OMPRD-386, `microtiming-snare-kick-tous-instruments.mid`, `microtiming-avec-basse-fixe.mid`, `quantization-groove-quatre-variables.mid`. Les ancres de comparaison sont les limites documentées des blocs de quatre mesures, sauf le contre-cas A→D utilisant la translation documentée. Les deux horloges restent en noires ; le décalage de tout le kit relatif à une basse fixe ne peut pas être neutralisé comme s'il concernait toutes les couches. Les trois ancres de l'étude de quantification vérifient le passage de frontière d'un segment au suivant, mais les pentes y sont unitaires : une déformation à pente non unitaire n'a pas encore de témoin positif. Les comparaisons MIDI–MIDI démontrent le mécanisme partagé, pas une interprétation humaine ni une transcription automatique. Les reprises et l'inférence des ancres restent ouvertes. A05.a–c consolidés par les runs natifs ; A05.d reste partiel. Aucune suite de tests créée ou exécutée manuellement, aucune modification de corpus.
