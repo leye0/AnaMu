@@ -2370,7 +2370,7 @@
       "limits": [
         "Fenêtres sur grille déclarée et subdivisions binaires; répétition exacte d'au moins trois groupes d'attaques par demi-fenêtre, collection complète de gabarit partagé et absence de silence, ou invariance verticale littérale. Ce sont des conditions de recherche, non des lois musicales.",
         "Une union de classes n'est pas une sonorité simultanée. Les basses enregistrées, les événements et les collections supérieures sont distincts; aucun maintien, voix ou fonction n'est inventé.",
-        "Horizon borné de retours; aucune hiérarchie structurelle, clôture formelle, graphie non lue ou réduction schenkerienne complète certifiée. Les fenêtres non étayées interrompent le parcours fonctionnel."
+        "Horizon de 24 fenêtres pour les retours; réseau d'inclusions directes, chevauchements et arrivées locales, sans hiérarchie structurelle unique. Les fenêtres non étayées interrompent le parcours fonctionnel strict. Les retours sous grave stable et les trajectoires décalées des classes 4/6 peuvent conserver une fenêtre répétitive non classée; comparaison des extrémités et des slots d'attaques, non résolution de voix inférée. Les figures littérales et leurs trajectoires H07 sont liées sans double comptage. Aucune clôture formelle ni réduction schenkerienne complète certifiée."
       ],
       "requires": [
         "midi"
@@ -2412,7 +2412,7 @@
       "limits": [
         "Fenêtres sur grille déclarée et subdivisions binaires; répétition exacte d'au moins trois groupes d'attaques par demi-fenêtre, collection complète de gabarit partagé et absence de silence, ou invariance verticale littérale. Ce sont des conditions de recherche, non des lois musicales.",
         "Une union de classes n'est pas une sonorité simultanée. Les basses enregistrées, les événements et les collections supérieures sont distincts; aucun maintien, voix ou fonction n'est inventé.",
-        "Horizon borné de retours; aucune hiérarchie structurelle, clôture formelle, graphie non lue ou réduction schenkerienne complète certifiée. Les fenêtres non étayées interrompent le parcours fonctionnel."
+        "Horizon de 24 fenêtres pour les retours; réseau d'inclusions directes, chevauchements et arrivées locales, sans hiérarchie structurelle unique. Les fenêtres non étayées interrompent le parcours fonctionnel strict. Les retours sous grave stable et les trajectoires décalées des classes 4/6 peuvent conserver une fenêtre répétitive non classée; comparaison des extrémités et des slots d'attaques, non résolution de voix inférée. Les figures littérales et leurs trajectoires H07 sont liées sans double comptage. Aucune clôture formelle ni réduction schenkerienne complète certifiée."
       ],
       "requires": [
         "score"
