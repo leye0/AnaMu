@@ -6,7 +6,7 @@ import json
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.musicxml_io import read_musicxml
 from anamu_analysis.written_subdivision import written_subdivision
-from anamu_analysis.subdivision_relations import subdivision_contexts, cell_grid_evidence
+from anamu_analysis.subdivision_relations import subdivision_contexts, cell_grid_evidence, rational_cell_profile
 from anamu_analysis.percussion_relations import measure_grid
 
 def emit(obj):
@@ -60,6 +60,8 @@ for path in sorted(Path("docs/courses").rglob("*.musicxml")):
 # no inference from a septuplet-compatible single onset or a sparse grid.
 stats=Counter()
 witnesses=[]
+partial_witnesses=[]
+mixed_witnesses=[]
 paths=list(Path("docs/courses").rglob("*.mid"))+list(Path("corpus/opera/items").rglob("score.mid"))
 for path in sorted(paths):
     stats["files_examined"]+=1
@@ -92,6 +94,16 @@ for path in sorted(paths):
                 for i in range(int(count)):
                     a=start+i*unit;z=a+unit
                     ds=ticks[bisect_left(ticks,a):bisect_left(ticks,z)]
+                    if 2<=len(ds)<7 and len(partial_witnesses)<3:
+                        ev7=cell_grid_evidence(ds,a,z,7)
+                        if ev7['nonintegral_step'] and ev7['informative_half_tick'] and not ev7['informative_exact']:
+                            partial_witnesses.append({'path':str(path),'ppq':ppq,'layer':layer,'span':[str(a),str(z)],'evidence':ev7})
+                    if 5<=len(ds)<=15 and len(mixed_witnesses)<3:
+                        row=next(rational_cell_profile([{'onset_tick':t,'note_id':str(t)} for t in ds],[a,z],(2,)))
+                        for e in row['nested_cell_candidates']:
+                            if len({tuple(ch['complete_child_divisions']) for ch in e['children']})>1:
+                                mixed_witnesses.append({'path':str(path),'ppq':ppq,'layer':layer,'span':[str(a),str(z)],'dates':ds,'nested':e})
+                                break
                     if len(ds) not in (3,5,7):continue
                     d=len(ds)
                     stats[f"candidate_{d}"]+=1
@@ -102,4 +114,4 @@ for path in sorted(paths):
                     if (d==7 or typ=="rounded") and sum(w["division"]==d and w["type"]==typ for w in witnesses)<3:
                         witnesses.append({"path":str(path),"ppq":ppq,"layer":layer,"division":d,"type":typ,
                                           "span":[str(a),str(z)],"evidence":ev})
-emit({"scan":dict(stats),"witnesses":witnesses})
+emit({"scan":dict(stats),"witnesses":witnesses,"partial_sevenths":partial_witnesses,"mixed_nested":mixed_witnesses})
