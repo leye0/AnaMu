@@ -157,10 +157,31 @@ def rational_cell_profile(attacks, bounds, divisions=FINE_DIVISIONS):
             pair={'ratio':rational(offset/(end-dates[1])),
                   'interval_ticks':[rational(offset),rational(end-dates[1])],
                   'next_boundary_ids':by_date.get(end,[])}
+        # A coarse partition can contain different evidenced subdivisions.
+        # Keep local child alternatives without multiplying them into one
+        # global hypothesis. Require at least one internal date in every child.
+        nested=[]
+        for parent in (2,3):
+            if len(dates)<2*parent:
+                continue
+            child_size=(Fraction(end)-start)/parent
+            children=[]
+            for i in range(parent):
+                a=start+i*child_size
+                z=a+child_size
+                local=[t for t in dates if a<=t<z]
+                supported=[d for d in (2,3,4,5,7) if
+                           cell_grid_evidence(local,a,z,d)['complete_half_tick']]
+                if not supported:
+                    break
+                children.append({'span_ticks':[rational(a),rational(z)],
+                                 'complete_child_divisions':supported})
+            if len(children)==parent:
+                nested.append({'parent_division':parent,'children':children})
         yield {'span_ticks':[rational(start),rational(end)],
                'dates':[{'tick':rational(t),'note_ids':by_date[t]} for t in dates],
                'next_boundary_ids':by_date.get(end,[]),
-               'candidates':candidates,'anchored_pair':pair}
+               'candidates':candidates,'anchored_pair':pair,'nested_cell_candidates':nested}
 
 
 def subdivision_contexts(features, divisions=FINE_DIVISIONS):
@@ -178,6 +199,7 @@ def subdivision_contexts(features, divisions=FINE_DIVISIONS):
     if ppq<=0:
         return
     layers=defaultdict(list)
+    velocity_by_id={n['id']:n['velocity'] for n in features['notes']}
     for n in features['notes']:
         key=(n['track'],n['channel'],n['midi_key'] if
              features.get('profile_declared')=='gm1' and n['channel']==9 else -1)
@@ -200,6 +222,28 @@ def subdivision_contexts(features, divisions=FINE_DIVISIONS):
                 schemes.setdefault(Fraction(ppq),[]).append('quarter')
             if num>=6 and num%3==0 and den>=8:
                 schemes.setdefault(3*unit,[]).append('compound_conventional')
+            # For an exact eighth-grid surface, reuse observed grouping
+            # support for additive parent cells (e.g. 3+2+2 in 7/8).
+            eighth=Fraction(ppq,2)
+            if den in (4,8) and (end-start)%eighth==0:
+                from .grouping_transitions import observed_groupings
+                if all((a['onset_tick']-start)%eighth==0 for a in ns if a['onset_tick']<end):
+                    values=[[] for _ in range(int((end-start)/eighth))]
+                    for a in ns:
+                        if a['onset_tick']<end:
+                            values[int((a['onset_tick']-start)/eighth)].append(velocity_by_id[a['note_id']])
+                    for grouping in observed_groupings(values):
+                        groups=grouping['groups']
+                        if len(set(groups))<2:
+                            continue
+                        bounds=[start]
+                        for g in groups:
+                            bounds.append(bounds[-1]+g*eighth)
+                        yield {'kind':'rational_subdivision_context','span_ticks':[start,end],
+                               'signature':span['signature'],'source_layer':list(key),
+                               'parent_cell_ticks':None,'parent_readings':['observed_additive_grouping'],
+                               'parent_grouping':grouping,
+                               'cells':list(rational_cell_profile(ns,bounds,divisions))}
             for cell,labels in sorted(schemes.items()):
                 count=Fraction(end-start)/cell
                 if count.denominator!=1:
