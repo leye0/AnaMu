@@ -9,6 +9,7 @@ from math import lcm
 from pathlib import Path
 from .collection_regions import collection_windows, collection_regions
 from .pitch_support import support_observations
+from .dcml_continuity import dcml_written_continuity
 
 
 def _read(path, required):
@@ -78,4 +79,4 @@ def analyze_dcml_collections(notes_path, measures_path, max_outside=Fraction(1,8
         'ordinary_attacks': sum(n['attack'] and not n['grace'] for n in data['notes']),
         'grace_rows': sum(bool(n['grace']) for n in data['notes']),
         'source_note_rows': data['notes'], 'windows': windows, 'regions': regions,
-        'pitch_support': support}
+        'pitch_support': support, 'written_continuity': dcml_written_continuity(data)}

@@ -33,8 +33,10 @@ def written_continuity(score):
     frames = []
     ticks = sorted(changes)
     for a, b in zip(ticks, ticks[1:]):
-        previous = {line: {n['tie_chain_id'] for n in events.values() if n['kind'] != 'rest'}
+        previous = {line: {n['tie_chain_id'] for n in events.values() if n['kind'] != 'rest' and n['tie_chain_id'] is not None}
                     for line, events in active.items()}
+        previous_material = {line: {n['id'] for n in events.values() if n['kind'] != 'rest'}
+                             for line, events in active.items()}
         for n in changes[a]['end']:
             del active[n['line']][n['id']]
         for n in changes[a]['start']:
@@ -43,7 +45,7 @@ def written_continuity(score):
         for line, events in active.items():
             material = [n for n in events.values() if n['kind'] != 'rest']
             rests = [n for n in events.values() if n['kind'] == 'rest']
-            chains = {n['tie_chain_id'] for n in material}
+            chains = {n['tie_chain_id'] for n in material if n['tie_chain_id'] is not None}
             state = ('outside_line_scope' if a < starts.get(line, 0) else
                      'mixed_written_evidence' if material and rests else
                      'material' if material else 'explicit_rest' if rests else 'unspecified')
@@ -51,7 +53,9 @@ def written_continuity(score):
             states[line] = {'state': state,
                             'material_ids': sorted(n['id'] for n in material),
                             'rest_ids': sorted(n['id'] for n in rests),
+                            'unresolved_chain_segment_ids': sorted(n['id'] for n in material if n['tie_chain_id'] is None),
                             'attack_ids': sorted(n['id'] for n in material if n['attack'] and n['onset_tick'] == a),
+                            'continuing_segment_ids': sorted(previous_material[line] & {n['id'] for n in material}),
                             'continuing_chain_ids': sorted(previous[line] & chains),
                             'ended_chain_ids': sorted(previous[line] - chains)}
         kinds = {s['state'] for s in states.values()} - {'outside_line_scope'}
@@ -68,7 +72,9 @@ def written_continuity(score):
         else:
             status = 'partial_rest_evidence'
         collective[status] += b-a
-        frames.append({'span_ticks': [a,b], 'state': status, 'lines': states})
+        frames.append({'span_ticks': [a,b], 'state': status, 'lines': states,
+                       'line_state_counts': dict(Counter(s['state'] for s in states.values())),
+                       'all_in_scope_lines_covered': bool(kinds) and not ({'unspecified', 'mixed_written_evidence'} & kinds)})
     return {'ticks_per_quarter': score['ticks_per_quarter'], 'line_addresses': lines,
             'line_start_ticks': {line: starts.get(line, 0) for line in lines},
             'line_state_ticks': {line: dict(counts) for line, counts in totals.items()},
@@ -76,7 +82,8 @@ def written_continuity(score):
             'contract': 'Written events only; all observed lines excludes unencoded parts/voices. '
                         'Continuity is tie-chain identity, not pitch equality, phrase or acoustic sustain. '
                         'Unspecified spans are not explicit rests; coincident material and rest are retained. '
-                        'Lines not yet introduced are outside the encoded scope.'}
+                        'Lines not yet introduced are outside the encoded scope. '
+                        'Unknown tie-chain identity does not establish continuity.'}
 
 
 def kern_written_continuity(score):
