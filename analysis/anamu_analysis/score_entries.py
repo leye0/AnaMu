@@ -11,7 +11,8 @@ from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
 from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
-from .score_counterpoint_report import suspension_observation
+from .score_counterpoint_report import suspension_observation, _written_metric_signatures
+from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
 
@@ -129,8 +130,10 @@ def score_entry_context(features):
             'candidate_interpretations':[fragments],
             'not_established':['autonomous motif identity','causal thematic descent','episode or stretto function',
                                'tonal closure','acoustic continuity']})
+    signatures = _written_metric_signatures(features)
     counterpoint = score_counterpoint_context(features['spines'], result['entries'],
-                                             tonal['arrivals'] if tonal is not None else ())
+                                             tonal['arrivals'] if tonal is not None else (),
+                                             metric_at=lambda tick: grid_position(tick, features['ticks_per_quarter'], signatures))
     arrival_index = next((i for i,o in enumerate(observations)
                           if o['kind']=='written_arrivals_in_entry_context'), None)
     observations.append({'detector':'score_entry_context','detector_version':1,
