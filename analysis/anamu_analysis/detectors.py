@@ -70,6 +70,7 @@ from .reduction_relations import local_reductions, harmonic_return_spans
 from .harmonic_reduction import metric_reduction
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -1580,6 +1581,16 @@ def score_notation_context(report):
         "written_attack_count":sum(n["attack"] for n in score["notes"]),
         "note_ids":[n["id"] for n in score["notes"]], "evidence":"score_notation.score"},
         limits=limits)]
+    written_harmony = written_harmonic_evidence(report)
+    if any(written_harmony[k] for k in ("dominant_readings","guide_paths","adjacent_written_respelling")):
+        result.append(finding("score_notation_context","written_harmonic_evidence",
+            ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
+            dict(summarize_written_harmony(written_harmony),coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=[written_harmony],
+            limits=limits+["written degree is not structural chord membership",
+                "chromatic motion and staff-step motion are separate",
+                "MIDI groups are coordinate evidence, not spelling or voice identity"]))
     for row in report["spelling_contexts"]:
         concepts = ["harmony.notated_enharmonic_context"]
         if any(h["relation"]=="tritone_substitution_candidate" for h in row["candidates"]):
