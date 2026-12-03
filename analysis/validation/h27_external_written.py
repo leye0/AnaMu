@@ -27,6 +27,10 @@ SOURCES=[
     ('mozart545','mozart/k545/movement1_exposition.mxl','457f1b63aca0b11ae8ba08d6c6ac7d7333201a1c'),
     ('beethoven18-2','beethoven/opus18no1/movement2.mxl','8ddefece3120491d9c8ceb3ed1746c3b74afeb4e'),
     ('mozart458-2','mozart/k458/movement2.mxl','7de706316ae89a456d9043b06773c31d7e24149c'),
+    ('schubert-lindenbaum','schubert/Lindenbaum.xml','217bdd09f9c05dcdfff86f1e297edc239bfb55e5'),
+    ('schumann-dichterliebe2','schumann_robert/dichterliebe_no2.xml','be413e86e8d6cacf1ffd3e2e077839fb1480b385'),
+    ('joplin-maple-leaf','joplin/maple_leaf_rag.mxl','4318d052903e1144c678c77e7f5e05bd0578ffb2'),
+    ('beach-prayer','beach/prayer_of_a_tired_child.musicxml','e603f3b3d3321281c47c069e0f6ec5657e802b97'),
 ]
 EWLD_REV='ec03cbd809ca5296ee708591b970d0423dcbe31c'
 EWLD=[
@@ -45,6 +49,7 @@ def load(path,blob,repo,revision):
     if len(raw)>3_000_000:raise ValueError('archive exceeds budget')
     if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=blob:
         raise ValueError('source blob mismatch')
+    if not path.endswith('.mxl'):return raw,url
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         manifest=ET.fromstring(z.read('META-INF/container.xml'))
         name=manifest.find('.//rootfile').get('full-path')
@@ -105,7 +110,10 @@ def main():
                           'root':d['root_concert_pitch'],'note':n['concert_pitch'],'role':n['role'],
                           'motion':n['next_contiguous_line_motion']['concert_interval'] if n['next_contiguous_line_motion'] else None})
                 row['compatible_core_alteration_counts']=dict(Counter(d['role'] or 'unrecognized' for d in ds))
-                row['alteration_examples']=ds[:8]
+                # Keep a concrete witness for each distinct observed spelling role.
+                by_role={}
+                for d in ds:by_role.setdefault(d['role'],d)
+                row['alteration_examples']=list(by_role.values())[:8]
                 # Exercise full written detector on modest source scores.
                 if len(report['pitched_frames'])<=500:
                     findings=score_notation_context(report)
