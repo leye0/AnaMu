@@ -1,5 +1,5 @@
 {
-  "purpose": "H26.i : comparer plusieurs partitions candidates de phrase et de prolongation sur entrées existantes, sans test ni génération. Relever preuves formelles indépendantes et retours traversant les coupes. Deuxième exécution après reconnaissance explicite de la route séparée score-counterpoint. Troisième exécution : relations de raffinement/non-emboîtement et concordance explicite entre arrivées.",
+  "purpose": "H26.i : comparer plusieurs partitions candidates de phrase et de prolongation sur entrées existantes, sans test ni génération. Relever preuves formelles indépendantes et retours traversant les coupes. Deuxième exécution après reconnaissance explicite de la route séparée score-counterpoint. Troisième exécution : relations de raffinement/non-emboîtement et concordance explicite entre arrivées. Quatrième exécution après correction du rendu Markdown des candidats 6/4 sans explication de ligne.",
   "cases": [
     {
       "id": "rameau-3",
