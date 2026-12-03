@@ -11,6 +11,7 @@ from .harmonic_geometry import six_four_geometry
 from .six_four_inventory import figure_key
 from .tonal_relations import dominant_relation
 from .reduction_context import return_network, link_projected_six_fours, held_bass_arpeggio_projections
+from .irregular_reduction import irregular_reductions
 
 
 def metric_reduction(frames, attacks, grid, templates, return_horizon=24, note_keys=None):
@@ -197,6 +198,7 @@ def metric_reduction(frames, attacks, grid, templates, return_horizon=24, note_k
     network = return_network(windows, selected, returns, pedal_runs, edges)
     link_projected_six_fours(windows, selected, six_fours, frames, attacks, network)
     held_projections = held_bass_arpeggio_projections(frames, attacks, grid, note_keys)
-    return {'held_bass_six_four_projections':held_projections, 'return_network':network, 'windows':windows,'coarsest_supported_partition':selected,'edges':edges,
+    irregular = irregular_reductions(frames, attacks, windows, templates, note_keys)
+    return {'irregular_reduction':irregular, 'held_bass_six_four_projections':held_projections, 'return_network':network, 'windows':windows,'coarsest_supported_partition':selected,'edges':edges,
             'projected_six_four_contexts':six_fours,'collection_returns':returns,'registered_bass_contexts':pedal_runs,
             'return_horizon_windows':return_horizon,'structural_rank':'not_established'}
