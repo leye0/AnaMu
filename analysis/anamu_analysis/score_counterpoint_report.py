@@ -7,6 +7,7 @@ from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
 from .first_species import evaluate_first_species
 from .species_convention import evaluate_species_convention
+from .subdivided_species import evaluate_subdivided_species
 
 
 def suspension_observation(features):
@@ -66,6 +67,24 @@ def evaluate_written_species_convention(report, cantus_line, counterpoint_line, 
     """Apply the caller's first-species profile to two explicit written lines."""
     return evaluate_species_convention(report['score']['spines'], cantus_line,
                                        counterpoint_line, basis='written', **profile)
+
+
+def evaluate_written_subdivided_species(report, cantus_line, mobile_line, **profile):
+    """Use literal meter and bar origins; unsupported meters remain unknown."""
+    score = report['score']
+    regions = score.get('meter_regions', [])
+    dates = sorted({r['tick'] for r in regions} | {r['tick'] for r in score.get('barlines', [])})
+    signatures = []
+    for tick in dates:
+        region = next((r for r in reversed(regions) if r['tick'] <= tick), None)
+        sig = region.get('signature') if region else None
+        if sig and sig[1] % sig[2] == 0:
+            signatures.append({'tick': tick, 'numerator': sig[0], 'denominator': sig[1] // sig[2]})
+        else:
+            signatures.append({'tick': tick, 'numerator': 0, 'denominator': 0})
+    return evaluate_subdivided_species(score['spines'], cantus_line, mobile_line, basis='written',
+                                      ticks_per_quarter=score['ticks_per_quarter'], signatures=signatures,
+                                      **profile)
 
 
 def analyse_counterpoint_score(path):
