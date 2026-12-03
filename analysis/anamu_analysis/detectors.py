@@ -38,6 +38,7 @@ from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .subdivision_relations import subdivision_contexts
+from .swing_relations import swing_contexts
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .accent_evidence import accent_contexts
 from .metric_displacement import displacement_observations, ornament_metric_context
@@ -814,6 +815,13 @@ def rhythmic_context(features):
                 "half-tick compatibility is distinct from exact occupancy and not performance tolerance",
                 "factor paths share a lattice, not necessarily written nested tuplets",
                 "next boundary is observed separately; no invented attack or stylistic reading"]))
+    for relation in swing_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["conditional parent period and consecutive actual attacks; both parity readings retained",
+                "near-parent deviation is an explicit candidate bound, not a timing or perceptual norm",
+                "GM1 only for named kit sources; independent snare command tier and subdivision",
+                "no stylistic or perceptual swing identification"]))
     displacement_profiles = list(displacement_observations(features))
     for profile in displacement_profiles:
         result.append(finding("rhythmic_context", profile["kind"], ["rhythm.metric_hierarchy"],

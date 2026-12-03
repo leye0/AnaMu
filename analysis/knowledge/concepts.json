@@ -1273,7 +1273,7 @@
     {
       "id": "rhythm.subdivision_alternatives",
       "name": "Subdivisions concurrentes et rapports de paires ancrées",
-      "definition": "Comparer des grilles rationnelles indépendantes sur des cellules explicites simples, composées et additives; distinguer occupation complète, compatibilité partielle, arrondi de représentation et subdivisions locales imbriquées; mesurer le partage des paires ancrées.",
+      "definition": "Comparer des grilles rationnelles indépendantes sur des cellules explicites simples, composées et additives; distinguer occupation complète, compatibilité partielle, arrondi de représentation et subdivisions locales imbriquées; mesurer le partage des paires ancrées et des chaînes de trois dates observées, avec comparaison indépendante des appuis de caisse claire.",
       "question": "Les attaques soutiennent-elles une division régulière, un partage inégal récurrent ou un écart aux grilles comparées; quelles interprétations demeurent compatibles ?",
       "requires": [
         "midi"
@@ -1298,7 +1298,7 @@
       "limits": [
         "Mesures complètes intégrales /2, /4, /8, /16; cellules de noire, unité du dénominateur, composée conventionnelle, mesure entière /8 et groupement additif observé. Divisions 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 21. Une attaque sur la borne seule ne départage aucune grille.",
         "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée, y compris à la barre. Les chemins de factorisation partagent une même grille; les enfants localement complets proposent des subdivisions imbriquées sans prouver une notation. Les marques MusicXML restent une preuve distincte.",
-        "Les fractions et résidus signés restent exacts; la compatibilité à un demi-tick avec affectation unique de toutes les cases ne constitue pas une tolérance d'interprétation. Pas de grille flottante, swing perçu, inférence de tuplet écrit ni jugement de qualité."
+        "Les fractions et résidus signés restent exacts; la compatibilité à un demi-tick avec affectation unique de toutes les cases ne constitue pas une tolérance d'interprétation. Les chaînes de paires conservent les deux parités, la phase par rapport au parent déclaré et les écarts de période sous borne explicite; les rapports en ticks et temps physique utilisent l'horloge MIDI. Les appuis de caisse claire sont conditionnels à GM1 déclaré. Pas de swing perçu, inférence de tuplet écrit ni jugement de qualité."
       ],
       "detectors": [
         "rhythmic_context"

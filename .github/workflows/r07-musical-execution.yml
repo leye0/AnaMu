@@ -1,0 +1,22 @@
+name: AnaMu - R07 native musical execution
+on:
+  push:
+    branches: ['agent/rythme-r07']
+    paths: ['.github/workflows/r07-musical-execution.yml', 'analysis/validation/r07_native.py', 'analysis/anamu_analysis/swing_relations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - name: Install audio decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python analysis/validation/r07_native.py
