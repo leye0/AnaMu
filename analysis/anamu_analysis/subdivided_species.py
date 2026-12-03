@@ -18,6 +18,8 @@ def evaluate_subdivided_species(lines, cantus_line, mobile_line, *, ratio,
     The convention is deliberately limited to passing dissonance.
     """
     weak = set(weak_slots)
+    motion_constraints = tuple(sorted(set(motion_constraints)))
+    signatures = tuple(signatures)
     if ratio not in (2, 3, 4) or not weak <= set(range(1, ratio)):
         raise ValueError('Select ratio 2, 3 or 4 and zero-based noninitial weak slots')
     if cantus_line == mobile_line or basis not in ('chromatic', 'written'):
@@ -71,7 +73,7 @@ def evaluate_subdivided_species(lines, cantus_line, mobile_line, *, ratio,
     for index, anchor in enumerate(anchors):
         aid = anchor['id']
         p = profiles.get(aid)
-        expected = 1 if (allow_terminal_one_to_one and index == len(anchors)-1 and p and p['attack_count'] == 1) else ratio
+        expected = 1 if (allow_terminal_one_to_one and index > 0 and index == len(anchors)-1 and p and p['attack_count'] == 1) else ratio
         if p is None:
             rows.append({'anchor_note_id': aid, 'span_ticks': [anchor['onset_tick'], anchor['release_tick']],
                          'status': 'incomplete_pair_coverage', 'outcome': 'undetermined'})
