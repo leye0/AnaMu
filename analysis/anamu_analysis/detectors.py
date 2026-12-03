@@ -19,7 +19,8 @@ from .functional_units import functional_units
 from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
-from .modal_counterpoint import modal_trajectories, line_articulations
+from .modal_counterpoint import modal_trajectories, line_articulations, pair_runs
+from .pair_motion import unison_path_relations
 from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_envelope_trajectory
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
@@ -485,6 +486,12 @@ def contrapuntal_context(features):
                     "no historical correctness or intent"])
             item["claim_level"] = "conditional_model_observation"
             result.append(item)
+        for pair, run in pair_runs(segment):
+            for relation in unison_path_relations(run):
+                result.append(finding("contrapuntal_context", "unison_order_trajectory", ["voices.unison_order_trajectory"],
+                    dict(relation,lines=pair), relation["unison_span_ticks"],
+                    limits=["contiguous explicit pair identities only", "chromatic unison, not perceptual fusion",
+                            "no interpolation across silence or stylistic judgement"]))
         for relation in modal_trajectories(segment):
             kind = relation["relation"]
             ids = ["voices.pair_suspension_phases"] if kind == "pair_suspension_trajectory" else ["voices.clausula_geometry"]
