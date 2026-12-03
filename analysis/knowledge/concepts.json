@@ -7769,6 +7769,81 @@
         "motif.thematic_identity",
         "motif.internal_alignment"
       ]
+    },
+    {
+      "id": "form.harmonic_phrase_hierarchy",
+      "name": "Hiérarchies alternatives des appuis harmoniques et phrases MIDI",
+      "definition": "Une arrivée harmonique locale, une fin d'activité de touches, une limite de mesure, une relation de retour et une combinaison de rôles formels sont des preuves distinctes de segmentation. Les appuis peuvent traverser des frontières de phrase candidates sans les annuler. Plusieurs hiérarchies de partition couvrant la même étendue sont comparables; aucun choix structurel global n'est imposé.",
+      "question": "Quels découpages locaux et plus larges sont compatibles avec les arrivées, les retours, les indices d'articulation et les rôles de phrase ? Quelles relations dépassent leurs limites ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q1 — *Sentence* ou *period* : identifier le rôle des cadences dans la répétition",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Arrivées littérales, projetées métriquement ou sur noyau irrégulier : preuves liées, non indépendantes; dates de fin d'appui candidates, jamais frontières de phrase certifiées. Les arrivées déceptives littérales ne créent pas de clôture authentique.",
+        "Partitions candidates selon toutes les arrivées, l'inactivité de touches, la fin de mesure, la référence commune aux appuis d'ouverture et de fin, ou les étendues de rôles formels reconnues indépendamment. Les partitions identiques sont regroupées avec leurs critères; les retours qui chevauchent une coupe et les appuis irrésolus restent visibles.",
+        "Les rôles de sentence/période/hybride réutilisent le modèle métrique borné existant et les lignes source monophoniques; en partition, seules les régions de mesures complètes alignées sont admissibles et les chaînes liées valides sont fusionnées pour les attaques. Aucun rôle n'est inventé si le modèle s'abstient.",
+        "Étendue encodée, non forme intégrale attestée; une compatibilité tonique aux deux extrémités n'établit ni tonalité globale, ni hiérarchie schenkerienne ni jugement perceptif ou stylistique. Les comparaisons ne sont pas des notes de qualité."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "tonal_continuation"
+      ],
+      "prerequisites": [
+        "form.harmonic_reduction_metric",
+        "form.phrase_role_combination"
+      ],
+      "distinguish_from": [
+        "form.harmonic_reduction_metric",
+        "form.phrase_role_combination"
+      ]
+    },
+    {
+      "id": "form.written_harmonic_phrase_hierarchy",
+      "name": "Hiérarchies alternatives des appuis et phrases écrites",
+      "definition": "Une arrivée harmonique locale, une fin d'activité de touches, une limite de mesure, une relation de retour et une combinaison de rôles formels sont des preuves distinctes de segmentation. Les appuis peuvent traverser des frontières de phrase candidates sans les annuler. Plusieurs hiérarchies de partition couvrant la même étendue sont comparables; aucun choix structurel global n'est imposé.",
+      "question": "Quels découpages locaux et plus larges sont compatibles avec les arrivées, les retours, les indices d'articulation et les rôles de phrase ? Quelles relations dépassent leurs limites ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q1 — *Sentence* ou *period* : identifier le rôle des cadences dans la répétition",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Arrivées littérales, projetées métriquement ou sur noyau irrégulier : preuves liées, non indépendantes; dates de fin d'appui candidates, jamais frontières de phrase certifiées. Les arrivées déceptives littérales ne créent pas de clôture authentique.",
+        "Partitions candidates selon toutes les arrivées, l'inactivité de touches, la fin de mesure, la référence commune aux appuis d'ouverture et de fin, ou les étendues de rôles formels reconnues indépendamment. Les partitions identiques sont regroupées avec leurs critères; les retours qui chevauchent une coupe et les appuis irrésolus restent visibles.",
+        "Les rôles de sentence/période/hybride réutilisent le modèle métrique borné existant et les lignes source monophoniques; en partition, seules les régions de mesures complètes alignées sont admissibles et les chaînes liées valides sont fusionnées pour les attaques. Aucun rôle n'est inventé si le modèle s'abstient.",
+        "Étendue encodée, non forme intégrale attestée; une compatibilité tonique aux deux extrémités n'établit ni tonalité globale, ni hiérarchie schenkerienne ni jugement perceptif ou stylistique. Les comparaisons ne sont pas des notes de qualité."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "form.written_harmonic_reduction_metric",
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "form.harmonic_phrase_hierarchy"
+      ]
     }
   ]
 }
