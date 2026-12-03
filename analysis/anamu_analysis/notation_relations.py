@@ -190,7 +190,7 @@ def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offs
             'contract':'exact unshifted quarter-date and registered key multiset; no alignment of voices, ornaments, performance or spelling from MIDI'}
 
 
-def analyze_score_notation(path,midi=None, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2), anchors=None):
+def analyze_score_notation(path,midi=None, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2), anchors=None, discovery=None):
     from .notated_six_four import notated_six_four
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
     return {'score':score,'written_subdivision':written_subdivision(score),'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),

@@ -26,7 +26,7 @@
         "--discover-reference",
         "0:16",
         "--discover-target",
-        "16:64",
+        "16:1921/30",
         "--clock-axis",
         "quarters",
         "--attack-tolerance",
@@ -38,7 +38,9 @@
         "discovery.best_path_count",
         "discovery.reference_boundaries",
         "discovery.target_search_span",
-        "discovery.best_path_maps"
+        "discovery.best_path_maps",
+        "discovery.exact_full_path_count",
+        "discovery.exact_full_path_spans"
       ]
     },
     {
@@ -64,7 +66,9 @@
         "discovery.best_path_count",
         "discovery.reference_boundaries",
         "discovery.target_search_span",
-        "discovery.best_path_maps"
+        "discovery.best_path_maps",
+        "discovery.exact_full_path_count",
+        "discovery.exact_full_path_spans"
       ]
     },
     {
@@ -90,7 +94,9 @@
         "discovery.best_path_count",
         "discovery.reference_boundaries",
         "discovery.target_search_span",
-        "discovery.best_path_maps"
+        "discovery.best_path_maps",
+        "discovery.exact_full_path_count",
+        "discovery.exact_full_path_spans"
       ]
     },
     {
@@ -108,7 +114,7 @@
         "--clock-axis",
         "seconds",
         "--attack-tolerance",
-        "1/1000"
+        "3/25"
       ],
       "report_fields": [
         "discovery.status",
@@ -116,7 +122,9 @@
         "discovery.best_path_count",
         "discovery.reference_boundaries",
         "discovery.target_search_span",
-        "discovery.best_path_maps"
+        "discovery.best_path_maps",
+        "discovery.exact_full_path_count",
+        "discovery.exact_full_path_spans"
       ]
     },
     {
@@ -142,7 +150,9 @@
         "discovery.best_path_count",
         "discovery.reference_boundaries",
         "discovery.target_search_span",
-        "discovery.best_path_maps"
+        "discovery.best_path_maps",
+        "discovery.exact_full_path_count",
+        "discovery.exact_full_path_spans"
       ]
     },
     {
@@ -157,13 +167,15 @@
         "--discover-reference",
         "0:4",
         "--discover-target",
-        "0:128"
+        "0:64"
       ],
       "report_fields": [
         "midi_alignment.discovered_clock_maps.status",
         "midi_alignment.discovered_clock_maps.best_rank",
         "midi_alignment.discovered_clock_maps.best_path_count",
-        "midi_alignment.discovered_clock_maps.best_path_maps"
+        "midi_alignment.discovered_clock_maps.best_path_maps",
+        "midi_alignment.discovered_clock_maps.exact_full_path_count",
+        "midi_alignment.discovered_clock_maps.exact_full_path_spans"
       ]
     }
   ]

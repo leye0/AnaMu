@@ -14,7 +14,8 @@ def _frames(groups):
     frames = defaultdict(lambda: defaultdict(list))
     for (kind,date,key),rows in groups.items():
         if rows:
-            frames[kind][date].append((key,len(rows)))
+            frames[kind,-1][date].append((key,len(rows)))
+            frames[kind,key][date].append((key,len(rows)))
     return {kind: [(t,tuple(sorted(v))) for t,v in sorted(dates.items())] for kind,dates in frames.items()}
 
 
@@ -39,7 +40,7 @@ def _max_pairs(a,b,tolerance):
 
 
 def _models(reference,target,span,search,tolerance,seed_limit=250000,model_limit=5000):
-    """Seed by same registered-key multiset within pitched/unpitched classes.
+    """Seed by same registered-key multiset or same per-key attack multiplicity.
 
     Translation seeds use one attack frame; slopes use two frames with up to
     two intervening frames on each side. Score on all attacks, not only seeds.
@@ -54,8 +55,8 @@ def _models(reference,target,span,search,tolerance,seed_limit=250000,model_limit
         lo,hi=(scale*t+offset for t in span)
         if search[0]<=lo<hi<=search[1]:
             candidates[scale,offset].add(witness)
-    for kind,seq in x.items():
-        other=y.get(kind,[])
+    for layer,seq in x.items():
+        other=y.get(layer,[])
         index=defaultdict(list)
         for j,(_,sig) in enumerate(other):
             index[sig].append(j)
@@ -63,7 +64,7 @@ def _models(reference,target,span,search,tolerance,seed_limit=250000,model_limit
             for j in index[sig]:
                 u=other[j][0]
                 checks+=1
-                add(Fraction(1),u-t,(kind,t,u))
+                add(Fraction(1),u-t,(layer,t,u))
                 for ii in range(i+1,min(i+4,len(seq))):
                     v,s=seq[ii]
                     for jj in range(j+1,min(j+4,len(other))):
@@ -71,8 +72,8 @@ def _models(reference,target,span,search,tolerance,seed_limit=250000,model_limit
                         w,z=other[jj]
                         if s==z:
                             scale=(w-u)/(v-t)
-                            add(scale,u-scale*t,(kind,t,u))
-                            add(scale,u-scale*t,(kind,v,w))
+                            add(scale,u-scale*t,(layer,t,u))
+                            add(scale,u-scale*t,(layer,v,w))
                 if checks>seed_limit or len(candidates)>model_limit:
                     return None,{"reason":"search_budget_exceeded","seed_checks":checks,"models":len(candidates)}
     ra,ta=_axes(ref),_axes(tar)
@@ -101,8 +102,9 @@ def _rank(m):
 
 def _public(m,span,reference,target):
     # Resolve witnesses back to original event identifiers.
-    def ids(groups,kind,date):
-        return sorted(uid for (k,t,_),rows in groups.items() if k==kind and t==date for uid,_ in rows)
+    def ids(groups,layer,date):
+        kind,key=layer
+        return sorted(uid for (k,t,p),rows in groups.items() if k==kind and t==date and (key==-1 or p==key) for uid,_ in rows)
     witnesses=sorted(m["witness"])
     return {"scale":str(m["scale"]),"offset":str(m["offset"]),
             "anchors":[[str(span[0]),str(m["lo"])],[str(span[1]),str(m["hi"])]],
@@ -110,7 +112,7 @@ def _public(m,span,reference,target):
             "max_pairs":m["pairs"],"max_exact_pairs":m["exact"],
             "unpaired_reference_min":m["ns"]-m["pairs"],"unpaired_target_min":m["nt"]-m["pairs"],
             "seed_anchor_count":len(witnesses),
-            "seed_anchors":[{"kind":k,"reference_date":str(t),"target_date":str(u),
+            "seed_anchors":[{"kind":k[0],"key":None if k[1]==-1 else k[1],"reference_date":str(t),"target_date":str(u),
                              "reference_ids":ids(reference,k,t),"target_ids":ids(target,k,u)}
                             for k,t,u in witnesses]}
 
@@ -129,7 +131,7 @@ def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, ax
     spans=list(zip(points,points[1:]))
     result={"axis":axis,"tolerance":str(tolerance),"reference_boundaries":list(map(str,points)),
             "target_search_span":list(map(str,search)),"segments":[],
-            "contract":"Seeded registered-key frame hypotheses; no proof of identity, no automatic repeat unfolding. Bounds and interior cuts declared. Only exact contiguous target joins; all optimal ties counted, up to 12 shown. Not exhaustive beyond seed and scale contract."}
+            "contract":"Seeded registered-key frame and per-key hypotheses; no proof of identity, no automatic repeat unfolding. Bounds and interior cuts declared. Only exact contiguous target joins; all optimal ties counted, up to 12 shown. Not exhaustive beyond seed and scale contract."}
     all_models=[]
     for span in spans:
         models,stats=_models(reference,target,span,search,tolerance)
@@ -173,6 +175,33 @@ def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, ax
             count+=n; paths.extend(rows[:max(0,12-len(paths))])
     result.update(status="candidate_paths",best_rank=list(best_rank),best_path_count=count,
         best_paths_truncated=count>12,best_path_maps=[[{"scale":str(m["scale"]),"offset":str(m["offset"]),"target_span":[str(m["lo"]),str(m["hi"])],"max_pairs":m["pairs"],"max_exact_pairs":m["exact"]} for m in path] for path in paths],best_paths=[[_public(m,s,reference,target) for m,s in zip(path,spans)] for path in paths])
+    # Separately retain fully exact source occurrences, regardless of extra target
+    # material. Counting distinct map paths is not counting repeat signs.
+    exact_states={}
+    for i,models in enumerate(all_models):
+        nxt={}
+        for m in models:
+            if not m["ns"] or m["exact"] != m["ns"]:
+                continue
+            if i:
+                prev=exact_states.get(m["lo"])
+                if prev is None:
+                    continue
+                number,examples=prev
+                paths=[path+[m] for path in examples]
+            else:
+                number,paths=1,[[m]]
+            previous=nxt.get(m["hi"],(0,[]))
+            nxt[m["hi"]]=(previous[0]+number,(previous[1]+paths)[:12])
+        exact_states=nxt
+    occurrences=[]
+    occurrence_count=0
+    for end,(number,examples) in sorted(exact_states.items()):
+        occurrence_count+=number
+        occurrences.extend([[str(path[0]["lo"]),str(path[-1]["hi"])] for path in examples[:max(0,12-len(occurrences))]])
+    result.update(exact_full_path_count=occurrence_count,
+                  exact_full_path_spans=occurrences,
+                  exact_full_paths_truncated=occurrence_count>12)
     return result
 
 
