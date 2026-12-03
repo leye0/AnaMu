@@ -7848,6 +7848,50 @@
       "distinguish_from": [
         "form.harmonic_phrase_hierarchy"
       ]
+    },
+    {
+      "id": "motif.notated_formal_extent_context",
+      "name": "Placement fonctionnel conditionnel des reprises partielles et relais de noyau",
+      "definition": "Les étendues reconnues, les entrées intégrales, leurs intersections écrites et les successions de cellules éclairent des fonctions différentes : préparation, resserrement, circulation et rappel final. Une frontière reconnue n'est ni une limite de phrase ni une fonction certaine.",
+      "question": "Une reprise partielle précède-t-elle une entrée complète, participe-t-elle à une couverture simultanée, transmet-elle une portion commune à une autre ligne, ou se situe-t-elle après les dernières entrées reconnues ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Vérification hors échantillon — le seuil des trois quarts dans BWV 850 et BWV 855",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Références explicites et couverture des seules entrées complètes du relevé fourni ; reprises partielles et réécritures conservées séparément, absence d'entrée ne prouve pas l'absence de thème.",
+        "Chevauchements de fenêtres et union des intervalles de touche réelle distincts ; références de notes et bornes demi-ouvertes. Continuation limitée aux attaques comparées ou à la première divergence fournie.",
+        "Successions de sites distincts et noyaux communs dans un même modèle ; toutes les fins de préfixe compatibles avec un relais contigu conservées, même lorsque les têtes maximales se recouvrent. Aucune correspondance implicite entre deux modèles.",
+        "Arrivées candidates et annotations externes indépendantes, aucune étiquette de coda, épisode, strette ou intention déduite automatiquement. Budgets distincts pour placement et successions."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_free_extent_alternatives",
+        "form.notated_entry_architecture",
+        "motif.notated_fragment_lineage"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.phrase_hierarchy"
+      ]
     }
   ]
 }
