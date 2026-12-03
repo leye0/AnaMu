@@ -38,6 +38,7 @@ from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .accent_evidence import accent_contexts
+from .metric_displacement import displacement_observations, ornament_metric_context
 from .pulse_levels import pulse_level_profile, stable_surface_observations
 from .pulse_contextual import contextual_pulse_observations
 from .interlayer_timing import interlayer_observations
@@ -762,6 +763,23 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    displacement_profiles = list(displacement_observations(features))
+    for profile in displacement_profiles:
+        result.append(finding("rhythmic_context", profile["kind"], ["rhythm.metric_hierarchy"],
+            profile, profile["span_ticks"],
+            limits=["fine rational grid conditional on explicit complete measures",
+                "weak attack alone is not a syncopation; half-open key intervals are not acoustic duration",
+                "repeated candidate hierarchy stops at a new meter anchor or partial bar",
+                "same-source attacks are not inferred voices; no perceived accent"]))
+    if (features.get("profile_declared") == "gm1" and
+            not any(w["kind"] in {"overlapping_same_key", "unmatched_attack", "unmatched_release"}
+                    for w in features.get("warnings", []))):
+        for relation in ornament_metric_context(pitched_segments(features), features, displacement_profiles):
+            result.append(finding("rhythmic_context", relation["kind"], ["rhythm.metric_hierarchy"],
+                relation, relation["span_ticks"], candidates=[relation["candidate"]],
+                limits=["same contrapuntal candidates, not independent confirmation",
+                    "dissonance onset, note attack and resolution dates are distinct",
+                    "bass-relative chromatic convention; no unique harmonic function, tie or perceived accent"]))
     for relation in accent_contexts(rows, features["notes"]):
         result.append(finding("rhythmic_context", relation["kind"],
             ["rhythm.metric_hierarchy", "rhythm.metric_grouping_change", "rhythm.local_spacing_contrast"],
