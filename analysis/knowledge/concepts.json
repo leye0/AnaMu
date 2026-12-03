@@ -2447,7 +2447,7 @@
         }
       ],
       "limits": [
-        "Cellules d'une mesure alignées sur une signature déclarée, comparaisons sur les temps ou demi-temps encodés, au moins trois attaques sélectionnées non constantes. Une mesure terminale partielle garde sa borne réelle et nominale.",
+        "Cellules d'une mesure alignées sur une signature déclarée, comparaisons sur les temps ou demi-temps encodés, au moins trois attaques sélectionnées non constantes. Une mesure terminale partielle garde sa borne réelle et nominale. Retours interrompus : au moins trois occurrences, deux cellules intercalaires au plus par lien ; fragmentation : préfixe ou suffixe propre d'une fenêtre précédente d'une ou deux mesures, puis reprise de la cellule. Les limites de la recherche et les cellules intercalaires sont déclarées.",
         "Le déplacement diatonique est évalué dans des gammes candidates associées à des arrivées de septième de dominante dans la même région métrique; la référence peut être éloignée, ne constitue pas une clé établie.",
         "Les attaques intercalaires, sonorités initiales et identifiants de notes restent disponibles. Une cellule de trois attaques ou un déplacement isolé ne prouve pas une séquence harmonique, une modulation ni une identité thématique."
       ],
