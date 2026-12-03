@@ -437,7 +437,7 @@ def contrapuntal_context(features):
                 following = segment[i+1]
                 pairs = line_pairs(current, following)
                 if pairs:
-                    result.append(finding("contrapuntal_context", "line_pair_motion", ["voices.independence"],
+                    result.append(finding("contrapuntal_context", "line_pair_motion", ["voices.independence","voices.pair_motion_geometry"],
                         {"evidence": [current, following], "pair_relations": pairs},
                         [current["span"][0], following["span"][1]],
                         limits=["actual musical voice identity", "stylistic prohibition", "independence as perceived"]))
