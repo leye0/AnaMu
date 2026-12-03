@@ -37,6 +37,7 @@ from .cadential_relations import cadential_arrivals
 from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
+from .accent_evidence import accent_contexts
 from .pulse_levels import pulse_level_profile, stable_surface_observations
 from .pulse_contextual import contextual_pulse_observations
 from .interlayer_timing import interlayer_observations
@@ -759,6 +760,14 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in accent_contexts(rows, features["notes"]):
+        result.append(finding("rhythmic_context", relation["kind"],
+            ["rhythm.metric_hierarchy", "rhythm.metric_grouping_change", "rhythm.local_spacing_contrast"],
+            relation, relation["span_ticks"],
+            limits=["strict range evidence per source and hierarchical cut; no weighted vote or perceptual accent",
+                "attack occupancy differs from multiplicity; missing attacks are not weak velocities",
+                "gate ticks are not acoustic duration; percussion and unreliable release pairing excluded",
+                "off-grid layers abstain; no ranking of instruments or structural phrase functions"]))
     for relation in contextual_pulse_observations(rows, features["ticks_per_quarter"]):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.contextual_pulse_evidence"],
             relation, relation["span_ticks"], candidates=[relation],
