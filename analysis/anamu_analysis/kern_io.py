@@ -40,6 +40,7 @@ def read_kern(path: Path, ppq=480):
     ticks = []
     ties = []
     branch = None
+    branch_row = None
     chosen = None
     ended = False
     terminal_split = False
@@ -80,6 +81,7 @@ def read_kern(path: Path, ppq=480):
             if branch is not None or terminal_split or len(fields)!=len(voices) or fields.count('*^')!=1 or any(f not in ('*','*^') for f in fields):
                 raise ValueError('Unsupported spine split')
             branch = fields.index('*^')
+            branch_row = row
             chosen = None
             continue
         if '*v' in fields:
@@ -99,7 +101,7 @@ def read_kern(path: Path, ppq=480):
         if branch is not None and chosen is None:
             if len(fields)==len(voices)+1 and set(fields[branch:branch+2])=={'*S/sic','*S/ossia'}:
                 chosen = fields.index('*S/sic')
-                spine_topology.append({'kind':'editorial_reading_selected','source_row':row,
+                spine_topology.append({'kind':'editorial_reading_selected','source_row':row,'split_source_row':branch_row,
                     'line':f'spine:{branch+1}','tick':ticks[branch],'reading':'sic','excluded':'ossia'})
                 continue
             if (branch!=len(voices)-1 or len(fields)!=len(voices)+1 or len(set(ticks))!=1
@@ -108,7 +110,7 @@ def read_kern(path: Path, ppq=480):
             voices.append([])
             line_starts[f"spine:{len(voices)}"] = ticks[-1]
             staff_labels.append(staff_labels[-1])
-            spine_topology.append({'kind':'terminal_split','tick':ticks[-1],'source_row':row,
+            spine_topology.append({'kind':'terminal_split','tick':ticks[-1],'source_row':branch_row,'first_data_row':row,
                 'parent':f'spine:{len(voices)-1}','children':[f'spine:{len(voices)-1}',f'spine:{len(voices)}']})
             ticks.append(ticks[-1])
             ties.append(None)
