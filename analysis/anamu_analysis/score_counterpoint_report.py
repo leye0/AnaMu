@@ -6,6 +6,7 @@ from .mensuration_relations import written_section_profiles
 from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
 from .first_species import evaluate_first_species
+from .species_convention import evaluate_species_convention
 
 
 def suspension_observation(features):
@@ -59,6 +60,12 @@ def evaluate_written_first_species(report, cantus_line, counterpoint_line, **con
     """Evaluate two explicitly designated complete written lines."""
     return evaluate_first_species(report['score']['spines'], cantus_line,
                                   counterpoint_line, basis='written', **convention)
+
+
+def evaluate_written_species_convention(report, cantus_line, counterpoint_line, **profile):
+    """Apply the caller's first-species profile to two explicit written lines."""
+    return evaluate_species_convention(report['score']['spines'], cantus_line,
+                                       counterpoint_line, basis='written', **profile)
 
 
 def analyse_counterpoint_score(path):
