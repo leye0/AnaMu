@@ -2346,6 +2346,89 @@
       ]
     },
     {
+      "id": "form.harmonic_reduction_metric",
+      "name": "Réduction harmonique métrique sur événements MIDI",
+      "definition": "Les collections accumulées sur des fenêtres métriques peuvent suggérer des appuis harmoniques non simultanés lorsque les profils d'attaques enregistrées se répètent ou que la collection verticale reste littéralement invariante. Les relations de retour, les contextes de grave stable et les lectures 6/4 projetées conservent tous les événements de surface.",
+      "question": "Quels appuis et retours à plusieurs échelles sont compatibles avec la texture, quelles lectures concurrentes subsistent, et quelles fenêtres demeurent non résolues ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q1 — Surface et niveaux de structure : ne pas confondre durée et importance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "heading": "Cas vérifié sur partition — Bach, prélude BWV 846, m. 1–4 (13 novembre 2026)",
+          "role": "course_document; external score comparison"
+        }
+      ],
+      "limits": [
+        "Fenêtres sur grille déclarée et subdivisions binaires; répétition exacte d'au moins trois groupes d'attaques par demi-fenêtre, collection complète de gabarit partagé et absence de silence, ou invariance verticale littérale. Ce sont des conditions de recherche, non des lois musicales.",
+        "Une union de classes n'est pas une sonorité simultanée. Les basses enregistrées, les événements et les collections supérieures sont distincts; aucun maintien, voix ou fonction n'est inventé.",
+        "Horizon borné de retours; aucune hiérarchie structurelle, clôture formelle, graphie non lue ou réduction schenkerienne complète certifiée. Les fenêtres non étayées interrompent le parcours fonctionnel."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "tonal_continuation"
+      ],
+      "prerequisites": [
+        "harmony.sonority",
+        "form.harmonic_return_context"
+      ],
+      "distinguish_from": [
+        "form.local_linear_reduction",
+        "harmony.six_four_context"
+      ]
+    },
+    {
+      "id": "form.written_harmonic_reduction_metric",
+      "name": "Réduction harmonique métrique sur partition écrite",
+      "definition": "Les collections accumulées sur des fenêtres métriques peuvent suggérer des appuis harmoniques non simultanés lorsque les profils d'attaques enregistrées se répètent ou que la collection verticale reste littéralement invariante. Les relations de retour, les contextes de grave stable et les lectures 6/4 projetées conservent tous les événements de surface.",
+      "question": "Quels appuis et retours à plusieurs échelles sont compatibles avec la texture, quelles lectures concurrentes subsistent, et quelles fenêtres demeurent non résolues ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q1 — Surface et niveaux de structure : ne pas confondre durée et importance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-211.md",
+          "heading": "Cas vérifié sur partition — Bach, prélude BWV 846, m. 1–4 (13 novembre 2026)",
+          "role": "course_document; external score comparison"
+        }
+      ],
+      "limits": [
+        "Fenêtres sur grille déclarée et subdivisions binaires; répétition exacte d'au moins trois groupes d'attaques par demi-fenêtre, collection complète de gabarit partagé et absence de silence, ou invariance verticale littérale. Ce sont des conditions de recherche, non des lois musicales.",
+        "Une union de classes n'est pas une sonorité simultanée. Les basses enregistrées, les événements et les collections supérieures sont distincts; aucun maintien, voix ou fonction n'est inventé.",
+        "Horizon borné de retours; aucune hiérarchie structurelle, clôture formelle, graphie non lue ou réduction schenkerienne complète certifiée. Les fenêtres non étayées interrompent le parcours fonctionnel."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "form.harmonic_reduction_metric",
+        "harmony.notated_six_four_context"
+      ]
+    },
+    {
       "id": "form.harmonic_return_context",
       "name": "Retours harmoniques et inclusion de relations locales",
       "definition": "Une arrivée de dominante vers une triade peut retrouver une collection antérieure; des élaborations locales peuvent être contenues dans cette trajectoire plus large sans établir une unique prolongation.",
