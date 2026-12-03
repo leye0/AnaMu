@@ -1315,7 +1315,7 @@
     {
       "id": "rhythm.interlayer_timing",
       "name": "Placement relatif, déplacements différentiels et retours temporels",
-      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver les correspondances ordonnées conditionnelles et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel.",
+      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver coïncidences, cases partagées et correspondances ordonnées partielles avec alternatives et exclusions et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel.",
       "question": "Quels écarts se conservent entre couches malgré un déplacement par rapport à la mesure, quels écarts changent, et quand un ancien placement revient-il ?",
       "requires": [
         "midi"
@@ -1338,9 +1338,9 @@
         }
       ],
       "limits": [
-        "Mesures complètes contiguës du profil rythmique; appariement ordonné seulement lorsque le nombre de dates distinctes est égal et au moins deux.",
+        "Mesures complètes explicites; appariement ordinal historique à nombre de dates égal, appariement partiel monotone par bornes de 1/8 et 1/4 de noire, maximisation de cardinalité avec ou sans minimisation de distance. Arêtes possibles/forcées et dates éventuellement non appariées conservées.",
         "Les comparaisons inter-mesures exigent des couches et multiplicités égales; la référence initiale est la première mesure disponible du segment, pas un groove normal présumé.",
-        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; les touches de percussion ne sont séparées que sous profil GM explicite. Aucun lien causal ni jugement de qualité."
+        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; le nouveau profil sépare les touches brutes du canal 9 sans présumer d'instrument; le contexte de hauteurs et tenues est limité à GM1 déclaré et aux appariements de touches fiables. Les mouvements locaux entre attaques singleton ne prouvent pas une voix ni un geste. Aucun lien causal ni jugement de qualité."
       ],
       "detectors": [
         "rhythmic_context"
