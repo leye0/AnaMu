@@ -925,11 +925,12 @@ def motif_family_context(features):
         candidates=evidence, limits=["both outer attacks preserved under a single affine pitch/time map",
             "date-grid and ordinal path alternatives, bounded internal changes, gates evaluated separately",
             "closed-family reference; disjoint witness required; no causal edit history or perceptual identity"]))
-    network = transformation_network(report, bridges, sparse, runs)
+    network = transformation_network(report, bridges, sparse, runs,
+                                     frames=[frame for segment in pitched_segments(features) for frame in segment])
     evidence = [network] if network.get('edges') else []
     results.append(finding("motif_family_context", "motif_transformation_network" if evidence else "motif_network_scope",
         ["motif.transformation_network"] if evidence else [], summarize_network(network), [0,features["end_tick"]],
-        candidates=evidence, limits=["two-hop transformations composed on common exact anchor offsets",
+        candidates=evidence, limits=["two-hop and longer transformations composed on common exact persistent anchor offsets",
             "chronological nonoverlapping witnesses are verified separately; no inferred causal descent",
             "strict families unchanged; singleton endpoints excluded and upstream blockages explicit"]))
     return results
