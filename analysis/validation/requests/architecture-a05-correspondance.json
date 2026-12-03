@@ -37,7 +37,8 @@
         "discovery.best_rank",
         "discovery.best_path_count",
         "discovery.reference_boundaries",
-        "discovery.target_search_span"
+        "discovery.target_search_span",
+        "discovery.best_path_maps"
       ]
     },
     {
@@ -62,7 +63,8 @@
         "discovery.best_rank",
         "discovery.best_path_count",
         "discovery.reference_boundaries",
-        "discovery.target_search_span"
+        "discovery.target_search_span",
+        "discovery.best_path_maps"
       ]
     },
     {
@@ -87,7 +89,8 @@
         "discovery.best_rank",
         "discovery.best_path_count",
         "discovery.reference_boundaries",
-        "discovery.target_search_span"
+        "discovery.target_search_span",
+        "discovery.best_path_maps"
       ]
     },
     {
@@ -112,7 +115,8 @@
         "discovery.best_rank",
         "discovery.best_path_count",
         "discovery.reference_boundaries",
-        "discovery.target_search_span"
+        "discovery.target_search_span",
+        "discovery.best_path_maps"
       ]
     },
     {
@@ -137,7 +141,8 @@
         "discovery.best_rank",
         "discovery.best_path_count",
         "discovery.reference_boundaries",
-        "discovery.target_search_span"
+        "discovery.target_search_span",
+        "discovery.best_path_maps"
       ]
     },
     {
@@ -157,7 +162,8 @@
       "report_fields": [
         "midi_alignment.discovered_clock_maps.status",
         "midi_alignment.discovered_clock_maps.best_rank",
-        "midi_alignment.discovered_clock_maps.best_path_count"
+        "midi_alignment.discovered_clock_maps.best_path_count",
+        "midi_alignment.discovered_clock_maps.best_path_maps"
       ]
     }
   ]

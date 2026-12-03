@@ -172,7 +172,7 @@ def discover_clock_maps(reference,target,boundaries,target_span,tolerance, *, ax
         if rank==best_rank:
             count+=n; paths.extend(rows[:max(0,12-len(paths))])
     result.update(status="candidate_paths",best_rank=list(best_rank),best_path_count=count,
-        best_paths_truncated=count>12,best_paths=[[_public(m,s,reference,target) for m,s in zip(path,spans)] for path in paths])
+        best_paths_truncated=count>12,best_path_maps=[[{"scale":str(m["scale"]),"offset":str(m["offset"]),"target_span":[str(m["lo"]),str(m["hi"])],"max_pairs":m["pairs"],"max_exact_pairs":m["exact"]} for m in path] for path in paths],best_paths=[[_public(m,s,reference,target) for m,s in zip(path,spans)] for path in paths])
     return result
 
 
