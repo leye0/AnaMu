@@ -30,7 +30,7 @@ KINDS = {
     'minor-sixth': [(1,0),(3,-1),(5,0),(6,0)],
     'suspended-second': [(1,0),(2,0),(5,0)],
     'suspended-fourth': [(1,0),(4,0),(5,0)],
-    'power': [(1,0),(5,0)],
+    'power': [(1,0),(5,0)], 'other': [],
 }
 for prefix,base in [('dominant','dominant'),('major','major-seventh'),('minor','minor-seventh')]:
     for label,degree in [('ninth',9),('11th',11),('13th',13)]:
@@ -66,10 +66,10 @@ def decode_harmony(xml):
     row={'literal_xml':xml,'kind':kind.text if kind is not None else None,
          'printed_kind':kind.get('text') if kind is not None else None,
          'staff':x.findtext('staff'),'status':'unsupported_symbol'}
+    if len(x.findall('kind'))==1 and kind.text=='none':
+        return dict(row,status='no_chord_declared')
     if len(x.findall('root'))!=1 or len(x.findall('kind'))!=1 or x.find('function') is not None or x.find('numeral') is not None:
         return dict(row,reason='nonliteral_or_multiple_harmony_components')
-    if kind.text=='none':
-        return dict(row,status='no_chord_declared')
     if kind.text not in KINDS:
         return dict(row,reason='unmodeled_kind')
     try:
@@ -93,6 +93,7 @@ def decode_harmony(xml):
             operations.append({'degree':value,'alteration':alter,'type':op,'prior_degrees':prior})
     except (TypeError,ValueError,AttributeError,ZeroDivisionError) as e:
         return dict(row,reason=str(e))
+    if not degrees:return dict(row,reason='empty_degree_collection')
     return dict(row,status='interpreted_declared_symbol',root=p,bass=bass,degree_operations=operations,
         degrees=[{'degree':d,'alteration':a,'relative_coordinates':list(_coords(d,a))}
                  for d,a in sorted(degrees)])
@@ -185,7 +186,34 @@ def summarize_symbols(rows):
                 'unobserved_pcs':f['unobserved_declared_relative_pcs'],
                 'notes':[{'pitch':n['written_pitch'],'status':n['status']} for n in f['notes']]})
             break
-    return {'declaration_count':len(rows),'declaration_status_counts':dict(Counter(r['declaration']['status'] for r in rows)),
+    operations=[]
+    alterations=[]
+    rootless=[]
+    for r in rows:
+        d=r['declaration']
+        if d['status']!='interpreted_declared_symbol':continue
+        if d['degree_operations']:
+            operations.append({'direction_index':r['direction_index'],'root':d['root'],
+                'kind':d['kind'],'span_ticks':r['span_ticks'],'operations':d['degree_operations'],
+                'resulting_degrees':d['degrees']})
+        for f in r['frame_comparisons']:
+            for n in f['notes']:
+                role=(n['dominant_relative_role'] or {}).get('role')
+                if role in ('flat_ninth','sharp_ninth','minor_third_enharmonic','flat_fifth',
+                            'sharp_eleventh','sharp_fifth','flat_thirteenth'):
+                    alterations.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
+                        'root':d['root'],'kind':d['kind'],'note':n['written_pitch'],'role':role,
+                        'status':n['status'],'declared_degree_matches':n['declared_degree_matches']})
+            if not f['declared_root_sounding'] and f['independent_voicing_candidates']:
+                rootless.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
+                    'root':d['root'],'independent_voicing_candidates':f['independent_voicing_candidates']})
+    return {'declaration_count':len(rows),
+        'operation_examples':operations[:6],
+        'dominant_alteration_role_counts':dict(Counter(a['role'] for a in alterations)),
+        'declared_alteration_matches':dict(Counter(a['role'] for a in alterations if a['status']=='written_member')),
+        'alteration_examples':alterations[:6],
+        'rootless_independent_shell_count':len(rootless),
+        'rootless_independent_shell_examples':rootless[:3],'declaration_status_counts':dict(Counter(r['declaration']['status'] for r in rows)),
         'kind_counts':dict(Counter(r['declaration']['kind'] or 'unspecified' for r in rows)),
         'degree_operation_counts':dict(Counter(d['type'] for r in rows for d in r['declaration'].get('degree_operations',[]))),
         'compared_frame_count':len(frames),'note_status_counts':dict(Counter(n['status'] for n in notes)),
