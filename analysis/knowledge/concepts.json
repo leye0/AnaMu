@@ -1357,7 +1357,7 @@
     {
       "id": "rhythm.performance_timing_profile",
       "name": "Placement de performance, dispersion et correspondances métriques partielles",
-      "definition": "Évaluer une série d'attaques par rapport à une grille explicite sans la quantifier, conserver les affectations équidistantes et collisions, séparer la dispersion par phase et la relation entre attaques de couches partageant une case non ambiguë.",
+      "definition": "Évaluer une série d'attaques par rapport à une grille explicite sans la quantifier, conserver les affectations équidistantes et collisions, séparer la dispersion par phase, les fenêtres locales et les comparaisons à support commun de touche/position, ainsi que les relations entre couches partageant une case non ambiguë. Convertir les résidus sous l'horloge MIDI exacte.",
       "question": "Quels écarts sont récurrents par position, quelle variabilité subsiste et quels rapprochements entre attaques restent possibles sans fusion arbitraire ?",
       "requires": [
         "midi"
@@ -1381,8 +1381,8 @@
       ],
       "limits": [
         "Région de signature /4 explicite, grille de double-croches, ancrage sur la signature; un voisinage de case ne prouve pas l'appui voulu. Les queues partielles sont conservées.",
-        "Affectations équidistantes exclues des statistiques ponctuelles et des correspondances; occupations multiples conservées mais non appariées. Les phases agrégées n'établissent pas un hypermètre.",
-        "Les touches du canal 9 sont des partitions brutes sans mapping implicite; aucune mesure acoustique, intention ou qualité du groove déduite."
+        "Affectations équidistantes exclues des statistiques ponctuelles et des correspondances; occupations multiples conservées mais non appariées. Les statistiques pondérées par attaque sont distinguées des cases exclusives. Fenêtres disjointes de quatre mesures complètes; queue et affectations de bordure conservées séparément. Les comparaisons de même durée, touche brute et créneau relatif conservent le support commun et les exclusions; elles ne prouvent ni identité de geste ni identité de timbre.",
+        "Les touches du canal 9 sont des partitions brutes sans mapping implicite; conversion physique conditionnelle à la carte SMF (tempo par défaut explicite dans le statut, conflits exclus), sans mesure acoustique, intention ou qualité du groove déduite."
       ],
       "detectors": [
         "rhythmic_context"
