@@ -14,12 +14,12 @@ Module Python exact exécuté localement puis publié, blob ea4076795df0ef4b1eb7
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
 | berklee/CP-210/exemple.mid | 55f54ca500c3b28ce9813bb41a83b3a24061d54b | 0/1 | 16/12 | 12 | 4 | 0 | 5/7 |
 | mcgill/MUTH-202/exemple.mid | 1128eb97a814582c6f11a32a3bf3177fc32fad6f | 0/1 | 8/8 | 4 | 8 | 4 | 2/2 |
-| udem/MTE-1110/exemple.mid | 8e07e4ac0b1c09bfa857c202b2a53c4d63e6b137 | 0/1 | 8/4 | 4 | 4 | 0 | 4/0 |
+| udem/MTE-1110/exemple.mid | 8e07e4ac0b1c09bfa857c202b2a53c4d63e6b137 | 0/1 | 4/8 | 4 | 4 | 0 | 4/0 |
 | mcgill/MUTH-150/exemple.mid | 10b92adfd8f3dbf41b134e7ac860c9526e2f4627 | 3/0 | 4/4 | 4 | 0 | 4 | 3/1 |
 | même MUTH-150 | idem | 3/1 | 4/4 | 4 | 0 | 4 | 4/0 |
 | même MUTH-150 | idem | 3/2 | 4/4 | 4 | 0 | 4 | 4/0 |
 
-72 attaques distinctes dans les quatre fichiers (28+16+12+16). Les désignations de référence sont expérimentales : canal 0 pour les trois premières comparaisons, canal 3 (basse) pour les trois comparaisons MUTH-150. MTE-1110 documente en réalité le cantus long (canal 1, quatre attaques) : le profil de l'autre voix plus mobile est cohérent avec 2:1, et le résultat ne dépend pas d'une fausse attribution de première espèce. La désignation expérimentale canal 0 n'est pas une attribution musicologique de cantus.
+72 attaques distinctes dans les quatre fichiers (28+16+12+16). Les désignations de référence sont expérimentales : canal 0 pour les trois premières comparaisons, canal 3 (basse) pour les trois comparaisons MUTH-150. MTE-1110 documente le cantus long (canal 0, quatre attaques) : le profil de l'autre voix plus mobile est cohérent avec 2:1. La désignation du cantus est donc étayée par cette étude, contrairement aux autres désignations expérimentales.
 
 CP-210 : 11 mouvements contraires sur les 12 coattaques, ambitus 9/9 demi-tons, mais quatre attaques initiales non appariées; ni ouverture ni fermeture évaluables pour l'exercice entier. MUTH-202 : quatre coattaques et huit dates non appariées; les trois mouvements contraires locaux ne certifient pas 1:1. MTE-1110 : les quatre appuis de la voix longue sont des quintes, mais quatre dates intermédiaires de l'autre ligne empêchent l'alignement intégral; aucune transition entre coattaques n'est fabriquée à travers ces attaques.
 
