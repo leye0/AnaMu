@@ -51,6 +51,17 @@ def line_pairs(before, after):
     return result
 
 
+def stepwise_ornament_role(approach, departure, returns_to_pitch):
+    """Melodic passing/neighbor geometry, independent of register or meter."""
+    if not (step(approach) and step(departure)):
+        return None
+    if approach*departure>0:
+        return 'passing'
+    if returns_to_pitch:
+        return 'neighbor'
+    return None
+
+
 def ornament_relations(previous, current, following, metric=None):
     """Compare held and newly attacked bass-relative dissonances.
 
@@ -92,10 +103,9 @@ def ornament_relations(previous, current, following, metric=None):
         elif not held and abs(approach)>2 and approach*departure<0:
             relation='leap_approached_appoggiatura_candidate'
         elif not held and not bass_changed and step(approach):
-            if approach*departure>0:
-                relation='stepwise_passing_dissonance_candidate'
-            elif a[line]==c[line]:
-                relation='stepwise_neighbor_dissonance_candidate'
+            role=stepwise_ornament_role(approach,departure,a[line]==c[line])
+            if role:
+                relation=f'stepwise_{role}_dissonance_candidate'
         if relation:
             result.append({'relation':relation,'upper_line':line,'bass_line':bass,
                            'interval_classes':intervals,'upper_moves_semitones':[approach,departure],

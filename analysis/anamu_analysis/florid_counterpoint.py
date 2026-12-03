@@ -3,18 +3,21 @@ from collections import Counter
 from fractions import Fraction
 from .subdivided_species import evaluate_subdivided_species
 from .fourth_species import evaluate_fourth_species
-from .contrapuntal_relations import ornament_relations, grid_position
-from .voice_leading import step
+from .contrapuntal_relations import grid_position
+from .florid_support import partial_encounters, stable_pair_ornament, phrase_constraints
 
 
 def evaluate_florid_counterpoint(lines, cantus_line, mobile_line, *, basis='chromatic',
                                   weak_policy='off_anchor', signatures=(), ticks_per_quarter=480,
-                                  allow_neighbor=True, suspension_accent='none'):
+                                  allow_neighbor=True, suspension_accent='none',
+                                  motion_constraints=(), structural_motion_constraints=(),
+                                  max_ambitus=None, max_leap=None, recover_leaps_at=None,
+                                  require_terminal_perfect=False):
     """A pair-relative phrase profile, not an inferred species or style.
 
     Retain all rhythm changes and use the existing species evaluators for
     regular subdivisions and held boundaries. For irregular subdivisions,
-    use the existing bass-relative ornament operator, with written steps
+    use shared register-independent ornament geometry, with written steps
     checked when available. Unsupported roles remain undetermined.
     """
     if weak_policy not in ('off_anchor', 'off_encoded_beat'):
@@ -28,16 +31,24 @@ def evaluate_florid_counterpoint(lines, cantus_line, mobile_line, *, basis='chro
     boundaries = {r['anchor_note_id']:r for r in held['boundaries']}
     notes = {n['id']:n for line in (cantus_line,mobile_line) for n in lines[line]}
     rows, timeline = [], []
+    mobiles = lines[mobile_line]
+    dates = [n['onset_tick'] for n in mobiles]
     for i,p in enumerate(profiles[2]['anchor_profiles']):
         aid = p['anchor_note_id']
         row = {'anchor_note_id':aid,'span_ticks':p['span_ticks'],'events':[]}
         rows.append(row)
         if 'slots' not in p:
-            row.update(rhythm='incomplete_coverage',status='undetermined')
-            timeline.append(None)
-            continue
+            slots,gaps=partial_encounters(notes[aid],mobiles,dates,basis)
+            p=dict(p,slots=slots,attack_count=sum(s['attack_in_anchor'] for s in slots),
+                   carry_in=bool(slots and not slots[0]['attack_in_anchor']),
+                   carry_out=bool(slots and slots[-1]['note_span_ticks'][1]>p['span_ticks'][1]),equal_subdivision=False)
+        else:
+            gaps=[]
+        row['coverage_gaps']=gaps
         count=p['attack_count']
-        if p['carry_in'] or p['carry_out']:
+        if gaps:
+            rhythm='incomplete_coverage'
+        elif p['carry_in'] or p['carry_out']:
             rhythm='boundary_hold'
         elif p['equal_subdivision'] and count in (1,2,3,4):
             rhythm=f'{count}:1'
@@ -61,32 +72,16 @@ def evaluate_florid_counterpoint(lines, cantus_line, mobile_line, *, basis='chro
                 if b and b.get('patient_note_id')==s['note_id'] and b.get('kind') in ('prepared_dissonant_suspension','consonant_syncopation'):
                     e['role_candidates'].append({'role':b['kind'],'evidence':b,'source':'fourth_species'})
             row['events'].append(e); timeline.append(e)
-    def frame(e):
-        ids={cantus_line:e['anchor_note_id'],mobile_line:e['note_id']}
-        return {'lines':{line:notes[uid]['midi_key'] for line,uid in ids.items()},'line_note_ids':ids}
-    def written_steps(triple):
-        ns=[notes[e['note_id']] for e in triple]
-        if basis!='written': return True
-        if any(n.get('diatonic_index') is None for n in ns): return None
-        return all(abs(b['diatonic_index']-a['diatonic_index'])==1 and step(b['midi_key']-a['midi_key']) for a,b in zip(ns,ns[1:]))
-    for i,e in enumerate(timeline):
-        if e is None or e['consonant'] is not False or not e['attack_in_anchor'] or not 0<i<len(timeline)-1:
+    for i,e in enumerate(timeline[1:-1],1):
+        if e['consonant'] is not False or not e['attack_in_anchor']:
             continue
-        a,b=timeline[i-1],timeline[i+1]
-        if a is None or b is None or a['span_ticks'][1]!=e['span_ticks'][0] or e['span_ticks'][1]!=b['span_ticks'][0]:
-            continue
-        if a['consonant'] is not True or b['consonant'] is not True or not b['attack_in_anchor']:
-            continue
-        for r in ornament_relations(frame(a),frame(e),frame(b),e['metric']):
-            if r['upper_line']!=mobile_line or r['bass_line']!=cantus_line:
-                continue
-            kind={'stepwise_passing_dissonance_candidate':'passing','stepwise_neighbor_dissonance_candidate':'neighbor'}.get(r['relation'])
-            if kind=='neighbor' and basis=='written' and notes[a['note_id']].get('diatonic_index')!=notes[b['note_id']].get('diatonic_index'):
-                continue
-            if kind and written_steps((a,e,b)) is True and not any(c['role']==kind for c in e['role_candidates']):
-                e['role_candidates'].append({'role':kind,'evidence':r,'source':'ornament_relations'})
+        candidate=stable_pair_ornament(timeline[i-1:i+2],notes,basis)
+        if candidate and not any(c['role']==candidate['role'] for c in e['role_candidates']):
+            e['role_candidates'].append(candidate)
     for row in rows:
-        if not row['events']: continue
+        if not row['events']:
+            row['status']='undetermined'
+            continue
         for e in row['events']:
             roles=e['role_candidates']
             if e['consonant'] is True:
@@ -100,7 +95,7 @@ def evaluate_florid_counterpoint(lines, cantus_line, mobile_line, *, basis='chro
             else:
                 e['status']='undetermined_dissonance'
         statuses={e['status'] for e in row['events']}
-        row['status']='violated' if 'ornament_on_required_consonance' in statuses else 'undetermined' if statuses & {'undetermined','undetermined_dissonance'} else 'supported'
+        row['status']='violated' if 'ornament_on_required_consonance' in statuses else 'undetermined' if row['coverage_gaps'] or statuses & {'undetermined','undetermined_dissonance'} else 'supported'
     changes=[]
     for a,b in zip(rows,rows[1:]):
         if (a['span_ticks'][1]==b['span_ticks'][0] and a['rhythm']!=b['rhythm']
@@ -109,12 +104,17 @@ def evaluate_florid_counterpoint(lines, cantus_line, mobile_line, *, basis='chro
     outside=profiles[2]['mobile_without_anchor_note_ids']
     gaps=[[a['span_ticks'][1],b['span_ticks'][0]] for a,b in zip(rows,rows[1:]) if a['span_ticks'][1]!=b['span_ticks'][0]]
     statuses={r['status'] for r in rows}
+    constraints=phrase_constraints(lines,cantus_line,mobile_line,rows,notes,basis,
+        motion_constraints=motion_constraints,structural_motion_constraints=structural_motion_constraints,
+        max_ambitus=max_ambitus,max_leap=max_leap,recover_leaps_at=recover_leaps_at,
+        require_terminal_perfect=require_terminal_perfect)
+    statuses.add(constraints['outcome'])
     return {'relation':'declared_florid_pair_profile','cantus_line':cantus_line,'mobile_line':mobile_line,
             'basis':basis,'weak_policy':weak_policy,'allow_neighbor':allow_neighbor,'suspension_accent':suspension_accent,
             'anchors':rows,'observed_mixed_rhythm':len({r['rhythm'] for r in rows}-{'incomplete_coverage'})>1,
             'rhythm_counts':dict(Counter(r['rhythm'] for r in rows)), 'rhythm_changes':changes,
             'event_status_counts':dict(Counter(e['status'] for r in rows for e in r['events'])),
-            'cantus_gaps':gaps,'mobile_without_anchor_note_ids':outside,
+            'cantus_gaps':gaps,'mobile_without_anchor_note_ids':outside,'phrase_constraints':constraints,
             'outcome':'violated' if 'violated' in statuses else 'undetermined' if gaps or outside or 'undetermined' in statuses else 'supported_within_declared_profile',
-            'not_established':['global voice-leading constraints','historical style','formal phrase boundaries'],
+            'not_established':['undeclared constraints','historical style','formal phrase boundaries'],
             'historical_style_compliance':'not_established'}
