@@ -62,3 +62,59 @@ for (name_a,fa,pa),(name_b,fb,pb) in combinations(takes,2):
                                 "first":q["first"],"second":q["second"],"phase_key_counts":q["phase_key_counts"],
                                 "example":q["pairs"][:1]})
     emit({"comparison":[name_a,name_b],"rows":comparisons})
+
+# Find actual residual intervals that cross a tempo event, not synthetic notes.
+# Restrict to explicit quarter-meter regions and unique nearest slots.
+from bisect import bisect_right
+from anamu_analysis.rhythmic_relations import nearest_grid
+from anamu_analysis.local_performance import physical_offset
+from anamu_analysis.tempo_observations import event_groups
+from anamu_analysis.subdivision_relations import rational
+scan=Counter()
+cross=[]
+same_offset=[]
+paths=list(Path("docs/courses").rglob("*.mid"))+list(Path("corpus/opera/items").rglob("score.mid"))
+for path in sorted(paths):
+    scan["files_examined"]+=1
+    try:f=read_midi(path,"unknown")
+    except (ValueError,OSError,EOFError,TypeError,KeyError):
+        scan["unreadable"]+=1
+        continue
+    if len({e["microseconds_per_quarter"] for e in f["tempo_events"]})<2:continue
+    clock=clock_for(f)
+    meters=event_groups(f["time_signature_events"],("numerator","denominator"))
+    if clock is None or not meters:continue
+    scan["variable_clock_files"]+=1
+    anchors=sorted(meters)
+    step=Fraction(f["ticks_per_quarter"],4)
+    samples={}
+    for n in f["notes"]:
+        t=n["onset_tick"];i=bisect_right(anchors,t)-1
+        if i<0 or meters[anchors[i]][0]["denominator"]!=4:continue
+        origin=anchors[i]
+        choices=nearest_grid(t,origin,step)
+        if len(choices)!=1:continue
+        slot,delta=choices[0]
+        if not delta:continue
+        nominal=origin+slot*step
+        if nominal<origin or (i+1<len(anchors) and nominal>=anchors[i+1]):continue
+        e={"slot":slot,"onset_tick":t}
+        us=physical_offset(e,origin,step,clock)
+        if us is None:continue
+        a,z=sorted((nominal,t))
+        boundaries=[q for q in clock.ticks if a<q<z]
+        item={"path":str(path),"ppq":f["ticks_per_quarter"],"id":n["id"],
+              "nominal":rational(nominal),"actual":t,"ticks":rational(delta),
+              "us":rational(us),"boundaries":boundaries,
+              "clock":[[q,clock.tempos[j]] for j,q in enumerate(clock.ticks)
+                       if a<q<z or j==bisect_right(clock.ticks,a)-1]}
+        if boundaries:
+            scan["crossing_residuals"]+=1
+            if len(cross)<4:cross.append(item)
+        elif len(same_offset)<4:
+            k=(n["track"],n["channel"],n["midi_key"],delta)
+            old=samples.get(k)
+            if old and old["us"]!=item["us"]:
+                same_offset.append({"first":old,"second":item})
+            samples.setdefault(k,item)
+emit({"clock_scan":dict(scan),"crossing_examples":cross,"equal_tick_different_time_examples":same_offset})
