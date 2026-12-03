@@ -1,0 +1,55 @@
+{
+  "purpose": "CLI intégrale sur les trois relations R10 : ambiguïté basse/charleston, polyrythmie 3:2, dissonance sur tenue et prises humaines",
+  "cases": [
+    {
+      "id": "basse-kick",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OMPRD-386/basse-kick-alignement-anticipation-retard.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "contre-rythme",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OCMUS-105/contre-rythme-3-2-trois-phases.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "retard",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OCOMP-250/retard-appoggiature.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "drummer1",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OPERC-160/gmd-groove2-drummer1.mid"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    }
+  ]
+}

@@ -45,6 +45,7 @@ from .metric_displacement import displacement_observations, ornament_metric_cont
 from .pulse_levels import pulse_level_profile, stable_surface_observations
 from .pulse_contextual import contextual_pulse_observations
 from .interlayer_timing import interlayer_observations
+from .partial_layer_timing import partial_layer_contexts
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
 from .temporal_expression import temporal_expression_observations
@@ -899,6 +900,13 @@ def rhythmic_context(features):
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
                 "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
                 "no perceived groove, intention or formal resolution inferred"]))
+    for relation in partial_layer_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
+            relation, relation["span_ticks"],
+            limits=["within complete measures; date-group matches are not individual chord-note pairings",
+                "explicit lag bounds and monotone objectives retain possible and forced edges, not inferred gestures",
+                "raw channel-9 partitions; pitched context conditional on GM1 and reliable key releases",
+                "no performer, causal synchronization, acoustic timing or perceived groove inferred"]))
     for profile in performance_timing_observations(features):
         result.append(finding("rhythmic_context", "performance_timing_profile", ["rhythm.performance_timing_profile"],
             profile, profile["span_ticks"], limits=["conditional sixteenth-grid assignment, no intended notation",
