@@ -38,6 +38,7 @@ from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .pulse_levels import pulse_level_profile, stable_surface_observations
+from .pulse_contextual import contextual_pulse_observations
 from .interlayer_timing import interlayer_observations
 from .performance_timing import performance_timing_observations
 from .structural_rhythm import structural_rhythm_observations
@@ -720,6 +721,12 @@ def rhythmic_context(features):
             limits=["perceived beat or accent", "notated subdivision of off-grid notes",
                     "intended microtiming", "acoustic attacks", "phrase boundaries",
                     "conditional metric readings are not established accents; held key is not a notated tie"]))
+    for relation in contextual_pulse_observations(rows, features["ticks_per_quarter"]):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.contextual_pulse_evidence"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["integer tick lattices conditional on complete declared metric windows",
+                "maximal evidence means set inclusion on observed axes at the same period, not perceived preference",
+                "source partitions do not establish independent performers; no inference across missing measures or of physical tempo"]))
     for relation in stable_surface_observations(row["pulse_levels"] for row in rows):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.competing_pulse_levels"],
             relation, relation["span_ticks"], candidates=[relation],
