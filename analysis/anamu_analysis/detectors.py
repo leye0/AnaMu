@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
+from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
 from .modal_bass_context import modal_bass_context
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
@@ -239,28 +240,24 @@ def sustain_commands(features):
 
 
 def contextual_six_four(features):
-    # Shared active-key spans, with source-line evidence only when available.
+    # Use shared key-down spans and the existing explicit measure grid.
+    segments = pitched_segments(features)
+    if not any(six_four_figure_key(f) is not None for segment in segments for f in segment):
+        return []
+    grid = sorted({(*span["span_ticks"], *row["signature"])
+                   for row in formal_observations(features, include_partial=True)
+                   for span in row["spans"]})
     result = []
-    for segment in pitched_segments(features):
-        for i, current in enumerate(segment):
-            previous = segment[i-1] if i else None
-            following = segment[i+1] if i+1 < len(segment) else None
-            continuation = segment[i+2] if i+2 < len(segment) else None
-            candidates = six_four_evidence(previous,current,following,continuation)
-            if not candidates:
-                continue
-            evidence = [{"span_ticks": f["span"], "active_note_ids": f["ids"],
-                         "pitches_by_source_line": f["lines"], "midi_keys": f["keys"]}
-                        for f in (previous,current,following,continuation) if f is not None]
-            basses = [line for line,p in (current["lines"] or {}).items()
-                      if p == min(current["keys"])]
+    for segment in segments:
+        for row in six_four_inventory(segment, six_four_evidence, grid, features["ticks_per_quarter"]):
+            evidence = row["evidence"]
             result.append(finding("contextual_six_four", "six_four_context", ["harmony.six_four_context"],
-                {"figure_span_ticks": current["span"],
-                 "bass_source_line": basses[0] if len(basses)==1 else None,
-                 "lowest_active_key": min(current["keys"]), "evidence": evidence,
-                 "line_contract": "one active key per track/channel; correspondence is a source-line hypothesis"},
+                {**{k:v for k,v in row.items() if k!="candidates"},
+                 "line_contract": "one active key per track/channel; bass_source_line at first tranche only"},
                 [evidence[0]["span_ticks"][0], evidence[-1]["span_ticks"][1]],
-                candidates=candidates, limits=["collection-only geometry is weaker than corresponding-line motion",
+                candidates=row["candidates"], limits=["collection-only geometry is weaker than corresponding-line motion",
+                    "contiguous same-class figures do not imply held notes",
+                    "grid position is not perceived accent",
                     "notated spelling", "independent voice identity", "tonal center", "phrase closure",
                     "stylistic or perceptual confirmation"]))
     return result
@@ -453,7 +450,7 @@ def contrapuntal_context(features):
                 following = segment[i+1]
                 pairs = line_pairs(current, following)
                 if pairs:
-                    result.append(finding("contrapuntal_context", "line_pair_motion", ["voices.independence"],
+                    result.append(finding("contrapuntal_context", "line_pair_motion", ["voices.independence","voices.pair_motion_geometry"],
                         {"evidence": [current, following], "pair_relations": pairs},
                         [current["span"][0], following["span"][1]],
                         limits=["actual musical voice identity", "stylistic prohibition", "independence as perceived"]))

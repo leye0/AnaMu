@@ -27,7 +27,7 @@ def analyse_counterpoint_score(path):
     observations=[{'detector':'score_counterpoint_context','detector_version':1,
         'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
         'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
-                       'voices.written_patient_network'],
+                       'voices.written_patient_network','voices.written_motion_geometry'],
         'span_ticks':[0,score['end_tick']],
         'observed':{'pair_state_count':relation['pair_state_count'],'entry_context':'not_requested'},
         'candidate_interpretations':[relation],
@@ -58,6 +58,7 @@ def analyse_counterpoint_score(path):
                                 'midi':{'state':'not_provided'}},
             'score':score,'observations':observations,
             'summary':{'pair_states':relation['pair_state_count'],
+                       'pair_motion_counts':relation['pair_motion_counts'],
                        'dissonance_episodes':len(relation['dissonance_episodes']),
                        'four_phase_suspensions':observations[1]['observed'],
                        'written_section_profiles':[o['observed'] for o in observations
