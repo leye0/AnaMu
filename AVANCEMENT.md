@@ -28,7 +28,7 @@ Chaque pourcentage est un **palier de maturité du sujet**, non une mesure stati
 ## D01 — Harmonie tonale, chromatique et jazz
 
 <!-- BEGIN D01 -->
-Responsabilité : agent harmonie. Mise à jour : 2 décembre 2026, PR #41, #70, #73, #74, #75, [#80](https://github.com/leye0/AnaMu/pull/80) et [#87](https://github.com/leye0/AnaMu/pull/87) fusionnées sur main (`46509e5`). H07 reste à 80 % ; suivi de ses sous-sujets ci-dessous. Exécutions ciblées et adaptateurs locaux déclarés ; validation de la CLI intégrale encore à faire. Paliers conservateurs, sans moyenne globale.
+Responsabilité : agent harmonie. Mise à jour : 2 décembre 2026 ; [#97](https://github.com/leye0/AnaMu/pull/97) fusionnée sur main (`be58a98`). H07 clos à 100 % dans son périmètre triadique exact, avec témoins des quatre lectures et graphies écrites. Extensions transversales H18/H26/H28/H29 ouvertes ; CLI globale non exécutée. Paliers conservateurs, sans moyenne globale.
 
 | ID | Sujet à approfondir | Avancement | Acquis / preuve | Suite prioritaire |
 |---|---|---:|---|---|
@@ -38,7 +38,7 @@ Responsabilité : agent harmonie. Mise à jour : 2 décembre 2026, PR #41, #70, 
 | H04 | Cadences, demi-cadences, arrivées évitées et clôture | 60 % | [Continuations](analysis/examples/tonal-continuations-execution.md), [arrivées détournées](analysis/examples/dominant-paths-execution.md), [unités ouvertes](analysis/examples/functional-units-execution.md) et [Concordance cadentielle](analysis/examples/cadential-anchor-alignment-execution.md) : cinq arrivées récupérées dans OLART-234. | Valider V–VI mineur, gestes plagaux et clôture réelle par métrique, voix et phrase. |
 | H05 | Dominantes secondaires, tonicisation et cibles locales | 60 % | [Continuations](analysis/examples/tonal-continuations-execution.md), [unités emboîtées](analysis/examples/functional-units-execution.md) ; [Installation tonale](analysis/examples/tonal-installation-execution.md) : même D7–G, retour à do ou trois appuis en sol. | Confronter sur œuvres complètes, régions éloignées et cibles non cadentielles ; ne pas confondre appui et clôture. |
 | H06 | Modulation, pivots et confirmations multi-échelles | 60 % | [Contexte tonal](analysis/examples/tonal-context-execution.md), [Installation tonale](analysis/examples/tonal-installation-execution.md) : cinq comparaisons de centres, double lecture Am7, appuis répétés en sol et ré♭. | Confronter à la partition et à la forme ; valider les jonctions chromatiques et frontières de régions. |
-| H07 | Sixte et quarte cadentielle, de passage et de pédale | 80 % | [Inventaire H07](analysis/examples/six-four-inventory-execution.md) : cinq MIDI vérifiés, huit figures ; deux partitions concordantes sur 172 événements. [Trajectoires 4→3/6→5](analysis/examples/six-four-resolution-traces-execution.md) : cinq résolutions simultanées dont une sur deux lignes graves tenues, une trajectoire interrompue et deux abstentions. | Témoin positif arpégiant, résolution strictement décalée et graphies dans le parcours natif ; CLI intégrale non exécutée. |
+| H07 | Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) | 100 % | [Clôture H07](analysis/examples/six-four-closure-execution.md) : 149 tranches MIDI exécutées, 15 figures, 7 résolutions dont une décalée ; 43 tranches écrites, 4 figures. Les 4 lectures, les ambiguïtés, les graves doublés et les graphies sont traités. | Clos dans le périmètre défini. Réduction des textures non simultanées et excursions ornées : H18/H26 ; validation CLI globale et contexte de phrase : H28/H29. |
 | H08 | Mineur naturel, harmonique, mélodique et inflexions de degrés | 60 % | [Collections mineures](analysis/examples/minor-collection-context-execution.md), [voie contextuelle](analysis/examples/tonal-mode-relations-execution.md) : VI diatonique, sensible haussée, arrivées concurrentes. | Valider le VI haussé distinctif et suivre les degrés variables dans les lignes ascendantes et descendantes. |
 | H09 | Emprunts modaux et échange majeur/mineur | 60 % | [Contexte tonal](analysis/examples/tonal-context-execution.md), [fenêtres d'emprunt](analysis/examples/tonal-mode-relations-execution.md) : Fm et A♭ en contexte candidat de do majeur. | Élargir aux autres degrés empruntés et distinguer inflexion, appliquée, emprunt et modulation avec partition. |
 | H10 | Septièmes diminuées, symétrie, note commune et réinterprétation | 60 % | [Diminués](analysis/examples/diminished-paths-execution.md) : quatre lectures, arrivées enrichies ; [Élaboration chromatique](analysis/examples/ornamental-harmony-execution.md) : même collection, voisinage ou cible locale. | Suivre les résolutions différées vers V, graphies réelles et fonctions de passage. |
@@ -74,18 +74,18 @@ Responsabilité : agent harmonie. Mise à jour : 2 décembre 2026, PR #41, #70, 
 
 ### Suivi des sous-sujets H07
 
-Paliers dans les périmètres explicitement définis, sans moyenne ni promotion automatique du sujet parent. Les preuves proviennent des deux rapports H07 cités dans la ligne principale.
+Paliers dans les périmètres explicitement définis, sans moyenne ni promotion automatique. Les extensions transversales sont reportées explicitement, sans prétendre qu'elles sont acquises.
 
 | Sous-sujet | Palier | Acquis / prochaine étape |
 |---|---:|---|
 | H07.a — Inventaire littéral des collections exactes 6/4 et regroupement à grave enregistré constant | 100 % | Inventaire intégré, cinq entrées contrastées, huit figures et abstentions préservées ; périmètre limité aux tranches actives triadiques exactes. |
 | H07.b — Identités d'événements dans les figures groupées, réattaques et position sur grille déclarée | 100 % | Deux figures réattaquées chez Rameau, comparateurs pédagogiques et contrôle des positions écrites ; ne certifie ni accent perçu ni voix. |
-| H07.c — Résolution locale simultanée en majeur et mineur et concurrence avec le retour de pédale | 80 % | Trois entrées positives, cinq arrivées compatibles dont un retour de pédale ; validation de l'inventaire enrichi natif à poursuivre. |
-| H07.d — Passage et pédale sur figures exactes | 80 % | Comparaison sur CM-211 avec partition et MIDI ; élargir à des œuvres indépendantes et aux cas de basses mobiles complexes. |
-| H07.e — Basses doublées, tenue et trajectoires interrompues | 60 % | Nouveau noyau intégré et exécuté sur les tranches de Rameau ; exécuter l'inventaire et la CLI complets. |
-| H07.f — Résolutions décalées strictes et ornées | 40 % | Route stricte implémentée ; le cas de Rameau est interrompu et non un témoin positif. Trouver un exemple à résolutions distinctes avant de traiter les excursions. |
-| H07.g — Arpégiation de la basse et textures non simultanées | 40 % | Géométrie d'arpégiation exacte disponible, sans témoin positif ; chercher une même triade à changement de basse dans une œuvre existante. |
-| H07.h — Graphie native, fonction à l'échelle de la phrase et parcours complet | 40 % | Contrôle externe de deux MusicXML ; intégration des graphies et analyse native complète à vérifier. |
+| H07.c — Résolution locale simultanée en majeur et mineur et concurrence avec le retour de pédale | 100 % | Six résolutions simultanées compatibles, dont le retour de pédale ; inventaire enrichi exécuté. |
+| H07.d — Passage et pédale sur figures exactes | 100 % | Comparaison contrastée CM-211 MIDI et partition, alternatives et contre-cas préservés dans l'inventaire ; pas de fonction imposée. |
+| H07.e — Basses doublées, tenue et trajectoires interrompues | 100 % | Rameau 12, 3 et 35 : identités, continuités et interruptions, inventaire enrichi exécuté. |
+| H07.f — Résolutions décalées strictes sur figures exactes | 100 % | Rameau 3 : résolution à 18432 puis 19008, grave tenu ; contre-cas interrompu Rameau 12. Excursions ornées nécessitant réduction : H18/H26, non acquises. |
+| H07.g — Arpégiation de la basse sous collection exacte | 100 % | Rameau 35 : deux lignes graves correspondantes sol→ré, même triade ; lecture cadentielle concurrente. Textures non simultanées : H26, non acquises. |
+| H07.h — Graphies, intervalles écrits et lignes notées sur figures exactes | 100 % | Route MusicXML intégrée ; noyau écrit exécuté sur 43 tranches, 4 figures et 172 notes concordantes avec MIDI via adaptateur local. CLI globale, phrase et graphies indisponibles : H28/H29, non acquises. |
 
 <!-- END D01 -->
 
