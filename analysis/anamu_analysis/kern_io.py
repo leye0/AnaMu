@@ -49,6 +49,8 @@ def read_kern(path: Path, ppq=480):
     sections = []
     written_events = []
     line_starts = {}
+    staff_labels = []
+    spine_topology = []
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
         if line.startswith('!!section:') and voices is not None:
             if len(set(ticks))==1:
@@ -62,6 +64,7 @@ def read_kern(path: Path, ppq=480):
             voices = [[] for _ in fields]
             ticks = [0]*len(fields)
             ties = [None]*len(fields)
+            staff_labels = [None]*len(fields)
             line_starts = {f"spine:{i+1}": 0 for i in range(len(fields))}
             continue
         if ended:
@@ -86,6 +89,8 @@ def read_kern(path: Path, ppq=480):
                     raise ValueError('Unsupported terminal spine merge')
                 terminal_split = False
                 terminal_merged = True
+                spine_topology.append({'kind':'terminal_merge','tick':ticks[-1],'source_row':row,
+                    'inputs':[f'spine:{len(voices)-1}',f'spine:{len(voices)}']})
                 continue
             if branch is None or chosen is None or len(fields)!=len(voices)+1 or fields[branch:branch+2]!=['*v','*v'] or any(f!='*' for f in fields[:branch]+fields[branch+2:]):
                 raise ValueError('Unsupported spine merge')
@@ -94,12 +99,17 @@ def read_kern(path: Path, ppq=480):
         if branch is not None and chosen is None:
             if len(fields)==len(voices)+1 and set(fields[branch:branch+2])=={'*S/sic','*S/ossia'}:
                 chosen = fields.index('*S/sic')
+                spine_topology.append({'kind':'editorial_reading_selected','source_row':row,
+                    'line':f'spine:{branch+1}','tick':ticks[branch],'reading':'sic','excluded':'ossia'})
                 continue
             if (branch!=len(voices)-1 or len(fields)!=len(voices)+1 or len(set(ticks))!=1
                     or any(ties) or any(f.startswith(('*','!','=')) for f in fields)):
                 raise ValueError('Unsupported unlabelled spine split')
             voices.append([])
             line_starts[f"spine:{len(voices)}"] = ticks[-1]
+            staff_labels.append(staff_labels[-1])
+            spine_topology.append({'kind':'terminal_split','tick':ticks[-1],'source_row':row,
+                'parent':f'spine:{len(voices)-1}','children':[f'spine:{len(voices)-1}',f'spine:{len(voices)}']})
             ticks.append(ticks[-1])
             ties.append(None)
             branch = None
@@ -114,6 +124,12 @@ def read_kern(path: Path, ppq=480):
         if len(fields)!=len(voices)-int(terminal_merged):
             raise ValueError('Unexpected spine count at row '+str(row))
         if all(f.startswith('*') or f.startswith('!') for f in fields):
+            for i, field in enumerate(fields):
+                staff = re.fullmatch(r'\*staff(\d+)', field)
+                if staff:
+                    staff_labels[i] = staff[1]
+                    spine_topology.append({'kind':'staff_declaration','line':f'spine:{i+1}',
+                        'staff':staff[1],'tick':ticks[i],'source_row':row})
             if any(f.startswith('*M') and not f.startswith('*MM') for f in fields):
                 match = METER.fullmatch(fields[0]) if len(set(fields))==1 and len(set(ticks))==1 else None
                 signature = [int(match[1]),int(match[2]),int(match[3] or 1)] if match else None
@@ -148,7 +164,7 @@ def read_kern(path: Path, ppq=480):
                     'kind': 'rest' if key is None else 'pitched', 'onset_tick': onset,
                     'release_tick': release, 'attack': key is not None and not continuation,
                     'tie_chain_id': None if key is None else f'{address}:row:{root}{suffix}',
-                    'source_row': row, 'source_column': columns[i]+1,
+                    'source_row': row, 'source_column': columns[i]+1, 'staff': staff_labels[i],
                     'midi_key': key, 'diatonic_index': degree})
             if len(tokens)>1:
                 if any(p[1] is None for p in parsed):
@@ -210,7 +226,7 @@ def read_kern(path: Path, ppq=480):
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
             'reading':'sic; ossia excluded; ornaments not expanded; chords not separated',
             'terminal_split_preserved':terminal_merged,'meter_regions':meters,'section_markers':sections,
-            'written_events':written_events,'line_start_ticks':line_starts}
+            'written_events':written_events,'line_start_ticks':line_starts,'spine_topology':spine_topology}
 
 
 def monophonic_runs(events):

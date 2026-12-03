@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 from .kern_io import read_kern, monophonic_runs
 from .written_continuity import kern_written_continuity
+from .written_layout import kern_layout
 from .notated_entry_relations import scan_notated_entries
 from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
@@ -172,7 +173,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
     return {'schema_version':1,'analysis_scope':'notated_entry_comparison_architecture_and_arrivals',
             'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],'format':'restricted_humdrum_kern'},
                                 'midi':{'state':'not_provided'}},
-            'score':score,'written_continuity':kern_written_continuity(score),'observations':observations,
+            'score':score,'written_continuity':kern_written_continuity(score),'written_layout':kern_layout(score),'observations':observations,
             'summary':{'complete_entries':len(complete),'strict_chromatic_entries':len(strict),
                        'spelling_based_unextended_entries':len(complete)-len(strict)-len(extended)-len(endpoint),
                        'head_extended_entries':len(extended),
