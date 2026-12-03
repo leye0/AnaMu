@@ -7598,6 +7598,177 @@
         "form.harmonic_register_continuity",
         "form.written_harmonic_reduction_metric"
       ]
+    },
+    {
+      "id": "motif.ordered_rewriting",
+      "name": "Rétrogrades mélodiques, réflexion temporelle et permutations",
+      "definition": "Le rétrograde ordonné, éventuellement inversé et transposé, inverse les rangs ; la réflexion des intervalles sonores et le renversement des dates d'attaque sont deux contraintes indépendantes. Une permutation peut conserver un multiensemble sans préserver son ordre.",
+      "question": "Quels opérateurs de hauteur et de renversement temporel sont exacts, quelles alternatives directes subsistent, et quelle portion d'ordre est conservée dans les autres permutations ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q1 — Série, motif et développement libre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Q1",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
+        "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.cross_line_transformation",
+        "motif.piecewise_transformations"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_ordered_rewriting",
+      "name": "Rétrogrades et permutations des mélodies écrites",
+      "definition": "Le rétrograde ordonné, éventuellement inversé et transposé, inverse les rangs ; la réflexion des intervalles sonores et le renversement des dates d'attaque sont deux contraintes indépendantes. Une permutation peut conserver un multiensemble sans préserver son ordre.",
+      "question": "Quels opérateurs de hauteur et de renversement temporel sont exacts, quelles alternatives directes subsistent, et quelle portion d'ordre est conservée dans les autres permutations ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-311.md",
+          "heading": "Q1 — Série, motif et développement libre",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-485.md",
+          "heading": "Q1",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCOMP-250.md",
+          "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
+        "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_piecewise_transformations"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.free_extent_alternatives",
+      "name": "Étendues motiviques concurrentes à départ libre",
+      "definition": "Les têtes et fins communes de plusieurs réalisations peuvent soutenir des étendues concurrentes sans déterminer une seule frontière de motif. Les divergences des voisins, la fin du run et la contrainte de disjonction sont des observations distinctes.",
+      "question": "Quelles extensions ou troncatures sont vérifiables relativement à une fenêtre proposée, quelles longueurs alternatives possèdent des témoins indépendants et quels indices verticaux ou d'arrivée entourent leurs frontières ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Apprentissage : Variation motivique et continuité tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — une réponse tonale dans BWV 847",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
+        "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
+        "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.autonomous_families",
+        "motif.prefix_variation"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_free_extent_alternatives",
+      "name": "Étendues et continuations concurrentes des motifs écrits",
+      "definition": "Les têtes et fins communes de plusieurs réalisations peuvent soutenir des étendues concurrentes sans déterminer une seule frontière de motif. Les divergences des voisins, la fin du run et la contrainte de disjonction sont des observations distinctes.",
+      "question": "Quelles extensions ou troncatures sont vérifiables relativement à une fenêtre proposée, quelles longueurs alternatives possèdent des témoins indépendants et quels indices verticaux ou d'arrivée entourent leurs frontières ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-221.md",
+          "heading": "Apprentissage : Variation motivique et continuité tonale",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — une réponse tonale dans BWV 847",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
+        "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
+        "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
+      ],
+      "detectors": [
+        "score_motif_context"
+      ],
+      "prerequisites": [
+        "motif.notated_family_axes",
+        "motif.notated_thematic_variants"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
     }
   ]
 }
