@@ -1,0 +1,115 @@
+"""Execute existing musical CLI routes; no assertions or test suite."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+REQUESTS = Path(__file__).resolve().parent / "requests"
+COMMANDS = {
+    "analyse", "score-notation", "score-counterpoint", "score-entries",
+    "score-motifs", "score-collections", "percussion-study", "audio-study",
+    "spectral-study", "spectral-voicing",
+}
+
+
+def valid_name(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}", value):
+        raise ValueError("Invalid request or case identifier")
+    return value
+
+
+def select_request():
+    explicit = os.environ.get("REQUEST_NAME", "").strip()
+    if explicit:
+        return REQUESTS / (valid_name(explicit) + ".json")
+    branch = os.environ.get("BRANCH_NAME", "")
+    if branch.startswith("agent/"):
+        slug = branch.removeprefix("agent/").replace("/", "--")
+        if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}", slug):
+            candidate = REQUESTS / (slug + ".json")
+            if candidate.is_file():
+                return candidate
+    return REQUESTS / "baseline.json"
+
+
+def write_json(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def fields(report, selectors):
+    result = {}
+    for key in selectors:
+        if not isinstance(key, str):
+            raise ValueError("Report fields must be dotted strings")
+        node = report
+        for part in key.split("."):
+            if not isinstance(node, dict) or part not in node:
+                node = None
+                break
+            node = node[part]
+        result[key] = node
+    return result
+
+
+def main():
+    out = Path(os.environ.get("RUNNER_TEMP", str(ROOT / "analysis" / ".cache"))) / "anamu-musical"
+    out.mkdir(parents=True, exist_ok=True)
+    request = select_request()
+    raw = request.read_bytes()
+    spec = json.loads(raw)
+    cases = spec["cases"]
+    if not isinstance(cases, list) or not 1 <= len(cases) <= 12:
+        raise ValueError("A request must specify 1–12 musical passages")
+    prepared = []
+    names = set()
+    for case in cases:
+        name = valid_name(case["id"])
+        args = case["args"]
+        if name in names or not isinstance(args, list) or not args or not all(isinstance(a, str) for a in args):
+            raise ValueError("Invalid or duplicate case")
+        if args[0] not in COMMANDS or any(a.split("=", 1)[0] in {"--repo", "--out"} for a in args):
+            raise ValueError("Use an existing musical CLI command; output and repo are controlled")
+        names.add(name)
+        prepared.append((name, args, case.get("report_fields", [])))
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    meta = {"commit": commit, "request": request.relative_to(ROOT).as_posix(),
+            "request_sha256": hashlib.sha256(raw).hexdigest(), "cases": []}
+    print(json.dumps({"commit": commit, "request": meta["request"]}), flush=True)
+    write_json(out / "execution.json", meta)
+    for name, args, selectors in prepared:
+        folder = out / name
+        folder.mkdir()
+        cmd = [sys.executable, "-m", "anamu_analysis", "--repo", str(ROOT), *args, "--out", str(folder)]
+        print("\n=== " + name + " ===\n" + json.dumps(cmd, ensure_ascii=False), flush=True)
+        start = time.monotonic()
+        status = {"id": name, "command": cmd}
+        with (folder / "execution.log").open("w", encoding="utf-8") as log:
+            try:
+                result = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=180, check=False)
+                status["exit_code"] = result.returncode
+            except subprocess.TimeoutExpired:
+                status["exit_code"] = None
+                status["reason"] = "timeout"
+        status["seconds"] = round(time.monotonic() - start, 3)
+        report = folder / "report.json"
+        status["report_present"] = report.is_file()
+        if report.is_file():
+            status["report_sha256"] = hashlib.sha256(report.read_bytes()).hexdigest()
+            if selectors:
+                status["observations"] = fields(json.loads(report.read_text(encoding="utf-8")), selectors)
+        meta["cases"].append(status)
+        write_json(out / "execution.json", meta)
+        # Bound logs; complete per-case files are available in the artifact.
+        print((folder / "execution.log").read_text(encoding="utf-8", errors="replace")[-12000:], flush=True)
+        summary = json.dumps(status, ensure_ascii=False)
+        print(summary if len(summary) <= 16000 else summary[:16000] + " … (full metadata in artifact)", flush=True)
+    return 0 if all(c["exit_code"] == 0 and c["report_present"] for c in meta["cases"]) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
