@@ -1,5 +1,6 @@
 """Inventory of contiguous literal 6/4 figures and their contextual readings."""
 from fractions import Fraction
+from .six_four_resolution import resolution_trace
 
 
 def figure_key(frame):
@@ -46,9 +47,31 @@ def inventory(segment, evaluate, measure_spans=(), ppq=0):
             cont=segment[n+2] if n+2<len(segment) else None
             for r in evaluate(pre,segment[n],post,cont):
                 candidates.append(dict(r, evaluated_tranche_ticks=segment[n]['span']))
+        # The last literal tranche is the origin; its event IDs are not
+        # conflated with those of preceding reattacks in the same figure.
+        trace = resolution_trace(segment, j-1)
+        evidence_end = min(len(segment),j+2)
+        if trace:
+            evidence_end = max(evidence_end, j-1+len(trace['evidence']))
+            if trace['completed']:
+                last_span = segment[j-1]['span']
+                match = next((c for c in candidates
+                              if c['relation']=='cadential_six_four_candidate'
+                              and c['evaluated_tranche_ticks']==last_span), None)
+                if match is not None:
+                    match['resolution_trace_support'] = trace['completed']
+                else:
+                    candidates.append({'relation':'cadential_six_four_candidate',
+                        'basis':'corresponding_source_lines_over_registered_bass',
+                        'evaluated_tranche_ticks':last_span,
+                        'resolution_trace_support':trace['completed'],
+                        'contextual_support':'competing_pedal_return' if any(
+                            c['relation']=='pedal_neighbor_six_four_candidate' for c in candidates)
+                            else 'compatible_resolution_only',
+                        'function':'not_established'})
         evidence=[{'span_ticks':f['span'], 'active_note_ids':f['ids'],
                    'pitches_by_source_line':f['lines'], 'midi_keys':f['keys']}
-                  for f in segment[max(0,i-1):min(len(segment),j+2)]]
+                  for f in segment[max(0,i-1):evidence_end]]
         states=[{'span_ticks':f['span'], 'active_note_ids':f['ids'],
                  'midi_keys':f['keys'], 'line_note_ids':f.get('line_note_ids')}
                 for f in segment[i:j]]
@@ -64,5 +87,5 @@ def inventory(segment, evaluate, measure_spans=(), ppq=0):
                'meter_at_figure_start':metric_position(a,measure_spans,ppq),
                'meter_at_last_tranche_start':metric_position(segment[j-1]['span'][0],measure_spans,ppq),
                'status':'candidate_readings' if candidates else 'unclassified_figure',
-               'evidence':evidence, 'candidates':candidates}
+               'evidence':evidence, 'resolution_trace':trace, 'candidates':candidates}
         i=j
