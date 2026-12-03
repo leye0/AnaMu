@@ -78,6 +78,7 @@ def compare_groupings(profiles):
     result=[]
     for (origin,unit), rows in sorted(groups.items()):
         grids=defaultdict(lambda:defaultdict(list))
+        all_dates={p['perfection']['span_ticks'][0] for _,p,_ in rows}
         for i,p,metric in rows:
             tick=p['perfection']['span_ticks'][0]
             for c in metric['candidates']:
@@ -88,8 +89,10 @@ def compare_groupings(profiles):
                 continue
             witnesses=[{'perfection_tick':tick,'profile_indices':[i for i,_ in rs],
                         'on_group_start':all(v for _,v in rs)} for tick,rs in sorted(dates.items())]
+            missing=sorted(all_dates-set(dates))
             result.append({'meter_origin_tick':origin,'unit_ticks':unit,'group_size':size,
                 'grid_origin_tick':grid_origin,'bars_per_regrouping':bars,'witnesses':witnesses,
-                'all_perfections_on_group_start':all(w['on_group_start'] for w in witnesses),
+                'missing_perfection_ticks':missing,'coverage_complete':not missing,
+                'all_perfections_on_group_start':False if any(not w['on_group_start'] for w in witnesses) else None if missing else True,
                 'historical_tactus':'not_established'})
     return result
