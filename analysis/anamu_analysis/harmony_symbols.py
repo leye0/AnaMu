@@ -126,7 +126,25 @@ def compare_symbol(declaration,notes):
         bass_status={'lowest_written_keys_match_declared_bass_pc':low%12==bass['key']%12,
             'lowest_written_spelling_matches_declared_bass':any(p['diatonic'] is not None and
                 (p['diatonic']%7,p['key']%12)==(bass['diatonic']%7,bass['key']%12) for p in bass_notes)}
+    # A declared dominant can support two simultaneous guide notes even
+    # when the independent classifier intentionally requires three classes.
+    # Never equate a missing root in a single melodic note with a voicing.
+    shell=None
+    if declaration['kind'].startswith('dominant'):
+        expected_guides={(2,4),(6,10)}
+        if expected_guides<=set(deg):
+            guide_pcs={4,10}
+            outside=observed-expected_pcs
+            shell={'guide_pitch_classes_present':guide_pcs<=observed,
+                'written_guides_present':expected_guides<=exact,
+                'root_present':0 in observed,'distinct_pitch_classes':len(observed),
+                'outside_declared_relative_pcs':sorted(outside),
+                'status':('simultaneous_written_guides' if expected_guides<=exact else
+                    'simultaneous_chromatic_guides' if guide_pcs<=observed else
+                    'insufficient_simultaneous_guides'),
+                'voicing_or_function_certified':False}
     return {'notes':rows,'observed_relative_pcs':sorted(observed),
+        'declared_dominant_shell_evidence':shell,
         'unobserved_declared_relative_pcs':sorted(expected_pcs-observed),
         'unobserved_written_degrees':[d for c,ds in deg.items() if c not in exact for d in ds],
         'declared_root_sounding':0 in observed,
@@ -211,7 +229,12 @@ def summarize_symbols(rows):
     # reiterations do not hide the less frequent enharmonic contrast.
     distinct={}
     for a in alterations:distinct.setdefault((a['role'],a['status']),a)
+    shells=[f['declared_dominant_shell_evidence'] for f in frames
+            if f.get('declared_dominant_shell_evidence') is not None]
     return {'declaration_count':len(rows),
+        'declared_dominant_shell_status_counts':dict(Counter(s['status'] for s in shells)),
+        'declared_rootless_simultaneous_written_guide_count':sum(
+            s['written_guides_present'] and not s['root_present'] for s in shells),
         'operation_examples':operations[:6],
         'dominant_alteration_role_counts':dict(Counter(a['role'] for a in alterations)),
         'declared_alteration_matches':dict(Counter(a['role'] for a in alterations if a['status']=='written_member')),
