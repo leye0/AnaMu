@@ -102,6 +102,7 @@ def main():
                 row['frames']=len(report['pitched_frames'])
                 row['symbols']=summarize_symbols(symbols)
                 row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
+                # Preserve written phase and turnaround alternatives in the existing musical run.
                 row['written_harmony']=summarize_written_harmony(written)
                 ds=[]
                 for d in written['dominant_readings']:
