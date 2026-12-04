@@ -174,6 +174,28 @@ def blues_window(bars,rows):
             'form_and_genre':'not_established'}
 
 
+def cyclic_return_candidates(rows):
+    """Compare a written ending to the actual first chord, conditionally on repeat.
+
+    No repeat or additional sounding event is asserted. The projected endpoint
+    is only used to evaluate the same local relation as an internal turnaround.
+    """
+    if not rows:return
+    start=rows[0]
+    end=rows[-1]['span_ticks'][1]
+    if rows[-1]['root_pc']==start['root_pc'] and rows[-1]['quality']==start['quality']:
+        return
+    endpoint=dict(start,span_ticks=[end,end],direction_indices=list(start['direction_indices']))
+    for r in turnaround_candidates(rows+[endpoint]):
+        if r['positions'][-1]['span_ticks']!=[end,end]:continue
+        # The final position refers to an actual earlier declaration, not a
+        # declaration at the projected end.
+        positions=r['positions'][:-1]
+        yield dict(r,kind='cyclic_'+r['kind'],positions=positions,
+                   conditional_repeat_target=start,span_ticks=[positions[0]['span_ticks'][0],end],
+                   repeat_performed='not_established')
+
+
 def dominant_chain_candidates(rows):
     """Actual adjacent dominant destinations, retaining ordinary/subV alternatives."""
     rows=compress(rows)
@@ -223,14 +245,16 @@ def compare_blues_windows(a,b):
             'same_compositional_intent':'not_established'}
 
 
-def jazz_idiom_context(score,symbols):
+def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
     result=[]
     lookup={s['direction_index']:s for s in symbols}
     measures=score['measures']
     for (part,staff),rows in normalized_scopes(symbols,score['end_tick']):
-        scope={'part':part,'staff':staff,'source':'declared_written_harmony'}
+        scope={'part':part,'staff':staff,'source':source}
         result.extend(dict(r,**scope) for r in turnaround_candidates(rows))
         result.extend(dict(r,**scope) for r in dominant_chain_candidates(rows))
+        if rows[0]['span_ticks'][0]==0 and rows[-1]['span_ticks'][1]==score['end_tick']:
+            result.extend(dict(r,**scope) for r in cyclic_return_candidates(rows))
         # Candidate windows may overlap; do not pick a chorus boundary by fiat.
         relevant=[m for m in measures if rows[0]['span_ticks'][0]<=m['span_ticks'][0]
                   and m['span_ticks'][1]<=rows[-1]['span_ticks'][1]]
@@ -269,7 +293,7 @@ def jazz_idiom_context(score,symbols):
         for b in blues:
             if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
                 result.append(dict(compare_blues_windows(a,b),part=a['part'],staff=a['staff'],
-                                   source='declared_written_harmony'))
+                                   source=source))
     return result
 
 
@@ -290,7 +314,8 @@ def summarize_jazz_idioms(rows):
             'roots':[p['root_pc'] for p in r['positions']],
             'qualities':[p['quality'] for p in r['positions']],
             'formula':r.get('formula'),'submediant_route':r.get('submediant_route'),
-            'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality')}
+            'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality'),
+            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc')}
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
-            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination')
+            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival')
                         for r in [x for x in rows if x['kind']==kind][:5]]}

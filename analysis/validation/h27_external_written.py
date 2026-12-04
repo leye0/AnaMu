@@ -135,6 +135,13 @@ def main():
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
+    from jht_repertoire import run_jht
+    try:
+        jht=run_jht()
+        print('JHT_SUMMARY '+json.dumps(jht,ensure_ascii=False),flush=True)
+        (out/'jht-summary.json').write_text(json.dumps(jht,ensure_ascii=False,indent=2))
+    except Exception as e:
+        print('JHT_ABSTENTION '+type(e).__name__+': '+str(e),flush=True)
     (out/'execution.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):
         raise SystemExit('No musical symbol witness available')
