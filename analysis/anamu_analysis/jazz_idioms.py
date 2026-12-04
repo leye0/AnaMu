@@ -18,6 +18,10 @@ def quality(declaration):
     degrees = {tuple(d['relative_coordinates']) for d in declaration['degrees']}
     if {(2,4),(6,10)} <= degrees:
         return 'dominant_quality'
+    if {(2,3),(4,6),(6,10)} <= degrees and (2,4) not in degrees:
+        return 'half_diminished_quality'
+    if {(2,3),(4,6)} <= degrees and (2,4) not in degrees:
+        return 'diminished_quality'
     if (2,3) in degrees and (2,4) not in degrees:
         return 'minor_quality'
     if (2,4) in degrees and (2,3) not in degrees:
@@ -77,12 +81,12 @@ def turnaround_candidates(rows):
         tonic=c['root_pc']
         if c['kind'] not in TONIC_KINDS:
             continue
-        if a['quality']!='minor_quality' or b['quality']!='dominant_quality':
+        if a['quality'] not in ('minor_quality','half_diminished_quality') or b['quality']!='dominant_quality':
             continue
         if relative(a,tonic)!=2 or relative(b,tonic) not in (7,1):
             continue
         base={'target_pc':tonic,'dominant_route':'ordinary' if relative(b,tonic)==7 else 'tritone_substitute',
-              'target_quality':c['quality'],'function':'candidate_not_certified'}
+              'target_quality':c['quality'],'preparation_quality':a['quality'],'function':'candidate_not_certified'}
         yield dict(base,kind='ii_V_arrival',span_ticks=[a['span_ticks'][0],c['span_ticks'][1]],positions=[a,b,c])
         if i<1:continue
         prev=rows[i-1]
@@ -130,13 +134,21 @@ def blues_window(bars,rows):
     family={'major_quality','dominant_quality'} if first['quality'] in ('major_quality','dominant_quality') else {'minor_quality'}
     if first['quality'] not in family:return None
     if not all(has(i,0,family) for i in (0,6,10)) or not has(4,5,{'minor_quality','major_quality','dominant_quality'}):return None
-    if not (has(8,7,{'dominant_quality'}) or has(8,2,{'minor_quality'})):return None
-    ninth_route='V' if has(8,7,{'dominant_quality'}) else 'ii'
+    ninth_routes=[]
+    if has(8,7,{'dominant_quality'}):ninth_routes.append('V')
+    if has(8,2,{'minor_quality','half_diminished_quality'}):ninth_routes.append('ii')
+    if has(8,1,{'dominant_quality'}):ninth_routes.append('subV')
+    # Minor blues may approach V from bVI; require actual dominant in bar ten.
+    if first['quality']=='minor_quality' and has(8,8,{'major_quality','dominant_quality'}) and has(9,7,{'dominant_quality'}):
+        ninth_routes.append('bVI_to_V')
+    if not ninth_routes:return None
+    ninth_route=ninth_routes[0]
     # Require a departure from tonic and evidence of a return; IV in bar 10
     # or V in bar 9/10 is compatible, not mandatory in all blues traditions.
     anchor_support = {'bar_5_begins_on_IV':relative(by_bar[4][0],tonic)==5,
         'bar_7_begins_on_I':relative(by_bar[6][0],tonic)==0,
         'bar_9_begins_on_V_or_ii':relative(by_bar[8][0],tonic) in (7,2),
+        'bar_9_begins_on_supported_route':relative(by_bar[8][0],tonic) in ({'V':7,'ii':2,'subV':1,'bVI_to_V':8}[r] for r in ninth_routes),
         'bar_11_begins_on_I':relative(by_bar[10][0],tonic)==0,
         'bar_6_retains_IV':has(5,5),'bar_8_retains_I':has(7,0),
         'bar_12_ends_on_dominant':relative(by_bar[-1][-1],tonic)==7 and
@@ -153,13 +165,62 @@ def blues_window(bars,rows):
             'alignment_support':anchor_support,'dominant_quality_contexts':seventh_contexts,
             'tonic_quality_family':'major_or_dominant' if 'major_quality' in family else 'minor',
             'span_ticks':[start,end],'measure_indices':[m['measure_index'] for m in bars],
-            'quick_IV':has(1,5),'ninth_bar_route':ninth_route,'IV_in_bar_ten':has(9,5),
+            'quick_IV':has(1,5),'ninth_bar_route':ninth_route,'ninth_bar_routes':ninth_routes,'IV_in_bar_ten':has(9,5),
             'V_in_bar_ten':has(9,7,{'dominant_quality'}),
             'bars':[{'measure_index':m['measure_index'],'measure_label':m['measure_label'],
                      'span_ticks':m['span_ticks'],
                      'chords':[dict(r,relative_pc=relative(r,tonic)) for r in rr]}
                     for m,rr in zip(bars,by_bar)],
             'form_and_genre':'not_established'}
+
+
+def dominant_chain_candidates(rows):
+    """Actual adjacent dominant destinations, retaining ordinary/subV alternatives."""
+    rows=compress(rows)
+    for i in range(len(rows)-1):
+        a,b=rows[i:i+2]
+        if a['quality']!='dominant_quality':continue
+        step=(b['root_pc']-a['root_pc'])%12
+        if step not in (5,11):continue
+        route='ordinary' if step==5 else 'tritone_substitute'
+        yield {'kind':'declared_dominant_destination','target_pc':b['root_pc'],
+               'target_quality':b['quality'],'dominant_route':route,
+               'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
+               'positions':[a,b],'guide_pc_classes':sorted((a['root_pc']+x)%12 for x in (4,10)),
+               'function':'candidate_not_certified'}
+        if i==0:continue
+        p=rows[i-1]
+        if p['quality']!='dominant_quality':continue
+        prev_step=(a['root_pc']-p['root_pc'])%12
+        if prev_step not in (5,11):continue
+        yield {'kind':'declared_dominant_chain','target_pc':b['root_pc'],
+               'target_quality':b['quality'],'dominant_route':route,
+               'preceding_route':'ordinary' if prev_step==5 else 'tritone_substitute',
+               'span_ticks':[p['span_ticks'][0],b['span_ticks'][1]],
+               'positions':[p,a,b],'function':'candidate_not_certified'}
+
+
+def compare_blues_windows(a,b):
+    """Compare homologous written bars, not an asserted common composition."""
+    changed=[]
+    for i,(x,y) in enumerate(zip(a['bars'],b['bars'])):
+        def profile(bar):
+            start,end=bar['span_ticks']
+            return [{'relative_pc':r['relative_pc'],'quality':r['quality'],
+                     'degrees':r['degree_coordinates'],
+                     'relative_span':[(max(start,r['span_ticks'][0])-start)/(end-start),
+                                      (min(end,r['span_ticks'][1])-start)/(end-start)],
+                     'direction_indices':r['direction_indices']} for r in bar['chords']]
+        left,right=profile(x),profile(y)
+        signature=lambda rr:[(r['relative_pc'],r['quality'],r['degrees'],r['relative_span']) for r in rr]
+        if signature(left)!=signature(right):
+            changed.append({'bar':i+1,'first':left,'second':right})
+    return {'kind':'blues_grid_variant_comparison','target_pc':b['tonic_pc'],
+            'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
+            'first_measure_indices':a['measure_indices'],'second_measure_indices':b['measure_indices'],
+            'tonic_displacement_pc':(b['tonic_pc']-a['tonic_pc'])%12,
+            'changed_bars':changed,'unchanged_bar_count':12-len(changed),
+            'same_compositional_intent':'not_established'}
 
 
 def jazz_idiom_context(score,symbols):
@@ -169,6 +230,7 @@ def jazz_idiom_context(score,symbols):
     for (part,staff),rows in normalized_scopes(symbols,score['end_tick']):
         scope={'part':part,'staff':staff,'source':'declared_written_harmony'}
         result.extend(dict(r,**scope) for r in turnaround_candidates(rows))
+        result.extend(dict(r,**scope) for r in dominant_chain_candidates(rows))
         # Candidate windows may overlap; do not pick a chorus boundary by fiat.
         relevant=[m for m in measures if rows[0]['span_ticks'][0]<=m['span_ticks'][0]
                   and m['span_ticks'][1]<=rows[-1]['span_ticks'][1]]
@@ -203,6 +265,11 @@ def jazz_idiom_context(score,symbols):
                                                   if abs(q['measure_indices'][0]-start)==12]
         r['overlapping_candidate_starts']=[q['measure_indices'][0] for q in peers
             if max(q['span_ticks'][0],r['span_ticks'][0])<min(q['span_ticks'][1],r['span_ticks'][1])]
+    for a in blues:
+        for b in blues:
+            if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
+                result.append(dict(compare_blues_windows(a,b),part=a['part'],staff=a['staff'],
+                                   source='declared_written_harmony'))
     return result
 
 
@@ -210,16 +277,20 @@ def summarize_jazz_idioms(rows):
     def short(r):
         if r['kind']=='twelve_bar_blues_backbone_candidate':
             return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','quick_IV',
-                      'ninth_bar_route','IV_in_bar_ten','V_in_bar_ten','alignment_support',
+                      'ninth_bar_route','ninth_bar_routes','tonic_quality_family','IV_in_bar_ten','V_in_bar_ten','alignment_support',
                       'adjacent_twelve_measure_candidates','overlapping_candidate_starts')} | {
                       'dominant_quality_slots':dict(Counter(x['contextual_slot'] for x in r['dominant_quality_contexts'])),
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
                       'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations']))}
+        if r['kind']=='blues_grid_variant_comparison':
+            return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
+                    'second_measure_indices','unchanged_bar_count','changed_bars')}
         return {k:r[k] for k in ('kind','target_pc','dominant_route','span_ticks')} | {
             'roots':[p['root_pc'] for p in r['positions']],
             'qualities':[p['quality'] for p in r['positions']],
-            'formula':r.get('formula'),'submediant_route':r.get('submediant_route')}
+            'formula':r.get('formula'),'submediant_route':r.get('submediant_route'),
+            'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality')}
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
-            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','turnaround_candidate','ii_V_arrival')
+            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination')
                         for r in [x for x in rows if x['kind']==kind][:5]]}
