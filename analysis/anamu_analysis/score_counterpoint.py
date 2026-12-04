@@ -9,6 +9,7 @@ from .notation_relations import spelled_interval
 from .pair_motion import pair_motion_geometry, written_perfect_evidence, unison_path_relations
 from .ornament_episodes import episode_roles, ornament_role_network
 from .contrapuntal_relations import stepwise_ornament_role
+from .suspension_chains import local_suspension_links
 
 
 def _frames(spines):
@@ -193,6 +194,7 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
     notes = {n['id']:n for ns in spines.values() for n in ns if n['kind']=='note'}
     complete = [(i,e) for i,e in enumerate(entries) if e['complete']]
     episodes, perfects = [], []
+    suspension_links = []
     motions = []
     unison_paths = []
     durations, counts = Counter(), Counter()
@@ -202,6 +204,7 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
         run_count += 1
         run = [_enrich(r,frames,notes) for r in raw]
         pair_states += len(run)
+        suspension_links.extend(local_suspension_links(pair,run,notes,metric_at))
         unison_paths.extend(dict(path,lines=pair) for path in unison_path_relations(run))
         for r in run:
             label=r['interval_context']
@@ -252,6 +255,7 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
             'states_by_interval_context':dict(sorted(counts.items())),
             'pair_ticks_by_interval_context':dict(sorted(durations.items())),
             'dissonance_episodes':episodes,'patient_network':patient_network(episodes),
+            'local_suspension_links':suspension_links,
             'ornament_role_network':ornament_role_network(episodes),
             'pair_motion_transitions':sorted(motions,key=lambda r:(r['tick'],r['lines'])),
             'pair_motion_counts':dict(sorted(Counter(r['motion'] for r in motions).items())),

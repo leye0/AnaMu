@@ -187,7 +187,7 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
-    observations.append(suspension_observation(features))
+    observations.append(suspension_observation(features,counterpoint))
     return observations
 
 

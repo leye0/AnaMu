@@ -45,40 +45,41 @@ def pitched_projection(raw):
             result.append('\t'.join(selected))
     return ('\n'.join(result)+'\n').encode(),[i+1 for i in cols]
 
-emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
-    for name,expected in CASES:
-        try:
-            with urlopen('https://raw.githubusercontent.com/josquin-research-project/jrp-scores/'+REV+'/'+name,timeout=30) as response:
-                raw=response.read()
-            digest=sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-            if digest!=expected:
-                raise ValueError('JRP blob mismatch: '+digest)
-            path=Path(tmp)/Path(name).name
-            path.write_bytes(raw)
-            projection=None
+if __name__=='__main__':
+    emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
+    with TemporaryDirectory() as tmp:
+        for name,expected in CASES:
             try:
-                report=analyse_counterpoint_score(path)
-            except ValueError as original:
-                projected,cols=pitched_projection(raw)
-                projection={'reason':str(original),'original_kern_columns':cols,'row_numbers_preserved':True,'anonymous_bar_metadata_omitted':True}
-                path.write_bytes(projected)
-                report=analyse_counterpoint_score(path)
-            relation=next(o['candidate_interpretations'][0] for o in report['observations'] if o['kind']=='written_four_phase_suspensions')
-            profiles=relation['profiles']
-            counts=Counter()
-            for p in profiles:
-                el=p['patient_elaboration']
-                counts.update(x['relation'] for x in el['before_structural_resolution'])
-                counts.update(x['relation'] for x in el['during_structural_resolution'])
-                counts.update([p['agent_trajectory']['kind']])
-            emit({'case':name,'blob':digest,'status':'observed','projection':projection,'attacks':sum(len(ns) for ns in report['score']['spines'].values()),
-                  'end_tick':report['score']['end_tick'],'profiles':len(profiles),'counts':dict(counts),
-                  'groupings':relation['grouping_counts'],
-                  'comparisons':[{k:v for k,v in c.items() if k!='witnesses'}|{'dates':[w['perfection_tick'] for w in c['witnesses']]} for c in relation['grouping_comparisons']],
-                  'examples':[{'agent':p['agent_line'],'patient':p['patient_line'],'unit':p['unit_ticks'],
-                     'preparation':p['preparation'],'dissonance':p['dissonance'],'resolution':p['resolution'],'perfection':p['perfection'],
-                     'elaboration':p['patient_elaboration'],'trajectory':p['agent_trajectory'],'actual':p['actual_encounters']}
-                    for p in profiles if p['patient_elaboration']['before_structural_resolution'] or p['patient_elaboration']['during_structural_resolution'] or p['agent_trajectory']['kind']!='stable_event'][:8]})
-        except (ValueError, OSError) as exc:
-            emit({'case':name,'status':'blocked','reason':str(exc)})
+                with urlopen('https://raw.githubusercontent.com/josquin-research-project/jrp-scores/'+REV+'/'+name,timeout=30) as response:
+                    raw=response.read()
+                digest=sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+                if digest!=expected:
+                    raise ValueError('JRP blob mismatch: '+digest)
+                path=Path(tmp)/Path(name).name
+                path.write_bytes(raw)
+                projection=None
+                try:
+                    report=analyse_counterpoint_score(path)
+                except ValueError as original:
+                    projected,cols=pitched_projection(raw)
+                    projection={'reason':str(original),'original_kern_columns':cols,'row_numbers_preserved':True,'anonymous_bar_metadata_omitted':True}
+                    path.write_bytes(projected)
+                    report=analyse_counterpoint_score(path)
+                relation=next(o['candidate_interpretations'][0] for o in report['observations'] if o['kind']=='written_four_phase_suspensions')
+                profiles=relation['profiles']
+                counts=Counter()
+                for p in profiles:
+                    el=p['patient_elaboration']
+                    counts.update(x['relation'] for x in el['before_structural_resolution'])
+                    counts.update(x['relation'] for x in el['during_structural_resolution'])
+                    counts.update([p['agent_trajectory']['kind']])
+                emit({'case':name,'blob':digest,'status':'observed','projection':projection,'attacks':sum(len(ns) for ns in report['score']['spines'].values()),
+                      'end_tick':report['score']['end_tick'],'profiles':len(profiles),'counts':dict(counts),
+                      'groupings':relation['grouping_counts'],
+                      'comparisons':[{k:v for k,v in c.items() if k!='witnesses'}|{'dates':[w['perfection_tick'] for w in c['witnesses']]} for c in relation['grouping_comparisons']],
+                      'examples':[{'agent':p['agent_line'],'patient':p['patient_line'],'unit':p['unit_ticks'],
+                         'preparation':p['preparation'],'dissonance':p['dissonance'],'resolution':p['resolution'],'perfection':p['perfection'],
+                         'elaboration':p['patient_elaboration'],'trajectory':p['agent_trajectory'],'actual':p['actual_encounters']}
+                        for p in profiles if p['patient_elaboration']['before_structural_resolution'] or p['patient_elaboration']['during_structural_resolution'] or p['agent_trajectory']['kind']!='stable_event'][:8]})
+            except (ValueError, OSError) as exc:
+                emit({'case':name,'status':'blocked','reason':str(exc)})

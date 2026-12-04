@@ -3,6 +3,7 @@ from .kern_io import read_kern
 from .contrapuntal_relations import grid_position
 from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
+from .suspension_chains import suspension_chain_network
 from .mensuration_relations import written_section_profiles
 from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
@@ -13,17 +14,25 @@ from .fourth_species import evaluate_fourth_species
 from .florid_counterpoint import evaluate_florid_counterpoint
 
 
-def suspension_observation(features):
+def suspension_observation(features, counterpoint=None):
     relation=four_phase_profiles(features['spines'],features.get('barlines',()),
                                  features.get('meter_regions',()),features['ticks_per_quarter'])
+    if counterpoint is None:
+        signatures=_written_metric_signatures(features)
+        counterpoint=score_counterpoint_context(features['spines'],[],metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures))
+    chains=suspension_chain_network(counterpoint['local_suspension_links'],relation['profiles'])
+    relation['suspension_chain_network']=chains
     return {'detector':'score_counterpoint_context','detector_version':1,
             'kind':'written_four_phase_suspensions','claim_level':'conditional_structural_candidates',
-            'concept_ids':['voices.written_suspension_units','voices.shared_agent_suspensions'],
+            'concept_ids':['voices.written_suspension_units','voices.shared_agent_suspensions','voices.written_patient_network'],
             'span_ticks':[0,features['end_tick']],
             'observed':{'profile_count':len(relation['profiles']),
                         'shared_agent_group_count':len(relation['shared_agent_groups']),
                         'grouping_counts':relation['grouping_counts'],
-                        'grouping_comparison_count':len(relation['grouping_comparisons'])},
+                        'grouping_comparison_count':len(relation['grouping_comparisons']),
+                        'local_suspension_link_count':len(chains['links']),
+                        'common_agent_overlap_count':len(chains['common_agent_groups']),
+                        'chain_component_count':len(chains['chain_components'])},
             'candidate_interpretations':[relation],
             'not_established':['historical tactus or perceived metric hierarchy',
                                'all possible suspension ornaments and reductions',
@@ -140,7 +149,7 @@ def analyse_counterpoint_score(path):
         'candidate_interpretations':[relation],
         'not_established':['thematic entry identity','harmonic arrivals','historical style',
                            'perceptual voice identity','global contrapuntal correctness']}]
-    observations.append(suspension_observation(score))
+    observations.append(suspension_observation(score,relation))
     for profile in written_section_profiles(score):
         modal=profile['modal_endpoint_evidence']
         observations.append({'detector':'score_counterpoint_context','detector_version':1,
