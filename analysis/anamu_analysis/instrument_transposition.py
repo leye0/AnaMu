@@ -53,6 +53,8 @@ def transposition_report(score):
             "part_extraction_metadata":score.get("part_extraction_metadata",[]),
             "sound_declarations":score.get("sound_declarations",[]),
             "concert_score_declared":score.get("concert_score_declared",False),
+            "part_extracted_notes":[{"note_id":n["id"],"relation":n["part_extraction_relation"],"pitch":n["part_extracted_pitch"]}
+                for n in score["notes"] if "part_extracted_pitch" in n],
             "summary":{"pitched_notes":sum(x["note_count"] for x in rows),
                        "registered_roundtrips":sum(x["registered_roundtrips"] for x in rows),
                        "known_spelling_roundtrips":sum(x["known_spelling_roundtrips"] for x in rows),

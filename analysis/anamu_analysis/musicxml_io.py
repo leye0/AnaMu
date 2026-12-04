@@ -7,7 +7,7 @@ import hashlib
 import xml.etree.ElementTree as ET
 
 from .pitch_coordinates import STEPS, NATURAL, pitch_coordinates
-from .instrument_transposition import transposition, project_instrument_pitch
+from .instrument_transposition import transposition, project_instrument_pitch, recover_written_pitch
 
 
 def _int(value):
@@ -86,7 +86,7 @@ def read_musicxml(path):
         pid=part.attrib['id']
         if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
         seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None
-        default=transposition(0,0,origin='format_default');staff_transpositions={}
+        default=transposition(0,0,origin='format_default');staff_transpositions={};extraction_default=None;staff_extractions={}
         for index,measure in enumerate(part.findall('measure'),1):
             cursor=extent=Fraction(0);anchor=None;ordinal=0
             label=measure.attrib.get('number',str(index))
@@ -111,12 +111,25 @@ def read_musicxml(path):
                     for clef in node.findall('clef'):
                         clef_declarations.append({'part':pid,'staff':clef.get('number','1'),'measure_index':index,'tick':origin,
                             'sign':clef.findtext('sign'),'line':clef.findtext('line'),'clef_octave_change':clef.findtext('clef-octave-change')})
+                    extraction_block={}
                     for extraction in node.findall('for-part'):
+                        if not concert_score_declared:raise ValueError('for-part requires a declared concert score')
                         tr=extraction.find('part-transpose')
                         if tr is None:raise ValueError('Missing part-transpose')
                         scope=extraction.get('number')
+                        if scope is not None:
+                            scope=str(_int(scope))
+                            if int(scope)<=0:raise ValueError('Invalid part extraction scope')
+                        if scope in extraction_block:raise ValueError('Duplicate part extraction scope')
+                        relation=_transpose(tr)
+                        relation.update(origin='part_extraction_declaration',
+                            declaration_id=f'{pid}:measure:{index}:for-part:{scope or "all"}:{len(part_extraction_metadata)+1}')
                         part_extraction_metadata.append({'part':pid,'staff':scope,'measure_index':index,'tick':origin,
-                            'relation':_transpose(tr),'xml':ET.tostring(extraction,encoding='unicode')})
+                            'relation':relation,'xml':ET.tostring(extraction,encoding='unicode')})
+                        extraction_block[scope]=relation
+                    if None in extraction_block:
+                        extraction_default=extraction_block.pop(None);staff_extractions={}
+                    staff_extractions.update(extraction_block)
                     seen_scopes=set();block_transpositions=[]
                     for tr in node.findall('transpose'):
                         staff_scope=tr.get('number')
@@ -210,7 +223,11 @@ def read_musicxml(path):
                         w=_pitch(node.find('pitch'));tr=staff_transpositions.get(staff,default)
                         key=w['key']+tr['chromatic']
                         if not 0<=key<=127:raise ValueError('Concert pitch outside MIDI range')
-                        n.update(written_pitch=w,transposition=tr,concert_pitch=project_instrument_pitch(w,tr))
+                        concert=project_instrument_pitch(w,tr)
+                        n.update(written_pitch=w,transposition=tr,concert_pitch=concert)
+                        extraction=staff_extractions.get(staff,extraction_default)
+                        if extraction is not None:
+                            n.update(part_extraction_relation=extraction,part_extracted_pitch=recover_written_pitch(concert,extraction))
                     elif kind=='unpitched':
                         u=node.find('unpitched');n.update(display_step=u.findtext('display-step'),display_octave=u.findtext('display-octave'),
                             nominal_midi_key=inst.get('midi-unpitched_zero_based'),nominal_midi_channel=inst.get('midi-channel_zero_based'))

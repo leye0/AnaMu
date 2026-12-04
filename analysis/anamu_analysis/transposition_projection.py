@@ -135,7 +135,8 @@ def audit_projection(spec_path,repo,out):
     for row in mapping:
         note=byid[row["xml_id"]]
         detail.append(dict(row,read_written=note["written_pitch"],read_concert=note["concert_pitch"],
-                           transposition=note["transposition"],instrument_id=note["instrument_id"]))
+                           transposition=note["transposition"],instrument_id=note["instrument_id"],
+                           extracted_written=note.get("part_extracted_pitch")))
     report=transposition_report(score)
     match=analyzed["midi_alignment"]["correspondence_summary"]
     summary={"mode":mode,"source_attacks":len(mapping),"read_attacks":len(byid),
@@ -146,6 +147,8 @@ def audit_projection(spec_path,repo,out):
              "projected_written_spellings_preserved":sum(x["projected_written"]==x["read_written"] for x in detail),
              "concert_score_declared":score["concert_score_declared"],
              "part_extraction_declarations":len(score["part_extraction_metadata"]),
+             "extracted_written_spellings_recovered":sum(x["extracted_written"]==x["source_written"] for x in detail if x["extracted_written"] is not None),
+             "extracted_note_count":sum(x["extracted_written"] is not None for x in detail),
              "staff_relations":[{k:g[k] for k in ("staff","origin","chromatic","diatonic","note_count")} for g in report["groups"]]}
     return {"summary":summary,"source_reports":reports,"source_mapping":detail,
             "xml_sha256":score["sha256"],"transposition_report":report,

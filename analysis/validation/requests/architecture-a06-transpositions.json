@@ -1,5 +1,5 @@
 {
-  "purpose": "A06 clôture : représentation MusicXML de préfixes Mozart existants, vérification par MIDI original, portées, graphie partielle, octave et conducteur.",
+  "purpose": "A06 clôture : représentation MusicXML de préfixes Mozart existants, vérification par MIDI original, portées, graphie partielle, octave et conducteur. Vérification inverse des graphies de parties extraites.",
   "cases": [
     {
       "id": "mozart-clarinettes",
