@@ -11,8 +11,6 @@ TONIC_KINDS = {'major', 'major-sixth', 'major-seventh', 'major-ninth',
                'major-11th', 'major-13th', 'minor', 'minor-sixth',
                'minor-seventh', 'minor-ninth', 'minor-11th', 'minor-13th',
                'major-minor'}
-MINOR_KINDS = {'minor', 'minor-sixth', 'minor-seventh', 'minor-ninth',
-               'minor-11th', 'minor-13th', 'major-minor', 'half-diminished'}
 
 
 def quality(declaration):
@@ -47,7 +45,7 @@ def normalized_scopes(symbols, end_tick):
                 yield scope,seq
                 seq=[]
             seq.append({'span_ticks':[a,b],'root_pc':d['root']['key']%12,
-                        'root':d['root'],'kind':d['kind'],'quality':quality(d),
+                        'root':d['root'],'bass':d['bass'],'kind':d['kind'],'quality':quality(d),
                         'degree_coordinates':sorted(tuple(x['relative_coordinates']) for x in d['degrees']),
                         'direction_indices':[s['direction_index']]})
         if seq: yield scope,seq
@@ -61,7 +59,7 @@ def compress(rows):
     """Merge reiterated identical harmonic claims, keeping every source index."""
     out=[]
     for row in rows:
-        signature=lambda r:(r['root_pc'],r['kind'],r['degree_coordinates'])
+        signature=lambda r:(r['root_pc'],r['root']['diatonic'],r['bass'],r['kind'],r['degree_coordinates'])
         if out and out[-1]['span_ticks'][1]==row['span_ticks'][0] and signature(out[-1])==signature(row):
             out[-1]['span_ticks'][1]=row['span_ticks'][1]
             out[-1]['direction_indices']+=row['direction_indices']
@@ -131,12 +129,28 @@ def blues_window(bars,rows):
                    for r in by_bar[index])
     family={'major_quality','dominant_quality'} if first['quality'] in ('major_quality','dominant_quality') else {'minor_quality'}
     if first['quality'] not in family:return None
-    if not all(has(i,0,family) for i in (0,6,10)) or not has(4,5):return None
+    if not all(has(i,0,family) for i in (0,6,10)) or not has(4,5,{'minor_quality','major_quality','dominant_quality'}):return None
     if not (has(8,7,{'dominant_quality'}) or has(8,2,{'minor_quality'})):return None
     ninth_route='V' if has(8,7,{'dominant_quality'}) else 'ii'
     # Require a departure from tonic and evidence of a return; IV in bar 10
     # or V in bar 9/10 is compatible, not mandatory in all blues traditions.
+    anchor_support = {'bar_5_begins_on_IV':relative(by_bar[4][0],tonic)==5,
+        'bar_7_begins_on_I':relative(by_bar[6][0],tonic)==0,
+        'bar_9_begins_on_V_or_ii':relative(by_bar[8][0],tonic) in (7,2),
+        'bar_11_begins_on_I':relative(by_bar[10][0],tonic)==0,
+        'bar_6_retains_IV':has(5,5),'bar_8_retains_I':has(7,0),
+        'bar_12_ends_on_dominant':relative(by_bar[-1][-1],tonic)==7 and
+            by_bar[-1][-1]['quality']=='dominant_quality'}
+    seventh_contexts=[]
+    for i,rr in enumerate(by_bar):
+        for r in rr:
+            degree=relative(r,tonic)
+            if r['quality']=='dominant_quality' and degree in (0,5,7):
+                seventh_contexts.append({'bar':i+1,'relative_pc':degree,
+                    'contextual_slot':{0:'I7',5:'IV7',7:'V7'}[degree],
+                    'direction_indices':r['direction_indices']})
     return {'kind':'twelve_bar_blues_backbone_candidate','tonic_pc':tonic,
+            'alignment_support':anchor_support,'dominant_quality_contexts':seventh_contexts,
             'tonic_quality_family':'major_or_dominant' if 'major_quality' in family else 'minor',
             'span_ticks':[start,end],'measure_indices':[m['measure_index'] for m in bars],
             'quick_IV':has(1,5),'ninth_bar_route':ninth_route,'IV_in_bar_ten':has(9,5),
@@ -178,6 +192,17 @@ def jazz_idiom_context(score,symbols):
                                     'symbol_membership':n['status'],'span_ticks':f['span_ticks']}
             result.append(dict(b,**scope,chromatic_blue_degree_observations=list(seen.values()),
                                blue_note_expression='not_established'))
+    # A 12-measure recurring grid is stronger evidence than an isolated
+    # sliding match. Preserve overlaps and all phase alternatives.
+    blues=[r for r in result if r['kind']=='twelve_bar_blues_backbone_candidate']
+    for r in blues:
+        peers=[q for q in blues if q is not r and q['part']==r['part']
+               and q['staff']==r['staff'] and q['tonic_pc']==r['tonic_pc']]
+        start=r['measure_indices'][0]
+        r['adjacent_twelve_measure_candidates']=[q['measure_indices'][0] for q in peers
+                                                  if abs(q['measure_indices'][0]-start)==12]
+        r['overlapping_candidate_starts']=[q['measure_indices'][0] for q in peers
+            if max(q['span_ticks'][0],r['span_ticks'][0])<min(q['span_ticks'][1],r['span_ticks'][1])]
     return result
 
 
@@ -185,7 +210,9 @@ def summarize_jazz_idioms(rows):
     def short(r):
         if r['kind']=='twelve_bar_blues_backbone_candidate':
             return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','quick_IV',
-                      'ninth_bar_route','IV_in_bar_ten','V_in_bar_ten')} | {
+                      'ninth_bar_route','IV_in_bar_ten','V_in_bar_ten','alignment_support',
+                      'adjacent_twelve_measure_candidates','overlapping_candidate_starts')} | {
+                      'dominant_quality_slots':dict(Counter(x['contextual_slot'] for x in r['dominant_quality_contexts'])),
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
                       'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations']))}
