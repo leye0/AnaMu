@@ -35,7 +35,7 @@ def run_jht():
             'measure_indices':row.get('measure_indices'),
             'ninth_routes':row.get('ninth_bar_routes'),
             'repeat_target_pc':(row.get('conditional_repeat_target') or {}).get('root_pc'),
-            'annotated_turnaround':e.get('turnaround')}
+            'annotated_turnaround':e.get('turnaround'),'tail_length':row.get('tail_length')}
     for e in data:
         try:score,symbols=jht_grid(e)
         except (KeyError,TypeError,ValueError) as ex:
@@ -53,13 +53,20 @@ def run_jht():
             if k in ('turnaround_candidate','cyclic_turnaround_candidate','ii_V_arrival','cyclic_ii_V_arrival'):
                 tag=k+':'+r['dominant_route']+':'+r['preparation_quality']+':'+str(r.get('submediant_route'))
                 routes[tag]+=1;witness(tag,e,r)
+            if k=='cyclic_terminal_tail_candidate':
+                tag=k+':'+str(r['tail_length'])+':'+r['dominant_route']
+                routes[tag]+=1;witness(tag,e,r)
         # Human turnaround annotation is an independent comparator, not input.
         # Positive value is number of chords after the annotated terminal tonic.
         t=e.get('turnaround')
         cyc=[r for r in rows if r['kind']=='cyclic_turnaround_candidate']
+        tails=[r for r in rows if r['kind']=='cyclic_terminal_tail_candidate']
         if type(t)==int and 0<t<len(symbols):
             boundary['positive_annotated_tail']+=1
             terminal=len(symbols)-1-t
+            if tails:boundary['short_tail_candidate_in_positive_tail_chart']+=1
+            if any(terminal in r['positions'][0]['direction_indices'] for r in tails):
+                boundary['short_tail_start_contains_annotated_terminal']+=1
             for r in cyc:
                 first_indices=r['positions'][0]['direction_indices']
                 boundary['cyclic_candidate_in_positive_tail_chart']+=1
@@ -67,6 +74,7 @@ def run_jht():
         elif type(t)==int and t==0:
             boundary['zero_annotated_tail']+=1
             boundary['cyclic_candidate_in_zero_tail_chart']+=len(cyc)
+            if tails:boundary['short_tail_candidate_in_zero_tail_chart']+=1
     return {'source':'Jazz Harmony Treebank','revision':REV,'blob':BLOB,
             'entries':len(data),'accepted':accepted,'rejected':dict(rejected),
             'chord_annotations':chords,'unsupported_symbols':dict(unsupported),

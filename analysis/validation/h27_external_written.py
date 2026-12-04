@@ -135,6 +135,7 @@ def main():
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
+    # Re-examine both written and annotated-grid routes after terminal-tail extension.
     from jht_repertoire import run_jht
     try:
         jht=run_jht()

@@ -196,6 +196,39 @@ def cyclic_return_candidates(rows):
                    repeat_performed='not_established')
 
 
+def cyclic_terminal_tail_candidates(rows):
+    """Short written tails after a local tonic, conditional on the first chord.
+
+    A final dominant alone or a ii–V may serve as a turnaround. Require
+    a witnessed tonic before the tail; do not treat every last V as one.
+    """
+    seq=compress(rows)
+    if len(seq)<2:return
+    target=seq[0]
+    if target['kind'] not in TONIC_KINDS:return
+    tonic=target['root_pc']
+    family=target['quality']
+    final=seq[-1]
+    if final['quality']!='dominant_quality' or relative(final,tonic) not in (7,1):return
+    route='ordinary' if relative(final,tonic)==7 else 'tritone_substitute'
+    for size in (1,2,3):
+        if len(seq)<=size:continue
+        start=seq[-size-1]
+        tail=seq[-size:]
+        if start['root_pc']!=tonic or start['quality']!=family:continue
+        if size>=2 and (relative(tail[-2],tonic)!=2 or tail[-2]['quality'] not in
+                        ('minor_quality','half_diminished_quality')):continue
+        if size==3 and not ((relative(tail[0],tonic)==9 and tail[0]['quality'] in
+                            ('minor_quality','dominant_quality')) or
+                           (relative(tail[0],tonic)==3 and tail[0]['quality']=='dominant_quality')):continue
+        yield {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
+               'target_quality':family,'dominant_route':route,
+               'tail_length':size,'positions':[start]+tail,
+               'span_ticks':[start['span_ticks'][0],final['span_ticks'][1]],
+               'conditional_repeat_target':target,'repeat_performed':'not_established',
+               'function':'candidate_not_certified'}
+
+
 def dominant_chain_candidates(rows):
     """Actual adjacent dominant destinations, retaining ordinary/subV alternatives."""
     rows=compress(rows)
@@ -255,6 +288,7 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
         result.extend(dict(r,**scope) for r in dominant_chain_candidates(rows))
         if rows[0]['span_ticks'][0]==0 and rows[-1]['span_ticks'][1]==score['end_tick']:
             result.extend(dict(r,**scope) for r in cyclic_return_candidates(rows))
+            result.extend(dict(r,**scope) for r in cyclic_terminal_tail_candidates(rows))
         # Candidate windows may overlap; do not pick a chorus boundary by fiat.
         relevant=[m for m in measures if rows[0]['span_ticks'][0]<=m['span_ticks'][0]
                   and m['span_ticks'][1]<=rows[-1]['span_ticks'][1]]
@@ -315,7 +349,7 @@ def summarize_jazz_idioms(rows):
             'qualities':[p['quality'] for p in r['positions']],
             'formula':r.get('formula'),'submediant_route':r.get('submediant_route'),
             'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality'),
-            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc')}
+            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
-            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival')
+            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival','cyclic_terminal_tail_candidate')
                         for r in [x for x in rows if x['kind']==kind][:5]]}
