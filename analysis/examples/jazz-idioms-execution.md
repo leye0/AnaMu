@@ -68,3 +68,37 @@ Indices natifs de mesures 2–13 et 14–25, même centre mi bémol, dix profils
 ### Limites
 
 Les branches blues mineur, ii demi-diminué et neuvième mesure par bVI ou subV, ainsi que les turnarounds VI7/bIII7/subV, n'ont pas de nouveau témoin positif explicitement vérifié dans les résumés. Les exemples de chaînes chromatiques ne certifient pas une réharmonisation de turnaround. Les identités de composition et de chorus ne sont pas déduites des comparaisons ; l'intonation des blue notes et les voicings sonores restent inconnus. H25 et H39 demeurent à 60 % malgré la progression opérationnelle. La prochaine étape est de confronter les variantes mineures et les réharmonisations à des grilles annotées plus diversifiées, puis de relier les déclarations aux réalisations MIDI et à la forme. Aucun changement de CI, nouveau morceau ou suite de tests.
+
+
+## Extension du 4 décembre — Jazz Harmony Treebank et fins conditionnelles de chorus
+
+Le [Jazz Harmony Treebank](https://github.com/DCMLab/JazzHarmonyTreebank), Harasim et al. (2020), [DOI 10.5281/zenodo.4245406](https://doi.org/10.5281/zenodo.4245406), révision `26ec6170939054f08ba1b63db44712636d0d1db3`, blob `be331f050cdbaf87c18fa900ad0d7ec2cfa84327`, est consulté uniquement comme corpus de recherche CC BY-NC-SA 4.0. Aucun corpus ni code tiers n'est incorporé. Les résumés contiennent des observations limitées, non les grilles complètes. Le nouveau module `jazz_grid_io.py` normalise la grammaire simplifiée documentée vers le décodeur de symboles existant ; il conserve les index de déclaration et la mesure/temps d'origine, sans fabriquer de notes ni de partition. La route JHT est exécutée par le script de validation, pas encore par une commande CLI publique dédiée. Le noyau idiomatique reste commun à la route MusicXML déjà intégrée et à cette route de grilles annotées.
+
+[Premier run 47351173509](https://github.com/leye0/AnaMu/actions/runs/47351173509), commit `43b116126dbbe56ffc471b4cc44b524da0e34967`, puis [run 47351430654](https://github.com/leye0/AnaMu/actions/runs/47351430654), commit `7fe752833441e7ba6de990c1f916a33d56e4bcc5` : réussis, résumés lus dans les journaux. Le premier établit le retour conditionnel au premier accord en cas de répétition ; le second ajoute les fins courtes après une tonique observée (V/subV, ii–V/subV, vi/VI7 ou bIII7–ii–V/subV). Aucun événement de résolution fictif n'est ajouté au résultat : la cible est référencée au premier symbole réellement annoté, et la répétition reste hypothétique. Les annotations humaines de turnaround ne participent pas à la détection ; elles servent de comparaison après calcul.
+
+| Indicateur | Résultat du second run |
+|---|---:|
+| Grilles examinées / acceptées | 1 170 / 1 071 |
+| Déclarations d'accord dans les grilles acceptées | 50 324 |
+| Destinations de dominante | 12 293 |
+| Chaînes de dominantes | 2 148 |
+| ii–V–I internes | 5 495 |
+| Turnarounds internes | 1 050 |
+| ii–V conditionnels au retour | 309 |
+| Turnarounds longs conditionnels au retour | 70 |
+| Fins courtes conditionnelles au retour | 286 |
+| Fenêtres de blues / comparaisons de grilles | 52 / 5 |
+
+Ces familles se recouvrent, et les déclarations ne constituent pas des attaques sonores. 99 grilles sont refusées : 92 pour mesures/temps invalides au sens du contrat entier, 6 pour numérotation discontinue et 1 pour ordre/downbeat initial incompatible. Dans les grilles acceptées, 1 145 symboles de forme non documentée `^` seule interrompent les chemins (pas de conversion silencieuse en maj7). Les mesures dont le dénominateur n'est pas 4 ne font pas partie du contrat de cet adaptateur. Aucune preuve d'intonation, de conduite réelle, d'improvisation ni de voicing sonore n'est tirée de JHT.
+
+### Témoins contrastés
+- Bessie's Blues : fenêtre 1–12 en mi bémol, route V ; Blues In The Closet : fenêtre 1–12 en la bémol, route ii. 18 lectures majeures/dominantes par V et 26 par ii.
+- Equinox : fenêtre 1–12 en do dièse mineur, route bVI–V ; Why Don't You Do Right? : ré mineur, deux routes V et bVI–V simultanément compatibles. Huit lectures mineures bVI–V et une V, avec un chevauchement de routes.
+- The Kicker : C demi-diminué–F7–Bbm, positions 32–44 ; Red Clay : D demi-diminué–G7 à la fin, résolution vers Cm conditionnelle au retour. Le noyau distingue 1 168 ii demi-diminués avec V ordinaire et 23 avec subV dans les arrivées internes.
+- Lennie's Pennies : Cm–A7–D demi-diminué–G7–Cm, positions 104–128 ; One Note Samba : Dm–Db7–Cm–B7–Bb, positions 48–64, lecture à double substitution candidate. Seize turnarounds internes combinent préparation mineure et deux routes substituées. La graphie et la fonction sont distinctes de la réalisation sonore.
+- Interplay : Fm–G demi-diminué–C7, retour conditionnel vers Fm ; Booker's Waltz : Ab–A7, retour conditionnel vers Ab, annotation terminale positive ; Someday My Prince Will Come : Bb–G7–Cm–F7, retour conditionnel vers Bb. Les fins courtes se répartissent en 60 à un accord (dont 5 subV), 162 à deux accords et 64 à trois.
+
+### Comparaison indépendante des annotations terminales
+Parmi les grilles acceptées, 105 ont une annotation positive de nombre de symboles après la tonique terminale et 103 une annotation nulle. Les modèles longs seuls retrouvent la position annotée dans 3 des 105 grilles positives ; les fins courtes émettent un candidat dans 43 de ces grilles, dont 42 contiennent effectivement l'index annoté dans la tonique de départ regroupée. Aucun candidat de ces deux familles parmi les 103 annotations nulles. Il s'agit d'une comparaison ciblée de frontière, non d'une mesure générale de précision ; les cas négatifs de l'annotation (retour au début) et les absences d'annotation ne sont pas inclus dans ces dénominateurs. Les deux familles peuvent se recouvrir ; ne pas additionner 3 et 42. Le rappel de frontière demeure incomplet et appelle une extension des modèles et de l'adaptateur.
+
+H25 passe à 80 % pour le périmètre des squelettes blues à douze mesures écrits et annotés ; H39 passe à 80 % pour les formules internes et les variantes contrastées, avec clôture des fins de chorus explicitement non acquise. Les pourcentages sont des paliers de maturité, non une couverture statistique de la musique. Restent les autres formes de blues, les réharmonisations appariées de versions indépendantes, les familles de fins hors contrat, et les liens aux réalisations et aux annotations hiérarchiques. Les arbres JHT n'ont pas été exploités dans cette itération. Aucun changement de CI ni suite de tests. Les évolutions concurrentes de contrepoint sont conservées.
