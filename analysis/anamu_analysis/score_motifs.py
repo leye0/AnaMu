@@ -78,7 +78,8 @@ def score_motif_context(score):
             rewrites=explicit_rewrite_scan(score['motif_rewrite_references'],runs,report['axis'],frames=frames)
         else:
             rewrites=family_rewrite_scan(report,runs,frames=frames,
-                                         max_references=score.get('motif_rewrite_max_references',64))
+                                         max_references=score.get('motif_rewrite_max_references'),
+                                         reference_slice=score.get('motif_rewrite_reference_slices',{}).get(report['axis']))
         result.append(observation('notated_combined_rewrites',summarize_rewrites(rewrites),
                       [rewrites] if rewrites.get('relations') else [],'motif.notated_combined_rewrites'))
     for axis,order,extents in (('midi_key',True,False),('diatonic_index',True,False),('pitch_class',True,False),
@@ -113,9 +114,11 @@ def score_motif_context(score):
     return result
 
 
-def analyse_score_motifs(path,min_attacks=4,max_attacks=32):
+def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_slices=None):
     score=read_kern(path)
     score.update(motif_min_attacks=min_attacks,motif_max_attacks=max_attacks)
+    if rewrite_reference_slices is not None:
+        score['motif_rewrite_reference_slices']=rewrite_reference_slices
     observations=score_motif_context(score)
     for i,o in enumerate(observations):
         o['id']=f'observation:{i:06d}'

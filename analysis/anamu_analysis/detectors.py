@@ -1071,7 +1071,8 @@ def motif_family_context(features):
         rewrites=explicit_rewrite_scan(features['motif_rewrite_references'],runs,frames=order_frames)
     else:
         rewrites=family_rewrite_scan(report,runs,frames=order_frames,
-                                      max_references=features.get('motif_rewrite_max_references',64))
+                                      max_references=features.get('motif_rewrite_max_references'),
+                                      reference_slice=features.get('motif_rewrite_reference_slices',{}).get('midi_key'))
     evidence=[rewrites] if rewrites.get('relations') else []
     results.append(finding("motif_family_context","motif_combined_rewrites",
         ["motif.combined_rewrites"] if evidence else [],summarize_rewrites(rewrites),
