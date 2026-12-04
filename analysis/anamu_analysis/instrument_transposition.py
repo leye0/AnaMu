@@ -51,6 +51,7 @@ def transposition_report(score):
     return {"groups":rows,"declarations":score.get("transposition_declarations",[]),
             "clef_declarations":score.get("clef_declarations",[]),
             "part_extraction_metadata":score.get("part_extraction_metadata",[]),
+            "sound_declarations":score.get("sound_declarations",[]),
             "concert_score_declared":score.get("concert_score_declared",False),
             "summary":{"pitched_notes":sum(x["note_count"] for x in rows),
                        "registered_roundtrips":sum(x["registered_roundtrips"] for x in rows),

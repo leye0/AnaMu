@@ -16,6 +16,7 @@ from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .motif_formal_extent import entry_extent_context
+from .motif_rewrites import scan_reference_rewrites, summarize_rewrites
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -146,6 +147,16 @@ def score_entry_context(features):
         'candidate_interpretations':[formal_extents],
         'not_established':['episode or coda function','stretto function','thematic intent',
                            'unique motif or phrase boundary','acoustic continuity']})
+    if thematic:
+        for axis in ('midi_key','diatonic_index'):
+            rewrites=scan_reference_rewrites(templates,[(spine,run) for spine,line_runs in runs.items() for run in line_runs],
+                            axis=axis,minimum=min(5,length),frames=answer_frames)
+            observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_combined_rewrites',
+                'claim_level':'conditional_structural_candidates' if rewrites.get('relations') else 'encoded_event_observation',
+                'concept_ids':['motif.notated_combined_rewrites'] if rewrites.get('relations') else [],
+                'span_ticks':[0,features['end_tick']],'observed':summarize_rewrites(rewrites),
+                'candidate_interpretations':[rewrites] if rewrites.get('relations') else [],
+                'not_established':['subject identity','unique edit path','formal and harmonic function','perceptual segmentation']})
     signatures = _written_metric_signatures(features)
     counterpoint = score_counterpoint_context(features['spines'], result['entries'],
                                              tonal['arrivals'] if tonal is not None else (),
@@ -232,6 +243,8 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                            'succession_status':r.get('fragment_successions',{}).get('status'),
                            'succession_count':len(r['fragment_successions']['relations']) if r.get('fragment_successions',{}).get('status')=='observed' else None}
                            for o in observations if o['kind']=='notated_formal_extent_context' for r in o['candidate_interpretations']),
+                       **({'reference_combined_rewrites':{o['observed']['axis']:o['observed']
+                          for o in observations if o['kind']=='notated_reference_combined_rewrites'}} if thematic_variants else {}),
                        'written_counterpoint':next({
                            'pair_states':r['pair_state_count'],
                            'dissonance_episodes':len(r['dissonance_episodes']),

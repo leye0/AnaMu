@@ -1,5 +1,5 @@
 {
-  "purpose": "A06 : transpositions instrumentales littérales de parties Mozart, comparaison de préfixes réels aux pistes MIDI correspondantes, contre-cas MusicXML",
+  "purpose": "A06 clôture : représentation MusicXML de préfixes Mozart existants, vérification par MIDI original, portées, graphie partielle, octave et conducteur.",
   "cases": [
     {
       "id": "mozart-clarinettes",
@@ -138,6 +138,50 @@
         "summary",
         "declaration.literal_transposition",
         "declaration.instrument_label_source"
+      ]
+    },
+    {
+      "id": "xml-scoped",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-scoped.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "xml-chromatic-only",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-chromatic_only.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "xml-concert",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-concert.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "xml-octave",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-octave.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
       ]
     }
   ]
