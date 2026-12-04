@@ -25,7 +25,7 @@ def local_suspension_links(pair, run, notes, metric_at=None):
             held=notes[uid]
             if not held['onset_tick']<start<held['release_tick']:
                 continue
-            attacks=[]; targets=[]; seen={uid}; last=uid
+            attacks=[]; targets=[]; seen={uid}; resolved_ids=set(); last=uid
             for j in range(i+1,len(run)):
                 old,cur=run[j-1:j+1]
                 if old['span_ticks'][1]!=cur['span_ticks'][0]:
@@ -37,12 +37,12 @@ def local_suspension_links(pair, run, notes, metric_at=None):
                     seen.add(n['id']); attacks.append(n); last=n['id']
                 if len(attacks)>7:
                     break
-                if not attacks or n['id']!=attacks[-1]['id'] or n['onset_tick']!=cur['span_ticks'][0]:
+                if not attacks or n['id']!=attacks[-1]['id'] or n['id'] in resolved_ids:
                     continue
                 if cur['interval_context']!='consonant' or not written_step(held,n):
                     continue
                 tick=cur['span_ticks'][0]
-                elapsed=tick-start
+                elapsed=n['onset_tick']-start
                 if elapsed<=0:
                     continue
                 if len(attacks)==1:
@@ -56,12 +56,15 @@ def local_suspension_links(pair, run, notes, metric_at=None):
                     continue
                 partners=list(dict.fromkeys(s['note_ids'][q] for s in [first,*encounters,cur]))
                 first_consonance=next((s['span_ticks'][0] for s in encounters if s['interval_context']=='consonant'),tick)
+                resolved_ids.add(n['id'])
                 targets.append({'resolution_note_id':n['id'],'resolution_tick':tick,
+                    'patient_step_tick':n['onset_tick'],'consonance_delay_after_step_ticks':tick-n['onset_tick'],
                     'resolution_span_ticks':cur['span_ticks'],'resolution_agent_note_id':cur['note_ids'][q],
                     'resolution_direction':'descending' if n['midi_key']<held['midi_key'] else 'ascending',
                     'elaboration':elaboration,'actual_encounters':encounters,
                     'first_consonance_tick':first_consonance,
                     'later_than_first_consonance':tick>first_consonance,
+                    'pre_target_ornament_count':len(attacks)-1,
                     'agent_note_ids':partners,'agent_changed_event':len(partners)>1,
                     'metric_evidence':metric_at(tick) if metric_at else None})
                 if len(attacks)==1 and n['midi_key']>held['midi_key']:
