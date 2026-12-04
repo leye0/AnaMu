@@ -4,7 +4,7 @@ No enharmonic spelling is inferred from MIDI. Root spelling alternatives
 are taken only from actual written pitches at the sounding root class.
 """
 from collections import defaultdict, Counter
-from .pitch_coordinates import spelled_interval, pitch_coordinates
+from .pitch_coordinates import spelled_interval, pitch_coordinates, NATURAL
 from .jazz_voicings import chord_candidates
 from .altered_dominant import alteration_description
 
@@ -51,7 +51,7 @@ def rootless_dominant_spellings(pitches, candidate):
         step = (p['diatonic'] - guide_specs[rel][0]) % 7
         # Select the representative closest to the natural pitch of this
         # staff step; this affects only the displayed octave/alteration.
-        natural = (0, 2, 4, 5, 7, 9, 11)[step]
+        natural = NATURAL[step]
         key = 60 + natural + (root - natural + 6) % 12 - 6
         proposed[step] = pitch_coordinates(28 + step, key)
     rows = []
@@ -126,8 +126,22 @@ def written_harmonic_evidence(report):
             if not c['root_present']:
                 pitches=[n['concert_pitch'] for n in notes]
                 hypotheses=rootless_dominant_spellings(pitches,c)
+                guide_motion=[]
+                for n in notes:
+                    rel=(n['concert_pitch']['key']-c['root_pc'])%12
+                    if rel not in (4,10):continue
+                    m=following_motion(n,i)
+                    expected=[1] if rel==4 else [-1,-2]
+                    interval=m['concert_interval'] if m else None
+                    guide_motion.append({'source_note_id':n['id'],'relative_pc':rel,
+                        'expected_chromatic_moves':expected,'motion':m,
+                        'status':('unavailable_line' if m is None else
+                            'same_registered_pitch' if interval['semitones']==0 else
+                            'compatible_chromatic_tendency' if interval['semitones'] in expected
+                            else 'other_motion')})
                 rootless.append({'frame_index':i,'span_ticks':f['span'],'candidate':c,
                     'note_evidence':[attack_evidence(n) for n in notes],
+                    'guide_motion':guide_motion,
                     'root_spelling_hypotheses':hypotheses,
                     'spelling_status':'hypotheses_available' if hypotheses else 'unknown',
                     'harmonic_function':'not_established'})
@@ -253,12 +267,16 @@ def summarize_written_harmony(row):
                 'root':pitch_label(h['hypothetical_root']),
                 'pitches':[pitch_label(n['concert_pitch']) for n in r['note_evidence']],
                 'roles':[n['role'] for n in h['roles']],
-                'missing_core_intervals':r['candidate']['missing_core_intervals']})
+                'missing_core_intervals':r['candidate']['missing_core_intervals'],
+                'guide_motion':[{'relative_pc':g['relative_pc'],'status':g['status'],
+                    'motion_semitones':g['motion']['concert_interval']['semitones'] if g['motion'] else None}
+                    for g in r['guide_motion']]})
     return {'dominant_reading_count':len(ds),
         'rootless_dominant_reading_count':len(rootless),
         'rootless_guide_status_counts':dict(Counter(h['guide_status'] for r in rootless
             for h in r['root_spelling_hypotheses'])),
         'rootless_written_guide_examples':shell_examples[:5],
+        'rootless_guide_motion_counts':dict(Counter(g['status'] for r in rootless for g in r['guide_motion'])),
         'core_conflict_examples':conflicts[:4],
         'chromatic_other_spelling_examples':alternate[:4],
         'core_status_counts':dict(Counter(d['written_core_status'] for d in ds)),
