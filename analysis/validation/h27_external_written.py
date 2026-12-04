@@ -16,6 +16,7 @@ import zipfile
 from collections import Counter
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
+from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
 from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from anamu_analysis.detectors import score_notation_context
 
@@ -100,6 +101,8 @@ def main():
                 row['written_attacks']=sum(n['attack'] for n in report['score']['notes'])
                 row['frames']=len(report['pitched_frames'])
                 row['symbols']=summarize_symbols(symbols)
+                row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
+                # Preserve written phase and turnaround alternatives in the existing musical run.
                 row['written_harmony']=summarize_written_harmony(written)
                 ds=[]
                 for d in written['dominant_readings']:
@@ -118,7 +121,7 @@ def main():
                 if len(report['pitched_frames'])<=500:
                     findings=score_notation_context(report)
                     row['integrated_kinds']=[f['kind'] for f in findings if f['kind'] in
-                      ('declared_harmony_symbols','written_harmonic_evidence')]
+                      ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms')]
                 row['status']='executed'
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
