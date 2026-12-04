@@ -123,7 +123,18 @@ def suspension_chain_network(links, profiles=()):
     for uid,indices in sorted(by_agent.items()):
         concurrent=overlaps(indices,'patient_note_id')
         if concurrent:
+            aligned=[]
+            for overlap in concurrent:
+                by_tick=defaultdict(list)
+                for i in overlap['link_indices']:
+                    for k,t in enumerate(links[i]['targets']):
+                        by_tick[t['resolution_tick']].append({'link_index':i,'target_index':k,'patient_note_id':links[i]['patient_note_id']})
+                for tick,rs in sorted(by_tick.items()):
+                    if len({r['patient_note_id'] for r in rs})>1:
+                        aligned.append({'dissonance_overlap_ticks':overlap['span_ticks'],'resolution_tick':tick,'targets':rs})
             common.append({'agent_note_id':uid,'link_indices':indices,'simultaneous':concurrent,
+                'aligned_resolution_candidates':aligned,
+                'status':'shared_resolution_candidate' if aligned else 'overlap_only_or_unaligned',
                 'distinct_patient_note_ids':sorted({p for r in concurrent for p in r['distinct_note_ids']}),
                 'resolution_alternatives':[{ 'link_index':i,'ticks':sorted({t['resolution_tick'] for t in links[i]['targets']})} for i in indices]})
     edges=[]; relays=[]
@@ -167,6 +178,9 @@ def suspension_chain_network(links, profiles=()):
             depth[i]=1+max((depth[j] for j in incoming[i]),default=0)
         components.append({'link_indices':ordered,'max_directed_links':max(depth.values()),
             'branching':any(len(set(outgoing[i]))>1 or len(set(incoming[i]))>1 for i in ordered),
+            'terminal_link_indices':[i for i in ordered if not outgoing[i]],
+            'unresolved_terminal_indices':[i for i in ordered if not outgoing[i] and not links[i]['targets']],
+            'edge_intervals_ticks':sorted({e['start_to_start_ticks'] for e in [*edges,*relays] if e['from_link'] in component}),
             'patient_note_ids':sorted({links[i]['patient_note_id'] for i in ordered}),
             'span_ticks':[min(links[i]['dissonance_start_tick'] for i in ordered),
                           max(max([links[i]['initial_held_dissonance_span_ticks'][1],*[t['resolution_tick'] for t in links[i]['targets']]]) for i in ordered)]})
