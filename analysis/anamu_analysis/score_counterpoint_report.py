@@ -139,7 +139,7 @@ def evaluate_written_florid_counterpoint(report, cantus_line, mobile_line, **pro
 def analyse_counterpoint_score(path):
     score=read_kern(path)
     signatures=_written_metric_signatures(score)
-    relation=score_counterpoint_context(score['spines'],[],metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures))
+    relation=score_counterpoint_context(score['spines'],[],metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures), section_ticks=[r['tick'] for r in score.get('section_markers',[])],end_tick=score['end_tick'])
     observations=[{'detector':'score_counterpoint_context','detector_version':1,
         'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
         'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
@@ -179,6 +179,7 @@ def analyse_counterpoint_score(path):
                        'dissonance_episodes':len(relation['dissonance_episodes']),
                        'ornament_role_counts':relation['ornament_role_network']['role_counts'],
                        'four_phase_suspensions':observations[1]['observed'],
+                       'modal_cadence_counts':{k:relation['modal_cadence_context'][k] for k in ('formula_counts','bassizans_counts','plagal_counts')},
                        'written_section_profiles':[o['observed'] for o in observations
                            if o['kind']=='written_section_proportional_and_modal_evidence'],
                        'complete_piece_analysis':False}}
