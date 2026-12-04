@@ -35,3 +35,36 @@ En fa, ticks 161280–282240 et 887040–1008000 : F–Dm–Gm–C7–F, deux fo
 ## Limites et suite
 
 H25 et H39 atteignent le palier 60 % après intégration et exécution ciblée. Les variantes de blues mineur, de jazz blues avec ii à la mesure 9, les VI7/bIII7 et subV dans les turnarounds sont des branches opérationnelles non encore attestées ici. Il reste à trouver des grilles contrastées, à relier la forme aux frontières et à la mélodie, à confronter les symboles aux voicings réellement joués et à relier cette route écrite à la route MIDI existante. Les formes non douze mesures, l'harmonie de blues hors grille, l'histoire et la perception ne sont pas couvertes. Aucune suite de tests, aucun changement de CI et aucune composition produite.
+
+
+## Extension — Variantes de grilles et chaînes de dominantes (4 décembre 2026)
+
+Les mêmes connaissances de HR-112, HR-211 Q1/Q3, HR-213 Q2 et MUJZ 225/226 sont approfondies : le noyau sépare désormais les préparations mineures, demi-diminuées et diminuées d'après leurs degrés effectivement déclarés. La neuvième mesure d'une grille candidate peut être V, ii, subV ou bVI–V dans une famille mineure ; plusieurs routes compatibles sont conservées. L'opérateur compare deux fenêtres de douze mesures contiguës par positions homologues, racines relatives, qualités, degrés et proportions temporelles. Le maintien des racines n'implique donc pas une identité de rythme harmonique. Les chaînes de deux dominantes successives distinguent les mouvements de quarte ascendante et de demi-ton descendant compatibles avec la substitution tritonique. Le mouvement de racine ne certifie ni la substitution intentionnelle ni la résolution des voix ; les classes de notes-guides de chaque relation locale restent accessibles.
+
+[Run 47350373326](https://github.com/leye0/AnaMu/actions/runs/47350373326), commit `1b5ba0be6ebff7afcf64cdfa736127f30681331f`, réussi, journaux examinés. Neuf partitions supplémentaires du même corpus OpenEWLD, révision `ec03cbd809ca5296ee708591b970d0423dcbe31c`, avec empreintes Git blob explicites dans le script existant. Sept nouvelles sources sont acceptées et deux refusées (Dinah : déclaration MIDI invalide ; Nobody Knows You When You're Down and Out : XML invalide). Aucune modification ni réparation silencieuse du corpus ; aucune source ajoutée au dépôt. Total : 26 sources examinées, 14 exécutées, 12 abstentions, 2 924 attaques. Le détecteur intégré est exécuté sur toutes les sources acceptées de moins de 501 tranches ; Joplin reste un parcours ciblé. Le workflow commun a aussi réussi ([47350373177](https://github.com/leye0/AnaMu/actions/runs/47350373177)), mais ses résultats ne sont pas utilisés comme preuves de ces mécanismes.
+
+| Source ajoutée acceptée | Attaques | Destinations de dominante | Chaînes | ii–V–I |
+|---|---:|---:|---:|---:|
+| Tin Roof Blues | 138 | 9 | 2 | 0 |
+| See See Rider | 85 | 7 | 1 | 0 |
+| Trouble in Mind | 53 | 7 | 2 | 1 |
+| Oh, Lady Be Good! | 67 | 6 | 0 | 0 |
+| Squeeze Me | 136 | 28 | 13 | 1 |
+| Fascinating Rhythm | 147 | 8 | 2 | 2 |
+| Black and Blue | 98 | 8 | 2 | 0 |
+
+Totaux sur les quatorze sources : 101 relations de destination, 22 chaînes candidates, 9 ii–V–I, 2 turnarounds, 5 fenêtres de blues, 1 comparaison de grilles. Ces observations se recouvrent ; elles ne sont pas des événements indépendants.
+
+### Deux réalisations contiguës de West End Blues
+
+Indices natifs de mesures 2–13 et 14–25, même centre mi bémol, dix profils de mesures inchangés sur douze. Mesure 2 : Eb majeur sur toute la mesure devient Ab7 sur toute la mesure (quick IV). Mesure 12 : Eb puis Bb7 dans les deux cas, mais la frontière passe de 1/2 à 5/8 de la mesure ; la dominante occupe donc 3/8 au lieu de 1/2. Le noyau distingue la transformation de racine et qualité de la transformation du rythme harmonique. Les cinq fenêtres et leurs alternatives de phase restent présentes. Aucun autre blues à douze mesures répondant au contrat strict ne ressort des nouvelles sources ; le titre Tin Roof Blues ne suffit pas.
+
+### Chaînes chromatiques dans le jazz
+
+- Fascinating Rhythm, ticks 1028160–1088640 : Bb7–A7–Dm, mouvement chromatique descendant puis quarte ascendante, compatible avec subV de A suivi de V de ré mineur. La chaîne G7–C7–F (1189440–1290240) sert de contraste ordinaire.
+- Black and Blue, ticks 544320–645120 : Ab7–G7–C ; ticks 917280–1008000 : F7–E7–Am. Les deux mouvements initiaux sont compatibles avec une substitution tritonique vers la dominante suivante ; la destination finale est majeure puis mineure. Pas de preuve de résolution des guides individuels.
+- Squeeze Me : treize chaînes candidates ; notamment G7–C7–F, ticks 40320–120960 et 120960–181440. See See Rider et Trouble in Mind : D7–G7–C, avec deux occurrences dans le second morceau. Tin Roof Blues : C7–F7–Bb7 aux ticks 806400–927360 et 1290240–1411200. La destination peut elle-même rester de qualité dominante : ne pas imposer une fermeture sur tonique majeure.
+
+### Limites
+
+Les branches blues mineur, ii demi-diminué et neuvième mesure par bVI ou subV, ainsi que les turnarounds VI7/bIII7/subV, n'ont pas de nouveau témoin positif explicitement vérifié dans les résumés. Les exemples de chaînes chromatiques ne certifient pas une réharmonisation de turnaround. Les identités de composition et de chorus ne sont pas déduites des comparaisons ; l'intonation des blue notes et les voicings sonores restent inconnus. H25 et H39 demeurent à 60 % malgré la progression opérationnelle. La prochaine étape est de confronter les variantes mineures et les réharmonisations à des grilles annotées plus diversifiées, puis de relier les déclarations aux réalisations MIDI et à la forme. Aucun changement de CI, nouveau morceau ou suite de tests.
