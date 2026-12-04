@@ -1592,7 +1592,7 @@ def score_notation_context(report):
                     "missing pitches in a written part are not omitted voicing notes unless accompaniment is established",
                     "written part bass is not ensemble bass", "MIDI spelling not inferred"]))
     written_harmony = written_harmonic_evidence(report)
-    if any(written_harmony[k] for k in ("dominant_readings","guide_paths","adjacent_written_respelling")):
+    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
             dict(summarize_written_harmony(written_harmony),coordinate_system="score_ticks",
