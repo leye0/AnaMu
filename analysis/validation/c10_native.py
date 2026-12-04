@@ -45,6 +45,8 @@ with TemporaryDirectory() as tmp:
                 'four_phase_profiles':len(relation['profiles']),'links':len(links),
                 'patients':net['distinct_patient_notes'],'resolved_links':sum(bool(r['targets']) for r in links),
                 'multi_partner':len(net['multi_partner_patients']),'common_agents':len(net['common_agent_groups']),
+                'aligned_common_agents':sum(g['status']=='shared_resolution_candidate' for g in net['common_agent_groups']),
+                'components_with_unresolved_terminal':sum(bool(c['unresolved_terminal_indices']) for c in components),
                 'edges':len(edges),'relays':len(relays),'components':len(components),
                 'max_depth':max((c['max_directed_links'] for c in components),default=0),
                 'attachments':len(net['four_phase_attachments']),'target_counts':net['target_counts'],
