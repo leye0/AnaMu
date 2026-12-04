@@ -160,7 +160,7 @@ def score_entry_context(features):
     signatures = _written_metric_signatures(features)
     counterpoint = score_counterpoint_context(features['spines'], result['entries'],
                                              tonal['arrivals'] if tonal is not None else (),
-                                             metric_at=lambda tick: grid_position(tick, features['ticks_per_quarter'], signatures))
+                                             metric_at=lambda tick: grid_position(tick, features['ticks_per_quarter'], signatures), section_ticks=[r['tick'] for r in features.get('section_markers',[])],end_tick=features['end_tick'])
     arrival_index = next((i for i,o in enumerate(observations)
                           if o['kind']=='written_arrivals_in_entry_context'), None)
     observations.append({'detector':'score_entry_context','detector_version':1,

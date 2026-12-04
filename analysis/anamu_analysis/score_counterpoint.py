@@ -10,6 +10,7 @@ from .pair_motion import pair_motion_geometry, written_perfect_evidence, unison_
 from .ornament_episodes import episode_roles, ornament_role_network
 from .contrapuntal_relations import stepwise_ornament_role
 from .suspension_chains import local_suspension_links
+from .modal_cadences import modal_cadence_context
 
 
 def _frames(spines):
@@ -184,7 +185,7 @@ def patient_network(episodes):
             'multi_partner_patient_groups':groups,'resolution_to_next_patient_edges':edges}
 
 
-def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
+def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None, section_ticks=(), end_tick=None):
     """Relate written pair states to existing recognized entries and arrivals.
 
     A fourth above another bass remains undecided; it cannot silently become
@@ -250,6 +251,8 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
                 'harmonic_arrival_indices_at_resolution':[k for k,r in enumerate(arrivals) if after and r['arrival_tick']==end]})
             i=j
     episodes.sort(key=lambda x:(x['dissonance_span_ticks'],x['lines']))
+    perfects.sort(key=lambda x:(x['arrival_tick'],x['lines']))
+    modal_cadences=modal_cadence_context(spines,frames,perfects,metric_at=metric_at,section_ticks=section_ticks,end_tick=end_tick)
     return {'relation':'written_counterpoint_in_entry_context','frame_count':len(frames),
             'pair_run_count':run_count,'pair_state_count':pair_states,
             'states_by_interval_context':dict(sorted(counts.items())),
@@ -260,6 +263,6 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None):
             'pair_motion_transitions':sorted(motions,key=lambda r:(r['tick'],r['lines'])),
             'pair_motion_counts':dict(sorted(Counter(r['motion'] for r in motions).items())),
             'unison_paths':sorted(unison_paths,key=lambda r:(r['unison_span_ticks'],r['lines'])),
-            'contrary_perfect_arrivals':sorted(perfects,key=lambda x:(x['arrival_tick'],x['lines'])),
+            'contrary_perfect_arrivals':perfects,'modal_cadence_context':modal_cadences,
             'role_counts':dict(sorted(Counter(r['role'] for e in episodes for r in e['roles']).items())),
             'historical_style_and_phrase_function':'not_established'}
