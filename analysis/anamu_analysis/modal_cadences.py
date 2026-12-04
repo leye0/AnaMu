@@ -1,5 +1,5 @@
 """Cadential voice roles and boundary evidence, independent of tonal labels."""
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left
 from collections import defaultdict, Counter
 from .suspension_paths import written_step
 
@@ -39,6 +39,7 @@ def modal_cadence_context(spines, frames, arrivals, *, metric_at=None, section_t
     dates=[f['span'][0] for f in frames]
     end_tick=end_tick if end_tick is not None else max((f['span'][1] for f in frames),default=0)
     markers=sorted(set(section_ticks)|{end_tick})
+    attack_dates=sorted({n['onset_tick'] for ns in spines.values() for n in ns})
     per_line={line:sorted(ns,key=lambda n:n['onset_tick']) for line,ns in spines.items()}
     indices={n['id']:(line,i) for line,ns in per_line.items() for i,n in enumerate(ns)}
     by_tick=defaultdict(list)
@@ -97,10 +98,11 @@ def modal_cadence_context(spines, frames, arrivals, *, metric_at=None, section_t
         all_terminal=bool(releases) and all(r['terminal'] for r in releases) and not b.get('chord_or_overlap_lines')
         section_end=bool(boundary is not None and releases and all(r['release_tick']<=boundary and (r['next_attack_tick'] is None or r['next_attack_tick']>=boundary) for r in releases) and max(r['release_tick'] for r in releases)==boundary and not b.get('chord_or_overlap_lines'))
         # Exclude silent lines that re-enter before the alleged section end.
+        next_attack=attack_dates[bisect_left(attack_dates,tick+1)] if bisect_left(attack_dates,tick+1)<len(attack_dates) else None
         if section_end:
-            section_end=not any(tick<n['onset_tick']<boundary for ns in per_line.values() for n in ns)
+            section_end=next_attack is None or next_attack>=boundary
         if all_terminal:
-            all_terminal=not any(n['onset_tick']>tick for ns in per_line.values() for n in ns)
+            all_terminal=next_attack is None
         plagal=[]
         for l in bass:
             if l['kind'] not in ('fourth_descent','fifth_ascent'):continue
@@ -112,6 +114,7 @@ def modal_cadence_context(spines, frames, arrivals, *, metric_at=None, section_t
                 'held_goal_note_ids':[c['note_ids'][1] for c in uppers if c['same_event'] and c['pitches'][1]%12==goal],
                 'goal_support_note_ids':[uid for line,uid in b['line_note_ids'].items() if line!=l['line'] and notes[uid]['midi_key']%12==goal],
                 'candidate_kind':'mi_with_plagal_bass' if associated else 'plagal_bass_without_local_mi',
+                'other_mi_formula_indices':[f['arrival_index'] for f in formulas if f['formula']=='in_mi' and f['arrival_index'] not in associated],
                 'boundary_supported':all_terminal or section_end})
         out.append({'tick':tick,'metric_evidence':metric_at(tick) if metric_at else None,
             'formulas':formulas,'bass_leaps':bass,'plagal_candidates':plagal,'line_changes':changes,
@@ -130,6 +133,9 @@ def modal_cadence_context(spines, frames, arrivals, *, metric_at=None, section_t
         for f in r['formulas']:
             if f['formula']=='regular':last_regular[f['target_pc']]=r['tick']
     final_bass=next((f['bass_key'] for f in reversed(frames) if f['bass_key'] is not None),None)
+    for r in out:
+        for p in r['plagal_candidates']:
+            p['bass_goal_relative_to_final_sounding_bass_pc']=None if final_bass is None else (p['bass']['arrival_pc']-final_bass)%12
     return {'arrivals':out,'formula_counts':dict(Counter(f['formula'] for r in out for f in r['formulas'])),
         'bassizans_counts':dict(Counter(x['relation'] for r in out for f in r['formulas'] for x in f['bassizans_candidates'])),
         'plagal_counts':dict(Counter(p['candidate_kind'] for r in out for p in r['plagal_candidates'])),
