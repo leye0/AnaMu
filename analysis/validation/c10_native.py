@@ -40,6 +40,10 @@ with TemporaryDirectory() as tmp:
             components=sorted(net['chain_components'],key=lambda c:-c['max_directed_links'])
             delayed=[i for i,r in enumerate(links) if any(t['consonance_delay_after_step_ticks']>0 for t in r['targets'])]
             orn=[i for i,r in enumerate(links) if any(t['pre_target_ornament_count'] for t in r['targets'])]
+            if 'De_beata_virgine' in name:
+                selected=[i for i,r in enumerate(links) if 384000<=r['dissonance_start_tick']<401280 and r['patient_line'] in ('spine:2','spine:3') and r['agent_line'] in ('spine:2','spine:3')]
+                emit({'passage':'De beata m83–85','links':[{ 'index':i,**brief(i)} for i in selected],
+                      'edges':[e for e in [*edges,*relays] if e['from_link'] in selected and e['to_link'] in selected]})
             emit({'case':name,'blob':digest,'projection':projection,'status':'observed',
                 'events':sum(len(ns) for ns in report['score']['spines'].values()),
                 'four_phase_profiles':len(relation['profiles']),'links':len(links),
