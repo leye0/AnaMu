@@ -6,6 +6,7 @@ from statistics import median
 from .rhythmic_relations import nearest_grid
 from .phase_trajectories import phase_trajectories
 from .grid_projection import grid_resolutions
+from .local_performance import clock_for, attach_local
 
 
 def rational(value):
@@ -116,6 +117,7 @@ def performance_timing_observations(features):
     if ppq <= 0:
         return
     step = Fraction(ppq, 4)
+    clock = clock_for(features)
     starts = sorted(meters)
     for i, start in enumerate(starts):
         end = starts[i+1] if i+1 < len(starts) else features['end_tick']
@@ -128,6 +130,7 @@ def performance_timing_observations(features):
                 layers[(note['track'], note['channel'])].append(note)
         for (track, channel), notes in sorted(layers.items()):
             profile = timing_profile(notes, start, step, n*4)
+            profile['local_dispersion'] = attach_local(profile,start,end,step,n*4,ppq,clock)
             keys, lags = [], []
             if channel == 9:
                 key_groups = defaultdict(list)
@@ -135,6 +138,8 @@ def performance_timing_observations(features):
                     key_groups[note['midi_key']].append(note)
                 keys = [{'midi_key': k, 'profile': timing_profile(ns, start, step, n*4)}
                         for k, ns in sorted(key_groups.items())]
+                for key in keys:
+                    key['profile']['local_dispersion'] = attach_local(key['profile'],start,end,step,n*4,ppq,clock)
                 for a, b in combinations(keys, 2):
                     relation = shared_slot_lags(a['profile'], b['profile'])
                     if (relation['pairs'] or relation['excluded_multiple_occupancy']

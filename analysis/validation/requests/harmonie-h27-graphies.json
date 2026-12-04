@@ -1,0 +1,101 @@
+{
+  "purpose": "H27 première passe : graphies de noyaux de dominante et degrés altérés, mouvements de notes-guides et groupes d'attaques MIDI exacts, sur six comparateurs écrits existants. Deuxième passe : exemples concrets de conflits de graphie et de demi-tons à graphie distincte.",
+  "cases": [
+    {
+      "id": "mte1221",
+      "args": [
+        "analyse",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.written_harmonic_evidence",
+        "score_notation.midi_alignment.all_attacks_match"
+      ]
+    },
+    {
+      "id": "muth251-diminue",
+      "args": [
+        "analyse",
+        "docs/courses/mcgill/MUTH-251/septieme-diminuee-quatre-destinations.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/mcgill/MUTH-251/partition-septieme-diminuee-quatre-destinations.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.written_harmonic_evidence",
+        "score_notation.midi_alignment.all_attacks_match"
+      ]
+    },
+    {
+      "id": "muth251-ornement",
+      "args": [
+        "analyse",
+        "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/mcgill/MUTH-251/partition-diminue-ornement-ou-dominante.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.written_harmonic_evidence",
+        "score_notation.midi_alignment.all_attacks_match"
+      ]
+    },
+    {
+      "id": "hr211-substitution",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-211/substitution-deux-notes-guides.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/berklee/HR-211/partition-substitution-deux-notes-guides.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.written_harmonic_evidence",
+        "score_notation.midi_alignment.all_attacks_match"
+      ]
+    },
+    {
+      "id": "hr211-emprunt",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-211/une-note-change-iv-majeur-mineur.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/berklee/HR-211/partition-une-note-change-iv-majeur-mineur.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.written_harmonic_evidence",
+        "score_notation.midi_alignment.all_attacks_match"
+      ]
+    },
+    {
+      "id": "cm211",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.written_harmonic_evidence",
+        "score_notation.midi_alignment.all_attacks_match"
+      ]
+    }
+  ]
+}

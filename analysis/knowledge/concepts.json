@@ -1315,7 +1315,7 @@
     {
       "id": "rhythm.interlayer_timing",
       "name": "Placement relatif, déplacements différentiels et retours temporels",
-      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver les correspondances ordonnées conditionnelles et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel.",
+      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver coïncidences, cases partagées et correspondances ordonnées partielles avec alternatives et exclusions et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel; identifier les classes de translation, les déformations d'intervalles et les différences entre repère métrique, repère de couche et horloge physique.",
       "question": "Quels écarts se conservent entre couches malgré un déplacement par rapport à la mesure, quels écarts changent, et quand un ancien placement revient-il ?",
       "requires": [
         "midi"
@@ -1338,9 +1338,9 @@
         }
       ],
       "limits": [
-        "Mesures complètes contiguës du profil rythmique; appariement ordonné seulement lorsque le nombre de dates distinctes est égal et au moins deux.",
-        "Les comparaisons inter-mesures exigent des couches et multiplicités égales; la référence initiale est la première mesure disponible du segment, pas un groove normal présumé.",
-        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; les touches de percussion ne sont séparées que sous profil GM explicite. Aucun lien causal ni jugement de qualité."
+        "Mesures complètes explicites; appariement ordinal historique à nombre de dates égal, appariement partiel monotone par bornes de 1/8 et 1/4 de noire, maximisation de cardinalité avec ou sans minimisation de distance. Arêtes possibles/forcées et dates éventuellement non appariées conservées.",
+        "Les translations intégrales exigent mêmes couches et multiplicités ordonnées, au moins deux dates par couche; les sous-ensembles comparables et hypothèses de recouvrement translaté partiel restent distincts. La référence initiale est la première mesure disponible du segment, pas un groove normal présumé. Les classes en ticks et en temps physique restent indépendantes; les inventaires de hauteur, vélocité et durée sont comparés séparément.",
+        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; le nouveau profil sépare les touches brutes du canal 9 sans présumer d'instrument; le contexte de hauteurs et tenues est limité à GM1 déclaré et aux appariements de touches fiables. Les mouvements locaux entre attaques singleton ne prouvent pas une voix ni un geste. Aucun lien causal ni jugement de qualité."
       ],
       "detectors": [
         "rhythmic_context"
@@ -1357,7 +1357,7 @@
     {
       "id": "rhythm.performance_timing_profile",
       "name": "Placement de performance, dispersion et correspondances métriques partielles",
-      "definition": "Évaluer une série d'attaques par rapport à une grille explicite sans la quantifier, conserver les affectations équidistantes et collisions, séparer la dispersion par phase et la relation entre attaques de couches partageant une case non ambiguë.",
+      "definition": "Évaluer une série d'attaques par rapport à une grille explicite sans la quantifier, conserver les affectations équidistantes et collisions, séparer la dispersion par phase, les fenêtres locales et les comparaisons à support commun de touche/position, ainsi que les relations entre couches partageant une case non ambiguë. Convertir les résidus sous l'horloge MIDI exacte.",
       "question": "Quels écarts sont récurrents par position, quelle variabilité subsiste et quels rapprochements entre attaques restent possibles sans fusion arbitraire ?",
       "requires": [
         "midi"
@@ -1381,8 +1381,8 @@
       ],
       "limits": [
         "Région de signature /4 explicite, grille de double-croches, ancrage sur la signature; un voisinage de case ne prouve pas l'appui voulu. Les queues partielles sont conservées.",
-        "Affectations équidistantes exclues des statistiques ponctuelles et des correspondances; occupations multiples conservées mais non appariées. Les phases agrégées n'établissent pas un hypermètre.",
-        "Les touches du canal 9 sont des partitions brutes sans mapping implicite; aucune mesure acoustique, intention ou qualité du groove déduite."
+        "Affectations équidistantes exclues des statistiques ponctuelles et des correspondances; occupations multiples conservées mais non appariées. Les statistiques pondérées par attaque sont distinguées des cases exclusives. Fenêtres disjointes de quatre mesures complètes; queue et affectations de bordure conservées séparément. Les comparaisons de même durée, touche brute et créneau relatif conservent le support commun et les exclusions; elles ne prouvent ni identité de geste ni identité de timbre.",
+        "Les touches du canal 9 sont des partitions brutes sans mapping implicite; conversion physique conditionnelle à la carte SMF (tempo par défaut explicite dans le statut, conflits exclus), sans mesure acoustique, intention ou qualité du groove déduite."
       ],
       "detectors": [
         "rhythmic_context"
@@ -7625,8 +7625,9 @@
         }
       ],
       "limits": [
-        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "Fenêtres libres contiguës disjointes : comparaison maximale R/RI sans plafond de longueur supplémentaire, par trois bases indépendantes ; ancien relevé borné conservé. Permutations de 4–12 attaques par défaut, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
         "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Permutations rythmiques indépendantes : multiensembles proportionnels des durées de touche et des écarts d'attaque, exclusion des ordres direct et renversé sur chaque base ; preuve conjointe hauteur/durée pour les opérateurs de permutation de hauteur. Pas de bijection unique pour les répétitions.",
         "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
         "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
       ],
@@ -7668,8 +7669,9 @@
         }
       ],
       "limits": [
-        "Fenêtres libres contiguës disjointes, 4–32 attaques par défaut ; permutations de 4–12 attaques, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
+        "Fenêtres libres contiguës disjointes : comparaison maximale R/RI sans plafond de longueur supplémentaire, par trois bases indépendantes ; ancien relevé borné conservé. Permutations de 4–12 attaques par défaut, multiensemble avec multiplicités, témoins LCS maximal en ordre direct/inverse, groupes de correspondances possibles pour les répétitions. Une permutation n'est pas nécessairement une transformation motivique.",
         "R/RI sur hauteur réelle, graphie ou classe de hauteur modulo 12 ; symétries et alternatives directes conservées. Dates d'attaque inversées et réflexion des intervalles de touche comparées indépendamment ; rapports rationnels et résidus chromatiques.",
+        "Permutations rythmiques indépendantes : multiensembles proportionnels des durées de touche et des écarts d'attaque, exclusion des ordres direct et renversé sur chaque base ; preuve conjointe hauteur/durée pour les opérateurs de permutation de hauteur. Pas de bijection unique pour les répétitions.",
         "Budgets explicites par axe et étape ; pas de verdict thématique, perceptif, sériel polyphonique ou historique. Les limites de fenêtre restent des paramètres.",
         "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
       ],
@@ -7712,6 +7714,7 @@
       "limits": [
         "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
         "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Comparaison aux frontières proposées indépendamment : grille écrite/métrique, intervalles entre arrivées candidates, ou fenêtres explicites munies d'une provenance et d'un rôle fourni. Les portes coupant la frontière et les fenêtres traversant plusieurs runs sont exclues ; relations maximales de tête/queue, troncatures et divergences relatives à la fenêtre. Pas de verdict de phrase ou de rôle formel déduit.",
         "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
         "Pistes/canaux monophoniques GM1 ; silences étendus selon le fournisseur des runs, aucune graphie inférée."
       ],
@@ -7755,6 +7758,7 @@
       "limits": [
         "Recherche libre de toutes les paires d'amorces non constantes sur hauteur affine et dates proportionnelles, prolongement jusqu'à divergence, fin de run ou contrainte de disjonction ; les longueurs alternatives sont groupées par même événement initial ou terminal.",
         "Comparateur de fenêtres choisies : têtes et queues, rapports, attaques non appariées, extensions/troncatures relatives. Pas de choix automatique de frontière, pas d'édition interne.",
+        "Comparaison aux frontières proposées indépendamment : grille écrite/métrique, intervalles entre arrivées candidates, ou fenêtres explicites munies d'une provenance et d'un rôle fourni. Les portes coupant la frontière et les fenêtres traversant plusieurs runs sont exclues ; relations maximales de tête/queue, troncatures et divergences relatives à la fenêtre. Pas de verdict de phrase ou de rôle formel déduit.",
         "Tranches avant/après et dates d'arrivées candidates restent des indices indépendants ; ne suffisent pas à attribuer fonction formelle ou cadence.",
         "Spines écrites monophoniques, accords barrières, axes réels et écrits distincts."
       ],
@@ -7768,6 +7772,304 @@
       "distinguish_from": [
         "motif.thematic_identity",
         "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "form.harmonic_phrase_hierarchy",
+      "name": "Hiérarchies alternatives des appuis harmoniques et phrases MIDI",
+      "definition": "Une arrivée harmonique locale, une fin d'activité de touches, une limite de mesure, une relation de retour et une combinaison de rôles formels sont des preuves distinctes de segmentation. Les appuis peuvent traverser des frontières de phrase candidates sans les annuler. Plusieurs hiérarchies de partition couvrant la même étendue sont comparables; aucun choix structurel global n'est imposé.",
+      "question": "Quels découpages locaux et plus larges sont compatibles avec les arrivées, les retours, les indices d'articulation et les rôles de phrase ? Quelles relations dépassent leurs limites ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q1 — *Sentence* ou *period* : identifier le rôle des cadences dans la répétition",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Arrivées littérales, projetées métriquement ou sur noyau irrégulier : preuves liées, non indépendantes; dates de fin d'appui candidates, jamais frontières de phrase certifiées. Les arrivées déceptives littérales ne créent pas de clôture authentique.",
+        "Partitions candidates selon toutes les arrivées, l'inactivité de touches, la fin de mesure, la référence commune aux appuis d'ouverture et de fin, ou les étendues et sous-fenêtres du mécanisme de rôles formels (lui-même ancré par une arrivée; les preuves motiviques complètent, mais ne rendent pas les observations indépendantes). Les partitions identiques sont regroupées avec leurs critères; les raffinements stricts et découpages non emboîtés, retours traversant les coupes et appuis irrésolus restent visibles. Les sous-fenêtres de rôle ne sont pas des fermetures cadentielles.",
+        "Les rôles de sentence/période/hybride réutilisent le modèle métrique borné existant et les lignes source monophoniques; en partition, seules les régions de mesures complètes alignées sont admissibles et les chaînes liées valides sont fusionnées pour les attaques. Aucun rôle n'est inventé si le modèle s'abstient.",
+        "Étendue encodée, non forme intégrale attestée; une compatibilité tonique aux deux extrémités n'établit ni tonalité globale, ni hiérarchie schenkerienne ni jugement perceptif ou stylistique. Les comparaisons ne sont pas des notes de qualité."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "tonal_continuation"
+      ],
+      "prerequisites": [
+        "form.harmonic_reduction_metric",
+        "form.phrase_role_combination"
+      ],
+      "distinguish_from": [
+        "form.harmonic_reduction_metric",
+        "form.phrase_role_combination"
+      ]
+    },
+    {
+      "id": "form.written_harmonic_phrase_hierarchy",
+      "name": "Hiérarchies alternatives des appuis et phrases écrites",
+      "definition": "Une arrivée harmonique locale, une fin d'activité de touches, une limite de mesure, une relation de retour et une combinaison de rôles formels sont des preuves distinctes de segmentation. Les appuis peuvent traverser des frontières de phrase candidates sans les annuler. Plusieurs hiérarchies de partition couvrant la même étendue sont comparables; aucun choix structurel global n'est imposé.",
+      "question": "Quels découpages locaux et plus larges sont compatibles avec les arrivées, les retours, les indices d'articulation et les rôles de phrase ? Quelles relations dépassent leurs limites ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-151.md",
+          "heading": "Q1 — *Sentence* ou *period* : identifier le rôle des cadences dans la répétition",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Arrivées littérales, projetées métriquement ou sur noyau irrégulier : preuves liées, non indépendantes; dates de fin d'appui candidates, jamais frontières de phrase certifiées. Les arrivées déceptives littérales ne créent pas de clôture authentique.",
+        "Partitions candidates selon toutes les arrivées, l'inactivité de touches, la fin de mesure, la référence commune aux appuis d'ouverture et de fin, ou les étendues et sous-fenêtres du mécanisme de rôles formels (lui-même ancré par une arrivée; les preuves motiviques complètent, mais ne rendent pas les observations indépendantes). Les partitions identiques sont regroupées avec leurs critères; les raffinements stricts et découpages non emboîtés, retours traversant les coupes et appuis irrésolus restent visibles. Les sous-fenêtres de rôle ne sont pas des fermetures cadentielles.",
+        "Les rôles de sentence/période/hybride réutilisent le modèle métrique borné existant et les lignes source monophoniques; en partition, seules les régions de mesures complètes alignées sont admissibles et les chaînes liées valides sont fusionnées pour les attaques. Aucun rôle n'est inventé si le modèle s'abstient.",
+        "Étendue encodée, non forme intégrale attestée; une compatibilité tonique aux deux extrémités n'établit ni tonalité globale, ni hiérarchie schenkerienne ni jugement perceptif ou stylistique. Les comparaisons ne sont pas des notes de qualité."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "form.written_harmonic_reduction_metric",
+        "notation.written_concert_pitch"
+      ],
+      "distinguish_from": [
+        "form.harmonic_phrase_hierarchy"
+      ]
+    },
+    {
+      "id": "motif.notated_formal_extent_context",
+      "name": "Placement fonctionnel conditionnel des reprises partielles et relais de noyau",
+      "definition": "Les étendues reconnues, les entrées intégrales, leurs intersections écrites et les successions de cellules éclairent des fonctions différentes : préparation, resserrement, circulation et rappel final. Une frontière reconnue n'est ni une limite de phrase ni une fonction certaine.",
+      "question": "Une reprise partielle précède-t-elle une entrée complète, participe-t-elle à une couverture simultanée, transmet-elle une portion commune à une autre ligne, ou se situe-t-elle après les dernières entrées reconnues ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Approfondissement fonctionnel — ce que le fragment fait à la suite",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Vérification hors échantillon — le seuil des trois quarts dans BWV 850 et BWV 855",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Références explicites et couverture des seules entrées complètes du relevé fourni ; reprises partielles et réécritures conservées séparément, absence d'entrée ne prouve pas l'absence de thème.",
+        "Chevauchements de fenêtres et union des intervalles de touche réelle distincts ; références de notes et bornes demi-ouvertes. Continuation limitée aux attaques comparées ou à la première divergence fournie.",
+        "Successions de sites distincts et noyaux communs dans un même modèle ; toutes les fins de préfixe compatibles avec un relais contigu conservées, même lorsque les têtes maximales se recouvrent. Aucune correspondance implicite entre deux modèles.",
+        "Arrivées candidates et annotations externes indépendantes, aucune étiquette de coda, épisode, strette ou intention déduite automatiquement. Budgets distincts pour placement et successions."
+      ],
+      "detectors": [
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_free_extent_alternatives",
+        "form.notated_entry_architecture",
+        "motif.notated_fragment_lineage"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "form.phrase_hierarchy"
+      ]
+    },
+    {
+      "id": "motif.combined_rewrites",
+      "name": "Réécritures motiviques combinées et alignements conditionnels",
+      "definition": "Plusieurs insertions, omissions, substitutions ou changements d'offset peuvent affecter une réalisation tout en préservant une charpente de dates et de hauteurs. Les appuis conjoints, les segments d'offset et les alignements de matériau non apparié constituent des preuves distinctes.",
+      "question": "Quelles correspondances exactes subsistent sous un rapport temporel fourni, quels segments de transposition ou inversion sont étayés, et quelles frontières et lectures d'édition restent possibles ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tous les appuis conjoints sur les dates d'un rapport temporel fourni (1, 1/2, 2 par défaut), offsets signés globaux et groupes maximaux d'offset constant sur la grille appariée ; minimum 5 appuis et moitié de chaque fenêtre, segments non constants d'au moins 3 appuis.",
+        "Pas de plafond de modifications ni d'obligation d'appui aux extrémités ; toutes les frontières de réponse contenant les appuis dans la plage nominale sont conservées. Les références restent choisies ou dérivées de familles strictes.",
+        "Grille des dates distincte de tous les chemins ordinaux de coût unitaire minimal conditionnels aux appuis fixés, DAG compact par lacune ; le coût ne désigne pas une histoire de composition ni un optimum indépendant des appuis.",
+        "Résidus chromatiques et gates, indices des tranches verticales triées par date, offsets segmentaires et jointures conservés. Pas de fonction tonale inférée. Temps non uniforme et changements d'orientation segmentaires restent dans des mécanismes distincts.",
+        "Budgets indépendants de références (64 membres par défaut pour la route familiale), de cartes, de travail, de relations et de preuves ; blocage explicite, aucune sortie partielle annoncée exhaustive. Route à références explicites indépendante des familles."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.sparse_family_variants",
+        "motif.piecewise_transformations",
+        "motif.free_extent_alternatives"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "motif.notated_combined_rewrites",
+      "name": "Réécritures combinées de motifs notés sur deux axes",
+      "definition": "Plusieurs insertions, omissions, substitutions ou changements d'offset peuvent affecter une réalisation tout en préservant une charpente de dates et de hauteurs. Les appuis conjoints, les segments d'offset et les alignements de matériau non apparié constituent des preuves distinctes.",
+      "question": "Quelles correspondances exactes subsistent sous un rapport temporel fourni, quels segments de transposition ou inversion sont étayés, et quelles frontières et lectures d'édition restent possibles ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Tous les appuis conjoints sur les dates d'un rapport temporel fourni (1, 1/2, 2 par défaut), offsets signés globaux et groupes maximaux d'offset constant sur la grille appariée ; minimum 5 appuis et moitié de chaque fenêtre, segments non constants d'au moins 3 appuis.",
+        "Pas de plafond de modifications ni d'obligation d'appui aux extrémités ; toutes les frontières de réponse contenant les appuis dans la plage nominale sont conservées. Les références restent choisies ou dérivées de familles strictes.",
+        "Grille des dates distincte de tous les chemins ordinaux de coût unitaire minimal conditionnels aux appuis fixés, DAG compact par lacune ; le coût ne désigne pas une histoire de composition ni un optimum indépendant des appuis.",
+        "Résidus chromatiques et gates, indices des tranches verticales triées par date, offsets segmentaires et jointures conservés. Pas de fonction tonale inférée. Temps non uniforme et changements d'orientation segmentaires restent dans des mécanismes distincts.",
+        "Budgets indépendants de références (64 membres par défaut pour la route familiale), de cartes, de travail, de relations et de preuves ; blocage explicite, aucune sortie partielle annoncée exhaustive. Route à références explicites indépendante des familles."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_motif_context",
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_sparse_family_variants",
+        "motif.notated_piecewise_transformations",
+        "motif.notated_free_extent_alternatives"
+      ],
+      "distinguish_from": [
+        "motif.thematic_identity",
+        "motif.internal_alignment"
+      ]
+    },
+    {
+      "id": "harmony.notated_dominant_degree",
+      "name": "Degrés écrits de dominante et résolution des notes-guides",
+      "definition": "Les classes de tierce, septième, quinte altérée et tensions d'une dominante candidate se confrontent aux degrés diatoniques effectivement écrits par rapport à une fondamentale observée. La même classe chromatique peut porter plusieurs degrés écrits. Les mouvements réels des lignes et les groupes MIDI correspondants restent distincts de la fonction.",
+      "question": "La graphie de la fondamentale, du noyau et des tensions est-elle compatible avec la lecture candidate, et quelle résolution chromatique et diatonique est observée ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered substitution and omitted fifth"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q3 — Accord diminué et graphie enharmonique : éviter de multiplier les fonctions fictives",
+          "role": "course_document; enharmonic alternatives"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1221.md",
+          "heading": "Fa♯ ou sol♭ : même verticale, deux suites",
+          "role": "course_document; written contrast"
+        }
+      ],
+      "limits": [
+        "Réutilise les candidats de voicing de dominante dont la fondamentale est observée, en position fondamentale ou septième complète renversée. Les coordonnées diatoniques inconnues restent inconnues; les contradictions de graphie du noyau ne suppriment pas la lecture chromatique. Les tensions conservent leur degré écrit et les autres possibilités chromatiques.",
+        "Les résolutions de sensible, septième, convergence de sixte allemande et substitution réutilisent les candidats du noyau écrit; mouvement adjacent dans une ligne singleton seulement. Un demi-ton peut être une seconde ou un unisson chromatique. Une différence d'orthographe ne constitue pas automatiquement une erreur.",
+        "Confrontation MIDI par groupes d'attaques et chaîne de liaison écrite; aucune identité de voix, aucune graphie tirée du MIDI, aucune résolution fonctionnelle unique. La réorthographie de même touche exige un événement attaqué distinct. Symboles d'accord, racines absentes et trajectoires retardées restent à approfondir."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch",
+        "harmony.notated_enharmonic_context"
+      ],
+      "distinguish_from": [
+        "harmony.altered_dominant_tension_context",
+        "harmony.notated_guide_resolution"
+      ]
+    },
+    {
+      "id": "harmony.written_symbol_context",
+      "name": "Symboles d'accord déclarés, degrés écrits et contenu réellement noté",
+      "definition": "Un symbole explicite propose fondamentale, qualité, degrés ajoutés, altérés ou soustraits et basse éventuelle. Une partie écrite peut n'en réaliser qu'un sous-ensemble, ou porter une ligne mélodique indépendante. Les notes de même classe chromatique mais de degré écrit différent ne sont pas assimilées.",
+      "question": "Quels degrés du symbole sont effectivement notés, quelles graphies concordent, quels degrés sont absents de la partie observée et quelles notes restent extérieures ?",
+      "requires": [
+        "score"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "heading": "Q3 — Accord–gamme et note de mélodie : refuser une gamme unique par symbole",
+          "role": "course_document; symbol and melodic context"
+        },
+        {
+          "path": "docs/courses/berklee/HR-213.md",
+          "heading": "Q1 — Substitution tritonique avec quinte omise et tension ♯11",
+          "role": "course_document; altered symbol and omitted fifth"
+        }
+      ],
+      "limits": [
+        "Déclarations MusicXML root/kind/bass/degree structurées, portée et partie explicites, intervalle jusqu'à prochaine déclaration de même portée/partie. Les accords simultanément déclarés restent séparés. Sémantique degree-alter selon MusicXML 4.0, https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/degree-alter/ ; soustraction de degré unique avec altération relative nulle. Les symboles non modélisés restent littéraux.",
+        "Confrontation en coordonnées écrites de la partie annotée; aucune déduction de transposition du symbole, de basse d'ensemble, de fondamentale sonore absente ni d'accompagnement implicite. Les candidats de voicing indépendants sont ceux du noyau commun. Degré non observé et note étrangère ne sont pas des erreurs. Pas de choix de gamme ou fonction par symbole, pas de parsing de texte libre, symboles polychordaux ni chiffres romains implicites."
+      ],
+      "detectors": [
+        "score_notation_context"
+      ],
+      "prerequisites": [
+        "notation.written_concert_pitch",
+        "harmony.notated_dominant_degree"
+      ],
+      "distinguish_from": [
+        "harmony.altered_dominant_tension_context",
+        "harmony.notated_enharmonic_context"
       ]
     }
   ]
