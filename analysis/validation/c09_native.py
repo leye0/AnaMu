@@ -5,6 +5,7 @@ from urllib.request import urlopen
 from hashlib import sha1
 from collections import Counter
 import json
+import subprocess
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 
 REV='6f362fbd4af3fb91e158f186957bb83a50961e97'
@@ -44,6 +45,7 @@ def pitched_projection(raw):
             result.append('\t'.join(selected))
     return ('\n'.join(result)+'\n').encode(),[i+1 for i in cols]
 
+emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
 with TemporaryDirectory() as tmp:
     for name,expected in CASES:
         try:
