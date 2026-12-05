@@ -1,0 +1,188 @@
+{
+  "purpose": "A06 clôture : représentation MusicXML de préfixes Mozart existants, vérification par MIDI original, portées, graphie partielle, octave et conducteur. Vérification inverse des graphies de parties extraites.",
+  "cases": [
+    {
+      "id": "mozart-clarinettes",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/clarinettib.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "clarinettibI:2",
+        "--voice-prefix",
+        "clarinettibII:2",
+        "--track",
+        "9"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs"
+      ]
+    },
+    {
+      "id": "mozart-cors",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/cornie.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "cornieI:2",
+        "--voice-prefix",
+        "cornieII:2",
+        "--track",
+        "10"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs"
+      ]
+    },
+    {
+      "id": "mozart-contrebasse",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/contrabasso.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "contrabasso:4",
+        "--track",
+        "6"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs"
+      ]
+    },
+    {
+      "id": "mte-notation",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "instrument_transposition.summary",
+        "midi_alignment.correspondence_summary"
+      ]
+    },
+    {
+      "id": "mozart-clarinettes-chromatique-seul",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/clarinettib.ily",
+        "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+        "corpus/opera/items/mutopia-259-main/score.mid",
+        "--voice-prefix",
+        "clarinettibI:2",
+        "--voice-prefix",
+        "clarinettibII:2",
+        "--track",
+        "9",
+        "--chromatic-only"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source",
+        "declaration.clefs",
+        "projection_mode",
+        "effective_relation"
+      ]
+    },
+    {
+      "id": "mozart-piccolo-clef",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/piccolo.ily",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/MF13-Arie.ly",
+        "corpus/opera/items/mutopia-251-main/score.mid",
+        "--voice-prefix",
+        "piccolo:6",
+        "--track",
+        "1"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.clefs",
+        "declaration.instrument_label_source"
+      ]
+    },
+    {
+      "id": "mozart-clarinettes-en-c",
+      "args": [
+        "transposition-study",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/clarinettic.ily",
+        "corpus/opera/sources/mutopia-251/unpacked/magicflute-13-aria-lys/MF13-Arie.ly",
+        "corpus/opera/items/mutopia-251-main/score.mid",
+        "--voice-prefix",
+        "clarinettiI:3",
+        "--voice-prefix",
+        "clarinettiII:1",
+        "--track",
+        "3"
+      ],
+      "report_fields": [
+        "summary",
+        "declaration.literal_transposition",
+        "declaration.instrument_label_source"
+      ]
+    },
+    {
+      "id": "xml-scoped",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-scoped.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "xml-chromatic-only",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-chromatic_only.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "xml-concert",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-concert.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "xml-octave",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-octave.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    }
+  ]
+}
