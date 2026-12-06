@@ -17,7 +17,9 @@ paths=[
  root/"OMPRD-386/microtiming-avec-basse-fixe.mid",
  root/"OMPRD-386/quantization-groove-quatre-variables.mid",
  root/"OCMUS-105/meme-groove-tempo-variable.mid",
- root/"OPERC-160/gmd-groove2-drummer7.mid"
+ root/"OPERC-160/gmd-groove2-drummer7.mid",
+ root/"OMPRD-386/lineaire-versus-superpose.mid",
+ root/"OPERC-160/paradiddle-orchestration-mains.mid"
 ]
 for path in paths:
     f=read_midi(path,"unknown" if "gmd-" in str(path) else "gm1")
