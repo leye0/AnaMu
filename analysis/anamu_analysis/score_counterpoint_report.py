@@ -4,6 +4,7 @@ from .contrapuntal_relations import grid_position
 from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
 from .suspension_chains import suspension_chain_network
+from .cadential_closure import closure_sequences, attach_suspension_evidence
 from .mensuration_relations import written_section_profiles
 from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
@@ -19,9 +20,12 @@ def suspension_observation(features, counterpoint=None):
                                  features.get('meter_regions',()),features['ticks_per_quarter'])
     if counterpoint is None:
         signatures=_written_metric_signatures(features)
-        counterpoint=score_counterpoint_context(features['spines'],[],metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures))
+        counterpoint=score_counterpoint_context(features['spines'],[],metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),section_ticks=[r['tick'] for r in features.get('section_markers',[])],end_tick=features['end_tick'])
     chains=suspension_chain_network(counterpoint['local_suspension_links'],relation['profiles'])
     relation['suspension_chain_network']=chains
+    context=counterpoint['modal_cadence_context']
+    context['closure_sequences']=closure_sequences(context,features['spines'],section_ticks=[r['tick'] for r in features.get('section_markers',[])])
+    context['suspension_evidence']=attach_suspension_evidence(context,relation)
     return {'detector':'score_counterpoint_context','detector_version':1,
             'kind':'written_four_phase_suspensions','claim_level':'conditional_structural_candidates',
             'concept_ids':['voices.written_suspension_units','voices.shared_agent_suspensions','voices.written_patient_network'],
