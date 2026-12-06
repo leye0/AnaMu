@@ -120,6 +120,15 @@ def written_section_profiles(score,minimum=4,*,cadences=None):
         if len(lines)>=2:
             row['modal_endpoint_evidence']=modal_endpoint_profile(lines)
             if cadences is not None:
-                row['historical_modal_evidence']=written_modal_context(lines,row['modal_endpoint_evidence'],cadences,[lo,hi])
+                # Use explicit source names only; a missing or multiple tenor
+                # designation does not justify selecting one by register.
+                declarations=[d for d in score.get('part_declarations',[]) if d['tick']<hi and d['line'] in lines]
+                names={d['line']:d['source_token'][3:].strip().casefold() for d in declarations if d['kind']=='part_name' and d['tick']<=lo}
+                tenors=[line for line,name in names.items() if name=='tenor']
+                tenor=tenors[0] if len(tenors)==1 else None
+                h=written_modal_context(lines,row['modal_endpoint_evidence'],cadences,[lo,hi],declared_tenor=tenor)
+                h['source_part_declarations']=declarations
+                h['tenor_selection_basis']='unique_explicit_part_name' if tenor else 'not_established'
+                row['historical_modal_evidence']=h
         out.append(row)
     return out
