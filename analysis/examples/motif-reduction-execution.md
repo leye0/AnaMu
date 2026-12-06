@@ -22,7 +22,7 @@ BWV 848, [Humdrum](https://github.com/humdrum-tools/bach-wtc-fugues/blob/master/
 | CM-221 | Chromatique | 0 | 3 | 0 | 3 |
 | BWV 851 basse | Chromatique | 29 | 63 | 27 | 119 |
 | BWV 851 basse | Écrit | 29 | 62 | 27 | 118 |
-| Total | | 106 | 223 | 114 | 423 |
+| Total | | 106 | 223 | 94 | 423 |
 
 Vérification indépendante de l'ensemble des arêtes par énumération des couples de bornes et géométrie indépendante, nombres de chemins par prédécesseurs et contre-factuel de suppression de chaque nœud, longueurs minimales par DP distincte, intersection exacte des tranches et gates : aucune divergence. 423 arêtes (les deux axes se recouvrent). Sur BWV 851 chromatique : 7 572 859 244 340 691 599 360 000 chemins, minimum 153 notes, 133 communes à tous ; écrit : 3 786 429 622 170 345 799 680 000 chemins, minimum 154 notes et 134 communes. Ces nombres dénombrent des réductions locales combinables, pas des lectures musicales équivalentes. Une arête de passage chromatique n'est pas admissible sur la graphie écrite.
 
