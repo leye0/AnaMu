@@ -82,6 +82,10 @@ def compare_backbeat(before,after,ppq):
             'candidate_relations':relations}
 
 
+def command_key(evidence):
+    return tuple((r['relative_tick'],tuple(sorted(r['velocities']))) for r in evidence['attack_layout'])
+
+
 def geometry_key(evidence):
     return tuple((r['pattern'],tuple(r['dominant_relative_ticks'])) for r in evidence['candidates'])
 
@@ -127,20 +131,28 @@ def backbeat_contexts(features):
             current={'span':[start,end],'evidence':e,'ratios':ratios,'kick':kick,
                      'other':[(list(x),context_state(v,start)) for x,v in sorted(local.items()) if x!=k and v],
                      'quarter_us':[rational(clock.between(start+i*ppq,start+(i+1)*ppq)) for i in range(4)] if clock else None}
-            h=history.setdefault(k,{'initial':current,'previous':None,'seen':{}})
+            h=history.setdefault(k,{'initial':current,'previous':None,'seen':{},'commands_seen':{}})
             previous=h['previous'];key=geometry_key(e)
             comparisons=[]
             refs=[]
+            command=command_key(e)
+            # Dominant geometry may be unchanged while ghost-note dynamics return.
+            # Keep command recurrence distinct from a return of placement.
             if previous:
                 refs.append(('previous_measure',previous))
                 if h['initial']['span']!=previous['span'] and key!=geometry_key(previous['evidence']):
                     refs.append(('initial_measure',h['initial']))
                 if key and key!=geometry_key(previous['evidence']) and key in h['seen']:
                     refs.append(('dominant_geometry_return',h['seen'][key]))
+                if key and command!=command_key(previous['evidence']) and command in h['commands_seen']:
+                    old=h['commands_seen'][command]
+                    refs.append(('snare_command_return',old))
             for label,old in refs:
                 comparisons.append({'reference_kind':label,'reference_span_ticks':old['span'],
                                     **compare_backbeat(old,current,ppq)})
-            if key:h['seen'][key]=current
+            if key:
+                h['seen'][key]=current
+                h['commands_seen'][command]=current
             h['previous']=current
             yield {'kind':'backbeat_placement_context','span_ticks':[start,end],
                    'snare_source':list(k),'evidence':e,'subdivision_sources':ratios,
