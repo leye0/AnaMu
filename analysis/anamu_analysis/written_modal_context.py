@@ -97,18 +97,25 @@ def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=Non
                     if abs(acc)>2:continue
                     fits.extend(ambitus_hypotheses(ns,natural+acc,7*octave+letter))
             if fits:
-                best=min(x['outside_attack_count'] for x in fits)
-                duration=min(x['outside_note_ticks'] for x in fits)
-                fits=[x for x in fits if x['outside_attack_count']==best or x['outside_note_ticks']==duration]
+                best_by_form=[]
+                for form in ('authentic','plagal'):
+                    form_rows=[x for x in fits if x['form']==form]
+                    best=min(x['outside_attack_count'] for x in form_rows)
+                    duration=min(x['outside_note_ticks'] for x in form_rows)
+                    best_by_form.extend(x for x in form_rows if x['outside_attack_count']==best or x['outside_note_ticks']==duration)
+                fits=best_by_form
             ranges.append({'line':line,'declared_tenor':line==declared_tenor,'best_range_hypotheses':fits})
         candidates.append({'center_pc':pc,'collection_base_pc':base,'rotation':rotation,'historical_family':FAMILIES[natural_letter],
             'natural_reference_final_pc':NATURAL[natural_letter],
             'transposition_semitones_mod12':(pc-NATURAL[natural_letter])%12,
             'historical_systems':['twelve'] if natural_letter in (0,5) else ['eight','twelve'],
             'outside_attack_count':c['outside_attack_count'],'outside_note_ticks':c['outside_note_ticks'],
+            'outside_note_ids':c['outside_note_ids'],
+            'outside_cadential_approach_note_ids':[uid for uid in c['outside_note_ids'] if cadential_notes[uid]],
             'endpoint_note_ids':[r['last_note_id'] for r in finals[pc]],
             'boundary_endpoint_note_ids':[r['last_note_id'] for r in finals[pc] if r['ends_at_scope_boundary']],
             'cadential_goals':goals[pc],'plagal_bass_goals':bass_goals[pc],
+            'goal_hierarchy_relative_to_center':[{'interval_pc':(k-pc)%12,'formula_count':len(v),'distinct_dates':len({g['tick'] for g in v})} for k,v in sorted(goals.items())],
             'written_final_letters':spellings,'line_ranges':ranges})
     return {'span_ticks':list(span),'system':system,'declared_tenor':declared_tenor,
         'line_profiles':per_line,'written_inflections':inflections,'candidates':candidates,
