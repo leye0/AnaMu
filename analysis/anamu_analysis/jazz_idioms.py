@@ -229,15 +229,19 @@ def cyclic_terminal_tail_candidates(rows):
                'function':'candidate_not_certified'}
 
 
+def dominant_destination_route(a,b):
+    """Shared root/quality relation; no asserted resolution of actual voices."""
+    if a['quality']!='dominant_quality':return None
+    return {5:'ordinary',11:'tritone_substitute'}.get((b['root_pc']-a['root_pc'])%12)
+
+
 def dominant_chain_candidates(rows):
     """Actual adjacent dominant destinations, retaining ordinary/subV alternatives."""
     rows=compress(rows)
     for i in range(len(rows)-1):
         a,b=rows[i:i+2]
-        if a['quality']!='dominant_quality':continue
-        step=(b['root_pc']-a['root_pc'])%12
-        if step not in (5,11):continue
-        route='ordinary' if step==5 else 'tritone_substitute'
+        route=dominant_destination_route(a,b)
+        if not route:continue
         yield {'kind':'declared_dominant_destination','target_pc':b['root_pc'],
                'target_quality':b['quality'],'dominant_route':route,
                'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
@@ -245,12 +249,11 @@ def dominant_chain_candidates(rows):
                'function':'candidate_not_certified'}
         if i==0:continue
         p=rows[i-1]
-        if p['quality']!='dominant_quality':continue
-        prev_step=(a['root_pc']-p['root_pc'])%12
-        if prev_step not in (5,11):continue
+        preceding_route=dominant_destination_route(p,a)
+        if not preceding_route:continue
         yield {'kind':'declared_dominant_chain','target_pc':b['root_pc'],
                'target_quality':b['quality'],'dominant_route':route,
-               'preceding_route':'ordinary' if prev_step==5 else 'tritone_substitute',
+               'preceding_route':preceding_route,
                'span_ticks':[p['span_ticks'][0],b['span_ticks'][1]],
                'positions':[p,a,b],'function':'candidate_not_certified'}
 
