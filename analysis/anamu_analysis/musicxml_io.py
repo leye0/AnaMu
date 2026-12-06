@@ -70,7 +70,7 @@ def _ties(notes):
     if pending:raise ValueError('Unclosed sound ties')
 
 
-def read_musicxml(path):
+def read_musicxml(path, *, allow_navigation=False):
     raw=Path(path).read_bytes()
     if b'<!ENTITY' in raw.upper():raise ValueError('XML entities are unsupported')
     try:
@@ -78,7 +78,7 @@ def read_musicxml(path):
     except ET.ParseError as exc:
         raise ValueError('Malformed MusicXML: '+str(exc)) from exc
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
-    if root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound')):
+    if (not allow_navigation and root.findall('.//repeat')) or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound')):
         raise ValueError('Nonlinear playback navigation is unsupported')
     parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[]
     for part in root.findall('part'):

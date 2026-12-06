@@ -1,0 +1,73 @@
+{
+  "purpose": "A07.a : reprises écrites et occurrences de passages réels",
+  "cases": [
+    {
+      "id": "handel-final-reprises",
+      "args": [
+        "score-navigation",
+        "corpus/opera/sources/mutopia-119/full-source/giulio-cesare/DJEcoro/global.ily",
+        "--format",
+        "lily-global",
+        "--midi",
+        "corpus/opera/items/handel-giulio-djecoro/score.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "da_capo",
+        "fine",
+        "midi_evidence.end_quarters",
+        "midi_evidence.written_duration_equal",
+        "midi_evidence.unfolded_duration_equal",
+        "midi_evidence.summary"
+      ]
+    },
+    {
+      "id": "handel-da-capo",
+      "args": [
+        "score-navigation",
+        "corpus/opera/sources/mutopia-119/full-source/giulio-cesare/BIBcesare/global.ily",
+        "--format",
+        "lily-global",
+        "--midi",
+        "corpus/opera/items/handel-giulio-bibcesare/score.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "da_capo",
+        "fine",
+        "midi_evidence.end_quarters",
+        "midi_evidence.written_duration_equal",
+        "midi_evidence.unfolded_duration_equal",
+        "midi_evidence.summary"
+      ]
+    },
+    {
+      "id": "mte-linear",
+      "args": [
+        "score-navigation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--format",
+        "musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "da_capo",
+        "fine",
+        "midi_evidence.end_quarters",
+        "midi_evidence.written_duration_equal",
+        "midi_evidence.unfolded_duration_equal",
+        "midi_evidence.summary",
+        "midi_evidence.score_attack_comparison",
+        "source_note_count"
+      ]
+    }
+  ]
+}

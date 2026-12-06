@@ -71,6 +71,11 @@ def main(argv=None):
     percussion.add_argument("--block-measures", type=int, default=4)
     percussion.add_argument("--setup", type=Path)
     percussion.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/percussion-study")
+    navigation = commands.add_parser("score-navigation", help="Read declared score navigation and distinct occurrences")
+    navigation.add_argument("source",type=Path)
+    navigation.add_argument("--format",choices=["musicxml","lily-global"],required=True)
+    navigation.add_argument("--midi",type=Path)
+    navigation.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/score-navigation")
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
@@ -175,6 +180,13 @@ def main(argv=None):
                 "window_count":len(report["windows"]),"transition_count":len(report["transitions"]),
                 "comparison_count":len(report["comparisons"]),"paired_window_count":len(report["paired_windows"]),
                 "midi_clock_status":report["midi_clock_projection"]["status"] if report["midi_clock_projection"] else None},indent=2))
+        elif args.command == "score-navigation":
+            from .score_navigation import read_xml_navigation,read_lily_global,midi_navigation_evidence
+            report=(read_xml_navigation if args.format=="musicxml" else read_lily_global)(args.source)
+            if args.midi:report=midi_navigation_evidence(report,args.midi)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({k:report[k] for k in ("written_duration_quarters","playback_duration_quarters","repeat_regions","da_capo","fine")},indent=2))
         elif args.command == "score-notation":
             from .notation_relations import analyze_score_notation
             from .midi_io import read_midi
