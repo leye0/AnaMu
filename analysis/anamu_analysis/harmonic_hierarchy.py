@@ -185,6 +185,27 @@ def confront_phrase_hierarchy(results,phrase):
                                 'independence':'not_established'}
 
 
+def attach_resolution_evidence(results,resolutions):
+    """Link literal boundary witnesses to adjacent structural edges only."""
+    lookup={tuple(r['direction_indices']):r for r in resolutions}
+    for r in results:
+        if not r['alternatives']:continue
+        links=[]
+        def walk(node):
+            if not node['children']:return
+            if node['relation'] in ('dominant_ordinary','dominant_tritone_substitute') and node['dependency_distance_symbols']==1:
+                pair=(node['dependent_direction_indices'][-1],node['head_direction_indices'][0])
+                obs=lookup.get(pair)
+                if obs:
+                    links.append({'direction_indices':list(pair),'node_span_ticks':node['span_ticks'],
+                                  'boundary_tick':obs['boundary_tick'],'status':obs['status'],
+                                  'motion_note_ids':[[m['source_note_id'],m.get('destination_note_id')] for m in obs['motions']],
+                                  'source':'declared_resolution_evidence'})
+            for c in node['children']:walk(c)
+        walk(r['alternatives'][0]['tree'])
+        r['adjacent_resolution_links']=links
+
+
 def summarize_hierarchies(results):
     counts=Counter(r['status'] for r in results)
     relations=Counter();long_distance=0
@@ -203,6 +224,7 @@ def summarize_hierarchies(results):
             metric_compared+=1
             metric_changed+=m[0]['tree']!=r['alternatives'][0]['tree']
     return {'scope_counts':dict(counts),'best_hypothesis_relation_counts':dict(relations),
+            'adjacent_resolution_link_status_counts':dict(Counter(x['status'] for r in results for x in r.get('adjacent_resolution_links',[]))),
             'metric_policy_scopes':metric_compared,'metric_policy_changed_trees':metric_changed,
             'formal_role_comparisons':sum(len(r.get('phrase_comparison',{}).get('formal_role_comparisons',[])) for r in results),
             'nonadjacent_supported_dependencies':long_distance,
