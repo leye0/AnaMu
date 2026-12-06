@@ -11,7 +11,7 @@ from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 sources=[('josquin-research-project/jrp-scores',REV,n,h) for n,h in CASES]
 sources.append(('humdrum-tools/bach-wtc-fugues','5095752e0503c63663f28f4b8d21a5b6ea081a08',
                 'kern/wtc1f01.krn','3070752d4acc73f654f21e44ce11b4c9831e07b9'))
-emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
+emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'scope':'C11 final integrated musical walkthrough'})
 with TemporaryDirectory() as tmp:
     for repo,rev,name,expected in sources:
         try:
@@ -52,7 +52,7 @@ with TemporaryDirectory() as tmp:
         except (OSError,ValueError) as exc:
             emit({'case':name,'status':'blocked','reason':str(exc)})
 
-# Selected source voices transcribed from Long (2022), examples PDF pp. 5,7.
+# Selected source voices transcribed from Long (2022), examples PDF pp. 5,7,10.
 # These are analytical projections of historical excerpts, not new exercises.
 # Byrd: final half of m98, then mm99-102; outer voices and fourth staff.
 # Durations before the window are clipped. The omitted parts are NOT inferred.
