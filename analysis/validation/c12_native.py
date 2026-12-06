@@ -42,9 +42,9 @@ with TemporaryDirectory() as tmp:
                 def compact(c):
                     return {k:c[k] for k in ('center_pc','rotation','historical_family','outside_attack_count','outside_note_ticks','endpoint_note_ids','boundary_endpoint_note_ids','goal_hierarchy_relative_to_center')}|{'cadence_count':len(c['cadential_goals']),
                         'outside_cadential_approaches':len(c['outside_cadential_approach_note_ids']),
-                        'ranges':[{ 'line':r['line'],'fits':[{k:x[k] for k in ('form','final_key','outside_attack_count','outside_note_ticks')} for x in r['best_range_hypotheses']]} for r in c['line_ranges']]}
+                        'ranges':[{ 'line':r['line'],'declared_tenor':r['declared_tenor'],'fits':[{k:x[k] for k in ('form','final_key','outside_attack_count','outside_note_ticks')} for x in r['best_range_hypotheses']]} for r in c['line_ranges']]}
                 sections.append({'span':p['span_ticks'],'marker':p['source_marker'],'excluded':p['excluded_lines'],'events':sum(p['eligible_attack_counts'].values()),
-                    'lines':h['line_profiles'],'goals':h['observed_cadential_goal_counts'],
+                    'lines':h['line_profiles'],'tenor':h['declared_tenor'],'tenor_selection_basis':h['tenor_selection_basis'],'part_declarations':h['source_part_declarations'],'goals':h['observed_cadential_goal_counts'],
                     'inflections':len(h['written_inflections']),
                     'variable_letter_events':sum(bool(x['scope_alternatives']) for x in h['written_inflections']),
                     'cadential_inflections':sum(bool(x['cadential_roles']) for x in h['written_inflections']),
