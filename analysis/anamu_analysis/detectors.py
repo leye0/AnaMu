@@ -73,6 +73,7 @@ from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -1602,6 +1603,16 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=idioms,
             limits=["symbolic backbone is not certified genre, chorus, or harmonic function",
                     "blue degree pitch classes do not establish blue-note intonation"]))
+    hierarchies = hierarchy_context(score,symbols)
+    if hierarchies:
+        result.append(finding("score_notation_context","declared_harmonic_hierarchy",
+            ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
+            dict(summarize_hierarchies(hierarchies),coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=hierarchies,
+            limits=["heuristic bounded beam, not expert tree or certified phrase segmentation",
+                    "unresolved joins are not harmonic evidence; alternatives are pruned",
+                    "declared roots do not establish sounding voicings"]))
     written_harmony = written_harmonic_evidence(report)
     if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
