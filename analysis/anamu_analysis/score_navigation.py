@@ -210,6 +210,50 @@ def read_xml_navigation(path):
     return result
 
 
+def linear_midi_occurrences(result,midi):
+    """Conditional view of a compatible linear export on the declared path.
+
+    Never write a MIDI, alter a source note, or invent releases across jumps.
+    Durations are only mapped while the source path stays contiguous.
+    """
+    ppq=midi["ticks_per_quarter"]
+    occurrences=result["occurrences"]
+    rows=[]
+    counts=Counter()
+    notes=sorted(midi["notes"],key=lambda n:(n["onset_tick"],n["id"]))
+    for i,occ in enumerate(occurrences):
+        lo,hi=map(Fraction,occ["source_span"])
+        start,stop=map(Fraction,occ["playback_span"])
+        # Find the first boundary at which playback stops following source time.
+        continuous_end=hi
+        for later in occurrences[i+1:]:
+            a,b=map(Fraction,later["source_span"])
+            if a!=continuous_end:break
+            continuous_end=b
+        for n in notes:
+            t=Fraction(n["onset_tick"],ppq)
+            if not lo<=t<hi:continue
+            counts[n["id"]]+=1
+            raw_release=n["release_tick"]
+            release=Fraction(raw_release,ppq) if raw_release is not None else None
+            mapped_release=start+release-lo if release is not None and release<=continuous_end else None
+            rows.append({"id":occ["id"]+":"+n["id"],"source_note_id":n["id"],
+                "occurrence_id":occ["id"],"source_quarter_onset":str(t),
+                "playback_quarter_onset":str(start+t-lo),"track":n["track"],
+                "channel":n["channel"],"key":n["midi_key"],
+                "source_release":str(release) if release is not None else None,
+                "playback_release":str(mapped_release) if mapped_release is not None else None,
+                "release_status":"mapped_contiguous" if mapped_release is not None else
+                    "source_release_unknown" if release is None else "crosses_navigation_jump"})
+    return {"status":"conditional_linear_export_projection","notes":rows,
+        "summary":{"source_attacks":len(notes),"covered_source_attacks":len(counts),
+            "occurrence_attacks":len(rows),"revisited_source_attacks":sum(n>1 for n in counts.values()),
+            "additional_attacks":sum(n-1 for n in counts.values()),
+            "unresolved_release_count":sum(r["playback_release"] is None for r in rows),
+            "release_crosses_jump_count":sum(r["release_status"]=="crosses_navigation_jump" for r in rows)},
+        "contract":"Duration-compatible linear export, projected on declared written path; not proof that export matches written notes or that a performed repeat occurred."}
+
+
 def midi_navigation_evidence(result,midi_path):
     from .midi_io import read_midi
     midi=read_midi(midi_path,"gm1");ppq=midi["ticks_per_quarter"]
@@ -241,6 +285,8 @@ def midi_navigation_evidence(result,midi_path):
         "summary":{"compared_repeated_cells":len(repeated),"equal_repeated_cells":sum(x["equal"] for x in repeated),
                    "matched_attacks":sum(x["exact_multiset_matches"] for x in repeated)},
         "contract":"Exact duration compatibility and track/channel/key/relative-date multisets; equal total length alone is not proof of path."}
+    if end==written and end!=unfolded:
+        result["midi_linear_projection"]=linear_midi_occurrences(result,midi)
     if "source_note_occurrences" in result:
         expected=Counter((Fraction(n["quarter_onset"]),n["key"],n["kind"]) for n in result["source_note_occurrences"] if n["attack"] and n["key"] is not None)
         actual=Counter((Fraction(n["onset_tick"],ppq),n["midi_key"],"unpitched" if n["channel"]==9 else "pitched") for n in midi["notes"])

@@ -1,5 +1,5 @@
 {
-  "purpose": "A07.a : reprises écrites et occurrences de passages réels",
+  "purpose": "A07.a : reprises écrites et occurrences de passages réels ; projection conditionnelle des attaques et fins de commande sur un chemin déplié.",
   "cases": [
     {
       "id": "handel-final-reprises",
@@ -20,7 +20,8 @@
         "midi_evidence.end_quarters",
         "midi_evidence.written_duration_equal",
         "midi_evidence.unfolded_duration_equal",
-        "midi_evidence.summary"
+        "midi_evidence.summary",
+        "midi_linear_projection.summary"
       ]
     },
     {
@@ -42,7 +43,8 @@
         "midi_evidence.end_quarters",
         "midi_evidence.written_duration_equal",
         "midi_evidence.unfolded_duration_equal",
-        "midi_evidence.summary"
+        "midi_evidence.summary",
+        "midi_linear_projection.summary"
       ]
     },
     {
