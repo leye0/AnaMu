@@ -73,7 +73,7 @@ from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
-from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies
+from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -1646,6 +1646,12 @@ def score_notation_context(report):
         {n["id"]:n["concert_pitch"]["key"] for n in pitched},
         score["ticks_per_quarter"],"score_ticks",
         list(written_phrase_roles(score,reduction_frames,SCALES)), [0,score["end_tick"]]))
+    phrase = next((f for f in result if f['kind']=='harmonic_phrase_hierarchy'),None)
+    declared = next((f for f in result if f['kind']=='declared_harmonic_hierarchy'),None)
+    if phrase and declared:
+        confront_phrase_hierarchy(hierarchies,phrase['candidate_interpretations'][0])
+        declared['observed'].update(summarize_hierarchies(hierarchies))
+        declared['concept_ids'].append('form.written_harmonic_phrase_hierarchy')
     for row in report.get("six_four_contexts", []):
         result.append(finding("score_notation_context","notated_six_four_context",
             ["harmony.notated_six_four_context"],{k:v for k,v in row.items() if k!="candidates"},

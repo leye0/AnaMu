@@ -130,6 +130,7 @@ def main():
                 if len(report['pitched_frames'])<=500:
                     findings=score_notation_context(report)
                     row['hierarchies']=[f['observed'] for f in findings if f['kind']=='declared_harmonic_hierarchy']
+                    row['phrase_hierarchy_links']=[link for f in findings if f['kind']=='declared_harmonic_hierarchy' for h in f['candidate_interpretations'] for link in h.get('phrase_comparison',{}).get('arrival_links',[])][:5]
                     row['integrated_kinds']=[f['kind'] for f in findings if f['kind'] in
                       ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms','declared_harmonic_hierarchy')]
                 row['status']='executed'

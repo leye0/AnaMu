@@ -37,7 +37,7 @@ def metric(pred,gold,n):
 
 class HierarchyComparison:
     def __init__(self):
-        self.counts=Counter();self.metrics={k:Counter() for k in ('beam_best','right_branch','left_branch')}
+        self.counts=Counter();self.metrics={k:Counter() for k in ('beam_best','terminal_policy','right_branch','left_branch')}
         self.reasons=Counter();self.relations=Counter();self.examples={}
     def add(self,entry,score,symbols):
         trees=entry.get('trees') or []
@@ -65,7 +65,9 @@ class HierarchyComparison:
             self.counts['compared_symbols']+=n
             self.counts['unresolved_joins']+=best['unresolved_merges']
             self.counts['total_joins']+=n-1
-            for key,p in [('beam_best',pred),('right_branch',baseline(leaves)),('left_branch',baseline(leaves,False))]:
+            terminal=parsed['terminal_head_policy']
+            terminal_pred=predicted_spans(terminal['tree'],leaves)
+            for key,p in [('beam_best',pred),('terminal_policy',terminal_pred),('right_branch',baseline(leaves)),('left_branch',baseline(leaves,False))]:
                 self.metrics[key].update(metric(p,gold,n))
             if any(predicted_spans(a['tree'],leaves)==gold for a in parsed['alternatives']):
                 self.counts['exact_tree_in_beam']+=1
@@ -75,8 +77,11 @@ class HierarchyComparison:
                 kind=node['relation'];self.relations[kind]+=1
                 if node['dependency_distance_symbols']>1 and kind!='unresolved':
                     self.counts['supported_nonadjacent_dependencies']+=1
-                    if kind not in self.examples:
-                        self.examples[kind]={'title':entry['title'],'span_indices':node['span_indices'],
+                    match=gold.get(tuple(node['span_indices']))==leaves[node['head_index']]
+                    if match:self.counts['supported_nonadjacent_matching_labeled_span']+=1
+                    tag=kind+(':matching' if match else ':not_matching')
+                    if tag not in self.examples:
+                        self.examples[tag]={'title':entry['title'],'span_indices':node['span_indices'],
                             'head_index':node['head_index'],'head_root_pc':rows[node['head_index']]['root_pc'],
                             'dependent_direction_indices':node['dependent_direction_indices'],
                             'distance_symbols':node['dependency_distance_symbols'],
