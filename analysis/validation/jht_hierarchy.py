@@ -37,7 +37,7 @@ def metric(pred,gold,n):
 
 class HierarchyComparison:
     def __init__(self):
-        self.counts=Counter();self.metrics={k:Counter() for k in ('beam_best','terminal_policy','right_branch','left_branch')}
+        self.counts=Counter();self.metrics={k:Counter() for k in ('beam_best','terminal_policy','metric_policy','metric_terminal_policy','right_branch','left_branch')}
         self.reasons=Counter();self.relations=Counter();self.examples={}
     def add(self,entry,score,symbols):
         trees=entry.get('trees') or []
@@ -65,13 +65,21 @@ class HierarchyComparison:
             self.counts['compared_symbols']+=n
             self.counts['unresolved_joins']+=best['unresolved_merges']
             self.counts['total_joins']+=n-1
+            metric_parsed=parse_hierarchy(rows,measures=score['measures'])
+            metric_pred=predicted_spans(metric_parsed['alternatives'][0]['tree'],leaves)
+            metric_terminal_pred=predicted_spans(metric_parsed['terminal_head_policy']['tree'],leaves)
+            self.counts['metric_policy_changed_trees']+=metric_pred!=pred
             terminal=parsed['terminal_head_policy']
             terminal_pred=predicted_spans(terminal['tree'],leaves)
-            for key,p in [('beam_best',pred),('terminal_policy',terminal_pred),('right_branch',baseline(leaves)),('left_branch',baseline(leaves,False))]:
+            for key,p in [('beam_best',pred),('terminal_policy',terminal_pred),('metric_policy',metric_pred),('metric_terminal_policy',metric_terminal_pred),('right_branch',baseline(leaves)),('left_branch',baseline(leaves,False))]:
                 self.metrics[key].update(metric(p,gold,n))
             if any(predicted_spans(a['tree'],leaves)==gold for a in parsed['alternatives']):
                 self.counts['exact_tree_in_beam']+=1
             if pred==gold:self.counts['exact_best_tree']+=1
+            if metric_pred==gold:self.counts['exact_metric_tree']+=1
+            if metric_terminal_pred==gold:self.counts['exact_metric_terminal_tree']+=1
+            if metric(metric_pred,gold,n)['shared_label']>m['shared_label']:self.counts['metric_improved_labeled_groups']+=1
+            elif metric(metric_pred,gold,n)['shared_label']<m['shared_label']:self.counts['metric_reduced_labeled_groups']+=1
             def walk(node):
                 if not node['children']:return
                 kind=node['relation'];self.relations[kind]+=1
