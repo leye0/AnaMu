@@ -7,6 +7,7 @@ from fractions import Fraction
 from itertools import combinations
 from .melodic_relations import affine_parameters, matches_note, key_interval_overlap, interval_signature
 from .cp_profiles import modal_endpoint_profile
+from .written_modal_context import written_modal_context
 
 
 def _rational(x):
@@ -89,7 +90,7 @@ def _groups(relations):
     return result
 
 
-def written_section_profiles(score,minimum=4):
+def written_section_profiles(score,minimum=4,*,cadences=None):
     """Respect explicitly marked section boundaries, no automatic segmentation.
 
     Chords/overlapping or boundary-crossing events exclude a source line for
@@ -109,7 +110,7 @@ def written_section_profiles(score,minimum=4):
             lines[line]=selected
         row={'span_ticks':[lo,hi],'source_marker':markers.get(lo),'empty_lines':empty,'excluded_lines':excluded,
              'eligible_attack_counts':{line:len(ns) for line,ns in lines.items()},'proportional_pairs':[],'coherent_triples':[],
-             'modal_endpoint_evidence':None,'status':'observed'}
+             'modal_endpoint_evidence':None,'historical_modal_evidence':None,'status':'observed'}
         if len(lines)>32 or sum(map(len,lines.values()))>4096:
             row['status']='blocked_section_budget';out.append(row);continue
         for a,b in combinations(sorted(lines),2):
@@ -118,5 +119,7 @@ def written_section_profiles(score,minimum=4):
         row['coherent_triples']=_groups(row['proportional_pairs'])
         if len(lines)>=2:
             row['modal_endpoint_evidence']=modal_endpoint_profile(lines)
+            if cadences is not None:
+                row['historical_modal_evidence']=written_modal_context(lines,row['modal_endpoint_evidence'],cadences,[lo,hi])
         out.append(row)
     return out
