@@ -43,11 +43,43 @@ def dependency_readings(a,b):
     yield True,-6,'unresolved'
     yield False,-6,'unresolved'
 
-def parse_hierarchy(rows,max_symbols=MAX_SYMBOLS):
+def metric_profiles(rows,measures):
+    """Only encoded bar positions and durations; no perceived meter or hypermeter."""
+    profiles=[]
+    for row in rows:
+        a,b=row['span_ticks']
+        m=next((m for m in measures if m['span_ticks'][0]<=a<m['span_ticks'][1]),None)
+        if m is None or m['implicit']:
+            profiles.append({'level':0,'basis':'unavailable','measure_index':None})
+            continue
+        x,y=m['span_ticks']
+        n,d=m['signature']
+        # Conventional midpoint in simple quadruple meter; not inferred accent.
+        level=2 if a==x else 1 if n==4 and d==4 and 2*(a-x)==y-x else 0
+        profiles.append({'level':level,'basis':'declared_metric_grid','measure_index':m['measure_index'],
+                         'onset_tick':a,'duration_ticks':b-a})
+    return profiles
+
+def metric_adjustment(profiles,start,split,end,head,dep,kind):
+    if kind=='unresolved':return 0
+    # A stronger-position dependency can still be musically appropriate.
+    # Prefer a strong head, and a bar boundary at large constituent splits.
+    # Scale by span length: a uniform bonus per split would cancel globally.
+    a,b=profiles[head],profiles[dep]
+    if a['basis']=='unavailable' or b['basis']=='unavailable':return 0
+    head_bonus=2*(a['level']-b['level'])
+    boundary=profiles[split]
+    cut_bonus=0
+    if boundary['basis']!='unavailable' and boundary['level']==2:
+        cut_bonus=min(5,(end-start-2)//2)
+    return head_bonus+cut_bonus
+
+def parse_hierarchy(rows,max_symbols=MAX_SYMBOLS,measures=None):
     n=len(rows)
     if n<2:return {'status':'insufficient_symbols','symbol_count':n,'alternatives':[]}
     if n>max_symbols:return {'status':'blocked_symbol_budget','symbol_count':n,'alternatives':[]}
     edges={(i,j):list(dependency_readings(rows[i],rows[j])) for i in range(n) for j in range(i+1,n)}
+    profiles=metric_profiles(rows,measures) if measures is not None else None
     chart={(i,i+1):[State(0,i,0,(i,))] for i in range(n)}
     terminal_state=None
     for size in range(2,n+1):
@@ -62,6 +94,7 @@ def parse_hierarchy(rows,max_symbols=MAX_SYMBOLS):
                             dep=l.head if right else r.head
                             # Weak preference for short dependencies, not for an annotated head.
                             score=l.score+r.score+weight*4-min(abs(head-dep)-1,4)
+                            if profiles is not None:score+=metric_adjustment(profiles,start,split,end,head,dep,kind)
                             unresolved=l.unresolved+r.unresolved+(kind=='unresolved')
                             rank=(score,-unresolved)
                             key=head
@@ -93,11 +126,21 @@ def parse_hierarchy(rows,max_symbols=MAX_SYMBOLS):
             'source_direction_indices':[r['direction_indices'] for r in rows],
             'alternatives':[render(s) for s in chart[0,n]],
             'terminal_head_policy':render(terminal_state) if terminal_state else None,
-            'beam_width':BEAM,'score_is_probability':False}
+            'beam_width':BEAM,'score_is_probability':False,
+            'policy':'declared_metric' if profiles is not None else 'harmonic_only',
+            'metric_profiles':profiles}
 
 def hierarchy_context(score,symbols):
-    return [dict(parse_hierarchy(rows),part=part,staff=staff)
-            for (part,staff),rows in normalized_scopes(symbols,score['end_tick']) if len(rows)>=2]
+    results=[]
+    for (part,staff),rows in normalized_scopes(symbols,score['end_tick']):
+        if len(rows)<2:continue
+        r=dict(parse_hierarchy(rows),part=part,staff=staff)
+        if r['alternatives']:
+            m=parse_hierarchy(rows,measures=score['measures'])
+            r['metric_policy']={'alternatives':m['alternatives'],'terminal_head_policy':m['terminal_head_policy'],
+                                'metric_profiles':m['metric_profiles']}
+        results.append(r)
+    return results
 
 def confront_phrase_hierarchy(results,phrase):
     """Co-location with H26 independent sounding-support route.
@@ -108,10 +151,10 @@ def confront_phrase_hierarchy(results,phrase):
     def overlap(a,b):return a[0]<b[1] and b[0]<a[1]
     for r in results:
         if not r['alternatives']:continue
-        links=[];cuts=set()
-        def walk(node):
+        links=[];cuts={};roles=[]
+        def walk(node,depth=0):
             if not node['children']:return
-            cuts.update(c['span_ticks'][1] for c in node['children'][:-1])
+            for c in node['children'][:-1]:cuts[c['span_ticks'][1]]=depth
             if node['relation'] in ('dominant_ordinary','dominant_tritone_substitute'):
                 mode={'major_quality':'major','minor_quality':'minor'}.get(node['head_quality'])
                 for a in phrase['arrivals']:
@@ -122,15 +165,23 @@ def confront_phrase_hierarchy(results,phrase):
                             'node_span_ticks':node['span_ticks'],'head_direction_indices':node['head_direction_indices'],
                             'dependent_direction_indices':node['dependent_direction_indices'],
                             'target_pc':a['target_pc'],'mode':mode,'status':'co_located_candidate_not_same_support'})
-            for c in node['children']:walk(c)
+            for c in node['children']:walk(c,depth+1)
         walk(r['alternatives'][0]['tree'])
         comparisons=[]
         start,end=r['span_ticks']
         for a in phrase['alternatives']:
             inside={b['tick'] for b in a['internal_boundaries'] if start<b['tick']<end}
-            comparisons.append({'policies':a['policies'],'shared_cut_ticks':sorted(inside&cuts),
-                                'phrase_cuts_not_symbol_tree_splits':sorted(inside-cuts)})
-        r['phrase_comparison']={'arrival_links':links,'boundary_comparisons':comparisons,
+            comparisons.append({'policies':a['policies'],'shared_cut_ticks':sorted(inside&cuts.keys()),
+                                'phrase_cuts_not_symbol_tree_splits':sorted(inside-cuts.keys()),
+                                'shared_cut_depths':[{'tick':t,'tree_depth':cuts[t]} for t in sorted(inside&cuts.keys())],
+                                'top_two_level_shared_cut_ticks':sorted(t for t in inside if cuts.get(t,99)<=1)})
+        for role in phrase.get('formal_roles',[]):
+            a,b=role['span_ticks']
+            if start<=a<b<=end:
+                role_cuts={t for x,y in role.get('role_windows_ticks',[]) for t in (x,y) if a<t<b}
+                roles.append({'role_id':role['id'],'relation':role['relation'],'span_ticks':[a,b],
+                              'internal_role_cut_depths':[{'tick':t,'tree_depth':cuts.get(t)} for t in sorted(role_cuts)]})
+        r['phrase_comparison']={'arrival_links':links,'boundary_comparisons':comparisons,'formal_role_comparisons':roles,
                                 'independence':'not_established'}
 
 
@@ -145,7 +196,15 @@ def summarize_hierarchies(results):
             for c in n['children']:walk(c)
     for r in results:
         if r['alternatives']:walk(r['alternatives'][0]['tree'])
+    metric_compared=0;metric_changed=0
+    for r in results:
+        m=r.get('metric_policy',{}).get('alternatives',[])
+        if m:
+            metric_compared+=1
+            metric_changed+=m[0]['tree']!=r['alternatives'][0]['tree']
     return {'scope_counts':dict(counts),'best_hypothesis_relation_counts':dict(relations),
+            'metric_policy_scopes':metric_compared,'metric_policy_changed_trees':metric_changed,
+            'formal_role_comparisons':sum(len(r.get('phrase_comparison',{}).get('formal_role_comparisons',[])) for r in results),
             'nonadjacent_supported_dependencies':long_distance,
             'phrase_arrival_links':sum(len(r.get('phrase_comparison',{}).get('arrival_links',[])) for r in results),
             'phrase_policies_compared':sum(len(r.get('phrase_comparison',{}).get('boundary_comparisons',[])) for r in results)}
