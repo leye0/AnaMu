@@ -31,12 +31,14 @@ def closure_sequences(context, spines, *, section_ticks=(), declared_center_pc=N
         tick=r['tick']; section=bisect_right(sections,tick)
         for p in r['plagal_candidates']:
             goal=p['bass']['arrival_pc']
-            prev=next((a for a in reversed(prior) if a['section']==section),None)
+            latest=next((a['tick'] for a in reversed(prior) if a['section']==section),None)
+            previous=[a for a in prior if a['section']==section and a['tick']==latest]
+            matching=[a for a in previous if a['target_pc']==goal and a['bassizans_supported']]
             witnesses=[]
-            if prev and prev['target_pc']==goal:
+            if matching:
                 for line,ns in spines.items():
                     if line==p['bass']['line']:continue
-                    w=goal_continuity(ns,prev['tick'],tick,goal)
+                    w=goal_continuity(ns,latest,tick,goal)
                     if w:
                         witnesses.append(dict(w,line=line))
             # Explicit supplied phrase boundaries are not inferred from a rest.
@@ -46,8 +48,9 @@ def closure_sequences(context, spines, *, section_ticks=(), declared_center_pc=N
             relative=None if declared_center_pc is None else (goal-declared_center_pc)%12
             result={'tick':tick,'bass_note_ids':p['bass']['note_ids'],'goal_pc':goal,
                 'boundary':boundary,'declared_center_pc':declared_center_pc,'degree_relative_to_declared_center':relative,
-                'previous_regular':prev,'continuous_goal_witnesses':witnesses,
+                'previous_regular':previous,'matching_bass_supported_regular':matching,'continuous_goal_witnesses':witnesses,
                 'supplementum_candidate':bool(witnesses and boundary!='not_established' and not p['mi_formula_indices']),
+                'competing_previous_goals':sorted({a['target_pc'] for a in previous if a['target_pc']!=goal}),
                 'independent_plagal_boundary_candidate':bool(boundary!='not_established' and not p['mi_formula_indices'] and not witnesses),
                 'mi_associated':bool(p['mi_formula_indices']),
                 'historical_function':'not_established'}
