@@ -52,6 +52,7 @@ def read_kern(path: Path, ppq=480):
     line_starts = {}
     staff_labels = []
     spine_topology = []
+    part_declarations = []
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
         if line.startswith('!!section:') and voices is not None:
             if len(set(ticks))==1:
@@ -127,6 +128,10 @@ def read_kern(path: Path, ppq=480):
             raise ValueError('Unexpected spine count at row '+str(row))
         if all(f.startswith('*') or f.startswith('!') for f in fields):
             for i, field in enumerate(fields):
+                if field.startswith(('*I"','*clef','*k[')):
+                    part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
+                                              'kind':'part_name' if field.startswith('*I"') else 'clef' if field.startswith('*clef') else 'key_signature',
+                                              'source_token':field})
                 staff = re.fullmatch(r'\*staff(\d+)', field)
                 if staff:
                     staff_labels[i] = staff[1]
@@ -228,7 +233,7 @@ def read_kern(path: Path, ppq=480):
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,
             'reading':'sic; ossia excluded; ornaments not expanded; chords not separated',
             'terminal_split_preserved':terminal_merged,'meter_regions':meters,'section_markers':sections,
-            'written_events':written_events,'line_start_ticks':line_starts,'spine_topology':spine_topology}
+            'written_events':written_events,'line_start_ticks':line_starts,'spine_topology':spine_topology,'part_declarations':part_declarations}
 
 
 def monophonic_runs(events):
