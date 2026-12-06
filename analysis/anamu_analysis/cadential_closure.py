@@ -19,12 +19,13 @@ def goal_continuity(notes, start, stop, pc):
             'kind':'same_event' if len(selected)==1 else 'contiguous_reattacks'}
 
 
-def closure_sequences(context, spines, *, section_ticks=(), declared_center_pc=None, phrase_boundary_ticks=()):
+def closure_sequences(context, spines, *, section_ticks=(), end_tick=None, declared_center_pc=None, phrase_boundary_ticks=()):
     """Compare structural hypotheses; a declared center is independent evidence."""
     if declared_center_pc is not None and declared_center_pc not in range(12):
         raise ValueError('Expected pitch-class center 0..11')
     rows=context['arrivals']
     sections=sorted(set(section_ticks))
+    end_tick=end_tick if end_tick is not None else max((n['release_tick'] for ns in spines.values() for n in ns),default=0)
     phrases=set(phrase_boundary_ticks)
     prior=[]; results=[]
     for r in rows:
@@ -45,9 +46,20 @@ def closure_sequences(context, spines, *, section_ticks=(), declared_center_pc=N
             at_phrase=tick in phrases
             final=r['terminal_arrival']; section_end=r['encoded_section_end']
             boundary='terminal' if final else 'section' if section_end else 'declared_phrase' if at_phrase else 'not_established'
+            # A final bass and an upper goal may remain through a boundary
+            # even while other parts continue their contrapuntal ornamentation.
+            boundary_tick=r['following_section_boundary_tick']
+            plateau=None
+            if boundary_tick is not None and boundary_tick>tick:
+                bass=goal_continuity(spines[p['bass']['line']],tick,boundary_tick-1,goal)
+                if bass and all(min([n['midi_key']] if n['kind']=='note' else n['midi_keys'])>=bass['key'] for ns in spines.values() for n in ns if n['onset_tick']<boundary_tick and n['release_tick']>tick):
+                    upper=[dict(w,line=line) for line,ns in spines.items() if line!=p['bass']['line'] and (w:=goal_continuity(ns,tick,boundary_tick-1,goal))]
+                    if upper:
+                        plateau={'span_ticks':[tick,boundary_tick],'bass':bass,'upper_goal_witnesses':upper,'other_voices_may_continue':True}
+                        if boundary=='not_established':boundary='terminal_goal_plateau' if boundary_tick==end_tick else 'section_goal_plateau'
             relative=None if declared_center_pc is None else (goal-declared_center_pc)%12
             result={'tick':tick,'bass_note_ids':p['bass']['note_ids'],'goal_pc':goal,
-                'boundary':boundary,'declared_center_pc':declared_center_pc,'degree_relative_to_declared_center':relative,
+                'boundary':boundary,'goal_plateau':plateau,'declared_center_pc':declared_center_pc,'degree_relative_to_declared_center':relative,
                 'previous_regular':previous,'matching_bass_supported_regular':matching,'continuous_goal_witnesses':witnesses,
                 'supplementum_candidate':bool(witnesses and boundary!='not_established' and not p['mi_formula_indices']),
                 'competing_previous_goals':sorted({a['target_pc'] for a in previous if a['target_pc']!=goal}),
