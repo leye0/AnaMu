@@ -30,6 +30,7 @@ from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
+from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import direct_transpositions, summarize_transpositions
 from .motif_metric_returns import metric_returns, summarize_metric_returns
@@ -1089,6 +1090,19 @@ def motif_family_context(features):
         limits=["explicit reference or all eligible closed-family members under a scope budget",
                 "independent date grid and conditional ordinal gap DAGs; no fixed edit-count ceiling",
                 "supplied rational time scales, supported pitch-offset segments, no inferred edit history"]))
+    if 'motif_rewrite_references' in features:
+        segmented=explicit_rewrite_scan(features['motif_rewrite_references'],runs,frames=order_frames,scanner=segmented_rewrites)
+    else:
+        segmented=family_rewrite_scan(report,runs,frames=order_frames,scanner=segmented_rewrites,
+            max_references=features.get('motif_rewrite_max_references'),
+            reference_slice=features.get('motif_segmented_rewrite_reference_slices',
+                features.get('motif_rewrite_reference_slices',{})).get('midi_key'))
+    evidence=[segmented] if segmented.get('relations') else []
+    results.append(finding("motif_family_context","motif_segmented_rewrites",
+        ["motif.segmented_rewrites"] if evidence else [],summarize_segmented(segmented),
+        [0,features["end_tick"]],candidates=evidence,
+        limits=["two or more supported local rational scales; fixed pitch sign with independent offsets",
+                "local date grids and unresolved jointures; explicit bounds and no identity inferred"]))
     for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
         ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
                                          include_order=order,include_extents=extents)

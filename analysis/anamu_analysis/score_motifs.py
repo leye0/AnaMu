@@ -4,6 +4,7 @@ from .motif_discovery import discover_families, compare_pitch_axes
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
+from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
 from .motif_sequence_paths import sequence_context, summarize_sequences
@@ -82,6 +83,16 @@ def score_motif_context(score):
                                          reference_slice=score.get('motif_rewrite_reference_slices',{}).get(report['axis']))
         result.append(observation('notated_combined_rewrites',summarize_rewrites(rewrites),
                       [rewrites] if rewrites.get('relations') else [],'motif.notated_combined_rewrites'))
+        if 'motif_rewrite_references' in score:
+            segmented=explicit_rewrite_scan(score['motif_rewrite_references'],runs,report['axis'],
+                                            frames=frames,scanner=segmented_rewrites)
+        else:
+            segmented=family_rewrite_scan(report,runs,frames=frames,scanner=segmented_rewrites,
+                max_references=score.get('motif_rewrite_max_references'),
+                reference_slice=score.get('motif_segmented_rewrite_reference_slices',
+                    score.get('motif_rewrite_reference_slices',{})).get(report['axis']))
+        result.append(observation('notated_segmented_rewrites',summarize_segmented(segmented),
+                      [segmented] if segmented.get('relations') else [],'motif.notated_segmented_rewrites'))
     for axis,order,extents in (('midi_key',True,False),('diatonic_index',True,False),('pitch_class',True,False),
                                ('midi_key',False,True),('diatonic_index',False,True)):
         ordered=discover_order_extents(runs,axis,minimum,maximum,permutation_max=max(minimum,12),
@@ -114,11 +125,13 @@ def score_motif_context(score):
     return result
 
 
-def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_slices=None):
+def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_slices=None,segmented_rewrite_reference_slices=None):
     score=read_kern(path)
     score.update(motif_min_attacks=min_attacks,motif_max_attacks=max_attacks)
     if rewrite_reference_slices is not None:
         score['motif_rewrite_reference_slices']=rewrite_reference_slices
+    if segmented_rewrite_reference_slices is not None:
+        score['motif_segmented_rewrite_reference_slices']=segmented_rewrite_reference_slices
     observations=score_motif_context(score)
     for i,o in enumerate(observations):
         o['id']=f'observation:{i:06d}'
@@ -141,4 +154,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_sli
                        'rhythmic_permutations':next(o['observed'] for o in observations if o['kind']=='notated_rhythmic_permutations'),
                        'boundary_extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_boundary_extent_alternatives'},
                        'combined_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_combined_rewrites'},
+                       'segmented_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_segmented_rewrites'},
                        'complete_piece_analysis':False}}
