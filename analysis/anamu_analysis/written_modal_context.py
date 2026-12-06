@@ -84,7 +84,7 @@ def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=Non
         if system=='eight' and natural_letter in (0,5):continue
         # Match the written spelling of a final from an actual endpoint or cadence.
         evidence=[notes[r['last_note_id']] for r in finals[pc]]
-        evidence.extend(notes[uid] for g in goals[pc] for uid in g['target_note_ids'])
+        evidence.extend(notes[uid] for g in goals.get(pc,[]) for uid in g['target_note_ids'])
         spellings=sorted({n['diatonic_index']%7 for n in evidence})
         ranges=[]
         for line,ns in sorted(lines.items()):
@@ -114,10 +114,10 @@ def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=Non
             'outside_cadential_approach_note_ids':[uid for uid in c['outside_note_ids'] if cadential_notes[uid]],
             'endpoint_note_ids':[r['last_note_id'] for r in finals[pc]],
             'boundary_endpoint_note_ids':[r['last_note_id'] for r in finals[pc] if r['ends_at_scope_boundary']],
-            'cadential_goals':goals[pc],'plagal_bass_goals':bass_goals[pc],
-            'goal_hierarchy_relative_to_center':[{'interval_pc':(k-pc)%12,'formula_count':len(v),'distinct_dates':len({g['tick'] for g in v})} for k,v in sorted(goals.items())],
+            'cadential_goals':goals.get(pc,[]),'plagal_bass_goals':bass_goals.get(pc,[]),
+            'goal_hierarchy_relative_to_center':[{'interval_pc':(k-pc)%12,'formula_count':len(v),'distinct_dates':len({g['tick'] for g in v})} for k,v in sorted(goals.items()) if v],
             'written_final_letters':spellings,'line_ranges':ranges})
     return {'span_ticks':list(span),'system':system,'declared_tenor':declared_tenor,
         'line_profiles':per_line,'written_inflections':inflections,'candidates':candidates,
-        'observed_cadential_goal_counts':{str(k):len(v) for k,v in sorted(goals.items())},
+        'observed_cadential_goal_counts':{str(k):len(v) for k,v in sorted(goals.items()) if v},
         'historical_mode':'not_established','historical_ficta':'not_established'}
