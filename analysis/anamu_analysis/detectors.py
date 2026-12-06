@@ -75,7 +75,8 @@ from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
-from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy
+from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
+from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -1626,6 +1627,15 @@ def score_notation_context(report):
             limits=["symbolic backbone is not certified genre, chorus, or harmonic function",
                     "blue degree pitch classes do not establish blue-note intonation"]))
     hierarchies = hierarchy_context(score,symbols)
+    declared_resolutions = declared_resolution_context(score,symbols)
+    attach_resolution_evidence(hierarchies,declared_resolutions)
+    if declared_resolutions:
+        result.append(finding("score_notation_context","declared_resolution_evidence",
+            ["harmony.written_symbol_context","harmony.jazz_guide_arrivals"],
+            dict(summarize_declared_resolutions(declared_resolutions),coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),[0,score["end_tick"]],
+            candidates=declared_resolutions,limits=["singleton written line only; accompaniment and voicing not established",
+                "nonadjacent structural dependencies do not imply voice-leading"]))
     if hierarchies:
         result.append(finding("score_notation_context","declared_harmonic_hierarchy",
             ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
