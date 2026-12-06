@@ -1,5 +1,5 @@
 {
-  "purpose": "A07.a : D.S. authentique et compression sans perte de mesures identiques du corpus MusicXML. Correction du nettoyage littéral des barres et de l'anacrouse.",
+  "purpose": "A07.a : D.S. authentique et compression sans perte de mesures identiques du corpus MusicXML. Correction du nettoyage littéral des barres et de l'anacrouse. Suppression du suffixe dupliqué lors de l'édition.",
   "cases": [
     {
       "id": "handel-final-reprises",
