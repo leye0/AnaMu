@@ -1,4 +1,4 @@
-"""Musical execution on the pinned BWV 848 score and existing source MIDI."""
+"""Musical execution on the pinned BWV 848 score (complete source score)."""
 from hashlib import sha1
 from pathlib import Path
 from tempfile import TemporaryDirectory
