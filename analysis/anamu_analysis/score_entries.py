@@ -11,7 +11,7 @@ from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
 from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
-from .score_counterpoint_report import suspension_observation, _written_metric_signatures
+from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
@@ -197,6 +197,7 @@ def score_entry_context(features):
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
     observations.append(suspension_observation(features,counterpoint))
+    observations.extend(modal_section_observations(features,counterpoint))
     return observations
 
 
