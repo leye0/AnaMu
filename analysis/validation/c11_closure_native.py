@@ -72,10 +72,16 @@ byrd=[
 ]
 # Morley no.31: last minim and final semibreve, four explicit voices.
 morley=[['2D','2A','2d','2f'],['1AA','1A','1c#','1e']]
+# Byrd ex14, Kyrie mm24-25: bass, tenor secundus, superius and altus.
+# The independent D center is supplied by Long's account of the whole Mass,
+# not deduced from this A-ending excerpt.
+kyrie=[['0D','0A','0a','2.f'],['.','.','.','4e'],['.','.','.','4d'],['.','.','.','4e'],['.','.','.','[2f'],
+       ['0AA','0A','0a','2f]'],['.','.','.','4e'],['.','.','.','4d'],['.','.','.','1e']]
 with TemporaryDirectory() as tmp:
-    for label,rows in [('Byrd ex11 three-part projection',byrd),('Morley ex8 no31 ending projection',morley)]:
+    for label,rows,center in [('Byrd ex11 three-part projection',byrd,9),('Morley ex8 no31 ending projection',morley,None),
+                              ('Byrd ex14 Kyrie mm24-25 four-part projection',kyrie,2)]:
         # Byrd fourth staff is bass-clef: B3,A3,D3,F3,E3,D3,E3, not octave up.
-        if label.startswith('Byrd'):
+        if label.startswith('Byrd ex11'):
             rows=[list(row) for row in rows]
             for row in rows:
                 token=row[1]
@@ -88,6 +94,8 @@ with TemporaryDirectory() as tmp:
         report=analyse_counterpoint_score(path)
         rel=next(o['candidate_interpretations'][0] for o in report['observations'] if o['kind']=='written_counterpoint_in_entry_context')
         net=rel['modal_cadence_context']
+        from anamu_analysis.cadential_closure import closure_sequences
+        closures=closure_sequences(net,report['score']['spines'],end_tick=report['score']['end_tick'],declared_center_pc=center)
         emit({'historical_projection':label,'sha256':report['score']['sha256'],'end_tick':report['score']['end_tick'],
               'formulas':net['formula_counts'],'bassizans':net['bassizans_counts'],
-              'closures':net['closure_sequences'],'scope':'selected voices / excerpt only; source interpretation external'})
+              'closures':closures,'scope':'selected voices / excerpt only; source interpretation external'})
