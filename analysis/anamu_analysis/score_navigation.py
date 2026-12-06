@@ -195,7 +195,10 @@ def read_lily_global(path):
             or re.fullmatch(r'\\bar "\|[.|]"',line)):
             continue
         line=re.sub(r"\\tag #'with-breaks \\break$","",line).strip()
-        line=re.sub(r'\s*\\bar "\|[.|]"
+        line=re.sub(r'\s*\\bar "\|[.|]"'+"$","",line).strip()
+        if not line:continue
+        partial=re.fullmatch(r"\\partial \d+\.* (s\d+\.*)",line)
+        if partial:line=partial[1]
         if line in (r"\scoreSegno",r"\scoreDalSegno"):
             if line==r"\scoreSegno":
                 if segno is not None:raise ValueError("Duplicate Segno")
