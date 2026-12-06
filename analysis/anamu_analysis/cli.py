@@ -76,6 +76,13 @@ def main(argv=None):
     navigation.add_argument("--format",choices=["musicxml","lily-global"],required=True)
     navigation.add_argument("--midi",type=Path)
     navigation.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/score-navigation")
+    navproj = commands.add_parser("navigation-projection", help="Audit exact repeat re-encoding of existing score")
+    navproj.add_argument("source",type=Path)
+    navproj.add_argument("midi",type=Path)
+    navproj.add_argument("--start",type=int,required=True)
+    navproj.add_argument("--length",type=int,required=True)
+    navproj.add_argument("--mode",choices=["repeat","endings","ds-coda"],required=True)
+    navproj.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/navigation-projection")
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
@@ -180,6 +187,12 @@ def main(argv=None):
                 "window_count":len(report["windows"]),"transition_count":len(report["transitions"]),
                 "comparison_count":len(report["comparisons"]),"paired_window_count":len(report["paired_windows"]),
                 "midi_clock_status":report["midi_clock_projection"]["status"] if report["midi_clock_projection"] else None},indent=2))
+        elif args.command == "navigation-projection":
+            from .navigation_projection import audit_repeat_projection
+            out=output_directory(args.out,args.repo)
+            report=audit_repeat_projection(args.source,args.midi,args.start,args.length,args.mode,out)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["projection_summary"],indent=2))
         elif args.command == "score-navigation":
             from .score_navigation import read_xml_navigation,read_lily_global,midi_navigation_evidence
             report=(read_xml_navigation if args.format=="musicxml" else read_lily_global)(args.source)

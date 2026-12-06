@@ -30,6 +30,7 @@ from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
+from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import direct_transpositions, summarize_transpositions
 from .motif_metric_returns import metric_returns, summarize_metric_returns
@@ -40,6 +41,7 @@ from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .subdivision_relations import subdivision_contexts
 from .swing_relations import swing_contexts
+from .backbeat_relations import backbeat_contexts
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .accent_evidence import accent_contexts
 from .metric_displacement import displacement_observations, ornament_metric_context
@@ -73,6 +75,7 @@ from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support
 from .phrase_relations import phrase_windows
@@ -905,6 +908,13 @@ def rhythmic_context(features):
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
                 "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
                 "no perceived groove, intention or formal resolution inferred"]))
+    for relation in backbeat_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing","rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["explicit complete 4/4 and GM1 snare commands; strict same-source velocity tier",
+                "cyclic phase alternatives and ordered offsets are not inferred motion across a barline",
+                "subdivision, kick, dynamics, clock and backbeat support are independent",
+                "no perceptual meter, style, tension or expressive intention inferred"]))
     for relation in translation_contexts(features):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
             relation, relation["span_ticks"],
@@ -1080,6 +1090,19 @@ def motif_family_context(features):
         limits=["explicit reference or all eligible closed-family members under a scope budget",
                 "independent date grid and conditional ordinal gap DAGs; no fixed edit-count ceiling",
                 "supplied rational time scales, supported pitch-offset segments, no inferred edit history"]))
+    if 'motif_rewrite_references' in features:
+        segmented=explicit_rewrite_scan(features['motif_rewrite_references'],runs,frames=order_frames,scanner=segmented_rewrites)
+    else:
+        segmented=family_rewrite_scan(report,runs,frames=order_frames,scanner=segmented_rewrites,
+            max_references=features.get('motif_rewrite_max_references'),
+            reference_slice=features.get('motif_segmented_rewrite_reference_slices',
+                features.get('motif_rewrite_reference_slices',{})).get('midi_key'))
+    evidence=[segmented] if segmented.get('relations') else []
+    results.append(finding("motif_family_context","motif_segmented_rewrites",
+        ["motif.segmented_rewrites"] if evidence else [],summarize_segmented(segmented),
+        [0,features["end_tick"]],candidates=evidence,
+        limits=["two or more supported local rational scales; fixed pitch sign with independent offsets",
+                "local date grids and unresolved jointures; explicit bounds and no identity inferred"]))
     for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
         ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
                                          include_order=order,include_extents=extents)
@@ -1602,6 +1625,16 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=idioms,
             limits=["symbolic backbone is not certified genre, chorus, or harmonic function",
                     "blue degree pitch classes do not establish blue-note intonation"]))
+    hierarchies = hierarchy_context(score,symbols)
+    if hierarchies:
+        result.append(finding("score_notation_context","declared_harmonic_hierarchy",
+            ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
+            dict(summarize_hierarchies(hierarchies),coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=hierarchies,
+            limits=["heuristic bounded beam, not expert tree or certified phrase segmentation",
+                    "unresolved joins are not harmonic evidence; alternatives are pruned",
+                    "declared roots do not establish sounding voicings"]))
     written_harmony = written_harmonic_evidence(report)
     if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
@@ -1635,6 +1668,12 @@ def score_notation_context(report):
         {n["id"]:n["concert_pitch"]["key"] for n in pitched},
         score["ticks_per_quarter"],"score_ticks",
         list(written_phrase_roles(score,reduction_frames,SCALES)), [0,score["end_tick"]]))
+    phrase = next((f for f in result if f['kind']=='harmonic_phrase_hierarchy'),None)
+    declared = next((f for f in result if f['kind']=='declared_harmonic_hierarchy'),None)
+    if phrase and declared:
+        confront_phrase_hierarchy(hierarchies,phrase['candidate_interpretations'][0])
+        declared['observed'].update(summarize_hierarchies(hierarchies))
+        declared['concept_ids'].append('form.written_harmonic_phrase_hierarchy')
     for row in report.get("six_four_contexts", []):
         result.append(finding("score_notation_context","notated_six_four_context",
             ["harmony.notated_six_four_context"],{k:v for k,v in row.items() if k!="candidates"},

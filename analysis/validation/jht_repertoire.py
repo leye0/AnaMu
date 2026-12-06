@@ -9,6 +9,7 @@ import urllib.request
 from collections import Counter
 from anamu_analysis.jazz_grid_io import jht_grid
 from anamu_analysis.jazz_idioms import jazz_idiom_context
+from jht_hierarchy import HierarchyComparison
 
 REV='26ec6170939054f08ba1b63db44712636d0d1db3'
 BLOB='be331f050cdbaf87c18fa900ad0d7ec2cfa84327'
@@ -23,6 +24,7 @@ def run_jht():
     if not isinstance(data,list):
         raise ValueError('unexpected JHT container')
     counts=Counter();rejected=Counter();unsupported=Counter();witnesses={}
+    hierarchy=HierarchyComparison()
     routes=Counter();boundary=Counter();accepted=0;chords=0
     def witness(tag,e,row):
         if tag in witnesses:return
@@ -41,6 +43,7 @@ def run_jht():
         except (KeyError,TypeError,ValueError) as ex:
             rejected[str(ex)]+=1;continue
         accepted+=1;chords+=len(symbols)
+        hierarchy.add(e,score,symbols)
         unsupported.update(s['declaration']['source_symbol'] for s in symbols if s['declaration']['status']!='interpreted_declared_symbol')
         rows=jazz_idiom_context(score,symbols,source='JHT_annotated_grid')
         counts.update(r['kind'] for r in rows)
@@ -80,4 +83,5 @@ def run_jht():
             'chord_annotations':chords,'unsupported_symbols':dict(unsupported),
             'kind_counts':dict(counts),'route_counts':dict(routes),
             'boundary_comparison':dict(boundary),'witnesses':witnesses,
+            'hierarchy_comparison':hierarchy.summary(),
             'scope':'symbolic grid only; no melody, audio or independent voicing evidence'}

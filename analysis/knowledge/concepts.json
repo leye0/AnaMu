@@ -1315,7 +1315,7 @@
     {
       "id": "rhythm.interlayer_timing",
       "name": "Placement relatif, déplacements différentiels et retours temporels",
-      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver coïncidences, cases partagées et correspondances ordonnées partielles avec alternatives et exclusions et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel; identifier les classes de translation, les déformations d'intervalles et les différences entre repère métrique, repère de couche et horloge physique.",
+      "definition": "Comparer des dates d'attaque par couche et par fenêtre explicite, conserver coïncidences, cases partagées et correspondances ordonnées partielles avec alternatives et exclusions et distinguer les translations communes, différentielles ou non uniformes ainsi que les retours exacts du profil temporel; identifier les classes de translation, les déformations d'intervalles et les différences entre repère métrique, repère de couche et horloge physique; distinguer les déplacements et retours des appuis dominants de caisse claire indépendamment de la densité, de la dynamique, du kick et des subdivisions.",
       "question": "Quels écarts se conservent entre couches malgré un déplacement par rapport à la mesure, quels écarts changent, et quand un ancien placement revient-il ?",
       "requires": [
         "midi"
@@ -1340,7 +1340,7 @@
       "limits": [
         "Mesures complètes explicites; appariement ordinal historique à nombre de dates égal, appariement partiel monotone par bornes de 1/8 et 1/4 de noire, maximisation de cardinalité avec ou sans minimisation de distance. Arêtes possibles/forcées et dates éventuellement non appariées conservées.",
         "Les translations intégrales exigent mêmes couches et multiplicités ordonnées, au moins deux dates par couche; les sous-ensembles comparables et hypothèses de recouvrement translaté partiel restent distincts. La référence initiale est la première mesure disponible du segment, pas un groove normal présumé. Les classes en ticks et en temps physique restent indépendantes; les inventaires de hauteur, vélocité et durée sont comparés séparément.",
-        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; le nouveau profil sépare les touches brutes du canal 9 sans présumer d'instrument; le contexte de hauteurs et tenues est limité à GM1 déclaré et aux appariements de touches fiables. Les mouvements locaux entre attaques singleton ne prouvent pas une voix ni un geste. Aucun lien causal ni jugement de qualité."
+        "Le retour porte sur les dates et multiplicités, pas sur les hauteurs, vélocités, durées, gestes ou perception; le nouveau profil sépare les touches brutes du canal 9 sans présumer d'instrument; le contexte de hauteurs et tenues est limité à GM1 déclaré et aux appariements de touches fiables. Les mouvements locaux entre attaques singleton ne prouvent pas une voix ni un geste. Les appuis de caisse claire GM1 en 4/4 complet sont conditionnels aux positions exclusives ou à une séparation stricte des vélocités de la même source. Les paires à deux noires, l'inversion 1/3 et le demi-temps 3 sont des lectures de géométrie; les déplacements cycliques gardent les directions équivalentes. Un retour d'appuis n'implique pas un retour des commandes, du contexte ni du mètre perçu. Aucun lien causal ni jugement de qualité."
       ],
       "detectors": [
         "rhythmic_context"
@@ -8070,6 +8070,105 @@
       "distinguish_from": [
         "harmony.altered_dominant_tension_context",
         "harmony.notated_enharmonic_context"
+      ]
+    },
+    {
+      "id": "motif.segmented_rewrites",
+      "name": "Réécritures motiviques à plusieurs rapports temporels",
+      "definition": "Chaînes ordonnées de blocs affines étayés par plusieurs appuis de hauteur et de date, dont les rapports temporels diffèrent et dont la grille locale ou les jointures contiennent du matériau résiduel. Les omissions, ajouts, substitutions, frontières et lacunes non résolues restent distincts.",
+      "question": "Quels blocs de proportions temporelles distinctes survivent à une réécriture, et quelles attaques ne sont pas expliquées par leurs appuis ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.combined_rewrites",
+        "motif.piecewise_transformations"
+      ],
+      "distinguish_from": [
+        "motif.combined_rewrites",
+        "motif.piecewise_transformations"
+      ],
+      "limits": [
+        "Rapports temporels rationnels positifs fournis (1/2, 1, 2 par défaut), signe de hauteur constant, offsets et origines indépendants par bloc. Minimum trois appuis non constants et deux rapports distincts.",
+        "Toutes les sous-listes contiguës d'appuis conjoints d'une même carte locale ; toutes les chaînes ordonnées de deux à trois blocs par défaut, avec au plus un appui commun par jointure ; couverture minimale de moitié du modèle et du noyau réponse.",
+        "Grilles de dates, omissions, ajouts, substitutions et résidus de jointure séparés ; pas de loi de temps interpolée entre blocs. Frontières non couvertes du modèle non résolues, étendue de réponse limitée au noyau d'appuis.",
+        "Gates indépendantes, indices de tranches verticales aux appuis et jointures, nombres de chemins ordinaux minimaux conditionnels. Aucun jugement d'identité ou de fonction musicale.",
+        "Budgets propres de travail, blocs, relations et preuves ; plages explicites via adaptateur familial. Le blocage ne constitue pas une absence musicale."
+      ]
+    },
+    {
+      "id": "motif.notated_segmented_rewrites",
+      "name": "Réécritures notées à plusieurs rapports temporels",
+      "definition": "Chaînes ordonnées de blocs affines étayés par plusieurs appuis de hauteur et de date, dont les rapports temporels diffèrent et dont la grille locale ou les jointures contiennent du matériau résiduel. Les omissions, ajouts, substitutions, frontières et lacunes non résolues restent distincts.",
+      "question": "Quels blocs de proportions temporelles distinctes survivent à une réécriture, et quelles attaques ne sont pas expliquées par leurs appuis ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 1 — Économie des moyens et continuité motivique",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Apprentissage 2 — Rythme et densification de la texture",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — inversion et fins modifiées dans BWV 851",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_motif_context",
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_combined_rewrites",
+        "motif.notated_piecewise_transformations"
+      ],
+      "distinguish_from": [
+        "motif.notated_combined_rewrites",
+        "motif.notated_piecewise_transformations"
+      ],
+      "limits": [
+        "Rapports temporels rationnels positifs fournis (1/2, 1, 2 par défaut), signe de hauteur constant, offsets et origines indépendants par bloc. Minimum trois appuis non constants et deux rapports distincts.",
+        "Toutes les sous-listes contiguës d'appuis conjoints d'une même carte locale ; toutes les chaînes ordonnées de deux à trois blocs par défaut, avec au plus un appui commun par jointure ; couverture minimale de moitié du modèle et du noyau réponse.",
+        "Grilles de dates, omissions, ajouts, substitutions et résidus de jointure séparés ; pas de loi de temps interpolée entre blocs. Frontières non couvertes du modèle non résolues, étendue de réponse limitée au noyau d'appuis.",
+        "Gates indépendantes, indices de tranches verticales aux appuis et jointures, nombres de chemins ordinaux minimaux conditionnels. Aucun jugement d'identité ou de fonction musicale.",
+        "Budgets propres de travail, blocs, relations et preuves ; plages explicites via adaptateur familial. Le blocage ne constitue pas une absence musicale."
       ]
     }
   ]
