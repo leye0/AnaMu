@@ -51,3 +51,43 @@ with TemporaryDirectory() as tmp:
                     'internal_plagal':[brief(r) for r in rows if r['plagal_candidates'] and not r['terminal_arrival'] and not r['encoded_section_end']][:1]}})
         except (OSError,ValueError) as exc:
             emit({'case':name,'status':'blocked','reason':str(exc)})
+
+# Selected source voices transcribed from Long (2022), examples PDF pp. 5,7.
+# These are analytical projections of historical excerpts, not new exercises.
+# Byrd: final half of m98, then mm99-102; outer voices and fourth staff.
+# Durations before the window are clipped. The omitted parts are NOT inferred.
+byrd=[
+    ['2E','2b','2g#'],
+    ['0AA','0a','0a'],
+    ['2r','1r','1.a'],
+    ['1D','2r','.'],
+    ['2C#','[2a','2a'],
+    ['0D','2a]','0a'],
+    ['.','2d','.'],
+    ['.','[1f','.'],
+    ['0AA','2f]','0a'],
+    ['.','4e','.'],
+    ['.','4d','.'],
+    ['.','1e','.'],
+]
+# Morley no.31: last minim and final semibreve, four explicit voices.
+morley=[['2D','2A','2d','2f'],['1AA','1A','1c#','1e']]
+with TemporaryDirectory() as tmp:
+    for label,rows in [('Byrd ex11 three-part projection',byrd),('Morley ex8 no31 ending projection',morley)]:
+        # Byrd fourth staff is bass-clef: B3,A3,D3,F3,E3,D3,E3, not octave up.
+        if label.startswith('Byrd'):
+            rows=[list(row) for row in rows]
+            for row in rows:
+                token=row[1]
+                if token!='.':
+                    row[1]=''.join(c.upper() if c in 'abcdefg' else c for c in token)
+        n=len(rows[0])
+        raw=('\t'.join(['**kern']*n)+'\n'+'\n'.join('\t'.join(row) for row in rows)+'\n'+'\t'.join(['*-']*n)+'\n')
+        path=Path(tmp)/'excerpt.krn'
+        path.write_text(raw)
+        report=analyse_counterpoint_score(path)
+        rel=next(o['candidate_interpretations'][0] for o in report['observations'] if o['kind']=='written_counterpoint_in_entry_context')
+        net=rel['modal_cadence_context']
+        emit({'historical_projection':label,'sha256':report['score']['sha256'],'end_tick':report['score']['end_tick'],
+              'formulas':net['formula_counts'],'bassizans':net['bassizans_counts'],
+              'closures':net['closure_sequences'],'scope':'selected voices / excerpt only; source interpretation external'})
