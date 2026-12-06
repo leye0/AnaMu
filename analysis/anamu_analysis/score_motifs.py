@@ -5,6 +5,9 @@ from .motif_family_variants import bridge_families, summarize_bridges, has_bridg
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
+from .motif_reduction import reduction_graphs, summarize_reduction
+from .score_counterpoint_report import _written_metric_signatures
+from .contrapuntal_relations import grid_position
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
 from .motif_sequence_paths import sequence_context, summarize_sequences
@@ -74,6 +77,12 @@ def score_motif_context(score):
                       [piecewise] if piecewise.get('relations') else [],'motif.notated_piecewise_transformations'))
     frames=written_frames(score['spines'])
     arrival_ticks=[frames[a['arrival_index']]['span'][0] for a in cadential_arrivals(frames)]
+    signatures=_written_metric_signatures(score)
+    for basis in ('chromatic','written'):
+        reduction=reduction_graphs(runs,basis=basis,frames=frames,
+            metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures))
+        result.append(observation('notated_motif_reduction_alternatives',summarize_reduction(reduction),
+                      [reduction] if reduction.get('graphs') else [],'motif.notated_reduction_alternatives'))
     for report in reports:
         if 'motif_rewrite_references' in score:
             rewrites=explicit_rewrite_scan(score['motif_rewrite_references'],runs,report['axis'],frames=frames)
@@ -155,4 +164,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_sli
                        'boundary_extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_boundary_extent_alternatives'},
                        'combined_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_combined_rewrites'},
                        'segmented_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_segmented_rewrites'},
+                       'motif_reduction_alternatives':{o['observed']['basis']:o['observed'] for o in observations if o['kind']=='notated_motif_reduction_alternatives'},
                        'complete_piece_analysis':False}}

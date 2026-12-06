@@ -31,6 +31,7 @@ from .motif_family_variants import bridge_families, summarize_bridges, has_bridg
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
+from .motif_reduction import reduction_graphs, summarize_reduction
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import direct_transpositions, summarize_transpositions
 from .motif_metric_returns import metric_returns, summarize_metric_returns
@@ -1078,6 +1079,21 @@ def motif_family_context(features):
     order_segments = list(pitched_segments(features))
     order_frames = [frame for segment in order_segments for frame in segment]
     order_arrivals = [segment[a['arrival_index']]['span'][0] for segment in order_segments for a in cadential_arrivals(segment)]
+    # The shared MIDI sonority frames contain unique pitches. Reconstruct
+    # multiplicities from event IDs for the per-note vertical context only.
+    reduction_notes={n['id']:n for n in features['notes']}
+    reduction_frames=[dict(f,keys=sorted(reduction_notes[u]['midi_key'] for u in f['ids'])) for f in order_frames]
+    metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],features['time_signature_events'])
+    episodes=[ep for segment in order_segments for pair,run in pair_runs(segment)
+              for ep in scan_ornament_episodes(pair,run,reduction_notes,metric_at=metric_at)]
+    reduction=reduction_graphs(runs,frames=reduction_frames,metric_at=metric_at,
+                               ornament_episodes=episodes if order_frames else None)
+    evidence=[reduction] if reduction.get('graphs') else []
+    results.append(finding("motif_family_context","motif_reduction_alternatives",
+        ["motif.reduction_alternatives"] if evidence else [],summarize_reduction(reduction),
+        [0,features["end_tick"]],candidates=evidence,
+        limits=["competing retained-note paths within monophonic runs; encoded metric and actual gates",
+                "local stepwise geometry and independent pair episode evidence; no harmonic verdict"]))
     if 'motif_rewrite_references' in features:
         rewrites=explicit_rewrite_scan(features['motif_rewrite_references'],runs,frames=order_frames)
     else:

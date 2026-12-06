@@ -8170,6 +8170,105 @@
         "Gates indépendantes, indices de tranches verticales aux appuis et jointures, nombres de chemins ordinaux minimaux conditionnels. Aucun jugement d'identité ou de fonction musicale.",
         "Budgets propres de travail, blocs, relations et preuves ; plages explicites via adaptateur familial. Le blocage ne constitue pas une absence musicale."
       ]
+    },
+    {
+      "id": "motif.reduction_alternatives",
+      "name": "Charpentes motiviques concurrentes et figuration locale",
+      "definition": "Les charpentes mélodiques concurrentes sont représentées par les chemins d'un graphe d'appuis observés. Une arête de réduction explique le matériau intérieur par un passage conjoint, une broderie ou des réattaques de hauteur identique. La géométrie, le mètre encodé, les tranches verticales et les rôles contrapuntiques restent des preuves distinctes.",
+      "question": "Quels appuis observés peuvent rester dans plusieurs réductions compatibles, quelles notes intérieures peuvent être expliquées, et que disent les preuves métriques et contrapuntiques indépendantes ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q1 — Surface et niveaux de structure : ne pas confondre durée et importance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Q3 — Embellissement local : tension de note étrangère sans changement d'harmonie",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Lignes monophoniques explicites ; toutes les arêtes adjacentes conservent la surface, les sauts de réduction couvrent jusqu'à quatre attaques intérieures par défaut, avec silence au plus un quart de l'intervalle entre attaques.",
+        "Pas de réinterprétation récursive d'une ligne déjà réduite, de note sous-entendue, de changement de graphie, d'appoggiature ou de fonction harmonique déduite. En notation, mouvement conjoint requiert aussi un degré écrit adjacent.",
+        "Tous les chemins entre extrémités du run sont représentés de manière compacte, nombre exact, longueur minimale et notes obligatoires dans ce seul contrat ; aucun choix de charpente unique.",
+        "Positions métriques, intervalles verticaux pendant toute la durée des notes et accords avec les épisodes de dissonance fournis par identifiants exacts ; absence d'un épisode n'est pas réfutation. La consonance conventionnelle n'est évaluée que strictement au-dessus de la basse.",
+        "Budgets explicites de notes, vérifications, arêtes et preuves ; absence de graphe ne signifie pas absence de structure."
+      ],
+      "requires": [
+        "midi"
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.anchor_preserving_figuration",
+        "form.local_linear_reduction"
+      ],
+      "distinguish_from": [
+        "voices.ornament",
+        "motif.combined_rewrites"
+      ]
+    },
+    {
+      "id": "motif.notated_reduction_alternatives",
+      "name": "Charpentes motiviques écrites et preuves contrapuntiques",
+      "definition": "Les charpentes mélodiques concurrentes sont représentées par les chemins d'un graphe d'appuis observés. Une arête de réduction explique le matériau intérieur par un passage conjoint, une broderie ou des réattaques de hauteur identique. La géométrie, le mètre encodé, les tranches verticales et les rôles contrapuntiques restent des preuves distinctes.",
+      "question": "Quels appuis observés peuvent rester dans plusieurs réductions compatibles, quelles notes intérieures peuvent être expliquées, et que disent les preuves métriques et contrapuntiques indépendantes ?",
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-528.md",
+          "heading": "Q1 — Surface et niveaux de structure : ne pas confondre durée et importance",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-251.md",
+          "heading": "Diminuer pour orner ou préparer la dominante",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-150.md",
+          "heading": "Q3 — Embellissement local : tension de note étrangère sans changement d'harmonie",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Transfert — le sujet change à ses extrémités dans BWV 848",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Lignes monophoniques explicites ; toutes les arêtes adjacentes conservent la surface, les sauts de réduction couvrent jusqu'à quatre attaques intérieures par défaut, avec silence au plus un quart de l'intervalle entre attaques.",
+        "Pas de réinterprétation récursive d'une ligne déjà réduite, de note sous-entendue, de changement de graphie, d'appoggiature ou de fonction harmonique déduite. En notation, mouvement conjoint requiert aussi un degré écrit adjacent.",
+        "Tous les chemins entre extrémités du run sont représentés de manière compacte, nombre exact, longueur minimale et notes obligatoires dans ce seul contrat ; aucun choix de charpente unique.",
+        "Positions métriques, intervalles verticaux pendant toute la durée des notes et accords avec les épisodes de dissonance fournis par identifiants exacts ; absence d'un épisode n'est pas réfutation. La consonance conventionnelle n'est évaluée que strictement au-dessus de la basse.",
+        "Budgets explicites de notes, vérifications, arêtes et preuves ; absence de graphe ne signifie pas absence de structure."
+      ],
+      "requires": [
+        "score"
+      ],
+      "detectors": [
+        "score_motif_context",
+        "score_entry_context"
+      ],
+      "prerequisites": [
+        "motif.notated_combined_rewrites",
+        "voices.written_interval_context"
+      ],
+      "distinguish_from": [
+        "motif.notated_segmented_rewrites",
+        "form.written_harmonic_reduction_metric"
+      ]
     }
   ]
 }
