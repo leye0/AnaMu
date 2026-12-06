@@ -24,7 +24,7 @@ def suspension_observation(features, counterpoint=None):
     chains=suspension_chain_network(counterpoint['local_suspension_links'],relation['profiles'])
     relation['suspension_chain_network']=chains
     context=counterpoint['modal_cadence_context']
-    context['closure_sequences']=closure_sequences(context,features['spines'],section_ticks=[r['tick'] for r in features.get('section_markers',[])])
+    context['closure_sequences']=closure_sequences(context,features['spines'],section_ticks=[r['tick'] for r in features.get('section_markers',[])],end_tick=features['end_tick'])
     context['suspension_evidence']=attach_suspension_evidence(context,relation)
     return {'detector':'score_counterpoint_context','detector_version':1,
             'kind':'written_four_phase_suspensions','claim_level':'conditional_structural_candidates',
