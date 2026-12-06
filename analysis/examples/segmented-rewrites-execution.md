@@ -1,0 +1,42 @@
+# M07–M08 — Réécritures à proportions temporelles non uniformes
+
+Noyau `motif_segmented_rewrites.py`, blob exécuté `7f7a0f853fd460ee3cfcc3ff97b6113ea10c604b`. Suite de [réécritures combinées](combined-rewrites-execution.md) et [indexation exacte](rewrite-index-execution.md). MUTH-304 (modifications de sujet, Beethoven op.110 m.152 et 160, distinction réattaques et vitesse uniforme), MUCO-242 (densification, continuité motivique), CM-221 (variation rythmique) motivent la séparation des preuves. Les cas Beethoven documentés ne sont pas exécutés ici.
+
+## Contrat et complétude conditionnelle
+
+Pour chaque modèle monophonique explicite ou membre de famille fermé et chaque run cible, chaque signe s et rapport p/q fourni, grouper les couples d'attaques par (q*t_cible - p*d_ref, hauteur_cible - s*hauteur_ref). Les dates relatives du modèle partent de zéro. Les couples de même carte sont strictement ordonnés sur les deux lignes puisque le rapport est positif et les dates strictement croissantes. Chaque sous-liste contiguë de ces appuis, au moins trois attaques et deux hauteurs distinctes, constitue un bloc ; tous les événements résiduels à l'intérieur restent inspectables. Aucun arrondi. Un événement partagé entre modèle et noyau de réponse invalide la comparaison.
+
+Énumérer toutes les chaînes ordonnées de deux à trois blocs par défaut (borne configurable), même signe, cartes adjacentes distinctes, chevauchement interdit sauf un appui commun aux extrémités. Au moins deux rapports temporels différents et au moins un événement non appuyé dans le noyau. Couverture minimale : moitié des attaques du modèle entier et du noyau de réponse. Les blocs ne présument pas la continuité des origines entre jointures ; même un intervalle mesuré à la jointure n'établit pas la loi temporelle entre deux blocs. Toutes les chaînes admissibles, y compris les différentes frontières de blocs, restent séparées ; ni maximalité ni score perceptif arbitraire. Le modèle est fixe, la réponse matérialisée du premier au dernier appui. Les frontières extérieures du modèle sont non résolues ; pas d'extension arbitraire de la réponse au-delà de ce noyau.
+
+Les dates appariées à l'intérieur de chaque bloc fournissent omissions (date modèle sans correspondant), ajouts (date cible sans correspondant), substitutions (date commune mais hauteur résiduelle). Les événements entre blocs sans carte étayée sont explicitement non résolus et **ne sont pas** comptés comme omissions/ajouts de grille. Appui commun compté une seule fois ; gates confrontées aux rapports de tous ses blocs. Les gaps ordinaux entre appuis donnent le coût min. max(n,m) et le nombre C(max(n,m),min(n,m)) de chemins minimaux conditionnels, pas l'histoire d'édition. Indices des tranches verticales triées par date aux appuis et jointures ; aucune fonction harmonique déduite. Les rapports temporels par défaut 1/2,1,2 sont des paramètres, pas la totalité des rationnels.
+
+Budgets séparés : 5 millions d'unités de travail, 50000 blocs, 10000 relations, 1 million d'unités de preuve. Blocage sans résultats partiels annoncés exhaustifs. Nouveau scanner indépendant dans les trois parcours (familles MIDI, familles de partition et modèles explicites du parcours d'entrées). Adaptateurs de références communs aux deux mécanismes, sans modification du scanner à rapport fixe. Plages par axe via `motif_segmented_rewrite_reference_slices`, repli sur `motif_rewrite_reference_slices` ; argument Python `segmented_rewrite_reference_slices` dans analyse_score_motifs. Aucun changement de CLI. Les rapports du scanner segmenté restent distincts.
+
+## Exécutions ciblées et vérification indépendante
+
+Deux MIDI préexistants, mido, blobs recalculés : MUCO-242/exemple.mid `d5fc583485675ca0bf23499b830d9782dbc78ce3` (46 attaques, 2 canaux), CM-221/exemple.mid `7c0df1958e99a1fc888e1013e26c273e2545057f` (14 attaques, 2 canaux). Références libres 6,8,12 attaques tous les quatre départs, 26 et 3 références, cinq rapports 1/2,2/3,1,3/2,2. Aucun découpage des silences étendus dans cet adaptateur MIDI.
+
+[BWV 851](https://github.com/humdrum-tools/bach-wtc-fugues/blob/master/kern/wtc1f06.krn), blob retourné `573e2113a30397d17acc760ec4b8b8ed22705d6e`, horloges des trois voix synchronisées à 60480 ticks, lecture indépendante des réciproques et liaisons. Transfert de la basse entière (225 attaques), empreinte FNV-1a `1d7d8931` vérifiée. Deux autres transferts n'ont pas concordé avec leurs empreintes et ont été exclus ; ni lecture native intégrale, ni preuve de contexte contrapuntique global. Blob brut de partition non recalculé. Référence : première entrée de basse, ticks 7440–10680, douze attaques. Recherche sur cette basse entière aux budgets ordinaires, trois rapports par défaut, sur deux axes. Tranches reconstruites localement à partir de la seule basse, donc pas de validation de contexte polyphonique.
+
+| Entrée | 2 blocs | 3 blocs | Appuis uniques par chaîne | Omission et ajout | Les trois différences | Appui partagé aux jointures |
+|---|---:|---:|---:|---:|---:|---:|
+| MUCO-242 chromatique | 175 | 16 | 1329 | 5 | 2 | 38 |
+| CM-221 chromatique | 0 | 0 | 0 | 0 | 0 | 0 |
+| BWV 851 basse chromatique | 69 | 1 | 465 | 14 | 12 | 0 |
+| BWV 851 basse écrite | 606 | 275 | 6671 | 85 | 58 | 69 |
+| Total | 850 | 292 | 8465 | 104 | 72 | 107 |
+
+1142 chaînes, 2576 blocs matérialisés, dont 1014 chaînes avec des différences de grille à l'intérieur d'au moins un bloc, 128 avec seulement du matériau de jointure non résolu. 285 attaques distinctes retenues. Unités de travail : MUCO 180215, CM 2214, Bach chromatique 648189, Bach écrit 4728994 ; toutes ces exécutions achevées. Budgets élargis pour les deux MIDI, non atteints. Rapports sérialisés JSON.
+
+Contrôle indépendant : partir de chaque couple d'attaques et chaque rapport, reconstruire les appuis suivants directement par date rationnelle et hauteur, sans grouper les couples par carte. Construire le graphe des compatibilités de blocs, énumérer tous ses chemins de deux ou trois blocs, filtrer par couverture, disjonction, diversité des rapports et présence de résidus. Comparer l'ensemble complet des clés (référence, run, signe, rapports, origines, offsets, couples de notes pour chaque bloc) : exactement 191/0/70/881 pour les quatre parcours, aucune clé en plus ni en moins, aucun doublon. Vérifier aussi les grilles par produit cartésien, les omissions/ajouts/substitutions, les indices de jointure, les IDs et gates ; aucune divergence.
+
+### Cas musicaux observés (pas d'identité attestée)
+
+- MUCO-242 : référence canal 0, ticks 8640–11448, réponse 2880–7416 ; signe direct, deux blocs à rapports 1 puis 2, offset chromatique 0, 4 puis 3 appuis. Trois omissions aux indices 1,3,5 ; trois ajouts 7,9,11 ; une substitution ; deux attaques cibles non résolues à la jointure (4,5). Le cours décrit la densification mais n'annote pas cette chaîne particulière. Une autre hypothèse sur ce MIDI associe 11 appuis, rapports 1/2 et 1, huit ajouts et une substitution.
+- BWV 851 basse, ticks 46080–50640 : signe direct, rapports 2 puis 1, offsets chromatiques +2 puis 0, 3 et 5 appuis. Deux omissions, quatre ajouts, deux substitutions ; deux attaques cibles de jointure non résolues.
+- BWV 851 basse, ticks 24240–27600 : trois blocs écrits de 3 appuis, rapports 1,1,1/2, offsets -2,0,-5 ; une omission, quatre ajouts et deux substitutions ; trois attaques cibles de jointure non résolues. D'autres lectures sur cette basse conservent tous les 12 appuis de référence sous deux rapports, avec deux ajouts locaux.
+- Ces hypothèses sont structurales, se recouvrent et n'établissent pas des identités de thèmes. CM-221 fournit un contre-cas sous les bornes choisies, pas une absence absolue de variation.
+
+## Limites / suite
+
+M07/M08 avancent à 98 %, estimation de chantier, non mesure de couverture perceptive. Le problème des proportions non uniformes combinées est opérationnel dans le contrat borné décrit. Restent la validation sur réécritures annotées indépendamment (frontières, jointures, contexte musical), le parcours autonome à grande échelle des chaînes segmentées et les wrappers natifs/CLI complets. Les deux autres voix de BWV 851 ne sont pas validées ici. L'énumération de toutes les chaînes peut encore bloquer ; pas de promesse de recherche exhaustive hors plages/budgets. Aucun changement du corpus, génération de musique, modification de CI ou suite de tests créée/exécutée.

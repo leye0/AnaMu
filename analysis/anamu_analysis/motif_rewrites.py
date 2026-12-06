@@ -159,7 +159,7 @@ def scan_reference_rewrites(references,runs,axis='midi_key',scales=((1,1),(1,2),
 
 
 def family_rewrite_scan(report,runs,frames=(),minimum_reference_attacks=8,max_references=None,
-                        reference_slice=None,**kwargs):
+                        reference_slice=None,scanner=scan_reference_rewrites,**kwargs):
     """All eligible closed-family members, or an explicit half-open member range.
 
     The ordered range addresses the list of eligible members in report order.
@@ -180,11 +180,11 @@ def family_rewrite_scan(report,runs,frames=(),minimum_reference_attacks=8,max_re
     if max_references is not None and stop-start>max_references:
         return dict(scope,status='blocked',reason='reference_scope_budget',axis=report['axis'],reference_count=stop-start)
     refs=[dict(id=f"family:{fid}:{i}",notes=[by_id[u] for u in m['note_ids']]) for fid,i,m in members[start:stop]]
-    result=scan_reference_rewrites(refs,runs,report['axis'],frames=frames,**kwargs)
+    result=scanner(refs,runs,report['axis'],frames=frames,**kwargs)
     return dict(result,**scope,reference_scope_complete=result['status']=='observed' and start==0 and stop==count)
 
 
-def explicit_rewrite_scan(specifications,runs,axis='midi_key',frames=(),**kwargs):
+def explicit_rewrite_scan(specifications,runs,axis='midi_key',frames=(),scanner=scan_reference_rewrites,**kwargs):
     """Resolve caller-proposed reference bounds by exact contiguous note IDs."""
     runs=list(runs);specifications=list(specifications)
     refs=[];index={}
@@ -199,7 +199,7 @@ def explicit_rewrite_scan(specifications,runs,axis='midi_key',frames=(),**kwargs
         ri,i=index[ids[0]];ns=runs[ri][1][i:i+len(ids)]
         if [n['id'] for n in ns]!=ids:return dict(status='blocked',reason='noncontiguous_reference_boundary',axis=axis)
         refs.append(dict(id=spec['id'],notes=ns))
-    return scan_reference_rewrites(refs,runs,axis,frames=frames,**kwargs)
+    return scanner(refs,runs,axis,frames=frames,**kwargs)
 
 
 def summarize_rewrites(report):
