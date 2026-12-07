@@ -16,6 +16,7 @@ import zipfile
 from collections import Counter
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
+from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
 from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from anamu_analysis.detectors import score_notation_context
 
@@ -41,6 +42,15 @@ EWLD=[
     ('after-youve-gone',"dataset/Henry_Creamer-Turner_Layton/After_You've_Gone/After_You've_Gone.mxl",'9b32bd1281d516694fc084321aa68ba76173074b'),
     ('misbehavin',"dataset/Andy_Razaf-Fats_Waller-Harry_Brooks/Ain't_Misbehavin'/Ain't_Misbehavin'.mxl",'8ec9e9bc757110ef5796c2261a554d23e5996b56'),
     ('i-got-rhythm','dataset/George_Gershwin-Ira_Gershwin/I_Got_Rhythm/I_Got_Rhythm.mxl','8c4c5380dcda75be54ab6a51dfb3cd178b622b54'),
+    ("tin-roof-blues","dataset/Ben_Pollack-George_Brunies-Leon_Roppolo-Mel_Stitzel-Paul_Mares-Walter_Melrose/Tin_Roof_Blues/Tin_Roof_Blues.mxl","b8d1bd39a440b5de81df5fbce4a74a821d533bff"),
+    ("see-see-rider","dataset/Lena_Arent-Ma_Rainey/See_See_Rider_Blues/See_See_Rider_Blues.mxl","df6ddb9b57051786524d1b45cb0ac8a204ea58e0"),
+    ("trouble-in-mind","dataset/Richard_M._Jones/Trouble_in_Mind_Blues/Trouble_in_Mind_Blues.mxl","a4bedb23c5420f26b143cfa5b6f134a51e250bfa"),
+    ("lady-be-good","dataset/George_Gershwin-Ira_Gershwin/Oh,_Lady_Be_Good!/Oh,_Lady_Be_Good!.mxl","58319dc1bda1e9bd311e04e7b4101f036e94bd75"),
+    ("dinah","dataset/Harry_Akst-Joe_Young-Sam_Lewis/Dinah/Dinah.mxl","9edadcf9a1f844877b3ad9c4dbea1c85ded4badb"),
+    ("squeeze-me","dataset/Clarence_Williams-Fats_Waller/Squeeze_Me/Squeeze_Me.mxl","df6860936a91f37ac5104b583a5eff359a8d581f"),
+    ("nobody-knows","dataset/Jimmie_Cox/Nobody_Knows_You_When_You're_down_and_Out/Nobody_Knows_You_When_You're_down_and_Out.mxl","5bfa2879e88620fb7a912c01a1a1691d5b6aedd9"),
+    ("fascinating-rhythm","dataset/George_Gershwin-Ira_Gershwin/Fascinating_Rhythm/Fascinating_Rhythm.mxl","7ab3a11da07606d70cafff6a0fb40f99d6b98864"),
+    ("black-and-blue","dataset/Andy_Razaf-Fats_Waller-Harry_Brooks/(What_Did_I_Do_to_Be_So)_Black_and_Blue?/(What_Did_I_Do_to_Be_So)_Black_and_Blue?.mxl","14a70f4adb91ecedf97de8b7fec0c07282f489c0"),
 ]
 from urllib.parse import quote
 def load(path,blob,repo,revision):
@@ -100,6 +110,8 @@ def main():
                 row['written_attacks']=sum(n['attack'] for n in report['score']['notes'])
                 row['frames']=len(report['pitched_frames'])
                 row['symbols']=summarize_symbols(symbols)
+                row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
+                # Preserve written phase and turnaround alternatives in the existing musical run.
                 row['written_harmony']=summarize_written_harmony(written)
                 ds=[]
                 for d in written['dominant_readings']:
@@ -117,12 +129,23 @@ def main():
                 # Exercise full written detector on modest source scores.
                 if len(report['pitched_frames'])<=500:
                     findings=score_notation_context(report)
+                    row['hierarchies']=[f['observed'] for f in findings if f['kind']=='declared_harmonic_hierarchy']
+                    row['declared_resolutions']=[f['observed'] for f in findings if f['kind']=='declared_resolution_evidence']
+                    row['phrase_hierarchy_links']=[link for f in findings if f['kind']=='declared_harmonic_hierarchy' for h in f['candidate_interpretations'] for link in h.get('phrase_comparison',{}).get('arrival_links',[])][:5]
                     row['integrated_kinds']=[f['kind'] for f in findings if f['kind'] in
-                      ('declared_harmony_symbols','written_harmonic_evidence')]
+                      ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms','declared_harmonic_hierarchy','declared_resolution_evidence')]
                 row['status']='executed'
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
+    # Re-examine written and annotated-grid routes with independent metric policy.
+    from jht_repertoire import run_jht
+    try:
+        jht=run_jht()
+        print('JHT_SUMMARY '+json.dumps(jht,ensure_ascii=False),flush=True)
+        (out/'jht-summary.json').write_text(json.dumps(jht,ensure_ascii=False,indent=2))
+    except Exception as e:
+        print('JHT_ABSTENTION '+type(e).__name__+': '+str(e),flush=True)
     (out/'execution.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):
         raise SystemExit('No musical symbol witness available')
