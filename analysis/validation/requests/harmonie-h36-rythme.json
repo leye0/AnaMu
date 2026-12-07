@@ -1,5 +1,5 @@
 {
-  "purpose": "H36/H28 : parcours natif intégré, durée des collections et arrivées, réattaques et géométrie métrique ; œuvres et exemples existants, aucun test",
+  "purpose": "H36/H28 : parcours natif intégré, durée des collections et arrivées, réattaques et géométrie métrique ; œuvres et exemples existants, aucun test ; seconde passe : articulation courte et queues de relâchement",
   "cases": [
     {
       "id": "hr216",

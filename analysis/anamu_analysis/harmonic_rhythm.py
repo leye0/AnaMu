@@ -8,6 +8,7 @@ from bisect import bisect_left,bisect_right
 from collections import Counter
 from fractions import Fraction
 from .tonal_relations import dominant_relation
+from .dominant_paths import linked_anchors, gap_between, rooted_dominant, tonic_shapes
 
 def _fraction(n,d):
     f=Fraction(n,d)
@@ -79,7 +80,41 @@ def harmonic_rhythm(frames,reduction,attacks,grid,templates,ppq):
                     'dominant_root_pc':rel['dominant_root_pc'],'target_pc':rel['expected_target_pc'],
                     'arrival_modes':rel['arrival_modes'],'deceptive_compatible':rel['major_key_deceptive_compatible'],
                     'basis':'collection_duration_not_certified_function_duration'})
-        return {'policy':policy,'runs':runs,'transitions':transitions,'arrivals':arrivals}
+        articulated=[]
+        if policy=='literal':
+            # Same gap/release-tail evidence as the existing dominant paths.
+            # Compare attacks across short articulation only, without filling
+            # gaps or skipping an intervening supported harmonic collection.
+            groups=linked_anchors(frames)
+            owner={x['source_index']:i for i,r in enumerate(runs) for x in r['atoms']}
+            for left,right in zip(groups,groups[1:]):
+                i,j=owner.get(left[0]),owner.get(right[0])
+                if i is None or j is None or i>=j:continue
+                p,r=runs[i],runs[j]
+                if p['kind']!='supported_collection' or r['kind']!='supported_collection':continue
+                if any(z['kind']=='supported_collection' for z in runs[i+1:j]):continue
+                gap=gap_between(frames,left,right)
+                if gap is None or p['span_ticks'][1]>=r['span_ticks'][0]:continue
+                a,b=frames[left[0]],frames[right[0]]
+                if any(x['source_index'] not in left for z in runs[i+1:j] for x in z['atoms']):continue
+                rels=[]
+                for root,quality in rooted_dominant(a):
+                    target=(root+5)%12
+                    shapes=tonic_shapes(b,target)
+                    next_dominant=any(r==target and q=='seventh' for r,q in rooted_dominant(b))
+                    if shapes or next_dominant:
+                        rels.append({'dominant_root_pc':root,'quality':quality,'target_pc':target,
+                                     'tonic_shapes':shapes,'next_dominant':next_dominant})
+                articulated.append({'run_indices':[i,j],'tick':r['span_ticks'][0],
+                    'position':position(r['span_ticks'][0]),'gap_ticks':gap,
+                    'release_tail_frame_indices':left[1:],
+                    'intervening_run_indices':list(range(i+1,j)),
+                    'source_collection_duration_quarters':p['duration_quarters'],
+                    'destination_collection_duration_quarters':r['duration_quarters'],
+                    'collection_changed':p['pitch_classes']!=r['pitch_classes'],
+                    'dominant_candidates':rels,'basis':'release_tail_and_short_gap_comparison_not_continuity'})
+        return {'policy':policy,'runs':runs,'transitions':transitions,'arrivals':arrivals,
+                'articulated_comparisons':articulated}
     return {'policies':[profile(literal,'literal'),profile(projected,'metric_projection')],
             'ticks_per_quarter':ppq,'perceived_accent_or_function':'not_established'}
 
@@ -96,6 +131,10 @@ def summarize_harmonic_rhythm(report):
             'collection_changes':len(p['transitions']),
             'change_positions':dict(Counter(t['position'].get('position','outside_grid') for t in p['transitions'])),
             'arrival_count':len(arr),
+            'articulated_comparisons':len(p['articulated_comparisons']),
+            'articulated_changes':sum(a['collection_changed'] for a in p['articulated_comparisons']),
+            'articulated_dominant_comparisons':sum(bool(a['dominant_candidates']) for a in p['articulated_comparisons']),
+            'articulated_examples':p['articulated_comparisons'][:3],
             'arrival_examples':arr[:3],
             'persistence_examples':[{k:r[k] for k in ('span_ticks','duration_quarters','pitch_classes','internal_attack_count','bass_change_count')}
                 for r in sorted(supported,key=lambda r:-r['internal_attack_count'])[:2]]}
