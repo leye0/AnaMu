@@ -11,13 +11,14 @@ from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
 from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
-from .score_counterpoint_report import suspension_observation, _written_metric_signatures
+from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .motif_formal_extent import entry_extent_context
 from .motif_rewrites import scan_reference_rewrites, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
+from .motif_reduction import reduction_graphs, summarize_reduction
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -197,6 +198,17 @@ def score_entry_context(features):
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
     observations.append(suspension_observation(features,counterpoint))
+    observations.extend(modal_section_observations(features,counterpoint))
+    for basis in ('chromatic','written'):
+        reduction=reduction_graphs([(spine,run) for spine,line_runs in runs.items() for run in line_runs],
+            basis=basis,frames=answer_frames,metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),
+            ornament_episodes=counterpoint['dissonance_episodes'] if basis=='written' else None)
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_reduction_alternatives',
+            'claim_level':'conditional_structural_candidates' if reduction.get('graphs') else 'encoded_event_observation',
+            'concept_ids':['motif.notated_reduction_alternatives'] if reduction.get('graphs') else [],
+            'span_ticks':[0,features['end_tick']],'observed':summarize_reduction(reduction),
+            'candidate_interpretations':[reduction] if reduction.get('graphs') else [],
+            'not_established':['structural hierarchy','thematic identity','harmonic function','perceived accent']})
     return observations
 
 
@@ -256,6 +268,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                           for o in observations if o['kind']=='notated_reference_combined_rewrites'}} if thematic_variants else {}),
                        **({'reference_segmented_rewrites':{o['observed']['axis']:o['observed']
                           for o in observations if o['kind']=='notated_reference_segmented_rewrites'}} if thematic_variants else {}),
+                       'motif_reduction_alternatives':{o['observed']['basis']:o['observed'] for o in observations if o['kind']=='notated_reference_reduction_alternatives'},
                        'written_counterpoint':next({
                            'pair_states':r['pair_state_count'],
                            'dissonance_episodes':len(r['dissonance_episodes']),
