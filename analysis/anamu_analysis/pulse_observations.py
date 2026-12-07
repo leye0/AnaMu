@@ -2,7 +2,7 @@
 from collections import defaultdict
 from itertools import combinations
 from .rhythmic_observations import rhythmic_observations
-from .pulse_relations import cross_pulse, union_reduction, regular_runs, cross_boundary_cycle
+from .pulse_relations import cross_pulse, contextual_cross_pulse, union_reduction, regular_runs, cross_boundary_cycle
 
 
 def layer_key(row):
@@ -38,6 +38,11 @@ def pulse_observations(features):
             elif pair in refs:
                 ra, rb = refs[pair]
                 relation = union_reduction(relative_attacks(ra), relative_attacks(rb), first, second)
+                contextual = contextual_cross_pulse(relative_attacks(ra), relative_attacks(rb), first, second, end-start)
+                if relation and contextual:
+                    relation["compatible_pulse_reference"] = contextual
+                elif contextual:
+                    relation = contextual
                 if relation:
                     relation["reference_span_ticks"] = ra["span_ticks"]
                     evidence = [ra, rb, a, b]
