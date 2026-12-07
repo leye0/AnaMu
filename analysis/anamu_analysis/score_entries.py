@@ -11,10 +11,14 @@ from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
 from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
-from .score_counterpoint_report import suspension_observation, _written_metric_signatures
+from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
+from .motif_formal_extent import entry_extent_context
+from .motif_rewrites import scan_reference_rewrites, summarize_rewrites
+from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
+from .motif_reduction import reduction_graphs, summarize_reduction
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -116,6 +120,7 @@ def score_entry_context(features):
             'candidate_interpretations':variants,
             'not_established':['integral thematic identity','subject extent','episode function','stretto function',
                                'harmonic function of a rewrite','acoustic continuity']})
+    fragments = None
     if thematic:
         fragments = scan_fragments(templates, [(spine, run) for spine, line_runs in runs.items()
                                                for run in line_runs], result['entries'], features['ticks_per_quarter'])
@@ -130,10 +135,42 @@ def score_entry_context(features):
             'candidate_interpretations':[fragments],
             'not_established':['autonomous motif identity','causal thematic descent','episode or stretto function',
                                'tonal closure','acoustic continuity']})
+    formal_extents = entry_extent_context(result, variants=variants or (), fragments=fragments,
+        notes=[n for events in features['spines'].values() for group in attack_positions(events) for n in group],
+        arrivals=tonal['arrivals'] if tonal is not None else (),
+        annotations=features.get('formal_extent_annotations',()),end_tick=features['end_tick'])
+    observations.append({'detector':'score_entry_context','detector_version':1,
+        'kind':'notated_formal_extent_context',
+        'claim_level':'conditional_structural_candidates' if formal_extents['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['motif.notated_formal_extent_context'] if formal_extents['status']=='observed' else [],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{'entry_observation_index':0,'search_status':formal_extents['status'],
+                    'arrival_observation_index':next((i for i,o in enumerate(observations) if o['kind']=='written_arrivals_in_entry_context'),None)},
+        'candidate_interpretations':[formal_extents],
+        'not_established':['episode or coda function','stretto function','thematic intent',
+                           'unique motif or phrase boundary','acoustic continuity']})
+    if thematic:
+        for axis in ('midi_key','diatonic_index'):
+            rewrites=scan_reference_rewrites(templates,[(spine,run) for spine,line_runs in runs.items() for run in line_runs],
+                            axis=axis,minimum=min(5,length),frames=answer_frames)
+            observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_combined_rewrites',
+                'claim_level':'conditional_structural_candidates' if rewrites.get('relations') else 'encoded_event_observation',
+                'concept_ids':['motif.notated_combined_rewrites'] if rewrites.get('relations') else [],
+                'span_ticks':[0,features['end_tick']],'observed':summarize_rewrites(rewrites),
+                'candidate_interpretations':[rewrites] if rewrites.get('relations') else [],
+                'not_established':['subject identity','unique edit path','formal and harmonic function','perceptual segmentation']})
+            segmented=segmented_rewrites(templates,[(spine,run) for spine,line_runs in runs.items() for run in line_runs],
+                                         axis=axis,frames=answer_frames)
+            observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_segmented_rewrites',
+                'claim_level':'conditional_structural_candidates' if segmented.get('relations') else 'encoded_event_observation',
+                'concept_ids':['motif.notated_segmented_rewrites'] if segmented.get('relations') else [],
+                'span_ticks':[0,features['end_tick']],'observed':summarize_segmented(segmented),
+                'candidate_interpretations':[segmented] if segmented.get('relations') else [],
+                'not_established':['subject identity','unique edit path','time map across jointures','formal and harmonic function']})
     signatures = _written_metric_signatures(features)
     counterpoint = score_counterpoint_context(features['spines'], result['entries'],
                                              tonal['arrivals'] if tonal is not None else (),
-                                             metric_at=lambda tick: grid_position(tick, features['ticks_per_quarter'], signatures))
+                                             metric_at=lambda tick: grid_position(tick, features['ticks_per_quarter'], signatures), section_ticks=[r['tick'] for r in features.get('section_markers',[])],end_tick=features['end_tick'])
     arrival_index = next((i for i,o in enumerate(observations)
                           if o['kind']=='written_arrivals_in_entry_context'), None)
     observations.append({'detector':'score_entry_context','detector_version':1,
@@ -160,7 +197,18 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
-    observations.append(suspension_observation(features))
+    observations.append(suspension_observation(features,counterpoint))
+    observations.extend(modal_section_observations(features,counterpoint))
+    for basis in ('chromatic','written'):
+        reduction=reduction_graphs([(spine,run) for spine,line_runs in runs.items() for run in line_runs],
+            basis=basis,frames=answer_frames,metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),
+            ornament_episodes=counterpoint['dissonance_episodes'] if basis=='written' else None)
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_reduction_alternatives',
+            'claim_level':'conditional_structural_candidates' if reduction.get('graphs') else 'encoded_event_observation',
+            'concept_ids':['motif.notated_reduction_alternatives'] if reduction.get('graphs') else [],
+            'span_ticks':[0,features['end_tick']],'observed':summarize_reduction(reduction),
+            'candidate_interpretations':[reduction] if reduction.get('graphs') else [],
+            'not_established':['structural hierarchy','thematic identity','harmonic function','perceived accent']})
     return observations
 
 
@@ -210,6 +258,17 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                            'shared_core_edges':len(f.get('shared_core_edges',[])) if f['status']=='observed' else None}
                            for o in observations if o['kind']=='notated_fragment_lineage' for f in o['candidate_interpretations'])}
                            if thematic_variants else {}),
+                       'formal_extent_context':next({
+                           'status':r['status'],'partial_comparisons':len(r.get('rows',[])) if r['status']=='observed' else None,
+                           'position_counts':r.get('position_counts'),
+                           'succession_status':r.get('fragment_successions',{}).get('status'),
+                           'succession_count':len(r['fragment_successions']['relations']) if r.get('fragment_successions',{}).get('status')=='observed' else None}
+                           for o in observations if o['kind']=='notated_formal_extent_context' for r in o['candidate_interpretations']),
+                       **({'reference_combined_rewrites':{o['observed']['axis']:o['observed']
+                          for o in observations if o['kind']=='notated_reference_combined_rewrites'}} if thematic_variants else {}),
+                       **({'reference_segmented_rewrites':{o['observed']['axis']:o['observed']
+                          for o in observations if o['kind']=='notated_reference_segmented_rewrites'}} if thematic_variants else {}),
+                       'motif_reduction_alternatives':{o['observed']['basis']:o['observed'] for o in observations if o['kind']=='notated_reference_reduction_alternatives'},
                        'written_counterpoint':next({
                            'pair_states':r['pair_state_count'],
                            'dissonance_episodes':len(r['dissonance_episodes']),

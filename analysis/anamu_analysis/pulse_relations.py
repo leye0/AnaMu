@@ -23,7 +23,71 @@ def cross_pulse(first, second, length):
     if min(ratio) < 2:
         return None  # Nested or equal pulses, not this non-nested relation.
     return {"relation": "non_nested_pulse_candidate", "first_pulse": a, "second_pulse": b,
-            "count_ratio": ratio, **layer_relation(first, second)}
+            "count_ratio": ratio, **layer_relation(first, second),
+            "grid_evidence": pulse_grid_evidence(first, second, a, b, length)}
+
+
+
+def pulse_grid_evidence(first, second, a, b, length):
+    """Common grid is a geometric possibility, not independent perceived tactus."""
+    unit = gcd(gcd(a["spacing_ticks"], b["spacing_ticks"]),
+               abs(a["phase_ticks"]-b["phase_ticks"]))
+    return {"common_grid_ticks": unit,
+            "phase_repeat_ticks": lcm(a["spacing_ticks"], b["spacing_ticks"]),
+            "distinct_observed_support": bool(set(first)-set(second)) and bool(set(second)-set(first)),
+            "independent_tactus": "undetermined"}
+
+
+def fit_reference_pulse(attacks, pulse, length):
+    """Match actual dates to a prior complete pulse, without inventing attacks.
+
+    Tolerance is explicitly one twelfth of the hypothesized spacing. Require
+    distinct one-to-one matches and two observed dates; rests are not inferred.
+    """
+    dates = sorted(set(attacks))
+    step, phase = pulse["spacing_ticks"], pulse["phase_ticks"]
+    if len(dates) < 2 or any(not 0 <= t < length for t in dates):
+        return None
+    expected = list(range(phase, length, step))
+    if len(expected) != pulse["count"]:
+        return None
+    matched = {}
+    for t in dates:
+        offsets = [(abs(t-e), e, t-e) for e in expected]
+        distance, slot, residual = min(offsets)
+        if distance*12 > step or slot in matched:
+            return None
+        matched[slot] = {"expected_tick": slot, "observed_tick": t, "residual_ticks": residual}
+    rows = [matched[k] for k in sorted(matched)]
+    residuals = [q["residual_ticks"] for q in rows]
+    return {"reference_pulse": pulse, "matches": rows,
+            "missing_positions": sorted(set(expected)-set(matched)),
+            "tolerance_spacing_fraction": [1, 12],
+            "residual_change_ticks": residuals[-1]-residuals[0],
+            "monotone_residual_change": (residuals[-1] != residuals[0] and
+                (all(x <= y for x, y in zip(residuals, residuals[1:])) or
+                 all(x >= y for x, y in zip(residuals, residuals[1:]))))}
+
+
+def contextual_cross_pulse(reference_first, reference_second, first, second, length):
+    """Carry a prior non-nested ratio conditionally through partial/shifted dates."""
+    ref = cross_pulse(reference_first, reference_second, length)
+    if not ref:
+        return None
+    a, b = ref["first_pulse"], ref["second_pulse"]
+    fit_a, fit_b = fit_reference_pulse(first, a, length), fit_reference_pulse(second, b, length)
+    if not fit_a or not fit_b:
+        return None
+    partial = bool(fit_a["missing_positions"] or fit_b["missing_positions"])
+    displaced = any(m["residual_ticks"] for fit in (fit_a, fit_b) for m in fit["matches"])
+    if not (partial or displaced):
+        return None
+    return {"relation": "contextual_non_nested_pulse_candidate",
+            "count_ratio": ref["count_ratio"], "first_pulse": a, "second_pulse": b,
+            "first_fit": fit_a, "second_fit": fit_b,
+            "partial_support": partial, "displaced_support": displaced,
+            "ratio_basis": "prior_complete_cycle", **layer_relation(first, second),
+            "grid_evidence": pulse_grid_evidence(first, second, a, b, length)}
 
 
 def union_reduction(reference_first, reference_second, first, second):

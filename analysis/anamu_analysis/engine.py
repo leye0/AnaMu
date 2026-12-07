@@ -107,6 +107,9 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
+            "harmonic_phrase_hierarchies": [o["observed"] for o in observations if o["kind"]=="harmonic_phrase_hierarchy"],
+            "written_harmonic_evidence": [o["observed"] for o in observations if o["kind"]=="written_harmonic_evidence"],
+            "declared_harmony_symbols": [o["observed"] for o in observations if o["kind"]=="declared_harmony_symbols"],
             "concept_states": dict(sorted(Counter(p["state"] for p in plan).items())),
             "course_documents_indexed": len(courses),
             "course_documents_fully_integrated": 0, "complete_piece_analysis": False},
@@ -155,7 +158,8 @@ def markdown_report(report):
             continue
         start, end = observation["observed"]["figure_span_ticks"]
         for candidate in observation["candidate_interpretations"]:
-            lines.append(f"- Ticks {start}–{end}: {candidate['explanation']} (lecture candidate).")
+            description = candidate.get("explanation") or candidate.get("relation", "relation harmonique non libellée")
+            lines.append(f"- Ticks {start}–{end}: {description} (lecture candidate).")
     lines += ["", "## Dominantes et continuations tonales candidates", ""]
     names = ("do", "do♯/ré♭", "ré", "ré♯/mi♭", "mi", "fa", "fa♯/sol♭", "sol", "sol♯/la♭", "la", "la♯/si♭", "si")
     labels = {"dominant_target_arrival_candidate": "arrivée compatible avec la cible",
@@ -530,6 +534,11 @@ def markdown_report(report):
             ratio = ":".join(map(str, rel["count_ratio"]))
             phases = [rel[k]["phase_ticks"] for k in ("first_pulse", "second_pulse")]
             description = f"flux réguliers compatibles {ratio}, phases {phases}, coïncidences {rel['coincidences']} ticks locaux"
+        elif rel["relation"] == "contextual_non_nested_pulse_candidate":
+            ratio = ":".join(map(str, rel["count_ratio"]))
+            missing = [rel[k]["missing_positions"] for k in ("first_fit", "second_fit")]
+            residuals = [[m["residual_ticks"] for m in rel[k]["matches"]] for k in ("first_fit", "second_fit")]
+            description = f"rapport antérieur compatible {ratio}, positions manquantes {missing}, écarts {residuals} ticks; tactus indépendant non établi"
         elif rel["relation"] == "union_preserving_reduction_candidate":
             description = f"union conservée, positions retirées {rel['removed_first']} / {rel['removed_second']}"
         else:

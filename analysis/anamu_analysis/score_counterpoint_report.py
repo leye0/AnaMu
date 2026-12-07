@@ -3,6 +3,8 @@ from .kern_io import read_kern
 from .contrapuntal_relations import grid_position
 from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
+from .suspension_chains import suspension_chain_network
+from .cadential_closure import closure_sequences, attach_suspension_evidence
 from .mensuration_relations import written_section_profiles
 from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
@@ -13,17 +15,28 @@ from .fourth_species import evaluate_fourth_species
 from .florid_counterpoint import evaluate_florid_counterpoint
 
 
-def suspension_observation(features):
+def suspension_observation(features, counterpoint=None):
     relation=four_phase_profiles(features['spines'],features.get('barlines',()),
                                  features.get('meter_regions',()),features['ticks_per_quarter'])
+    if counterpoint is None:
+        signatures=_written_metric_signatures(features)
+        counterpoint=score_counterpoint_context(features['spines'],[],metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),section_ticks=[r['tick'] for r in features.get('section_markers',[])],end_tick=features['end_tick'])
+    chains=suspension_chain_network(counterpoint['local_suspension_links'],relation['profiles'])
+    relation['suspension_chain_network']=chains
+    context=counterpoint['modal_cadence_context']
+    context['closure_sequences']=closure_sequences(context,features['spines'],section_ticks=[r['tick'] for r in features.get('section_markers',[])],end_tick=features['end_tick'])
+    context['suspension_evidence']=attach_suspension_evidence(context,relation)
     return {'detector':'score_counterpoint_context','detector_version':1,
             'kind':'written_four_phase_suspensions','claim_level':'conditional_structural_candidates',
-            'concept_ids':['voices.written_suspension_units','voices.shared_agent_suspensions'],
+            'concept_ids':['voices.written_suspension_units','voices.shared_agent_suspensions','voices.written_patient_network'],
             'span_ticks':[0,features['end_tick']],
             'observed':{'profile_count':len(relation['profiles']),
                         'shared_agent_group_count':len(relation['shared_agent_groups']),
                         'grouping_counts':relation['grouping_counts'],
-                        'grouping_comparison_count':len(relation['grouping_comparisons'])},
+                        'grouping_comparison_count':len(relation['grouping_comparisons']),
+                        'local_suspension_link_count':len(chains['links']),
+                        'common_agent_overlap_count':len(chains['common_agent_groups']),
+                        'chain_component_count':len(chains['chain_components'])},
             'candidate_interpretations':[relation],
             'not_established':['historical tactus or perceived metric hierarchy',
                                'all possible suspension ornaments and reductions',
@@ -130,7 +143,7 @@ def evaluate_written_florid_counterpoint(report, cantus_line, mobile_line, **pro
 def analyse_counterpoint_score(path):
     score=read_kern(path)
     signatures=_written_metric_signatures(score)
-    relation=score_counterpoint_context(score['spines'],[],metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures))
+    relation=score_counterpoint_context(score['spines'],[],metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures), section_ticks=[r['tick'] for r in score.get('section_markers',[])],end_tick=score['end_tick'])
     observations=[{'detector':'score_counterpoint_context','detector_version':1,
         'kind':'written_counterpoint_in_entry_context','claim_level':'conditional_structural_candidates',
         'concept_ids':['voices.written_interval_context','voices.written_dissonance_trajectories',
@@ -140,23 +153,8 @@ def analyse_counterpoint_score(path):
         'candidate_interpretations':[relation],
         'not_established':['thematic entry identity','harmonic arrivals','historical style',
                            'perceptual voice identity','global contrapuntal correctness']}]
-    observations.append(suspension_observation(score))
-    for profile in written_section_profiles(score):
-        modal=profile['modal_endpoint_evidence']
-        observations.append({'detector':'score_counterpoint_context','detector_version':1,
-            'kind':'written_section_proportional_and_modal_evidence','claim_level':'conditional_structural_candidates',
-            'concept_ids':['voices.written_proportional_prefixes','voices.written_section_modal_endpoints'],
-            'span_ticks':profile['span_ticks'],
-            'observed':{'status':profile['status'],'eligible_attack_counts':profile['eligible_attack_counts'],
-                        'source_marker':profile['source_marker'],'excluded_lines':profile['excluded_lines'],
-                        'empty_lines':profile['empty_lines'],
-                        'proportional_pair_count':len(profile['proportional_pairs']),
-                        'coherent_triple_count':len(profile['coherent_triples']),
-                        'modal_candidate_count':len(modal['candidates']) if modal else 0},
-            'candidate_interpretations':[profile],
-            'not_established':['historical mensuration sign interpretation','intentional canon outside matched rank prefixes',
-                               'unmatched tails generated by the same rule','historical mode or finalis',
-                               'authentic or plagal classification','perceived voice identity']})
+    observations.append(suspension_observation(score,relation))
+    observations.extend(modal_section_observations(score,relation))
     for i,o in enumerate(observations):
         o['id']=f'observation:{i:06d}'
     return {'schema_version':1,'analysis_scope':'written_counterpoint_without_theme_reference',
@@ -170,6 +168,31 @@ def analyse_counterpoint_score(path):
                        'dissonance_episodes':len(relation['dissonance_episodes']),
                        'ornament_role_counts':relation['ornament_role_network']['role_counts'],
                        'four_phase_suspensions':observations[1]['observed'],
+                       'modal_cadence_counts':{k:relation['modal_cadence_context'][k] for k in ('formula_counts','bassizans_counts','plagal_counts')},
                        'written_section_profiles':[o['observed'] for o in observations
                            if o['kind']=='written_section_proportional_and_modal_evidence'],
                        'complete_piece_analysis':False}}
+
+
+def modal_section_observations(score,relation):
+    observations=[]
+    for profile in written_section_profiles(score,cadences=relation['modal_cadence_context']):
+        modal=profile['modal_endpoint_evidence']
+        historical=profile['historical_modal_evidence']
+        observations.append({'detector':'score_counterpoint_context','detector_version':1,
+            'kind':'written_section_proportional_and_modal_evidence','claim_level':'conditional_structural_candidates',
+            'concept_ids':['voices.written_proportional_prefixes','voices.written_section_modal_endpoints'],
+            'span_ticks':profile['span_ticks'],
+            'observed':{'status':profile['status'],'eligible_attack_counts':profile['eligible_attack_counts'],
+                        'source_marker':profile['source_marker'],'excluded_lines':profile['excluded_lines'],
+                        'empty_lines':profile['empty_lines'],
+                        'proportional_pair_count':len(profile['proportional_pairs']),
+                        'coherent_triple_count':len(profile['coherent_triples']),
+                        'modal_candidate_count':len(modal['candidates']) if modal else 0,
+                        'historical_range_candidate_count':len(historical['candidates']) if historical else 0,
+                        'written_inflection_count':len(historical['written_inflections']) if historical else 0},
+            'candidate_interpretations':[profile],
+            'not_established':['historical mensuration sign interpretation','intentional canon outside matched rank prefixes',
+                               'unmatched tails generated by the same rule','historical mode or finalis',
+                               'authentic or plagal classification','perceived voice identity']})
+    return observations

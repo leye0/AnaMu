@@ -1,0 +1,100 @@
+{
+  "purpose": "H26.i : comparer plusieurs partitions candidates de phrase et de prolongation sur entrées existantes, sans test ni génération. Relever preuves formelles indépendantes et retours traversant les coupes. Deuxième exécution après reconnaissance explicite de la route séparée score-counterpoint. Troisième exécution : relations de raffinement/non-emboîtement et concordance explicite entre arrivées. Quatrième exécution après correction du rendu Markdown des candidats 6/4 sans explication de ligne. Cinquième exécution : sous-unités formelles et seconde confrontation MIDI/partition. Confirmation sur main synchronisé avec les apports concurrents de rythme.",
+  "cases": [
+    {
+      "id": "rameau-3",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1035-lesFetesDeRamire-3/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    },
+    {
+      "id": "rameau-16",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1035-lesFetesDeRamire-16/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    },
+    {
+      "id": "rameau-23",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1035-lesFetesDeRamire-23/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    },
+    {
+      "id": "handel-la-gloria-sola",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1313-LaGloriaSola/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    },
+    {
+      "id": "muth151-formes",
+      "args": [
+        "analyse",
+        "docs/courses/mcgill/MUTH-151/sentence-periode-hybride.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    },
+    {
+      "id": "cm211-midi-et-partition",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    },
+    {
+      "id": "mte1221-midi-et-partition",
+      "args": [
+        "analyse",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_phrase_hierarchies"
+      ]
+    }
+  ]
+}
