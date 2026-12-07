@@ -108,6 +108,8 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "choice_families": knowledge["choice_families"],
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
             "harmonic_phrase_hierarchies": [o["observed"] for o in observations if o["kind"]=="harmonic_phrase_hierarchy"],
+            "harmonic_rhythm_profiles": [o["observed"] for o in observations if o["kind"]=="harmonic_rhythm_profile"],
+            "observation_counts_by_detector": dict(sorted(Counter(o["detector"] for o in observations).items())),
             "written_harmonic_evidence": [o["observed"] for o in observations if o["kind"]=="written_harmonic_evidence"],
             "declared_harmony_symbols": [o["observed"] for o in observations if o["kind"]=="declared_harmony_symbols"],
             "concept_states": dict(sorted(Counter(p["state"] for p in plan).items())),

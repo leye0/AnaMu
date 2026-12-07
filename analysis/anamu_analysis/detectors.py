@@ -71,6 +71,7 @@ from .contrast_observations import contrast_observations
 from .placement_observations import placement_observations
 from .reduction_relations import local_reductions, harmonic_return_spans
 from .harmonic_reduction import metric_reduction
+from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
@@ -374,6 +375,14 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
                 "no inferred voices, acoustic continuity, unique function or phrase hierarchy",
                 "unresolved windows interrupt functional return search",
                 "bass event intersection is not a proof of continuous holding"])]
+    rhythm = harmonic_rhythm(frames,row,attacks,grid,CHORD_TEMPLATES,ppq)
+    result.append(finding(detector,"harmonic_rhythm_profile",[concept,"harmony.formula_variants"],
+        dict(summarize_harmonic_rhythm(rhythm),coordinate_system=coordinates,ticks_per_quarter=ppq),
+        [min(g[0] for g in grid),max(g[1] for g in grid)],candidates=[rhythm],
+        limits=["collection persistence and change, not certified function duration",
+                "literal and projected policies are not independent evidence",
+                "internal attacks do not establish harmonic changes",
+                "bar geometry does not establish perceived metric accent"]))
     if hierarchy is not None:
         hierarchy_concept = ("form.written_harmonic_phrase_hierarchy" if coordinates=="score_ticks"
                              else "form.harmonic_phrase_hierarchy")
