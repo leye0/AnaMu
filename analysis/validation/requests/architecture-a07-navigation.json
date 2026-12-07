@@ -1,0 +1,167 @@
+{
+  "purpose": "A07.a : D.S. authentique et compression sans perte de mesures identiques du corpus MusicXML. Correction du nettoyage littéral des barres et de l'anacrouse. Suppression du suffixe dupliqué lors de l'édition.",
+  "cases": [
+    {
+      "id": "handel-final-reprises",
+      "args": [
+        "score-navigation",
+        "corpus/opera/sources/mutopia-119/full-source/giulio-cesare/DJEcoro/global.ily",
+        "--format",
+        "lily-global",
+        "--midi",
+        "corpus/opera/items/handel-giulio-djecoro/score.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "da_capo",
+        "fine",
+        "midi_evidence.end_quarters",
+        "midi_evidence.written_duration_equal",
+        "midi_evidence.unfolded_duration_equal",
+        "midi_evidence.summary",
+        "midi_linear_projection.summary"
+      ]
+    },
+    {
+      "id": "handel-da-capo",
+      "args": [
+        "score-navigation",
+        "corpus/opera/sources/mutopia-119/full-source/giulio-cesare/BIBcesare/global.ily",
+        "--format",
+        "lily-global",
+        "--midi",
+        "corpus/opera/items/handel-giulio-bibcesare/score.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "da_capo",
+        "fine",
+        "midi_evidence.end_quarters",
+        "midi_evidence.written_duration_equal",
+        "midi_evidence.unfolded_duration_equal",
+        "midi_evidence.summary",
+        "midi_linear_projection.summary"
+      ]
+    },
+    {
+      "id": "mte-linear",
+      "args": [
+        "score-navigation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--format",
+        "musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "da_capo",
+        "fine",
+        "midi_evidence.end_quarters",
+        "midi_evidence.written_duration_equal",
+        "midi_evidence.unfolded_duration_equal",
+        "midi_evidence.summary",
+        "midi_evidence.score_attack_comparison",
+        "source_note_count"
+      ]
+    },
+    {
+      "id": "handel-dal-segno",
+      "args": [
+        "score-navigation",
+        "corpus/opera/sources/mutopia-119/full-source/giulio-cesare/DJCcleopatraCesare/global.ily",
+        "--format",
+        "lily-global",
+        "--midi",
+        "corpus/opera/items/handel-giulio-djccleopatracesare/score.mid"
+      ],
+      "report_fields": [
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "jump",
+        "fine",
+        "meter_changes",
+        "midi_evidence.end_quarters",
+        "midi_linear_projection.summary"
+      ]
+    },
+    {
+      "id": "xml-repeat",
+      "args": [
+        "navigation-projection",
+        "docs/courses/berklee/CM-212/partition-tonicisation-ou-region-en-sol.musicxml",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
+        "--start",
+        "21",
+        "--length",
+        "4",
+        "--mode",
+        "repeat"
+      ],
+      "report_fields": [
+        "projection_summary",
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "alternate_endings",
+        "jump",
+        "midi_evidence.score_attack_comparison",
+        "midi_evidence.summary"
+      ]
+    },
+    {
+      "id": "xml-endings",
+      "args": [
+        "navigation-projection",
+        "docs/courses/berklee/CM-212/partition-tonicisation-ou-region-en-sol.musicxml",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
+        "--start",
+        "10",
+        "--length",
+        "3",
+        "--mode",
+        "endings"
+      ],
+      "report_fields": [
+        "projection_summary",
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "alternate_endings",
+        "jump",
+        "midi_evidence.score_attack_comparison",
+        "midi_evidence.summary"
+      ]
+    },
+    {
+      "id": "xml-ds-coda",
+      "args": [
+        "navigation-projection",
+        "docs/courses/berklee/CM-212/partition-tonicisation-ou-region-en-sol.musicxml",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
+        "--start",
+        "10",
+        "--length",
+        "3",
+        "--mode",
+        "ds-coda"
+      ],
+      "report_fields": [
+        "projection_summary",
+        "written_duration_quarters",
+        "playback_duration_quarters",
+        "repeat_regions",
+        "alternate_endings",
+        "jump",
+        "midi_evidence.score_attack_comparison",
+        "midi_evidence.summary"
+      ]
+    }
+  ]
+}

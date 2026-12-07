@@ -71,6 +71,18 @@ def main(argv=None):
     percussion.add_argument("--block-measures", type=int, default=4)
     percussion.add_argument("--setup", type=Path)
     percussion.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/percussion-study")
+    navigation = commands.add_parser("score-navigation", help="Read declared score navigation and distinct occurrences")
+    navigation.add_argument("source",type=Path)
+    navigation.add_argument("--format",choices=["musicxml","lily-global"],required=True)
+    navigation.add_argument("--midi",type=Path)
+    navigation.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/score-navigation")
+    navproj = commands.add_parser("navigation-projection", help="Audit exact repeat re-encoding of existing score")
+    navproj.add_argument("source",type=Path)
+    navproj.add_argument("midi",type=Path)
+    navproj.add_argument("--start",type=int,required=True)
+    navproj.add_argument("--length",type=int,required=True)
+    navproj.add_argument("--mode",choices=["repeat","endings","ds-coda"],required=True)
+    navproj.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/navigation-projection")
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
@@ -217,6 +229,19 @@ def main(argv=None):
             out=output_directory(args.out,args.repo)
             write_json(out / "report.json",report)
             print(json.dumps(report["summary"],indent=2))
+        elif args.command == "navigation-projection":
+            from .navigation_projection import audit_repeat_projection
+            out=output_directory(args.out,args.repo)
+            report=audit_repeat_projection(args.source,args.midi,args.start,args.length,args.mode,out)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["projection_summary"],indent=2))
+        elif args.command == "score-navigation":
+            from .score_navigation import read_xml_navigation,read_lily_global,midi_navigation_evidence
+            report=(read_xml_navigation if args.format=="musicxml" else read_lily_global)(args.source)
+            if args.midi:report=midi_navigation_evidence(report,args.midi)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({k:report[k] for k in ("written_duration_quarters","playback_duration_quarters","repeat_regions","da_capo","fine")},indent=2))
         elif args.command == "score-notation":
             from .notation_relations import analyze_score_notation
             from .midi_io import read_midi
