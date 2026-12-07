@@ -94,6 +94,17 @@ def main(argv=None):
     compare.add_argument("--attack-tolerance", default="1/16")
     compare.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
     compare.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/midi-correspondence")
+    transp = commands.add_parser("transposition-study", help="Compare selected literal LilyPond prefixes to a selected MIDI track")
+    transp.add_argument("declaration", type=Path)
+    transp.add_argument("source", type=Path)
+    transp.add_argument("midi", type=Path)
+    transp.add_argument("--voice-prefix", action="append", required=True, metavar="VARIABLE:COUNT")
+    transp.add_argument("--chromatic-only",action="store_true",help="Controlled information-loss projection; do not claim source omitted spelling")
+    transp.add_argument("--track", type=int, required=True)
+    transp.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/transposition-study")
+    projection = commands.add_parser("transposition-projection", help="Audit MusicXML re-encoding of existing musical source prefixes")
+    projection.add_argument("spec",type=Path)
+    projection.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/transposition-projection")
     audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
     audio.add_argument("audio", type=Path)
     audio.add_argument("--spec", type=Path)
@@ -193,6 +204,19 @@ def main(argv=None):
                 "window_count":len(report["windows"]),"transition_count":len(report["transitions"]),
                 "comparison_count":len(report["comparisons"]),"paired_window_count":len(report["paired_windows"]),
                 "midi_clock_status":report["midi_clock_projection"]["status"] if report["midi_clock_projection"] else None},indent=2))
+        elif args.command == "transposition-projection":
+            from .transposition_projection import audit_projection
+            out=output_directory(args.out,args.repo)
+            report=audit_projection(args.spec,args.repo,out)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "transposition-study":
+            from .lilypond_pitch_prefix import analyze_transposition_prefix
+            voices=[(v.rsplit(":",1)[0],int(v.rsplit(":",1)[1])) for v in args.voice_prefix]
+            report=analyze_transposition_prefix(args.declaration,args.source,voices,args.midi,args.track,chromatic_only=args.chromatic_only)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
         elif args.command == "score-notation":
             from .notation_relations import analyze_score_notation
             from .midi_io import read_midi

@@ -6,7 +6,8 @@ from pathlib import Path
 import hashlib
 import xml.etree.ElementTree as ET
 
-from .pitch_coordinates import STEPS, NATURAL, pitch_coordinates, transpose_pitch
+from .pitch_coordinates import STEPS, NATURAL, pitch_coordinates
+from .instrument_transposition import transposition, project_instrument_pitch, recover_written_pitch
 
 
 def _int(value):
@@ -26,8 +27,7 @@ def _transpose(node):
     chromatic=_int(node.findtext('chromatic'))
     octave=_int(node.findtext('octave-change','0'))
     diatonic=node.findtext('diatonic')
-    return {'chromatic':chromatic+12*octave,
-            'diatonic':(_int(diatonic)+7*octave if diatonic is not None else 7*octave if chromatic==0 else None)}
+    return transposition(chromatic,_int(diatonic) if diatonic is not None else None,octave)
 
 
 def _parts(root):
@@ -80,12 +80,13 @@ def read_musicxml(path):
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
     if root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound')):
         raise ValueError('Nonlinear playback navigation is unsupported')
-    parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[]
+    parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[]
+    concert_score_declared=root.find('defaults/concert-score') is not None
     for part in root.findall('part'):
         pid=part.attrib['id']
         if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
         seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None
-        default={'chromatic':0,'diatonic':0};staff_transpositions={}
+        default=transposition(0,0,origin='format_default');staff_transpositions={};extraction_default=None;staff_extractions={}
         for index,measure in enumerate(part.findall('measure'),1):
             cursor=extent=Fraction(0);anchor=None;ordinal=0
             label=measure.attrib.get('number',str(index))
@@ -107,15 +108,60 @@ def read_musicxml(path):
                         if len(time.findall('beats'))!=1 or len(time.findall('beat-type'))!=1:raise ValueError('Compound time declaration unsupported')
                         meter=(_int(time.findtext('beats')),_int(time.findtext('beat-type')))
                         if min(meter)<=0:raise ValueError('Invalid meter')
+                    for clef in node.findall('clef'):
+                        clef_declarations.append({'part':pid,'staff':clef.get('number','1'),'measure_index':index,'tick':origin,
+                            'sign':clef.findtext('sign'),'line':clef.findtext('line'),'clef_octave_change':clef.findtext('clef-octave-change')})
+                    extraction_block={}
+                    for extraction in node.findall('for-part'):
+                        if not concert_score_declared:raise ValueError('for-part requires a declared concert score')
+                        tr=extraction.find('part-transpose')
+                        if tr is None:raise ValueError('Missing part-transpose')
+                        scope=extraction.get('number')
+                        if scope is not None:
+                            scope=str(_int(scope))
+                            if int(scope)<=0:raise ValueError('Invalid part extraction scope')
+                        if scope in extraction_block:raise ValueError('Duplicate part extraction scope')
+                        relation=_transpose(tr)
+                        relation.update(origin='part_extraction_declaration',
+                            declaration_id=f'{pid}:measure:{index}:for-part:{scope or "all"}:{len(part_extraction_metadata)+1}')
+                        part_extraction_metadata.append({'part':pid,'staff':scope,'measure_index':index,'tick':origin,
+                            'relation':relation,'xml':ET.tostring(extraction,encoding='unicode')})
+                        extraction_block[scope]=relation
+                    if None in extraction_block:
+                        extraction_default=extraction_block.pop(None);staff_extractions={}
+                    staff_extractions.update(extraction_block)
+                    seen_scopes=set();block_transpositions=[]
                     for tr in node.findall('transpose'):
+                        staff_scope=tr.get('number')
+                        if staff_scope is not None:
+                            staff_scope=str(_int(staff_scope))
+                            if int(staff_scope)<=0:raise ValueError('Invalid transposition staff scope')
+                        if staff_scope in seen_scopes:raise ValueError('Duplicate transposition scope')
+                        seen_scopes.add(staff_scope)
                         value=_transpose(tr)
-                        if tr.get('number') is None:default=value;staff_transpositions={}
-                        else:staff_transpositions[tr.get('number')]=value
+                        if concert_score_declared and (value['declared_chromatic'] or value['declared_diatonic'] not in (None,0)):
+                            raise ValueError('Non-octave transpose in declared concert score')
+                        value.update(origin='staff_declaration' if staff_scope is not None else 'part_declaration',
+                                     declaration_id=f'{pid}:measure:{index}:transpose:{staff_scope or "all"}:{len(transposition_declarations)+1}')
+                        record=dict(value,part=pid,staff=staff_scope,measure_index=index,tick=origin)
+                        transposition_declarations.append(record);block_transpositions.append(record)
+                    # A part-wide declaration resets overrides; explicit staff
+                    # declarations in the same attributes block take precedence.
+                    for value in [v for v in block_transpositions if v['staff'] is None]:
+                        default={k:v for k,v in value.items() if k not in ('part','staff','measure_index','tick')};staff_transpositions={}
+                    for value in [v for v in block_transpositions if v['staff'] is not None]:
+                        staff_transpositions[value['staff']]={k:v for k,v in value.items() if k not in ('part','staff','measure_index','tick')}
                     anchor=None
-                elif tag in ('backup','forward','note','direction'):
+                elif tag in ('backup','forward','note','direction','sound'):
                     if divisions is None:raise ValueError('Explicit divisions required')
-                    if tag=='direction':
+                    if tag in ('direction','sound'):
                         offset=Fraction(node.findtext('offset','0'))/divisions
+                        for sound in ([node] if tag=='sound' else node.findall('sound')):
+                            at=origin+cursor+(Fraction(sound.findtext('offset'))/divisions if sound.find('offset') is not None else offset)
+                            sound_declarations.append({'part':pid,'measure_index':index,'tick':at,'staff':node.findtext('staff'),
+                                'attributes':dict(sound.attrib),'instrument_changes':[{'id':change.get('id'),'xml':ET.tostring(change,encoding='unicode')} for change in sound.findall('instrument-change')],
+                                'xml':ET.tostring(sound,encoding='unicode')})
+                        if tag=='sound':anchor=None;continue
                         directions.append({'part':pid,'measure_index':index,'tick':origin+cursor+offset,
                             'staff':node.findtext('staff'),'voice':node.findtext('voice'),
                             'words':[x.text for x in node.findall('direction-type/words')],
@@ -177,7 +223,11 @@ def read_musicxml(path):
                         w=_pitch(node.find('pitch'));tr=staff_transpositions.get(staff,default)
                         key=w['key']+tr['chromatic']
                         if not 0<=key<=127:raise ValueError('Concert pitch outside MIDI range')
-                        n.update(written_pitch=w,transposition=tr,concert_pitch=transpose_pitch(w,tr['chromatic'],tr['diatonic']))
+                        concert=project_instrument_pitch(w,tr)
+                        n.update(written_pitch=w,transposition=tr,concert_pitch=concert)
+                        extraction=staff_extractions.get(staff,extraction_default)
+                        if extraction is not None:
+                            n.update(part_extraction_relation=extraction,part_extracted_pitch=recover_written_pitch(concert,extraction))
                     elif kind=='unpitched':
                         u=node.find('unpitched');n.update(display_step=u.findtext('display-step'),display_octave=u.findtext('display-octave'),
                             nominal_midi_key=inst.get('midi-unpitched_zero_based'),nominal_midi_channel=inst.get('midi-channel_zero_based'))
@@ -198,7 +248,7 @@ def read_musicxml(path):
             origin+=extent
         grids.append(grid)
     if seen!=set(parts) or not grids or not grids[0] or any(g!=grids[0] for g in grids):raise ValueError('Parts must have identical explicit measure grids')
-    ppq=lcm(*divs,*(d['tick'].denominator for d in directions),
+    ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
             *(t.denominator for m in grids[0] for t in m['span_ticks']))
     for m in grids[0]:m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
@@ -206,8 +256,9 @@ def read_musicxml(path):
         for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
         n['written_duration_ticks']=n['release_tick']-n['onset_tick']
     for d in directions:d['tick']=int(d['tick']*ppq)
-    for d in staff_declarations:d['tick']=int(d['tick']*ppq)
+    for d in staff_declarations+transposition_declarations+clef_declarations+part_extraction_metadata+sound_declarations:d['tick']=int(d['tick']*ppq)
     _ties(notes)
     return {'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
             'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0],'notes':notes,'directions':directions,
-            'end_tick':grids[0][-1]['span_ticks'][1],'staff_declarations':staff_declarations}
+            'end_tick':grids[0][-1]['span_ticks'][1],'staff_declarations':staff_declarations,'transposition_declarations':transposition_declarations,
+            'clef_declarations':clef_declarations,'part_extraction_metadata':part_extraction_metadata,'concert_score_declared':concert_score_declared,'sound_declarations':sound_declarations}

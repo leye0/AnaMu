@@ -13,7 +13,7 @@ REQUESTS = Path(__file__).resolve().parent / "requests"
 COMMANDS = {
     "analyse", "score-notation", "score-counterpoint", "score-entries",
     "score-motifs", "score-collections", "percussion-study", "audio-study",
-    "spectral-study", "spectral-voicing", "midi-correspondence",
+    "spectral-study", "spectral-voicing", "midi-correspondence", "transposition-study", "transposition-projection",
 }
 
 
