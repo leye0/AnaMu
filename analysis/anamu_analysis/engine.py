@@ -543,6 +543,14 @@ def markdown_report(report):
             description = f"rapport antérieur compatible {ratio}, positions manquantes {missing}, écarts {residuals} ticks; tactus indépendant non établi"
         elif rel["relation"] == "union_preserving_reduction_candidate":
             description = f"union conservée, positions retirées {rel['removed_first']} / {rel['removed_second']}"
+        elif rel["relation"] == "layer_distribution_change_candidate":
+            description = (f"redistribution des couches : union conservée {rel['union_preserved']}, "
+                           f"multiplicités conservées {rel['multiplicities_preserved']}, "
+                           f"dates communes {rel['reference_shared_dates']} → {rel['current_shared_dates']}")
+        elif rel["relation"] == "concurrent_cycle_candidate":
+            ratio = ":".join(map(str, rel["period_ratio"]))
+            description = (f"cycles concurrents de périodes {ratio}, retour des phases {rel['phase_repeat_ticks']} ticks, "
+                           f"coïncidences observées {rel['observed_coincidences']}; barres autonomes non établies")
         else:
             ratio = ":".join(map(str, rel["bar_to_pulse_period_ratio"]))
             description = f"rapport des périodes barre/flux {ratio}, retour de phase {rel['phase_repeat_ticks']} ticks, coïncidences observées {rel['observed_boundary_coincidences']}"
