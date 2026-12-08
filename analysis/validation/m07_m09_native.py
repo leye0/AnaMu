@@ -7,6 +7,8 @@ from collections import Counter
 import json
 import subprocess
 from anamu_analysis.score_entries import analyse_score_entries
+from anamu_analysis.score_motifs import score_motif_context
+from anamu_analysis.kern_io import read_kern
 
 def emit(**row):
     print(json.dumps(row, ensure_ascii=False), flush=True)
@@ -67,3 +69,15 @@ with TemporaryDirectory() as tmp:
         path=Path(tmp)/(name+'.krn');path.write_bytes(raw)
         emit(piece=label,source_blob=digest)
         examine(path,label,spine,length,expected,responses)
+
+    # The autonomous family path is bounded by explicit member ranges, not by
+    # inferred subject labels. Other families remain outside this examination.
+    path=Path(tmp)/'wtc1f06.krn'
+    score=read_kern(path)
+    score.update(motif_min_attacks=4,motif_max_attacks=16,
+        motif_rewrite_reference_slices={'midi_key':[0,1],'diatonic_index':[0,1]},
+        motif_segmented_rewrite_reference_slices={'midi_key':[0,1],'diatonic_index':[0,1]})
+    for observation in score_motif_context(score):
+        if observation['kind'] in ('notated_combined_rewrites','notated_segmented_rewrites'):
+            emit(piece='BWV 851',route='native_autonomous_family_slice',
+                 kind=observation['kind'],summary=observation['observed'])
