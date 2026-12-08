@@ -92,6 +92,7 @@ from .motif_boundary_context import boundary_spans, boundary_extent_context, sum
 from .subject_relations import entry_coverage
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_relations import opening_extent_candidates
+from .opening_model_extents import opening_model_extents, summarize_opening_models
 from .counterpoint_associations import counterpoint_associations
 from .score_entries import score_entry_context
 from .score_counterpoint import score_counterpoint_context
@@ -1284,6 +1285,13 @@ def formal_context(features):
             limits=["explicit monophonic source lines; no inferred spelling or tonal adaptation from MIDI",
                     "searched extents not subject boundaries; strictly delayed distinct lines",
                     "overlap of spans is not a stretto verdict; blocked is not absence"]))
+        opening_models=opening_model_extents({line:[[n] for n in notes] for line,notes in lines.items()},
+            metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],features['time_signature_events']))
+        result.append(finding('formal_context','opening_model_extents',
+            ['motif.opening_extent_alternatives'] if opening_models.get('models') else [],
+            summarize_opening_models(opening_models),[0,features['end_tick']],
+            candidates=[opening_models] if opening_models.get('models') else [],
+            limits=['alternative early models, not an inferred subject boundary','explicit monophonic source lines','encoded gaps and meter, not acoustic silence or pickup function']))
         association_references = set()
         for relation in entry_coverage(lines):
             association_references.add(tuple(relation['reference_note_ids']))
