@@ -31,9 +31,7 @@ def written_ornaments(score):
     groups=[];marks=[];spans=[];pending={}
     for line,rows in sorted(by_line.items()):
         rows.sort(key=lambda q:(q["measure_index"],q["source_ordinal"]))
-        i=0
-        while i<len(rows):
-            row=rows[i]
+        for row in rows:
             for mark in row.get("ornaments",[]):
                 item={"note_id":row["id"],"line":line,"tick":row["onset_tick"],**mark}
                 marks.append(item)
@@ -48,6 +46,9 @@ def written_ornaments(score):
                         start=pending.pop(key,None)
                         spans.append({"start":start,"stop":item,"status":"declared_span" if start else "missing_start"})
                     else:spans.append({"mark":item,"status":"continuation_or_unspecified"})
+        i=0
+        while i<len(rows):
+            row=rows[i]
             if "grace" not in row:
                 i+=1;continue
             j=i+1
@@ -75,10 +76,6 @@ def written_ornaments(score):
                     "interval":spelled_interval(g["concert_pitch"],p["concert_pitch"])}
                     for g in grace for p in selected if g["kind"]==p["kind"]=="pitched"],
                 "performance_timing":"unknown"})
-            # Marks on the other grace members must also be preserved.
-            for g in grace[1:]:
-                for mark in g.get("ornaments",[]):
-                    marks.append({"note_id":g["id"],"line":line,"tick":g["onset_tick"],**mark})
             i=j
     spans.extend({"start":item,"stop":None,"status":"missing_stop"} for item in pending.values())
     return {"grace_groups":groups,"ornament_marks":marks,"ornament_spans":spans,

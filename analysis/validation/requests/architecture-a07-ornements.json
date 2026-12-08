@@ -1,5 +1,5 @@
 {
-  "purpose": "A07.b: written grace and ornament on actual source passages, ordinary score countercase",
+  "purpose": "A07.b: written grace and ornament on actual source passages, ordinary score countercase Compare actual Vinci violin MIDI with written principal coordinates.",
   "cases": [
     {
       "id": "vinci-appoggiature",
@@ -10,11 +10,16 @@
         "37:46",
         "--relative",
         "c''",
-        "--german"
+        "--german",
+        "--midi",
+        "corpus/opera/items/mutopia-1179-Ride_il_ciel/score.mid",
+        "--track",
+        "1"
       ],
       "report_fields": [
         "summary",
-        "notation.grace_groups"
+        "notation.grace_groups",
+        "midi_evidence"
       ]
     },
     {
