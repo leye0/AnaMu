@@ -1115,7 +1115,7 @@ def motif_family_context(features):
         ["motif.reduction_alternatives"] if evidence else [],summarize_reduction(reduction),
         [0,features["end_tick"]],candidates=evidence,
         limits=["competing retained-note paths within monophonic runs; encoded metric and actual gates",
-                "local stepwise geometry and independent pair episode evidence; no harmonic verdict"]))
+                "local melodic geometry and exact attacked ornament episodes; no harmonic verdict"]))
     if 'motif_rewrite_references' in features:
         rewrites=explicit_rewrite_scan(features['motif_rewrite_references'],runs,frames=order_frames)
     else:
