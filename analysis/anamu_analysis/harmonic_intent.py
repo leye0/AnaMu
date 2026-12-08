@@ -10,8 +10,8 @@ FIELDS={
     'formula':('name','tonic_pc','mode','terminal'),
     'associated_ii':('target_pc','dominant_relation','destination_status'),
     'dominant_chain':('target_pc','dominant_count'),
-    'cadential_arrival':('candidate_tonic_pc','dominant_quality'),
-    'tonal_installation':('continuation_evidence',),
+    'cadential_arrival':('candidate_tonic_pc','dominant_quality','mode','relation'),
+    'tonal_installation':('continuation_evidence','reference_pc','destination_pc','reference_mode','destination_mode'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
@@ -25,8 +25,8 @@ def _extract(o,index):
     if kind is None:return []
     if kind=='cadential_arrival':
         a=o['observed']
-        return [dict(x,span_ticks=[a['anchor_span_ticks'][0],a['arrival_tick']],
-                     observation_index=index) for x in o['candidate_interpretations']]
+        return [dict(x,span_ticks=[a['anchor_span_ticks'][0],a['arrival_tick']],mode=mode,
+                     observation_index=index) for x in o['candidate_interpretations'] for mode in (x['tonic_modes'] or [None])]
     x=o['observed']
     if kind=='associated_ii':
         # Incoming applied preparation is evidence, not part of the ii onset.
@@ -34,6 +34,8 @@ def _extract(o,index):
         span=[a[0]['tick'],a[-1]['tick']]
     elif kind=='tonal_installation':
         span=[x['reference_arrival']['tick'],x['destination_arrivals'][0]['tick']]
+        x=dict(x,reference_pc=x['reference_center']['pc'],destination_pc=x['destination_center']['pc'],
+               reference_mode=x['reference_center']['mode'],destination_mode=x['destination_center']['mode'])
     else:span=x['span_ticks']
     return [dict(x,span_ticks=span,observation_index=index)]
 
@@ -49,6 +51,8 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         k=KINDS.get(o['kind'])
         if k and o['detector']==DETECTOR[k]:rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
+    scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope'}
+    scope_blocked={k for k,v in scope_kinds.items() if any(o['kind']==v and o['observed'].get('status')!='observed' for o in observations)}
     result=[];ids=set()
     for c in constraints:
         cid=c['id'];kind=c['kind'];span=c['span_ticks'];expect=c['expect']
@@ -68,6 +72,11 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                 raise ValueError('pitch class must be integer 0–11')
             if key=='dominant_count' and (type(val)!=int or val<2):
                 raise ValueError('dominant chain count must be at least two')
+        for key in ('mode','reference_mode','destination_mode'):
+            if key in match and match[key] not in ('major','minor'):
+                raise ValueError('mode must be major or minor')
+        if 'terminal' in match and match['terminal'] not in ('tonic_arrival','deceptive','open_dominant'):
+            raise ValueError('unknown functional terminal')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
@@ -80,7 +89,7 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                     'reading':{k:x.get(k) for k in FIELDS[kind]},'basis':basis(x)}
         matching=[x for x in scoped if all(x.get(k)==v for k,v in match.items())]
         accepted=[x for x in matching if allow_sub or basis(x)!='structural_substitution']
-        if profile!='gm1' or statuses.get(DETECTOR[kind])=='blocked':
+        if profile!='gm1' or statuses.get(DETECTOR[kind]) in (None,'blocked') or kind in scope_blocked:
             status='blocked_input_or_detector'
         elif accepted:status='supported' if expect=='require' else 'avoidance_conflict'
         elif matching:status='substitution_only' if expect=='require' else 'avoidance_unresolved'

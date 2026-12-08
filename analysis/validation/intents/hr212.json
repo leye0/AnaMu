@@ -61,6 +61,33 @@
         "mode": "major",
         "terminal": "tonic_arrival"
       }
+    },
+    {
+      "id": "deceptive-arrival",
+      "kind": "cadential_arrival",
+      "span_ticks": [
+        26880,
+        28800
+      ],
+      "expect": "require",
+      "match": {
+        "candidate_tonic_pc": 0,
+        "relation": "major_key_deceptive_motion_compatible",
+        "dominant_quality": "seventh"
+      }
+    },
+    {
+      "id": "unfulfilled-authentic",
+      "kind": "cadential_arrival",
+      "span_ticks": [
+        26880,
+        28800
+      ],
+      "expect": "require",
+      "match": {
+        "candidate_tonic_pc": 0,
+        "mode": "major"
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "purpose": "H30/H31 : contraintes explicites sur réalisations existantes et relations de tierces littérales/régionales",
+  "purpose": "H30/H31 : contraintes explicites sur réalisations existantes et relations de tierces littérales/régionales ; seconde passe : cadence déceptive et installation tonale, validation ciblée",
   "cases": [
     {
       "id": "hr112",
@@ -56,50 +56,18 @@
       ]
     },
     {
-      "id": "cm212",
+      "id": "cm212-region",
       "args": [
         "analyse",
-        "docs/courses/berklee/CM-212/exemple.mid",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
         "--midi-profile",
-        "gm1"
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/cm212-region.json"
       ],
       "report_fields": [
         "summary.note_attacks",
-        "summary.harmonic_intent_status",
         "harmonic_intent",
-        "summary.literal_third_relations",
-        "summary.third_related_centers"
-      ]
-    },
-    {
-      "id": "rameau-35",
-      "args": [
-        "analyse",
-        "corpus/opera/items/mutopia-1035-lesFetesDeRamire-35/score.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.harmonic_intent_status",
-        "harmonic_intent",
-        "summary.literal_third_relations",
-        "summary.third_related_centers"
-      ]
-    },
-    {
-      "id": "handel",
-      "args": [
-        "analyse",
-        "corpus/opera/items/mutopia-1313-LaGloriaSola/score.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.harmonic_intent_status",
-        "harmonic_intent",
-        "summary.literal_third_relations",
         "summary.third_related_centers"
       ]
     }
