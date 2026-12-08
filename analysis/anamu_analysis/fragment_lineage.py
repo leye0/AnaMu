@@ -10,7 +10,7 @@ def _span(notes):
 
 
 def scan_fragments(templates, runs, entries, ppq, min_attacks=6, min_reference_ticks=None,
-                   max_seed_hits=50000, max_occurrences=1000, max_edges=10000):
+                   max_seed_hits=50000, max_occurrences=1000, max_edges=10000, axis='midi_key'):
     """Index contiguous reference seeds, extend under one affine pitch/time map.
 
     Complete-entry realizations are excluded by actual note membership, not
@@ -18,19 +18,31 @@ def scan_fragments(templates, runs, entries, ppq, min_attacks=6, min_reference_t
     time scales are preserved. All bounds are search policies, not definitions
     of a motif. A blocked scope is never returned as an empty success.
     """
+    if axis not in ('midi_key','diatonic_index'):
+        raise ValueError('unknown fragment pitch axis')
     if ppq <= 0 or min_attacks < 3:
         raise ValueError('positive PPQ and at least three seed attacks required')
     minimum = 2*ppq if min_reference_ticks is None else min_reference_ticks
     if minimum <= 0 or min(max_seed_hits,max_occurrences,max_edges) <= 0:
         raise ValueError('positive search limits required')
-    model = {t['id']:t['notes'] for t in templates}
+    runs = [(line,list(ns)) for line,ns in runs]
+    original_model = {t['id']:t['notes'] for t in templates}
+    # Reuse the exact affine arithmetic on an explicitly declared coordinate.
+    # In the written view, retain the original semitone coordinate separately.
+    def project(ns):
+        return ns if axis=='midi_key' else [dict(n,midi_key=n[axis],source_midi_key=n['midi_key']) for n in ns]
+    model = original_model
     if len(model)!=len(templates):
         raise ValueError('duplicate template identifiers')
-    scope = {'min_attacks':min_attacks,'min_reference_ticks':minimum,
+    scope = {'axis':axis,'min_attacks':min_attacks,'min_reference_ticks':minimum,
              'max_seed_hits':max_seed_hits,'max_occurrences':max_occurrences,'max_edges':max_edges,
              'template_ids':list(model)}
     def blocked(reason, **counts):
         return dict(scope,status='blocked',reason=reason,**counts)
+    if any(n.get(axis) is None or n.get('midi_key') is None for ns in [*model.values(),*(ns for _,ns in runs)] for n in ns):
+        return blocked('missing_pitch_coordinate')
+    model = {tid:project(ns) for tid,ns in model.items()}
+    runs = [(line,project(ns)) for line,ns in runs]
     index = defaultdict(list)
     for tid, notes in model.items():
         for i in range(len(notes)-min_attacks+1):
@@ -75,6 +87,17 @@ def scan_fragments(templates, runs, entries, ppq, min_attacks=6, min_reference_t
                     relation=compare_realizations(a,b,sign)
                     if relation is None:
                         continue
+                    relation['pitch_axis']=axis
+                    if axis=='diatonic_index':
+                        ca=[n['source_midi_key'] for n in a]; cb=[n['source_midi_key'] for n in b]
+                        offsets=[y-sign*x for x,y in zip(ca,cb)]
+                        relation.update(source_intervals_diatonic_steps=relation['source_intervals_semitones'],
+                            response_intervals_diatonic_steps=relation['response_intervals_semitones'],
+                            source_intervals_semitones=[y-x for x,y in zip(ca,ca[1:])],
+                            response_intervals_semitones=[y-x for x,y in zip(cb,cb[1:])],
+                            first_pitch_difference_semitones=cb[0]-ca[0],
+                            chromatic_offsets_by_attack=offsets,
+                            chromatic_residuals_from_first_anchor=[x-offsets[0] for x in offsets])
                     span=_span(b)
                     option=dict(relation,template_id=tid,reference_attack_offsets=[i,i+length],
                                 reference_note_ids=[n['id'] for n in a],
@@ -147,7 +170,7 @@ def scan_fragments(templates, runs, entries, ppq, min_attacks=6, min_reference_t
                     'shared_reference_note_ids':[n['id'] for n in core],
                     'core_note_ids':[a['note_ids'][i:i+h-l],b['note_ids'][j:j+h-l]],
                     'core_start_ticks':dates,'core_start_delta_ticks':dates[1]-dates[0],
-                    'relative_pitch_sign':sign,'relative_pitch_offset':y['pitch_affine_offset']-sign*x['pitch_affine_offset'],
+                    'pitch_axis':axis,'relative_pitch_sign':sign,'relative_pitch_offset':y['pitch_affine_offset']-sign*x['pitch_affine_offset'],
                     'relative_time_scale':[scale.numerator,scale.denominator]})
         if alternatives:
             if len(edges)>=max_edges:
@@ -160,7 +183,8 @@ def scan_fragments(templates, runs, entries, ppq, min_attacks=6, min_reference_t
                 whole_template_match_count=len(full),contained_match_count=len(contained),
                 nested_occurrence_count=len(found)-len(rows),
                 limits=['shared reference is not causal descent or independent thematic identity',
-                        'contiguous chromatic affine correspondence only; no inserted attacks, tonal adjustment or inferred voices',
+                        'contiguous affine correspondence on the declared pitch axis; no inserted attacks or inferred voices',
+                        'written pitch steps use explicit spelling, not tonal function; semitone residuals retained',
                         'minimum extent is measured in the reference; shorter responses can be proportional'])
 
 
