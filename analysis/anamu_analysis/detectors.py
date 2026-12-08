@@ -32,6 +32,7 @@ from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_reduction import reduction_graphs, summarize_reduction
+from .motif_reduction_alignment import attach_reduction_support
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import direct_transpositions, summarize_transpositions
 from .motif_metric_returns import metric_returns, summarize_metric_returns
@@ -1109,6 +1110,7 @@ def motif_family_context(features):
         rewrites=family_rewrite_scan(report,runs,frames=order_frames,
                                       max_references=features.get('motif_rewrite_max_references'),
                                       reference_slice=features.get('motif_rewrite_reference_slices',{}).get('midi_key'))
+    attach_reduction_support(rewrites, reduction)
     evidence=[rewrites] if rewrites.get('relations') else []
     results.append(finding("motif_family_context","motif_combined_rewrites",
         ["motif.combined_rewrites"] if evidence else [],summarize_rewrites(rewrites),
@@ -1123,6 +1125,7 @@ def motif_family_context(features):
             max_references=features.get('motif_rewrite_max_references'),
             reference_slice=features.get('motif_segmented_rewrite_reference_slices',
                 features.get('motif_rewrite_reference_slices',{})).get('midi_key'))
+    attach_reduction_support(segmented, reduction)
     evidence=[segmented] if segmented.get('relations') else []
     results.append(finding("motif_family_context","motif_segmented_rewrites",
         ["motif.segmented_rewrites"] if evidence else [],summarize_segmented(segmented),
