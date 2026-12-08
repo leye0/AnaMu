@@ -1,0 +1,25 @@
+name: AnaMu - M12 opening models
+on:
+  push:
+    branches: ['agent/motifs-opening-models']
+    paths: ['.github/workflows/m12-opening-models.yml','analysis/validation/m12_opening_models.py','analysis/anamu_analysis/opening_model_extents.py','analysis/anamu_analysis/score_motifs.py','analysis/anamu_analysis/detectors.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    name: ${{ matrix.piece }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        piece: ['CP-311','MUTH-304','amorce','847','855']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/m12_opening_models.py "${{ matrix.piece }}"
