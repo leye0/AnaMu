@@ -1,5 +1,6 @@
 """Written modal evidence, conditional historical octave species and inflections."""
 from collections import Counter, defaultdict
+import re
 from .suspension_paths import written_step
 
 NATURAL=(0,2,4,5,7,9,11)
@@ -9,6 +10,84 @@ FAMILIES={1:'protus',2:'deuterus',3:'tritus',4:'tetrardus',5:'aeolian',0:'ionian
 def alteration(n):
     octave,letter=divmod(n['diatonic_index'],7)
     return n['midi_key']-(12*(octave+1)+NATURAL[letter])
+
+
+def signature_alterations(token):
+    """Decode a literal kern key signature; unsupported syntax stays unknown."""
+    match = re.fullmatch(r'\*k\[((?:[a-g](?:#+|-+)?)*)\]', token)
+    if not match:
+        return None
+    values = {}
+    for letter, accidental in re.findall(r'([a-g])([#-]*)', match[1]):
+        degree = 'cdefgab'.index(letter)
+        if degree in values or ('#' in accidental and '-' in accidental):
+            return None
+        values[degree] = accidental.count('#') - accidental.count('-')
+    return values
+
+
+def signature_at(note, declarations):
+    eligible = [d for d in declarations if d['kind'] == 'key_signature'
+                and d['tick'] <= note['onset_tick']
+                and d['source_row'] < min(note['source_rows'])]
+    if not eligible:
+        return {'status': 'not_declared'}
+    declaration = max(eligible, key=lambda d: (d['tick'], d['source_row']))
+    values = signature_alterations(declaration['source_token'])
+    if values is None:
+        return {'status': 'unsupported', 'declaration': declaration}
+    expected = values.get(note['diatonic_index'] % 7, 0)
+    actual = alteration(note)
+    return {'status': 'matches_signature' if actual == expected else 'differs_from_signature',
+            'expected_alteration': expected, 'difference': actual - expected,
+            'declaration': declaration}
+
+
+def octave_species_evidence(notes, placement, collection_base_pc):
+    """Compare written octave divisions against a declared diatonic collection.
+    
+    Separate registered segment membership, observed degrees, inflections,
+    and traversals; a filled range alone is not an attested melodic species.
+    """
+    final_key = placement['final_key']
+    final_degree = placement['final_diatonic_index']
+    authentic = placement['form'] == 'authentic'
+    bounds = [(0, 4), (4, 7)] if authentic else [(-3, 0), (0, 4)]
+    pcs = {(collection_base_pc + x) % 12 for x in NATURAL}
+    result = []
+    for lo, hi in bounds:
+        # Derive the unique diatonic scale from the collection, rooted at the
+        # actual spelled final, rather than arbitrarily choosing accidentals.
+        scale = sorted((p - final_key) % 12 for p in pcs)
+        if len(scale) != 7 or scale[0] != 0:
+            continue
+        expected = {d: final_key + 12 * (d // 7) + scale[d % 7]
+                    for d in range(lo, hi + 1)}
+        selected = [n for n in notes if lo <= n['diatonic_index'] - final_degree <= hi]
+        matching = [n for n in selected if n['midi_key'] == expected[n['diatonic_index'] - final_degree]]
+        mismatching = [n for n in selected if n['midi_key'] != expected[n['diatonic_index'] - final_degree]]
+        present = {n['diatonic_index'] - final_degree for n in matching}
+        traversals = []
+        for i in range(len(notes) - (hi - lo)):
+            window = notes[i:i + hi - lo + 1]
+            degrees = [n['diatonic_index'] - final_degree for n in window]
+            if degrees not in (list(range(lo, hi + 1)), list(range(hi, lo - 1, -1))):
+                continue
+            if all(n['midi_key'] == expected[d] for n, d in zip(window, degrees)) and all(
+                    a['release_tick'] == b['onset_tick'] for a, b in zip(window, window[1:])):
+                traversals.append({'direction': 'ascending' if degrees[0] == lo else 'descending',
+                                   'note_ids': [n['id'] for n in window]})
+        result.append({'interval': 'fifth' if hi - lo == 4 else 'fourth',
+                       'relative_degree_bounds': [lo, hi],
+                       'expected_keys': [expected[d] for d in range(lo, hi + 1)],
+                       'expected_step_pattern': [expected[d+1]-expected[d] for d in range(lo, hi)],
+                       'observed_degrees': sorted(present),
+                       'missing_degrees': sorted(set(expected) - present),
+                       'matching_note_ids': [n['id'] for n in matching],
+                       'inflexion_note_ids': [n['id'] for n in mismatching],
+                       'contiguous_scalar_traversals': traversals})
+    return result
+
 
 def ambitus_hypotheses(notes, final_key, final_degree):
     """Compare registered ideal octave placements, retaining all equal minima."""
@@ -22,7 +101,7 @@ def ambitus_hypotheses(notes, final_key, final_degree):
                      'outside_note_ids':[n['id'] for n in outside]})
     return rows
 
-def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=None, system='eight_or_twelve'):
+def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=None, system='eight_or_twelve', declarations=()):
     """Independent evidence channels, no unique mode selected by a score."""
     if system not in ('eight','twelve','eight_or_twelve'):
         raise ValueError('Unknown historical comparison system')
@@ -52,6 +131,7 @@ def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=Non
     for n in notes.values():all_letter[n['diatonic_index']%7].add(alteration(n))
     for line,ns in sorted(lines.items()):
         spell=defaultdict(set)
+        line_declarations=[d for d in declarations if d['line']==line]
         for n in ns:spell[n['diatonic_index']%7].add(alteration(n))
         last=ns[-1]
         per_line.append({'line':line,'first_note_id':ns[0]['id'],'last_note_id':last['id'],'last_key':last['midi_key'],
@@ -61,11 +141,12 @@ def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=Non
             'letter_alterations':{str(k):sorted(v) for k,v in sorted(spell.items())}})
         for i,n in enumerate(ns):
             letter=n['diatonic_index']%7; acc=alteration(n)
-            if not acc and len(all_letter[letter])<2:continue
+            signature=signature_at(n,line_declarations)
+            if not acc and len(all_letter[letter])<2 and signature['status']!='differs_from_signature':continue
             nxt=ns[i+1] if i+1<len(ns) else None
             step=bool(nxt and n['release_tick']==nxt['onset_tick'] and written_step(n,nxt))
             inflections.append({'line':line,'note_id':n['id'],'source_rows':n['source_rows'],'tick':n['onset_tick'],
-                'letter':letter,'written_alteration':acc,'same_line_alternatives':sorted(spell[letter]-{acc}),
+                'letter':letter,'written_alteration':acc,'signature_context':signature,'same_line_alternatives':sorted(spell[letter]-{acc}),
                 'scope_alternatives':sorted(all_letter[letter]-{acc}),
                 'next_note_id':nxt['id'] if nxt else None,'contiguous_written_step':step,
                 'next_step_semitones':nxt['midi_key']-n['midi_key'] if step else None,
@@ -104,6 +185,8 @@ def written_modal_context(lines, endpoint, cadences, span, *, declared_tenor=Non
                     duration=min(x['outside_note_ticks'] for x in form_rows)
                     best_by_form.extend(x for x in form_rows if x['outside_attack_count']==best or x['outside_note_ticks']==duration)
                 fits=best_by_form
+                for fit in fits:
+                    fit['octave_species']=octave_species_evidence(ns,fit,base)
             ranges.append({'line':line,'declared_tenor':line==declared_tenor,'best_range_hypotheses':fits})
         candidates.append({'center_pc':pc,'collection_base_pc':base,'rotation':rotation,'historical_family':FAMILIES[natural_letter],
             'natural_reference_final_pc':NATURAL[natural_letter],
