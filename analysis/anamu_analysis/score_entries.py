@@ -20,6 +20,7 @@ from .motif_rewrites import scan_reference_rewrites, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_reduction import reduction_graphs, summarize_reduction
 from .motif_reduction_alignment import attach_reduction_support
+from .motif_thematic_concordance import thematic_rewrite_concordance
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -54,7 +55,8 @@ def score_entry_context(features):
             notes = select_reference(list(attack_positions(features['spines'][spine])),index,length)
             templates.append({'id':'subject' if i==0 else f'response:{i}', 'line':spine,'start_attack':index,'notes':notes})
         reference = templates[0]['notes']
-        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints,allow_thematic_variants=thematic)
+        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints,allow_thematic_variants=thematic,
+            thematic_prefix_fraction=features.get('thematic_prefix_fraction','3/4'))
     else:
         # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
         reference = None
@@ -117,7 +119,8 @@ def score_entry_context(features):
         observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_thematic_variants',
             'claim_level':'conditional_structural_candidates','concept_ids':['motif.notated_thematic_variants'],
             'span_ticks':[0,features['end_tick']],
-            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index},
+            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index,
+                        'prefix_fraction_required':str(features.get('thematic_prefix_fraction','3/4'))},
             'candidate_interpretations':variants,
             'not_established':['integral thematic identity','subject extent','episode function','stretto function',
                                'harmonic function of a rewrite','acoustic continuity']})
@@ -218,11 +221,22 @@ def score_entry_context(features):
             'span_ticks':[0,features['end_tick']],'observed':summarize_reduction(reduction),
             'candidate_interpretations':[reduction] if reduction.get('graphs') else [],
             'not_established':['structural hierarchy','thematic identity','harmonic function','perceived accent']})
+    if variants is not None:
+        variant_index = next(i for i,o in enumerate(observations) if o['kind']=='notated_thematic_variants')
+        concordance = thematic_rewrite_concordance(variants, [(i,o['candidate_interpretations'][0] if o['candidate_interpretations'] else report)
+            for i,o in enumerate(observations) for report,obs,_ in rewrite_observations if o is obs])
+        summary = {k:v for k,v in concordance.items() if k!='comparisons'}
+        summary['variant_observation_index'] = variant_index
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_thematic_rewrite_concordance',
+            'claim_level':'conditional_structural_candidates' if concordance.get('link_count') else 'encoded_event_observation',
+            'concept_ids':['motif.notated_thematic_variants'], 'span_ticks':[0,features['end_tick']],
+            'observed':summary, 'candidate_interpretations':[concordance] if concordance.get('comparison_count') else [],
+            'not_established':['independent confirmation','subject identity','unique edit history','formal and harmonic function']})
     return observations
 
 
 def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
-                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False, thematic_variants=False):
+                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False, thematic_variants=False, thematic_prefix_fraction='3/4'):
     score = read_kern(path)
     score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
                  reference_start_attack=reference_start_attack,min_attacks=min_attacks,
@@ -230,6 +244,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                  endpoint_variants=endpoint_variants)
     if thematic_variants:
         score['thematic_variants'] = True
+        score['thematic_prefix_fraction'] = str(thematic_prefix_fraction)
     observations = score_entry_context(score)
     for i,observation in enumerate(observations):
         observation['id'] = f'observation:{i:06d}'
@@ -277,6 +292,8 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                           for o in observations if o['kind']=='notated_reference_combined_rewrites'}} if thematic_variants else {}),
                        **({'reference_segmented_rewrites':{o['observed']['axis']:o['observed']
                           for o in observations if o['kind']=='notated_reference_segmented_rewrites'}} if thematic_variants else {}),
+                       **({'thematic_rewrite_concordance':next(o['observed'] for o in observations
+                           if o['kind']=='notated_thematic_rewrite_concordance')} if thematic_variants else {}),
                        'motif_reduction_alternatives':{o['observed']['basis']:o['observed'] for o in observations if o['kind']=='notated_reference_reduction_alternatives'},
                        'written_counterpoint':next({
                            'pair_states':r['pair_state_count'],

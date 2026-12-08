@@ -1,0 +1,35 @@
+name: AnaMu - M14 thematic concordance
+on:
+  push:
+    branches: ['agent/motifs-thematic-concordance']
+    paths: ['.github/workflows/m14-thematic-concordance.yml','analysis/validation/m14_thematic_concordance.py','analysis/anamu_analysis/motif_thematic_concordance.py','analysis/anamu_analysis/score_entries.py','analysis/anamu_analysis/grouped_entry_relations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    name: BWV ${{ matrix.piece }} - ${{ matrix.fraction }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - piece: '851'
+            fraction: '3/4'
+          - piece: '850'
+            fraction: '3/4'
+          - piece: '850'
+            fraction: '8/13'
+          - piece: '855'
+            fraction: '3/4'
+          - piece: '855'
+            fraction: '1/2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/m14_thematic_concordance.py "${{ matrix.piece }}" "${{ matrix.fraction }}"
