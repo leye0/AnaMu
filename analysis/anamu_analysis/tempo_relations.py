@@ -67,3 +67,42 @@ def compare_clocks(before_tempo, after_tempo, before_meter, after_meter):
             "equal_value_candidates": matches,
             "quarter_duration_preserved": before_tempo == after_tempo,
             "nominal_bar_duration_preserved": old_us == new_us if old_us is not None and new_us is not None else None}
+
+
+def clock_span_profile(clock, start, end, reference_quarter_us):
+    """Exact elapsed-time departures from an explicitly chosen constant reference."""
+    if end <= start or reference_quarter_us <= 0:
+        raise ValueError("positive span and reference required")
+    boundaries = [start] + [t for t in clock.ticks if start < t < end] + [end]
+    segments, residuals = [], [Fraction(0)]
+    for a, b in zip(boundaries, boundaries[1:]):
+        actual = clock.between(a, b)
+        expected = Fraction((b-a)*reference_quarter_us, clock.ppq)
+        residuals.append(residuals[-1]+actual-expected)
+        segments.append({"span_ticks": [a,b], "quarter_us": rational(actual*clock.ppq/(b-a)),
+                         "duration_us": rational(actual), "departure_us": rational(actual-expected)})
+    return {"span_ticks": [start,end], "reference_quarter_us": reference_quarter_us,
+            "segments": segments, "duration_us": rational(clock.between(start,end)),
+            "boundary_departures_us": [rational(v) for v in residuals],
+            "net_departure_us": rational(residuals[-1]),
+            "opposing_departures": any(v > 0 for v in (b-a for a,b in zip(residuals,residuals[1:]))) and
+                                   any(v < 0 for v in (b-a for a,b in zip(residuals,residuals[1:]))),
+            "compensated": residuals[-1] == 0 and any(residuals),
+            "reference_is_hypothesis": True}
+
+
+def pivot_evidence(candidates, before, after, boundary):
+    """Arithmetic pivot alternatives, qualified by adjacent observed intervals."""
+    result = []
+    for candidate in candidates:
+        duration = candidate["duration_us"]
+        old = [i for i in before if i["duration_us"] == duration]
+        new = [i for i in after if i["duration_us"] == duration]
+        if not old and not new:
+            continue
+        result.append(dict(candidate, before_matches=old, after_matches=new,
+            before_consecutive_pair=any(a["ticks"][1]==b["ticks"][0] for a,b in zip(old,old[1:])),
+            after_consecutive_pair=any(a["ticks"][1]==b["ticks"][0] for a,b in zip(new,new[1:])),
+            touches_boundary=bool(old and new and old[-1]["ticks"][1]==boundary==new[0]["ticks"][0]),
+            status="observed_both_sides" if old and new else "one_side_only"))
+    return result

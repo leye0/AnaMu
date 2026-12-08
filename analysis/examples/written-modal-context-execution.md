@@ -42,3 +42,14 @@ Comparaison indépendante : [Drake, The contemporary perception of text-music re
 ## Suite
 
 C12 à 80 % : comparaison historique opérationnelle des ambitus et finales et raccord aux clausulae, témoins historiques et contre-cas de portée. Restent la comparaison d'éditions pour ficta, l'interprétation des armures/clefs dans leur contexte historique, les critères plus fins des espèces d'octave et de quinte/quarte, les modèles concurrents de modalité polyphonique, la coordination D09. Les fins observées ne sont jamais automatiquement des finalis historiques. Aucun cours, corpus, suite de tests ni CI existante modifié; parcours musical dédié.
+
+
+## Clôture C12 — espèces et armures
+
+[Run 48076248412](https://github.com/leye0/AnaMu/actions/runs/48076248412), job 147511942789, commit 5306b1358d317c7739e7d38ae95bf960a5101d5d : moteur natif sur les douze partitions épinglées, 14 293 événements, 44 sections, tous les cas observés. Les déclarations d'armure sont comparées par ligne et position source, sans supposer une armure vide en absence de déclaration. Les degrés écrits sont comparés à la collection et à la finale épelée de chaque hypothèse. Les deux divisions d'octave (quinte puis quarte, ou quarte puis quinte) conservent les degrés manquants, inflexions et traversées conjointes contiguës ; l'ambitus seul n'établit pas une espèce effectivement parcourue.
+
+Sur les 5 122 événements du relevé d'inflexions, 4 744 concordent avec l'armure et 378 s'en écartent. Dans Mille quingentis, première section, spine:1 ligne 30, fa naturel correspond à l'armure vide et participe à une formule tenorizans vers mi ; à la ligne 226, si bémol s'écarte de cette même armure, sans rôle clausulaire identifié. Ainsi la fonction cadentielle et l'écart d'armure ne sont pas assimilés. L'origine historique ou éditoriale reste inconnue.
+
+Pour les hypothèses avec finale à une frontière et ténor déclaré, 97 placements (51 authentiques, 46 plagaux), 87 segments avec tous les degrés attestés et 77 traversées scalaires contiguës, comptés par hypothèse et non comme événements indépendants. Dans le Gloria de Da pacem, section 0–293760, hypothèse authentique sur do48 : quarte de profil 2–1–2, trois traversées dont une descendante (spine:2 lignes 151, 157, 160, 161). Dans le Sanctus de L'homme armé de Busnoys, section 0–213120, hypothèse authentique sur sol55 : quinte 2–1–2–2, parcours descendant (spine:2 lignes 167, 168, 175, 179, 188). Les placements concurrents, même non départagés, sont conservés.
+
+C12 clôturé dans le périmètre des collections, finales, ambitus, divisions d'octave et inflexions écrites contextualisées. La classification historique unique, l'attribution ficta, les variantes éditoriales, les conventions d'école et la lecture de la totalité du répertoire ne sont pas établies. Ces extensions historiques D09 ne bloquent pas les capacités opérationnelles démontrées. Aucun test, CI documentaire ni corpus modifié.
