@@ -8,6 +8,7 @@ from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_reduction import reduction_graphs, summarize_reduction
 from .motif_reduction_alignment import attach_reduction_support
 from .score_counterpoint_report import _written_metric_signatures
+from .score_counterpoint import score_counterpoint_context
 from .contrapuntal_relations import grid_position
 from .motif_transformation_graph import transformation_network, summarize_network
 from .motif_direct_transpositions import score_direct_transposition_reports, summarize_transpositions
@@ -79,10 +80,14 @@ def score_motif_context(score):
     frames=written_frames(score['spines'])
     arrival_ticks=[frames[a['arrival_index']]['span'][0] for a in cadential_arrivals(frames)]
     signatures=_written_metric_signatures(score)
+    metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures)
+    counterpoint=score_counterpoint_context(score['spines'],[],metric_at=metric_at,
+        section_ticks=[r['tick'] for r in score.get('section_markers',[])],end_tick=score['end_tick'])
     reductions = {}
     for basis in ('chromatic','written'):
         reduction=reduction_graphs(runs,basis=basis,frames=frames,
-            metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures))
+            metric_at=metric_at,
+            ornament_episodes=counterpoint['dissonance_episodes'] if basis=='written' else None)
         reductions['midi_key' if basis == 'chromatic' else 'diatonic_index'] = reduction
         result.append(observation('notated_motif_reduction_alternatives',summarize_reduction(reduction),
                       [reduction] if reduction.get('graphs') else [],'motif.notated_reduction_alternatives'))
