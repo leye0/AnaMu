@@ -1,5 +1,6 @@
 """Relations between explicit pulse sequences and cyclic boundaries."""
 from math import gcd, lcm
+from collections import Counter
 from .rhythmic_relations import layer_relation
 
 
@@ -126,3 +127,54 @@ def cross_boundary_cycle(attacks, period, anchor, bar_length):
             "pulse_period_ticks": period, "bar_length_ticks": bar_length,
             "phase_repeat_ticks": lcm(period, bar_length), "observed_boundary_coincidences": boundaries,
             "pulse_attacks": attacks, "meter_anchor_tick": anchor}
+
+
+def distribution_change(reference_first, reference_second, first, second):
+    """Compare temporal union, command multiplicities and layer allocation separately."""
+    ra, rb, a, b = map(Counter, (reference_first, reference_second, first, second))
+    old, new = ra + rb, a + b
+    if not old or not new or (ra == a and rb == b):
+        return None
+    old_shared, new_shared = set(ra) & set(rb), set(a) & set(b)
+    union_preserved = set(old) == set(new)
+    layer_counts_preserved = (sum(ra.values()), sum(rb.values())) == (sum(a.values()), sum(b.values()))
+    # Avoid naming arbitrary rhythmic edits as linearization: require a
+    # conserved union or a transition between exclusive and shared attacks
+    # with the same number of commands per layer.
+    if not union_preserved and not (layer_counts_preserved and bool(old_shared) != bool(new_shared)):
+        return None
+    return {"relation": "layer_distribution_change_candidate",
+            "union_preserved": union_preserved, "multiplicities_preserved": old == new,
+            "layer_counts_preserved": layer_counts_preserved,
+            "reference_attack_count": sum(old.values()), "current_attack_count": sum(new.values()),
+            "reference_shared_dates": sorted(old_shared), "current_shared_dates": sorted(new_shared),
+            "reference_exclusive_dates": [sorted(set(ra)-set(rb)), sorted(set(rb)-set(ra))],
+            "current_exclusive_dates": [sorted(set(a)-set(b)), sorted(set(b)-set(a))],
+            "reference_multiplicities": sorted(old.items()), "current_multiplicities": sorted(new.items()),
+            "reference_layer_multiplicities": [sorted(ra.items()), sorted(rb.items())],
+            "current_layer_multiplicities": [sorted(a.items()), sorted(b.items())],
+            "performer_identity": "undetermined", **layer_relation(first, second)}
+
+
+def concurrent_cycle_relation(first, first_period, second, second_period):
+    """Compare two observed regular runs over their shared temporal support."""
+    if min(len(first), len(second)) < 3 or min(first_period, second_period) <= 0:
+        return None
+    if first_period == second_period:
+        return None
+    lo, hi = max(first[0], second[0]), min(first[-1], second[-1])
+    if hi-lo < max(first_period, second_period):
+        return None
+    a, b = [t for t in first if lo <= t <= hi], [t for t in second if lo <= t <= hi]
+    if min(len(a), len(b)) < 2:
+        return None
+    divisor = gcd(first_period, second_period)
+    repeat = lcm(first_period, second_period)
+    # An exact meeting of the infinite lattices is possible iff their
+    # phase difference is divisible by the gcd. The observation remains finite.
+    possible = (second[0]-first[0]) % divisor == 0
+    return {"relation": "concurrent_cycle_candidate", "periods_ticks": [first_period, second_period],
+            "period_ratio": [first_period//divisor, second_period//divisor],
+            "phase_repeat_ticks": repeat, "exact_meeting_possible": possible,
+            "observed_overlap_ticks": [lo, hi], "observed_coincidences": sorted(set(a)&set(b)),
+            "observed_first": a, "observed_second": b, "independent_written_barlines": "undetermined"}
