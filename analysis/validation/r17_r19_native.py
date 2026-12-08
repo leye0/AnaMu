@@ -33,7 +33,49 @@ for path in sorted(Path("corpus").rglob("*.mid")):
             continue
         extra.append(path)
     except (OSError,ValueError,EOFError): continue
-for path in paths+extra:
+# Find one positive example of an internal bar clock change and, if available,
+# a return with exact compensation. Select metadata only, then run the real engine.
+from fractions import Fraction
+intra_witness = compensated_witness = None
+scanned = 0
+for path in sorted(root.rglob("*.mid")) + sorted(Path("corpus").rglob("*.mid")):
+    if intra_witness and compensated_witness: break
+    try:
+        midi=mido.MidiFile(path)
+        if midi.ticks_per_beat<=0 or sum(msg.type=="note_on" and msg.velocity>0 for tr in midi.tracks for msg in tr)>3000:
+            continue
+        t=0; tempos={0:500000}; meters={}
+        for msg in mido.merge_tracks(midi.tracks):
+            t+=msg.time
+            if msg.type=="set_tempo": tempos[t]=msg.tempo
+            elif msg.type=="time_signature": meters[t]=(msg.numerator,msg.denominator)
+        scanned+=1
+        if not intra_witness:
+            for tick in sorted(tempos):
+                if not 0<tick<t or tick in meters: continue
+                starts=[s for s in meters if s<tick]
+                if not starts: continue
+                anchor=max(starts); n,d=meters[anchor]
+                length=Fraction(4*n*midi.ticks_per_beat,d)
+                if length.denominator==1 and (tick-anchor)%length:
+                    intra_witness=path
+                    break
+        if not compensated_witness:
+            points=[]
+            for tick,value in sorted(tempos.items()):
+                if not points or points[-1][1]!=value: points.append((tick,value))
+            seen={}
+            for i,(tick,value) in enumerate(points):
+                if value in seen:
+                    j=seen[value]
+                    deltas=[(b[0]-a[0])*(a[1]-value) for a,b in zip(points[j:i],points[j+1:i+1])]
+                    if any(deltas) and not sum(deltas):
+                        compensated_witness=path
+                        break
+                seen[value]=i
+    except (OSError,ValueError,EOFError): continue
+print(json.dumps({"metadata_scan":scanned,"intra_witness":str(intra_witness),"compensated_witness":str(compensated_witness)}),flush=True)
+for path in dict.fromkeys(paths+extra+[p for p in (intra_witness,compensated_witness) if p]):
     f=read_midi(path,"gm1")
     clocks=[o["observed"] for o in clock_context(f)]
     rhythms=[o["observed"] for o in rhythmic_context(f) if o["kind"] in
