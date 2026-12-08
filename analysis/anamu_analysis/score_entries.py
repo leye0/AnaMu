@@ -15,6 +15,7 @@ from .score_counterpoint_report import suspension_observation, _written_metric_s
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .fragment_lineage import scan_fragments, attach_arrivals
+from .fragment_rewrite_cores import fragment_rewrite_cores
 from .motif_formal_extent import entry_extent_context
 from .motif_rewrites import scan_reference_rewrites, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
@@ -139,6 +140,20 @@ def score_entry_context(features):
             'candidate_interpretations':[fragments],
             'not_established':['autonomous motif identity','causal thematic descent','episode or stretto function',
                                'tonal closure','acoustic continuity']})
+    if thematic:
+        written_fragments = scan_fragments(templates, [(spine, run) for spine, line_runs in runs.items()
+                                                for run in line_runs], result['entries'], features['ticks_per_quarter'],
+                                                axis='diatonic_index')
+        if tonal is not None:
+            attach_arrivals(written_fragments, tonal['arrivals'])
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_written_fragment_lineage',
+            'claim_level':'conditional_structural_candidates' if written_fragments['status']=='observed' else 'encoded_event_observation',
+            'concept_ids':['motif.notated_fragment_lineage'],'span_ticks':[0,features['end_tick']],
+            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index,
+                        'axis':'diatonic_index','search_status':written_fragments['status']},
+            'candidate_interpretations':[written_fragments],
+            'not_established':['autonomous motif identity','causal thematic descent','episode or stretto function',
+                               'tonal closure','acoustic continuity']})
     formal_extents = entry_extent_context(result, variants=variants or (), fragments=fragments,
         notes=[n for events in features['spines'].values() for group in attack_positions(events) for n in group],
         arrivals=tonal['arrivals'] if tonal is not None else (),
@@ -221,10 +236,20 @@ def score_entry_context(features):
             'span_ticks':[0,features['end_tick']],'observed':summarize_reduction(reduction),
             'candidate_interpretations':[reduction] if reduction.get('graphs') else [],
             'not_established':['structural hierarchy','thematic identity','harmonic function','perceived accent']})
+    indexed_rewrites=[(i,report) for i,o in enumerate(observations) for report,obs,_ in rewrite_observations if o is obs]
+    if thematic:
+        cores=fragment_rewrite_cores(indexed_rewrites,result['entries'],
+            [n for events in features['spines'].values() for group in attack_positions(events) for n in group],
+            features['ticks_per_quarter'],arrivals=tonal['arrivals'] if tonal is not None else ())
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_fragment_rewrite_cores',
+            'claim_level':'conditional_structural_candidates' if cores.get('core_count') else 'encoded_event_observation',
+            'concept_ids':['motif.notated_fragment_lineage'],'span_ticks':[0,features['end_tick']],
+            'observed':{k:v for k,v in cores.items() if k!='cores'},
+            'candidate_interpretations':[cores] if cores.get('core_count') else [],
+            'not_established':['fragment boundaries','causal thematic descent','citation','formal function']})
     if variants is not None:
         variant_index = next(i for i,o in enumerate(observations) if o['kind']=='notated_thematic_variants')
-        concordance = thematic_rewrite_concordance(variants, [(i,o['candidate_interpretations'][0] if o['candidate_interpretations'] else report)
-            for i,o in enumerate(observations) for report,obs,_ in rewrite_observations if o is obs])
+        concordance = thematic_rewrite_concordance(variants, indexed_rewrites)
         summary = {k:v for k,v in concordance.items() if k!='comparisons'}
         summary['variant_observation_index'] = variant_index
         observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_thematic_rewrite_concordance',
@@ -281,6 +306,13 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                            'fragment_extents':len(f.get('fragments',[])) if f['status']=='observed' else None,
                            'shared_core_edges':len(f.get('shared_core_edges',[])) if f['status']=='observed' else None}
                            for o in observations if o['kind']=='notated_fragment_lineage' for f in o['candidate_interpretations'])}
+                           if thematic_variants else {}),
+                       **({'written_fragment_lineage':next({
+                           'status':f['status'],'distinct_start_groups':len(f.get('start_groups',[])) if f['status']=='observed' else None,
+                           'fragment_extents':len(f.get('fragments',[])) if f['status']=='observed' else None,
+                           'shared_core_edges':len(f.get('shared_core_edges',[])) if f['status']=='observed' else None}
+                           for o in observations if o['kind']=='notated_written_fragment_lineage' for f in o['candidate_interpretations']),
+                           'fragment_rewrite_cores':next(o['observed'] for o in observations if o['kind']=='notated_fragment_rewrite_cores')}
                            if thematic_variants else {}),
                        'formal_extent_context':next({
                            'status':r['status'],'partial_comparisons':len(r.get('rows',[])) if r['status']=='observed' else None,
