@@ -19,6 +19,7 @@ from .motif_formal_extent import entry_extent_context
 from .motif_rewrites import scan_reference_rewrites, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_reduction import reduction_graphs, summarize_reduction
+from .motif_reduction_alignment import attach_reduction_support
 
 
 CONCEPT_ID = 'motif.notated_entry_variants'
@@ -149,6 +150,7 @@ def score_entry_context(features):
         'candidate_interpretations':[formal_extents],
         'not_established':['episode or coda function','stretto function','thematic intent',
                            'unique motif or phrase boundary','acoustic continuity']})
+    rewrite_observations = []
     if thematic:
         for axis in ('midi_key','diatonic_index'):
             rewrites=scan_reference_rewrites(templates,[(spine,run) for spine,line_runs in runs.items() for run in line_runs],
@@ -159,6 +161,7 @@ def score_entry_context(features):
                 'span_ticks':[0,features['end_tick']],'observed':summarize_rewrites(rewrites),
                 'candidate_interpretations':[rewrites] if rewrites.get('relations') else [],
                 'not_established':['subject identity','unique edit path','formal and harmonic function','perceptual segmentation']})
+            rewrite_observations.append((rewrites, observations[-1], summarize_rewrites))
             segmented=segmented_rewrites(templates,[(spine,run) for spine,line_runs in runs.items() for run in line_runs],
                                          axis=axis,frames=answer_frames)
             observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_segmented_rewrites',
@@ -167,6 +170,7 @@ def score_entry_context(features):
                 'span_ticks':[0,features['end_tick']],'observed':summarize_segmented(segmented),
                 'candidate_interpretations':[segmented] if segmented.get('relations') else [],
                 'not_established':['subject identity','unique edit path','time map across jointures','formal and harmonic function']})
+            rewrite_observations.append((segmented, observations[-1], summarize_segmented))
     signatures = _written_metric_signatures(features)
     counterpoint = score_counterpoint_context(features['spines'], result['entries'],
                                              tonal['arrivals'] if tonal is not None else (),
@@ -203,6 +207,11 @@ def score_entry_context(features):
         reduction=reduction_graphs([(spine,run) for spine,line_runs in runs.items() for run in line_runs],
             basis=basis,frames=answer_frames,metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),
             ornament_episodes=counterpoint['dissonance_episodes'] if basis=='written' else None)
+        axis = 'midi_key' if basis == 'chromatic' else 'diatonic_index'
+        for report, observation, summarize in rewrite_observations:
+            if report.get('axis') == axis:
+                attach_reduction_support(report, reduction)
+                observation['observed'] = summarize(report)
         observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_reference_reduction_alternatives',
             'claim_level':'conditional_structural_candidates' if reduction.get('graphs') else 'encoded_event_observation',
             'concept_ids':['motif.notated_reduction_alternatives'] if reduction.get('graphs') else [],

@@ -6,6 +6,7 @@ from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
 from .motif_segmented_rewrites import segmented_rewrites, summarize_segmented
 from .motif_reduction import reduction_graphs, summarize_reduction
+from .motif_reduction_alignment import attach_reduction_support
 from .score_counterpoint_report import _written_metric_signatures
 from .contrapuntal_relations import grid_position
 from .motif_transformation_graph import transformation_network, summarize_network
@@ -78,9 +79,11 @@ def score_motif_context(score):
     frames=written_frames(score['spines'])
     arrival_ticks=[frames[a['arrival_index']]['span'][0] for a in cadential_arrivals(frames)]
     signatures=_written_metric_signatures(score)
+    reductions = {}
     for basis in ('chromatic','written'):
         reduction=reduction_graphs(runs,basis=basis,frames=frames,
             metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures))
+        reductions['midi_key' if basis == 'chromatic' else 'diatonic_index'] = reduction
         result.append(observation('notated_motif_reduction_alternatives',summarize_reduction(reduction),
                       [reduction] if reduction.get('graphs') else [],'motif.notated_reduction_alternatives'))
     for report in reports:
@@ -90,6 +93,7 @@ def score_motif_context(score):
             rewrites=family_rewrite_scan(report,runs,frames=frames,
                                          max_references=score.get('motif_rewrite_max_references'),
                                          reference_slice=score.get('motif_rewrite_reference_slices',{}).get(report['axis']))
+        attach_reduction_support(rewrites, reductions[report['axis']])
         result.append(observation('notated_combined_rewrites',summarize_rewrites(rewrites),
                       [rewrites] if rewrites.get('relations') else [],'motif.notated_combined_rewrites'))
         if 'motif_rewrite_references' in score:
@@ -100,6 +104,7 @@ def score_motif_context(score):
                 max_references=score.get('motif_rewrite_max_references'),
                 reference_slice=score.get('motif_segmented_rewrite_reference_slices',
                     score.get('motif_rewrite_reference_slices',{})).get(report['axis']))
+        attach_reduction_support(segmented, reductions[report['axis']])
         result.append(observation('notated_segmented_rewrites',summarize_segmented(segmented),
                       [segmented] if segmented.get('relations') else [],'motif.notated_segmented_rewrites'))
     for axis,order,extents in (('midi_key',True,False),('diatonic_index',True,False),('pitch_class',True,False),
