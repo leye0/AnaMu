@@ -5,7 +5,7 @@ retained-note skeleton; an interior gap is supported only by an existing
 reduction edge with the very same endpoint and interior event identifiers.
 No edit, harmonic function, or perceptual identity is inferred.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 
 
 def attach_reduction_support(rewrites, reduction):
@@ -26,12 +26,38 @@ def attach_reduction_support(rewrites, reduction):
         return rewrites
 
     edges = {}
+    edges_by_start = defaultdict(list)
+    edges_by_end = defaultdict(list)
     for gi, graph in enumerate(reduction['graphs']):
         for ei, edge in enumerate(graph['skip_edges']):
             key = (tuple(edge['anchor_ids']), tuple(edge['interior_ids']))
-            edges[key] = (gi, ei, edge)
+            hit = (gi, ei, edge)
+            edges[key] = hit
+            edges_by_start[edge['anchor_ids'][0]].append(hit)
+            edges_by_end[edge['anchor_ids'][1]].append(hit)
     counts = Counter()
     roles = Counter()
+    boundary_roles = Counter()
+    def boundary(ids, first, last):
+        # One endpoint is a fixed alignment anchor; the other lies in the
+        # unassessed boundary. This is local evidence, not a new alignment.
+        out = []
+        for direction, index, hits in (
+            ('prefix', first, edges_by_end.get(ids[first], ())),
+            ('suffix', last, edges_by_start.get(ids[last], ()))):
+            for gi, ei, edge in hits:
+                extent = [edge['anchor_ids'][0], *edge['interior_ids'], edge['anchor_ids'][1]]
+                start = index-len(extent)+1 if direction=='prefix' else index
+                stop = start+len(extent)
+                if start<0 or stop>len(ids) or ids[start:stop]!=extent:
+                    continue
+                boundary_roles[edge['role']] += 1
+                out.append({'boundary':direction,'fixed_anchor_id':ids[index],
+                            'anchor_ids':edge['anchor_ids'],'interior_ids':edge['interior_ids'],
+                            'graph_index':gi,'skip_edge_index':ei,'role':edge['role'],
+                            'metric_ranks':edge['metric_ranks'],
+                            'counterpoint_role_agreement':edge['counterpoint_role_agreement']})
+        return out
     def side(ids, start, stop):
         if not 0 <= start < stop < len(ids):
             raise ValueError('invalid ordered anchor offsets')
@@ -66,17 +92,26 @@ def attach_reduction_support(rewrites, reduction):
                 state = 'supported'
             counts['gap_'+state] += 1
             gaps.append({'state': state, 'reference': x, 'response': y})
-        if not gaps:
-            counts['no_internal_gap'] += 1
-            continue
-        state = ('all_internal_gaps_supported' if all(g['state']=='supported' for g in gaps)
-                 else 'some_internal_gaps_supported' if any(g['state']!='unsupported' for g in gaps)
-                 else 'no_internal_gap_supported')
-        counts[state] += 1
-        counts['relations_with_internal_gaps'] += 1
         first, last = anchors[0], anchors[-1]
+        if gaps:
+            state = ('all_internal_gaps_supported' if all(g['state']=='supported' for g in gaps)
+                     else 'some_internal_gaps_supported' if any(g['state']!='unsupported' for g in gaps)
+                     else 'no_internal_gap_supported')
+            counts['relations_with_internal_gaps'] += 1
+        else:
+            state = 'no_internal_gap'
+        counts[state] += 1
+        boundary_evidence = {
+            'reference': boundary(a, first['reference_offset'], last['reference_offset']),
+            'response': boundary(b, first['response_offset'], last['response_offset']),
+        }
+        if any(boundary_evidence.values()):
+            counts['relations_with_boundary_evidence'] += 1
+        if not gaps and not any(boundary_evidence.values()):
+            continue
         row['reduction_support'] = {
             'state': state, 'gaps': gaps,
+            'boundary_reduction_candidates': boundary_evidence,
             'unassessed_reference_boundary_ids': [a[:first['reference_offset']], a[last['reference_offset']+1:]],
             'unassessed_response_boundary_ids': [b[:first['response_offset']], b[last['response_offset']+1:]],
             'scope': 'fixed ordered anchor core only',
@@ -84,8 +119,10 @@ def attach_reduction_support(rewrites, reduction):
     rewrites['reduction_support_summary'] = {
         'status': 'observed', 'basis': reduction['basis'], 'counts': dict(counts),
         'supported_edge_role_counts': dict(roles),
+        'boundary_edge_role_counts': dict(boundary_roles),
         'limits': ['fixed anchors; only independently supported direct local skip edges',
-                   'unassessed outer boundaries; unsupported gaps are not refutations of thematic relation',
+                   'outer boundaries remain unassessed; a single-anchor boundary candidate is not an alignment',
+                   'unsupported gaps are not refutations of thematic relation',
                    'shared evidence is not independent confirmation of perceptual identity or harmonic function'],
     }
     return rewrites
