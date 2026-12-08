@@ -27,21 +27,49 @@ def triad_readings(keys):
             if pitches == collection(r,(0,t,7))]
 
 
+def third_geometry(x,y):
+    """Root/mode geometry usable for observed triads or candidate centers.
+
+    Canonical triad classes of centers are theoretical, not sounding notes.
+    """
+    delta=(y['root_pc']-x['root_pc'])%12
+    if delta not in (3,4,8,9):return None
+    a=collection(x['root_pc'],(0,4 if x['mode']=='major' else 3,7))
+    b=collection(y['root_pc'],(0,4 if y['mode']=='major' else 3,7))
+    shared=sorted(a&b)
+    return {'root_displacement_pc':delta,'common_pitch_classes':shared,
+            'left_only_pitch_classes':sorted(a-b),'right_only_pitch_classes':sorted(b-a),
+            'collection_relation':('chromatic_mediant_compatible' if x['mode']==y['mode'] and len(shared)==1
+                else 'double_chromatic_mediant_compatible' if not shared
+                else 'two_common_tones' if len(shared)==2 else 'third_related_other')}
+
+
 def third_relation(left, right):
     """Collection relationship; common classes are not held voices."""
-    a,b = pitch_set(left),pitch_set(right)
     for x in triad_readings(left):
         for y in triad_readings(right):
-            delta=(y['root_pc']-x['root_pc'])%12
-            if delta not in (3,4,8,9): continue
-            shared=sorted(a & b)
-            yield {'left_triad':x,'right_triad':y,'root_displacement_pc':delta,
-                   'common_pitch_classes':shared,'left_only_pitch_classes':sorted(a-b),
-                   'right_only_pitch_classes':sorted(b-a),
-                   'collection_relation':('chromatic_mediant_compatible' if x['mode']==y['mode'] and len(shared)==1
-                       else 'double_chromatic_mediant_compatible' if not shared
-                       else 'two_common_tones' if len(shared)==2 else 'third_related_other')}
+            geometry=third_geometry(x,y)
+            if geometry:
+                yield {'left_triad':x,'right_triad':y,**geometry}
 
+
+def literal_third_relations(frames):
+    """Compare actual contiguous exact triads, including inversions.
+
+    No voice assignment from common pitch classes. Singleton line movements
+    and retained event identities are separate evidence.
+    """
+    for a,b in zip(frames,frames[1:]):
+        if a['span'][1]!=b['span'][0]:continue
+        for rel in third_relation(a['keys'],b['keys']):
+            x,y=a.get('lines'),b.get('lines')
+            yield dict(rel,span_ticks=[a['span'][0],b['span'][1]],
+                boundary_tick=b['span'][0],
+                left={'span_ticks':a['span'],'keys':a['keys'],'note_ids':a['ids']},
+                right={'span_ticks':b['span'],'keys':b['keys'],'note_ids':b['ids']},
+                retained_note_ids=sorted(set(a['ids'])&set(b['ids'])),
+                source_line_motion_semitones={k:y[k]-x[k] for k in x.keys()&y.keys()} if x is not None and y is not None else None,
+                region_change='not_established')
 
 def variant_roles(keys, tonic):
     """Compare exact tertian chords from the four named collections.

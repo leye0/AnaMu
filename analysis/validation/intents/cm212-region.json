@@ -1,0 +1,33 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "local-return",
+      "kind": "tonal_installation",
+      "span_ticks": [
+        5760,
+        11520
+      ],
+      "expect": "require",
+      "match": {
+        "reference_pc": 0,
+        "destination_pc": 7,
+        "continuation_evidence": "single_target_then_reference_return"
+      }
+    },
+    {
+      "id": "second-region",
+      "kind": "tonal_installation",
+      "span_ticks": [
+        38400,
+        44160
+      ],
+      "expect": "require",
+      "match": {
+        "reference_pc": 0,
+        "destination_pc": 7,
+        "continuation_evidence": "repeated_target_support"
+      }
+    }
+  ]
+}

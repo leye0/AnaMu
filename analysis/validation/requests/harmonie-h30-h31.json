@@ -1,0 +1,75 @@
+{
+  "purpose": "H30/H31 : contraintes explicites sur réalisations existantes et relations de tierces littérales/régionales ; seconde passe : cadence déceptive et installation tonale, validation ciblée",
+  "cases": [
+    {
+      "id": "hr112",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-112/exemple.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/hr112.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "hr212",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/hr212.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "hr216",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-216/exemple.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/hr216.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "cm212-region",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/cm212-region.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "harmonic_intent",
+        "summary.third_related_centers"
+      ]
+    }
+  ]
+}

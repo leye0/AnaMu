@@ -11,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -66,6 +66,12 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         spectral_voicing = analyze_spectral_voicing(features,json.loads(raw))
         spectral_voicing["setup_sha256"] = sha256(raw)
     observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing)
+    intent_report=None
+    if harmonic_intent is not None:
+        from .harmonic_intent import evaluate_harmonic_intent
+        raw=Path(harmonic_intent).read_bytes()
+        intent_report=evaluate_harmonic_intent(observations,execution,json.loads(raw),features["end_tick"],profile)
+        intent_report["spec_sha256"]=sha256(raw)
     by_detector = {d["id"]: d for d in execution}
     counts = Counter(c for observation in observations for c in observation["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
@@ -106,7 +112,11 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "features": features, "score_notation": score_notation, "audio_signal": audio_signal, "spectral_voicing": spectral_voicing, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
+        "harmonic_intent": intent_report,
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
+            "harmonic_intent_status": intent_report["status_counts"] if intent_report else None,
+            "literal_third_relations": [o["observed"] for o in observations if o["kind"]=="literal_third_relations"],
+            "third_related_centers": [{"reference":o["observed"]["reference_center"],"destination":o["observed"]["destination_center"],"relation":o["observed"]["third_related_centers"],"continuation":o["observed"]["continuation_evidence"],"span_ticks":o["span_ticks"]} for o in observations if o["kind"]=="tonal_installation_comparison" and o["observed"].get("third_related_centers")],
             "harmonic_phrase_hierarchies": [o["observed"] for o in observations if o["kind"]=="harmonic_phrase_hierarchy"],
             "harmonic_rhythm_profiles": [o["observed"] for o in observations if o["kind"]=="harmonic_rhythm_profile"],
             "observation_counts_by_detector": dict(sorted(Counter(o["detector"] for o in observations).items())),

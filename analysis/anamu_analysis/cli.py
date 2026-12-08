@@ -33,6 +33,7 @@ def main(argv=None):
     analyse = commands.add_parser("analyse", help="Produce an evidence-bound first analysis of a MIDI piece")
     analyse.add_argument("midi", type=Path)
     analyse.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    analyse.add_argument("--harmonic-intent", type=Path, help="Evaluate explicit scoped harmonic constraints in JSON using existing analysis")
     analyse.add_argument("--spectral-setup", type=Path, help="Explicit conditional spectra and assignments for MIDI voicings")
     analyse.add_argument("--audio-reference", type=Path, help="Reference for explicit paired audio windows")
     analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
@@ -336,7 +337,7 @@ def main(argv=None):
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,
-                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup)
+                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent)
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")

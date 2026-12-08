@@ -1,0 +1,46 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "literal-ii-v-i",
+      "kind": "formula",
+      "span_ticks": [
+        0,
+        3840
+      ],
+      "expect": "require",
+      "match": {
+        "name": "predominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival"
+      }
+    },
+    {
+      "id": "associated-ii",
+      "kind": "associated_ii",
+      "span_ticks": [
+        0,
+        3840
+      ],
+      "expect": "require",
+      "match": {
+        "target_pc": 0,
+        "dominant_relation": "ordinary_fifth",
+        "destination_status": "compatible_target_chord"
+      }
+    },
+    {
+      "id": "no-substitution-route",
+      "kind": "associated_ii",
+      "span_ticks": [
+        0,
+        3840
+      ],
+      "expect": "avoid",
+      "match": {
+        "dominant_relation": "tritone_substitute_root"
+      }
+    }
+  ]
+}
