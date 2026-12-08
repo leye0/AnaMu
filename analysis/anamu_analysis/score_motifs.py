@@ -20,6 +20,7 @@ from .motif_boundary_context import boundary_spans, boundary_extent_context, sum
 from .score_tonal_context import written_frames
 from .grouped_entry_relations import attack_positions
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
+from .opening_model_extents import opening_model_extents, summarize_opening_models
 from .cadential_relations import cadential_arrivals
 
 
@@ -137,10 +138,16 @@ def score_motif_context(score):
         bounded=boundary_extent_context(runs,boundary_windows,axis,minimum,arrival_ticks,frames)
         result.append(observation('notated_boundary_extent_alternatives',summarize_boundary_extents(bounded),
                     [bounded] if bounded.get('relations') else [],'motif.notated_free_extent_alternatives'))
-    imitation=autonomous_imitations({line:list(attack_positions(events)) for line,events in score['spines'].items()},frames=frames)
+    positions={line:list(attack_positions(events)) for line,events in score['spines'].items()}
+    imitation=autonomous_imitations(positions,frames=frames)
     attach_arrival_context(imitation,frames,cadential_arrivals(frames))
     result.append(observation('notated_autonomous_imitations',summarize_imitations(imitation),
                   [imitation] if imitation.get('relations') else [],'motif.notated_entry_variants'))
+    opening=opening_model_extents(positions,minimum=6,head_limit=4,
+        metric_at=lambda tick: grid_position(tick,score['ticks_per_quarter'],signatures),
+        bar_ticks=[r['tick'] for r in score.get('barlines',[])])
+    result.append(observation('notated_opening_model_extents',summarize_opening_models(opening),
+                  [opening] if opening.get('models') else [],'motif.opening_extent_alternatives'))
     return result
 
 
@@ -166,6 +173,7 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_sli
                        'direct_transpositions':{o['observed']['axis']:o['observed'] for o in observations[9:11]},
                        'cell_sequences':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_cell_sequence_paths'},
                        'imitative_relations':next(o['observed'] for o in observations if o['kind']=='notated_autonomous_imitations'),
+                       'opening_model_extents':next(o['observed'] for o in observations if o['kind']=='notated_opening_model_extents'),
                        'piecewise_transformations':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_piecewise_transformations'},
                        'ordered_rewriting':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_order_rewriting'},
                        'extent_alternatives':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_extent_alternatives'},
