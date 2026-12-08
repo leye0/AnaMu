@@ -292,7 +292,7 @@ def read_xml_navigation(path):
                             sound_marks.add((date,key,value))
                     if node.findall("direction-type/segno") and not any("segno" in q.attrib for q in sounds) or node.findall("direction-type/coda") and not any("coda" in q.attrib for q in sounds):
                         raise ValueError("Visual navigation symbol without explicit sound target")
-                if node.tag in ("note","backup","forward") and not (node.tag=="note" and node.find("chord") is not None):
+                if node.tag in ("note","backup","forward") and not (node.tag=="note" and (node.find("chord") is not None or node.find("grace") is not None)):
                     duration=Fraction(node.findtext("duration"))/divisions
                     cursor+=-duration if node.tag=="backup" else duration
     stack=[];blocks=[]
@@ -328,7 +328,7 @@ def read_xml_navigation(path):
             if note["kind"]=="rest":continue
             # Reject ties at a navigation jump rather than invent attack status.
             events.append({"occurrence_id":occurrence["id"]+":"+note["id"],"source_note_id":note["id"],
-                "measure_index":mi,"kind":note["kind"],"attack":note["attack"],
+                "measure_index":mi,"kind":note["kind"],"attack":note["attack"],"ornaments":note.get("ornaments",[]),
                 "quarter_onset":str(target+Fraction(note["onset_tick"],ppq)-source),
                 "quarter_release":str(target+Fraction(note["release_tick"],ppq)-source),
                 "key":note["concert_pitch"]["key"] if note["kind"]=="pitched" else note["nominal_midi_key"]})
@@ -336,6 +336,16 @@ def read_xml_navigation(path):
         if a["source_span"][1]!=b["source_span"][0]:
             if any("start" in n["tie_types"] and Fraction(n["release_tick"],ppq)==Fraction(a["source_span"][1]) for n in note_rows[a["measure_index"]]) or any("stop" in n["tie_types"] and Fraction(n["onset_tick"],ppq)==Fraction(b["source_span"][0]) for n in note_rows[b["measure_index"]]):
                 raise ValueError("Tie at navigation jump needs explicit occurrence semantics")
+    grace_events=[]
+    for occurrence in result["occurrences"]:
+        mi=occurrence["measure_index"]
+        source=Fraction(occurrence["source_span"][0]);target=Fraction(occurrence["playback_span"][0])
+        for note in score.get("grace_notes",[]):
+            if note["measure_index"]!=mi:continue
+            grace_events.append({"id":occurrence["id"]+":"+note["id"],"source_note_id":note["id"],
+                "occurrence_id":occurrence["id"],"written_quarter_date":str(target+Fraction(note["onset_tick"],ppq)-source),
+                "performance_onset":None,"performance_release":None,"grace":note["grace"],"ornaments":note["ornaments"]})
+    result["grace_occurrences"]=grace_events
     result.update(source_sha256=score["sha256"],source_format="MusicXML barline declarations",
         source_note_occurrences=events,source_note_count=sum(n["kind"]!="rest" for n in score["notes"]))
     return result

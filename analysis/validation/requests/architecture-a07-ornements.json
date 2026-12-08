@@ -1,0 +1,51 @@
+{
+  "purpose": "A07.b: written grace and ornament on actual source passages, ordinary score countercase",
+  "cases": [
+    {
+      "id": "vinci-appoggiature",
+      "args": [
+        "written-ornament-study",
+        "corpus/opera/sources/mutopia-1179/Ride_il_ciel.ly",
+        "--lines",
+        "37:46",
+        "--relative",
+        "c''",
+        "--german"
+      ],
+      "report_fields": [
+        "summary",
+        "notation.grace_groups"
+      ]
+    },
+    {
+      "id": "handel-trille",
+      "args": [
+        "written-ornament-study",
+        "corpus/opera/sources/mutopia-119/full-source/giulio-cesare/BIBcesare/corno.ily",
+        "--lines",
+        "7:7",
+        "--initial-duration",
+        "16"
+      ],
+      "report_fields": [
+        "summary",
+        "notation.ornament_marks"
+      ]
+    },
+    {
+      "id": "mte-controle",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "written_ornaments.summary",
+        "midi_alignment.correspondence_summary"
+      ]
+    }
+  ]
+}
