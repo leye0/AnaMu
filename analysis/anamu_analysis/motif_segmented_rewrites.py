@@ -1,7 +1,7 @@
 """Exact chains of supported affine blocks with unresolved jointures."""
 from collections import defaultdict, Counter
 from fractions import Fraction
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from math import comb
 
 
@@ -28,7 +28,7 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
         raise ValueError('invalid segmented rewrite scope')
     references=[(r['id'],list(r['notes'])) for r in references]
     runs=[(line,list(ns)) for line,ns in runs if ns]
-    scope=dict(axis=axis,scales=[rat(s) for s in scales],min_block=min_block,coverage=rat(coverage),max_blocks=max_blocks,
+    scope=dict(successor_search='ordered_start_index',axis=axis,scales=[rat(s) for s in scales],min_block=min_block,coverage=rat(coverage),max_blocks=max_blocks,
                reference_count=len(references),run_count=len(runs),max_work=max_work,max_blocks_total=max_blocks_total,max_relations=max_relations,max_evidence=max_evidence)
     work=blocks_total=evidence=0; rows=[]
     def charge(n=1):
@@ -75,6 +75,13 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
                                     if blocks_total>max_blocks_total:raise _Budget('block_budget')
                                     blocks.append((scale,o,c,tuple(anchors)))
                     blocks.sort(key=lambda z:(z[3][0],z[3][-1],z[0],z[1],z[2]))
+                    # Index compatible successor starts rather than scanning the
+                    # entire suffix of blocks at each recursion. Both coordinates
+                    # must increase strictly, except for one shared endpoint.
+                    by_start=defaultdict(list)
+                    for z in blocks:by_start[z[3][0][0]].append(z)
+                    start_offsets=sorted(by_start)
+                    response_starts={i:[z[3][0][1] for z in zs] for i,zs in by_start.items()}
                     def describe(path,anchors):
                         nonlocal evidence
                         i0,j0=anchors[0];i1,j1=anchors[-1]
@@ -127,16 +134,37 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
                             unresolved_jointure_reference_offsets=sorted(joint_a),unresolved_jointure_response_offsets=sorted(j-j0 for j in joint_b),
                             omitted_reference_offsets=sorted(omitted),added_response_offsets=sorted(j-j0 for j in added),
                             substitution_count=len(substitutions),ordinal_gap_counts=gaps,ordinal_minimum_unit_cost=sum(g['minimum_unit_cost'] for g in gaps)))
-                    def visit(path,anchors,start):
-                        if len(path)>=2:describe(path,anchors)
-                        if len(path)==max_blocks:return
+                    def visit(path,anchors):
+                        # The bound uses only still available attack positions.
+                        # It cannot exclude any chain satisfying the reference
+                        # coverage, irrespective of later scales or offsets.
                         last=path[-1];i,j=anchors[-1]
-                        for k in range(start,len(blocks)):
-                            charge(); z=blocks[k];x,y=z[3][0]
-                            if x<i or y<j or (x==i)!=(y==j) or z[:3]==last[:3]:continue
-                            if shared[z[3][-1][1]+1]!=shared[anchors[0][1]]:continue
-                            visit(path+[z],anchors+z[3][int(x==i):],k+1)
-                    for k,z in enumerate(blocks):visit([z],z[3],k+1)
+                        remaining=min(len(a)-i-1,len(b)-j-1)
+                        if len(anchors)+remaining<required:return
+                        distinct_scales={z[0] for z in path}
+                        if len(path)>=2 and len(distinct_scales)>=2:
+                            describe(path,anchors)
+                        if len(path)==max_blocks or remaining==0:return
+                        final_step=len(path)+1==max_blocks
+                        for xi in range(bisect_left(start_offsets,i),len(start_offsets)):
+                            charge()
+                            x=start_offsets[xi]; zs=by_start[x]; ys=response_starts[x]
+                            # A shared endpoint requires both offsets to agree.
+                            # Otherwise both starts must be strictly later.
+                            if x==i:
+                                lo=bisect_left(ys,j);hi=bisect_right(ys,j)
+                            else:
+                                lo=bisect_right(ys,j);hi=len(zs)
+                            for k in range(lo,hi):
+                                charge();z=zs[k]
+                                if z[:3]==last[:3]:continue
+                                if final_step and len(distinct_scales)==1 and z[0] in distinct_scales:continue
+                                if shared[z[3][-1][1]+1]!=shared[anchors[0][1]]:continue
+                                appended=z[3][int(x==i):]
+                                end_i,end_j=z[3][-1]
+                                if len(anchors)+len(appended)+min(len(a)-end_i-1,len(b)-end_j-1)<required:continue
+                                visit(path+[z],anchors+appended)
+                    for z in blocks:visit([z],z[3])
     except _Budget as exc:return blocked(str(exc))
     return dict(scope,status='observed',work=work,block_count=blocks_total,evidence_count=evidence,relations=rows,
                 relation_counts=dict(Counter(str(len(r['blocks'])) for r in rows)),limits=['positive supplied rational scales; fixed pitch sign, independent offsets; all chains up to max_blocks','at least two distinct scales and residual material inside the core; outer reference material and jointures unresolved','no interpolated time map across unsupported jointures, no thematic identity or causal edit history'])
