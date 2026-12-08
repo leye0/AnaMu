@@ -118,6 +118,8 @@ def regular_runs(attacks):
 
 
 def cross_boundary_cycle(attacks, period, anchor, bar_length):
+    if not attacks or (attacks[0]-anchor)//bar_length == (attacks[-1]-anchor)//bar_length:
+        return None  # A non-nested interval inside one bar is not a transbar run.
     divisor = gcd(period, bar_length)
     ratio = [bar_length//divisor, period//divisor]
     if min(ratio) < 2:
@@ -176,5 +178,6 @@ def concurrent_cycle_relation(first, first_period, second, second_period):
     return {"relation": "concurrent_cycle_candidate", "periods_ticks": [first_period, second_period],
             "period_ratio": [first_period//divisor, second_period//divisor],
             "phase_repeat_ticks": repeat, "exact_meeting_possible": possible,
+            "nested_periods": min(first_period, second_period) == divisor,
             "observed_overlap_ticks": [lo, hi], "observed_coincidences": sorted(set(a)&set(b)),
             "observed_first": a, "observed_second": b, "independent_written_barlines": "undetermined"}
