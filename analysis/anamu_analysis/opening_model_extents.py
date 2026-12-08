@@ -53,7 +53,7 @@ def opening_model_extents(positions, minimum=4, maximum=64, opening_starts=4,
             sig=_rhythm([[n] for n in ref[:minimum]])
             if sig is None:continue
             targets=index[sig]
-            lengths=set(); possible=[]
+            lengths=set()
             for other,j in targets:
                 if other==line and i==j:continue
                 checks+=1
@@ -61,7 +61,6 @@ def opening_model_extents(positions, minimum=4, maximum=64, opening_starts=4,
                 opts=_compare(ref,positions[other][j:j+maximum],minimum,head_limit,max_alternatives)
                 if opts is None:return blocked('member_path_budget')
                 if opts:
-                    possible.append((other,j))
                     if other!=line:
                         lengths.update(c['matched_attacks'] for c in opts)
             for length in sorted(lengths):
@@ -72,7 +71,8 @@ def opening_model_extents(positions, minimum=4, maximum=64, opening_starts=4,
                     following_position_note_ids=[n['id'] for n in ps[i+length]] if i+length<len(ps) else [],
                     occurrences=[])
                 evidence+=len(ids)
-                for other,j in possible:
+                for other,j in targets:
+                    if other==line and i==j:continue
                     checks+=1
                     if checks>max_checks:return blocked('pair_check_budget')
                     target=positions[other][j:j+length]
