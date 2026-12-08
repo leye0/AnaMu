@@ -554,6 +554,10 @@ def markdown_report(report):
         else:
             ratio = ":".join(map(str, rel["bar_to_pulse_period_ratio"]))
             description = f"rapport des périodes barre/flux {ratio}, retour de phase {rel['phase_repeat_ticks']} ticks, coïncidences observées {rel['observed_boundary_coincidences']}"
+        if "distribution_change" in rel:
+            change = rel["distribution_change"]
+            description += (f"; redistribution : {change['reference_attack_count']} → {change['current_attack_count']} attaques, "
+                            f"union conservée {change['union_preserved']}, multiplicités conservées {change['multiplicities_preserved']}")
         lines.append(f"- Ticks {start}–{end} : {description}.")
     lines += ["", "## Horloges métriques et équivalences de durée", ""]
     def duration_ms(value):
