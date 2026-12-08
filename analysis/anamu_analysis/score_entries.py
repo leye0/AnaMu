@@ -55,7 +55,8 @@ def score_entry_context(features):
             notes = select_reference(list(attack_positions(features['spines'][spine])),index,length)
             templates.append({'id':'subject' if i==0 else f'response:{i}', 'line':spine,'start_attack':index,'notes':notes})
         reference = templates[0]['notes']
-        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints,allow_thematic_variants=thematic)
+        result = scan_grouped_entries(templates,features['spines'],minimum,allow_chords=grouped,allow_endpoint_variants=endpoints,allow_thematic_variants=thematic,
+            thematic_prefix_fraction=features.get('thematic_prefix_fraction','3/4'))
     else:
         # Index among monophonic attacks of the chosen spine. Never cross a chord barrier.
         reference = None
@@ -118,7 +119,8 @@ def score_entry_context(features):
         observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_thematic_variants',
             'claim_level':'conditional_structural_candidates','concept_ids':['motif.notated_thematic_variants'],
             'span_ticks':[0,features['end_tick']],
-            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index},
+            'observed':{'entry_observation_index':0,'arrival_observation_index':arrival_index,
+                        'prefix_fraction_required':str(features.get('thematic_prefix_fraction','3/4'))},
             'candidate_interpretations':variants,
             'not_established':['integral thematic identity','subject extent','episode function','stretto function',
                                'harmonic function of a rewrite','acoustic continuity']})
@@ -234,7 +236,7 @@ def score_entry_context(features):
 
 
 def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: int,
-                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False, thematic_variants=False):
+                          reference_start_attack=0, min_attacks=3, grouped_attacks=False, response_references=(), endpoint_variants=False, thematic_variants=False, thematic_prefix_fraction='3/4'):
     score = read_kern(path)
     score.update(reference_spine=reference_spine, reference_attacks=reference_attacks,
                  reference_start_attack=reference_start_attack,min_attacks=min_attacks,
@@ -242,6 +244,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                  endpoint_variants=endpoint_variants)
     if thematic_variants:
         score['thematic_variants'] = True
+        score['thematic_prefix_fraction'] = str(thematic_prefix_fraction)
     observations = score_entry_context(score)
     for i,observation in enumerate(observations):
         observation['id'] = f'observation:{i:06d}'
