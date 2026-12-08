@@ -139,7 +139,13 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
                         # It cannot exclude any chain satisfying the reference
                         # coverage, irrespective of later scales or offsets.
                         last=path[-1];i,j=anchors[-1]
-                        remaining=min(len(a)-i-1,len(b)-j-1)
+                        # A response satisfying coverage can never span more
+                        # than the maximum possible final anchor count divided
+                        # by coverage. This cuts distant successors exactly.
+                        max_final_anchors=len(anchors)+len(a)-i-1
+                        max_end=anchors[0][1]+max_final_anchors*coverage.denominator//coverage.numerator-1
+                        if j>max_end:return
+                        remaining=min(len(a)-i-1,len(b)-j-1,max_end-j)
                         if len(anchors)+remaining<required:return
                         distinct_scales={z[0] for z in path}
                         if len(path)>=2 and len(distinct_scales)>=2:
@@ -154,7 +160,7 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
                             if x==i:
                                 lo=bisect_left(ys,j);hi=bisect_right(ys,j)
                             else:
-                                lo=bisect_right(ys,j);hi=len(zs)
+                                lo=bisect_right(ys,j);hi=bisect_right(ys,max_end)
                             for k in range(lo,hi):
                                 charge();z=zs[k]
                                 if z[:3]==last[:3]:continue
@@ -162,7 +168,8 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
                                 if shared[z[3][-1][1]+1]!=shared[anchors[0][1]]:continue
                                 appended=z[3][int(x==i):]
                                 end_i,end_j=z[3][-1]
-                                if len(anchors)+len(appended)+min(len(a)-end_i-1,len(b)-end_j-1)<required:continue
+                                if end_j>max_end:continue
+                                if len(anchors)+len(appended)+min(len(a)-end_i-1,len(b)-end_j-1,max_end-end_j)<required:continue
                                 visit(path+[z],anchors+appended)
                     for z in blocks:visit([z],z[3])
     except _Budget as exc:return blocked(str(exc))
