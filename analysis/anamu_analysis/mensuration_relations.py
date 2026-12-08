@@ -126,7 +126,7 @@ def written_section_profiles(score,minimum=4,*,cadences=None):
                 names={d['line']:d['source_token'][3:].strip().casefold() for d in declarations if d['kind']=='part_name' and d['tick']<=lo}
                 tenors=[line for line,name in names.items() if name=='tenor']
                 tenor=tenors[0] if len(tenors)==1 else None
-                h=written_modal_context(lines,row['modal_endpoint_evidence'],cadences,[lo,hi],declared_tenor=tenor)
+                h=written_modal_context(lines,row['modal_endpoint_evidence'],cadences,[lo,hi],declared_tenor=tenor,declarations=declarations)
                 h['source_part_declarations']=declarations
                 h['tenor_selection_basis']='unique_explicit_part_name' if tenor else 'not_established'
                 row['historical_modal_evidence']=h
