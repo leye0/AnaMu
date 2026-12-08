@@ -21,6 +21,8 @@ def emit(value):
 def match_kind(m):
     if not m['written_target_compatible']:
         return 'enharmonic_target'
+    if m['earlier_written_destination_note_id'] is not None:
+        return 'return_after_destination'
     if m['register_displaced']:
         return 'register_displaced_delayed' if m['delayed_by_intervening_attacks'] else 'register_displaced_immediate'
     if m['written_step']:
@@ -45,7 +47,11 @@ with TemporaryDirectory() as tmp:
         examples={}
         for row in rows:
             counts['role_'+row['role']]+=1
-            counts['prepared']+=bool(row['preparation'])
+            counts['contiguous_predecessor']+=bool(row['preparation'])
+            if row['dominant_quality']=='diminished_seventh':
+                counts['diminished_readings']+=1
+                counts['diminished_written_shape']+=bool(row['diminished_written_shape_compatible'])
+                examples.setdefault('diminished_written' if row['diminished_written_shape_compatible'] else 'diminished_alternative',row)
             counts['held_into_anchor']+=row['held_into_anchor']
             counts['competing_roles']+=row['competing_role_count']>1
             counts['role_spelling_mismatch']+=not row['written_role_compatible']
@@ -56,13 +62,19 @@ with TemporaryDirectory() as tmp:
                 k=match_kind(m)
                 counts[k]+=1
                 counts['destination_triad_compatible']+=bool(m['target_triad_compatible_modes'])
+                counts['deceptive_destination']+=m['major_key_deceptive_destination_compatible']
+                if m['major_key_deceptive_destination_compatible']:
+                    examples.setdefault('deceptive_destination',dict(row,path=dict(row['path'],matches=[m])))
                 key=row['role']+'_'+k
                 examples.setdefault(key,dict(row, path=dict(row['path'],matches=[m])))
                 if m['target_triad_compatible_modes']:
                     examples.setdefault(key+'_with_target_harmony',dict(row,path=dict(row['path'],matches=[m])))
             if row['competing_role_count']>1:
                 examples.setdefault('competing_roles',row)
+        concurrent=relation['tonal_tendency_paths']['concurrent_guide_resolutions']
+        counts['concurrent_guide_resolutions']=len(concurrent)
+        counts['concurrent_literal_steps']=sum(x['both_literal_steps'] for x in concurrent)
         emit({'case':name,'source_blob':digest,
               'events':sum(len(ns) for ns in report['score']['spines'].values()),
-              'candidates':len(rows),'counts':dict(counts),'examples':examples,
+              'candidates':len(rows),'counts':dict(counts),'examples':examples,'concurrent_examples':concurrent[:3],
               'bounds':relation['tonal_tendency_paths']['search_bounds']})
