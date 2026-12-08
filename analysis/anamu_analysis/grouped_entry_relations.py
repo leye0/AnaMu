@@ -61,7 +61,7 @@ def grouped_comparisons(reference, positions, minimum):
     return result
 
 
-def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_endpoint_variants=False, allow_thematic_variants=False):
+def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_endpoint_variants=False, allow_thematic_variants=False, thematic_prefix_fraction='3/4'):
     """Scan templates independently and merge matches at the same written start.
 
     Templates have one common length; no new entry is counted for a second
@@ -118,5 +118,5 @@ def scan_grouped_entries(templates, spines, minimum=3, allow_chords=True, allow_
             'subject_and_tonal_answer_function':'not_established'}
     if allow_thematic_variants:
         complete_starts = {(e['line'],e['start_tick']) for e in entries if e['complete']}
-        result['thematic_variants'] = scan_thematic_variants(templates,runs,complete_starts)
+        result['thematic_variants'] = scan_thematic_variants(templates,runs,complete_starts,prefix_fraction=thematic_prefix_fraction)
     return result
