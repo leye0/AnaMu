@@ -83,6 +83,15 @@ def main(argv=None):
     navproj.add_argument("--length",type=int,required=True)
     navproj.add_argument("--mode",choices=["repeat","endings","ds-coda"],required=True)
     navproj.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/navigation-projection")
+    ornament = commands.add_parser("written-ornament-study",help="Read selected actual ornament-bearing source passages")
+    ornament.add_argument("source",type=Path)
+    ornament.add_argument("--lines",required=True)
+    ornament.add_argument("--relative")
+    ornament.add_argument("--initial-duration",type=int,default=4)
+    ornament.add_argument("--german",action="store_true")
+    ornament.add_argument("--midi",type=Path)
+    ornament.add_argument("--track",type=int)
+    ornament.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/written-ornament-study")
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
@@ -242,6 +251,13 @@ def main(argv=None):
             out=output_directory(args.out,args.repo)
             write_json(out / "report.json",report)
             print(json.dumps({k:report[k] for k in ("written_duration_quarters","playback_duration_quarters","repeat_regions","da_capo","fine")},indent=2))
+        elif args.command == "written-ornament-study":
+            from .ornament_projection import audit_written_ornaments
+            lo,hi=map(int,args.lines.split(":"))
+            out=output_directory(args.out,args.repo)
+            report=audit_written_ornaments(args.source,lo,hi,args.relative,args.initial_duration,args.german,out,args.midi,args.track)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
         elif args.command == "score-notation":
             from .notation_relations import analyze_score_notation
             from .midi_io import read_midi

@@ -12,6 +12,7 @@ from .score_event_correspondence import (attack_group_evidence, summarize_attack
 from .written_continuity import written_continuity
 from .written_layout import musicxml_layout
 from .instrument_transposition import transposition_report
+from .written_ornaments import written_ornaments
 from .written_subdivision import written_subdivision
 
 
@@ -194,7 +195,7 @@ def score_midi_alignment(score,midi, *, tolerance=Fraction(1,16), offset=0, offs
 def analyze_score_notation(path,midi=None, *, tolerance=Fraction(1,16), offset=0, offset_radius=Fraction(1,2), anchors=None, discovery=None):
     from .notated_six_four import notated_six_four
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
-    return {'score':score,'instrument_transposition':transposition_report(score),'written_subdivision':written_subdivision(score),'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),
+    return {'score':score,'written_ornaments':written_ornaments(score),'instrument_transposition':transposition_report(score),'written_subdivision':written_subdivision(score),'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),
             'enharmonic_groups':list(enharmonic_groups(frames,lookup)),
             'percussion_layouts':list(score_percussion_layouts(score)),
             'midi_alignment':score_midi_alignment(score,midi,tolerance=tolerance,offset=offset,offset_radius=offset_radius,anchors=anchors,discovery=discovery) if midi is not None else None}

@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 
 from .pitch_coordinates import STEPS, NATURAL, pitch_coordinates
 from .instrument_transposition import transposition, project_instrument_pitch, recover_written_pitch
+from .written_ornaments import ornament_marks, grace_attributes
 
 
 def _int(value):
@@ -80,7 +81,7 @@ def read_musicxml(path, *, allow_navigation=False):
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
     if not allow_navigation and (root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound'))):
         raise ValueError('Nonlinear playback navigation is unsupported')
-    parts=_parts(root);notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[]
+    parts=_parts(root);notes=[];grace_notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[]
     concert_score_declared=root.find('defaults/concert-score') is not None
     for part in root.findall('part'):
         pid=part.attrib['id']
@@ -88,7 +89,7 @@ def read_musicxml(path, *, allow_navigation=False):
         seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None
         default=transposition(0,0,origin='format_default');staff_transpositions={};extraction_default=None;staff_extractions={}
         for index,measure in enumerate(part.findall('measure'),1):
-            cursor=extent=Fraction(0);anchor=None;ordinal=0
+            cursor=extent=Fraction(0);anchor=None;grace_anchor=None;ordinal=0
             label=measure.attrib.get('number',str(index))
             for node in measure:
                 tag=node.tag
@@ -169,21 +170,31 @@ def read_musicxml(path, *, allow_navigation=False):
                             'dynamics':[x.tag for x in node.findall('direction-type/dynamics/*')],
                             'sound_commands':[dict(x.attrib) for x in node.findall('sound')]})
                         anchor=None;continue
-                    if node.find('grace') is not None or node.find('cue') is not None:raise ValueError('Grace and cue notes unsupported')
-                    duration=Fraction(node.findtext('duration'))/divisions
-                    if duration<=0:raise ValueError('Nonpositive written duration')
+                    grace=node.find('grace') if tag=='note' else None
+                    if node.find('cue') is not None:raise ValueError('Cue notes unsupported')
+                    if grace is not None:
+                        if node.find('duration') is not None or node.find('rest') is not None:raise ValueError('Unsupported grace duration/rest')
+                        duration=Fraction(0)
+                    else:
+                        duration=Fraction(node.findtext('duration'))/divisions
+                        if duration<=0:raise ValueError('Nonpositive written duration')
                     if tag in ('backup','forward'):
                         cursor+=duration if tag=='forward' else -duration
                         if cursor<0:raise ValueError('Backup precedes measure start')
-                        extent=max(extent,cursor);anchor=None;continue
+                        extent=max(extent,cursor);anchor=None;grace_anchor=None;continue
                     ordinal+=1;staff=node.findtext('staff','1');voice=node.findtext('voice','1')
                     line=f'part:{pid}:staff:{staff}:voice:{voice}'
                     is_chord=node.find('chord') is not None
-                    if is_chord:
+                    if grace is not None:
+                        if is_chord and (grace_anchor is None or grace_anchor[1]!=line):raise ValueError('Unsupported grace chord anchor')
+                        onset=grace_anchor[0] if is_chord else cursor
+                        if not is_chord:grace_anchor=(onset,line)
+                        anchor=None
+                    elif is_chord:
                         if anchor is None or anchor[1]!=line or duration>anchor[2] or anchor[3]:raise ValueError('Unsupported chord anchor')
-                        onset=anchor[0]
+                        onset=anchor[0];grace_anchor=None
                     else:
-                        onset=cursor;cursor+=duration;anchor=(onset,line,duration,node.find('rest') is not None)
+                        onset=cursor;cursor+=duration;anchor=(onset,line,duration,node.find('rest') is not None);grace_anchor=None
                     extent=max(extent,onset+duration,cursor)
                     kind='rest' if node.find('rest') is not None else 'pitched' if node.find('pitch') is not None else 'unpitched' if node.find('unpitched') is not None else None
                     if kind is None or (kind=='rest' and is_chord):raise ValueError('Unsupported note content')
@@ -193,7 +204,7 @@ def read_musicxml(path, *, allow_navigation=False):
                     if len(ids)>1 or any(i not in info['instruments'] for i in ids):raise ValueError('Unsupported instrument assignment')
                     instrument=ids[0] if ids else None;inst=info['instruments'].get(instrument,{})
                     n={'id':f'{pid}:measure:{index}:note:{ordinal}','part':pid,'staff':staff,'voice':voice,'line':line,
-                       'measure_index':index,'measure_label':label,'onset_tick':origin+onset,'release_tick':origin+onset+duration,
+                       'measure_index':index,'measure_label':label,'source_ordinal':ordinal,'onset_tick':origin+onset,'release_tick':origin+onset+duration,
                        'kind':kind,'chord_member':is_chord,'instrument_id':instrument,'attack':False,
                        'staff_origin':'explicit' if node.find('staff') is not None else 'reader_default',
                        'voice_origin':'explicit' if node.find('voice') is not None else 'reader_default',
@@ -201,6 +212,7 @@ def read_musicxml(path, *, allow_navigation=False):
                        'tie_types':[x.attrib['type'] for x in node.findall('tie')],
                        'notation_ties':[dict(x.attrib) for x in node.findall('notations/tied')],
                        'articulations':[x.tag for x in node.findall('notations/articulations/*')],
+                       'ornaments':ornament_marks(node),
                        'notehead':node.findtext('notehead'),'printed_accidental':node.findtext('accidental'),
                        'written_note_type':node.findtext('type'),
                        'written_dot_count':len(node.findall('dot')),
@@ -231,7 +243,11 @@ def read_musicxml(path, *, allow_navigation=False):
                     elif kind=='unpitched':
                         u=node.find('unpitched');n.update(display_step=u.findtext('display-step'),display_octave=u.findtext('display-octave'),
                             nominal_midi_key=inst.get('midi-unpitched_zero_based'),nominal_midi_channel=inst.get('midi-channel_zero_based'))
-                    notes.append(n)
+                    if grace is not None:
+                        n['grace']=grace_attributes(grace);n['release_tick']=None;n['written_duration_ticks']=None
+                        n['performance_onset_tick']=None;n['performance_release_tick']=None
+                        grace_notes.append(n)
+                    else:notes.append(n)
                 elif tag=='harmony':
                     # Keep literal harmony annotation separate from derived candidates.
                     if divisions is None:raise ValueError('Explicit divisions required')
@@ -250,15 +266,17 @@ def read_musicxml(path, *, allow_navigation=False):
     if seen!=set(parts) or not grids or not grids[0] or any(g!=grids[0] for g in grids):raise ValueError('Parts must have identical explicit measure grids')
     ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
+            *(n['onset_tick'].denominator for n in grace_notes),
             *(t.denominator for m in grids[0] for t in m['span_ticks']))
     for m in grids[0]:m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
     for n in notes:
         for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
         n['written_duration_ticks']=n['release_tick']-n['onset_tick']
+    for g in grace_notes:g['onset_tick']=int(g['onset_tick']*ppq)
     for d in directions:d['tick']=int(d['tick']*ppq)
     for d in staff_declarations+transposition_declarations+clef_declarations+part_extraction_metadata+sound_declarations:d['tick']=int(d['tick']*ppq)
     _ties(notes)
     return {'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
-            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0],'notes':notes,'directions':directions,
+            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0],'notes':notes,'grace_notes':grace_notes,'directions':directions,
             'end_tick':grids[0][-1]['span_ticks'][1],'staff_declarations':staff_declarations,'transposition_declarations':transposition_declarations,
             'clef_declarations':clef_declarations,'part_extraction_metadata':part_extraction_metadata,'concert_score_declared':concert_score_declared,'sound_declarations':sound_declarations}
