@@ -46,6 +46,11 @@ with TemporaryDirectory() as tmp:
                 sections.append({'span':p['span_ticks'],'marker':p['source_marker'],'excluded':p['excluded_lines'],'events':sum(p['eligible_attack_counts'].values()),
                     'lines':h['line_profiles'],'tenor':h['declared_tenor'],'tenor_selection_basis':h['tenor_selection_basis'],'part_declarations':h['source_part_declarations'],'goals':h['observed_cadential_goal_counts'],
                     'inflections':len(h['written_inflections']),
+                    'signature_counts':dict(Counter(x['signature_context']['status'] for x in h['written_inflections'])),
+                    'signature_examples':{status:next((x for x in h['written_inflections'] if x['signature_context']['status']==status),None) for status in ('matches_signature','differs_from_signature','not_declared')},
+                    'species_summary':[{'center_pc':c['center_pc'],'line':r['line'],'form':x['form'],'final_key':x['final_key'],
+                        'segments':[{'interval':z['interval'],'pattern':z['expected_step_pattern'],'missing':z['missing_degrees'],'inflexions':len(z['inflexion_note_ids']),'traversal_count':len(z['contiguous_scalar_traversals']),'example':next(iter(z['contiguous_scalar_traversals']),None)} for z in x['octave_species']]}
+                        for c in h['candidates'] if c['boundary_endpoint_note_ids'] for r in c['line_ranges'] if r['declared_tenor'] for x in r['best_range_hypotheses']],
                     'variable_letter_events':sum(bool(x['scope_alternatives']) for x in h['written_inflections']),
                     'cadential_inflections':sum(bool(x['cadential_roles']) for x in h['written_inflections']),
                     'examples':[x for x in h['written_inflections'] if x['written_alteration'] and x['cadential_roles']][:3],
