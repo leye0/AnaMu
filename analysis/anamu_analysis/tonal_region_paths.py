@@ -6,6 +6,7 @@ from itertools import permutations
 from .cadential_relations import cadential_arrivals
 from .tonal_context import diatonic_roles
 from .tonal_relations import collection
+from .tonal_mode_relations import third_geometry
 
 MAX_WINDOW_QUARTERS = 32
 MAX_WINDOW_FRAMES = 128
@@ -113,4 +114,6 @@ def tonal_region_paths(frames, ppq):
                'next_distinct_arrival':future['arrivals'][0] if future else None,
                'next_arrival_across_block':following_run['arrivals'][0] if following_run and not future else None,
                'continuation_evidence':outcome,'boundary_evidence':boundary,
+               'third_related_centers':third_geometry({'root_pc':old['center'][0],'mode':old['center'][1]},
+                   {'root_pc':new['center'][0],'mode':new['center'][1]}),
                'installation_degree_and_modulation':'not_established'}

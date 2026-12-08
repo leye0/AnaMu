@@ -14,7 +14,7 @@ from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .predominant_relations import predominant_relations
 from .dominant_paths import directed_dominant_paths
-from .tonal_mode_relations import tonal_mode_relations
+from .tonal_mode_relations import tonal_mode_relations, literal_third_relations
 from .functional_units import functional_units
 from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
@@ -383,6 +383,15 @@ def _metric_reduction_finding(detector, concept, frames, attacks, grid, note_key
                 "literal and projected policies are not independent evidence",
                 "internal attacks do not establish harmonic changes",
                 "bar geometry does not establish perceived metric accent"]))
+    thirds=list(literal_third_relations(frames))
+    if thirds:
+        result.append(finding(detector,"literal_third_relations",["harmony.third_related_sonorities"],
+            {"coordinate_system":coordinates,"ticks_per_quarter":ppq,
+             "relation_counts":dict(Counter(t["collection_relation"] for t in thirds)),
+             "inverted_pairs":sum(bool(t["left_triad"]["bass_interval"] or t["right_triad"]["bass_interval"]) for t in thirds),
+             "examples":thirds[:3]},[min(g[0] for g in grid),max(g[1] for g in grid)],
+            candidates=thirds,limits=["exact active triads; common classes are not held voices",
+                "region change requires separate arrival evidence","no inferred enharmonic spelling"]))
     if hierarchy is not None:
         hierarchy_concept = ("form.written_harmonic_phrase_hierarchy" if coordinates=="score_ticks"
                              else "form.harmonic_phrase_hierarchy")

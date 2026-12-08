@@ -1,0 +1,107 @@
+{
+  "purpose": "H30/H31 : contraintes explicites sur réalisations existantes et relations de tierces littérales/régionales",
+  "cases": [
+    {
+      "id": "hr112",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-112/exemple.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/hr112.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "hr212",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/hr212.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "hr216",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-216/exemple.mid",
+        "--midi-profile",
+        "gm1",
+        "--harmonic-intent",
+        "analysis/validation/intents/hr216.json"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "cm212",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-212/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "rameau-35",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1035-lesFetesDeRamire-35/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    },
+    {
+      "id": "handel",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1313-LaGloriaSola/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_intent_status",
+        "harmonic_intent",
+        "summary.literal_third_relations",
+        "summary.third_related_centers"
+      ]
+    }
+  ]
+}
