@@ -1,7 +1,7 @@
 """Independent timing axes: local spacing, key gates, velocity and attack rate."""
 from collections import defaultdict
 from fractions import Fraction
-from .tempo_relations import TempoClock, rational
+from .tempo_relations import TempoClock, rational, clock_span_profile
 from .percussion_relations import measure_grid, gate_evidence_available
 from .tempo_observations import event_groups
 
@@ -133,6 +133,8 @@ def temporal_expression_observations(features):
     clock = TempoClock(features['ticks_per_quarter'], [(t,rows[0]['microseconds_per_quarter']) for t,rows in tempos.items()])
     spans = measure_grid(features)
     yield from spacing_contrasts(spans,features['notes'],clock,gate_evidence_available(features))
+    yield from local_clock_contrasts(spans,features['notes'],clock)
+    yield from clock_trajectories(clock,features['end_tick'])
     recent = []
     for run in active_runs(spans,features['notes']):
         profile = rate_profile(run,clock)
@@ -141,3 +143,87 @@ def temporal_expression_observations(features):
             if relation is not None:
                 yield relation
         recent = (recent+[profile])[-3:]
+
+
+def _measure_attack_profile(ns, start):
+    grouped = defaultdict(lambda: defaultdict(list))
+    for n in ns:
+        grouped[(n["track"],n["channel"])][n["onset_tick"]-start].append(n)
+    return {key:[(tick, tuple(sorted(n["midi_key"] for n in notes)), sorted(n["id"] for n in notes))
+                 for tick,notes in sorted(by_tick.items())] for key,by_tick in grouped.items()}
+
+
+def compare_local_clock(reference, current, clock):
+    """Compare the same ordered pitch groups, not inferred note or voice identity."""
+    ra, rb, old = reference
+    ca, cb, new = current
+    if rb-ra != cb-ca or old.keys() != new.keys() or not old:
+        return None
+    if any([g[1] for g in old[k]] != [g[1] for g in new[k]] for k in old):
+        return None
+    layers = []
+    for key in sorted(old):
+        matches = []
+        for (x, pitches, ids), (y, _, target_ids) in zip(old[key],new[key]):
+            # Decompose the elapsed difference via the old nominal date under the new clock.
+            common = clock.between(ca,ca+x)
+            clock_delta = common-clock.between(ra,ra+x)
+            placement_delta = clock.between(ca,ca+y)-common
+            matches.append({"reference_note_ids":ids,"current_note_ids":target_ids,
+                "pitch_group":list(pitches), "reference_relative_tick":x,"current_relative_tick":y,
+                "placement_delta_ticks":y-x,"placement_delta_us":rational(placement_delta),
+                "clock_delta_us":rational(clock_delta),"elapsed_delta_us":rational(clock_delta+placement_delta)})
+        layers.append({"source_layer":list(key),"matches":matches,
+            "placement_changed":any(m["placement_delta_ticks"] for m in matches),
+            "clock_changed_at_attacks":any(m["clock_delta_us"][0] for m in matches)})
+    old_duration, new_duration = clock.between(ra,rb), clock.between(ca,cb)
+    if old_duration==new_duration and not any(x["placement_changed"] or x["clock_changed_at_attacks"] for x in layers):
+        return None
+    return {"kind":"local_clock_placement_contrast","span_ticks":[ra,cb],
+            "reference_span_ticks":[ra,rb],"current_span_ticks":[ca,cb],
+            "reference_duration_us":rational(old_duration),"current_duration_us":rational(new_duration),
+            "duration_delta_us":rational(new_duration-old_duration),"layers":layers,
+            "correspondence_basis":"same_ordered_pitch_groups_in_same_sources",
+            "rubato_intent":"undetermined"}
+
+
+def local_clock_contrasts(spans, notes, clock):
+    from .structural_rhythm import measure_sequences
+    for region in measure_sequences(spans,notes):
+        recent = []
+        for span, ns in region:
+            a,b = span["span_ticks"]
+            if not ns:
+                recent = []
+                continue
+            profile = (a,b,_measure_attack_profile(ns,a))
+            # Keep a bounded set of earlier comparable measures, not an asserted phrase alignment.
+            for ref in recent:
+                relation = compare_local_clock(ref,profile,clock)
+                if relation is not None:
+                    yield relation
+                    break
+            recent = (recent+[profile])[-12:]
+
+
+def clock_trajectories(clock, end):
+    """Maximal directional runs of successive effective tempo steps."""
+    changes = [(t,v) for t,v in zip(clock.ticks,clock.tempos) if t < end]
+    compact = []
+    for t,v in changes:
+        if not compact or v != compact[-1][1]:
+            compact.append((t,v))
+    i = 0
+    while i+2 < len(compact):
+        direction = 1 if compact[i+1][1] > compact[i][1] else -1
+        j = i+1
+        while j+1 < len(compact) and direction*(compact[j+1][1]-compact[j][1]) > 0:
+            j += 1
+        if j-i >= 2:
+            a = compact[i][0]
+            b = compact[j+1][0] if j+1 < len(compact) else end
+            yield dict(clock_span_profile(clock,a,b,compact[i][1]),
+                kind="declared_clock_trajectory", direction="slowing" if direction>0 else "speeding",
+                change_count=j-i, tempo_points=[list(x) for x in compact[i:j+1]],
+                continuous_curve_established=False)
+        i = j

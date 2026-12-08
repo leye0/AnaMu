@@ -1,7 +1,7 @@
 name: AnaMu - C12 modal musical execution
 on:
   push:
-    branches: ['agent/contrepoint-c12-modal']
+    branches: ['agent/contrepoint-c12-*']
     paths: ['.github/workflows/c12-musical-execution.yml', 'analysis/validation/c12_native.py', 'analysis/anamu_analysis/written_modal_context.py']
 permissions:
   contents: read
