@@ -489,6 +489,15 @@ def markdown_report(report):
                 o = item["occurrence"]
                 lines.append(f"  - Tick {o['target_tick']} : {o['before_ticks']}/{o['after_ticks']}/{o['gate_ticks']} "
                              f"ticks, vélocité {o['velocity']} ; axes modifiés {item['changed_axes']}.")
+        elif observation["kind"] == "local_clock_placement_contrast":
+            lines.append(f"- Mesures {row['reference_span_ticks']} → {row['current_span_ticks']} : "
+                         f"écart de durée {row['duration_delta_us']} µs ; comparaison conditionnelle de groupes de hauteurs.")
+            for layer in row["layers"]:
+                lines.append(f"  - Couche {layer['source_layer']} : placement modifié {layer['placement_changed']}, "
+                             f"horloge modifiée aux attaques {layer['clock_changed_at_attacks']}.")
+        elif observation["kind"] == "declared_clock_trajectory":
+            lines.append(f"- {row['span_ticks']} : {row['change_count']} changements de tempo successifs, "
+                         f"{row['direction']}, sans déduction d'une courbe continue.")
         elif observation["kind"] == "attack_rate_contrast":
             lines.append(f"- Fenêtres {row['before_span_ticks']} et {row['after_span_ticks']} : "
                          f"rapport de durée {row['window_duration_ratio']}.")
@@ -570,6 +579,13 @@ def markdown_report(report):
         lines.append(f"- Tick {row['tick']} : signature {old['signature']} → {new['signature']}, "
                      f"noire {old['tempo_quarter_us']/1000:g} → {new['tempo_quarter_us']/1000:g} ms, "
                      f"mesure nominale {duration_ms(rel['nominal_bar_duration_us_before'])} → {duration_ms(rel['nominal_bar_duration_us_after'])}.")
+        if row.get("containing_measure_clock"):
+            span = row["containing_measure_clock"]
+            lines.append(f"  - Changement intra-mesure {span['span_ticks']} : durée intégrée {duration_ms(span['duration_us'])}.")
+        if row.get("tempo_return"):
+            ret = row["tempo_return"]
+            lines.append(f"  - Retour à la noire initiale, {len(ret['transitions'])} transitions, "
+                         f"écart cumulé {duration_ms(ret['net_departure_us'])} par rapport à l'horloge constante hypothétique.")
         for layer in row["layer_evidence"]:
             source = layer["source_layer"]
             a = sorted({tuple(v["duration_us"]) for v in layer["before_intervals"]})
