@@ -6,6 +6,7 @@ collection nor a compatible resolution establishes the governing key.
 from collections import defaultdict
 from bisect import bisect_left
 from .tonal_relations import dominant_roots, collection
+from .chromatic_relations import diminished_relations
 
 
 def tendency_paths(notes, index, role, target_pc, target_letter, *, max_attacks=4, max_ticks=None):
@@ -55,7 +56,16 @@ def tendency_paths(notes, index, role, target_pc, target_letter, *, max_attacks=
         previous = n
         if len(intervening) == max_attacks:
             stop = 'attack_bound'
-    return {'matches':matches,'examined_note_ids':intervening,'stop':stop}
+    first_compatible = None
+    for match in matches:
+        # A later return to an already reached written destination is not a
+        # second delayed resolution of the initial note.
+        match['earlier_written_destination_note_id'] = first_compatible
+        match['first_written_destination'] = bool(match['written_target_compatible'] and first_compatible is None)
+        if match['first_written_destination']:
+            first_compatible = match['resolution_note_id']
+    return {'matches':matches,'examined_note_ids':intervening,'stop':stop,
+            'first_written_destination_note_id':first_compatible}
 
 
 def written_tonal_tendencies(spines, frames, *, max_attacks=4, max_ticks=None):
@@ -64,17 +74,20 @@ def written_tonal_tendencies(spines, frames, *, max_attacks=4, max_ticks=None):
                  if n['kind']=='note'}
     starts = [f['span'][0] for f in frames]
     rows = {}
-    for f in frames:
-        roots = dominant_roots(f['keys'])
-        if not roots:
-            continue
+    for frame_index,f in enumerate(frames):
         active = [positions[uid] for uid in f['ids'] if uid in positions]
-        for root,quality in roots:
-            target = (root+5)%12
+        roots = [(root,quality,(root+5)%12,False) for root,quality in dominant_roots(f['keys'])]
+        previous_frame=frames[frame_index-1] if frame_index and frames[frame_index-1]['span'][1]==f['span'][0] else None
+        following_frame=frames[frame_index+1] if frame_index+1<len(frames) and f['span'][1]==frames[frame_index+1]['span'][0] else None
+        diminished=diminished_relations(previous_frame,f,following_frame)
+        roots.extend((h['leading_tone_pc'],'diminished_seventh',h['target_pc'],True)
+                     for h in diminished if h['relation']=='diminished_leading_tone_reading')
+        for root,quality,target,is_diminished in roots:
             root_letters = sorted({n['diatonic_index']%7 for _,_,n in active if n['midi_key']%12==root})
             # No invented spelling when the root is inside an unsplit chord.
             for line,i,n in active:
-                role = ('leading_tone' if n['midi_key']%12==(root+4)%12 else
+                role = ('leading_tone' if n['midi_key']%12==root else None) if is_diminished else (
+                        'leading_tone' if n['midi_key']%12==(root+4)%12 else
                         'chordal_seventh' if n['midi_key']%12==(root+10)%12 else None)
                 if role is None:
                     continue
@@ -88,12 +101,19 @@ def written_tonal_tendencies(spines, frames, *, max_attacks=4, max_ticks=None):
                            for e in spines[line]):
                         continue
                 for root_letter in root_letters:
-                    target_letter = (root_letter+3)%7
+                    target_letter = (root_letter+(1 if is_diminished else 3))%7
                     key = (n['id'],root,root_letter,quality)
                     if key in rows:
                         rows[key]['anchor_spans'].append(f['span'])
                         continue
-                    expected_degree = (root_letter+(2 if role=='leading_tone' else 6))%7
+                    expected_degree = root_letter if is_diminished else (root_letter+(2 if role=='leading_tone' else 6))%7
+                    written_shape = None
+                    if is_diminished:
+                        # Compare the entire spelling, not just the candidate
+                        # leading tone's own letter.
+                        if not f.get('lines') is None:
+                            relative = {((a['diatonic_index']-root_letter)%7,(a['midi_key']-root)%12) for _,_,a in active}
+                            written_shape = relative == {(0,0),(2,3),(4,6),(6,9)}
                     path = tendency_paths(spines[line],i,role,target,target_letter,
                                           max_attacks=max_attacks,max_ticks=max_ticks)
                     for match in path['matches']:
@@ -106,6 +126,10 @@ def written_tonal_tendencies(spines, frames, *, max_attacks=4, max_ticks=None):
                             if collection(target,(0,third))<=pcs<=collection(target,(0,third,7))]
                         match['destination_pitch_classes']=sorted(pcs)
                         match['target_bass_compatible']=bool(dest and min(dest['keys'])%12==target)
+                        vi=(target+9)%12
+                        match['major_key_deceptive_destination_compatible']=bool(dest and min(dest['keys'])%12==vi and pcs in (
+                            collection(vi,(0,3,7)),collection(vi,(0,3,7,10))))
+                        match['other_dominant_root_candidates']=[r for r,q in dominant_roots(dest['keys'])] if dest else []
                     previous = spines[line][i-1] if i else None
                     preparation = None
                     if previous and previous['kind']=='note' and previous['release_tick']==n['onset_tick']:
@@ -115,6 +139,10 @@ def written_tonal_tendencies(spines, frames, *, max_attacks=4, max_ticks=None):
                                'role':role,'dominant_root_pc':root,'dominant_quality':quality,
                                'root_letter':root_letter,'target_pc':target,'target_letter':target_letter,
                                'written_role_compatible':n['diatonic_index']%7==expected_degree,
+                               'diminished_written_shape_compatible':written_shape,
+                               'anchor_frame_note_ids':f['ids'],
+                               'anchor_pitch_classes':sorted({k%12 for k in f['keys']}),
+                               'alternative_diminished_targets':sorted(h['target_pc'] for h in diminished if h['relation']=='diminished_leading_tone_reading' and h['target_pc']!=target),
                                'anchor_spans':[f['span']],'preparation':preparation,
                                'held_into_anchor':n['onset_tick']<f['span'][0],
                                'path':path}
@@ -123,5 +151,33 @@ def written_tonal_tendencies(spines, frames, *, max_attacks=4, max_ticks=None):
         alternatives[row['note_id']].add((row['dominant_root_pc'],row['root_letter'],row['role']))
     for row in rows.values():
         row['competing_role_count']=len(alternatives[row['note_id']])
-    return {'candidates':list(rows.values()),'search_bounds':{'max_attacks':max_attacks,'max_ticks':max_ticks},
+    # Corroborate independent guide-tone paths only when their original
+    # dominant frames overlap and their first compatible destinations align.
+    groups=defaultdict(list)
+    for row in rows.values():
+        if row['dominant_quality']=='diminished_seventh' or not row['written_role_compatible']:
+            continue
+        for m in row['path']['matches']:
+            if m['first_written_destination']:
+                groups[row['dominant_root_pc'],row['root_letter'],m['resolution_tick']].append((row,m))
+    concurrent=[]
+    for (root,letter,tick),items in groups.items():
+        for a,ma in items:
+            if a['role']!='leading_tone':
+                continue
+            for b,mb in items:
+                if b['role']!='chordal_seventh' or a['line']==b['line']:
+                    continue
+                overlap=sorted({(max(x[0],y[0]),min(x[1],y[1]))
+                                for x in a['anchor_spans'] for y in b['anchor_spans']
+                                if max(x[0],y[0])<min(x[1],y[1])})
+                if overlap:
+                    concurrent.append({'dominant_root_pc':root,'root_letter':letter,'resolution_tick':tick,
+                                       'lines':[a['line'],b['line']],'origin_note_ids':[a['note_id'],b['note_id']],
+                                       'resolution_note_ids':[ma['resolution_note_id'],mb['resolution_note_id']],
+                                       'common_anchor_spans':overlap,
+                                       'both_literal_steps':ma['written_step'] and mb['written_step'],
+                                       'destination_modes':ma['target_triad_compatible_modes']})
+    return {'candidates':list(rows.values()),'concurrent_guide_resolutions':concurrent,
+            'search_bounds':{'max_attacks':max_attacks,'max_ticks':max_ticks},
             'governing_key_and_style':'not_established'}
