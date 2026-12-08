@@ -55,6 +55,7 @@ def attach_reduction_support(rewrites, reduction):
                 out.append({'boundary':direction,'fixed_anchor_id':ids[index],
                             'anchor_ids':edge['anchor_ids'],'interior_ids':edge['interior_ids'],
                             'graph_index':gi,'skip_edge_index':ei,'role':edge['role'],
+                            'role_source':edge.get('role_source','melodic_geometry'),
                             'metric_ranks':edge['metric_ranks'],
                             'counterpoint_role_agreement':edge['counterpoint_role_agreement']})
         return out
@@ -72,7 +73,8 @@ def attach_reduction_support(rewrites, reduction):
         roles[edge['role']] += 1
         return {'state': 'supported_local_reduction', 'anchor_ids': endpoints,
                 'interior_ids': interior, 'graph_index': gi, 'skip_edge_index': ei,
-                'role': edge['role'], 'metric_ranks': edge['metric_ranks'],
+                'role': edge['role'], 'role_source':edge.get('role_source','melodic_geometry'),
+                'metric_ranks': edge['metric_ranks'],
                 'counterpoint_role_agreement': edge['counterpoint_role_agreement']}
 
     for row in rewrites['relations']:

@@ -45,9 +45,21 @@ def reduction_graphs(runs, *, basis='chromatic', frames=(), metric_at=None,
     if any(not isinstance(n.get('midi_key'),int) or (basis=='written' and not isinstance(n.get('diatonic_index'),int)) or n['release_tick']<=n['onset_tick'] for _,ns in runs for n in ns):return blocked('missing_or_invalid_coordinates')
     if any(a['release_tick']>b['onset_tick'] for _,ns in runs for a,b in zip(ns,ns[1:])):return blocked('non_monophonic_run')
     frames=sorted(frames,key=lambda f:f['span'][0]);starts=[f['span'][0] for f in frames]
+    # Only attacked, separately identifiable patients may be removed from a
+    # three-attack skeleton by contextual evidence. Held suspensions and
+    # anticipations retain the original note event and are not skip edges.
+    contextual_roles={'appoggiatura','escape','anticipation_reattacked','prepared_reattacked'}
     cp=defaultdict(list)
     for index,ep in enumerate(ornament_episodes or ()):
-        for r in ep.get('candidates',[]):cp[r['patient_note_id']].append(dict(episode_index=index,role=r['role'],preparation_note_id=r['preparation_note_id'],resolution_note_id=r['resolution_note_id'],partner_line=r['partner_line']))
+        for r in ep.get('candidates',[]):
+            cp[r['patient_note_id']].append(dict(episode_index=index,role=r['role'],
+                preparation_note_id=r['preparation_note_id'],resolution_note_id=r['resolution_note_id'],
+                partner_line=r['partner_line'],moves_semitones=r.get('moves_semitones'),
+                signed_intervals=r.get('signed_intervals'),partner_note_ids=r.get('partner_note_ids'),
+                dissonance_span_ticks=r.get('dissonance_span_ticks'),
+                typical_accent_supported=r.get('typical_accent_supported'),
+                patient_attacked_at_dissonance=r.get('patient_attacked_at_dissonance'),
+                patient_retained_into_resolution=r.get('patient_retained_into_resolution')))
     def metric(n):
         m=metric_at(n['onset_tick']) if metric_at else None
         return None if m is None else dict(m,encoded_accent_rank=2 if m['on_encoded_measure_start'] else 1 if m['on_encoded_beat'] else 0)
@@ -79,13 +91,27 @@ def reduction_graphs(runs, *, basis='chromatic', frames=(), metric_at=None,
                 rests=[b['onset_tick']-a['release_tick'] for a,b in zip(seq,seq[1:])]
                 if any(r>gap*(b['onset_tick']-a['onset_tick']) for r,a,b in zip(rests,seq,seq[1:])):break
                 role=reduction_geometry(seq,basis)
+                role_source='melodic_geometry'
+                contextual=[]
+                if role is None and len(seq)==3:
+                    contextual=[r for r in cp.get(seq[1]['id'],())
+                        if r['role'] in contextual_roles
+                        and r['preparation_note_id']==seq[0]['id']
+                        and r['resolution_note_id']==seq[2]['id']
+                        and r['patient_attacked_at_dissonance'] is True
+                        and r['patient_retained_into_resolution'] is False]
+                    if contextual:
+                        alternatives=sorted({r['role'] for r in contextual})
+                        role=alternatives[0] if len(alternatives)==1 else 'contextual_ornament'
+                        role_source='counterpoint_episode'
                 if role is None:continue
-                adj[i].append(j);edges_total+=1;kinds[role]+=1;evidence+=j-i+1
+                matching_roles={r['role'] for r in contextual} if contextual else {role}
+                adj[i].append(j);edges_total+=1;kinds[role]+=1;evidence+=j-i+1+len(contextual)
                 if edges_total>max_edges or evidence>max_evidence:return blocked('edge_or_evidence_budget')
                 accents=[v['metric']['encoded_accent_rank'] if v['metric'] is not None else None for v in nodes[i:j+1]]
-                local.append(dict(from_offset=i,to_offset=j,role=role,anchor_ids=[ns[i]['id'],ns[j]['id']],interior_ids=[v['id'] for v in ns[i+1:j]],
+                local.append(dict(from_offset=i,to_offset=j,role=role,role_source=role_source,contextual_role_candidates=contextual,anchor_ids=[ns[i]['id'],ns[j]['id']],interior_ids=[v['id'] for v in ns[i+1:j]],
                     gap_ticks=rests,metric_ranks=accents,interior_weaker_than_both_anchors=None if None in accents else max(accents[1:-1])<min(accents[0],accents[-1]),
-                    counterpoint_role_agreement=[dict(note_id=ns[k]['id'],matching_episodes=[r['episode_index'] for r in cp.get(ns[k]['id'],[]) if r['role']==role and r['preparation_note_id']==ns[i]['id'] and r['resolution_note_id']==ns[j]['id']]) for k in range(i+1,j)] if ornament_episodes is not None else None))
+                    counterpoint_role_agreement=[dict(note_id=ns[k]['id'],matching_episodes=[r['episode_index'] for r in cp.get(ns[k]['id'],[]) if r['role'] in matching_roles and r['preparation_note_id']==ns[i]['id'] and r['resolution_note_id']==ns[j]['id']]) for k in range(i+1,j)] if ornament_episodes is not None else None))
         # Exact path counts and min/max retained attack counts. Retaining all
         # notes always remains possible, so no structural note is inferred.
         forward=[0]*n;forward[0]=1;backward=[0]*n;backward[-1]=1
@@ -102,7 +128,7 @@ def reduction_graphs(runs, *, basis='chromatic', frames=(), metric_at=None,
                 optional_offsets=[i for i in range(n) if forward[i]*backward[i]<total]))
     return dict(scope,status='observed',checks=checks,edge_count=edges_total,evidence_count=evidence,role_counts=dict(kinds),graphs=graphs,
                 counterpoint_context_supplied=ornament_episodes is not None,
-                limits=['all paths between encoded run endpoints; local passing/neighbor/repeated-pitch geometry only','not a unique structural reduction; metric ranks, gates and actual vertical intervals are separate evidence','no inferred pitches, no temporal map after reduction, no deletion of source events'])
+                limits=['all paths between encoded run endpoints; local passing/neighbor/repeated-pitch geometry and exact attacked ornament episodes','not a unique structural reduction; metric ranks, gates and actual vertical intervals are separate evidence','no inferred pitches, no temporal map after reduction, no deletion of source events'])
 
 
 def summarize_reduction(report):
