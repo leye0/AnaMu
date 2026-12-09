@@ -8,6 +8,7 @@ from itertools import combinations
 from .melodic_relations import affine_parameters, matches_note, key_interval_overlap, interval_signature
 from .cp_profiles import modal_endpoint_profile
 from .written_modal_context import written_modal_context
+from .canon_context import canon_section_context
 
 
 def _rational(x):
@@ -90,7 +91,7 @@ def _groups(relations):
     return result
 
 
-def written_section_profiles(score,minimum=4,*,cadences=None):
+def written_section_profiles(score,minimum=4,*,cadences=None,episodes=()):
     """Respect explicitly marked section boundaries, no automatic segmentation.
 
     Chords/overlapping or boundary-crossing events exclude a source line for
@@ -110,13 +111,15 @@ def written_section_profiles(score,minimum=4,*,cadences=None):
             lines[line]=selected
         row={'span_ticks':[lo,hi],'source_marker':markers.get(lo),'empty_lines':empty,'excluded_lines':excluded,
              'eligible_attack_counts':{line:len(ns) for line,ns in lines.items()},'proportional_pairs':[],'coherent_triples':[],
-             'modal_endpoint_evidence':None,'historical_modal_evidence':None,'status':'observed'}
+             'modal_endpoint_evidence':None,'historical_modal_evidence':None,'canon_context':None,'status':'observed'}
         if len(lines)>32 or sum(map(len,lines.values()))>4096:
             row['status']='blocked_section_budget';out.append(row);continue
         for a,b in combinations(sorted(lines),2):
             for r in compare_proportional_prefix(lines[a],lines[b],minimum):
                 row['proportional_pairs'].append(dict(r,lines=[b,a] if r['reversed_input_order'] else [a,b]))
         row['coherent_triples']=_groups(row['proportional_pairs'])
+        row['canon_context']=canon_section_context(lines,row['proportional_pairs'],episodes,
+            score.get('part_declarations',[]),[lo,hi])
         if len(lines)>=2:
             row['modal_endpoint_evidence']=modal_endpoint_profile(lines)
             if cadences is not None:
