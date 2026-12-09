@@ -8,6 +8,7 @@ from .cadential_closure import closure_sequences, attach_suspension_evidence
 from .mensuration_relations import written_section_profiles
 from .written_articulation_context import written_articulation_context
 from .layer_independence import written_layer_context
+from .voice_identity import written_identity_context
 from .pair_motion import assess_motion_constraints
 from .motion_context import assess_pair_context
 from .first_species import evaluate_first_species
@@ -217,4 +218,10 @@ def modal_section_observations(score,relation):
         'observed':{k:v for k,v in texture.items() if k not in ('trajectory','transitions','attack_samples','attack_transitions','continuous_profile','whole_span_rhythm_pairs','local_rhythm_windows','synchronized_runs')},
         'candidate_interpretations':[texture],
         'not_established':['perceived voice identity','perceptual salience','acoustic sustain']})
+    identity=written_identity_context(score)
+    observations.append({'detector':'score_counterpoint_context','detector_version':1,
+        'kind':'written_voice_identity_candidates','claim_level':'conditional_structural_candidates',
+        'concept_ids':['voices.independence'],'span_ticks':[0,score['end_tick']],
+        'observed':identity['summary'],'candidate_interpretations':[identity],
+        'not_established':['perceived voice identity','unique implicit voice allocation']})
     return observations
