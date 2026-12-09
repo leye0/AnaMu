@@ -127,6 +127,7 @@ def internal_canon_windows(lines,episodes,minimum=8,pair_budget=2000000,result_b
                 'initial_chromatic_interval':b[0]['midi_key']-a[0]['midi_key'],
                 'initial_written_interval':b[0]['diatonic_index']-a[0]['diatonic_index'] if offsets is not None else None,
                 'internal_start_flags':[a[0]['id']!=first[left],b[0]['id']!=first[right]],
+                'temporal_class':'simultaneous_equal_rate' if r['delay_ticks']==0 and r['time_scale']==[1,1] else 'proportional_coactive' if r['time_scale']!=[1,1] else 'delayed_coactive',
                 'matched_spans_ticks':[r['source']['span_ticks'],r['response']['span_ticks']],
                 'matched_note_ids':[r['source']['note_ids'],r['response']['note_ids']],
                 'chromatic_affine_offsets':shifts,'written_affine_offsets':offsets,
@@ -140,9 +141,67 @@ def internal_canon_windows(lines,episodes,minimum=8,pair_budget=2000000,result_b
                       'coactivity and dissonances are actual written encounters, not stylistic verdicts']}
 
 
+
+def omitted_rest_windows(lines,episodes,minimum=8,pair_budget=2000000,result_budget=4000):
+    """Compare realized rank/gate proportions after explicit gap removal.
+
+    The source must contain at least one positive inter-note rest and the
+    response must have none inside the matching span. A match is an exact
+    compressed-clock relation, not a reconstruction of an unencoded cantus.
+    Actual dates and encounters always use original events.
+    """
+    budget=sum(max(0,len(a)-minimum+1)*max(0,len(b)-minimum+1)
+               for a,b in combinations(lines.values(),2))*2
+    if budget>pair_budget:
+        return {'status':'blocked_pair_budget','pair_upper_bound':budget,'windows':[]}
+    lookup={n['id']:n for ns in lines.values() for n in ns}
+    index=_pair_index(episodes);out=[];seen=set()
+    for axis in ('midi_key','diatonic_index'):
+        if any(n.get(axis) is None for ns in lines.values() for n in ns):
+            continue
+        mapped={}
+        for line,ns in lines.items():
+            clock=0; mapped[line]=[]
+            for n in ns:
+                duration=n['release_tick']-n['onset_tick']
+                mapped[line].append(dict(n,midi_key=n[axis],onset_tick=clock,release_tick=clock+duration))
+                clock+=duration
+        for r in cross_line_transformations(mapped,min_attacks=minimum,split_extended_silences=False):
+            x,y=([lookup[u] for u in r[side]['note_ids']] for side in ('source','response'))
+            for reverse in (False,True):
+                a,b=(y,x) if reverse else (x,y)
+                la,lb=(r['response']['line'],r['source']['line']) if reverse else (r['source']['line'],r['response']['line'])
+                gaps_a=[v['onset_tick']-u['release_tick'] for u,v in zip(a,a[1:])]
+                gaps_b=[v['onset_tick']-u['release_tick'] for u,v in zip(b,b[1:])]
+                if not any(g>0 for g in gaps_a) or any(g<0 for g in gaps_a) or any(g!=0 for g in gaps_b):
+                    continue
+                scale=Fraction(*r['time_scale'])
+                if reverse: scale=1/scale
+                gates=[(v['release_tick']-v['onset_tick'])==scale*(u['release_tick']-u['onset_tick']) for u,v in zip(a,b)]
+                if not all(gates[:-1]):
+                    continue
+                key=(axis,tuple(n['id'] for n in a),tuple(n['id'] for n in b))
+                if key in seen:continue
+                seen.add(key)
+                if len(out)>=result_budget:
+                    return {'status':'blocked_result_budget','pair_upper_bound':budget,'windows':[]}
+                vertical=_vertical(a,b,index)
+                out.append({'axis':axis,'lines':[la,lb],'matched_ranks':len(a),
+                    'pitch_sign':r['pitch_affine_sign'],'duration_scale':[scale.numerator,scale.denominator],
+                    'matched_note_ids':[list(key[1]),list(key[2])],
+                    'matched_spans_ticks':[[ns[0]['onset_tick'],ns[-1]['release_tick']] for ns in (a,b)],
+                    'removed_gap_witnesses':[{'after_note_id':a[i]['id'],'before_note_id':a[i+1]['id'],
+                                              'gap_ticks':g} for i,g in enumerate(gaps_a) if g>0],
+                    'duration_matches_by_attack':gates,'vertical_evidence':vertical,
+                    'interpretation':'conditional_omitted_rest_alignment'})
+    return {'status':'observed','pair_upper_bound':budget,'windows':out,
+            'limits':['positive gaps in source, no gaps in response; proportional compressed attack clock',
+                      'not a reconstruction of an absent voice or a historical mensuration instruction']}
+
 def canon_section_context(lines,relations,episodes,declarations,span):
     prefix_vertical_evidence(relations,lines,episodes)
     return {'declarations':_section_declarations(declarations,*span),
             'internal_relations':internal_canon_windows(lines,episodes),
+            'omitted_rest_relations':omitted_rest_windows(lines,episodes),
             'historical_mensuration_verdict':'not_established',
             'declaration_policy':'encoded mensuration/display signs and annotations, not automatic historical tempo conversion'}
