@@ -44,14 +44,10 @@ with TemporaryDirectory() as tmp:
             entry=next(e for e in manifest.iter() if e.tag.split('}')[-1]=='rootfile').attrib['full-path']
             xml=root/(n+'.musicxml');xml.write_bytes(z.read(entry))
         label='schoenberg19_'+n
-        r=run(root,label,['score-notation',xml],required=False)
+        r=run(root,label,['score-notation',xml],required=n=='movement2.mxl')
         if r:
             summarize(label,r['posttonal_counterpoint'])
             emit(dict(case=label,written_notes=len(r['score']['notes']),counterpoint=r['counterpoint_correspondence']['status']))
-        else:
-            r=run(root,label+'_literal',['posttonal-study',xml,'--format','musicxml','--literal-measure-extents'])
-            summarize(label+'_literal',r)
-            emit(dict(case=label+'_literal',measures=r['source_measure_count'],attacks=r['source_pitched_attack_count'],incomplete_measures=r['literal_incomplete_measure_indices']))
     path=fetch(root,'timburgess/bartok-mikrokosmos','1cd0ee500b4c43d73f0573a0d0de1300bd5c2e0e',
         'Mikrokosmos-22-Imitation_and_Counterpoint/Mikrokosmos-22.midi','3f67f5a557fbf222372bd418c9bbfb1727f861ba')
     r=run(root,'bartok22',['posttonal-study',path,'--format','midi']);summarize('bartok22',r)
