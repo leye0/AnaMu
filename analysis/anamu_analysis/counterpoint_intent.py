@@ -58,6 +58,7 @@ def _read(candidate,base):
             return None,'nonmonophonic_selected_address'
         scoped[line]=ns
     if not scoped[cantus] or not scoped[mobile]:return None,'empty_selected_line'
+    if len(scoped)>32 or sum(map(len,scoped.values()))>4096:return None,'realization_scope_budget'
     return {'lines':scoped,'cantus':cantus,'mobile':mobile,'span_ticks':[a,z],
             'basis':basis,'ppq':source['ticks_per_quarter'],'signatures':signatures,
             'source_sha256':source['sha256'],'source_format':form},None
@@ -165,7 +166,7 @@ def evaluate_realization(data,intent):
                 other_readings=[r for r in relations if r not in accepted]))
         elif kind=='motif':
             start,count=g.get('reference_start',0),g['reference_attacks']
-            if type(start)!=int or start<0 or type(count)!=int or count<3:
+            if type(start)!=int or start<0 or type(count)!=int or not 3<=count<=64:
                 raise ValueError('invalid motif reference')
             ref=lines[c][start:start+count]
             if len(ref)!=count:
