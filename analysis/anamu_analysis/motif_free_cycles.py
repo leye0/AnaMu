@@ -1,7 +1,7 @@
 """Free, attack-indexed motif cycles and relative phase; no metric cuts required."""
 from collections import Counter, defaultdict
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, groupby
 from math import lcm
 from .motif_development import rotation_offsets
 from .phase_trajectories import phase_trajectories
@@ -21,6 +21,27 @@ def pitch_rotations(a,b):
 
 def _ratio(x):
     return [x.numerator,x.denominator]
+
+
+def pitch_phase_progression(cycles,k):
+    """Constant modular step hypotheses, including all symmetries.
+
+    Collapse identical phase sets into observed holds; a translation or
+    an unchanged symmetric profile alone does not establish rotation.
+    """
+    phases=[tuple(x['rotation_attacks'] for x in c['pitch_rotation_candidates']) for c in cycles]
+    states=[]
+    for key,group in groupby(enumerate(phases),key=lambda item:item[1]):
+        indices=[i for i,_ in group]
+        states.append(dict(cycle_indices=[indices[0],indices[-1]+1],phase_candidates=list(key)))
+    candidates=[]
+    if len({tuple(s['phase_candidates']) for s in states})>=3:
+        for start in states[0]['phase_candidates']:
+            for step in range(1,k):
+                if all((start+i*step)%k in state['phase_candidates'] for i,state in enumerate(states)):
+                    candidates.append(dict(initial_rotation=start,step_attacks_mod_cycle=step))
+    return dict(states=states,constant_step_candidates=candidates,
+                observed_return_to_initial_phase=len(states)>1 and phases[-1]==phases[0])
 
 
 def _phase_series(cycles,period):
@@ -99,6 +120,13 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
                 period=anchor_periods[0] if len(set(anchor_periods))==1 else None
                 profile_fixed=all(c['attack_offsets_ticks']==cycles[0]['attack_offsets_ticks'] for c in cycles)
                 pitch_fixed=all(c['pitch_values']==first for c in cycles)
+                pitch_varied=len(set(first))>1
+                # Constant pitch/key provides no pitch-order discrimination.
+                # Retain a larger cycle only with observed rhythmic support.
+                known=[c for c in cycles if c['period_ticks'] is not None]
+                if k>1 and not pitch_varied and not profile_fixed and not (
+                    len(known)>=min_cycles and all(c['rhythmic_rotation_candidates_ticks'] for c in known)):
+                    continue
                 # Direct ordered transposition may coexist with cyclic symmetry.
                 direct=[next((x['pitch_offset'] for x in c['pitch_rotation_candidates'] if x['rotation_attacks']==0),None) for c in cycles]
                 deltas=[b-a for a,b in zip(direct,direct[1:])] if None not in direct else []
@@ -113,7 +141,9 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
                     attacks_per_cycle=k,cycle_count=count,span_ticks=[t[i],ns[i+count*k-1]['release_tick']],
                     cycles=cycles,constant_start_period_ticks=period,start_intervals_ticks=anchor_periods,
                     fixed_relative_attack_profile=profile_fixed,fixed_absolute_pitch_order=pitch_fixed,
-                    pitch_process=pitch_process,direct_pitch_offsets=direct,direct_pitch_steps=deltas,
+                    pitch_process=pitch_process,pitch_content='varying_pitch' if pitch_varied else 'constant_pitch_or_key_within_cycle',
+                    pitch_phase_progression=pitch_phase_progression(cycles,k),
+                    direct_pitch_offsets=direct,direct_pitch_steps=deltas,
                     returned_to_initial_pitch_order=not pitch_fixed and cycles[-1]['pitch_values']==first,
                     gate_profile_fixed=all(c['key_durations_ticks']==cycles[0]['key_durations_ticks'] for c in cycles),
                     right_boundary_period_observed=periods[-1] is not None,
@@ -159,11 +189,14 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
                 series_count=len(rows),relative_pair_count=len(pairs),
                 pitch_process_counts=dict(Counter(r['pitch_process'] for r in rows)),
                 multi_attack_series_count=sum(r['attacks_per_cycle']>1 for r in rows),
+                varying_pitch_series_count=sum(r['pitch_content']=='varying_pitch' for r in rows),
+                pitch_phase_step_series_count=sum(bool(r['pitch_phase_progression']['constant_step_candidates']) for r in rows),
                 series=rows,relative_pairs=pairs,
                 limits=['all phases and sizes in bounded contiguous encoded runs; not unique motif boundaries',
                     'pitch-order rotation and cyclic rhythm rotation are distinct; gates independent',
                     'ordinal phase motion conditional on selected cycle extent; no continuous interpolation or intention',
-                    'single-attack pulses are not melodies; cross-layer comparisons require common observed start'])
+                    'single-attack pulses and constant-key cells are not melodic rotations; rhythmic evidence required for constant-key larger cells',
+                    'cross-layer comparisons require common observed start'])
 
 
 def summarize_free_cycles(report):
