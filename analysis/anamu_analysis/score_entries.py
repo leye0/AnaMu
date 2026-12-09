@@ -16,6 +16,7 @@ from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
+from .registered_exchange import observed_exchange_context
 from .companion_extent import companion_extent_context
 from .motif_companion_roles import companion_role_network, summarize_role_network
 from .motif_harmonic_context import (compare_motif_harmony, summarize_motif_harmony,
@@ -225,6 +226,14 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
+    exchange=observed_exchange_context(companions,result['entries'],counterpoint['vertical_consonance_context'],
+                                       counterpoint['dissonance_episodes'])
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'written_registered_exchange_context',
+        'claim_level':'conditional_structural_candidates' if exchange['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['voices.written_register_exchange'],'span_ticks':[0,features['end_tick']],
+        'observed':{k:v for k,v in exchange.items() if k!='relations'},
+        'candidate_interpretations':[exchange],
+        'not_established':['historical invertible counterpoint function','global stylistic correctness']})
     imitation=imitation_voice_context(answers,{spine:list(attack_positions(events)) for spine,events in features['spines'].items()},
                                       counterpoint['dissonance_episodes'],entries=result['entries'],companions=companions,
                                       declarations=features.get('part_declarations',[]))

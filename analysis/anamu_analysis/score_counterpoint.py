@@ -16,6 +16,7 @@ from .tonal_voice_paths import written_tonal_tendencies
 from .voice_support import voice_support_context
 from .contrapuntal_hierarchy import contrapuntal_hierarchy
 from .vertical_consonance import consonance_context
+from .registered_exchange import conditional_exchange_runs
 
 
 def _frames(spines):
@@ -264,6 +265,7 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None, 
         section_ticks=section_ticks,entries=entries,voice_support=supports,modal_context=modal_cadences)
     return {'relation':'written_counterpoint_in_entry_context','frame_count':len(frames),
             'voice_support_context':supports,
+            'conditional_registered_exchanges':conditional_exchange_runs(spines,tonal_frames,written_interval),
             'contrapuntal_hierarchy':hierarchy,
             'vertical_consonance_context':consonance_context(tonal_frames,{n['id']:n for ns in spines.values() for n in ns},written_interval=written_interval),
             'tonal_tendency_paths':written_tonal_tendencies(spines,tonal_frames),
