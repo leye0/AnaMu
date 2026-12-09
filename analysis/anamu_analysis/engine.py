@@ -554,9 +554,10 @@ def markdown_report(report):
         elif kind == "relative_rhythmic_process":
             process = row["process"]
             coincidences = [len(q["coincidences"]) for q in row["joint_cycles"]]
-            lines.append(f"- {row['span_ticks']} : rotations face à une couche fixe, "
+            reading = "rotations compatibles" if row["all_cycles_rotation_compatible"] else "rupture de compatibilité de rotation"
+            lines.append(f"- {row['span_ticks']} : {reading} face à une couche fixe, "
                          f"paliers {process['hold_cycles']}, coïncidences {coincidences}, "
-                         f"retour initial {process['returned_to_initial_phase']}.")
+                         f"retour de la géométrie initiale {row['initial_joint_geometry_returned']}.")
         elif kind == "rhythmic_period_transition":
             lines.append(f"- {row['transition_tick']} : périodes observées {row['periods_ticks']} ticks, "
                          f"rapport {row['period_ratio_after_to_before']}; changement discret.")
