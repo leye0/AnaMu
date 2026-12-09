@@ -132,6 +132,9 @@ def read_kern(path: Path, ppq=480):
                     part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
                                               'kind':'part_name' if field.startswith('*I"') else 'clef' if field.startswith('*clef') else 'key_signature',
                                               'source_token':field})
+                if re.fullmatch(r'\*[a-gA-G][#-]*:', field):
+                    part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
+                                              'kind':'encoded_key_designation','source_token':field})
                 staff = re.fullmatch(r'\*staff(\d+)', field)
                 if staff:
                     staff_labels[i] = staff[1]

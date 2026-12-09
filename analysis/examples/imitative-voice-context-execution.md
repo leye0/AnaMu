@@ -1,0 +1,28 @@
+# C16 — Imitation entre voix et contexte de la réponse
+
+## Contrat et intégration
+[MUTH-304](../../docs/courses/mcgill/MUTH-304.md), [CP-311](../../docs/courses/berklee/CP-311.md) et [OCOMP-250](../../docs/courses/berklee-online/OCOMP-250.md) distinguent imitation, réponse réelle, réponse tonale, mouvement contraire et accompagnement contrapuntique. Les comparateurs M13, la géométrie affine existante et les associations écrites restent les fournisseurs communs ; C16 les confronte aux identités d'attaques et aux dissonances réellement rencontrées.
+
+La route `score-entries` compare un modèle déclaré à ses réalisations, en conservant les entrées héritées séparément des réponses à modèle unique. `score-motifs` fournit les comparaisons autonomes. Les deux exposent aussi des fenêtres affines maximales sur des lignes explicites distinctes (minimum 6 attaques, budget de paires 2 000 000, 12 000 résultats), directes ou inversées, avec rythme proportionnel et portes comparées séparément. Les fenêtres successives sont distinctes des chevauchements ; aucune n'est déclarée sujet par défaut.
+
+Un échange quarte/quinte en tête est confronté aux couples de degrés tonique/dominante, au centre hypothétique imposé par l'ajustement et aux autres attaques principales. L'annotation de tonalité encodée `*c:` ou analogue est conservée par le lecteur, distinctement de l'armure. Les déclarations actives, changements, contradictions, arrivées à la tonique ou dominante candidates et distances restent explicites. L'échange géométrique ne prouve pas à lui seul la fonction tonale ; une déclaration de tonalité n'établit pas la tonalité locale de chaque mesure. Les modifications non couvertes, la détermination générale des sujets et l'interprétation historique sont des extensions. Les associations de contrechant réutilisent les rencontres existantes, indexées par les deux identités exactes des notes dissonantes ; une coïncidence dans le temps ne suffit pas.
+
+## Exécution musicale réelle
+[Run 48228132845](https://github.com/leye0/AnaMu/actions/runs/48228132845), job 148044880667, commit a16cd083a2ef992fdaa34adcb05973116b0bb8d9, réussi. [Run musical général 48228132815](https://github.com/leye0/AnaMu/actions/runs/48228132815) également réussi. Le script `analysis/validation/c16_native.py` vérifie les trois blobs du corpus Bach épinglé. BWV 846 : référence alto 14 attaques selon MUTH-304 ; BWV 847 : alto 20 attaques selon M13, groupes simultanés conservés ; BWV 855 : fenêtre déclarée de 24 attaques du dessus (deux premières mesures), non délimitation automatique du sujet.
+
+| Fugue | Voix écrites | Comparaisons complètes à référence | Entrées de la route héritée | Affines directes / inversées | Associations de contrechant / avec dissonance |
+|---|---:|---:|---:|---:|---:|
+| BWV 846 | 4 | 34 | 22 | 212 / 21 | 248 / 228 |
+| BWV 847 | 3 | 10 | 6 | 95 / 47 | 42 / 38 |
+| BWV 855 | 2 | 12 | 8 | 108 / 48 | 33 / 31 |
+| Total | | 56 | 36 | 415 / 116 | 323 / 297 |
+
+Toutes les 56 comparaisons à référence rencontrent une dissonance dans leur réponse ; aucune ne rencontre directement le modèle initial, qui est fini au moment des reprises reconnues. 33 des 36 entrées héritées ont une rencontre dissonante et 56 associations de contrechant restent inexpliquées par fragments exacts ou autres entrées complètes ; cela ne les certifie pas comme contresujets autonomes. Les trois recherches de compagnons sont complètes sous leur contrat.
+
+### Témoins et contre-cas
+- BWV 847 : les deux ajustements de quatrième attaque aux ticks 4080 (alto → soprano) et 27120 (alto → alto) échangent sol vers do au lieu de conserver la quinte du corps. La tête comporte des couples do → sol et sol → do. Les deux lectures concordent avec `*c:` écrit à la ligne 13, indépendamment du calcul des intervalles. La deuxième contient une arrivée candidate sur sol, non do ; la première n'a aucune arrivée candidate. La fiche MUTH-304 et M13 documentent la réponse tonale de cette fugue. On distingue le fait d'une adaptation compatible de l'attribution historique.
+- BWV 846 : de 15360–16320 dans la basse à 46800–47760 dans le ténor, huit attaques de hauteurs 57,59,60,62,60,59,57,55 puis 55,53,52,50,52,53,55,57. Les deux suites sont inversées exactement, au rapport 1:1. C'est une fenêtre affine successive, pas un canon ni un sujet inversé établi.
+- BWV 846 : association de trois attaques indices d'entrée 2 et 4, même ligne accompagnante spine:3, épisodes dissonants [5,6] puis [17,18,20], inexpliquée par les fragments du sujet sous le contrat. Les notes et rencontres restent dans le rapport.
+- BWV 855 : route autonome complète, 2900 comparaisons, dont 2458 avec dissonance dans la réponse, 159 avec dissonance directe entre les deux fenêtres imitatives. Le modèle 0–3360 et la réponse 2880–6240 partagent l'épisode 0 : contre-cas aux réponses successives précédentes. Dix ajustements de tête, huit isolés et deux avec échange principal conjoint ; huit hypothèses de tonique ne concordent pas avec la tonalité mi mineur encodée. L'échange conjoint aux ticks 14280/17160 suggère sol, pas mi, et n'a aucune arrivée candidate : ce n'est pas une réponse tonale certaine. Même un ajustement compatible avec mi peut rester isolé. Les comptes autonomes ne sont pas des nombres de sujets, et les fenêtres peuvent se chevaucher.
+
+C16 est clos dans le périmètre des lignes explicites, transpositions/inversions, réponses directes et adaptées bornées, preuves tonales contradictoires ou concordantes, et interactions réelles avec les contrechants. Contresujet autonome, canon sur œuvre, forme complète et réécritures libres relèvent des chantiers correspondants. Aucun corpus redistribué, suite de tests ou CI existante modifiés.
