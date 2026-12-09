@@ -3,6 +3,13 @@ from collections import Counter, defaultdict
 from .melodic_relations import key_interval_overlap
 
 
+def role_transfer(subject_lines, companion_lines):
+    """Encoded assignment, separate from vertical register or musical function."""
+    a,b=subject_lines;x,y=companion_lines
+    return dict(subject_transfer=a!=b,companion_transfer=x!=y,
+                reciprocal_voice_assignment=a==y and b==x)
+
+
 def companion_role_network(entries, associations, notes, episodes=(), fragment_reports=(),
                            max_links=60000):
     """Join exact event IDs, not inferred identities; complete and partial entries differ."""
@@ -52,15 +59,13 @@ def companion_role_network(entries, associations, notes, episodes=(), fragment_r
                 links+=len(preceding)+len(member)+len(matched_ep)+len(ids)
             occurrence_indices.append(node_index[key])
         x,y=[nodes[i] for i in occurrence_indices]
-        swap=x['subject_line']==y['companion_line'] and y['subject_line']==x['companion_line']
-        transfer=x['companion_line']!=y['companion_line']
+        roles=role_transfer([x['subject_line'],y['subject_line']],[x['companion_line'],y['companion_line']])
         edges.append(dict(association_index=ai,occurrence_indices=occurrence_indices,
-            subject_transfer=x['subject_line']!=y['subject_line'],companion_transfer=transfer,
-            reciprocal_voice_assignment=swap,classification=a['classification'],
+            **roles,classification=a['classification'],
             strict_register_reversal=a['strict_register_reversal'],
             interval_family_change_count=len(a['interval_family_changes']),
             dissonance_episode_indices=[x['dissonance_episode_indices'],y['dissonance_episode_indices']]))
-        counts['companion_transfer']+=transfer;counts['reciprocal_voice_assignment']+=swap
+        for role,observed in roles.items():counts[role]+=observed
         counts['strict_register_reversal']+=a['strict_register_reversal']
         links+=1
         if links>max_links:return blocked()
