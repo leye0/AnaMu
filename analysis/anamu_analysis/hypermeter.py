@@ -139,3 +139,48 @@ def hypermetric_observations(region, periods=(2,3,4)):
                 yield dict(rel,kind="hypermetric_competing_groupings",span_ticks=span([lo,hi]),
                            first=other,second=row)
             active.append(row)
+
+
+    # Compare supported periods across neighboring attack-active sections.
+    # Never treat the intervening empty measures as observed cycle events.
+    previous={}
+    section_origins={}
+    section=0
+    for i,(_,notes) in enumerate(region):
+        if not notes:
+            section+=1
+        elif section not in section_origins:
+            section_origins[section]=i
+    for segment,rows in sorted(cycles.items()):
+        current=defaultdict(list)
+        for row in rows:
+            if row["axis"]=="attack_geometry":
+                current[(tuple(row["source_layer"]),tuple(row["profile"]))].append(row)
+        for key, candidates in current.items():
+            if key not in previous: continue
+            old_segment,old_rows=previous[key]
+            if old_segment>=segment: continue
+            # All supported alternatives remain visible. Compare only the
+            # final run of each period before and first run after the barrier.
+            last={}; first={}
+            for row in sorted(old_rows,key=lambda r:r["measure_indices"][-1]):
+                last[row["period_measures"]]=row
+            for row in sorted(candidates,key=lambda r:r["measure_indices"][0],reverse=True):
+                first[row["period_measures"]]=row
+            for p,a in last.items():
+                for q,b in first.items():
+                    old_phase=(a["measure_indices"][0]-section_origins[old_segment])%p
+                    new_phase=(b["measure_indices"][0]-section_origins[segment])%q
+                    if p==q and old_phase==new_phase: continue
+                    empty=[i for i in range(a["measure_indices"][-1]+1,b["measure_indices"][0]) if not region[i][1]]
+                    if not empty: continue
+                    yield {"kind":"hypermetric_section_contrast",
+                           "span_ticks":span([a["measure_indices"][0],b["measure_indices"][-1]]),
+                           "source_layer":list(key[0]),"profile":list(key[1]),
+                           "before":a,"after":b,"periods_measures":[p,q],
+                           "section_relative_phases_measures":[old_phase,new_phase],
+                           "empty_attack_measure_indices":empty,
+                           "empty_attack_spans":[region[i][0]["span_ticks"] for i in empty],
+                           "continuous_process_established":False,
+                           "phrase_boundary":"candidate_from_attack_interruption_only"}
+        previous={key:(segment,rows) for key,rows in current.items()}
