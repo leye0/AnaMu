@@ -14,6 +14,7 @@ from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
+from .motif_companion_roles import companion_role_network, summarize_role_network
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .fragment_rewrite_cores import fragment_rewrite_cores
 from .motif_formal_extent import entry_extent_context
@@ -219,6 +220,19 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
+    role_network=companion_role_network(result['entries'],companions,
+        [n for events in features['spines'].values() for group in attack_positions(events) for n in group],
+        episodes=counterpoint['dissonance_episodes'],
+        fragment_reports=[(i,o['candidate_interpretations'][0]) for i,o in enumerate(observations)
+                          if o['kind'] in ('notated_fragment_lineage','notated_written_fragment_lineage')])
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_companion_role_network',
+        'claim_level':'conditional_structural_candidates' if role_network['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['voices.written_companion_associations','voices.written_register_exchange'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':dict(summarize_role_network(role_network),entry_observation_index=0,
+                       companion_observation_index=len(observations)-1,counterpoint_observation_index=len(observations)-2),
+        'candidate_interpretations':[role_network] if role_network['status']=='observed' else [],
+        'not_established':['obligatory countersubject','global invertibility','stretto or dialogue function','perceptual identity']})
     observations.append(suspension_observation(features,counterpoint))
     observations.extend(modal_section_observations(features,counterpoint))
     for basis in ('chromatic','written'):
@@ -346,6 +360,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                                for a in r['associations']).items()))
                            } for o in observations if o['kind']=='written_companion_associations'
                              for r in o['candidate_interpretations']),
+                       'companion_role_network':next(o['observed'] for o in observations if o['kind']=='notated_companion_role_network'),
                        'four_phase_suspensions':next(o['observed'] for o in observations
                            if o['kind']=='written_four_phase_suspensions'),
                        'complete_piece_analysis':False}}
