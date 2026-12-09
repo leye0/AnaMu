@@ -966,7 +966,7 @@ def rhythmic_context(features):
                 "raw key partition on channel 9, no instrument mapping or gesture inference",
                 "shared slot is not necessarily simultaneous; ambiguous assignments excluded from statistics and pairing"]))
     for relation in structural_rhythm_observations(features):
-        concept = "rhythm.preparation_contrast" if relation["kind"] == "rhythmic_preparation_contrast" else "rhythm.measure_period_recurrence"
+        concept = "rhythm.preparation_contrast" if relation["kind"] in ("rhythmic_preparation_contrast","rhythmic_arrival_context","rhythmic_transformed_preparation") else "rhythm.measure_period_recurrence"
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
             relation["span_ticks"], limits=["literal attack profiles, not established formal functions",
                 "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
