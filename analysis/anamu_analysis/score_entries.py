@@ -15,6 +15,7 @@ from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
+from .companion_extent import companion_extent_context
 from .motif_companion_roles import companion_role_network, summarize_role_network
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .fragment_rewrite_cores import fragment_rewrite_cores
@@ -264,6 +265,14 @@ def score_entry_context(features):
             'span_ticks':[0,features['end_tick']],'observed':summarize_reduction(reduction),
             'candidate_interpretations':[reduction] if reduction.get('graphs') else [],
             'not_established':['structural hierarchy','thematic identity','harmonic function','perceived accent']})
+    extent=companion_extent_context(features['spines'],result['entries'],companions,reduction,result['reference_note_ids'])
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'written_companion_extent_and_variants',
+        'claim_level':'conditional_structural_candidates' if extent['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['voices.written_companion_associations'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{k:v for k,v in extent.items() if k not in ('occurrences','variants')},
+        'candidate_interpretations':[extent] if extent['status']=='observed' else [],
+        'not_established':['full historical countersubject boundaries','obligatory function','unique reduction or ornament interpretation']})
     indexed_rewrites=[(i,report) for i,o in enumerate(observations) for report,obs,_ in rewrite_observations if o is obs]
     if thematic:
         cores=fragment_rewrite_cores(indexed_rewrites,result['entries'],
