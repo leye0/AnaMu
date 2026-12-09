@@ -28,7 +28,8 @@ for path in paths:
         out={"kind":kind,"span":q["span_ticks"],"source":q.get("source_layers",q.get("source_layer"))}
         if kind=="relative_rhythmic_process":
             out.update(process=q["process"],coincidence_counts=[len(j["coincidences"]) for j in q["joint_cycles"]],
-                       signed_steps=q["shortest_signed_phase_steps_ticks"])
+                       signed_steps=q["shortest_signed_phase_steps_ticks"], compatible=q["all_cycles_rotation_compatible"],
+                       geometry_returned=q["initial_joint_geometry_returned"])
         elif kind=="rhythmic_period_transition":
             out.update(periods=q["periods_ticks"],before=q["before_dates"],after=q["after_dates"],
                        crosses=[q["before_crosses_bar"],q["after_crosses_bar"]])
