@@ -21,6 +21,7 @@ from .score_tonal_context import written_frames
 from .grouped_entry_relations import attack_positions
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
 from .opening_model_extents import opening_model_extents, summarize_opening_models
+from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
 from .cadential_relations import cadential_arrivals
 
 
@@ -44,6 +45,11 @@ def score_motif_context(score):
                 'not_established':['subject boundaries','formal function','causal thematic descent',
                                    'perceptual identity','acoustic continuity']}
     result=[]
+    for axis in ('midi_key','diatonic_index'):
+        free=free_motif_cycles(runs,axis)
+        # Append later to preserve existing positional summary indices.
+        if axis=='midi_key': free_cycles=[free]
+        else: free_cycles.append(free)
     for report in reports:
         result.append(observation('notated_motif_families',_summary(report),
                       [report] if report.get('families') else []))
@@ -148,6 +154,9 @@ def score_motif_context(score):
         bar_ticks=[r['tick'] for r in score.get('barlines',[])])
     result.append(observation('notated_opening_model_extents',summarize_opening_models(opening),
                   [opening] if opening.get('models') else [],'motif.opening_extent_alternatives'))
+    for free in free_cycles:
+        result.append(observation('notated_free_motif_cycles',summarize_free_cycles(free),
+                    [free] if free.get('series') else [],'motif.cyclic_process'))
     return result
 
 
@@ -183,4 +192,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_sli
                        'combined_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_combined_rewrites'},
                        'segmented_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_segmented_rewrites'},
                        'motif_reduction_alternatives':{o['observed']['basis']:o['observed'] for o in observations if o['kind']=='notated_motif_reduction_alternatives'},
+                       'free_motif_cycles':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_free_motif_cycles'},
                        'complete_piece_analysis':False}}
