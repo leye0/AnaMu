@@ -3,8 +3,7 @@
 A cover is a mathematical assignment under declared criteria, never a
 reconstruction of a performer's or listener's voices.
 """
-from collections import Counter, defaultdict
-from itertools import combinations
+from collections import defaultdict
 from heapq import heappush, heappop
 from .texture_relations import synchronized_runs, layer_id
 
@@ -166,6 +165,10 @@ def written_identity_context(score):
 
 
 def midi_identity_context(features):
+    from .percussion_relations import gate_evidence_available
+    if not gate_evidence_available(features):
+        return {'status':'blocked','reason':'unreliable_midi_gate_evidence','layers':[],
+            'synchronized_runs':[],'summary':{},'limits':['no continuity or separation from ambiguous gates']}
     layers=defaultdict(list)
     for n in features['notes']:
         if n['channel']!=9:layers[layer_id(n)].append(n)
