@@ -302,7 +302,7 @@ def score_entry_context(features):
         pairs=entry_anchor_pairs(report) if source=='reference_answer' else rewrite_anchor_pairs(report,source)
         harmony=compare_motif_harmony(pairs,harmony_notes,answer_frames,harmony_lines,
             arrivals=tonal['arrivals'] if tonal is not None else (),
-            episodes=counterpoint['dissonance_episodes'],destination_horizon_ticks=features['ticks_per_quarter'])
+            episodes=counterpoint['dissonance_episodes'],pair_arrivals=counterpoint['contrary_perfect_arrivals'],destination_horizon_ticks=features['ticks_per_quarter'])
         observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_motif_harmonic_context',
             'claim_level':'conditional_structural_candidates' if harmony.get('pair_count') else 'encoded_event_observation',
             'concept_ids':['harmony.reharmonized_invariant_line'] if harmony.get('pair_count') else [],
