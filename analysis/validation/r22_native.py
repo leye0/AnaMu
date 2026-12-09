@@ -29,6 +29,11 @@ for path in paths:
             brief={a:q[a] for a in ("span_ticks","periods_measures","phase_offsets_measures","phase_repeat_measures","observed_meetings","observed_overlap_indices")}
             brief["sources"]=[q["first"]["source_layer"],q["second"]["source_layer"]]
             brief["axes"]=[q["first"]["axis"],q["second"]["axis"]]
+        elif k=="hypermetric_section_contrast":
+            cat="section_period_change" if len(set(q["periods_measures"]))>1 else "section_phase_change"
+            brief={a:q[a] for a in ("source_layer","span_ticks","periods_measures","section_relative_phases_measures","empty_attack_measure_indices")}
+            brief["before_indices"]=q["before"]["measure_indices"]
+            brief["after_indices"]=q["after"]["measure_indices"]
         elif k=="hypermetric_grouping_change":
             cat="sustained_change" if q["sustained_period_change"] else "irregular_gap"
             brief={a:q[a] for a in ("source_layer","span_ticks","measure_indices","successive_gaps_measures","runs")}
