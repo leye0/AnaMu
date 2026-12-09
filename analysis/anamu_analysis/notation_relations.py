@@ -196,8 +196,10 @@ def analyze_score_notation(path,midi=None, *, tolerance=Fraction(1,16), offset=0
     from .notated_six_four import notated_six_four
     score=read_musicxml(path);lookup={n['id']:n for n in score['notes']};frames=list(score_frames(score))
     from .notation_counterpoint import notation_counterpoint_context
+    from .posttonal_counterpoint import musicxml_posttonal
     alignment=score_midi_alignment(score,midi,tolerance=tolerance,offset=offset,offset_radius=offset_radius,anchors=anchors,discovery=discovery) if midi is not None else None
     return {'score':score,'written_ornaments':written_ornaments(score),'instrument_transposition':transposition_report(score),'written_subdivision':written_subdivision(score),'written_continuity':written_continuity(score),'written_layout':musicxml_layout(score),'pitched_frames':frames,'six_four_contexts':list(notated_six_four(score,frames)),'spelling_contexts':list(spelling_contexts(frames,lookup)),
             'enharmonic_groups':list(enharmonic_groups(frames,lookup)),
             'percussion_layouts':list(score_percussion_layouts(score)),
-            'midi_alignment':alignment,'counterpoint_correspondence':notation_counterpoint_context(score,midi,alignment)}
+            'midi_alignment':alignment,'counterpoint_correspondence':notation_counterpoint_context(score,midi,alignment),
+            'posttonal_counterpoint':musicxml_posttonal(score)}
