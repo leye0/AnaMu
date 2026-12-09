@@ -155,7 +155,13 @@ def evaluate_realization(data,intent):
                       not r['reversed_input_order'] and r['shorter_sequence_covered'] and
                       r['all_interior_durations_scale'] and
                       (g.get('allow_terminal_duration_exception',False) or not r['duration_deviations'])]
-            results.append(_goal(cid,kind,'supported' if accepted else 'not_demonstrated',accepted,
+            # This goal explicitly anchors the two first attacks. A contrary
+            # measured ratio refutes that literal requirement, not canon identity.
+            scale=Fraction(lines[m][1]['onset_tick']-lines[m][0]['onset_tick'],
+                           lines[c][1]['onset_tick']-lines[c][0]['onset_tick']) if min(len(lines[c]),len(lines[m]))>=2 else None
+            status='supported' if accepted else ('conflict' if scale is not None and scale!=Fraction(*g['duration_scale']) else 'not_demonstrated')
+            results.append(_goal(cid,kind,status,accepted,
+                observed_initial_ratio=_rational(scale) if scale is not None else None,
                 other_readings=[r for r in relations if r not in accepted]))
         elif kind=='motif':
             start,count=g.get('reference_start',0),g['reference_attacks']
