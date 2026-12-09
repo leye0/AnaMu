@@ -93,12 +93,25 @@ def arrival_observations(spans, notes, clock, gates_reliable):
         # written-bar evidence separately from a genuine notated pickup.
         if old["notes"] and old["notes"][0]["onset_tick"] >= (old["start"]+t)/2:
             reasons.append("late_preceding_entry")
+        pickups=[]
+        old_by_layer=defaultdict(list)
+        for n in old["notes"]: old_by_layer[(n["track"],n["channel"])].append(n)
+        earlier_layers={(n["track"],n["channel"]) for n in profiles[i-2]["notes"]} if i>=2 and profiles[i-2]["end"]==old["start"] else set()
+        for layer in sorted(current_layers & old_layers):
+            events=old_by_layer[layer]
+            first=events[0]["onset_tick"]
+            if first>=(old["start"]+t)/2 and layer not in earlier_layers:
+                pickups.append({"source_layer":list(layer),"first_attack_tick":first,
+                                "lead_ticks":t-first,"lead_us":None if clock is None else rational(clock.between(first,t)),
+                                "preboundary_note_ids":[n["id"] for n in events],
+                                "boundary_note_ids":[n["id"] for n in ns if n["onset_tick"]==t and (n["track"],n["channel"])==layer]})
+        if pickups: reasons.append("late_source_entry_continues_at_boundary")
         if reasons:
             starts=sorted({old["start"],(old["start"]+t)//2,
                            profiles[i-2]["start"] if i>=2 and profiles[i-2]["end"]==old["start"] else old["start"]})
             yield {"kind":"rhythmic_arrival_context","span_ticks":[starts[0],cur["end"]],
                    "arrival_tick":t,"arrival_note_ids":[n["id"] for n in ns if n["onset_tick"]==t],
-                   "reasons":reasons,"entering_source_layers":[list(k) for k in entering],
+                   "reasons":reasons,"entering_source_layers":[list(k) for k in entering],"pickup_candidates":pickups,
                    "preparation_windows":[window_profile(slice_notes(s,t),s,t,release_at(t),clock) for s in starts if s<t],
                    "arrival_window":window_profile(ns,t,cur["end"],release_at(cur["end"]),clock),
                    "formal_function":"candidate_not_established","notated_pickup":"undetermined"}
@@ -110,7 +123,10 @@ def arrival_observations(spans, notes, clock, gates_reliable):
         if cur["geometry"]==nxt["geometry"]: continue
         end=nxt["end"]; cont={"start":t,"notes":ns+nxt["notes"]}
         key=(tuple(cur["signature"]),end-t,command_profile(cont["notes"],t,("track","channel")))
-        prep=command_profile(old["notes"],old["start"],("track","channel","midi_key","velocity"))
+        # Ignore pitch-only changes in pitched sources: a different chord
+        # is not by itself a different rhythmic preparation.
+        prep=tuple(sorted((n["onset_tick"]-old["start"],n["track"],n["channel"],
+                           n["midi_key"] if n["channel"]==9 else -1,n["velocity"]) for n in old["notes"]))
         for j,prior,prior_prep in reversed(previous[key]):
             if profiles[j+1]["end"]>t or prior_prep==prep: continue
             rel=continuation_comparison(prior,cont)
