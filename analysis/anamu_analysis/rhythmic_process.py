@@ -7,8 +7,9 @@ from collections import defaultdict, Counter
 from itertools import groupby
 from math import gcd
 from .motif_development import rotation_offsets, cyclic_process
-from .pulse_relations import regular_runs, cross_boundary_cycle
+from .pulse_relations import regular_runs
 from .rhythmic_relations import layer_relation
+from .phase_trajectories import phase_trajectories
 
 
 def compare_cycle_series(reference, moving, period):
@@ -79,6 +80,8 @@ def process_observations(rows, ppq):
             for _, run in groupby(enumerate(sorted(bars)),key=lambda q:q[1]-q[0]):
                 indices=[i for _,i in run]
                 selected=[bars[i] for i in indices]
+                motion=local_phase_motion(selected,period)
+                if motion: yield motion
                 attacks=[a for row in selected for a in row["attacks"]]
                 by_date=defaultdict(list)
                 for a in attacks: by_date[a["onset_tick"]].append(a["note_id"])
@@ -119,3 +122,47 @@ def process_observations(rows, ppq):
                         source_layers=[a[0]["source_layer"],b[0]["source_layer"]],
                         cycle_spans=[x["span_ticks"] for x in a],
                         source_note_ids=[[[n["note_id"] for n in x["attacks"]] for x in seq] for seq in (a,b)])
+
+
+def local_phase_motion(rows, period):
+    """Conditional per-attack residual motion relative to the first full profile.
+
+    Only complete unique matches inside a quarter of the smallest reference
+    gap are admitted. Ambiguous/changed occupancy interrupts all trajectories.
+    """
+    reference=[a["onset_tick"]-rows[0]["span_ticks"][0] for a in rows[0]["attacks"]]
+    if len(reference)<2 or len(set(reference))!=len(reference):
+        return None
+    reference=sorted(reference)
+    gaps=[b-a for a,b in zip(reference,reference[1:])]+[period+reference[0]-reference[-1]]
+    tolerance=min(gaps)//4
+    if tolerance<1: return None
+    assigned=[]; excluded=[]
+    for i,row in enumerate(rows):
+        matches={}
+        for attack in row["attacks"]:
+            date=attack["onset_tick"]-row["span_ticks"][0]
+            choices=[]
+            for slot,expected in enumerate(reference):
+                d=(date-expected)%period
+                if 2*d==period: continue
+                if 2*d>period: d-=period
+                if abs(d)<=tolerance: choices.append((slot,d))
+            if len(choices)!=1 or choices[0][0] in matches: break
+            slot,d=choices[0]
+            matches[slot]={"slot":i*len(reference)+slot,"offset_ticks":[d,1],"note_id":attack["note_id"]}
+        else:
+            if len(matches)==len(reference):
+                assigned.extend(matches.values())
+                continue
+        excluded.append(i)
+    trajectories=phase_trajectories({"assigned":assigned,"ambiguous":[]},len(reference))
+    segments=[{"phase_slot":p["phase_slot"],"run":q} for p in trajectories["phases"]
+              for q in p["runs"] if q["directional_segments"] or q["adjacent_plateau_steps"]]
+    if not segments: return None
+    return {"kind":"rhythmic_cycle_phase_motion","span_ticks":[rows[0]["span_ticks"][0],rows[-1]["span_ticks"][1]],
+            "source_layer":rows[0]["source_layer"],"period_ticks":period,"reference_profile":reference,
+            "reference_note_ids":[a["note_id"] for a in rows[0]["attacks"]],
+            "tolerance_ticks":tolerance,"excluded_cycle_indices":excluded,
+            "phase_trajectories":segments,"continuous_motion_between_attacks":"undetermined",
+            "basis":"declared_measure_grid_and_complete_reference_attack_profile"}
