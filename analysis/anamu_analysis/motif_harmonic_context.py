@@ -54,7 +54,7 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
             if uid is not None:ep_by_note[uid].append((i,role))
     arrival_rows=sorted(enumerate(arrivals),key=lambda p:p[1]['arrival_tick'])
     aticks=[a['arrival_tick'] for _,a in arrival_rows]
-    profiles={};contexts=[];reading_cache={};slice_count=0
+    profiles={};contexts=[];reading_cache={};slice_count=0;skipped_pairs=0
     def role_readings(keys,n):
         if len({k%12 for k in keys})<3:return []
         key=tuple(keys)
@@ -79,6 +79,8 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
             if fi is None:
                 slices.append(dict(span_ticks=[x,y],frame_index=None,status='frame_unavailable'));continue
             f=frames[fi]
+            if n.get('source_event_id',uid) not in f['ids']:
+                slices.append(dict(span_ticks=[x,y],frame_index=fi,status='target_not_in_frame'));continue
             if any(u not in notes or u not in line_by_id for u in f['ids']):
                 slices.append(dict(span_ticks=[x,y],frame_index=fi,status='unresolved_frame_members'));continue
             bg=[u for u in f['ids'] if line_by_id[u]!=line]
@@ -110,7 +112,8 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
         indices=[]
         for u,v in row['pairs']:
             if u==v:continue
-            if u not in notes or v not in notes or u not in line_by_id or v not in line_by_id:continue
+            if u not in notes or v not in notes or u not in line_by_id or v not in line_by_id:
+                skipped_pairs+=1;continue
             key=(u,v)
             if key not in pair_index:
                 if len(pairs)>=max_pairs:return blocked('pair_budget')
@@ -135,13 +138,19 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
                 slice_count+=len(slices)
                 if slice_count>max_slices:return blocked('slice_budget')
                 ix=len(pairs);pair_index[key]=ix
+                da={d['relative_target_pc'] for d in a['arrival_candidates'] if d['relative_target_pc'] is not None}
+                db={d['relative_target_pc'] for d in b['arrival_candidates'] if d['relative_target_pc'] is not None}
+                destination_state=('unavailable_on_one_or_both_sides' if not da or not db else
+                    'same_relative_target_candidates' if da==db else 'overlapping_relative_target_candidates' if da&db else 'different_relative_target_candidates')
+                counts[destination_state]+=1
                 pairs.append(dict(pair_index=ix,note_ids=[u,v],context_indices=[ai,bi],slices=slices,
+                    destination_state=destination_state,
                     same_registered_pitch=a['pitch']==b['pitch'],pitch_difference=b['pitch']-a['pitch']))
             indices.append(pair_index[key]);links+=1
             if links>max_links:return blocked('link_budget')
         if indices:rows.append(dict(source=row['source'],pair_indices=indices))
     return dict(status='observed',pair_count=len(pairs),context_count=len(contexts),comparison_count=len(rows),
-                link_count=links,slice_count=slice_count,counts=dict(counts),contexts=contexts,pairs=pairs,comparisons=rows,
+                link_count=links,slice_count=slice_count,unresolved_pair_uses=skipped_pairs,counts=dict(counts),contexts=contexts,pairs=pairs,comparisons=rows,
                 destination_horizon_ticks=destination_horizon_ticks,
                 limits=['target line excluded; dyads do not imply chord roots; candidate readings not unique functions',
                         'gate fractions compare corresponding normalized times, not a continuous time map',
@@ -151,3 +160,23 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
 
 def summarize_motif_harmony(report):
     return {k:v for k,v in report.items() if k not in ('contexts','pairs','comparisons')}
+
+
+def written_harmonic_inputs(spines):
+    """Keep chord event IDs for the frame and member IDs for selected anchors."""
+    from .grouped_entry_relations import attack_positions
+    notes={};lines={}
+    for line,events in spines.items():
+        for n in events:
+            notes[n['id']]=n;lines[n['id']]=line
+        for group in attack_positions(events):
+            for n in group:notes[n['id']]=n;lines[n['id']]=line
+    return list(notes.values()),lines
+
+
+def frame_arrivals(segments):
+    from .cadential_relations import cadential_arrivals
+    return [dict(arrival_tick=segment[r['arrival_index']]['span'][0],relation=r,
+                 anchor_span_ticks=segment[r['anchor_index']]['span'],
+                 arrival_span_ticks=segment[r['arrival_index']]['span'])
+            for segment in segments for r in cadential_arrivals(segment)]
