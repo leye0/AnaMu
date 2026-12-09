@@ -166,9 +166,9 @@ def _composite_reading(a,b,whole,basis):
         root=c['root_pc']
         if not c['root_present']:continue
         ext={(root+i)%12 for i in c['extension_intervals']}
-        core={root}|{(root+i)%12 for i in c['shell_intervals']}|{(root+c['fifth_interval'])%12}
-        a_core=core<=x or core-{(root+c['fifth_interval'])%12}<=x
-        b_core=core<=y or core-{(root+c['fifth_interval'])%12}<=y
+        core={root}|{(root+i)%12 for i in c['shell_intervals']}
+        a_core=core<=x
+        b_core=core<=y
         readings.append({'reading':c,'first_only_extensions':sorted((x-y)&ext),
                          'second_only_extensions':sorted((y-x)&ext),
                          'first_supplies_root_and_shell':a_core,'second_supplies_root_and_shell':b_core,
@@ -194,7 +194,7 @@ def composite_harmony(notes,coordinate_system,ticks_per_quarter):
         return {'status':'blocked_note_budget','coordinate_system':coordinate_system,
                 'ticks_per_quarter':ticks_per_quarter,'relations':[],'counts':{}}
     lookup={n['id']:n for n in notes}
-    relations=[];counts=Counter();checks=0;previous={};previous_end=None
+    relations=[];counts=Counter();checks=0;previous={};recent_distinct={};previous_end=None
     def finish(status):
         return {'status':status,'coordinate_system':coordinate_system,'ticks_per_quarter':ticks_per_quarter,
                 'counts':dict(counts),'partition_checks':checks,'relations':relations,
@@ -205,6 +205,7 @@ def composite_harmony(notes,coordinate_system,ticks_per_quarter):
         a,b=frame['span_ticks']
         if a!=previous_end:previous={}
         current={}
+        recent_distinct={k:v for k,v in recent_distinct.items() if a-v['span_ticks'][1]<=ticks_per_quarter}
         ns=[lookup[uid] for uid in frame['note_ids']]
         groups=defaultdict(list)
         for n in ns:groups[n['source_layer']].append(n)
@@ -263,6 +264,27 @@ def composite_harmony(notes,coordinate_system,ticks_per_quarter):
                                 'current_moving_classes':row[moving]['pitch_classes'],
                                 'basis':'same_source_partition_contiguous_frames'})
                             counts['asymmetric_layer_continuations']+=1
+                if row['kind']=='distinct_triads':
+                    # A sustained component may outlive short articulated
+                    # gaps in the other. Require the same stable note IDs
+                    # (not merely a repeated class set) across the gap.
+                    prior=recent_distinct.get(key)
+                    if prior and prior['span_ticks'][1]<a and a-prior['span_ticks'][1]<=ticks_per_quarter:
+                        for stable,moving in (('first','second'),('second','first')):
+                            held=sorted(set(prior[stable]['note_ids'])&set(row[stable]['note_ids']))
+                            if (held==prior[stable]['note_ids']==row[stable]['note_ids']
+                                and prior[moving]['pitch_classes']!=row[moving]['pitch_classes']):
+                                row.setdefault('layer_continuation_candidates',[]).append({
+                                    'previous_span_ticks':prior['span_ticks'],'stable_component':stable,
+                                    'moving_component':moving,'retained_note_ids':held,
+                                    'stable_classes':row[stable]['pitch_classes'],
+                                    'previous_moving_classes':prior[moving]['pitch_classes'],
+                                    'current_moving_classes':row[moving]['pitch_classes'],
+                                    'intervening_ticks':[prior['span_ticks'][1],a],
+                                    'basis':'held_component_across_short_intervening_interval'})
+                                counts['asymmetric_layer_continuations']+=1
+                                counts['held_component_intervening_continuations']+=1
+                    recent_distinct[key]=row
                 current[key]=row
             relations.append(row)
         previous=current;previous_end=b
