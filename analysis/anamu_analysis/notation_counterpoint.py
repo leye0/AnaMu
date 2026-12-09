@@ -61,6 +61,10 @@ def notation_counterpoint_context(score,midi=None,alignment=None,max_phases=1000
                 'concert spelling versus chromatic key class; written transposition retained',
                 'no acoustic duration or historical style verdict']}
     if midi is None or alignment is None:return result
+    from .percussion_relations import gate_evidence_available
+    if not gate_evidence_available(midi):
+        result['midi_correspondence']={'status':'unavailable','reason':'unreliable_midi_key_intervals'}
+        return result
     mp={}
     for n in midi['notes']:
         if n['channel']==9 or n['release_tick'] is None or n['release_tick']<=n['onset_tick']:continue
