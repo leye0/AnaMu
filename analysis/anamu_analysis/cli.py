@@ -96,6 +96,7 @@ def main(argv=None):
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
+    notation.add_argument("--timed-attribute-projection", action="store_true", help="Audit a temporary timed-grid re-encoding of a suitable existing percussion score")
     notation.add_argument("--midi-profile", choices=["gm1"])
     notation.add_argument("--attack-tolerance", default="1/16", help="Conditional symmetric attack window in quarter notes (fraction)")
     notation.add_argument("--attack-offset", default="0", help="Declared constant MIDI minus score shift in quarter notes")
@@ -276,6 +277,10 @@ def main(argv=None):
                 tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius,
                 anchors=parse_anchors(args.alignment_anchor) if args.alignment_anchor else None,discovery=discovery)
             out = output_directory(args.out,args.repo)
+            if args.timed_attribute_projection:
+                from .attribute_projection import audit_timed_attributes
+                report["attribute_projection"] = audit_timed_attributes(args.score, report,
+                    read_midi(args.midi,"gm1") if args.midi else None, out)
             write_json(out / "report.json",report)
             print(json.dumps({"written_attacks":sum(n["attack"] for n in report["score"]["notes"]),
                 "measures":len(report["score"]["measures"]),"pitched_frames":len(report["pitched_frames"]),
