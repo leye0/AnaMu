@@ -9,6 +9,7 @@ from .grouped_entry_relations import attack_positions, select_reference, scan_gr
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
+from .imitative_voice_context import imitation_voice_context, written_affine_imitations
 from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
@@ -219,6 +220,17 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
+    imitation=imitation_voice_context(answers,{spine:list(attack_positions(events)) for spine,events in features['spines'].items()},
+                                      counterpoint['dissonance_episodes'],entries=result['entries'],companions=companions)
+    affine=written_affine_imitations(features['spines'])
+    observations.append({'detector':'score_entry_context','detector_version':1,
+        'kind':'written_imitative_voice_context','claim_level':'conditional_structural_candidates',
+        'concept_ids':['motif.notated_entry_variants','voices.written_companion_associations','voices.written_dissonance_trajectories'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{'comparison_count':imitation['comparison_count'],'counts':imitation['counts'],
+                    'lines':imitation['lines'],'affine_status':affine['status'],'affine_counts':affine.get('counts',{})},
+        'candidate_interpretations':[dict(imitation,affine=affine)],
+        'not_established':['global key','unique subject or historical answer function','independent countersubject','perceptual voice identity']})
     observations.append(suspension_observation(features,counterpoint))
     observations.extend(modal_section_observations(features,counterpoint))
     for basis in ('chromatic','written'):

@@ -9,7 +9,7 @@ def _role(pc, tonic):
     return 'tonic' if pc==tonic else 'dominant' if pc==(tonic+7)%12 else 'other'
 
 
-def _answer_hypothesis(c, notes, arrivals):
+def _answer_hypothesis(c, notes, arrivals, head_limit):
     # This is a restricted interpretation of an already recognized P4/P5
     # adjustment, not another similarity search or an inferred global key.
     if c['kind']!='fourth_fifth_head_exchange':
@@ -35,7 +35,7 @@ def _answer_hypothesis(c, notes, arrivals):
             'within_other_candidate_indices':[i for i in within if arrivals[i]['candidate_tonic_pc']!=tonic],
             'preceding_candidate_indices':[i for i in preceding if arrivals[i]['candidate_tonic_pc']==tonic],
             'preceding_distance_ticks':ctx.get('preceding_distance_ticks')}
-    head_exchange=k in exchanged and any(i!=k for i in exchanged if i<4)
+    head_exchange=k in exchanged and any(i!=k for i in exchanged if i<head_limit)
     within=any(v['within_candidate_indices'] for v in contexts.values())
     # Even a corroborated tonic hypothesis is not a historical answer verdict.
     return {'status':'conditional','tonic_pc':tonic,'dominant_pc':(tonic+7)%12,
@@ -83,10 +83,10 @@ def imitation_voice_context(report, positions, episodes, *, entries=(), companio
             a=_episode_membership(source,episodes,by_note);b=_episode_membership(response,episodes,by_note)
             shared=[]
             for i in sorted(set(a)&set(b)):
-                if any(set(p['note_ids'])&source and set(p['note_ids'])&response
+                if row['source_line']!=row['response_line'] and any(set(p['note_ids'])&source and set(p['note_ids'])&response
                        for p in episodes[i]['dissonant_phases']):
                     shared.append(i)
-            hypothesis=_answer_hypothesis(c,notes,report.get('arrival_context',[]))
+            hypothesis=_answer_hypothesis(c,notes,report.get('arrival_context',[]),report.get('head_limit',4))
             comparisons.append({'source_line':row['source_line'],'response_line':row['response_line'],
                 'source_span_ticks':c['source_span_ticks'],'response_span_ticks':c['response_span_ticks'],
                 'matched_attacks':c['matched_attacks'],'kind':c['kind'],

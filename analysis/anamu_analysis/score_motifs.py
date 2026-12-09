@@ -20,6 +20,7 @@ from .motif_boundary_context import boundary_spans, boundary_extent_context, sum
 from .score_tonal_context import written_frames
 from .grouped_entry_relations import attack_positions
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
+from .imitative_voice_context import imitation_voice_context, written_affine_imitations
 from .opening_model_extents import opening_model_extents, summarize_opening_models
 from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
 from .cadential_relations import cadential_arrivals
@@ -147,6 +148,13 @@ def score_motif_context(score):
     positions={line:list(attack_positions(events)) for line,events in score['spines'].items()}
     imitation=autonomous_imitations(positions,frames=frames)
     attach_arrival_context(imitation,frames,cadential_arrivals(frames))
+    voice_context=imitation_voice_context(imitation,positions,counterpoint['dissonance_episodes'])
+    affine=written_affine_imitations(score['spines'])
+    result.append(observation('written_autonomous_imitative_voice_context',
+                  {'comparison_count':voice_context['comparison_count'],'counts':voice_context['counts'],
+                   'lines':voice_context['lines'],'affine_status':affine['status'],'affine_counts':affine.get('counts',{})},
+                  [dict(voice_context,affine=affine)] if voice_context['comparisons'] or affine['relations'] else [],
+                  'motif.notated_entry_variants'))
     result.append(observation('notated_autonomous_imitations',summarize_imitations(imitation),
                   [imitation] if imitation.get('relations') else [],'motif.notated_entry_variants'))
     opening=opening_model_extents(positions,minimum=6,head_limit=4,
