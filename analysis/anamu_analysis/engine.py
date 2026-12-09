@@ -544,6 +544,25 @@ def markdown_report(report):
         else:
             lines.append(f"- {row['current_span_ticks']} : retour des dates et multiplicités "
                          f"à {row['reference_span_ticks']}, sans inférence de résolution perçue.")
+    lines += ["", "## Ostinatos et processus rythmiques", ""]
+    for observation in report["observations"]:
+        row = observation["observed"]
+        kind = observation["kind"]
+        if kind == "rhythmic_ostinato_run":
+            lines.append(f"- {row['span_ticks']} : profil d'attaques répété {row['cycle_count']} fois "
+                         f"sur {row['period_ticks']} ticks; identité motivique non déduite.")
+        elif kind == "relative_rhythmic_process":
+            process = row["process"]
+            coincidences = [len(q["coincidences"]) for q in row["joint_cycles"]]
+            lines.append(f"- {row['span_ticks']} : rotations face à une couche fixe, "
+                         f"paliers {process['hold_cycles']}, coïncidences {coincidences}, "
+                         f"retour initial {process['returned_to_initial_phase']}.")
+        elif kind == "rhythmic_period_transition":
+            lines.append(f"- {row['transition_tick']} : périodes observées {row['periods_ticks']} ticks, "
+                         f"rapport {row['period_ratio_after_to_before']}; changement discret.")
+        elif kind == "rhythmic_cycle_phase_motion":
+            lines.append(f"- {row['span_ticks']} : {len(row['phase_trajectories'])} trajectoires de phase "
+                         f"conditionnelles; cycles exclus {row['excluded_cycle_indices']}.")
     lines += ["", "## Relations entre flux et cycles", ""]
     for observation in report["observations"]:
         if observation["kind"] not in ("layer_pulse_relation", "cross_boundary_pulse"):
