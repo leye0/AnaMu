@@ -56,12 +56,15 @@ def inspect(piece,observations,notes,lines):
                         bass=[left.get('bass_key'),right.get('bass_key')],
                         roles=[left.get('chord_roles'),right.get('chord_roles')],
                         arrivals=[a['arrival_candidates'],b['arrival_candidates']],
-                        ornaments=[a['ornament_candidates'],b['ornament_candidates']])
+                        ornaments=[a['ornament_candidates'],b['ornament_candidates']],
+                        pair_arrivals=[a['contrapuntal_arrival_candidates'],b['contrapuntal_arrival_candidates']])
             if prev!=1:mismatch['fraction_partition']+=1
         emit(piece=piece,source=o['observed']['source'],axis=o['observed'].get('axis'),
              pairs=r['pair_count'],contexts=r['context_count'],slices=r['slice_count'],mismatches=dict(mismatch),
              context_notes_with_ornaments=sum(bool(c['ornament_candidates']) for c in r['contexts']),
              context_notes_with_arrivals=sum(bool(c['arrival_candidates']) for c in r['contexts']),
+             context_notes_with_pair_arrivals=sum(bool(c['contrapuntal_arrival_candidates']) for c in r['contexts']),
+             pair_arrival_examples=[dict(note_id=c['note_id'],pitch=c['pitch'],span=c['span_ticks'],candidates=c['contrapuntal_arrival_candidates']) for c in r['contexts'] if c['contrapuntal_arrival_candidates']][:3],
              role_counts={str(k):v for k,v in roles.items()},
              examples=sorted(examples.values(),key=lambda x:(x['role_state']!='different_role_candidates',x['kind']!='relative_pitch_class_or_bass_change',not bool(x['arrivals'][0] and x['arrivals'][1])))[:8])
 
