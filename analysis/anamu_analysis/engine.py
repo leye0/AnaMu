@@ -548,6 +548,9 @@ def markdown_report(report):
         elif observation["kind"] == "rhythmic_arrival_context":
             lines.append(f"- Arrivée candidate au tick {row['arrival_tick']} : {row['reasons']}, "
                          f"entrées de couches {row['entering_source_layers']}.")
+            for candidate in row["pickup_candidates"]:
+                lines.append(f"  - Levée candidate de la couche {candidate['source_layer']} : "
+                             f"{candidate['lead_ticks']} ticks avant la frontière ; notation non établie.")
             for p in row["preparation_windows"]:
                 lines.append(f"  - Fenêtre {p['span_ticks']} : {p['attack_count']} attaques, "
                              f"{p['distinct_dates']} dates, inactivité de touche {p['key_inactive_within_window_ticks']} ticks.")
