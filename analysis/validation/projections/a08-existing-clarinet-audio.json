@@ -1,0 +1,48 @@
+{
+  "windows": [
+    {
+      "id": "short_attack_sustain",
+      "seconds": [
+        0.55,
+        1.15
+      ],
+      "fundamental_hz": 219.83,
+      "search_hz": 8,
+      "harmonics": 10,
+      "nfft": 131072,
+      "spectral_model": {
+        "reference_hz": 440,
+        "reference_semitones": 69,
+        "divisions": [
+          12,
+          24,
+          36,
+          72
+        ],
+        "microtonal_evidence": true
+      }
+    },
+    {
+      "id": "long_attack_sustain",
+      "seconds": [
+        2.2,
+        2.8
+      ],
+      "fundamental_hz": 219.83,
+      "search_hz": 8,
+      "harmonics": 10,
+      "nfft": 131072,
+      "spectral_model": {
+        "reference_hz": 440,
+        "reference_semitones": 69,
+        "divisions": [
+          12,
+          24,
+          36,
+          72
+        ],
+        "microtonal_evidence": true
+      }
+    }
+  ]
+}

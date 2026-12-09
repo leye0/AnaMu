@@ -20,6 +20,7 @@ def read_midi(path: Path, profile: str = "unknown") -> dict:
     if midi.ticks_per_beat <= 0:
         raise ValueError("SMPTE division is not implemented; do not interpret it as PPQ")
     notes, controls, programs, tempos, signatures, text_events, tracks, warnings = [], [], [], [], [], [], [], []
+    pitch_bends = []
     duration = 0
     for ti, track in enumerate(midi.tracks):
         tick = 0
@@ -67,6 +68,8 @@ def read_midi(path: Path, profile: str = "unknown") -> dict:
                 if event.control in (120, 123):
                     warnings.append({"kind": "channel_mode_command_not_simulated", "event_id": uid,
                                      "meaning": "All Sound/Notes Off affects the sounding state; key-release inventory remains literal"})
+            elif event.type == "pitchwheel":
+                pitch_bends.append({"event_id":uid,"track":ti,"tick":tick,"channel":event.channel,"pitch":event.pitch})
             elif event.type == "set_tempo":
                 tempos.append({"event_id": uid, "track": ti, "tick": tick,
                                "microseconds_per_quarter": event.tempo})
@@ -102,11 +105,12 @@ def read_midi(path: Path, profile: str = "unknown") -> dict:
     return {"input_path": str(path), "sha256": sha256(raw), "midi_type": midi.type,
         "profile_declared": profile, "ticks_per_quarter": midi.ticks_per_beat,
         "end_tick": duration, "tracks": tracks, "notes": notes, "controls": controls,
-        "program_changes": programs, "tempo_events": tempos, "time_signature_events": signatures,
+        "program_changes": programs, "pitch_bend_events":pitch_bends, "tempo_events": tempos, "time_signature_events": signatures,
         "text_events": text_events, "warnings": warnings,
         "semantics": {"note_durations": "literal key-release intervals; sustain, acoustical decay and channel mode commands are not simulated",
             "voice_assignment": "none; track/channel is a source partition, not a musical voice",
             "absolute_seconds": "not inferred; event ticks and explicit tempo changes retained",
             "instrument_identity": "program/bank commands do not prove a real instrument",
+            "pitch_bends": "raw signed MIDI wheel values; range, tuning and sounding pitch require separate evidence",
             "missing_time_signature": "unknown; 4/4 not inferred",
             "percussion": "channel 9 is excluded from pitched sonorities only under the explicit gm1 assumption"}}

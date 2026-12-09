@@ -1,0 +1,74 @@
+{
+  "provenance": "Table de pics mesurés, docs/courses/udem/MUS-3322X.md, clarinette University of Iowa BbClarinet.ff.A3.stereo.aif, canal gauche 1.35–1.85 s, fréquences arrondies au Hz; amplitudes dérivées des dB relatifs H1. Données documentées, pas une nouvelle mesure.",
+  "reference_hz": 440,
+  "fundamental_hz": 220,
+  "divisions": [
+    12,
+    24,
+    36,
+    72
+  ],
+  "microtonal_evidence": true,
+  "partials": [
+    {
+      "id": "H1",
+      "rank": 1,
+      "frequency_hz": 220,
+      "amplitude": 1
+    },
+    {
+      "id": "H2",
+      "rank": 2,
+      "frequency_hz": 440,
+      "amplitude": 0.01778279410038923
+    },
+    {
+      "id": "H3",
+      "rank": 3,
+      "frequency_hz": 659,
+      "amplitude": 0.9015711376059569
+    },
+    {
+      "id": "H4",
+      "rank": 4,
+      "frequency_hz": 879,
+      "amplitude": 0.024266100950824168
+    },
+    {
+      "id": "H5",
+      "rank": 5,
+      "frequency_hz": 1099,
+      "amplitude": 0.6760829753919818
+    },
+    {
+      "id": "H6",
+      "rank": 6,
+      "frequency_hz": 1319,
+      "amplitude": 0.04897788193684462
+    },
+    {
+      "id": "H7",
+      "rank": 7,
+      "frequency_hz": 1539,
+      "amplitude": 0.1798870915128788
+    },
+    {
+      "id": "H8",
+      "rank": 8,
+      "frequency_hz": 1759,
+      "amplitude": 0.14125375446227545
+    },
+    {
+      "id": "H9",
+      "rank": 9,
+      "frequency_hz": 1978,
+      "amplitude": 0.05821032177708716
+    },
+    {
+      "id": "H10",
+      "rank": 10,
+      "frequency_hz": 2198,
+      "amplitude": 0.029853826189179603
+    }
+  ]
+}
