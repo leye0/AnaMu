@@ -18,6 +18,8 @@ from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
 from .companion_extent import companion_extent_context
 from .motif_companion_roles import companion_role_network, summarize_role_network
+from .motif_harmonic_context import (compare_motif_harmony, summarize_motif_harmony,
+    family_anchor_pairs, rewrite_anchor_pairs, entry_anchor_pairs, written_harmonic_inputs, frame_arrivals)
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .fragment_rewrite_cores import fragment_rewrite_cores
 from .motif_formal_extent import entry_extent_context
@@ -307,6 +309,20 @@ def score_entry_context(features):
             'concept_ids':['motif.notated_thematic_variants'], 'span_ticks':[0,features['end_tick']],
             'observed':summary, 'candidate_interpretations':[concordance] if concordance.get('comparison_count') else [],
             'not_established':['independent confirmation','subject identity','unique edit history','formal and harmonic function']})
+    harmony_notes,harmony_lines=written_harmonic_inputs(features['spines'])
+    harmony_sources=[('reference_answer',answers)]+[(o['kind'],r) for r,o,_ in rewrite_observations]
+    for source,report in harmony_sources:
+        pairs=entry_anchor_pairs(report) if source=='reference_answer' else rewrite_anchor_pairs(report,source)
+        harmony=compare_motif_harmony(pairs,harmony_notes,answer_frames,harmony_lines,
+            arrivals=tonal['arrivals'] if tonal is not None else (),
+            episodes=counterpoint['dissonance_episodes'],pair_arrivals=counterpoint['contrary_perfect_arrivals'],destination_horizon_ticks=features['ticks_per_quarter'])
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_motif_harmonic_context',
+            'claim_level':'conditional_structural_candidates' if harmony.get('pair_count') else 'encoded_event_observation',
+            'concept_ids':['harmony.reharmonized_invariant_line'] if harmony.get('pair_count') else [],
+            'span_ticks':[0,features['end_tick']],
+            'observed':dict(summarize_motif_harmony(harmony),source=source,source_status=report['status'],axis=report.get('axis')),
+            'candidate_interpretations':[harmony] if harmony.get('pair_count') else [],
+            'not_established':harmony.get('limits',['bounded harmonic context search'])})
     return observations
 
 
