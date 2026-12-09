@@ -214,7 +214,7 @@ def modal_section_observations(score,relation):
         'kind':'written_multiscale_texture','claim_level':'encoded_event_observation',
         'concept_ids':['orchestration.active_texture_density','orchestration.registral_layer_geometry','voices.independence'],
         'span_ticks':[0,score['end_tick']],
-        'observed':{k:v for k,v in texture.items() if k not in ('trajectory','transitions','continuous_profile','whole_span_rhythm_pairs','local_rhythm_windows','synchronized_runs')},
+        'observed':{k:v for k,v in texture.items() if k not in ('trajectory','transitions','attack_samples','attack_transitions','continuous_profile','whole_span_rhythm_pairs','local_rhythm_windows','synchronized_runs')},
         'candidate_interpretations':[texture],
         'not_established':['perceived voice identity','perceptual salience','acoustic sustain']})
     return observations
