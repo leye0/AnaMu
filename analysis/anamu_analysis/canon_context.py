@@ -107,6 +107,8 @@ def internal_canon_windows(lines,episodes,minimum=8,pair_budget=2000000,result_b
     first={line:ns[0]['id'] for line,ns in lines.items() if ns}
     index=_pair_index(episodes); windows=[]; successive=Counter()
     for axis in ('midi_key','diatonic_index'):
+        if any(n.get(axis) is None for ns in lines.values() for n in ns):
+            continue
         mapped={line:[dict(n,midi_key=n[axis]) for n in ns] for line,ns in lines.items()}
         for r in cross_line_transformations(mapped,min_attacks=minimum):
             a,b=([lookup[u] for u in r[side]['note_ids']] for side in ('source','response'))
@@ -116,7 +118,7 @@ def internal_canon_windows(lines,episodes,minimum=8,pair_budget=2000000,result_b
                 return {'status':'blocked_result_budget','pair_upper_bound':budget,'windows':[]}
             sign=r['pitch_affine_sign']
             shifts=[y['midi_key']-sign*x['midi_key'] for x,y in zip(a,b)]
-            offsets=[y['diatonic_index']-sign*x['diatonic_index'] for x,y in zip(a,b)]
+            offsets=[y['diatonic_index']-sign*x['diatonic_index'] for x,y in zip(a,b)] if all(n.get('diatonic_index') is not None for n in a+b) else None
             left,right=r['source']['line'],r['response']['line']
             windows.append({'axis':axis,'lines':[left,right],
                 'pitch_sign':sign,'pitch_transform':r['pitch_transform'],
