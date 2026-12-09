@@ -1,0 +1,20 @@
+name: AnaMu - C24 C27 post-tonal and complete musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c24-c27-*']
+    paths: ['.github/workflows/c24-c27-musical-execution.yml','analysis/validation/c24_c27_native.py','analysis/anamu_analysis/posttonal_counterpoint.py','analysis/anamu_analysis/detectors.py','analysis/anamu_analysis/cli.py','analysis/anamu_analysis/notation_relations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c24_c27_native.py

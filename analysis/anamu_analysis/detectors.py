@@ -583,7 +583,13 @@ def tonal_context(features):
 
 
 def contrapuntal_context(features):
-    result = []
+    from .posttonal_counterpoint import midi_posttonal
+    posttonal=midi_posttonal(features)
+    result = [finding('contrapuntal_context','posttonal_layer_context',
+        ['voices.attack_sampled_envelope','voices.independence'] if posttonal['status']=='observed' else [],
+        posttonal,[0,features['end_tick']],
+        limits=['literal chromatic geometry and bounded affine transformations',
+                'no diagnosis of micropolyphony, free performer timing or perceptual fusion'])]
     notes = {n['id']: n for n in features['notes']}
     for segment in pitched_segments(features):
         vertical=consonance_context(segment,notes)
