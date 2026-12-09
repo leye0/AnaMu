@@ -26,6 +26,7 @@ from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .rhythmic_process import process_observations, split_unknown_percussion_rows
+from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
 from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
@@ -964,11 +965,12 @@ def rhythmic_context(features):
                 "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
     for relation in temporal_expression_observations(features):
         concept = {"local_spacing_contrast":"rhythm.local_spacing_contrast",
+                   "agogic_context_contrast":"rhythm.local_spacing_contrast",
                    "attack_rate_contrast":"rhythm.attack_rate_contrast",
                    "local_clock_placement_contrast":"rhythm.interlayer_timing",
                    "declared_clock_trajectory":"rhythm.metric_clock_relation"}[relation["kind"]]
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
-            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch triples or equal notated windows",
+            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch groups or equal notated windows",
                 "key gate and key inactivity are not acoustic duration or silence",
                 "attack rate is not inferred tactus; perceptual accent, rubato intent and formal function not established"]))
     for relation in projection_observations(features):
@@ -1010,6 +1012,20 @@ def motif_development_context(features):
             {"status": "blocked_ambiguous_note_pairing"}, [0, features["end_tick"]]))
         return result
     lines, excluded = monophonic_source_lines(features)
+    percussion=defaultdict(list)
+    for note in features['notes']:
+        if note['channel']==9:
+            percussion[f"track:{note['track']}:channel:9:raw-key:{note['midi_key']}"].append(note)
+    cycle_runs=list(lines.items())+[(line,sorted(ns,key=lambda n:(n['onset_tick'],n['id'])))
+        for line,ns in percussion.items()
+        if all(n.get('release_tick') is not None and n['release_tick']>n['onset_tick'] for n in ns)
+        and len({n['onset_tick'] for n in ns})==len(ns)]
+    free=free_motif_cycles(cycle_runs)
+    result.append(finding('motif_development_context','free_motif_cycles',
+        ['motif.cyclic_process'] if free.get('series') else [],
+        dict(summarize_free_cycles(free),excluded_pitched_lines=excluded),
+        [0,features['end_tick']],candidates=[free] if free.get('series') else [],
+        limits=free.get('limits',['bounded search; blocked is not absence'])))
     result.append(finding("motif_development_context", "motif_prefix_scope", [],
         {"included_source_lines": sorted(lines), "excluded_source_lines": excluded,
          "search_contract": "complete measures in one meter region; within a source line; minimum three attacks"},

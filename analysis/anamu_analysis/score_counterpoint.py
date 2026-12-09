@@ -13,6 +13,8 @@ from .suspension_chains import local_suspension_links
 from .modal_cadences import modal_cadence_context
 from .score_tonal_context import written_frames
 from .tonal_voice_paths import written_tonal_tendencies
+from .voice_support import voice_support_context
+from .contrapuntal_hierarchy import contrapuntal_hierarchy
 
 
 def _frames(spines):
@@ -255,8 +257,14 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None, 
     episodes.sort(key=lambda x:(x['dissonance_span_ticks'],x['lines']))
     perfects.sort(key=lambda x:(x['arrival_tick'],x['lines']))
     modal_cadences=modal_cadence_context(spines,frames,perfects,metric_at=metric_at,section_ticks=section_ticks,end_tick=end_tick)
+    tonal_frames=written_frames(spines)
+    supports=voice_support_context(spines,tonal_frames,section_ticks=section_ticks)
+    hierarchy=contrapuntal_hierarchy(spines,tonal_frames,episodes,metric_at=metric_at,
+        section_ticks=section_ticks,entries=entries,voice_support=supports,modal_context=modal_cadences)
     return {'relation':'written_counterpoint_in_entry_context','frame_count':len(frames),
-            'tonal_tendency_paths':written_tonal_tendencies(spines,written_frames(spines)),
+            'voice_support_context':supports,
+            'contrapuntal_hierarchy':hierarchy,
+            'tonal_tendency_paths':written_tonal_tendencies(spines,tonal_frames),
             'pair_run_count':run_count,'pair_state_count':pair_states,
             'states_by_interval_context':dict(sorted(counts.items())),
             'pair_ticks_by_interval_context':dict(sorted(durations.items())),
