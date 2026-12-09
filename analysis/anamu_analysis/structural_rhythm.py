@@ -1,5 +1,6 @@
 """Conditional preparation contrasts and recurrence above the measure."""
 from collections import defaultdict
+from .hypermeter import hypermetric_observations
 
 
 def bar_signature(notes, start):
@@ -119,3 +120,4 @@ def structural_rhythm_observations(features):
     for region in measure_sequences(measure_grid(features), features['notes']):
         yield from preparation_contrasts(region, features['notes'], gate_evidence_available(features))
         yield from recurring_measure_profiles(region)
+        yield from hypermetric_observations(region)
