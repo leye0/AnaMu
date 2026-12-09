@@ -98,7 +98,20 @@ def ratio_interval(first,second):
     return {"ratio":str(r),"cents_approx":1200*log2(float(r))}
 
 
-def harmonic_tuning_evidence(rows,reference_hz,divisions,fundamental_hz=None):
+def ratio_coordinate(ratio,reference_hz):
+    from .spectral_pitch import positive
+    r=exact(ratio)
+    if r<=0:raise ValueError("Positive reference ratio required")
+    hz=positive(reference_hz)
+    return {"ratio":str(r),"reference_hz":hz,"frequency_hz_approx":hz*float(r),
+            "cents_from_reference_approx":1200*log2(float(r))}
+
+
+def transpose_ratio(pitch,ratio):
+    return ratio_coordinate(exact(pitch["ratio"])*exact(ratio),pitch["reference_hz"])
+
+
+def harmonic_tuning_evidence(rows,reference_hz,divisions,fundamental_hz=None,reference_semitones=69):
     """Project measured spectral peaks; do not identify partials as played notes."""
     from .spectral_pitch import grid_projection,cents,positive
     result=[]
@@ -106,7 +119,7 @@ def harmonic_tuning_evidence(rows,reference_hz,divisions,fundamental_hz=None):
         grids=[]
         for n in divisions:
             g=grid_projection(r["frequency_hz"],reference_hz,n)
-            nearest=[dict(p,nominal_coordinate=edo_coordinate(p["degree_from_reference"],n),
+            nearest=[dict(p,nominal_coordinate=edo_coordinate(p["degree_from_reference"],n,reference_semitones),
                           target_offset_cents=str(Fraction(1200*p["degree_from_reference"],n))) for p in g["nearest"]]
             grids.append(dict(g,nearest=nearest))
         item={"partial_id":r["id"],"observed_frequency_hz":r["frequency_hz"],"grids":grids}
@@ -114,8 +127,11 @@ def harmonic_tuning_evidence(rows,reference_hz,divisions,fundamental_hz=None):
         if fundamental_hz is not None and type(rank) is int and rank>0:
             target=positive(fundamental_hz)*rank
             item["harmonic_target"]={"rank":rank,"ratio":str(Fraction(rank)),
-                "frequency_hz":target,"interval_from_fundamental":ratio_interval(1,rank),
+                "frequency_hz":target,"coordinate":ratio_coordinate(rank,fundamental_hz),"interval_from_fundamental":ratio_interval(1,rank),
                 "observed_residual_cents":cents(r["frequency_hz"],target)}
         result.append(item)
-    return {"partials":result,"reference_hz":reference_hz,
+    summary=[{"partial_id":r["partial_id"],"observed_frequency_hz":r["observed_frequency_hz"],
+              "ideal_ratio":r.get("harmonic_target",{}).get("ratio"),"harmonic_residual_cents":r.get("harmonic_target",{}).get("observed_residual_cents"),
+              "grids":[{"divisions":g["divisions"],"nearest":[{"target":p["nominal_coordinate"]["nominal_semitones"],"residual_cents":p["residual_cents"]} for p in g["nearest"]]} for g in r["grids"]]} for r in result]
+    return {"partials":result,"summary":summary,"reference_hz":reference_hz,"reference_nominal_semitones":str(exact(reference_semitones)),
             "contract":"Measured or supplied frequencies remain approximate observations; EDO coordinates and ideal harmonic ratios are explicit candidate representations, not evidence of a performed tuning system."}

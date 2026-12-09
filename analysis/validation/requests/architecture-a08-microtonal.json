@@ -11,7 +11,8 @@
         "--midi",
         "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
         "--midi-profile",
-        "gm1"
+        "gm1",
+        "--pitch-bend-projection"
       ],
       "report_fields": [
         "summary",
@@ -21,7 +22,11 @@
         "projection.fractional_concert_notes",
         "projection.concert_and_written_roundtrips",
         "projection.summary",
-        "projection.nominal_midi_alignment_summary"
+        "projection.nominal_midi_alignment_summary",
+        "midi_pitch_bends.summary",
+        "midi_bend_projection.summary",
+        "midi_bend_projection.known_range_example",
+        "midi_bend_projection.unknown_range_example"
       ]
     },
     {
@@ -31,7 +36,20 @@
         "analysis/validation/projections/a08-clarinet-measured.json"
       ],
       "report_fields": [
-        "microtonal_tuning.partials"
+        "microtonal_tuning.summary"
+      ]
+    },
+    {
+      "id": "existing-clarinet-audio",
+      "args": [
+        "audio-study",
+        "docs/courses/udem/MUS-3322X/attaque-courte-longue.mp3",
+        "--spec",
+        "analysis/validation/projections/a08-existing-clarinet-audio.json"
+      ],
+      "report_fields": [
+        "windows.short_attack_sustain.spectral_model.microtonal_tuning.summary",
+        "windows.long_attack_sustain.spectral_model.microtonal_tuning.summary"
       ]
     }
   ]

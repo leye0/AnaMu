@@ -80,7 +80,9 @@ def analyze_microtonal_score(path,out,midi=None,projection=False):
     report={"score":score,"summary":summary,"pitch_relations":rows,
             "contract":"Exact nominal semitone and spelling coordinates. Grid membership is mathematical, not inferred temperament or performed frequency. Fractional pitches never round to MIDI keys."}
     if midi is not None:
+        from .midi_pitch_bends import analyze_pitch_bends
         report["nominal_midi_alignment"]=score_midi_alignment(score,midi)
+        report["midi_pitch_bends"]=analyze_pitch_bends(midi)
     if projection:
         other,p=fractional_projection(path,out,score)
         ps,pr=describe(other)

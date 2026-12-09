@@ -128,6 +128,6 @@ def analyze_spectral_data(spec):
             'interactions':spectral_interactions(rows,spec.get('second_partials'))}
     if spec.get('microtonal_evidence'):
         from .microtonal_pitch import harmonic_tuning_evidence
-        result['microtonal_tuning']=harmonic_tuning_evidence(rows,reference,spec.get('divisions',[12,24,36,72]),spec.get('fundamental_hz'))
+        result['microtonal_tuning']=harmonic_tuning_evidence(rows,reference,spec.get('divisions',[12,24,36,72]),spec.get('fundamental_hz'),spec.get('reference_semitones',69))
     if 'scan_offsets_cents' in spec:result['interval_scan']=interval_scan(rows,spec['scan_offsets_cents'],spec.get('second_gain',1))
     return result
