@@ -58,6 +58,13 @@ def read_kern(path: Path, ppq=480):
             if len(set(ticks))==1:
                 sections.append({'tick':ticks[0],'label':line.split(':',1)[1].strip(),'source_row':row})
         if not line or line.startswith('!'):
+            if line.startswith('!') and not line.startswith('!!') and voices is not None and branch is None:
+                comments=line.split('\t')
+                if len(comments)==len(voices):
+                    for i,comment in enumerate(comments):
+                        if comment.startswith('!LO:TX:') and 'canon' in comment.casefold():
+                            part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],
+                                'source_row':row,'kind':'canon_annotation','source_token':comment})
             continue
         fields = line.split('\t')
         if voices is None:
@@ -132,6 +139,10 @@ def read_kern(path: Path, ppq=480):
                     part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
                                               'kind':'part_name' if field.startswith('*I"') else 'clef' if field.startswith('*clef') else 'key_signature',
                                               'source_token':field})
+                if field.startswith(('*met(', '*rscale:')):
+                    part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
+                        'kind':'mensuration_sign' if field.startswith('*met(') else 'editorial_rscale',
+                        'source_token':field})
                 if re.fullmatch(r'\*[a-gA-G][#-]*:', field):
                     part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
                                               'kind':'encoded_key_designation','source_token':field})

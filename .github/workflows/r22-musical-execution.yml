@@ -1,0 +1,24 @@
+name: AnaMu - R22 musical execution
+on:
+  push:
+    branches: ['agent/rythme-r22-closure']
+    paths: ['.github/workflows/r22-musical-execution.yml', 'analysis/validation/r22_native.py', 'analysis/anamu_analysis/hypermeter.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r22_native.py
+      - run: |
+          python -m anamu_analysis analyse docs/courses/berklee-online/OCOMP-485/trois-mesures-ou-quatre.mid --midi-profile gm1 --out /tmp/r22
+          grep -m 4 'retour commun théorique' /tmp/r22/report.md
+          grep -m 4 'intervalles entre retours de profil' /tmp/r22/report.md
