@@ -1,0 +1,23 @@
+name: AnaMu - R20 musical execution
+on:
+  push:
+    branches: ['agent/rythme-r20-closure']
+    paths: ['.github/workflows/r20-musical-execution.yml', 'analysis/validation/r20_native.py', 'analysis/anamu_analysis/rhythmic_process.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r20_native.py
+      - run: |
+          python -m anamu_analysis analyse docs/courses/berklee-online/OCOMP-485/exemple.mid --midi-profile gm1 --out /tmp/r20
+          grep -A 12 '## Ostinatos et processus rythmiques' /tmp/r20/report.md
