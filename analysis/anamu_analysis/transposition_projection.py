@@ -121,6 +121,26 @@ def audit_projection(spec_path,repo,out):
                         "expected_concert":row["projection"]["concert_pitch"],"projected_written":p})
                 if cursor<length:
                     fw=elem(measure,"forward");elem(fw,"duration",ticks(length-cursor));cursor=length
+    if spec.get("merge_tail"):
+        if mode!="scoped" or len(cuts)<4:
+            raise ValueError("Timed declaration projection requires scoped source selections")
+        # Combine two source windows in a temporary analytical representation.
+        # Their attacks and offsets are unchanged; their original barline is
+        # NOT claimed to be absent from Mozart's score.
+        before,tail=list(part)[-2:]
+        at=tail.find("attributes")
+        if at is None:raise ValueError("Missing tail declaration")
+        length=cuts[-1]-cuts[-2]
+        tm=elem(at,"time")
+        elem(tm,"beats",length.numerator);elem(tm,"beat-type",4*length.denominator)
+        previous_index=len(cuts)-2
+        count=len(before.findall("note"))
+        for row in mapping:
+            pid,_,mi,_,ordinal=row["xml_id"].split(":")
+            if int(mi)==previous_index+1:
+                row["xml_id"]=f"{pid}:measure:{previous_index}:note:{count+int(ordinal)}"
+        for child in list(tail):before.append(child)
+        part.remove(tail)
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     path=out/"source-projection.musicxml"
     ET.ElementTree(root).write(path,encoding="utf-8",xml_declaration=True)
@@ -151,5 +171,7 @@ def audit_projection(spec_path,repo,out):
              "extracted_note_count":sum(x["extracted_written"] is not None for x in detail),
              "staff_relations":[{k:g[k] for k in ("staff","origin","chromatic","diatonic","note_count")} for g in report["groups"]]}
     return {"summary":summary,"source_reports":reports,"source_mapping":detail,
+            "timed_declarations":score["transposition_declarations"],"written_measures":score["measures"],
+            "merge_tail_projection":bool(spec.get("merge_tail")),
             "xml_sha256":score["sha256"],"transposition_report":report,
             "midi_alignment":match,"contract":"Re-encoding existing source prefixes in a temporary MusicXML representation. No new composition, independent MusicXML edition, instrument change by performer or duration equivalence claimed."}
