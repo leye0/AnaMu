@@ -24,6 +24,7 @@ def summarize(h):
     for r in h['windows']:
         counts[r['axis']]+=1
         counts[r['pitch_transform']]+=1
+        counts[r['temporal_class']]+=1
         counts['internal_start']+=any(r['internal_start_flags'])
         counts['proportional']+=r['duration_scale']!=[1,1]
         counts['written_chromatic_variation']+=not r['chromatic_affine_constant']
@@ -54,7 +55,7 @@ with TemporaryDirectory() as tmp:
             if c is None: emit({'case':name,'observed':o['observed'],'status':p['status']});continue
             prefixes=[{**r,'vertical_evidence':{**r['vertical_evidence'],'encounters':r['vertical_evidence']['encounters'][:3]}} for r in p['proportional_pairs']]
             emit({'case':name,'projection':projection,'span':p['span_ticks'],'observed':o['observed'],'prefixes':prefixes,
-                  'triples':p['coherent_triples'],'declarations':c['declarations'],'internal':summarize(c['internal_relations'])})
+                  'triples':p['coherent_triples'],'declarations':c['declarations'],'internal':summarize(c['internal_relations']), 'omitted_rest':{'status':c['omitted_rest_relations']['status'],'count':len(c['omitted_rest_relations']['windows']), 'examples':[{**v,'vertical_evidence':{**v['vertical_evidence'],'encounters':v['vertical_evidence']['encounters'][:2]}} for v in sorted(c['omitted_rest_relations']['windows'],key=lambda v:-v['matched_ranks'])[:2]]}})
 path=Path('docs/courses/berklee-online/OCOMP-250/exemple.mid')
 verify(path.read_bytes(),'82fe0ad301e5d1a49cc4a3612e8971419e8ed39c')
 midi=read_midi(path,'gm1');lines,excluded=monophonic_source_lines(midi)
