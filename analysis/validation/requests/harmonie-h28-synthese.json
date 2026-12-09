@@ -1,5 +1,5 @@
 {
-  "purpose": "H28 — synthèse de l'étendue complète, liens des arrivées/formules/régions, coordonnées séparées ; entrées existantes",
+  "purpose": "H28 — synthèse de l'étendue complète, liens des arrivées/formules/régions, coordonnées séparées ; entrées existantes ; correction des dates d'arrivée et appuis distincts, comparateur italien",
   "cases": [
     {
       "id": "hr112",
@@ -73,6 +73,19 @@
       "args": [
         "analyse",
         "docs/courses/berklee/AR-331/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    },
+    {
+      "id": "vinci",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1180-Di_rabbia_di_sdegno/score.mid",
         "--midi-profile",
         "gm1"
       ],

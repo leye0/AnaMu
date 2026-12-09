@@ -24,7 +24,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
             formulas.append({'observation_index':i,'name':v['name'],'span_ticks':v['span_ticks'],
                              'target_pc':v['tonic_pc'],'mode':v['mode'],'terminal':v['terminal'],
                              'substitution':any(p['basis']=='structural_substitution' for p in v['positions'])})
-        if coordinates=='midi_ticks' and k=='tonal_installation_comparison':
+        if (coordinates=='midi_ticks' and k=='tonal_installation_comparison') or (coordinates=='score_ticks' and k=='written_tonal_installation_comparison'):
             regions.append({'observation_index':i,'reference':v['reference_center'],'destination':v['destination_center'],
                             'reference_tick':v['reference_arrival']['tick'],
                             'destination_ticks':[a['tick'] for a in v['destination_arrivals']],
@@ -36,7 +36,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
                     # Literal MIDI arrivals are already represented by cadential_context;
                     # preserve the H26 route separately, never count these as new votes.
                     for mode in a['modes'] or [None]:
-                        arrival(a['arrival_tick'],a['target_pc'],mode,'hierarchy:'+a['source'],i,a['span_ticks'],hierarchy_arrival_id=a['id'])
+                        arrival(a['destination']['onset_tick'],a['target_pc'],mode,'hierarchy:'+a['source'],i,a['span_ticks'],hierarchy_arrival_id=a['id'],candidate_cut_tick=a['candidate_cut_tick'])
                 partitions.append({'observation_index':i,'opening':h['opening_reference_candidates'],
                     'closing':h['closing_reference_candidates'],'shared':h['shared_reference_candidates'],
                     'alternatives':[{'policies':a['policies'],'unit_count':len(a['units']),
