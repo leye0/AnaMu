@@ -538,6 +538,19 @@ def markdown_report(report):
                 lines.append(f"  - Arrivée au tick {item['arrival_tick']} ; attaques par demi-mesure "
                              f"{p['half_attack_counts']} ; dates distinctes {p['half_distinct_dates']} ; "
                              f"inactivité des touches avant arrivée {p['key_inactive_before_arrival_ticks']} ticks.")
+        elif observation["kind"] == "hypermetric_dynamic_recurrence":
+            lines.append(f"- Couche {row['source_layer']} : vecteur de vélocités {row['profile']} "
+                         f"toutes les {row['period_measures']} mesures ; plus fort que les attaques comparables "
+                         f"{row['strictly_stronger_than_comparable']}, sans inférence d'accent perçu.")
+        elif observation["kind"] == "hypermetric_grouping_change":
+            lines.append(f"- Couche {row['source_layer']} : intervalles entre retours de profil "
+                         f"{row['successive_gaps_measures']} mesures ; changement répété "
+                         f"{row['sustained_period_change']}, frontière de phrase non établie.")
+        elif observation["kind"] == "hypermetric_competing_groupings":
+            lines.append(f"- Couches {row['first']['source_layer']} / {row['second']['source_layer']} : "
+                         f"périodes {row['periods_measures']} mesures, phases {row['phase_offsets_measures']}, "
+                         f"rencontres observées (indices zéro) {row['observed_meetings']}, "
+                         f"retour commun théorique {row['phase_repeat_measures']} mesures.")
         elif observation["kind"] == "measure_period_recurrence":
             starts = [o["measure_span_ticks"][0] for o in row["occurrences"]]
             lines.append(f"- Couche {row['source_layer']} : profil de dates récurrent toutes les "
