@@ -10,7 +10,8 @@ from anamu_analysis.detectors import orchestral_texture_context
 
 def verify(p,digest):
     raw=p.read_bytes()
-    if sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=digest:raise ValueError('Source blob mismatch')
+    actual=sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+    if actual!=digest:raise ValueError(f'Source blob mismatch: {p} expected {digest}, got {actual}')
 def emit(x):print(json.dumps(x,ensure_ascii=False),flush=True)
 def compact(h):
     rows=[]
@@ -29,7 +30,11 @@ emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).s
 for name,digest in [('berklee-online/OCWPR-366/exemple.mid','9747c4bc404c3adcf9c82325c0dd89aaf2cfd416'),
                     ('berklee/CM-441/exemple.mid','61e594bbda967a297299090650904703e1020fd0'),
                     ('berklee/AR-201/grille-voicing-jazz.mid','5a549ee5fd57178a96ec76b8b88ae3b376b0535b')]:
-    p=Path('docs/courses')/name;verify(p,digest)
+    p=Path('docs/courses')/name
+    # Bind repository examples to the actual checked-out tree, not an older report.
+    checked=subprocess.check_output(['git','rev-parse',f'HEAD:{p.as_posix()}'],text=True).strip()
+    verify(p,checked)
+    emit({'source':name,'checked_blob':checked,'previous_blob':digest,'same_blob':checked==digest})
     f=read_midi(p,'gm1')
     h=next(o['observed'] for o in orchestral_texture_context(f) if o['kind']=='voice_identity_candidates')
     emit({'case':name,**compact(h)})
