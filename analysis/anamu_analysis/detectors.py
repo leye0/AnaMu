@@ -1629,6 +1629,7 @@ def jazz_voicing_context(features):
 
 
 from .layer_independence import midi_layer_context
+from .voice_identity import midi_identity_context
 
 
 def orchestral_texture_context(features):
@@ -1639,6 +1640,9 @@ def orchestral_texture_context(features):
     result.append(finding('orchestral_texture_context','multiscale_layer_texture',
         ['orchestration.active_texture_density','voices.independence'],layer_context,[0,features['end_tick']],
         limits=['source layers, not perceptual voices','no acoustic salience inference']))
+    identity=midi_identity_context(features)
+    result.append(finding('orchestral_texture_context','voice_identity_candidates',['voices.independence'],
+        identity,[0,features['end_tick']],limits=['encoded source addresses, not perceived voices','conditional path-cover alternatives']))
     for row in texture_observations(segments,features,lines):
         kind = row['kind']
         if kind == 'texture_profile':
