@@ -5,7 +5,6 @@ from itertools import combinations
 from pathlib import Path
 
 from .cp_profiles import modal_endpoint_profile
-from .first_species import evaluate_first_species
 from .species_convention import evaluate_species_convention
 from .florid_counterpoint import evaluate_florid_counterpoint
 from .melodic_relations import cross_line_transformations
@@ -114,7 +113,12 @@ def evaluate_realization(data,intent):
     arrivals=score_arrival_context(lines,[])
     for g in intent.get('goals',[]):
         cid,kind=g['id'],g['kind']
-        if kind=='terminal_bass':
+        if kind=='style_rule':
+            rule=g['rule']; evidence=[r for r in checks if r['rule']==rule]
+            statuses={r['status'] for r in evidence}
+            status='conflict' if 'violated' in statuses else 'supported' if statuses=={'satisfied'} else 'not_demonstrated'
+            results.append(_goal(cid,kind,status,evidence,rule=rule))
+        elif kind=='terminal_bass':
             pc=g['pc']
             if type(pc)!=int or not 0<=pc<12:raise ValueError('invalid terminal pitch class')
             if not terminal or terminal['span'][1]!=z:status='not_demonstrated'
