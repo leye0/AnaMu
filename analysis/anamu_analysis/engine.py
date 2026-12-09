@@ -499,6 +499,18 @@ def markdown_report(report):
                 o = item["occurrence"]
                 lines.append(f"  - Tick {o['target_tick']} : {o['before_ticks']}/{o['after_ticks']}/{o['gate_ticks']} "
                              f"ticks, vélocité {o['velocity']} ; axes modifiés {item['changed_axes']}.")
+        elif observation["kind"] == "agogic_context_contrast":
+            ref = row["reference"]
+            lines.append(f"- Couche {row['source_layer']}, groupes {row['pitch_groups']}, cible {ref['target_tick']} : "
+                         f"intervalles avant/après {ref['before_us']}/{ref['after_us']} µs, "
+                         f"touches déjà tenues {len(ref['source_held_note_ids'])}, "
+                         f"classes actives {ref['active_pitch_classes']}.")
+            for item in row["contrasts"]:
+                o = item["occurrence"]
+                lines.append(f"  - Tick {o['target_tick']} : axes {item['changed_axes']}, "
+                             f"horloge interne {item['clock_boundary_in_either_context']}, "
+                             f"inactivité de touche avant prochaine attaque {o['source_inactive_before_next_us']} µs ; "
+                             f"accent perçu non établi.")
         elif observation["kind"] == "local_clock_placement_contrast":
             lines.append(f"- Mesures {row['reference_span_ticks']} → {row['current_span_ticks']} : "
                          f"écart de durée {row['duration_delta_us']} µs ; comparaison conditionnelle de groupes de hauteurs.")
