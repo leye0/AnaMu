@@ -8,6 +8,7 @@ from .notated_entry_relations import scan_notated_entries
 from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
 from .fugal_coordination import coordinate_fugal_evidence
+from .notated_dialogue import dialogue_context
 from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
 from .imitative_voice_context import imitation_voice_context, written_affine_imitations
@@ -274,6 +275,16 @@ def score_entry_context(features):
         'observed':dict(status=coordination['status'],**coordination.get('summary',{})),
         'candidate_interpretations':[coordination] if coordination['status']=='observed' else [],
         'not_established':['exposition, episode or stretto function','unique thematic segmentation','acoustic continuity']})
+    if thematic:
+        dialogue=dialogue_context(features['spines'],[(spine,run) for spine,rs in runs.items() for run in rs],
+            reference,result['entries'],role_network,answer_frames,tonal['arrivals'] if tonal else (),features['ticks_per_quarter'])
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_motif_dialogue',
+            'claim_level':'conditional_structural_candidates' if dialogue['status']=='observed' else 'encoded_event_observation',
+            'concept_ids':['voices.written_companion_associations','form.notated_entry_architecture'],
+            'span_ticks':[0,features['end_tick']],
+            'observed':{k:v for k,v in dialogue.items() if k not in ('sites','transfers','sequences')},
+            'candidate_interpretations':[dialogue] if dialogue['status']=='observed' else [],
+            'not_established':['unique motif boundary','causal dialogue','historical episode function']})
     for basis in ('chromatic','written'):
         reduction=reduction_graphs([(spine,run) for spine,line_runs in runs.items() for run in line_runs],
             basis=basis,frames=answer_frames,metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),
@@ -424,4 +435,5 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                        'companion_role_network':next(o['observed'] for o in observations if o['kind']=='notated_companion_role_network'),
                        'four_phase_suspensions':next(o['observed'] for o in observations
                            if o['kind']=='written_four_phase_suspensions'),
+                       **({'motif_dialogue':next(o['observed'] for o in observations if o['kind']=='notated_motif_dialogue')} if thematic_variants else {}),
                        'complete_piece_analysis':False}}
