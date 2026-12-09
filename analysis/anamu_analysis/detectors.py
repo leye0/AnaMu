@@ -113,6 +113,8 @@ from .minor_context import minor_context
 from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
+from .motif_harmonic_context import (compare_motif_harmony, summarize_motif_harmony,
+    family_anchor_pairs, rewrite_anchor_pairs, entry_anchor_pairs, written_harmonic_inputs, frame_arrivals)
 from .layered_harmony import layered_harmony, midi_composite_harmony, written_composite_harmony, summarize_composite_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
@@ -1228,6 +1230,16 @@ def motif_family_context(features):
         candidates=evidence, limits=["two-hop and longer transformations composed on common exact persistent anchor offsets",
             "chronological nonoverlapping witnesses are verified separately; no inferred causal descent",
             "strict families unchanged; singleton endpoints excluded and upstream blockages explicit"]))
+    harmony_lines={n['id']:f"track:{n['track']}:channel:{n['channel']}" for n in features['notes']}
+    for source,source_report in [('family',report),('combined',rewrites),('segmented',segmented)]:
+        anchors=family_anchor_pairs(source_report) if source=='family' else rewrite_anchor_pairs(source_report,source)
+        harmony=compare_motif_harmony(anchors,features['notes'],order_frames,harmony_lines,
+            arrivals=frame_arrivals(order_segments),episodes=episodes,destination_horizon_ticks=features['ticks_per_quarter'])
+        results.append(finding("motif_family_context","motif_harmonic_context",
+            ["harmony.reharmonized_invariant_line"] if harmony.get('pair_count') else [],
+            dict(summarize_motif_harmony(harmony),source=source,source_status=source_report['status'],axis=source_report.get('axis')),
+            [0,features['end_tick']],candidates=[harmony] if harmony.get('pair_count') else [],
+            limits=harmony.get('limits',['bounded harmonic context search'])))
     return results
 
 
