@@ -8,6 +8,7 @@ from itertools import combinations
 from .subject_relations import entry_prefix
 from .melodic_relations import split_at_extended_silences
 from .contrapuntal_relations import BASS_CONSONANT
+from .motif_companion_roles import role_transfer
 
 
 def _entries(lines, reference, minimum, limit):
@@ -162,6 +163,7 @@ def _compare(a, b, x, y, companion_shift, reference, minimum, entry_membership):
                 'encounters':encounters}
     return {'relation':'recurring_entry_companion_combination',
             'classification':classification,'matched_companion_attacks':len(na),
+            **role_transfer([la,lb],[ca,cb]),
             'subject_shift_semitones':subject_shift,'companion_shift_semitones':companion_shift,
             'relative_shift_semitones':relative_shift,'same_encounter_grid':same_grid,
             'subject_gate_equality':all(p['key_duration_ticks']==q['key_duration_ticks'] for p,q in zip(sa,sb)),
