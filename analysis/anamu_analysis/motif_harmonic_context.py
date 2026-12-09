@@ -31,7 +31,7 @@ def entry_anchor_pairs(answers):
                        pairs=list(zip(c['reference_note_ids'],c['response_note_ids'])))
 
 
-def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), episodes=(),
+def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), episodes=(), pair_arrivals=(),
                           destination_horizon_ticks=480, max_pairs=60000,
                           max_links=120000, max_slices=200000):
     """Compare full corresponding gates on a common fractional gate coordinate.
@@ -54,6 +54,14 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
             if uid is not None:ep_by_note[uid].append((i,role))
     arrival_rows=sorted(enumerate(arrivals),key=lambda p:p[1]['arrival_tick'])
     aticks=[a['arrival_tick'] for _,a in arrival_rows]
+    cp_by_note=defaultdict(list)
+    for i,v in enumerate(pair_arrivals):
+        for phase_index,phase in enumerate(v['phases']):
+            for uid in phase['note_ids']:
+                cp_by_note[uid].append(dict(arrival_index=i,tick=v['arrival_tick'],
+                    phase='prearrival' if phase_index==0 else 'arrival',
+                    lines=v['lines'],arrival_pitch_class=v['arrival_pitch_class'],
+                    registered_intervals=v['registered_intervals'],moves_semitones=v['moves_semitones']))
     profiles={};contexts=[];reading_cache={};slice_count=0;skipped_pairs=0
     def role_readings(keys,n):
         if len({k%12 for k in keys})<3:return []
@@ -102,7 +110,8 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
                    relation=v['relation']['relation']) for i,v in arrival_rows[lo:hi]]
         ix=len(contexts);profiles[uid]=ix
         contexts.append(dict(context_index=ix,note_id=uid,line=line,pitch=n['midi_key'],span_ticks=[a,b],
-                             slices=slices,ornament_candidates=eps,arrival_candidates=dest))
+                             slices=slices,ornament_candidates=eps,arrival_candidates=dest,
+                             contrapuntal_arrival_candidates=cp_by_note[uid]))
         return ix
     def fractional(s,c):return Fraction(s-c['span_ticks'][0],c['span_ticks'][1]-c['span_ticks'][0])
     def rat(x):return [x.numerator,x.denominator]
@@ -143,6 +152,7 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
                 destination_state=('unavailable_on_one_or_both_sides' if not da or not db else
                     'same_relative_target_candidates' if da==db else 'overlapping_relative_target_candidates' if da&db else 'different_relative_target_candidates')
                 counts[destination_state]+=1
+                counts['pairs_with_contrapuntal_arrival_participant']+=bool(a['contrapuntal_arrival_candidates'] or b['contrapuntal_arrival_candidates'])
                 pairs.append(dict(pair_index=ix,note_ids=[u,v],context_indices=[ai,bi],slices=slices,
                     destination_state=destination_state,
                     same_registered_pitch=a['pitch']==b['pitch'],pitch_difference=b['pitch']-a['pitch']))
@@ -155,7 +165,7 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
                 limits=['target line excluded; dyads do not imply chord roots; candidate readings not unique functions',
                         'gate fractions compare corresponding normalized times, not a continuous time map',
                         'relative support is normalized to each target pitch, not evidence of harmonic equivalence under inversion',
-                        'D02 patient roles and nearby arrival candidates are distinct evidence, not inferred destination or phrase closure'])
+                        'D02 patient roles, exact pair-arrival membership and nearby harmonic arrival candidates are distinct evidence, not inferred destination or phrase closure'])
 
 
 def summarize_motif_harmony(report):
