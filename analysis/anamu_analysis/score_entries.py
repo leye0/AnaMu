@@ -221,7 +221,8 @@ def score_entry_context(features):
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
     imitation=imitation_voice_context(answers,{spine:list(attack_positions(events)) for spine,events in features['spines'].items()},
-                                      counterpoint['dissonance_episodes'],entries=result['entries'],companions=companions)
+                                      counterpoint['dissonance_episodes'],entries=result['entries'],companions=companions,
+                                      declarations=features.get('part_declarations',[]))
     affine=written_affine_imitations(features['spines'])
     observations.append({'detector':'score_entry_context','detector_version':1,
         'kind':'written_imitative_voice_context','claim_level':'conditional_structural_candidates',

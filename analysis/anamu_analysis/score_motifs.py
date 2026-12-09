@@ -148,7 +148,7 @@ def score_motif_context(score):
     positions={line:list(attack_positions(events)) for line,events in score['spines'].items()}
     imitation=autonomous_imitations(positions,frames=frames)
     attach_arrival_context(imitation,frames,cadential_arrivals(frames))
-    voice_context=imitation_voice_context(imitation,positions,counterpoint['dissonance_episodes'])
+    voice_context=imitation_voice_context(imitation,positions,counterpoint['dissonance_episodes'],declarations=score.get('part_declarations',[]))
     affine=written_affine_imitations(score['spines'])
     result.append(observation('written_autonomous_imitative_voice_context',
                   {'comparison_count':voice_context['comparison_count'],'counts':voice_context['counts'],

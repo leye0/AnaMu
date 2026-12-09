@@ -26,7 +26,9 @@ def summarize(report,name,kind):
     for c in h.get('comparisons',[]):
         hypothesis=c['functional_hypothesis']
         if hypothesis and hypothesis.get('status')=='conditional':
-            key='head_'+str(hypothesis['paired_head_exchange'])+'_arrival_'+str(hypothesis['within_span_tonic_corroboration'])
+            key='head_'+str(hypothesis['paired_head_exchange'])+'_arrival_'+str(hypothesis['within_span_tonic_corroboration'])+'_dominant_'+str(hypothesis['within_span_dominant_corroboration'])+'_key_'+str(hypothesis['encoded_key_context']['source']['matches_hypothetical_tonic'])
+            if kind=='written_imitative_voice_context':
+                key+='_'+str(c['response_span_ticks'][0])
             examples.setdefault(key,{'lines':[c['source_line'],c['response_line']],
                 'spans':[c['source_span_ticks'],c['response_span_ticks']],
                 'hypothesis':hypothesis,'response_dissonance_indices':c['response_dissonance_episode_indices']})
