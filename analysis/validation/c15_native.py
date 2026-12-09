@@ -47,6 +47,8 @@ def summarize(report,name,route):
             counts['comparison_'+x['relation']]+=1
             if x['relation']=='non_nested':
                 examples.setdefault('non_nested',{'line':g['line'],'comparison':{**x,'only_first_ids':x['only_first_ids'][:8],'only_second_ids':x['only_second_ids'][:8]}})
+    counts['available_skip_relations']=sum(len(g['available_skip_relations']) for g in h['line_alternatives'])
+    counts['polyphonic_local_returns']=sum(x['polyphonic_context'] for x in h['local_collection_returns'])
     counts['local_collection_returns']=len(h['local_collection_returns'])
     counts['harmonic_return_spans']=len(h['harmonic_return_spans'])
     counts['return_with_local_reduction']=sum(bool(x['contained_local_reductions']) for x in h['harmonic_return_spans'])
@@ -61,7 +63,7 @@ def summarize(report,name,route):
           'graph_summary':h['graph_summary'],'aggregate':h['aggregate'],
           'global_policies':[{'policy':p['policy'],'retained':len(p['retained_source_ids']),
             'omitted':len(p['omitted_in_candidate_ids']),'unchanged':p['unchanged_outside_reducible_runs']} for p in h['global_policies']],
-          'counts':dict(counts),'examples':examples})
+          'counts':dict(counts),'global_comparisons':[{'policies':x['policies'],'relation':x['relation'],'only_first':len(x['only_first_ids']),'only_second':len(x['only_second_ids'])} for x in h['global_comparisons']], 'examples':examples})
 
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'scope':'C15 contrapuntal hierarchy'})
 with TemporaryDirectory() as tmp:
