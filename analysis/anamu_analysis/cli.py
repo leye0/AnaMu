@@ -46,7 +46,6 @@ def main(argv=None):
     posttonal.add_argument("--format", choices=["midi","musicxml"], required=True)
     posttonal.add_argument("--midi-profile", choices=["gm1"], default="gm1")
     posttonal.add_argument("--mobile-spec", type=Path)
-    posttonal.add_argument("--literal-measure-extents", action="store_true")
     posttonal.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/posttonal-study")
     intent = commands.add_parser("counterpoint-compare", help="Compare existing declared contrapuntal realizations without generating music")
     intent.add_argument("spec", type=Path)
@@ -341,9 +340,8 @@ def main(argv=None):
             else:
                 from .musicxml_io import read_musicxml
                 if args.mobile_spec:raise ValueError("Mobile clock comparison requires a MIDI realization")
-                score=read_musicxml(args.source,allow_literal_incomplete_measures=args.literal_measure_extents)
+                score=read_musicxml(args.source)
                 report=musicxml_posttonal(score)
-                report["literal_incomplete_measure_indices"]=[m["measure_index"] for m in score["measures"] if m["literal_incomplete_extent"]]
                 report["source_measure_count"]=len(score["measures"])
                 report["source_pitched_attack_count"]=sum(n["kind"]=="pitched" and n["attack"] for n in score["notes"])
             report["source_sha256"]=sha256(args.source.read_bytes())
