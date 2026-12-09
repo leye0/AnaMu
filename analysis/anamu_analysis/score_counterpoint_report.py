@@ -190,6 +190,8 @@ def modal_section_observations(score,relation):
                         'coherent_triple_count':len(profile['coherent_triples']),
                         'internal_canon_window_count':len(profile['canon_context']['internal_relations']['windows']) if profile['canon_context'] else None,
                         'internal_canon_status':profile['canon_context']['internal_relations']['status'] if profile['canon_context'] else None,
+                        'omitted_rest_window_count':len(profile['canon_context']['omitted_rest_relations']['windows']) if profile['canon_context'] else None,
+                        'omitted_rest_status':profile['canon_context']['omitted_rest_relations']['status'] if profile['canon_context'] else None,
                         'mensuration_declaration_count':len(profile['canon_context']['declarations']) if profile['canon_context'] else None,
                         'modal_candidate_count':len(modal['candidates']) if modal else 0,
                         'historical_range_candidate_count':len(historical['candidates']) if historical else 0,

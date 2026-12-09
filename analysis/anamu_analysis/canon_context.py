@@ -6,6 +6,7 @@ instructions are retained, never applied a second time to realized durations.
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations
+import re
 from .melodic_relations import cross_line_transformations, key_interval_overlap
 
 
@@ -21,11 +22,13 @@ def mensuration_declaration(token):
             return {'kind':'editorial_rscale','status':'unsupported','realized_ticks_rescaled':False}
     if token.startswith('*met(') and token.endswith(')'):
         sign=token[5:-1]
-        if sign and sign[0] in ('C','O') and all(c in '.|' for c in sign[1:]) and len(set(sign[1:]))==len(sign[1:]):
+        parsed=re.fullmatch(r'([CO])([.|]{0,2})([1-9][0-9]*)?',sign)
+        if parsed and len(set(parsed[2]))==len(parsed[2]):
             return {'kind':'mensuration_sign','status':'conventional_components',
                     'tempus_candidate':'perfect' if sign[0]=='O' else 'imperfect',
                     'prolatio_candidate':'major' if '.' in sign else 'minor',
-                    'cut_mark':'|' in sign,'absolute_proportion':'not_established',
+                    'cut_mark':'|' in parsed[2],'numeric_qualifier':int(parsed[3]) if parsed[3] else None,
+                    'absolute_proportion':'not_established',
                     'realized_ticks_rescaled':False}
         if sign.isdigit() and int(sign)>0:
             return {'kind':'numeric_mensuration_sign','status':'encoded_number',
