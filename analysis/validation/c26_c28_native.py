@@ -64,6 +64,13 @@ with TemporaryDirectory() as tmp:
                  {'id':'consonance','kind':'style_rule','rule':'vertical_consonance'},
                  {'id':'clausula','kind':'style_rule','rule':'terminal_clausula'},
                  {'id':'closure','kind':'scope_closure','lines':'pair'}]}},root)
+    run('harmonic_context_midi',{'candidates':[candidate('pair_only',path,'midi',span,by[3],by[1]),
+       candidate('full_texture',path,'midi',span,by[3],by[1],list(by.values()))],
+       'intent':{'profile':'first_species','profile_options':{'require_clausula':True},
+        'goals':[{'id':'clausula','kind':'style_rule','rule':'terminal_clausula'},
+                 {'id':'cadence_C','kind':'tonal_arrival','pc':0,'terminal':True},
+                 {'id':'bass_C','kind':'terminal_bass','pc':0},
+                 {'id':'closure','kind':'scope_closure'}]}},root)
     path=root/'agnus.krn'
     path.write_bytes(urlopen('https://raw.githubusercontent.com/josquin-research-project/jrp-scores/6f362fbd4af3fb91e158f186957bb83a50961e97/Jos/Jos0603e-Missa_Lhomme_arme_super_voces_musicales-Agnus.krn',timeout=30).read())
     verify(path,'fb3fec13bbe9a797aced92863412eef79d97b70e')
