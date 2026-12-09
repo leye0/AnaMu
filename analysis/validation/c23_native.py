@@ -17,6 +17,8 @@ def summary(h):
     return {'status':h['status'],'span_ticks':h['span_ticks'],'coordinate_system':h['coordinate_system'],
         'continuous_density':p['density_ticks'],'attack_sampled_density':h['attack_sampled_layer_counts'],
         'ambitus_ticks':h['continuous_ambitus_ticks'],'transitions':h['transition_counts'],
+        'attack_transitions':h['attack_transition_counts'],'attack_silence_ticks':sum(x['silence_between_ticks'] for x in h['attack_transitions']),
+        'attack_transition_example':next((x for x in h['attack_transitions'] if x['silence_between_ticks']),None),
         'layer_registers':[{k:v for k,v in n.items() if k in ('layer','active_ticks','note_ticks','polyphonic_ticks','register','lowest_ticks','highest_ticks')} for n in p['layers']],
         'pairs':[{k:v for k,v in n.items() if k in ('layers','coactive_ticks','shared_registered_key_ticks','octave_separated_pair_ticks','range_overlap_ticks')} for n in p['layer_pairs']],
         'rhythm':[{**{k:v for k,v in x.items() if k not in ('simultaneous_attack_dates','exclusive_attack_dates')},
