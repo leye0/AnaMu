@@ -1,7 +1,6 @@
 """Observed supra-measure groupings, without inferring heard strong bars."""
 from collections import defaultdict
-from fractions import Fraction
-from itertools import combinations, groupby
+from itertools import groupby
 from math import gcd, lcm
 
 
@@ -93,6 +92,10 @@ def hypermetric_observations(region, periods=(2,3,4)):
         return
     groups=_layer_profiles(region)
     cycles=defaultdict(list)
+    dynamic_context=defaultdict(dict)
+    for (segment,layer,axis,profile),entries in groups.items():
+        if axis=="boundary_velocity_vector":
+            for i,ns in entries: dynamic_context[(segment,layer)][i]=profile
     def span(indices):
         return [region[indices[0]][0]["span_ticks"][0],region[indices[-1]][0]["span_ticks"][1]]
     def evidence(entries):
@@ -104,10 +107,19 @@ def hypermetric_observations(region, periods=(2,3,4)):
             ids=[i for i,_ in run]
             row={"source_layer":list(layer),"axis":axis,"profile":list(profile),
                  "period_measures":p,"measure_indices":ids,"occurrences":evidence(run)}
-            cycles[segment].append(row)
             if axis=="boundary_velocity_vector":
+                other=[(i,v) for i,v in dynamic_context[(segment,layer)].items()
+                       if ids[0]<=i<=ids[-1] and i not in ids]
+                if not other: continue
+                # Strict comparison within this source and comparable attack count.
+                comparable=[(i,v) for i,v in other if len(v)==len(profile)]
+                row["other_boundary_vectors"]=[{"measure_index":i,"velocities":list(v)} for i,v in other]
+                row["strictly_stronger_than_comparable"]=(bool(comparable) and all(min(profile)>max(v) for _,v in comparable))
+                row["strictly_weaker_than_comparable"]=(bool(comparable) and all(max(profile)<min(v) for _,v in comparable))
                 yield dict(row,kind="hypermetric_dynamic_recurrence",span_ticks=span(ids),
                            perceived_hypermeter="undetermined")
+                if not row["strictly_stronger_than_comparable"]: continue
+            cycles[segment].append(row)
         change=grouping_changes(indices)
         if change and axis=="attack_geometry":
             yield dict(change,kind="hypermetric_grouping_change",source_layer=list(layer),
