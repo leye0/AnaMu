@@ -133,6 +133,13 @@ def evaluate_realization(data,intent):
             if not terminal or terminal['span'][1]!=z:status='not_demonstrated'
             else:status='supported' if min(terminal['keys'])%12==pc else 'conflict'
             results.append(_goal(cid,kind,status,terminal))
+        elif kind=='scope_closure':
+            selected=g.get('lines','texture')
+            if selected not in ('pair','texture'):raise ValueError('invalid closure scope')
+            scope=pair if selected=='pair' else lines
+            endpoints=[{'line':k,'note_id':ns[-1]['id'],'release_tick':ns[-1]['release_tick']} for k,ns in scope.items() if ns]
+            status='supported' if endpoints and all(r['release_tick']==z for r in endpoints) else 'conflict'
+            results.append(_goal(cid,kind,status,endpoints,scope=selected,empty_lines=[k for k,ns in scope.items() if not ns]))
         elif kind=='modal_rotation':
             results.append(_modal_goal(g,modal))
         elif kind=='tonal_arrival':
@@ -178,9 +185,14 @@ def evaluate_realization(data,intent):
                     axis=axis,minimum=max(3,g.get('minimum_anchors',3)),coverage=(1,2),
                     frames=frames,max_maps=20000,max_checks=200000,max_relations=1000,max_evidence=100000)
             rewrites=rewrite.get('relations',[]) if rewrite else []
-            results.append(_goal(cid,kind,'supported' if affine or rewrites else 'not_demonstrated',
+            accepted_affine=affine;accepted_rewrites=rewrites
+            if g.get('response_reaches_scope_end',False):
+                accepted_affine=[r for r in affine if any(x['line']=='response' and x['span_ticks'][1]==z for x in (r['source'],r['response']))]
+                accepted_rewrites=[r for r in rewrites if r['response_span_ticks'][1]==z]
+            results.append(_goal(cid,kind,'supported' if accepted_affine or accepted_rewrites else 'not_demonstrated',
                 {'reference_ids':[n['id'] for n in ref],'axis':axis,'exact_affine':affine,
-                 'non_strict':rewrite},limits=['a bounded transformation is not thematic identity']))
+                 'non_strict':rewrite,'accepted_exact_count':len(accepted_affine),
+                 'accepted_rewrite_count':len(accepted_rewrites)},limits=['a bounded transformation is not thematic identity']))
         else:raise ValueError('unknown contrapuntal intention kind')
     return {'status':'observed','basis':basis,'span_ticks':[a,z],'source_sha256':data['source_sha256'],
             'cantus':c,'mobile':m,'texture_lines':list(lines),'profile_evidence':style,
