@@ -10,7 +10,7 @@ import re
 from hashlib import sha256
 
 
-TOKEN = re.compile(r'^\(*\[?y*(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+TOKEN = re.compile(r'^[{(]*\[?y*(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
 METER = re.compile(r'^\*M([1-9]\d*)/([1-9]\d*)(?:%([1-9]\d*))?$')
 
 
@@ -186,7 +186,9 @@ def read_kern(path: Path, ppq=480):
                     'release_tick': release, 'attack': key is not None and not continuation,
                     'tie_chain_id': None if key is None else f'{address}:row:{root}{suffix}',
                     'source_row': row, 'source_column': columns[i]+1, 'staff': staff_labels[i],
-                    'midi_key': key, 'diatonic_index': degree})
+                    'midi_key': key, 'diatonic_index': degree,
+                    'phrase_start_marks': token.count('{'), 'phrase_end_marks': token.count('}'),
+                    'fermata_mark': ';' in token})
             if len(tokens)>1:
                 if any(p[1] is None for p in parsed):
                     raise ValueError('Rest mixed with chord at row '+str(row))
