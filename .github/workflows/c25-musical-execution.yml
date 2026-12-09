@@ -2,7 +2,7 @@ name: AnaMu - C25 notation correspondence musical execution
 on:
   push:
     branches: ['agent/contrepoint-c25-*']
-    paths: ['.github/workflows/c25-musical-execution.yml','analysis/validation/c25_native.py','analysis/anamu_analysis/layer_independence.py','analysis/anamu_analysis/score_counterpoint_report.py','analysis/anamu_analysis/detectors.py','analysis/anamu_analysis/texture_relations.py']
+    paths: ['.github/workflows/c25-musical-execution.yml','analysis/validation/c25_native.py','analysis/anamu_analysis/notation_counterpoint.py','analysis/anamu_analysis/notation_relations.py']
 permissions:
   contents: read
 jobs:
