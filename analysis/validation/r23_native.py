@@ -26,7 +26,7 @@ for path in paths:
                    "occurrences":[{"arrival":o["arrival_tick"],"continuation_attacks":len(o["continuation_attack_ids"]),
                        "continuation_span":o["continuation_span_ticks"],"prep":{k:v for k,v in o["preparation"].items() if k!="attack_ids"}} for o in q["occurrences"]]}
         elif k=="rhythmic_arrival_context":
-            brief={a:q[a] for a in ("arrival_tick","reasons","entering_source_layers")}
+            brief={a:q[a] for a in ("arrival_tick","reasons","entering_source_layers","pickup_candidates")}
             brief["windows"]=[{a:v for a,v in w.items() if a not in ("note_ids","successive_attack_intervals_ticks")} for w in q["preparation_windows"]]
             for reason in q["reasons"]:
                 reasons[reason]+=1
