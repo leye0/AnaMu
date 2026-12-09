@@ -25,6 +25,7 @@ from .pair_motion import unison_path_relations
 from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_envelope_trajectory
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
+from .rhythmic_process import process_observations
 from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
@@ -990,7 +991,13 @@ def pulse_context(features):
 
 def motif_development_context(features):
     result = []
-    for relation in cycle_observations(rhythmic_observations(features)):
+    rhythm_rows = list(rhythmic_observations(features))
+    for relation in process_observations(rhythm_rows, features["ticks_per_quarter"]):
+        result.append(finding("motif_development_context", relation["kind"], ["motif.cyclic_process"],
+            relation, relation["span_ticks"], candidates=[relation],
+            limits=["literal rhythmic geometry in declared source layers; motif identity and formal function not inferred",
+                    "declared measure windows, conditional phase correspondence; no continuous motion between attacks or intention inferred"]))
+    for relation in cycle_observations(rhythm_rows):
         result.append(finding("motif_development_context", "cyclic_motif_process",
             ["motif.cyclic_process"], relation, relation["span_ticks"], candidates=[relation],
             limits=["cycle is a complete encoded measure, not an inferred ostinato boundary",
