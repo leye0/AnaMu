@@ -964,11 +964,12 @@ def rhythmic_context(features):
                 "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
     for relation in temporal_expression_observations(features):
         concept = {"local_spacing_contrast":"rhythm.local_spacing_contrast",
+                   "agogic_context_contrast":"rhythm.local_spacing_contrast",
                    "attack_rate_contrast":"rhythm.attack_rate_contrast",
                    "local_clock_placement_contrast":"rhythm.interlayer_timing",
                    "declared_clock_trajectory":"rhythm.metric_clock_relation"}[relation["kind"]]
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
-            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch triples or equal notated windows",
+            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch groups or equal notated windows",
                 "key gate and key inactivity are not acoustic duration or silence",
                 "attack rate is not inferred tactus; perceptual accent, rubato intent and formal function not established"]))
     for relation in projection_observations(features):

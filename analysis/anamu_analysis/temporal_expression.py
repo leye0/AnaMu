@@ -4,6 +4,7 @@ from fractions import Fraction
 from .tempo_relations import TempoClock, rational, clock_span_profile
 from .percussion_relations import measure_grid, gate_evidence_available
 from .tempo_observations import event_groups
+from .agogic_relations import agogic_observations
 
 
 def spacing_contrasts(spans, notes, clock, gates_reliable):
@@ -132,7 +133,10 @@ def temporal_expression_observations(features):
         return
     clock = TempoClock(features['ticks_per_quarter'], [(t,rows[0]['microseconds_per_quarter']) for t,rows in tempos.items()])
     spans = measure_grid(features)
-    yield from spacing_contrasts(spans,features['notes'],clock,gate_evidence_available(features))
+    reliable = gate_evidence_available(features)
+    yield from spacing_contrasts(spans,features['notes'],clock,reliable)
+    if reliable:
+        yield from agogic_observations(spans,features['notes'],clock)
     yield from local_clock_contrasts(spans,features['notes'],clock)
     yield from clock_trajectories(clock,features['end_tick'])
     recent = []
