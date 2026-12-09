@@ -49,6 +49,8 @@ def compare_cycle_series(reference, moving, period):
             "shortest_signed_phase_steps_ticks":steps,
             "reference_profile":reference[0],"moving_initial_profile":moving[0],
             "continuous_motion_between_attacks":"undetermined",
+            "initial_joint_geometry_returned":Counter(moving[-1])==Counter(moving[0]),
+            "all_cycles_rotation_compatible":all(bool(o) for o in offsets),
             "basis":"fixed_observed_source_and_complete_cycle_rotation"}
 
 
@@ -66,11 +68,26 @@ def period_transition(first_dates, first_period, second_dates, second_period, pp
             "shape":"discrete_observed_period_change","continuous_drift":"undetermined"}
 
 
+def split_unknown_percussion_rows(rows, features):
+    """Raw channel-9 key partitions without claiming a GM mapping."""
+    keys={n["id"]:n["midi_key"] for n in features["notes"]}
+    for row in rows:
+        layer=row["source_layer"]
+        if layer["channel"]!=9 or layer["gm_percussion_key"] is not None:
+            yield row
+            continue
+        by_key=defaultdict(list)
+        for attack in row["attacks"]:
+            by_key[keys[attack["note_id"]]].append(attack)
+        for key, attacks in sorted(by_key.items()):
+            yield dict(row,attacks=attacks,source_layer=dict(layer,raw_midi_key=key))
+
+
 def process_observations(rows, ppq):
     regions=defaultdict(lambda:defaultdict(dict))
     for row in rows:
         layer=row["source_layer"]
-        key=(layer["track"],layer["channel"],layer["gm_percussion_key"])
+        key=(layer["track"],layer["channel"],layer["gm_percussion_key"],layer.get("raw_midi_key"))
         period=row["span_ticks"][1]-row["span_ticks"][0]
         regions[(row["meter_anchor_tick"],period)][key][row["bar_index_in_meter_region"]]=row
     def profile(row):
@@ -131,7 +148,7 @@ def local_phase_motion(rows, period):
     gap are admitted. Ambiguous/changed occupancy interrupts all trajectories.
     """
     reference=[a["onset_tick"]-rows[0]["span_ticks"][0] for a in rows[0]["attacks"]]
-    if len(reference)<2 or len(set(reference))!=len(reference):
+    if len(reference)<2 or len(reference)>64 or len(set(reference))!=len(reference):
         return None
     reference=sorted(reference)
     gaps=[b-a for a,b in zip(reference,reference[1:])]+[period+reference[0]-reference[-1]]
