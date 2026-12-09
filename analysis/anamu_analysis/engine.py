@@ -114,6 +114,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "choice_families": knowledge["choice_families"],
         "harmonic_intent": intent_report,
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
+            "composite_harmony_profiles": [o["observed"] for o in observations if o["kind"]=="composite_harmony_profile"],
             "harmonic_intent_status": intent_report["status_counts"] if intent_report else None,
             "literal_third_relations": [o["observed"] for o in observations if o["kind"]=="literal_third_relations"],
             "third_related_centers": [{"reference":o["observed"]["reference_center"],"destination":o["observed"]["destination_center"],"relation":o["observed"]["third_related_centers"],"continuation":o["observed"]["continuation_evidence"],"span_ticks":o["span_ticks"]} for o in observations if o["kind"]=="tonal_installation_comparison" and o["observed"].get("third_related_centers")],

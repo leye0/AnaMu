@@ -111,7 +111,7 @@ from .minor_context import minor_context
 from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
-from .layered_harmony import layered_harmony
+from .layered_harmony import layered_harmony, midi_composite_harmony, written_composite_harmony, summarize_composite_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -1556,6 +1556,11 @@ def jazz_voicing_context(features):
     for row in layered['relations']:
         concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
+    composite=midi_composite_harmony(features)
+    result.append(finding('jazz_voicing_context','composite_harmony_profile',
+        ['harmony.layered_triad_context'] if composite['relations'] else [],
+        summarize_composite_harmony(composite),[0,features['end_tick']],candidates=composite['relations'],
+        limits=composite.get('limits',['bounded source analysis'])))
     contrasts = dominant_contrasts(features)
     contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell on coattack anchors, active classes and bass concordant',
         'adjacent qualifying anchors with two pitch classes minimum, gap at most four quarters; no complete segmentation',
@@ -1717,6 +1722,10 @@ def score_notation_context(report):
         result.append(finding("score_notation_context", "notated_harmonic_context", concepts,
             dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
             candidates=row["candidates"], limits=limits))
+    composite=written_composite_harmony(score)
+    result.append(finding('score_notation_context','composite_harmony_profile',[],
+        summarize_composite_harmony(composite),[0,score['end_tick']],candidates=composite['relations'],
+        limits=composite.get('limits',['bounded source analysis'])))
     pitched = [n for n in score["notes"] if n["kind"]=="pitched"]
     pitched_by_id = {n["id"]:n for n in pitched}
     reduction_frames = [dict(f,ids=f["note_ids"],
