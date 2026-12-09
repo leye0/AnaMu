@@ -71,7 +71,7 @@ def _ties(notes):
     if pending:raise ValueError('Unclosed sound ties')
 
 
-def read_musicxml(path, *, allow_navigation=False, allow_literal_incomplete_measures=False):
+def read_musicxml(path, *, allow_navigation=False):
     raw=Path(path).read_bytes()
     if b'<!ENTITY' in raw.upper():raise ValueError('XML entities are unsupported')
     try:
@@ -267,9 +267,9 @@ def read_musicxml(path, *, allow_navigation=False, allow_literal_incomplete_meas
                     raise ValueError('Unsupported measure child '+tag)
             if meter is None:raise ValueError('Explicit meter required')
             nominal=Fraction(4*meter[0],meter[1]);implicit=measure.get('implicit')=='yes'
-            if extent<=0 or extent>nominal or (extent!=nominal and not implicit and not allow_literal_incomplete_measures):raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
+            if extent<=0 or extent>nominal or (extent!=nominal and not implicit):raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
             grid.append({'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
-                         'signature':list(meter),'implicit':implicit,'literal_incomplete_extent':extent!=nominal and not implicit})
+                         'signature':list(meter),'implicit':implicit})
             origin+=extent
         grids.append(grid)
     if seen!=set(parts) or not grids or not grids[0] or any(g!=grids[0] for g in grids):raise ValueError('Parts must have identical explicit measure grids')
