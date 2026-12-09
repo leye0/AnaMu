@@ -71,7 +71,7 @@ def _ties(notes):
     if pending:raise ValueError('Unclosed sound ties')
 
 
-def read_musicxml(path, *, allow_navigation=False):
+def read_musicxml(path, *, allow_navigation=False, allow_literal_incomplete_measures=False):
     raw=Path(path).read_bytes()
     if b'<!ENTITY' in raw.upper():raise ValueError('XML entities are unsupported')
     try:
@@ -94,7 +94,16 @@ def read_musicxml(path, *, allow_navigation=False):
             for node in measure:
                 tag=node.tag
                 if tag=='attributes':
-                    if cursor!=0 or extent!=0:raise ValueError('Mid-measure attributes unsupported')
+                    if cursor!=0 or extent!=0:
+                        if not len(node) or any(c.tag!='clef' for c in node):
+                            raise ValueError('Mid-measure attributes unsupported')
+                        # A clef is a display declaration and does not change
+                        # encoded pitch or duration. Keep its exact date.
+                        for clef in node.findall('clef'):
+                            clef_declarations.append({'part':pid,'staff':clef.get('number','1'),'measure_index':index,'tick':origin+cursor,
+                                'sign':clef.findtext('sign'),'line':clef.findtext('line'),'clef_octave_change':clef.findtext('clef-octave-change')})
+                        anchor=None
+                        continue
                     if node.find('divisions') is not None:
                         divisions=_int(node.findtext('divisions'))
                         if divisions<=0:raise ValueError('Nonpositive divisions')
@@ -258,13 +267,13 @@ def read_musicxml(path, *, allow_navigation=False):
                     raise ValueError('Unsupported measure child '+tag)
             if meter is None:raise ValueError('Explicit meter required')
             nominal=Fraction(4*meter[0],meter[1]);implicit=measure.get('implicit')=='yes'
-            if extent<=0 or extent>nominal or (extent!=nominal and not implicit):raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
+            if extent<=0 or extent>nominal or (extent!=nominal and not implicit and not allow_literal_incomplete_measures):raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
             grid.append({'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
-                         'signature':list(meter),'implicit':implicit})
+                         'signature':list(meter),'implicit':implicit,'literal_incomplete_extent':extent!=nominal and not implicit})
             origin+=extent
         grids.append(grid)
     if seen!=set(parts) or not grids or not grids[0] or any(g!=grids[0] for g in grids):raise ValueError('Parts must have identical explicit measure grids')
-    ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations),
+    ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations+clef_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
             *(n['onset_tick'].denominator for n in grace_notes),
             *(t.denominator for m in grids[0] for t in m['span_ticks']))
