@@ -1616,10 +1616,17 @@ def jazz_voicing_context(features):
     return result
 
 
+from .layer_independence import midi_layer_context
+
+
 def orchestral_texture_context(features):
     lines, excluded = monophonic_source_lines(features)
     result = []
     segments = pitched_segments(features)
+    layer_context=midi_layer_context([f for segment in segments for f in segment],features,lines)
+    result.append(finding('orchestral_texture_context','multiscale_layer_texture',
+        ['orchestration.active_texture_density','voices.independence'],layer_context,[0,features['end_tick']],
+        limits=['source layers, not perceptual voices','no acoustic salience inference']))
     for row in texture_observations(segments,features,lines):
         kind = row['kind']
         if kind == 'texture_profile':
