@@ -43,24 +43,15 @@ with TemporaryDirectory() as tmp:
             manifest=ET.fromstring(z.read('META-INF/container.xml'))
             entry=next(e for e in manifest.iter() if e.tag.split('}')[-1]=='rootfile').attrib['full-path']
             xml=root/(n+'.musicxml');xml.write_bytes(z.read(entry))
-        doc=ET.parse(xml).getroot()
-        for part in doc.findall('part'):
-            for m in part.findall('measure'):
-                cursor=0;extent=0;div=None;mid=[]
-                for el in m:
-                    if el.tag=='attributes':
-                        if cursor or extent:mid.append(dict(cursor=cursor,extent=extent,children=[c.tag for c in el],xml=ET.tostring(el,encoding='unicode')[:1000]))
-                        if el.find('divisions') is not None:div=el.findtext('divisions')
-                    elif el.tag in ('backup','forward','note'):
-                        d=int(el.findtext('duration','0'))
-                        if el.tag=='backup':cursor-=d
-                        elif el.tag=='forward' or el.find('chord') is None:cursor+=d;extent=max(extent,cursor)
-                if mid or m.attrib.get('number')=='1':emit(dict(case='xml_diagnostic_'+n,part=part.attrib['id'],measure=m.attrib,extent=extent,divisions=div,mid=mid))
         label='schoenberg19_'+n
         r=run(root,label,['score-notation',xml],required=False)
         if r:
             summarize(label,r['posttonal_counterpoint'])
             emit(dict(case=label,written_notes=len(r['score']['notes']),counterpoint=r['counterpoint_correspondence']['status']))
+        else:
+            r=run(root,label+'_literal',['posttonal-study',xml,'--format','musicxml','--literal-measure-extents'])
+            summarize(label+'_literal',r)
+            emit(dict(case=label+'_literal',measures=r['source_measure_count'],attacks=r['source_pitched_attack_count'],incomplete_measures=r['literal_incomplete_measure_indices']))
     path=fetch(root,'timburgess/bartok-mikrokosmos','1cd0ee500b4c43d73f0573a0d0de1300bd5c2e0e',
         'Mikrokosmos-22-Imitation_and_Counterpoint/Mikrokosmos-22.midi','3f67f5a557fbf222372bd418c9bbfb1727f861ba')
     r=run(root,'bartok22',['posttonal-study',path,'--format','midi']);summarize('bartok22',r)
