@@ -546,6 +546,10 @@ def markdown_report(report):
             lines.append(f"- Couche {row['source_layer']} : intervalles entre retours de profil "
                          f"{row['successive_gaps_measures']} mesures ; changement répété "
                          f"{row['sustained_period_change']}, frontière de phrase non établie.")
+        elif observation["kind"] == "hypermetric_section_contrast":
+            lines.append(f"- Couche {row['source_layer']} : périodes {row['periods_measures']} et phases locales "
+                         f"{row['section_relative_phases_measures']} de part et d'autre de mesures sans attaque "
+                         f"{row['empty_attack_measure_indices']} ; continuité non établie.")
         elif observation["kind"] == "hypermetric_competing_groupings":
             lines.append(f"- Couches {row['first']['source_layer']} / {row['second']['source_layer']} : "
                          f"périodes {row['periods_measures']} mesures, phases {row['phase_offsets_measures']}, "
