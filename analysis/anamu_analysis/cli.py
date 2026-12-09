@@ -41,6 +41,12 @@ def main(argv=None):
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
+    posttonal = commands.add_parser("posttonal-study", help="Compare encoded chromatic layers and optional declared mobile clocks")
+    posttonal.add_argument("source", type=Path)
+    posttonal.add_argument("--format", choices=["midi","musicxml"], required=True)
+    posttonal.add_argument("--midi-profile", choices=["gm1"], default="gm1")
+    posttonal.add_argument("--mobile-spec", type=Path)
+    posttonal.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/posttonal-study")
     intent = commands.add_parser("counterpoint-compare", help="Compare existing declared contrapuntal realizations without generating music")
     intent.add_argument("spec", type=Path)
     intent.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/counterpoint-compare")
@@ -323,6 +329,23 @@ def main(argv=None):
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        elif args.command == "posttonal-study":
+            from .posttonal_counterpoint import midi_posttonal,musicxml_posttonal
+            from .knowledge import sha256
+            if args.format == "midi":
+                from .midi_io import read_midi
+                features=read_midi(args.source,args.midi_profile)
+                spec=json.loads(args.mobile_spec.read_text()) if args.mobile_spec else None
+                report=midi_posttonal(features,spec)
+            else:
+                from .musicxml_io import read_musicxml
+                if args.mobile_spec:raise ValueError("Mobile clock comparison requires a MIDI realization")
+                report=musicxml_posttonal(read_musicxml(args.source))
+            report["source_sha256"]=sha256(args.source.read_bytes())
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"status":report["status"],"summary":report.get("summary"),
+                              "micropolyphony_verdict":report.get("micropolyphony_verdict")},indent=2))
         elif args.command == "counterpoint-compare":
             from .counterpoint_intent import compare_realizations_under_intent
             report = compare_realizations_under_intent(json.loads(args.spec.read_text(encoding="utf-8")),args.spec.resolve().parent)
