@@ -1754,6 +1754,11 @@ def score_notation_context(report):
     reduction_frames = [dict(f,ids=f["note_ids"],
         line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
         if f.get("lines") is not None else None) for f in report["pitched_frames"]]
+    for row in tonal_region_paths(reduction_frames,score["ticks_per_quarter"]):
+        result.append(finding("score_notation_context","written_tonal_installation_comparison",
+            ["harmony.tonal_installation_evidence","harmony.modulation"],row,row["span_ticks"],candidates=[row],
+            limits=["literal concert-pitch frames; candidate arrivals and centers, not certified regions",
+                    "no score/MIDI time alignment assumed"]))
     result.extend(_register_continuity_finding("score_notation_context",
         "form.written_harmonic_register_continuity", reduction_frames,
         score["ticks_per_quarter"],"score_ticks",score["notes"]))
