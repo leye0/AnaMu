@@ -1,7 +1,6 @@
 """Coordinate written fugal evidence without promoting candidate formal functions."""
 from collections import Counter, defaultdict
 from itertools import combinations
-from .melodic_relations import key_interval_overlap
 
 
 def coordinate_fugal_evidence(entries, architecture, notes, extent, episodes,
@@ -22,7 +21,7 @@ def coordinate_fugal_evidence(entries, architecture, notes, extent, episodes,
             n=lookup[u];a,b=n['onset_tick'],n['release_tick']
             if a>=b:continue
             dates.update((a,b));starts[a].append((i,u));ends[b].append((i,u))
-    dates=sorted(dates);active=defaultdict(set);density=Counter();line_density=Counter();slices=[]
+    dates=sorted(dates);active=defaultdict(set);density=Counter();line_density=Counter();slices=[];pair_ticks=Counter()
     for a,b in zip(dates,dates[1:]):
         for i,u in ends[a]:active[i].discard(u)
         for i,u in starts[a]:active[i].add(u)
@@ -30,6 +29,7 @@ def coordinate_fugal_evidence(entries, architecture, notes, extent, episodes,
         lines=sorted({complete[i]['line'] for i in ix})
         density[len(ix)]+=b-a;line_density[len(lines)]+=b-a
         slices.append(dict(span_ticks=[a,b],entry_indices=ix,lines=lines))
+        for i,j in combinations(ix,2):pair_ticks[i,j]+=b-a
     ep_links=defaultdict(set);pair_ep=defaultdict(set)
     for k,ep in enumerate(episodes):
         for phase in ep['dissonant_phases']:
@@ -66,7 +66,7 @@ def coordinate_fugal_evidence(entries, architecture, notes, extent, episodes,
         a=max(x['best']['span_ticks'][0],y['best']['span_ticks'][0])
         b=min(x['best']['span_ticks'][1],y['best']['span_ticks'][1])
         if a>=b:continue
-        n=key_interval_overlap([lookup[u] for u in members[i]],[lookup[u] for u in members[j]])
+        n=pair_ticks[i,j]
         overlaps.append(dict(entry_indices=[i,j],span_ticks=[a,b],key_overlap_ticks=n,
             timing='simultaneous_start' if x['start_tick']==y['start_tick'] else 'delayed_start',
             direct_pair_dissonance_episode_indices=sorted(pair_ep[i,j]),
