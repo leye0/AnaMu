@@ -120,7 +120,7 @@ def _ties(notes):
     if pending:raise ValueError('Unclosed sound ties')
 
 
-def read_musicxml(path, *, allow_navigation=False):
+def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False):
     raw=Path(path).read_bytes()
     if b'<!ENTITY' in raw.upper():raise ValueError('XML entities are unsupported')
     try:
@@ -130,17 +130,17 @@ def read_musicxml(path, *, allow_navigation=False):
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
     if not allow_navigation and (root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound'))):
         raise ValueError('Nonlinear playback navigation is unsupported')
-    parts=_parts(root);notes=[];grace_notes=[];directions=[];grids=[];divs=[];seen=set();staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[];attribute_changes=[];time_declarations=[]
+    parts=_parts(root);notes=[];grace_notes=[];directions=[];grids=[];divs=[];seen=set();grid_parts=[];staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[];attribute_changes=[];time_declarations=[]
     concert_score_declared=root.find('defaults/concert-score') is not None
     for part in root.findall('part'):
         pid=part.attrib['id']
         if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
-        seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None
+        seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None;staff_meters={}
         part_note_start=len(notes);part_grace_start=len(grace_notes);part_tr_start=len(transposition_declarations);part_ex_start=len(part_extraction_metadata)
         for index,measure in enumerate(part.findall('measure'),1):
             cursor=extent=Fraction(0);anchor=None;grace_anchor=None;ordinal=0
             label=measure.attrib.get('number',str(index))
-            inherited_divisions=divisions;inherited_meter=meter;division_changes={};meter_changes={};duration_records=[]
+            inherited_divisions=divisions;inherited_meter=meter;division_changes={};meter_changes={};duration_records=[];scoped_changes={};inherited_staff_meters=dict(staff_meters)
             for node in measure:
                 tag=node.tag
                 if tag=='attributes':
@@ -158,14 +158,25 @@ def read_musicxml(path, *, allow_navigation=False):
                             'measure_index':index,'tick':at,'staff_count':count})
                     times=node.findall('time')
                     if times:
-                        if len(times)!=1 or times[0].get('number') is not None:
+                        if not allow_independent_grids and (len(times)!=1 or times[0].get('number') is not None):
                             raise ValueError('Independent staff meter requires a separate grid contract')
-                        time=times[0];meter=_meter(time)
-                        if cursor in meter_changes and meter_changes[cursor]!=meter:raise ValueError('Conflicting time signatures at one position')
-                        meter_changes[cursor]=meter
-                        time_declarations.append({'part':pid,'measure_index':index,'tick':at,
-                            'signature':list(meter[0]),'groups':[{'beats':list(b),'beat_type':u} for b,u in meter[1]],
-                            'xml':ET.tostring(time,encoding='unicode')})
+                        block=set()
+                        for time in times:
+                            scope=time.get('number')
+                            if scope is not None:
+                                scope=str(_int(scope))
+                                if int(scope)<=0:raise ValueError('Invalid staff meter scope')
+                            if scope in block:raise ValueError('Duplicate time signature scope')
+                            block.add(scope)
+                            value=_meter(time)
+                            changes=meter_changes if scope is None else scoped_changes.setdefault(scope,{})
+                            if cursor in changes and changes[cursor]!=value:raise ValueError('Conflicting time signatures at one position')
+                            changes[cursor]=value
+                            declaration={'part':pid,'measure_index':index,'tick':at,
+                                'signature':list(value[0]),'groups':[{'beats':list(b),'beat_type':u} for b,u in value[1]],
+                                'xml':ET.tostring(time,encoding='unicode')}
+                            if allow_independent_grids:declaration['staff']=scope
+                            time_declarations.append(declaration)
                     for clef in node.findall('clef'):
                         clef_declarations.append({'part':pid,'staff':clef.get('number','1'),'measure_index':index,'tick':at,
                             'sign':clef.findtext('sign'),'line':clef.findtext('line'),'clef_octave_change':clef.findtext('clef-octave-change')})
@@ -315,38 +326,72 @@ def read_musicxml(path, *, allow_navigation=False):
                     raise ValueError('Backup/forward crosses divisions change')
             divisions=_at(division_changes,inherited_divisions,extent)
             start_meter=_at(meter_changes,inherited_meter,Fraction(0))
-            if start_meter is None:raise ValueError('Explicit meter required at measure start')
             meter=_at(meter_changes,inherited_meter,extent)
-            signature,groups=start_meter
-            nominal=Fraction(4*signature[0],signature[1]);implicit=measure.get('implicit')=='yes'
+            implicit=measure.get('implicit')=='yes'
             internal=sorted(t for t in meter_changes if 0<t<extent)
-            if extent<=0 or any(t>=extent for t in meter_changes) or (not internal and (extent>nominal or (extent!=nominal and not implicit))):
+            scopes=set(inherited_staff_meters)|set(scoped_changes)
+            if extent<=0 or any(t>=extent for changes in [meter_changes,*scoped_changes.values()] for t in changes):
+                raise ValueError(f'Invalid explicit extent {pid}:{label}')
+            if start_meter is None and not scopes:raise ValueError('Explicit meter required at measure start')
+            signature,groups=start_meter if start_meter is not None else (None,())
+            nominal=Fraction(4*signature[0],signature[1]) if signature is not None else None
+            if not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
                 raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
             row={'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
-                 'signature':list(signature),'implicit':implicit}
-            if internal or len(groups)>1 or len(groups[0][0])>1:
-                row['meter_regions']=[]
+                 'signature':list(signature) if signature is not None else None,'implicit':implicit}
+            def region(lo,hi,value):
+                sig,group=value
+                return {'span_ticks':[origin+lo,origin+hi],'signature':list(sig),
+                    'groups':[{'beats':list(b),'beat_type':u} for b,u in group]}
+            if start_meter is not None and (internal or len(groups)>1 or len(groups[0][0])>1):
                 cuts=[Fraction(0),*internal,extent]
-                for lo,hi in zip(cuts,cuts[1:]):
-                    sig,group=_at(meter_changes,inherited_meter,lo)
-                    row['meter_regions'].append({'span_ticks':[origin+lo,origin+hi],'signature':list(sig),
-                        'groups':[{'beats':list(b),'beat_type':u} for b,u in group]})
+                row['meter_regions']=[region(lo,hi,_at(meter_changes,inherited_meter,lo)) for lo,hi in zip(cuts,cuts[1:])]
                 row['meter_extent_status']='explicit_extent_with_internal_change' if internal else 'checked_nominal_extent'
+            if scopes:
+                def state_at(t):
+                    default=inherited_meter;overrides=dict(inherited_staff_meters)
+                    for date in sorted({d for d in meter_changes if d<=t}|{d for changes in scoped_changes.values() for d in changes if d<=t}):
+                        if date in meter_changes:default=meter_changes[date];overrides={}
+                        for staff,changes in scoped_changes.items():
+                            if date in changes:overrides[staff]=changes[date]
+                    return default,overrides
+                local_notes=notes[part_note_start:]+grace_notes[part_grace_start:]
+                used={n['staff'] for n in local_notes if n['measure_index']==index}
+                declared_counts=[d['staff_count'] for d in staff_declarations if d['part']==pid and d['tick']<=origin]
+                known=used|scopes|({str(i) for i in range(1,declared_counts[-1]+1)} if declared_counts else set())
+                cuts=sorted({Fraction(0),extent,*meter_changes,*(t for changes in scoped_changes.values() for t in changes)})
+                row['staff_meter_regions']={}
+                for staff in sorted(known,key=int):
+                    regions=[]
+                    for lo,hi in zip(cuts,cuts[1:]):
+                        default,overrides=state_at(lo);value=overrides.get(staff,default)
+                        if value is None:raise ValueError(f'Missing meter for staff {pid}:{staff} at {origin+lo}')
+                        r=region(lo,hi,value);r['scope']='staff' if staff in overrides else 'part'
+                        if regions and all(regions[-1][k]==r[k] for k in ('signature','groups','scope')):
+                            regions[-1]['span_ticks'][1]=r['span_ticks'][1]
+                        else:regions.append(r)
+                    row['staff_meter_regions'][staff]=regions
+                _,staff_meters=state_at(extent)
+                row['meter_extent_status']='explicit_container_extent_not_staff_bar_proof'
             grid.append(row)
             origin+=extent
         _apply_pitch_declarations(notes[part_note_start:]+grace_notes[part_grace_start:],
             sorted(transposition_declarations[part_tr_start:],key=lambda v:v['tick']),
             sorted(part_extraction_metadata[part_ex_start:],key=lambda v:v['tick']))
-        grids.append(grid)
-    if seen!=set(parts) or not grids or not grids[0] or any(g!=grids[0] for g in grids):raise ValueError('Parts must have identical explicit measure grids')
+        grids.append(grid);grid_parts.append(pid)
+    if seen!=set(parts) or not grids or any(not g for g in grids):raise ValueError('Missing explicit part measure grid')
+    shared=all(g==grids[0] for g in grids) and not any(m.get('staff_meter_regions') for g in grids for m in g)
+    if not shared and not allow_independent_grids:raise ValueError('Parts must have identical explicit measure grids')
     ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
             *(n['onset_tick'].denominator for n in grace_notes),
-            *(t.denominator for m in grids[0] for t in m['span_ticks']),
+            *(t.denominator for g in grids for m in g for t in m['span_ticks']),
             *(d['tick'].denominator for d in attribute_changes+time_declarations))
-    for m in grids[0]:
-        m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
-        for region in m.get('meter_regions',[]):region['span_ticks']=[int(t*ppq) for t in region['span_ticks']]
+    for grid in grids:
+        for m in grid:
+            m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
+            for r in m.get('meter_regions',[])+[r for rr in m.get('staff_meter_regions',{}).values() for r in rr]:
+                r['span_ticks']=[int(t*ppq) for t in r['span_ticks']]
     for n in notes:
         for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
         n['written_duration_ticks']=n['release_tick']-n['onset_tick']
@@ -354,7 +399,12 @@ def read_musicxml(path, *, allow_navigation=False):
     for d in directions:d['tick']=int(d['tick']*ppq)
     for d in staff_declarations+transposition_declarations+clef_declarations+part_extraction_metadata+sound_declarations+attribute_changes+time_declarations:d['tick']=int(d['tick']*ppq)
     _ties(notes)
-    return {'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
-            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0],'notes':notes,'grace_notes':grace_notes,'directions':directions,
-            'end_tick':grids[0][-1]['span_ticks'][1],'staff_declarations':staff_declarations,'transposition_declarations':transposition_declarations,
+    result={'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
+            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0] if shared else [],'notes':notes,'grace_notes':grace_notes,'directions':directions,
+            'end_tick':max(g[-1]['span_ticks'][1] for g in grids),'staff_declarations':staff_declarations,'transposition_declarations':transposition_declarations,
             'clef_declarations':clef_declarations,'part_extraction_metadata':part_extraction_metadata,'concert_score_declared':concert_score_declared,'sound_declarations':sound_declarations,'attribute_changes':attribute_changes,'time_declarations':time_declarations}
+
+    if allow_independent_grids:
+        result.update(part_measures=dict(zip(grid_parts,grids)), shared_measure_grid=shared,
+                      grid_contract='part-local explicit containers on common quarter clock; no inferred staff barlines or perceptual accents')
+    return result
