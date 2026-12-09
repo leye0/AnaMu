@@ -123,12 +123,21 @@ def contrapuntal_hierarchy(spines,frames,episodes,*, metric_at=None,section_tick
             if j:
                 protect([ns[j-1]['id']],'encoded_section_boundary')
     local=[]; returns=[]
+    frame_offset=0
     for segment in _surface_segments(frames,spines):
         rows=list(local_reductions(segment))
         for r in rows:
-            r['id']=f'local:{len(local)}';local.append(r)
+            r['id']=f'local:{len(local)}'
+            r['global_frame_indices']=[frame_offset+i for i in r['frame_indices']]
+            r['polyphonic_context']=len(r['line_relations'])>=2
+            local.append(r)
         for r in harmonic_return_spans(segment,rows):
-            r['id']=f'return:{len(returns)}';returns.append(r)
+            r['id']=f'return:{len(returns)}'
+            r['global_anchor_indices']=[frame_offset+i for i in r['prior_anchor_indices']]
+            r['global_dominant_index']=frame_offset+r['dominant_index']
+            r['global_arrival_index']=frame_offset+r['arrival_index']
+            returns.append(r)
+        frame_offset+=len(segment)
     for r in local:
         if r['middle_to_following_dominant_arrivals']:
             protect(r['interior_note_ids'],'local_functional_arrival')
@@ -172,7 +181,8 @@ def contrapuntal_hierarchy(spines,frames,episodes,*, metric_at=None,section_tick
         output.append({'line':g['line'],'run_index':g['run_index'],'surface_note_ids':[n['id'] for n in ns],
                        'span_ticks':[ns[0]['onset_tick'],ns[-1]['release_tick']],
                        'protected_note_ids':[{'note_id':ns[k]['id'],'reasons':sorted(protected[ns[k]['id']])} for k in sorted(protected_offsets)],
-                       'all_geometry_path_count':g['path_count'],'variants':variants,'comparisons':comparisons})
+                       'all_geometry_path_count':g['path_count'],'available_skip_relations':edges,
+                       'variants':variants,'comparisons':comparisons})
     # Whole-piece context is the product of line alternatives, not a claim of
     # synchronized structural time. Keep unmodified runs and chord barriers.
     all_surface={n['id'] for ns in spines.values() for n in ns}
@@ -183,8 +193,16 @@ def contrapuntal_hierarchy(spines,frames,episodes,*, metric_at=None,section_tick
         global_policies.append({'policy':policy,'retained_source_ids':sorted(all_surface-removed),
                                 'omitted_in_candidate_ids':sorted(removed),
                                 'unchanged_outside_reducible_runs':len(all_surface-analysed)})
+    global_comparisons=[]
+    for i,a in enumerate(global_policies):
+        for b in global_policies[i+1:]:
+            x,y=set(a['retained_source_ids']),set(b['retained_source_ids'])
+            global_comparisons.append({'policies':[a['policy'],b['policy']],
+                'relation':'equal' if x==y else 'first_refines_second' if y<x else
+                           'second_refines_first' if x<y else 'non_nested',
+                'only_first_ids':sorted(x-y),'only_second_ids':sorted(y-x)})
     return {'status':'observed','graph_summary':{k:v for k,v in graph.items() if k!='graphs'},
-            'line_alternatives':output,'global_policies':global_policies,'aggregate':aggregate,
+            'line_alternatives':output,'global_policies':global_policies,'global_comparisons':global_comparisons,'aggregate':aggregate,
             'local_collection_returns':local,'harmonic_return_spans':returns,
             'tonal_arrivals':arrivals,'encoded_section_ticks':list(section_ticks),
             'structural_verdict':'not_established'}
