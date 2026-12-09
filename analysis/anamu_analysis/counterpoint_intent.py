@@ -10,6 +10,7 @@ from .florid_counterpoint import evaluate_florid_counterpoint
 from .melodic_relations import cross_line_transformations
 from .motif_rewrites import scan_reference_rewrites
 from .score_tonal_context import written_frames, score_arrival_context
+from .mensuration_relations import compare_proportional_prefix
 
 
 def _rational(value):
@@ -99,7 +100,15 @@ def evaluate_realization(data,intent):
     elif profile=='florid':
         style=evaluate_florid_counterpoint(pair,c,m,basis=basis,ticks_per_quarter=ppq,
                                            signatures=data['signatures'],**options)
-        checks=style['phrase_constraints'].get('checks',[])
+        phrase=style['phrase_constraints'];checks=list(phrase['melodic_checks'])
+        for scale in ('adjacent_motion','structural_coattack_projection','unison_paths'):
+            for transition in phrase[scale]:
+                for kind,status in [('violated','violated'),('satisfied_locally','satisfied'),('undetermined','undetermined')]:
+                    for rule in transition['assessment'][kind]:
+                        checks.append({'rule':scale+':'+rule,'status':status,'witness':transition})
+        if phrase['terminal_perfect'] is not None:
+            v=phrase['terminal_perfect']['allowed']
+            checks.append({'rule':'terminal_perfect','status':'undetermined' if v is None else 'satisfied' if v else 'violated','witness':phrase['terminal_perfect']})
     else:raise ValueError('unknown declared profile')
     by_rule=defaultdict(Counter)
     for row in checks:by_rule[row['rule']][row['status']]+=1
@@ -133,6 +142,14 @@ def evaluate_realization(data,intent):
                   and (not g.get('terminal',False) or r['relation']['arrival_key_activity_end_tick']==z)]
             results.append(_goal(cid,kind,'supported' if rows else 'not_demonstrated',rows,
                 other_arrivals=arrivals['arrivals']))
+        elif kind=='proportional_prefix':
+            relations=compare_proportional_prefix(lines[c],lines[m],minimum=g.get('minimum_attacks',4))
+            accepted=[r for r in relations if r['duration_scale']==g['duration_scale'] and
+                      not r['reversed_input_order'] and r['shorter_sequence_covered'] and
+                      r['all_interior_durations_scale'] and
+                      (g.get('allow_terminal_duration_exception',False) or not r['duration_deviations'])]
+            results.append(_goal(cid,kind,'supported' if accepted else 'not_demonstrated',accepted,
+                other_readings=[r for r in relations if r not in accepted]))
         elif kind=='motif':
             start,count=g.get('reference_start',0),g['reference_attacks']
             if type(start)!=int or start<0 or type(count)!=int or count<3:
