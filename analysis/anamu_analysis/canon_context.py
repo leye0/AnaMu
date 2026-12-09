@@ -125,7 +125,7 @@ def internal_canon_windows(lines,episodes,minimum=8,pair_budget=2000000,result_b
                 'axis_offset':r['pitch_affine_offset'],'matched_ranks':r['matched_attacks'],
                 'duration_scale':r['time_scale'],'delay_ticks':r['delay_ticks'],
                 'initial_chromatic_interval':b[0]['midi_key']-a[0]['midi_key'],
-                'initial_written_interval':b[0]['diatonic_index']-a[0]['diatonic_index'],
+                'initial_written_interval':b[0]['diatonic_index']-a[0]['diatonic_index'] if offsets is not None else None,
                 'internal_start_flags':[a[0]['id']!=first[left],b[0]['id']!=first[right]],
                 'matched_spans_ticks':[r['source']['span_ticks'],r['response']['span_ticks']],
                 'matched_note_ids':[r['source']['note_ids'],r['response']['note_ids']],
