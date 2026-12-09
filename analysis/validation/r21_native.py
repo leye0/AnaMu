@@ -16,6 +16,37 @@ paths=[
  Path("corpus/opera/items/mutopia-2227-main/score.mid"),
  Path("corpus/opera/items/mutopia-1651-DavidEtJonathas-3/score.mid"),
 ]
+# Select at most one further existing example with a repeated polyphonic
+# context containing a held key or overlapping gate, without manufacturing notes.
+from anamu_analysis.agogic_relations import agogic_observations
+from anamu_analysis.tempo_relations import TempoClock
+from anamu_analysis.tempo_observations import event_groups
+from anamu_analysis.percussion_relations import measure_grid
+import mido
+checked=0
+witness=None
+for path in sorted(root.rglob("*.mid"))+sorted(Path("corpus").rglob("*.mid")):
+    if path in paths: continue
+    try:
+        midi=mido.MidiFile(path)
+        if not 20<=sum(msg.type=="note_on" and msg.velocity>0 for tr in midi.tracks for msg in tr)<=3000:
+            continue
+        f=read_midi(path,"gm1")
+        if not gate_evidence_available(f): continue
+        tempos=event_groups(f["tempo_events"],("microseconds_per_quarter",))
+        if tempos is None or f["ticks_per_quarter"]<=0: continue
+        checked+=1
+        clock=TempoClock(f["ticks_per_quarter"],[(t,rs[0]["microseconds_per_quarter"]) for t,rs in tempos.items()])
+        for q in agogic_observations(measure_grid(f),f["notes"],clock):
+            if any(v["source_held_note_ids"] or any(g["signed_gap_ticks"] is not None and g["signed_gap_ticks"]<0 for g in v["target_gates"])
+                   for v in [q["reference"]]+[c["occurrence"] for c in q["contrasts"]]):
+                witness=path
+                break
+        if witness: break
+        if checked>=300: break
+    except (OSError,ValueError,EOFError): continue
+print(json.dumps({"overlap_selection_checked":checked,"witness":str(witness)}),flush=True)
+if witness: paths.append(witness)
 for path in paths:
     f=read_midi(path,"gm1")
     rows=list(temporal_expression_observations(f))
