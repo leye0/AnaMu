@@ -287,7 +287,7 @@ def summarize_composite_harmony(report):
             'common_pitch_classes','single_chord_model_status')}|{'single_chord_alternatives':[
                 {k:c[k] for k in ('reading','first_only_extensions','second_only_extensions',
                     'enrichment_of_first_supported','enrichment_of_second_supported')}
-                for c in r['single_chord_alternatives'][:3]],
+                for c in sorted(r['single_chord_alternatives'],key=lambda c:not(c['enrichment_of_first_supported'] or c['enrichment_of_second_supported']))[:2]],
                 'layer_continuation_candidates':r.get('layer_continuation_candidates',[])}
     examples={}
     for r in rows:
@@ -295,4 +295,6 @@ def summarize_composite_harmony(report):
         if r['kind']=='distinct_triads':tag+=':'+r['single_chord_model_status']
         if r.get('layer_continuation_candidates'):tag+=':asymmetric'
         if tag not in examples:examples[tag]=compact(r)
+        if 'enrichment' not in examples and any(c['enrichment_of_first_supported'] or c['enrichment_of_second_supported'] for c in r['single_chord_alternatives']):
+            examples['enrichment']=compact(r)
     return {k:v for k,v in report.items() if k!='relations'}|{'examples':examples}

@@ -1,6 +1,45 @@
 {
-  "purpose": "H22 : superpositions triadiques, enrichissement et mouvements indépendants candidats sur répertoire existant",
+  "purpose": "H22 : superpositions triadiques, enrichissement et mouvements indépendants candidats sur répertoire existant ; seconde exécution ciblée sur arrangements AR-331 et AR-340 et étude CM-371, présélection par événements MIDI, sans nouvelle musique",
   "cases": [
+    {
+      "id": "ar331",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-331/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.composite_harmony_profiles"
+      ]
+    },
+    {
+      "id": "ar340",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-340/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.composite_harmony_profiles"
+      ]
+    },
+    {
+      "id": "cm371",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-371/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.composite_harmony_profiles"
+      ]
+    },
     {
       "id": "ar201",
       "args": [
@@ -8,86 +47,6 @@
         "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
         "--midi-profile",
         "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.composite_harmony_profiles"
-      ]
-    },
-    {
-      "id": "hr214",
-      "args": [
-        "analyse",
-        "docs/courses/berklee/HR-214/exemple.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.composite_harmony_profiles"
-      ]
-    },
-    {
-      "id": "mte2316",
-      "args": [
-        "analyse",
-        "docs/courses/udem/MTE-2316/sous-les-memes-notes.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.composite_harmony_profiles"
-      ]
-    },
-    {
-      "id": "muth350",
-      "args": [
-        "analyse",
-        "docs/courses/mcgill/MUTH-350/exemple.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.composite_harmony_profiles"
-      ]
-    },
-    {
-      "id": "cm221",
-      "args": [
-        "analyse",
-        "docs/courses/berklee/CM-221/exemple.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.composite_harmony_profiles"
-      ]
-    },
-    {
-      "id": "handel",
-      "args": [
-        "analyse",
-        "corpus/opera/items/mutopia-1313-LaGloriaSola/score.mid",
-        "--midi-profile",
-        "gm1"
-      ],
-      "report_fields": [
-        "summary.note_attacks",
-        "summary.composite_harmony_profiles"
-      ]
-    },
-    {
-      "id": "cm211",
-      "args": [
-        "analyse",
-        "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid",
-        "--midi-profile",
-        "gm1",
-        "--score",
-        "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml"
       ],
       "report_fields": [
         "summary.note_attacks",
