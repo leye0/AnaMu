@@ -18,6 +18,7 @@ from .tonal_mode_relations import tonal_mode_relations, literal_third_relations
 from .functional_units import functional_units
 from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
+from .vertical_consonance import consonance_context
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
 from .modal_counterpoint import modal_trajectories, line_articulations, pair_runs
 from .ornament_episodes import scan_ornament_episodes, ornament_role_network
@@ -582,6 +583,12 @@ def contrapuntal_context(features):
     result = []
     notes = {n['id']: n for n in features['notes']}
     for segment in pitched_segments(features):
+        vertical=consonance_context(segment,notes)
+        if vertical.get('pair_state_count',0) or vertical['status']!='observed':
+            result.append(finding('contrapuntal_context','vertical_consonance_profiles',[],vertical,
+                [segment[0]['span'][0],segment[-1]['span'][1]],
+                limits=['chromatic key classes, not written quality','event pairs, not inferred voices',
+                        'declared comparison profiles, not style or perceptual consonance']))
         for i, current in enumerate(segment):
             if i+1 < len(segment):
                 following = segment[i+1]
