@@ -1,0 +1,20 @@
+name: AnaMu - C22 articulation musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c22-*']
+    paths: ['.github/workflows/c22-musical-execution.yml','analysis/validation/c22_native.py','analysis/anamu_analysis/written_articulation_context.py','analysis/anamu_analysis/kern_io.py','analysis/anamu_analysis/score_counterpoint_report.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c22_native.py
