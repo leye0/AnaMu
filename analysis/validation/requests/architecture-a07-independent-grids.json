@@ -1,0 +1,72 @@
+{
+  "purpose": "A07.c: native local grids and unchanged existing musical events under explicit grid-only projections",
+  "cases": [
+    {
+      "id": "mte-staff-grid",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--grid-projection",
+        "staff",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary",
+        "projection.summary",
+        "projection.event_multiset",
+        "projection.first_containers",
+        "projection.midi_alignment_summary",
+        "projection.metric_address_status_counts"
+      ]
+    },
+    {
+      "id": "cm343-part-grid",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml",
+        "--grid-projection",
+        "part"
+      ],
+      "report_fields": [
+        "summary",
+        "projection.summary",
+        "projection.event_multiset",
+        "projection.first_containers",
+        "projection.metric_address_status_counts"
+      ]
+    },
+    {
+      "id": "native-mte-control",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary"
+      ]
+    },
+    {
+      "id": "unmeasured-percussion",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--grid-projection",
+        "unmeasured"
+      ],
+      "report_fields": [
+        "summary",
+        "projection.summary",
+        "projection.event_multiset",
+        "projection.first_containers",
+        "projection.metric_address_status_counts"
+      ]
+    }
+  ]
+}

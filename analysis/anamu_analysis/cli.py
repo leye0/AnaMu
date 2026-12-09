@@ -96,6 +96,9 @@ def main(argv=None):
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
+    notation.add_argument("--independent-grids", action="store_true", help="Read part/staff-local written grids without assuming shared bar numbers")
+    notation.add_argument("--grid-projection", choices=["staff","part","unmeasured"], help="Audit a grid-only re-encoding of an existing score")
+    notation.add_argument("--timed-attribute-projection", action="store_true", help="Audit a temporary timed-grid re-encoding of a suitable existing percussion score")
     notation.add_argument("--midi-profile", choices=["gm1"])
     notation.add_argument("--attack-tolerance", default="1/16", help="Conditional symmetric attack window in quarter notes (fraction)")
     notation.add_argument("--attack-offset", default="0", help="Declared constant MIDI minus score shift in quarter notes")
@@ -259,6 +262,17 @@ def main(argv=None):
             report=audit_written_ornaments(args.source,lo,hi,args.relative,args.initial_duration,args.german,out,args.midi,args.track)
             write_json(out / "report.json",report)
             print(json.dumps(report["summary"],indent=2))
+        elif args.command == "score-notation" and (args.independent_grids or args.grid_projection):
+            from .independent_grids import analyze_independent_grids
+            from .midi_io import read_midi
+            if args.midi and args.midi_profile != "gm1":
+                raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            if args.timed_attribute_projection or args.alignment_anchor or args.discover_reference or args.discover_target or args.auto_segments:
+                raise ValueError("Use the dedicated shared-grid route for these options")
+            out=output_directory(args.out,args.repo)
+            report=analyze_independent_grids(args.score,out,args.grid_projection,read_midi(args.midi,"gm1") if args.midi else None)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
         elif args.command == "score-notation":
             from .notation_relations import analyze_score_notation
             from .midi_io import read_midi
@@ -276,6 +290,10 @@ def main(argv=None):
                 tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius,
                 anchors=parse_anchors(args.alignment_anchor) if args.alignment_anchor else None,discovery=discovery)
             out = output_directory(args.out,args.repo)
+            if args.timed_attribute_projection:
+                from .attribute_projection import audit_timed_attributes
+                report["attribute_projection"] = audit_timed_attributes(args.score, report,
+                    read_midi(args.midi,"gm1") if args.midi else None, out)
             write_json(out / "report.json",report)
             print(json.dumps({"written_attacks":sum(n["attack"] for n in report["score"]["notes"]),
                 "measures":len(report["score"]["measures"]),"pitched_frames":len(report["pitched_frames"]),
