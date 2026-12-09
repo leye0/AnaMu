@@ -68,11 +68,11 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
                 checks+=k*k
                 if checks>max_checks:return blocked('comparison_budget')
                 a,b=p[i:i+k],p[i+k:i+2*k]
-                matches.append(a==b if k==1 else bool(pitch_rotations(a,b)))
+                matches.append((t[i+1]-t[i] if a==b else None) if k==1 else bool(pitch_rotations(a,b)))
             for i in range(len(matches)):
-                if not matches[i] or (i>=k and matches[i-k]):continue
+                if not matches[i] or (i>=k and matches[i-k]==matches[i]):continue
                 j=i
-                while j<len(matches) and matches[j]:j+=k
+                while j<len(matches) and matches[j]==matches[i]:j+=k
                 count=(j-i)//k+1
                 if count<min_cycles:continue
                 starts=list(range(i,i+count*k,k))
@@ -81,8 +81,9 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
                 first=p[i:i+k]
                 gaps=[t[v+1]-t[v] for v in range(i,i+k)]
                 tokens=list(zip(first,gaps))
-                if any(k%d==0 and all(tokens[z]==tokens[z%d] for z in range(k))
-                       for d in range(1,k)):continue
+                if all(p[v:v+k]==first and [t[z+1]-t[z] for z in range(v,v+k-1)]==gaps[:-1]
+                       and (v+k==N or t[v+k]-t[v+k-1]==gaps[-1]) for v in starts) and any(
+                       k%d==0 and all(tokens[z]==tokens[z%d] for z in range(k)) for d in range(1,k)):continue
                 cycles=[]
                 for ci,v in enumerate(starts):
                     cell=ns[v:v+k];profile=[n['onset_tick']-t[v] for n in cell]
