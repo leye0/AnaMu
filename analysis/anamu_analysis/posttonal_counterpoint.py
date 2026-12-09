@@ -43,6 +43,8 @@ def _eligible_runs(lines):
 def _profile(lines, max_frames=40000):
     frames=written_frames(lines)
     if len(frames)>max_frames:return dict(status='blocked',reason='frame_budget')
+    if sum(len(f['ids'])*(len(f['ids'])-1)//2 for f in frames)>2000000:
+        return dict(status='blocked',reason='vertical_pair_budget')
     notes={n['id']:n for ns in lines.values() for n in ns}
     rows=[];transitions=[];counts=Counter();attacks=defaultdict(set)
     for line,ns in lines.items():
@@ -123,6 +125,7 @@ def mobile_clock_comparison(lines,spec):
 
 
 def posttonal_context(lines,*,mobile_spec=None,max_pairs=2000000,max_results=12000):
+    if not any(lines.values()):return dict(status='unavailable',reason='no_pitched_events',micropolyphony_verdict='not_established')
     if len(lines)>96 or sum(map(len,lines.values()))>12000:
         return dict(status='blocked',reason='scope_budget')
     p=_profile(lines)
