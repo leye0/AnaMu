@@ -47,6 +47,20 @@
         "midi_alignment.correspondence_summary",
         "instrument_transposition.summary"
       ]
+    },
+    {
+      "id": "mozart-transposition-intra-mesure",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a07-timed-transposition.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment",
+        "timed_declarations",
+        "written_measures",
+        "merge_tail_projection"
+      ]
     }
   ]
 }
