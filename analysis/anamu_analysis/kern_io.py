@@ -143,6 +143,9 @@ def read_kern(path: Path, ppq=480):
                     part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
                         'kind':'mensuration_sign' if field.startswith('*met(') else 'editorial_rscale',
                         'source_token':field})
+                if re.fullmatch(r'\*[a-gA-G][#-]*:', field):
+                    part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
+                                              'kind':'encoded_key_designation','source_token':field})
                 staff = re.fullmatch(r'\*staff(\d+)', field)
                 if staff:
                     staff_labels[i] = staff[1]
