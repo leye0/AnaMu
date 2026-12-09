@@ -171,7 +171,7 @@ def score_motif_context(score):
     harmony_arrivals=frame_arrivals([frames])
     for report in reports:
         harmony=compare_motif_harmony(family_anchor_pairs(report),harmony_notes,frames,harmony_lines,
-            arrivals=harmony_arrivals,episodes=counterpoint['dissonance_episodes'],
+            arrivals=harmony_arrivals,episodes=counterpoint['dissonance_episodes'],pair_arrivals=counterpoint['contrary_perfect_arrivals'],
             destination_horizon_ticks=score['ticks_per_quarter'])
         result.append(observation('notated_motif_harmonic_context',
             dict(summarize_motif_harmony(harmony),source='family',axis=report['axis'],source_status=report['status']),
