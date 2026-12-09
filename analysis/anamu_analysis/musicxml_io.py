@@ -18,18 +18,24 @@ def _int(value):
     return int(f)
 
 
-def _pitch(node):
+def _pitch(node, *, allow_microtonal=False):
+    if allow_microtonal:
+        from .microtonal_pitch import written_coordinate
+        return written_coordinate(node.findtext('step'),_int(node.findtext('octave')),node.findtext('alter','0'))
     step=STEPS.index(node.findtext('step'));octave=_int(node.findtext('octave'))
     alter=_int(node.findtext('alter','0'))
     return pitch_coordinates(7*octave+step,12*(octave+1)+NATURAL[step]+alter)
 
 
-def _transpose(node):
+def _transpose(node, *, allow_microtonal=False):
     if node.find('double') is not None:raise ValueError('Transposition doubling is unsupported')
-    chromatic=_int(node.findtext('chromatic'))
     octave=_int(node.findtext('octave-change','0'))
     diatonic=node.findtext('diatonic')
-    return transposition(chromatic,_int(diatonic) if diatonic is not None else None,octave)
+    dia=_int(diatonic) if diatonic is not None else None
+    if allow_microtonal:
+        from .microtonal_pitch import transposition_relation
+        return transposition_relation(node.findtext('chromatic'),dia,octave)
+    return transposition(_int(node.findtext('chromatic')),dia,octave)
 
 
 def _meter(node, *, allow_unmeasured=False):
@@ -58,7 +64,7 @@ def _at(changes, inherited, cursor, *, before=False):
     return changes[max(eligible)] if eligible else inherited
 
 
-def _apply_pitch_declarations(notes, transpositions, extractions):
+def _apply_pitch_declarations(notes, transpositions, extractions, *, allow_microtonal=False):
     """Resolve pitch declarations in score time, including backed-up voices."""
     for n in notes:
         if n['kind']!='pitched':continue
@@ -69,8 +75,12 @@ def _apply_pitch_declarations(notes, transpositions, extractions):
             if value['staff'] is None:default=relation;staff_values={}
             else:staff_values[value['staff']]=relation
         tr=staff_values.get(n['staff'],default);w=n['written_pitch']
-        if not 0<=w['key']+tr['chromatic']<=127:raise ValueError('Concert pitch outside MIDI range')
-        concert=project_instrument_pitch(w,tr)
+        if allow_microtonal:
+            from .microtonal_pitch import transpose_coordinate
+            concert=transpose_coordinate(w,tr['chromatic'],tr['diatonic'])
+        else:
+            if not 0<=w['key']+tr['chromatic']<=127:raise ValueError('Concert pitch outside MIDI range')
+            concert=project_instrument_pitch(w,tr)
         n.update(transposition=tr,concert_pitch=concert)
         default=None;staff_values={}
         for value in extractions:
@@ -79,7 +89,11 @@ def _apply_pitch_declarations(notes, transpositions, extractions):
             else:staff_values[value['staff']]=value['relation']
         relation=staff_values.get(n['staff'],default)
         if relation is not None:
-            n.update(part_extraction_relation=relation,part_extracted_pitch=recover_written_pitch(concert,relation))
+            if allow_microtonal:
+                from .microtonal_pitch import recover_coordinate
+                extracted=recover_coordinate(concert,relation)
+            else:extracted=recover_written_pitch(concert,relation)
+            n.update(part_extraction_relation=relation,part_extracted_pitch=extracted)
 
 
 def _parts(root):
@@ -109,7 +123,7 @@ def _ties(notes):
         if n['kind']!='pitched':
             if flags:raise ValueError('Unpitched ties are unsupported')
             n['attack']=True;n['tie_chain_id']=n['id'];continue
-        identity=(n['line'],n['written_pitch']['diatonic'],n['written_pitch']['key'],n['concert_pitch']['key'])
+        identity=(n['line'],n['written_pitch']['diatonic'],n['written_pitch'].get('nominal_semitones',n['written_pitch']['key']),n['concert_pitch'].get('nominal_semitones',n['concert_pitch']['key']))
         previous=pending.pop(identity,None)
         if 'stop' in flags:
             if previous is None or previous['release_tick']!=n['onset_tick']:
@@ -122,7 +136,7 @@ def _ties(notes):
     if pending:raise ValueError('Unclosed sound ties')
 
 
-def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False):
+def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False, allow_microtonal=False):
     raw=Path(path).read_bytes()
     if b'<!ENTITY' in raw.upper():raise ValueError('XML entities are unsupported')
     try:
@@ -192,7 +206,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                             scope=str(_int(scope))
                             if int(scope)<=0:raise ValueError('Invalid part extraction scope')
                         if scope in extraction_block:raise ValueError('Duplicate part extraction scope')
-                        relation=_transpose(tr)
+                        relation=_transpose(tr,allow_microtonal=allow_microtonal)
                         relation.update(origin='part_extraction_declaration',
                             declaration_id=f'{pid}:measure:{index}:for-part:{scope or "all"}:{len(part_extraction_metadata)+1}')
                         part_extraction_metadata.append({'part':pid,'staff':scope,'measure_index':index,'tick':at,
@@ -210,7 +224,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                             if int(staff_scope)<=0:raise ValueError('Invalid transposition staff scope')
                         if staff_scope in seen_scopes:raise ValueError('Duplicate transposition scope')
                         seen_scopes.add(staff_scope)
-                        value=_transpose(tr)
+                        value=_transpose(tr,allow_microtonal=allow_microtonal)
                         if concert_score_declared and (value['declared_chromatic'] or value['declared_diatonic'] not in (None,0)):
                             raise ValueError('Non-octave transpose in declared concert score')
                         value.update(origin='staff_declaration' if staff_scope is not None else 'part_declaration',
@@ -303,7 +317,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                             'normal_type':tm.findtext('normal-type'),
                             'normal_dots':len(tm.findall('normal-dot'))}
                     if kind=='pitched':
-                        n['written_pitch']=_pitch(node.find('pitch'))
+                        n['written_pitch']=_pitch(node.find('pitch'),allow_microtonal=allow_microtonal)
                     elif kind=='unpitched':
                         u=node.find('unpitched');n.update(display_step=u.findtext('display-step'),display_octave=u.findtext('display-octave'),
                             nominal_midi_key=inst.get('midi-unpitched_zero_based'),nominal_midi_channel=inst.get('midi-channel_zero_based'))
@@ -390,7 +404,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
             origin+=extent
         _apply_pitch_declarations(notes[part_note_start:]+grace_notes[part_grace_start:],
             sorted(transposition_declarations[part_tr_start:],key=lambda v:v['tick']),
-            sorted(part_extraction_metadata[part_ex_start:],key=lambda v:v['tick']))
+            sorted(part_extraction_metadata[part_ex_start:],key=lambda v:v['tick']),allow_microtonal=allow_microtonal)
         grids.append(grid);grid_parts.append(pid)
     if seen!=set(parts) or not grids or any(not g for g in grids):raise ValueError('Missing explicit part measure grid')
     shared=all(g==grids[0] for g in grids) and not any(m.get('staff_meter_regions') or m['signature'] is None or any(r['signature'] is None for r in m.get('meter_regions',[])) for g in grids for m in g)

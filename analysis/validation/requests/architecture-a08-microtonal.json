@@ -1,0 +1,38 @@
+{
+  "purpose": "A08: exact fractional notation projection of unchanged concert pitches and measured partials",
+  "cases": [
+    {
+      "id": "native-mte-fractional-projection",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--microtonal",
+        "--fractional-notation-projection",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary",
+        "projection.source_events",
+        "projection.preserved_concert_events",
+        "projection.fractional_written_notes",
+        "projection.fractional_concert_notes",
+        "projection.concert_and_written_roundtrips",
+        "projection.summary",
+        "projection.nominal_midi_alignment_summary"
+      ]
+    },
+    {
+      "id": "measured-clarinet-partials",
+      "args": [
+        "spectral-study",
+        "analysis/validation/projections/a08-clarinet-measured.json"
+      ],
+      "report_fields": [
+        "microtonal_tuning.partials"
+      ]
+    }
+  ]
+}

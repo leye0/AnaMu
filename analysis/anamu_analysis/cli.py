@@ -96,6 +96,8 @@ def main(argv=None):
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
+    notation.add_argument("--microtonal", action="store_true", help="Read exact fractional written pitches without 12-TET harmonic inference")
+    notation.add_argument("--fractional-notation-projection", action="store_true", help="Re-encode an existing score with fractional written and compensating concert pitches")
     notation.add_argument("--independent-grids", action="store_true", help="Read part/staff-local written grids without assuming shared bar numbers")
     notation.add_argument("--grid-projection", choices=["staff","part","unmeasured"], help="Audit a grid-only re-encoding of an existing score")
     notation.add_argument("--timed-attribute-projection", action="store_true", help="Audit a temporary timed-grid re-encoding of a suitable existing percussion score")
@@ -260,6 +262,17 @@ def main(argv=None):
             lo,hi=map(int,args.lines.split(":"))
             out=output_directory(args.out,args.repo)
             report=audit_written_ornaments(args.source,lo,hi,args.relative,args.initial_duration,args.german,out,args.midi,args.track)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "score-notation" and (args.microtonal or args.fractional_notation_projection):
+            from .microtonal_score import analyze_microtonal_score
+            from .midi_io import read_midi
+            if args.midi and args.midi_profile != "gm1":
+                raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            if args.grid_projection or args.timed_attribute_projection or args.alignment_anchor or args.discover_reference or args.discover_target or args.auto_segments:
+                raise ValueError("Use a separate route for grid/clock projections")
+            out=output_directory(args.out,args.repo)
+            report=analyze_microtonal_score(args.score,out,read_midi(args.midi,"gm1") if args.midi else None,args.fractional_notation_projection)
             write_json(out / "report.json",report)
             print(json.dumps(report["summary"],indent=2))
         elif args.command == "score-notation" and (args.independent_grids or args.grid_projection):
