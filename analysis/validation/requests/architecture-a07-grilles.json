@@ -1,0 +1,52 @@
+{
+  "purpose": "A07.c: real percussion score re-encoded at internal midpoint, unchanged events; native polyphonic and Mozart controls",
+  "cases": [
+    {
+      "id": "batterie-grille-reencodee",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-batterie-1.mid",
+        "--midi-profile",
+        "gm1",
+        "--timed-attribute-projection"
+      ],
+      "report_fields": [
+        "attribute_projection.summary",
+        "attribute_projection.source_first_measure",
+        "attribute_projection.projected_first_measure",
+        "attribute_projection.restored_second_measure",
+        "attribute_projection.timed_attributes",
+        "attribute_projection.source_midi_alignment",
+        "attribute_projection.projected_midi_alignment"
+      ]
+    },
+    {
+      "id": "mozart-transpositions-controle",
+      "args": [
+        "transposition-projection",
+        "analysis/validation/projections/a06-scoped.json"
+      ],
+      "report_fields": [
+        "summary",
+        "midi_alignment"
+      ]
+    },
+    {
+      "id": "mte-voix-controle",
+      "args": [
+        "score-notation",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+        "--midi",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "instrument_transposition.summary"
+      ]
+    }
+  ]
+}
