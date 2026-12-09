@@ -1,5 +1,5 @@
 {
-  "purpose": "A08: exact fractional notation projection of unchanged concert pitches and measured partials",
+  "purpose": "A08: exact fractional notation projection of unchanged concert pitches and measured partials; décodage direct conservé dans architecture-a08-audio.json (pré-requis FFmpeg/FFprobe)",
   "cases": [
     {
       "id": "native-mte-fractional-projection",
@@ -37,19 +37,6 @@
       ],
       "report_fields": [
         "microtonal_tuning.summary"
-      ]
-    },
-    {
-      "id": "existing-clarinet-audio",
-      "args": [
-        "audio-study",
-        "docs/courses/udem/MUS-3322X/attaque-courte-longue.mp3",
-        "--spec",
-        "analysis/validation/projections/a08-existing-clarinet-audio.json"
-      ],
-      "report_fields": [
-        "windows.short_attack_sustain.spectral_model.microtonal_tuning.summary",
-        "windows.long_attack_sustain.spectral_model.microtonal_tuning.summary"
       ]
     }
   ]

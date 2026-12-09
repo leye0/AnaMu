@@ -7,6 +7,7 @@ from .written_layout import kern_layout
 from .notated_entry_relations import scan_notated_entries
 from .grouped_entry_relations import attack_positions, select_reference, scan_grouped_entries
 from .fugal_architecture import entry_architecture
+from .fugal_coordination import coordinate_fugal_evidence
 from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
 from .imitative_voice_context import imitation_voice_context, written_affine_imitations
@@ -15,8 +16,11 @@ from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
+from .registered_exchange import observed_exchange_context
 from .companion_extent import companion_extent_context
 from .motif_companion_roles import companion_role_network, summarize_role_network
+from .motif_harmonic_context import (compare_motif_harmony, summarize_motif_harmony,
+    family_anchor_pairs, rewrite_anchor_pairs, entry_anchor_pairs, written_harmonic_inputs, frame_arrivals)
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .fragment_rewrite_cores import fragment_rewrite_cores
 from .motif_formal_extent import entry_extent_context
@@ -222,6 +226,14 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
+    exchange=observed_exchange_context(companions,result['entries'],counterpoint['vertical_consonance_context'],
+                                       counterpoint['dissonance_episodes'])
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'written_registered_exchange_context',
+        'claim_level':'conditional_structural_candidates' if exchange['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['voices.written_register_exchange'],'span_ticks':[0,features['end_tick']],
+        'observed':{k:v for k,v in exchange.items() if k!='relations'},
+        'candidate_interpretations':[exchange],
+        'not_established':['historical invertible counterpoint function','global stylistic correctness']})
     imitation=imitation_voice_context(answers,{spine:list(attack_positions(events)) for spine,events in features['spines'].items()},
                                       counterpoint['dissonance_episodes'],entries=result['entries'],companions=companions,
                                       declarations=features.get('part_declarations',[]))
@@ -250,6 +262,18 @@ def score_entry_context(features):
         'not_established':['obligatory countersubject','global invertibility','stretto or dialogue function','perceptual identity']})
     observations.append(suspension_observation(features,counterpoint))
     observations.extend(modal_section_observations(features,counterpoint))
+    articulation=next(o['candidate_interpretations'][0] for o in observations if o['kind']=='written_polyphonic_articulation')
+    coordination=coordinate_fugal_evidence(result['entries'],architecture,
+        [n for events in features['spines'].values() for group in attack_positions(events) for n in group],
+        formal_extents,counterpoint['dissonance_episodes'],role_network,articulation,
+        tonal['arrivals'] if tonal else ())
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_fugal_coordination',
+        'claim_level':'conditional_structural_candidates' if coordination['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['form.notated_entry_architecture','form.notated_arrival_context','voices.written_companion_associations'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':dict(status=coordination['status'],**coordination.get('summary',{})),
+        'candidate_interpretations':[coordination] if coordination['status']=='observed' else [],
+        'not_established':['exposition, episode or stretto function','unique thematic segmentation','acoustic continuity']})
     for basis in ('chromatic','written'):
         reduction=reduction_graphs([(spine,run) for spine,line_runs in runs.items() for run in line_runs],
             basis=basis,frames=answer_frames,metric_at=lambda tick: grid_position(tick,features['ticks_per_quarter'],signatures),
@@ -294,6 +318,20 @@ def score_entry_context(features):
             'concept_ids':['motif.notated_thematic_variants'], 'span_ticks':[0,features['end_tick']],
             'observed':summary, 'candidate_interpretations':[concordance] if concordance.get('comparison_count') else [],
             'not_established':['independent confirmation','subject identity','unique edit history','formal and harmonic function']})
+    harmony_notes,harmony_lines=written_harmonic_inputs(features['spines'])
+    harmony_sources=[('reference_answer',answers)]+[(o['kind'],r) for r,o,_ in rewrite_observations]
+    for source,report in harmony_sources:
+        pairs=entry_anchor_pairs(report) if source=='reference_answer' else rewrite_anchor_pairs(report,source)
+        harmony=compare_motif_harmony(pairs,harmony_notes,answer_frames,harmony_lines,
+            arrivals=tonal['arrivals'] if tonal is not None else (),
+            episodes=counterpoint['dissonance_episodes'],pair_arrivals=counterpoint['contrary_perfect_arrivals'],destination_horizon_ticks=features['ticks_per_quarter'])
+        observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_motif_harmonic_context',
+            'claim_level':'conditional_structural_candidates' if harmony.get('pair_count') else 'encoded_event_observation',
+            'concept_ids':['harmony.reharmonized_invariant_line'] if harmony.get('pair_count') else [],
+            'span_ticks':[0,features['end_tick']],
+            'observed':dict(summarize_motif_harmony(harmony),source=source,source_status=report['status'],axis=report.get('axis')),
+            'candidate_interpretations':[harmony] if harmony.get('pair_count') else [],
+            'not_established':harmony.get('limits',['bounded harmonic context search'])})
     return observations
 
 

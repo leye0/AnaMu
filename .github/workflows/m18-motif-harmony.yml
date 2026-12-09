@@ -1,0 +1,25 @@
+name: AnaMu - M18 motif harmonic context
+on:
+  push:
+    branches: ['agent/m18-motif-harmonic-context']
+    paths: ['.github/workflows/m18-motif-harmony.yml','analysis/validation/m18_motif_harmony.py','analysis/anamu_analysis/motif_harmonic_context.py','analysis/anamu_analysis/score_entries.py','analysis/anamu_analysis/score_motifs.py','analysis/anamu_analysis/detectors.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    name: ${{ matrix.input }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        input: ['midi','848','851','855','family']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/m18_motif_harmony.py "${{ matrix.input }}"

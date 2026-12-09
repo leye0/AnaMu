@@ -23,6 +23,8 @@ from .imitative_answers import autonomous_imitations, summarize_imitations, atta
 from .imitative_voice_context import imitation_voice_context, written_affine_imitations
 from .opening_model_extents import opening_model_extents, summarize_opening_models
 from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
+from .motif_harmonic_context import (compare_motif_harmony, summarize_motif_harmony,
+    family_anchor_pairs, rewrite_anchor_pairs, entry_anchor_pairs, written_harmonic_inputs, frame_arrivals)
 from .cadential_relations import cadential_arrivals
 
 
@@ -165,6 +167,15 @@ def score_motif_context(score):
     for free in free_cycles:
         result.append(observation('notated_free_motif_cycles',summarize_free_cycles(free),
                     [free] if free.get('series') else [],'motif.cyclic_process'))
+    harmony_notes,harmony_lines=written_harmonic_inputs(score['spines'])
+    harmony_arrivals=frame_arrivals([frames])
+    for report in reports:
+        harmony=compare_motif_harmony(family_anchor_pairs(report),harmony_notes,frames,harmony_lines,
+            arrivals=harmony_arrivals,episodes=counterpoint['dissonance_episodes'],pair_arrivals=counterpoint['contrary_perfect_arrivals'],
+            destination_horizon_ticks=score['ticks_per_quarter'])
+        result.append(observation('notated_motif_harmonic_context',
+            dict(summarize_motif_harmony(harmony),source='family',axis=report['axis'],source_status=report['status']),
+            [harmony] if harmony.get('pair_count') else [],'harmony.reharmonized_invariant_line'))
     return result
 
 

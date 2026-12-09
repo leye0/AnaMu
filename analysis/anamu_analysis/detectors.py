@@ -113,6 +113,8 @@ from .minor_context import minor_context
 from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
+from .motif_harmonic_context import (compare_motif_harmony, summarize_motif_harmony,
+    family_anchor_pairs, rewrite_anchor_pairs, entry_anchor_pairs, written_harmonic_inputs, frame_arrivals)
 from .layered_harmony import layered_harmony, midi_composite_harmony, written_composite_harmony, summarize_composite_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
@@ -966,7 +968,7 @@ def rhythmic_context(features):
                 "raw key partition on channel 9, no instrument mapping or gesture inference",
                 "shared slot is not necessarily simultaneous; ambiguous assignments excluded from statistics and pairing"]))
     for relation in structural_rhythm_observations(features):
-        concept = "rhythm.preparation_contrast" if relation["kind"] == "rhythmic_preparation_contrast" else "rhythm.measure_period_recurrence"
+        concept = "rhythm.preparation_contrast" if relation["kind"] in ("rhythmic_preparation_contrast","rhythmic_arrival_context","rhythmic_transformed_preparation") else "rhythm.measure_period_recurrence"
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
             relation["span_ticks"], limits=["literal attack profiles, not established formal functions",
                 "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
@@ -1228,6 +1230,16 @@ def motif_family_context(features):
         candidates=evidence, limits=["two-hop and longer transformations composed on common exact persistent anchor offsets",
             "chronological nonoverlapping witnesses are verified separately; no inferred causal descent",
             "strict families unchanged; singleton endpoints excluded and upstream blockages explicit"]))
+    harmony_lines={n['id']:f"track:{n['track']}:channel:{n['channel']}" for n in features['notes']}
+    for source,source_report in [('family',report),('combined',rewrites),('segmented',segmented)]:
+        anchors=family_anchor_pairs(source_report) if source=='family' else rewrite_anchor_pairs(source_report,source)
+        harmony=compare_motif_harmony(anchors,features['notes'],order_frames,harmony_lines,
+            arrivals=frame_arrivals(order_segments),episodes=episodes,destination_horizon_ticks=features['ticks_per_quarter'])
+        results.append(finding("motif_family_context","motif_harmonic_context",
+            ["harmony.reharmonized_invariant_line"] if harmony.get('pair_count') else [],
+            dict(summarize_motif_harmony(harmony),source=source,source_status=source_report['status'],axis=source_report.get('axis')),
+            [0,features['end_tick']],candidates=[harmony] if harmony.get('pair_count') else [],
+            limits=harmony.get('limits',['bounded harmonic context search'])))
     return results
 
 
@@ -1616,10 +1628,17 @@ def jazz_voicing_context(features):
     return result
 
 
+from .layer_independence import midi_layer_context
+
+
 def orchestral_texture_context(features):
     lines, excluded = monophonic_source_lines(features)
     result = []
     segments = pitched_segments(features)
+    layer_context=midi_layer_context([f for segment in segments for f in segment],features,lines)
+    result.append(finding('orchestral_texture_context','multiscale_layer_texture',
+        ['orchestration.active_texture_density','voices.independence'],layer_context,[0,features['end_tick']],
+        limits=['source layers, not perceptual voices','no acoustic salience inference']))
     for row in texture_observations(segments,features,lines):
         kind = row['kind']
         if kind == 'texture_profile':

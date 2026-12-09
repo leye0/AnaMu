@@ -539,12 +539,26 @@ def markdown_report(report):
     for observation in report["observations"]:
         row = observation["observed"]
         if observation["kind"] == "rhythmic_preparation_contrast":
-            lines.append("- Continuations identiques sur deux mesures, précédées de profils différents :")
+            lines.append(f"- Continuations identiques sur {row.get('equal_continuation_measures',2)} mesures, précédées de profils différents :")
             for item in row["occurrences"]:
                 p = item["preparation"]
                 lines.append(f"  - Arrivée au tick {item['arrival_tick']} ; attaques par demi-mesure "
                              f"{p['half_attack_counts']} ; dates distinctes {p['half_distinct_dates']} ; "
                              f"inactivité des touches avant arrivée {p['key_inactive_before_arrival_ticks']} ticks.")
+        elif observation["kind"] == "rhythmic_arrival_context":
+            lines.append(f"- Arrivée candidate au tick {row['arrival_tick']} : {row['reasons']}, "
+                         f"entrées de couches {row['entering_source_layers']}.")
+            for candidate in row["pickup_candidates"]:
+                lines.append(f"  - Levée candidate de la couche {candidate['source_layer']} : "
+                             f"{candidate['lead_ticks']} ticks avant la frontière ; notation non établie.")
+            for p in row["preparation_windows"]:
+                lines.append(f"  - Fenêtre {p['span_ticks']} : {p['attack_count']} attaques, "
+                             f"{p['distinct_dates']} dates, inactivité de touche {p['key_inactive_within_window_ticks']} ticks.")
+        elif observation["kind"] == "rhythmic_transformed_preparation":
+            lines.append(f"- Arrivées {row['arrival_ticks']} : géométrie de continuation préservée, "
+                         f"hauteurs identiques {row['same_pitch_commands']}, "
+                         f"transposition commune {row['uniform_pitched_transposition']}, "
+                         f"vélocités identiques {row['same_velocity_geometry']}.")
         elif observation["kind"] == "hypermetric_dynamic_recurrence":
             lines.append(f"- Couche {row['source_layer']} : vecteur de vélocités {row['profile']} "
                          f"toutes les {row['period_measures']} mesures ; plus fort que les attaques comparables "

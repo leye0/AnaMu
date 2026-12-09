@@ -1,6 +1,9 @@
 """Conditional preparation contrasts and recurrence above the measure."""
 from collections import defaultdict
 from .hypermeter import hypermetric_observations
+from .arrival_relations import arrival_observations
+from .tempo_relations import TempoClock
+from .tempo_observations import event_groups
 
 
 def bar_signature(notes, start):
@@ -60,17 +63,25 @@ def preparation_contrasts(region, all_notes, gates_reliable):
     for positions in groups.values():
         if len({signatures[i-1] for i in positions}) < 2:
             continue
+        # Extend the demonstrated equality up to the earliest divergent bar,
+        # next selected entry or end. Do not count beyond available evidence.
+        max_bars = min([len(region)-positions[-1]] + [b-a for a,b in zip(positions,positions[1:])])
+        equal_bars = 0
+        for offset in range(max_bars):
+            if len({signatures[i+offset] for i in positions}) != 1:
+                break
+            equal_bars += 1
         occurrences = []
         for i in positions:
             prep, ns = region[i-1]
             arrival, attacks = region[i]
             start, end = prep['span_ticks']
-            next_end = region[i+1][0]['span_ticks'][1]
+            next_end = region[i+equal_bars-1][0]['span_ticks'][1]
             occurrences.append({'arrival_tick': end, 'continuation_span_ticks': [end, next_end],
                                 'arrival_attack_ids': [n['id'] for n in attacks if n['onset_tick']==end],
-                                'continuation_attack_ids': [n['id'] for _, notes in region[i:i+2] for n in notes],
+                                'continuation_attack_ids': [n['id'] for _, notes in region[i:i+equal_bars] for n in notes],
                                 'preparation': preparation_profile(ns, start, end, all_notes, gates_reliable)})
-        yield {'kind': 'rhythmic_preparation_contrast',
+        yield {'kind': 'rhythmic_preparation_contrast', 'equal_continuation_measures':equal_bars,
                'span_ticks': [occurrences[0]['preparation']['span_ticks'][0],
                               occurrences[-1]['continuation_span_ticks'][1]],
                'occurrences': occurrences}
@@ -117,7 +128,12 @@ def recurring_measure_profiles(region, periods=(2, 3, 4)):
 
 def structural_rhythm_observations(features):
     from .percussion_relations import measure_grid, gate_evidence_available
-    for region in measure_sequences(measure_grid(features), features['notes']):
+    spans=measure_grid(features)
+    reliable=gate_evidence_available(features)
+    tempos=event_groups(features["tempo_events"],("microseconds_per_quarter",))
+    clock=TempoClock(features["ticks_per_quarter"],[(t,rs[0]["microseconds_per_quarter"]) for t,rs in tempos.items()]) if tempos is not None and features["ticks_per_quarter"]>0 else None
+    yield from arrival_observations(spans,features["notes"],clock,reliable)
+    for region in measure_sequences(spans, features['notes']):
         yield from preparation_contrasts(region, features['notes'], gate_evidence_available(features))
         yield from recurring_measure_profiles(region)
         yield from hypermetric_observations(region)
