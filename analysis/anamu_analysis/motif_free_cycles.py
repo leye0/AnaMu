@@ -35,7 +35,7 @@ def _phase_series(cycles,period):
 
 
 def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
-                      max_checks=500000,max_series=12000,max_evidence=500000,max_pairs=50000):
+                      max_checks=3000000,max_series=12000,max_evidence=500000,max_pairs=50000):
     """Find contiguous repeated pitch-order cells, allowing cyclic pitch phase.
 
     No bar or presumed motif boundary. All starting phases and sizes within
@@ -55,6 +55,8 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
     ids=[n['id'] for _,ns in runs for n in ns]
     if len(ids)!=len(set(ids)) or any(n.get(axis) is None or n.get('midi_key') is None for _,ns in runs for n in ns):
         return blocked('invalid_coordinates_or_reused_identifiers')
+    if any(n.get('release_tick') is None or n['release_tick']<=n['onset_tick'] for _,ns in runs for n in ns):
+        return blocked('invalid_key_interval')
     if any(a['onset_tick']>=b['onset_tick'] for _,ns in runs for a,b in zip(ns,ns[1:])):
         return blocked('nonpositive_attack_gap')
     rows=[]
@@ -99,7 +101,6 @@ def free_motif_cycles(runs,axis='midi_key',max_attacks=16,min_cycles=3,
                 # Direct ordered transposition may coexist with cyclic symmetry.
                 direct=[next((x['pitch_offset'] for x in c['pitch_rotation_candidates'] if x['rotation_attacks']==0),None) for c in cycles]
                 deltas=[b-a for a,b in zip(direct,direct[1:])] if None not in direct else []
-                pitch_steps=[x for x in deltas if x]
                 pitch_process=('constant_nonzero_translation' if deltas and len(set(deltas))==1 and deltas[0]
                     else 'fixed_pitch_order' if pitch_fixed else 'variable_translation' if deltas
                     else 'cyclic_pitch_order_alternatives')
