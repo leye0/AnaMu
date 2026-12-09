@@ -104,7 +104,24 @@ def implicit_stream_covers(notes,ppq,*,max_notes=64,max_edges=512,max_leap=12):
         if current and n['onset_tick']-last>ppq:runs.append(current);current=[];last=None
         current.append(n);last=n['release_tick'] if last is None else max(last,n['release_tick'])
     if current:runs.append(current)
-    return [_scope_cover(ns,ppq,max_notes,max_edges,ppq,max_leap) for ns in runs]
+    result=[]
+    for ns in runs:
+        whole=_scope_cover(ns,ppq,max_notes,max_edges,ppq,max_leap)
+        result.append(dict(whole,scope_kind='gap_delimited'))
+        if whole['status']!='blocked':continue
+        # A bounded local view is not a substitute for the blocked whole cover.
+        windows=set();active=[]
+        for i,n in enumerate(ns):
+            active=[j for j in active if ns[j]['release_tick']>n['onset_tick']]
+            if active:
+                lo=max(0,i-8);hi=min(len(ns),i+9)
+                windows.add((lo,hi))
+            active.append(i)
+        for lo,hi in sorted(windows):
+            if hi-lo<=max_notes:
+                result.append(dict(_scope_cover(ns[lo:hi],ppq,max_notes,max_edges,ppq,max_leap),
+                    scope_kind='local_overlap_window',parent_span_ticks=whole['span_ticks']))
+    return result
 
 
 def identity_context(layers,ppq,*,explicit_written=False):
