@@ -19,7 +19,7 @@ def companion_extent_context(spines, entries, associations, reduction, reference
         a,z=e['best']['span_ticks']
         if any(not a<=n['onset_tick']<n['release_tick']<=z for n in ns):continue
         eligible[i]=(e,ns,list(_windows(spines,e['line'],a,z,3)))
-    members={n['id'] for _,ns,_ in eligible.values() for n in ns}
+    members={u for e in entries if e['complete'] for u in e['best'].get('realization_note_ids',e['best']['note_ids'])}
     refs=[lookup[u][1] for u in reference_ids if u in lookup]
     def derivation(ns):
         if len(refs)!=len(reference_ids) or len(refs)<3:return None
