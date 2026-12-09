@@ -32,10 +32,12 @@ def _transpose(node):
     return transposition(chromatic,_int(diatonic) if diatonic is not None else None,octave)
 
 
-def _meter(node):
+def _meter(node, *, allow_unmeasured=False):
     """Keep the declared additive groups and their units, not inferred accents."""
     if node.find('senza-misura') is not None:
-        raise ValueError('Unmeasured notation requires a separate grid contract')
+        if not allow_unmeasured:raise ValueError('Unmeasured notation requires a separate grid contract')
+        if node.findall('beats') or node.findall('beat-type'):raise ValueError('Contradictory unmeasured signature')
+        return None,()
     children=[c for c in node if c.tag in ('beats','beat-type')]
     if not children or len(children)%2:
         raise ValueError('Incomplete time signature')
@@ -130,7 +132,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
     if not allow_navigation and (root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound'))):
         raise ValueError('Nonlinear playback navigation is unsupported')
-    parts=_parts(root);notes=[];grace_notes=[];directions=[];grids=[];divs=[];seen=set();grid_parts=[];staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[];attribute_changes=[];time_declarations=[]
+    parts=_parts(root);notes=[];grace_notes=[];directions=[];grids=[];divs=[];seen=set();grid_parts=[];staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[];attribute_changes=[];time_declarations=[];barline_events=[]
     concert_score_declared=root.find('defaults/concert-score') is not None
     for part in root.findall('part'):
         pid=part.attrib['id']
@@ -138,7 +140,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
         seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None;staff_meters={}
         part_note_start=len(notes);part_grace_start=len(grace_notes);part_tr_start=len(transposition_declarations);part_ex_start=len(part_extraction_metadata)
         for index,measure in enumerate(part.findall('measure'),1):
-            cursor=extent=Fraction(0);anchor=None;grace_anchor=None;ordinal=0
+            cursor=extent=Fraction(0);anchor=None;grace_anchor=None;ordinal=0;local_barlines=[]
             label=measure.attrib.get('number',str(index))
             inherited_divisions=divisions;inherited_meter=meter;division_changes={};meter_changes={};duration_records=[];scoped_changes={};inherited_staff_meters=dict(staff_meters)
             for node in measure:
@@ -168,12 +170,12 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                                 if int(scope)<=0:raise ValueError('Invalid staff meter scope')
                             if scope in block:raise ValueError('Duplicate time signature scope')
                             block.add(scope)
-                            value=_meter(time)
+                            value=_meter(time,allow_unmeasured=allow_independent_grids)
                             changes=meter_changes if scope is None else scoped_changes.setdefault(scope,{})
                             if cursor in changes and changes[cursor]!=value:raise ValueError('Conflicting time signatures at one position')
                             changes[cursor]=value
                             declaration={'part':pid,'measure_index':index,'tick':at,
-                                'signature':list(value[0]),'groups':[{'beats':list(b),'beat_type':u} for b,u in value[1]],
+                                'signature':list(value[0]) if value[0] is not None else None,'groups':[{'beats':list(b),'beat_type':u} for b,u in value[1]],
                                 'xml':ET.tostring(time,encoding='unicode')}
                             if allow_independent_grids:declaration['staff']=scope
                             time_declarations.append(declaration)
@@ -317,6 +319,12 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                     directions.append({'part':pid,'measure_index':index,'tick':origin+cursor+Fraction(node.findtext('offset','0'))/divisions,
                         'harmony_xml':ET.tostring(node,encoding='unicode')})
                     anchor=None
+                elif tag=='barline' and allow_independent_grids:
+                    loc=node.get('location','right')
+                    if loc not in ('left','middle','right'):raise ValueError('Unsupported barline location')
+                    local_barlines.append({'part':pid,'measure_index':index,'location':loc,
+                        'tick':cursor if loc=='middle' else None,'bar_style':node.findtext('bar-style'),
+                        'xml':ET.tostring(node,encoding='unicode')})
                 elif tag not in ('print','barline','sound','grouping','link','bookmark'):
                     raise ValueError('Unsupported measure child '+tag)
             for lo,hi,used,kind in duration_records:
@@ -335,18 +343,18 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
             if start_meter is None and not scopes:raise ValueError('Explicit meter required at measure start')
             signature,groups=start_meter if start_meter is not None else (None,())
             nominal=Fraction(4*signature[0],signature[1]) if signature is not None else None
-            if not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
+            if nominal is not None and not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
                 raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
             row={'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
                  'signature':list(signature) if signature is not None else None,'implicit':implicit}
             def region(lo,hi,value):
                 sig,group=value
-                return {'span_ticks':[origin+lo,origin+hi],'signature':list(sig),
+                return {'span_ticks':[origin+lo,origin+hi],'signature':list(sig) if sig is not None else None,
                     'groups':[{'beats':list(b),'beat_type':u} for b,u in group]}
-            if start_meter is not None and (internal or len(groups)>1 or len(groups[0][0])>1):
+            if start_meter is not None and (signature is None or internal or len(groups)>1 or len(groups[0][0])>1):
                 cuts=[Fraction(0),*internal,extent]
                 row['meter_regions']=[region(lo,hi,_at(meter_changes,inherited_meter,lo)) for lo,hi in zip(cuts,cuts[1:])]
-                row['meter_extent_status']='explicit_extent_with_internal_change' if internal else 'checked_nominal_extent'
+                row['meter_extent_status']='explicit_extent_with_internal_change' if internal else 'unmeasured_explicit_extent' if signature is None else 'checked_nominal_extent'
             if scopes:
                 def state_at(t):
                     default=inherited_meter;overrides=dict(inherited_staff_meters)
@@ -373,6 +381,11 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                     row['staff_meter_regions'][staff]=regions
                 _,staff_meters=state_at(extent)
                 row['meter_extent_status']='explicit_container_extent_not_staff_bar_proof'
+            for bar in local_barlines:
+                loc=bar['location'];local=Fraction(0) if loc=='left' else extent if loc=='right' else bar['tick']
+                if not 0<=local<=extent:raise ValueError('Barline outside container')
+                bar['tick']=origin+local
+                barline_events.append(bar)
             grid.append(row)
             origin+=extent
         _apply_pitch_declarations(notes[part_note_start:]+grace_notes[part_grace_start:],
@@ -380,13 +393,13 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
             sorted(part_extraction_metadata[part_ex_start:],key=lambda v:v['tick']))
         grids.append(grid);grid_parts.append(pid)
     if seen!=set(parts) or not grids or any(not g for g in grids):raise ValueError('Missing explicit part measure grid')
-    shared=all(g==grids[0] for g in grids) and not any(m.get('staff_meter_regions') for g in grids for m in g)
+    shared=all(g==grids[0] for g in grids) and not any(m.get('staff_meter_regions') or m['signature'] is None or any(r['signature'] is None for r in m.get('meter_regions',[])) for g in grids for m in g)
     if not shared and not allow_independent_grids:raise ValueError('Parts must have identical explicit measure grids')
     ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
             *(n['onset_tick'].denominator for n in grace_notes),
             *(t.denominator for g in grids for m in g for t in m['span_ticks']),
-            *(d['tick'].denominator for d in attribute_changes+time_declarations))
+            *(d['tick'].denominator for d in attribute_changes+time_declarations+barline_events))
     for grid in grids:
         for m in grid:
             m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
@@ -397,7 +410,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
         n['written_duration_ticks']=n['release_tick']-n['onset_tick']
     for g in grace_notes:g['onset_tick']=int(g['onset_tick']*ppq)
     for d in directions:d['tick']=int(d['tick']*ppq)
-    for d in staff_declarations+transposition_declarations+clef_declarations+part_extraction_metadata+sound_declarations+attribute_changes+time_declarations:d['tick']=int(d['tick']*ppq)
+    for d in staff_declarations+transposition_declarations+clef_declarations+part_extraction_metadata+sound_declarations+attribute_changes+time_declarations+barline_events:d['tick']=int(d['tick']*ppq)
     _ties(notes)
     result={'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
             'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0] if shared else [],'notes':notes,'grace_notes':grace_notes,'directions':directions,
@@ -405,6 +418,6 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
             'clef_declarations':clef_declarations,'part_extraction_metadata':part_extraction_metadata,'concert_score_declared':concert_score_declared,'sound_declarations':sound_declarations,'attribute_changes':attribute_changes,'time_declarations':time_declarations}
 
     if allow_independent_grids:
-        result.update(part_measures=dict(zip(grid_parts,grids)), shared_measure_grid=shared,
-                      grid_contract='part-local explicit containers on common quarter clock; no inferred staff barlines or perceptual accents')
+        result.update(part_measures=dict(zip(grid_parts,grids)), shared_measure_grid=shared, explicit_barlines=barline_events,
+                      grid_contract='part-local explicit containers and barlines on common quarter clock; unmeasured spans have no nominal meter; no inferred staff barlines or perceptual accents')
     return result

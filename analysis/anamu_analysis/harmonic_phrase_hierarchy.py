@@ -34,7 +34,7 @@ def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
         add('literal_cadential_shape',rel['candidate_tonic_pc'],rel['tonic_modes'],
             [a['span'][0],cut],cut,
             {'frame_index':rel['anchor_index'],'note_ids':a['ids']},
-            {'frame_index':rel['arrival_index'],'note_ids':b['ids']},
+            {'frame_index':rel['arrival_index'],'note_ids':b['ids'],'onset_tick':b['span'][0]},
             {'positive_pitched_inactivity_after':(rel['silence_before_next_pitched_activity_ticks'] or 0)>0,
              'grid_end':cut in bar_ends,'no_later_pitched_activity':rel['no_later_pitched_activity']},
             rel['relation'])
@@ -44,7 +44,7 @@ def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
             if not d['arrival_modes']:continue
             cut=b['span_ticks'][1]
             add('metric_projection',d['expected_target_pc'],d['arrival_modes'],
-                [a['span_ticks'][0],cut],cut,{'window_index':i},{'window_index':j},
+                [a['span_ticks'][0],cut],cut,{'window_index':i},{'window_index':j,'onset_tick':b['span_ticks'][0]},
                 {'grid_end':cut in bar_ends},d['quality'])
     irregular=reduction.get('irregular_reduction',{})
     cores={c['id']:c for context in irregular.get('contexts',[]) for c in context['candidates']}
@@ -52,7 +52,7 @@ def phrase_hierarchy(reduction, frames, phrase_roles=(), extent=None):
         c=cores[e['source_candidate_id']]; j=e['target_window_index']; b=windows[j]; d=e['relation']
         cut=b['span_ticks'][1]
         add('irregular_core_projection',d['expected_target_pc'],d['arrival_modes'],
-            [c['span_ticks'][0],cut],cut,{'core_id':c['id']},{'window_index':j},
+            [c['span_ticks'][0],cut],cut,{'core_id':c['id']},{'window_index':j,'onset_tick':b['span_ticks'][0]},
             {'grid_end':cut in bar_ends},d['quality'])
     # A literal arrival and projected arrival can overlap but have different
     # endpoints. Link rather than count them as independent confirmation.

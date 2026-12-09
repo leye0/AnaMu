@@ -18,6 +18,7 @@ from .tonal_mode_relations import tonal_mode_relations, literal_third_relations
 from .functional_units import functional_units
 from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
+from .vertical_consonance import consonance_context
 from .polyphonic_relations import rhythmic_roles, octave_exchange_runs
 from .modal_counterpoint import modal_trajectories, line_articulations, pair_runs
 from .ornament_episodes import scan_ornament_episodes, ornament_role_network
@@ -26,6 +27,7 @@ from .cp_profiles import note_against_note_runs, modal_endpoint_profile, attack_
 from .melodic_relations import cross_line_transformations
 from .motif_development import prefix_observations, cycle_observations
 from .rhythmic_process import process_observations, split_unknown_percussion_rows
+from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
 from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
@@ -111,7 +113,7 @@ from .minor_context import minor_context
 from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
 from .reharmonization import reharmonization
-from .layered_harmony import layered_harmony
+from .layered_harmony import layered_harmony, midi_composite_harmony, written_composite_harmony, summarize_composite_harmony
 from .texture_relations import texture_observations
 from .orchestral_material import reorchestration_observations
 from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
@@ -582,6 +584,12 @@ def contrapuntal_context(features):
     result = []
     notes = {n['id']: n for n in features['notes']}
     for segment in pitched_segments(features):
+        vertical=consonance_context(segment,notes)
+        if vertical.get('pair_state_count',0) or vertical['status']!='observed':
+            result.append(finding('contrapuntal_context','vertical_consonance_profiles',[],vertical,
+                [segment[0]['span'][0],segment[-1]['span'][1]],
+                limits=['chromatic key classes, not written quality','event pairs, not inferred voices',
+                        'declared comparison profiles, not style or perceptual consonance']))
         for i, current in enumerate(segment):
             if i+1 < len(segment):
                 following = segment[i+1]
@@ -964,11 +972,12 @@ def rhythmic_context(features):
                 "key inactivity is not acoustic silence", "measure recurrence is not perceived hypermeter"]))
     for relation in temporal_expression_observations(features):
         concept = {"local_spacing_contrast":"rhythm.local_spacing_contrast",
+                   "agogic_context_contrast":"rhythm.local_spacing_contrast",
                    "attack_rate_contrast":"rhythm.attack_rate_contrast",
                    "local_clock_placement_contrast":"rhythm.interlayer_timing",
                    "declared_clock_trajectory":"rhythm.metric_clock_relation"}[relation["kind"]]
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
-            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch triples or equal notated windows",
+            relation["span_ticks"], limits=["conditional correspondence of repeated local pitch groups or equal notated windows",
                 "key gate and key inactivity are not acoustic duration or silence",
                 "attack rate is not inferred tactus; perceptual accent, rubato intent and formal function not established"]))
     for relation in projection_observations(features):
@@ -1010,6 +1019,20 @@ def motif_development_context(features):
             {"status": "blocked_ambiguous_note_pairing"}, [0, features["end_tick"]]))
         return result
     lines, excluded = monophonic_source_lines(features)
+    percussion=defaultdict(list)
+    for note in features['notes']:
+        if note['channel']==9:
+            percussion[f"track:{note['track']}:channel:9:raw-key:{note['midi_key']}"].append(note)
+    cycle_runs=list(lines.items())+[(line,sorted(ns,key=lambda n:(n['onset_tick'],n['id'])))
+        for line,ns in percussion.items()
+        if all(n.get('release_tick') is not None and n['release_tick']>n['onset_tick'] for n in ns)
+        and len({n['onset_tick'] for n in ns})==len(ns)]
+    free=free_motif_cycles(cycle_runs)
+    result.append(finding('motif_development_context','free_motif_cycles',
+        ['motif.cyclic_process'] if free.get('series') else [],
+        dict(summarize_free_cycles(free),excluded_pitched_lines=excluded),
+        [0,features['end_tick']],candidates=[free] if free.get('series') else [],
+        limits=free.get('limits',['bounded search; blocked is not absence'])))
     result.append(finding("motif_development_context", "motif_prefix_scope", [],
         {"included_source_lines": sorted(lines), "excluded_source_lines": excluded,
          "search_contract": "complete measures in one meter region; within a source line; minimum three attacks"},
@@ -1556,6 +1579,11 @@ def jazz_voicing_context(features):
     for row in layered['relations']:
         concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
+    composite=midi_composite_harmony(features)
+    result.append(finding('jazz_voicing_context','composite_harmony_profile',
+        ['harmony.layered_triad_context'] if composite['relations'] else [],
+        summarize_composite_harmony(composite),[0,features['end_tick']],candidates=composite['relations'],
+        limits=composite.get('limits',['bounded source analysis'])))
     contrasts = dominant_contrasts(features)
     contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell on coattack anchors, active classes and bass concordant',
         'adjacent qualifying anchors with two pitch classes minimum, gap at most four quarters; no complete segmentation',
@@ -1717,11 +1745,20 @@ def score_notation_context(report):
         result.append(finding("score_notation_context", "notated_harmonic_context", concepts,
             dict(row,coordinate_system="score_ticks",ticks_per_quarter=score["ticks_per_quarter"]),
             candidates=row["candidates"], limits=limits))
+    composite=written_composite_harmony(score)
+    result.append(finding('score_notation_context','composite_harmony_profile',[],
+        summarize_composite_harmony(composite),[0,score['end_tick']],candidates=composite['relations'],
+        limits=composite.get('limits',['bounded source analysis'])))
     pitched = [n for n in score["notes"] if n["kind"]=="pitched"]
     pitched_by_id = {n["id"]:n for n in pitched}
     reduction_frames = [dict(f,ids=f["note_ids"],
         line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
         if f.get("lines") is not None else None) for f in report["pitched_frames"]]
+    for row in tonal_region_paths(reduction_frames,score["ticks_per_quarter"]):
+        result.append(finding("score_notation_context","written_tonal_installation_comparison",
+            ["harmony.tonal_installation_evidence","harmony.modulation"],row,row["span_ticks"],candidates=[row],
+            limits=["literal concert-pitch frames; candidate arrivals and centers, not certified regions",
+                    "no score/MIDI time alignment assumed"]))
     result.extend(_register_continuity_finding("score_notation_context",
         "form.written_harmonic_register_continuity", reduction_frames,
         score["ticks_per_quarter"],"score_ticks",score["notes"]))

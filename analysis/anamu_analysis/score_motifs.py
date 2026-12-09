@@ -20,7 +20,9 @@ from .motif_boundary_context import boundary_spans, boundary_extent_context, sum
 from .score_tonal_context import written_frames
 from .grouped_entry_relations import attack_positions
 from .imitative_answers import autonomous_imitations, summarize_imitations, attach_arrival_context
+from .imitative_voice_context import imitation_voice_context, written_affine_imitations
 from .opening_model_extents import opening_model_extents, summarize_opening_models
+from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
 from .cadential_relations import cadential_arrivals
 
 
@@ -44,6 +46,11 @@ def score_motif_context(score):
                 'not_established':['subject boundaries','formal function','causal thematic descent',
                                    'perceptual identity','acoustic continuity']}
     result=[]
+    for axis in ('midi_key','diatonic_index'):
+        free=free_motif_cycles(runs,axis)
+        # Append later to preserve existing positional summary indices.
+        if axis=='midi_key': free_cycles=[free]
+        else: free_cycles.append(free)
     for report in reports:
         result.append(observation('notated_motif_families',_summary(report),
                       [report] if report.get('families') else []))
@@ -141,6 +148,13 @@ def score_motif_context(score):
     positions={line:list(attack_positions(events)) for line,events in score['spines'].items()}
     imitation=autonomous_imitations(positions,frames=frames)
     attach_arrival_context(imitation,frames,cadential_arrivals(frames))
+    voice_context=imitation_voice_context(imitation,positions,counterpoint['dissonance_episodes'],declarations=score.get('part_declarations',[]))
+    affine=written_affine_imitations(score['spines'])
+    result.append(observation('written_autonomous_imitative_voice_context',
+                  {'comparison_count':voice_context['comparison_count'],'counts':voice_context['counts'],
+                   'lines':voice_context['lines'],'affine_status':affine['status'],'affine_counts':affine.get('counts',{})},
+                  [dict(voice_context,affine=affine)] if voice_context['comparisons'] or affine['relations'] else [],
+                  'motif.notated_entry_variants'))
     result.append(observation('notated_autonomous_imitations',summarize_imitations(imitation),
                   [imitation] if imitation.get('relations') else [],'motif.notated_entry_variants'))
     opening=opening_model_extents(positions,minimum=6,head_limit=4,
@@ -148,6 +162,9 @@ def score_motif_context(score):
         bar_ticks=[r['tick'] for r in score.get('barlines',[])])
     result.append(observation('notated_opening_model_extents',summarize_opening_models(opening),
                   [opening] if opening.get('models') else [],'motif.opening_extent_alternatives'))
+    for free in free_cycles:
+        result.append(observation('notated_free_motif_cycles',summarize_free_cycles(free),
+                    [free] if free.get('series') else [],'motif.cyclic_process'))
     return result
 
 
@@ -183,4 +200,5 @@ def analyse_score_motifs(path,min_attacks=4,max_attacks=32,rewrite_reference_sli
                        'combined_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_combined_rewrites'},
                        'segmented_rewrites':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_segmented_rewrites'},
                        'motif_reduction_alternatives':{o['observed']['basis']:o['observed'] for o in observations if o['kind']=='notated_motif_reduction_alternatives'},
+                       'free_motif_cycles':{o['observed']['axis']:o['observed'] for o in observations if o['kind']=='notated_free_motif_cycles'},
                        'complete_piece_analysis':False}}

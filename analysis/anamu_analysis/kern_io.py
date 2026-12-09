@@ -10,7 +10,7 @@ import re
 from hashlib import sha256
 
 
-TOKEN = re.compile(r'^\(*\[?y*(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
+TOKEN = re.compile(r'^[{(]*\[?y*(\d+)(?:%(\d+))?(\.*)x*(r|[A-Ga-g]+)([#n-]*)')
 METER = re.compile(r'^\*M([1-9]\d*)/([1-9]\d*)(?:%([1-9]\d*))?$')
 
 
@@ -58,6 +58,13 @@ def read_kern(path: Path, ppq=480):
             if len(set(ticks))==1:
                 sections.append({'tick':ticks[0],'label':line.split(':',1)[1].strip(),'source_row':row})
         if not line or line.startswith('!'):
+            if line.startswith('!') and not line.startswith('!!') and voices is not None and branch is None:
+                comments=line.split('\t')
+                if len(comments)==len(voices):
+                    for i,comment in enumerate(comments):
+                        if comment.startswith('!LO:TX:') and 'canon' in comment.casefold():
+                            part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],
+                                'source_row':row,'kind':'canon_annotation','source_token':comment})
             continue
         fields = line.split('\t')
         if voices is None:
@@ -132,6 +139,13 @@ def read_kern(path: Path, ppq=480):
                     part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
                                               'kind':'part_name' if field.startswith('*I"') else 'clef' if field.startswith('*clef') else 'key_signature',
                                               'source_token':field})
+                if field.startswith(('*met(', '*rscale:')):
+                    part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
+                        'kind':'mensuration_sign' if field.startswith('*met(') else 'editorial_rscale',
+                        'source_token':field})
+                if re.fullmatch(r'\*[a-gA-G][#-]*:', field):
+                    part_declarations.append({'line':f'spine:{i+1}','tick':ticks[i],'source_row':row,
+                                              'kind':'encoded_key_designation','source_token':field})
                 staff = re.fullmatch(r'\*staff(\d+)', field)
                 if staff:
                     staff_labels[i] = staff[1]
@@ -172,7 +186,9 @@ def read_kern(path: Path, ppq=480):
                     'release_tick': release, 'attack': key is not None and not continuation,
                     'tie_chain_id': None if key is None else f'{address}:row:{root}{suffix}',
                     'source_row': row, 'source_column': columns[i]+1, 'staff': staff_labels[i],
-                    'midi_key': key, 'diatonic_index': degree})
+                    'midi_key': key, 'diatonic_index': degree,
+                    'phrase_start_marks': token.count('{'), 'phrase_end_marks': token.count('}'),
+                    'fermata_mark': ';' in token})
             if len(tokens)>1:
                 if any(p[1] is None for p in parsed):
                     raise ValueError('Rest mixed with chord at row '+str(row))

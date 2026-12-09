@@ -1,0 +1,44 @@
+{
+  "purpose": "H22 : superpositions triadiques, enrichissement et mouvements indépendants candidats sur répertoire existant ; seconde exécution ciblée sur arrangements AR-331 et AR-340 et étude CM-371, présélection par événements MIDI, sans nouvelle musique ; troisième passe : tenue de la même couche à travers une courte articulation et contrôle exact des guides du noyau",
+  "cases": [
+    {
+      "id": "ar331",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-331/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.composite_harmony_profiles"
+      ]
+    },
+    {
+      "id": "ar340",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-340/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.composite_harmony_profiles"
+      ]
+    },
+    {
+      "id": "ar201",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.composite_harmony_profiles"
+      ]
+    }
+  ]
+}

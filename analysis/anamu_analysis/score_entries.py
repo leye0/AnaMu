@@ -9,11 +9,14 @@ from .grouped_entry_relations import attack_positions, select_reference, scan_gr
 from .fugal_architecture import entry_architecture
 from .score_tonal_context import score_arrival_context, written_frames
 from .imitative_answers import reference_answers, summarize_imitations, attach_arrival_context
+from .imitative_voice_context import imitation_voice_context, written_affine_imitations
 from .cadential_relations import cadential_arrivals
 from .score_counterpoint import score_counterpoint_context
 from .score_counterpoint_report import suspension_observation, _written_metric_signatures, modal_section_observations
 from .contrapuntal_relations import grid_position
 from .score_companions import written_companion_associations
+from .companion_extent import companion_extent_context
+from .motif_companion_roles import companion_role_network, summarize_role_network
 from .fragment_lineage import scan_fragments, attach_arrivals
 from .fragment_rewrite_cores import fragment_rewrite_cores
 from .motif_formal_extent import entry_extent_context
@@ -219,6 +222,32 @@ def score_entry_context(features):
         'not_established':['independent countersubject','historical invertible counterpoint function',
             'whole-texture consonance or dissonance','global contrapuntal correctness',
             'ornament equivalence','acoustic continuity','exhaustive association search']})
+    imitation=imitation_voice_context(answers,{spine:list(attack_positions(events)) for spine,events in features['spines'].items()},
+                                      counterpoint['dissonance_episodes'],entries=result['entries'],companions=companions,
+                                      declarations=features.get('part_declarations',[]))
+    affine=written_affine_imitations(features['spines'])
+    observations.append({'detector':'score_entry_context','detector_version':1,
+        'kind':'written_imitative_voice_context','claim_level':'conditional_structural_candidates',
+        'concept_ids':['motif.notated_entry_variants','voices.written_companion_associations','voices.written_dissonance_trajectories'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{'comparison_count':imitation['comparison_count'],'counts':imitation['counts'],
+                    'lines':imitation['lines'],'affine_status':affine['status'],'affine_counts':affine.get('counts',{})},
+        'candidate_interpretations':[dict(imitation,affine=affine)],
+        'not_established':['global key','unique subject or historical answer function','independent countersubject','perceptual voice identity']})
+    role_network=companion_role_network(result['entries'],companions,
+        [n for events in features['spines'].values() for group in attack_positions(events) for n in group],
+        episodes=counterpoint['dissonance_episodes'],
+        fragment_reports=[(i,o['candidate_interpretations'][0]) for i,o in enumerate(observations)
+                          if o['kind'] in ('notated_fragment_lineage','notated_written_fragment_lineage')])
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'notated_companion_role_network',
+        'claim_level':'conditional_structural_candidates' if role_network['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['voices.written_companion_associations','voices.written_register_exchange'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':dict(summarize_role_network(role_network),entry_observation_index=0,
+                       companion_observation_index=next(i for i,o in enumerate(observations) if o['kind']=='written_companion_associations'),
+                       counterpoint_observation_index=next(i for i,o in enumerate(observations) if o['kind']=='written_counterpoint_in_entry_context')),
+        'candidate_interpretations':[role_network] if role_network['status']=='observed' else [],
+        'not_established':['obligatory countersubject','global invertibility','stretto or dialogue function','perceptual identity']})
     observations.append(suspension_observation(features,counterpoint))
     observations.extend(modal_section_observations(features,counterpoint))
     for basis in ('chromatic','written'):
@@ -236,6 +265,14 @@ def score_entry_context(features):
             'span_ticks':[0,features['end_tick']],'observed':summarize_reduction(reduction),
             'candidate_interpretations':[reduction] if reduction.get('graphs') else [],
             'not_established':['structural hierarchy','thematic identity','harmonic function','perceived accent']})
+    extent=companion_extent_context(features['spines'],result['entries'],companions,reduction,result['reference_note_ids'])
+    observations.append({'detector':'score_entry_context','detector_version':1,'kind':'written_companion_extent_and_variants',
+        'claim_level':'conditional_structural_candidates' if extent['status']=='observed' else 'encoded_event_observation',
+        'concept_ids':['voices.written_companion_associations'],
+        'span_ticks':[0,features['end_tick']],
+        'observed':{k:v for k,v in extent.items() if k not in ('occurrences','variants')},
+        'candidate_interpretations':[extent] if extent['status']=='observed' else [],
+        'not_established':['full historical countersubject boundaries','obligatory function','unique reduction or ornament interpretation']})
     indexed_rewrites=[(i,report) for i,o in enumerate(observations) for report,obs,_ in rewrite_observations if o is obs]
     if thematic:
         cores=fragment_rewrite_cores(indexed_rewrites,result['entries'],
@@ -346,6 +383,7 @@ def analyse_score_entries(path: Path, reference_spine: str, reference_attacks: i
                                for a in r['associations']).items()))
                            } for o in observations if o['kind']=='written_companion_associations'
                              for r in o['candidate_interpretations']),
+                       'companion_role_network':next(o['observed'] for o in observations if o['kind']=='notated_companion_role_network'),
                        'four_phase_suspensions':next(o['observed'] for o in observations
                            if o['kind']=='written_four_phase_suspensions'),
                        'complete_piece_analysis':False}}

@@ -18,7 +18,8 @@
         "projection.summary",
         "projection.event_multiset",
         "projection.first_containers",
-        "projection.midi_alignment_summary"
+        "projection.midi_alignment_summary",
+        "projection.metric_address_status_counts"
       ]
     },
     {
@@ -33,7 +34,8 @@
         "summary",
         "projection.summary",
         "projection.event_multiset",
-        "projection.first_containers"
+        "projection.first_containers",
+        "projection.metric_address_status_counts"
       ]
     },
     {
@@ -48,6 +50,22 @@
       ],
       "report_fields": [
         "midi_alignment.correspondence_summary"
+      ]
+    },
+    {
+      "id": "unmeasured-percussion",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--grid-projection",
+        "unmeasured"
+      ],
+      "report_fields": [
+        "summary",
+        "projection.summary",
+        "projection.event_multiset",
+        "projection.first_containers",
+        "projection.metric_address_status_counts"
       ]
     }
   ]

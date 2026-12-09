@@ -97,7 +97,7 @@ def main(argv=None):
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
     notation.add_argument("--independent-grids", action="store_true", help="Read part/staff-local written grids without assuming shared bar numbers")
-    notation.add_argument("--grid-projection", choices=["staff","part"], help="Audit a grid-only re-encoding of an existing score")
+    notation.add_argument("--grid-projection", choices=["staff","part","unmeasured"], help="Audit a grid-only re-encoding of an existing score")
     notation.add_argument("--timed-attribute-projection", action="store_true", help="Audit a temporary timed-grid re-encoding of a suitable existing percussion score")
     notation.add_argument("--midi-profile", choices=["gm1"])
     notation.add_argument("--attack-tolerance", default="1/16", help="Conditional symmetric attack window in quarter notes (fraction)")

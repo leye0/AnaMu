@@ -72,6 +72,11 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         raw=Path(harmonic_intent).read_bytes()
         intent_report=evaluate_harmonic_intent(observations,execution,json.loads(raw),features["end_tick"],profile)
         intent_report["spec_sha256"]=sha256(raw)
+    from .harmonic_overview import harmonic_overview, summarize_overview
+    overviews=[harmonic_overview(observations,features["end_tick"],features["ticks_per_quarter"])]
+    if score_notation:
+        score=score_notation["score"]
+        overviews.append(harmonic_overview(observations,score["end_tick"],score["ticks_per_quarter"],"score_ticks"))
     by_detector = {d["id"]: d for d in execution}
     counts = Counter(c for observation in observations for c in observation["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
@@ -113,7 +118,10 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "harmonic_intent": intent_report,
+        "harmonic_overviews": overviews,
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
+            "harmonic_overviews": [summarize_overview(r) for r in overviews],
+            "composite_harmony_profiles": [o["observed"] for o in observations if o["kind"]=="composite_harmony_profile"],
             "harmonic_intent_status": intent_report["status_counts"] if intent_report else None,
             "literal_third_relations": [o["observed"] for o in observations if o["kind"]=="literal_third_relations"],
             "third_related_centers": [{"reference":o["observed"]["reference_center"],"destination":o["observed"]["destination_center"],"relation":o["observed"]["third_related_centers"],"continuation":o["observed"]["continuation_evidence"],"span_ticks":o["span_ticks"]} for o in observations if o["kind"]=="tonal_installation_comparison" and o["observed"].get("third_related_centers")],
@@ -499,6 +507,18 @@ def markdown_report(report):
                 o = item["occurrence"]
                 lines.append(f"  - Tick {o['target_tick']} : {o['before_ticks']}/{o['after_ticks']}/{o['gate_ticks']} "
                              f"ticks, vélocité {o['velocity']} ; axes modifiés {item['changed_axes']}.")
+        elif observation["kind"] == "agogic_context_contrast":
+            ref = row["reference"]
+            lines.append(f"- Couche {row['source_layer']}, groupes {row['pitch_groups']}, cible {ref['target_tick']} : "
+                         f"intervalles avant/après {ref['before_us']}/{ref['after_us']} µs, "
+                         f"touches déjà tenues {len(ref['source_held_note_ids'])}, "
+                         f"classes actives {ref['active_pitch_classes']}.")
+            for item in row["contrasts"]:
+                o = item["occurrence"]
+                lines.append(f"  - Tick {o['target_tick']} : axes {item['changed_axes']}, "
+                             f"horloge interne {item['clock_boundary_in_either_context']}, "
+                             f"inactivité de touche avant prochaine attaque {o['source_inactive_before_next_us']} µs ; "
+                             f"accent perçu non établi.")
         elif observation["kind"] == "local_clock_placement_contrast":
             lines.append(f"- Mesures {row['reference_span_ticks']} → {row['current_span_ticks']} : "
                          f"écart de durée {row['duration_delta_us']} µs ; comparaison conditionnelle de groupes de hauteurs.")
@@ -525,6 +545,23 @@ def markdown_report(report):
                 lines.append(f"  - Arrivée au tick {item['arrival_tick']} ; attaques par demi-mesure "
                              f"{p['half_attack_counts']} ; dates distinctes {p['half_distinct_dates']} ; "
                              f"inactivité des touches avant arrivée {p['key_inactive_before_arrival_ticks']} ticks.")
+        elif observation["kind"] == "hypermetric_dynamic_recurrence":
+            lines.append(f"- Couche {row['source_layer']} : vecteur de vélocités {row['profile']} "
+                         f"toutes les {row['period_measures']} mesures ; plus fort que les attaques comparables "
+                         f"{row['strictly_stronger_than_comparable']}, sans inférence d'accent perçu.")
+        elif observation["kind"] == "hypermetric_grouping_change":
+            lines.append(f"- Couche {row['source_layer']} : intervalles entre retours de profil "
+                         f"{row['successive_gaps_measures']} mesures ; changement répété "
+                         f"{row['sustained_period_change']}, frontière de phrase non établie.")
+        elif observation["kind"] == "hypermetric_section_contrast":
+            lines.append(f"- Couche {row['source_layer']} : périodes {row['periods_measures']} et phases locales "
+                         f"{row['section_relative_phases_measures']} de part et d'autre de mesures sans attaque "
+                         f"{row['empty_attack_measure_indices']} ; continuité non établie.")
+        elif observation["kind"] == "hypermetric_competing_groupings":
+            lines.append(f"- Couches {row['first']['source_layer']} / {row['second']['source_layer']} : "
+                         f"périodes {row['periods_measures']} mesures, phases {row['phase_offsets_measures']}, "
+                         f"rencontres observées (indices zéro) {row['observed_meetings']}, "
+                         f"retour commun théorique {row['phase_repeat_measures']} mesures.")
         elif observation["kind"] == "measure_period_recurrence":
             starts = [o["measure_span_ticks"][0] for o in row["occurrences"]]
             lines.append(f"- Couche {row['source_layer']} : profil de dates récurrent toutes les "

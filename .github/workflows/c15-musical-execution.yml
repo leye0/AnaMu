@@ -1,0 +1,20 @@
+name: AnaMu - C15 contrapuntal hierarchy musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c15-*']
+    paths: ['.github/workflows/c15-musical-execution.yml','analysis/validation/c15_native.py','analysis/anamu_analysis/contrapuntal_hierarchy.py','analysis/anamu_analysis/score_counterpoint.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c15_native.py

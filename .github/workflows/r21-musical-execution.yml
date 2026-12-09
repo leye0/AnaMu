@@ -1,0 +1,25 @@
+name: AnaMu - R21 musical execution
+on:
+  push:
+    branches: ['agent/rythme-r21-closure']
+    paths: ['.github/workflows/r21-musical-execution.yml', 'analysis/validation/r21_native.py', 'analysis/anamu_analysis/agogic_relations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r21_native.py
+      - run: |
+          python -m anamu_analysis analyse docs/courses/berklee/COND-217/avant-apres-la-meme-attaque.mid --midi-profile gm1 --out /tmp/r21
+          python -m anamu_analysis analyse docs/courses/berklee/COND-217/rubato-tempo-voix.mid --midi-profile gm1 --out /tmp/r21-clock
+          grep -A 10 '## Espacement local, tenue et débit rythmique' /tmp/r21/report.md
+          grep -A 10 '## Espacement local, tenue et débit rythmique' /tmp/r21-clock/report.md
