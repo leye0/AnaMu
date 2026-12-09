@@ -57,11 +57,22 @@ def continuous_layer_context(frames,notes,attacks,span,ppq,*,layer_key=layer_id)
             transitions.append({'tick':a,'kind':kind,'before_ids':previous['note_ids'],'after_ids':r['note_ids'],
                                 'entered_layers':sorted(new-old),'exited_layers':sorted(old-new)})
         previous=r
-    fi=0
+    fi=0;attack_samples=[];attack_transitions=[]
     for t in sorted(dates):
         while fi<len(trajectory) and trajectory[fi]['span_ticks'][1]<=t:fi+=1
         if fi<len(trajectory) and trajectory[fi]['span_ticks'][0]<=t<trajectory[fi]['span_ticks'][1]:
             r=trajectory[fi];attack_density[len(r['layers'])]+=1;attack_ambitus[r['ambitus']]+=1
+            sample=dict(r,tick=t,attacking_layers=sorted(dates[t]),frame_index=fi)
+            if attack_samples:
+                p=attack_samples[-1]
+                silence=sum(max(0,y['span_ticks'][0]-x['span_ticks'][1]) for x,y in zip(trajectory[p['frame_index']:fi+1],trajectory[p['frame_index']+1:fi+1]))
+                kind=('inventory_change' if p['layers']!=sample['layers'] else
+                      'extremal_owner_change' if p['lowest_layers']!=sample['lowest_layers'] or p['highest_layers']!=sample['highest_layers'] else
+                      'envelope_change' if p['registered_range']!=sample['registered_range'] else
+                      'internal_collection_change' if p['pitch_classes']!=sample['pitch_classes'] else 'unchanged_envelope_and_collection')
+                attack_transitions.append(dict(from_tick=p['tick'],to_tick=t,kind=kind,silence_between_ticks=silence,
+                    before_ids=p['note_ids'],after_ids=sample['note_ids']))
+            attack_samples.append(sample)
     # Same exact-date and coarse-grid comparison per four-quarter window and globally.
     windows=[]
     for a in range(lo,hi,4*ppq):
@@ -71,6 +82,8 @@ def continuous_layer_context(frames,notes,attacks,span,ppq,*,layer_key=layer_id)
     return {'status':'observed','span_ticks':list(span),'continuous_profile':profile,
             'continuous_ambitus_ticks':dict(continuous_ambitus),'attack_sampled_layer_counts':dict(attack_density),
             'attack_sampled_ambitus_counts':dict(attack_ambitus),'trajectory':trajectory,'transitions':transitions,
+            'attack_samples':attack_samples,'attack_transitions':attack_transitions,
+            'attack_transition_counts':dict(Counter(r['kind'] for r in attack_transitions)),
             'transition_counts':dict(Counter(r['kind'] for r in transitions)),
             'whole_span_rhythm_pairs':_rhythm_pairs(attacks,lo,hi,ppq),'local_rhythm_windows':windows,
             'limits':['source layers, not inferred perceptual streams','coarse bins depend on declared origin and scale',
