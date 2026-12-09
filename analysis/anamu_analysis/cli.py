@@ -41,6 +41,9 @@ def main(argv=None):
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
+    intent = commands.add_parser("counterpoint-compare", help="Compare existing declared contrapuntal realizations without generating music")
+    intent.add_argument("spec", type=Path)
+    intent.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/counterpoint-compare")
     counterpoint = commands.add_parser("score-counterpoint", help="Analyse written counterpoint and suspension trajectories without a selected theme")
     counterpoint.add_argument("score", type=Path)
     counterpoint.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-counterpoint")
@@ -320,6 +323,12 @@ def main(argv=None):
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        elif args.command == "counterpoint-compare":
+            from .counterpoint_intent import compare_realizations_under_intent
+            report = compare_realizations_under_intent(json.loads(args.spec.read_text(encoding="utf-8")),args.spec.resolve().parent)
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
         elif args.command == "score-counterpoint":
             from .score_counterpoint_report import analyse_counterpoint_score
             report = analyse_counterpoint_score(args.score)
