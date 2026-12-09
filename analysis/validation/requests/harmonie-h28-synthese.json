@@ -1,0 +1,85 @@
+{
+  "purpose": "H28 — synthèse de l'étendue complète, liens des arrivées/formules/régions, coordonnées séparées ; entrées existantes",
+  "cases": [
+    {
+      "id": "hr112",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-112/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    },
+    {
+      "id": "cm212",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    },
+    {
+      "id": "cm211",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    },
+    {
+      "id": "handel",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1313-LaGloriaSola/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    },
+    {
+      "id": "rameau",
+      "args": [
+        "analyse",
+        "corpus/opera/items/mutopia-1035-lesFetesDeRamire-35/score.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    },
+    {
+      "id": "ar331",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-331/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.harmonic_overviews"
+      ]
+    }
+  ]
+}
