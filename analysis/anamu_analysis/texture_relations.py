@@ -9,7 +9,7 @@ def layer_id(note):
     return f"track:{note['track']}:channel:{note['channel']}"
 
 
-def texture_profile(frames, notes, span):
+def texture_profile(frames, notes, span, *, layer_key=layer_id):
     """Integrate simultaneous geometry over one explicit span, including silence.
 
     Frames are disjoint half-open active-key intervals with original note IDs.
@@ -29,7 +29,7 @@ def texture_profile(frames, notes, span):
         groups = defaultdict(list)
         for uid in frame['ids']:
             n = notes[uid]
-            groups[layer_id(n)].append(n)
+            groups[layer_key(n)].append(n)
         keys = [n['midi_key'] for group in groups.values() for n in group]
         activity += dt
         for name,count in zip(hist, (len(groups),len(keys),len(set(keys)),len({k%12 for k in keys}))):
