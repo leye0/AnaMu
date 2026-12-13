@@ -6,7 +6,7 @@ from math import gcd
 from .tempo_relations import rational
 
 
-def density_profile(notes, start, end, clock, ppq, held=()):
+def density_profile(notes, start, end, clock, ppq, held=None):
     """Half-open attack window; optional reliable intersecting key intervals."""
     if end<=start or ppq<=0:
         raise ValueError("positive window and PPQ required")
@@ -23,7 +23,7 @@ def density_profile(notes, start, end, clock, ppq, held=()):
         by_layer.append({"source_layer":list(key),"attack_count":len(ns),"distinct_dates":len(d),
                          "attacks_per_quarter":rate(len(ns)),"dates_per_quarter":rate(len(d)),
                          "attacks_per_second":physical(len(ns)),"dates_per_second":physical(len(d)),
-                         "relative_dates_ticks":d})
+                         "relative_dates_ticks":d,"date_multiplicities":sorted(Counter(n["onset_tick"]-start for n in ns).items())})
     # Exact GCD with the quarter and window anchor describes lattice
     # compatibility only, not a chosen subdivision or minimum notated value.
     unit=ppq
@@ -41,6 +41,7 @@ def density_profile(notes, start, end, clock, ppq, held=()):
             prev=t; active+=delta
         hist[active]+=end-prev
         occupancy={"mean_active_keys":rational(Fraction(sum(k*v for k,v in hist.items()),end-start)),
+                   "mean_basis":"nominal_ticks",
                    "max_active_keys":max((k for k,v in hist.items() if v),default=0),
                    "key_inactive_ticks":hist[0]}
     return {"span_ticks":[start,end],"quarters":rational(quarters),
@@ -48,7 +49,8 @@ def density_profile(notes, start, end, clock, ppq, held=()):
             "attack_count":len(notes),"distinct_dates":len(dates),
             "simultaneous_dates":sum(v>1 for v in dates.values()),
             "multiplicity_histogram":sorted(Counter(dates.values()).items()),
-            "relative_dates_ticks":sorted(dates),"attacks_per_quarter":rate(len(notes)),
+            "relative_dates_ticks":sorted(dates),"date_multiplicities":sorted(dates.items()),
+            "attack_note_ids":[n["id"] for n in notes],"attacks_per_quarter":rate(len(notes)),
             "dates_per_quarter":rate(len(dates)),"attacks_per_second":physical(len(notes)),
             "dates_per_second":physical(len(dates)),
             "compatible_quarter_grid_ticks":unit if len(dates)>=2 else None,
@@ -65,7 +67,7 @@ def compare_density(a,b):
     same_count=a["attack_count"]==b["attack_count"]
     same_clock=a["duration_us"]==b["duration_us"] if a["duration_us"] is not None and b["duration_us"] is not None else None
     flags=[]
-    if same_dates and not same_count: flags.append("multiplicity_change_same_dates")
+    if same_dates and a["date_multiplicities"]!=b["date_multiplicities"]: flags.append("multiplicity_change_same_dates")
     if same_count and any(changes.values()): flags.append("redistribution_same_attack_count")
     if same_count and a["distinct_dates"]!=b["distinct_dates"]: flags.append("date_count_change_same_attack_count")
     if same_dates and same_count and same_clock is False: flags.append("physical_rate_change_same_nominal_density")
@@ -73,8 +75,8 @@ def compare_density(a,b):
     if a["attack_count"]!=b["attack_count"]: flags.append("attack_density_change")
     if not same_dates and a["distinct_dates"]==b["distinct_dates"]: flags.append("date_redistribution_same_date_count")
     if same_dates and same_count:
-        old_geometry={tuple(l["source_layer"]):l["relative_dates_ticks"] for l in a["layers"]}
-        new_geometry={tuple(l["source_layer"]):l["relative_dates_ticks"] for l in b["layers"]}
+        old_geometry={tuple(l["source_layer"]):l["date_multiplicities"] for l in a["layers"]}
+        new_geometry={tuple(l["source_layer"]):l["date_multiplicities"] for l in b["layers"]}
         if old_geometry!=new_geometry: flags.append("source_redistribution_same_union_and_count")
     if a["key_occupancy"] is not None and b["key_occupancy"] is not None and a["key_occupancy"]!=b["key_occupancy"]:
         flags.append("key_occupancy_change")
