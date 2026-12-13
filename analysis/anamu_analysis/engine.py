@@ -528,6 +528,16 @@ def markdown_report(report):
         elif observation["kind"] == "declared_clock_trajectory":
             lines.append(f"- {row['span_ticks']} : {row['change_count']} changements de tempo successifs, "
                          f"{row['direction']}, sans déduction d'une courbe continue.")
+        elif observation["kind"] == "multiscale_density_profile":
+            lines.append(f"- Région {row['span_ticks']} : densité multi-échelle, sans déduction de battue ou de saillance.")
+            for scale, curve in row["scales"].items():
+                windows = curve["windows"]
+                if not windows:
+                    continue
+                counts = [w["attack_count"] for w in windows]
+                dates = [w["distinct_dates"] for w in windows]
+                lines.append(f"  - {scale} : {len(windows)} fenêtres, attaques {min(counts)}–{max(counts)}, "
+                             f"dates {min(dates)}–{max(dates)}, {len(curve['adjacent_changes'])} contrastes adjacents.")
         elif observation["kind"] == "attack_rate_contrast":
             lines.append(f"- Fenêtres {row['before_span_ticks']} et {row['after_span_ticks']} : "
                          f"rapport de durée {row['window_duration_ratio']}.")
