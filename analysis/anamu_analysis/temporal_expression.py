@@ -5,6 +5,7 @@ from .tempo_relations import TempoClock, rational, clock_span_profile
 from .percussion_relations import measure_grid, gate_evidence_available
 from .tempo_observations import event_groups
 from .agogic_relations import agogic_observations
+from .density_relations import density_observations
 
 
 def spacing_contrasts(spans, notes, clock, gates_reliable):
@@ -129,11 +130,15 @@ def compare_rates(a,b):
 
 def temporal_expression_observations(features):
     tempos = event_groups(features['tempo_events'], ('microseconds_per_quarter',))
-    if tempos is None or features['ticks_per_quarter'] <= 0:
+    if features['ticks_per_quarter'] <= 0:
+        return
+    if tempos is None:
+        yield from density_observations(measure_grid(features),features['notes'],None,features['ticks_per_quarter'],gate_evidence_available(features))
         return
     clock = TempoClock(features['ticks_per_quarter'], [(t,rows[0]['microseconds_per_quarter']) for t,rows in tempos.items()])
     spans = measure_grid(features)
     reliable = gate_evidence_available(features)
+    yield from density_observations(spans,features['notes'],clock,features['ticks_per_quarter'],reliable)
     yield from spacing_contrasts(spans,features['notes'],clock,reliable)
     if reliable:
         yield from agogic_observations(spans,features['notes'],clock)

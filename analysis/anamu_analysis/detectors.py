@@ -982,6 +982,7 @@ def rhythmic_context(features):
         concept = {"local_spacing_contrast":"rhythm.local_spacing_contrast",
                    "agogic_context_contrast":"rhythm.local_spacing_contrast",
                    "attack_rate_contrast":"rhythm.attack_rate_contrast",
+                   "multiscale_density_profile":"rhythm.attack_rate_contrast",
                    "local_clock_placement_contrast":"rhythm.interlayer_timing",
                    "declared_clock_trajectory":"rhythm.metric_clock_relation"}[relation["kind"]]
         result.append(finding("rhythmic_context", relation["kind"], [concept], relation,
