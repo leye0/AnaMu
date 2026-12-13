@@ -4,7 +4,6 @@ from fractions import Fraction
 from bisect import bisect_left
 from math import gcd
 from .tempo_relations import rational
-from .percussion_relations import source_layer
 
 
 def density_profile(notes, start, end, clock, ppq, held=()):
@@ -13,7 +12,7 @@ def density_profile(notes, start, end, clock, ppq, held=()):
         raise ValueError("positive window and PPQ required")
     dates=Counter(n["onset_tick"]-start for n in notes)
     layers=defaultdict(list)
-    for n in notes: layers[source_layer(n)].append(n)
+    for n in notes: layers[(n["track"],n["channel"],n["midi_key"] if n["channel"]==9 else -1)].append(n)
     quarters=Fraction(end-start,ppq)
     duration=clock.between(start,end) if clock else None
     def rate(n): return rational(Fraction(n)/quarters)
@@ -72,6 +71,13 @@ def compare_density(a,b):
     if same_dates and same_count and same_clock is False: flags.append("physical_rate_change_same_nominal_density")
     if a["distinct_dates"]!=b["distinct_dates"]: flags.append("date_density_change")
     if a["attack_count"]!=b["attack_count"]: flags.append("attack_density_change")
+    if not same_dates and a["distinct_dates"]==b["distinct_dates"]: flags.append("date_redistribution_same_date_count")
+    if same_dates and same_count:
+        old_geometry={tuple(l["source_layer"]):l["relative_dates_ticks"] for l in a["layers"]}
+        new_geometry={tuple(l["source_layer"]):l["relative_dates_ticks"] for l in b["layers"]}
+        if old_geometry!=new_geometry: flags.append("source_redistribution_same_union_and_count")
+    if a["key_occupancy"] is not None and b["key_occupancy"] is not None and a["key_occupancy"]!=b["key_occupancy"]:
+        flags.append("key_occupancy_change")
     if not flags and not any(changes.values()): return None
     return {"flags":flags,"same_relative_dates":same_dates,"same_attack_count":same_count,
             "same_window_duration":same_clock,
@@ -130,4 +136,4 @@ def density_observations(spans,notes,clock,ppq,gates_reliable):
             curves[name]={"windows":rows,"adjacent_changes":changes}
         yield {"kind":"multiscale_density_profile","span_ticks":[region[0]["span_ticks"][0],region[-1]["span_ticks"][1]],
                "signature":region[0]["signature"],"scales":curves,
-               "perceived_density":"undetermined","subdivision_notation":"undetermined"}
+               "perceived_density":"undetermined","subdivision_notation":"undetermined","layer_key_basis":"track_channel_raw_key_on_channel_9_else_minus_one"}
