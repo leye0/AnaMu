@@ -269,7 +269,7 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 - [ ] H08 — Traiter microtonalité, tempéraments, glissandi, hauteur continue, bruit et paramètres non notables par 12 demi-tons.
 - [ ] H09 — Lire notation proportionnelle, graphique, ouverte, aléatoire et instructions textuelles sans inventer de notes déterminées.
 - [ ] H10 — Analyser musique concrète instrumentale, techniques étendues, jeu improvisé et interactions exécutant-partition.
-- [ ] H11 — Examiner algorithmes/processus compositionnels historiques comme objets **à expliquer**, sans basculer vers un générateur du projet.
+- [ ] H11 — Examiner algorithmes/processus compositionnels historiques comme objets **à expliquer** ; les opérateurs de génération pertinents peuvent aussi être développés selon goal.md.
 - [ ] H12 — Évaluer chaque langage selon ses propres conventions ; ne pas appliquer les critères de cadence tonale à une œuvre sérielle.
 
 ## I. Acoustique, perception, électroacoustique et production
@@ -317,12 +317,12 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 - [ ] K09 — Auditer chaque chemin programme→cours→compétence→preuve, **obligatoire ou optionnel** : zéro cours pertinent oublié, zéro case validée par simple présence de code.
 - [ ] K10 — Auditer indépendamment les capacités pratiques/articulées par les cursus et inscrire les limites qui empêchent la revendication d'exhaustivité.
 - [ ] K11 — Rejouer tests, corpus indépendants, rapports d'erreurs, licences et analyses sans dépendance à une manipulation manuelle cachée.
-- [ ] K12 — Faire approuver le rapport de **couverture exhaustive** par des experts indépendants ; tant que l'avis est réservé, la porte reste fermée.
+- [ ] K12 — Faire approuver le rapport de **couverture exhaustive** par des experts indépendants ; la revendication d'exhaustivité doit rester proportionnée aux preuves ; ce repère historique n'est pas une porte de livraison.
 - [ ] K13 — Auditer l'intégration **base de connaissances → mécanismes d'analyse → explications musicales** sur des œuvres indépendantes, y compris l'apport unique des cours optionnels et les contradictions stylistiques.
 
 ## L. Repères de couverture et de décision (composition incrémentale autorisée)
 
-Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Aucun quota ni obligation d'expertise externe.
+La décision du propriétaire du 14 décembre 2026 ([goal.md](../goal.md)) autorise la composition incrémentale : ces repères ne constituent plus des portes de phase. Aucun quota ni obligation d'expertise externe.
 
 - L01 — Avoir exploité toute la matière musicale disponible et rendre visibles les lacunes de sources.
 - L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
