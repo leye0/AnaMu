@@ -26,6 +26,8 @@ Plan de reprise bidirectionnelle — 14 décembre 2026. Références directrices
 
 - **Un seul propriétaire de développement par chantier :** avant tout lancement, vérifier la colonne Agent et reprendre la conversation attribuée si elle existe. En cas d'attribution concurrente, coordonner le relais avant de modifier les mêmes modules ; ne pas créer de nouveaux identifiants ni écraser les liens existants.
 
+- **Arbitrage des sujets historiques partagés (D12/D13) :** C01 possède les modèles, coordonnées et conversions de D13 ; C02 possède ses contrats de raisonnement, de preuve et d'invalidation. Pour D12, C07 possède les observations de corpus, la découverte et les solutions mémorisées ; C02 possède leur exploitation dans les décisions, les attentes et la révision coopérative. C09 coordonne les preuves transversales et la compatibilité, sans dupliquer ces implémentations. Lorsqu'un sujet historique traverse ces frontières, désigner un seul responsable de sa ligne historique et référencer les contributions des autres, plutôt que clôturer ou compter deux fois le même sujet. Les contrats de production et de consommation sont distincts de la preuve d'intégration.
+
 ## Briefs
 
 ### 01 - Modèle, représentation et IO
