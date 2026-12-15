@@ -189,3 +189,12 @@ Ces points concrétisent les contrats de l'architecture sans ajouter de barrièr
 | Reprise et artefacts | 08 → 09 | Révision attendue, idempotence, annulation, accès autorisé aux artefacts ; après interruption, reprise réelle seulement si checkpoint compatible, sinon état interrompu explicite. |
 
 Pour chaque lot, l'agent renseigne sa ligne avec le pourcentage évalué, le lien de conversation réel (si disponible), la capacité effectivement livrée, la référence du commit ou de la PR sur main, la preuve musicale examinée et le prochain écart essentiel. Un pourcentage non évalué reste « — » ; une capacité déjà attestée est reprise, non remise à zéro. Les références ci-dessus complètent les briefs et ne remplacent pas la définition de clôture.
+
+## Références de planification et coordination normative
+
+Plan vérifié par rapport à `goal.md` (blob `795da16569b9ed0cc09ca31e411ef88ea62a9ae5`), `architecture.md` (blob `8fa4ae253f886683f7423e55aa44f07d94affaff`) et `summary_of_existing_project.md` (blob `ddc1cda93755fe2ef2343a673b4367958533e04d`). Les neuf identifiants et titres restent stables ; ces références permettent de détecter une évolution des documents directeurs sans réinitialiser le suivi.
+
+- **C09 — harmonisation prioritaire :** vérifier `AGENTS.md`, `analysis/AGENTS.md`, `README.md`, `docs/OBJECTIVES.md`, les plans de phase et `DEFINITION_OF_DONE.md`. Mettre en cohérence les seules restrictions de phase obsolètes avec le goal, en préservant les exigences de preuve, les historiques et les autorisations de tests/CI. Signaler aux autres agents les écarts restants.
+- **Coordination des preuves :** chaque domaine possède ses preuves musicales locales et C09 possède les démonstrations transversales. Pour une dépendance non disponible, publier l'interface minimale attendue et continuer les lots indépendants ; distinguer clairement simulation locale, intégration effective et preuve musicale examinée.
+- **Suivi concurrent :** avant chaque modification du tableau, relire le blob courant sur `main` ; conserver les autres lignes, leurs liens et leurs preuves. En cas de conflit de SHA, relire puis réappliquer uniquement la modification propre au chantier.
+
