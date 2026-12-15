@@ -210,3 +210,22 @@ Pour démarrer sans attendre les voisins, chaque chantier choisit un premier inc
 Découpage C01–C09 vérifié le 14 décembre 2026 sur les versions de `goal.md` (blob `795da16569b9ed0cc09ca31e411ef88ea62a9ae5`), `architecture.md` (blob `8fa4ae253f886683f7423e55aa44f07d94affaff`) et `summary_of_existing_project.md` (blob `ddc1cda93755fe2ef2343a673b4367958533e04d`). Les briefs sont les points d'entrée des neuf agents, sans renumérotation du suivi historique.
 
 Au démarrage, chaque agent vérifie les consignes applicables et les preuves de son périmètre sur main, renseigne son lien de conversation réel s'il est disponible, puis choisit un premier lot autonome selon son brief. En cas d'écart entre une interface cible et le code présent, documenter l'adaptateur temporaire et prévenir le propriétaire du contrat ; ne pas bloquer les travaux indépendants. Les preuves, statuts et pourcentages existants priment sur toute initialisation administrative. Aucun avancement musical nouveau n'est attesté par cette vérification documentaire.
+
+## Démarrage indépendant : livrables de premier lot
+
+Les neuf conversations peuvent être ouvertes simultanément, avec exactement les titres des briefs. Les premiers lots ci-dessous sont des livrables de démarrage, non des critères de clôture ni une déclaration d'avancement.
+
+| Chantier | Travail réalisable sans attendre un autre chantier | Passage de relais minimal |
+|---|---|---|
+| 01 | Adapter un événement MIDI existant et vérifier ses coordonnées, son identité et ses protections. | Exemple de snapshot et de patch avec refus motivé d'une modification verrouillée. |
+| 02 | Envelopper un évaluateur existant dans une opération de lecture seule et documenter ses dépendances. | Contrat d'échange minimal et résultat localisé, versionné, avec état inconnu explicite. |
+| 03 | Réaliser plusieurs harmonisations d'une voix à partir des primitives existantes, puis les évaluer. | Candidats, preuves H30 et objections de conduite des voix, sans dépendre d'un serveur. |
+| 04 | Développer et transformer une cellule avec les opérateurs existants. | Matériau, invariants préservés et propositions de structure révisables. |
+| 05 | Construire une attribution instrumentale et un alignement texte/rythme sur des données existantes. | Plan de performance, contraintes de faisabilité et limites d'alignement. |
+| 06 | Analyser un signal PCM disponible et produire un rendu instrumental borné. | Artefact audio, paramètres, mesures et correction réévaluée ; distinguer la voix chantée. |
+| 07 | Vérifier les manifestes, droits et identités d'œuvres, puis extraire une caractéristique avec le moteur existant. | Distribution traçable, dénominateur et couverture ; indisponibilité Billboard explicite si pertinente. |
+| 08 | Exposer une opération existante derrière la façade Python sans transport obligatoire. | Appel de référence, résultat typé, erreur structurée et contrat de révision attendue. |
+| 09 | Identifier les restrictions historiques devenues obsolètes et les parcours existants à préserver. | Cartographie des écarts normatifs, intégration progressive de J1 et références des preuves historiques. |
+
+Pour les points de composition partagés, C02 coordonne l'enregistrement des opérations, C08 l'adoption atomique et l'exposition externe, et C09 l'adaptation du registre de détecteurs et de la CLI historiques. Si un contrat manque, documenter l'adaptateur provisoire, le consommateur concerné et la migration attendue ; ne pas créer un second contrat canonique. Une fois le lot intégré, l'agent renseigne son état réel et les références de preuve dans le tableau, sans modifier les statuts des autres chantiers.
+
