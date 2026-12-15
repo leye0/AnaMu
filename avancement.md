@@ -156,3 +156,19 @@ Compléments contractuels à ne pas perdre dans les premiers lots :
 - **05/06 :** un guide instrumental ne prouve pas le chant. Livrer un véritable parcours de réalisation vocale, ou maintenir explicitement ce volet non clôturé ; distinguer synthèse, prosodie et qualité perceptive.
 - **07 :** séparer découverte et confrontation par identité d'œuvre, avec contre-cas et contrôle de similarité ; ne pas présenter une fréquence comme causalité ou qualité absolue.
 - **09 :** les anciennes restrictions de phase relevées dans l'audit sont historiques ; harmoniser les textes normatifs avec la décision explicite de goal.md avant que ces restrictions n'entravent les lots de composition. Ne pas étendre les autorisations de tests/CI.
+
+## Points d'intégration à vérifier dès les premiers lots
+
+Ces points concrétisent les contrats de l'architecture sans ajouter de barrière de clôture entre agents.
+
+| Livraison | Producteur → consommateurs | Critère observable |
+|---|---|---|
+| Snapshot, identités, coordonnées et protections | 01 → 02–08 | Un patch sur une révision ne modifie ni la base ni les éléments verrouillés, y compris par effet indirect ; les pertes de conversion sont explicites. |
+| Échange interdomaines minimal | 02 avec 01 → 03–07/08 | TaskRequest, ObservationResult, ProposalResult, Objection et RevisitRequest (ou équivalents documentés) portent révision, portée, versions et preuve ; aucune mutation directe du projet. |
+| Première verticale H30 | 03 avec 02 → 08/09 | Une réalisation littérale, une substitution et un cas indéterminé sont distingués par le même évaluateur ; pas de recompilation du savoir par branche de recherche si une route plus étroite suffit. |
+| Invalidation | 02 avec 04/05 → 09 | Modification de tempo, attribution de voix ou insertion dans une portée : les résultats concernés sont recalculés ou marqués obsolètes ; les dépendances de collection sont prises en compte. |
+| Performance et retour audio | 05 → 06 → 02/09 | Alignements symbolique/performance/PCM, défaut audio mesuré et correction réévaluée ; une piste-guide instrumentale ne vaut pas preuve de chant. |
+| Savoir portable et client indépendant | 02 + 08 → 09 | Édition de savoir versionnée, fournisseur configurable, démonstration hors checkout ; absence de ressources privées signalée sans les embarquer. |
+| Reprise et artefacts | 08 → 09 | Révision attendue, idempotence, annulation, accès autorisé aux artefacts ; après interruption, reprise réelle seulement si checkpoint compatible, sinon état interrompu explicite. |
+
+Pour chaque lot, l'agent renseigne sa ligne avec le pourcentage évalué, le lien de conversation réel (si disponible), la capacité effectivement livrée, la référence du commit ou de la PR sur main, la preuve musicale examinée et le prochain écart essentiel. Un pourcentage non évalué reste « — » ; une capacité déjà attestée est reprise, non remise à zéro. Les références ci-dessus complètent les briefs et ne remplacent pas la définition de clôture.
