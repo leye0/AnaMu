@@ -1,6 +1,6 @@
 # AnaMu — tâches et compétences à approfondir
 
-**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L décrit le passage ultérieur à la composition de production.
+**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L conserve les repères de qualité de la composition, qui est autorisée depuis le 14 décembre 2026.
 
 ## Travail par cours et présentation
 
@@ -60,7 +60,7 @@ Ce chantier reste parallèle aux cours; aucun moteur musical, test ou workflow n
 
 Les identifiants A–L servent de repères stables depuis les fiches et les tableaux de preuves. Aucune de ces cases de couverture globale n'est actuellement validée. Pour la cocher, référencer les sources du cours, l'apprentissage, la preuve indépendante appropriée et les limites acceptées. Une première évaluation n'est pas la maîtrise du cours.
 
-A décrit les sources ; B–J fournissent un référentiel transversal des compétences, K des cas intégrateurs et L le passage à la composition de production. Le moteur d'analyse est autorisé dans `analysis/` : utiliser B–K pour identifier les manques et confronter les résultats, sans imposer la clôture des cases documentaires. Les suites de tests restent hors périmètre sans autorisation.
+A décrit les sources ; B–J fournissent un référentiel transversal des compétences, K des cas intégrateurs et L des repères de qualité pour la composition de production. Le moteur d'analyse est autorisé dans `analysis/` : utiliser B–K pour identifier les manques et confronter les résultats, sans imposer la clôture des cases documentaires. Les suites de tests restent hors périmètre sans autorisation.
 
 ## A. Inventaire des programmes et gouvernance de la couverture
 
@@ -269,7 +269,7 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 - [ ] H08 — Traiter microtonalité, tempéraments, glissandi, hauteur continue, bruit et paramètres non notables par 12 demi-tons.
 - [ ] H09 — Lire notation proportionnelle, graphique, ouverte, aléatoire et instructions textuelles sans inventer de notes déterminées.
 - [ ] H10 — Analyser musique concrète instrumentale, techniques étendues, jeu improvisé et interactions exécutant-partition.
-- [ ] H11 — Examiner algorithmes/processus compositionnels historiques comme objets **à expliquer**, sans basculer vers un générateur du projet.
+- [ ] H11 — Examiner algorithmes/processus compositionnels historiques comme objets **à expliquer** ; les opérateurs de génération pertinents peuvent aussi être développés selon goal.md.
 - [ ] H12 — Évaluer chaque langage selon ses propres conventions ; ne pas appliquer les critères de cadence tonale à une œuvre sérielle.
 
 ## I. Acoustique, perception, électroacoustique et production
@@ -320,14 +320,14 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 - [ ] K12 — Faire approuver le rapport de **couverture exhaustive** par des experts indépendants ; tant que l'avis est réservé, la porte reste fermée.
 - [ ] K13 — Auditer l'intégration **base de connaissances → mécanismes d'analyse → explications musicales** sur des œuvres indépendantes, y compris l'apport unique des cours optionnels et les contradictions stylistiques.
 
-## L. Passage à la composition de production (décision dédiée)
+## L. Repères de qualité pour la composition de production
 
-Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Aucun quota ni obligation d'expertise externe.
+La décision du propriétaire du 14 décembre 2026 ([goal.md](../goal.md)) autorise la composition incrémentale : ces repères ne constituent plus des portes de phase. Aucun quota ni obligation d'expertise externe.
 
 - L01 — Avoir exploité toute la matière musicale disponible et rendre visibles les lacunes de sources.
 - L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
 - L03 — Confronter l'analyse intégrée à des œuvres pertinentes, idéalement aussi à des passages nouveaux, lorsque les supports le permettent.
 - L04 — Expliquer brièvement ce qui est encore incertain, non représenté ou non réalisable et son impact musical.
-- L05 — Léon décide explicitement de lancer la composition de production sur la base des capacités et limites observées.
+- L05 — Décision explicite de lancement prise le 14 décembre 2026 ; poursuivre les livraisons bidirectionnelles et exposer leurs capacités et limites réelles.
 
-Ces repères ne bloquent jamais le développement des capacités analytiques ou des primitives communes. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).
+Ces repères ne bloquent jamais le développement des capacités analytiques, compositionnelles ou des primitives communes. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).
