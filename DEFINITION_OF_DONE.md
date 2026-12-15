@@ -2,9 +2,9 @@
 
 ## 1. Objectif et portée
 
-Ce document fixe les critères communs de clôture des sujets de développement d'AnaMu, indépendamment du domaine musical ou technique et de l'agent responsable. Il complète les consignes du projet ([AGENTS.md](AGENTS.md), [analysis/AGENTS.md](analysis/AGENTS.md)) sans modifier les limites de phase ni les autorisations existantes.
+Ce document fixe les critères communs de clôture des sujets de développement d'AnaMu, indépendamment du domaine musical ou technique et de l'agent responsable. Il complète les consignes du projet ([AGENTS.md](AGENTS.md), [analysis/AGENTS.md](analysis/AGENTS.md)) sans modifier les autorisations de tests et de CI existantes. La décision du 14 décembre 2026 ([goal.md](goal.md)) autorise le développement bidirectionnel.
 
-Notre objectif est de transformer toute la matière musicale académique disponible en une intelligence opérationnelle, capable de comprendre et d'expliquer les œuvres avec profondeur, puis de réinvestir cette même connaissance en composition. Nous cherchons un moteur musical cohérent et utilisable, non une collection de détecteurs superficiels ni une solution définitive à tous les problèmes de recherche en musicologie.
+Notre objectif est de transformer toute la matière musicale académique disponible en une intelligence opérationnelle, capable de comprendre et d'expliquer les œuvres avec profondeur, de composer, critiquer, corriger et transformer en réinvestissant cette même connaissance. Nous cherchons un moteur musical cohérent et utilisable, non une collection de détecteurs superficiels ni une solution définitive à tous les problèmes de recherche en musicologie.
 
 ## 2. Le risque à éviter : une définition de « terminé » qui recule
 
@@ -34,7 +34,7 @@ Un sujet peut être déclaré **terminé (100 % dans son périmètre défini)** 
 1. **Couverture du savoir.** Les apprentissages essentiels attestés par la matière disponible sont pris en compte. Aucun mécanisme central ou distinction indispensable n'est laissé de côté. Les connaissances nécessitant un jugement humain, un contexte ou des données indisponibles sont représentées avec leur statut réel, sans simulation trompeuse.
 2. **Capacité opérationnelle.** Le savoir est transformé en représentations, relations, contraintes, transformations ou opérations effectivement utilisables. Pour un sujet analytique, AnaMu sait observer, interpréter et contextualiser le phénomène, et pas seulement le nommer. Pour un sujet technique, la capacité attendue est utilisable par le moteur.
 3. **Robustesse musicale essentielle.** Les principales variantes, les ambiguïtés pertinentes, les conditions d'application et les contre-cas déterminants sont traités. Une observation n'est pas présentée comme une certitude lorsque les preuves sont insuffisantes.
-4. **Intégration.** La capacité est accessible par les parcours pertinents du moteur et exploitable par les autres domaines qui en dépendent. Les primitives communes sont réutilisées ; les interfaces et coordonnées nécessaires sont cohérentes. La connaissance reste réutilisable en composition lorsque cela a un sens musical, sans imposer la génération de production ni dupliquer la théorie.
+4. **Intégration.** La capacité est accessible par les parcours pertinents du moteur et exploitable par les autres domaines qui en dépendent. Les primitives communes sont réutilisées ; les interfaces et coordonnées nécessaires sont cohérentes. La connaissance est effectivement réutilisable dans les sens d'usage pertinents au périmètre livré, dont la composition, la critique et la transformation lorsque cela a un sens musical, sans imposer une symétrie artificielle ni dupliquer la théorie.
 5. **Preuve musicale ou fonctionnelle.** La capacité a été réellement exécutée sur des entrées appropriées et ses résultats ont été examinés. Les preuves permettent de constater le comportement attendu, les distinctions importantes et les limites significatives. Une compilation, une définition théorique ou un workflow déclenché ne suffit pas.
 6. **Livraison et traçabilité.** Le code et les preuves sont intégrés au projet selon le flux de travail convenu. Le suivi d'avancement décrit succinctement les acquis, les sources pertinentes et les limites qui subsistent.
 
@@ -82,13 +82,13 @@ Aucune phase de recherche, d'architecture ou de documentation supplémentaire ne
 
 ## 8. Suivi honnête de l'avancement
 
-Les pourcentages dans [AVANCEMENT.md](AVANCEMENT.md) reflètent le travail réellement restant pour satisfaire les critères de clôture, pas la quantité de code écrite, le nombre d'exécutions ou une estimation de la perfection théorique.
+Les pourcentages dans [avancement.md](avancement.md) et [AVANCEMENT.md](AVANCEMENT.md) reflètent le travail réellement restant pour satisfaire les critères de clôture, pas la quantité de code écrite, le nombre d'exécutions ou une estimation de la perfection théorique.
 
 Réexaminer les sujets existants à la lumière de cette définition à partir du code et des preuves déjà disponibles. Ne pas exiger de nouvelles validations redondantes pour appliquer le présent document. Promouvoir un sujet lorsque les critères sont effectivement satisfaits, y compris directement à 100 % ; ne pas imposer des paliers arbitraires. À l'inverse, ne pas augmenter un pourcentage pour donner une impression de rapidité.
 
 Pour tout sujet encore ouvert, indiquer le manque essentiel restant et le prochain résultat concret à livrer. Pour un sujet terminé, distinguer les limites connues des éventuelles améliorations futures. Un blocage doit être explicite et ne doit pas immobiliser les autres chantiers.
 
-Le 100 % d'un sujet ne déclenche pas automatiquement une nouvelle phase du projet. La composition de production reste soumise à la décision prévue dans les consignes existantes.
+Le 100 % d'un sujet ne déclenche pas automatiquement une nouvelle phase du projet. La composition incrémentale est déjà autorisée par goal.md ; elle n'exige pas la clôture préalable de tous les sujets analytiques. Les six critères de clôture restent applicables.
 
 ## Principe directeur
 
