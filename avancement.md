@@ -110,3 +110,25 @@ Tous les agents peuvent démarrer en parallèle. C01/C02 publient d'abord les co
 | J5 | API externe fine et composée, révision persistante, preuves et artefacts, scénario complet | 01–09 |
 
 Les jalons se chevauchent et ne remplacent pas les critères de fin des chantiers. Le suivi de la couverture académique reste détaillé dans le fichier historique. Les pourcentages seront établis sur des capacités démontrées et les lacunes restantes, jamais sur une impression de maturité.
+
+## État de départ documenté et reprise des preuves
+
+Référence historique : [summary_of_existing_project.md](summary_of_existing_project.md), audit du commit `19ac7d03416c8c29d334c6e6b7d8cc861dc87905`. Les nombres ci-dessous sont des sujets analytiques déclarés clos / sujets principaux évalués à ce commit, **pas** des pourcentages des chantiers bidirectionnels. Les agents vérifient les preuves et le suivi actuel avant toute nouvelle estimation.
+
+| Chantier | Acquis historiques à reprendre | Première preuve nouvelle à intégrer |
+|---|---|---|
+| 01 | D13 : 5/14 ; lecteurs et coordonnées existants | Import, identité stable, patch et verrouillage utilisables par un autre module |
+| 02 | P0, compilateur de savoir ; D12 non évalué | Un évaluateur existant exposé comme opération, avec alternative et invalidation |
+| 03 | D01 : 5/39 ; D02 : 27/28 | Réalisation harmonique proposée et évaluée par H30 et les relations de voix |
+| 04 | D03 : 18/30 ; D04 : 17/33 ; D05/D09/D10 non évalués | Développement d'une cellule et révision motivée d'un plan |
+| 05 | D06/D08/D11 non évalués ; corpus opéra et paroles | Attribution instrumentale et alignement prosodique avec conflit explicite |
+| 06 | D07 non évalué ; relations audio existantes | Rendu PCM et retour analytique sur un défaut mesuré |
+| 07 | D12 empirique non évalué ; catalogue pop et corpus opéra | Statistique traçable sur fichiers autorisés et solution abstraite réutilisée |
+| 08 | CLI et fonctions Python ; service HTTP non identifié par l'audit | Client indépendant adoptant une proposition sur révision attendue |
+| 09 | Moteur, CLI et validations historiques | Première verticale J1 et préservation du parcours historique |
+
+### Passage de relais entre agents
+
+À chaque lot, noter dans la ligne du chantier ou dans une preuve liée : commit intégré, opération réellement disponible (ID/version si applicable), entrées et sorties, preuve musicale examinée, limites essentielles restantes, interface publique à réutiliser par les autres agents et prochain lot. Si un contrat partagé manque, produire un adaptateur local minimal compatible avec l'architecture, puis coordonner son intégration avec le propriétaire du contrat ; ne pas attendre la clôture d'un chantier voisin. C02/C08 coordonnent notamment l'édition de savoir portable hors checkout ; C08/C09 démontrent son utilisation par un client indépendant avant de déclarer G09 acquis.
+
+Les URL d'agents ne sont renseignées qu'à partir d'un lien effectivement fourni ou vérifié. Le présent état de départ ne crée pas de nouvelle preuve d'exécution et ne modifie aucun pourcentage déjà justifié.
