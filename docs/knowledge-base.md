@@ -28,7 +28,7 @@ l'expliquer correctement dans une œuvre ».
 | **4. Évaluation / composition future** | Compétences expertisées et, plus tard, décisions génératives cohérentes évaluées à l'écoute | Qu'une métrique isolée garantit une musique agréable |
 
 **État actuel :** les sources et cartes thématiques sont partielles; les cours identifiables ont reçu une première évaluation et des exemples sont disponibles. La matière détaillée n'est pas couverte exhaustivement. **La grande base de concepts réconciliés (couche 2) reste
-à construire.** Le [volet indépendant d’analyse](../analysis/README.md) amorce maintenant ce rapprochement et des mécanismes limités, avec une couverture explicite. Il ne représente pas encore l’intégration complète des enseignements. La composition reste fermée.
+à construire.** Le [volet indépendant d’analyse](../analysis/README.md) amorce maintenant ce rapprochement et des mécanismes limités, avec une couverture explicite. Il ne représente pas encore l’intégration complète des enseignements. La décision du 14 décembre 2026 ([goal.md](../goal.md)) ouvre la composition incrémentale.
 
 ## 2. Unité de connaissance à construire
 
@@ -106,9 +106,7 @@ Cela exigerait en plus des choix artistiques, un rendu crédible et des
 évaluations auditives humaines. Une bonne analyse n'est pas une garantie
 automatique de bonne composition.
 
-Cette étape demeure **hors de portée opérationnelle** jusqu'à couverture
-et expertise du [TODO universitaire](todo-university-coverage.md), portes
-**L01–L05**, et accord explicite de Léon.
+La décision explicite du 14 décembre 2026 ([goal.md](../goal.md)) autorise désormais la composition incrémentale sans portes L01–L05. Les exigences musicales, les limites et les repères du [TODO universitaire](todo-university-coverage.md) restent pertinents. Les notes historiques ci-dessous décrivent leur état à la date de rédaction, et non une interdiction actuelle.
 
 ### Deux modules, une connaissance commune
 
