@@ -20,13 +20,13 @@ Le [volet `analysis/`](analysis/README.md) met en commun tous les cours et sourc
 
 ## Travail courant
 
-La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres, puis réutiliser cette même intelligence pour composer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La génération de compositions de production reste un deuxième jalon soumis à décision dédiée.
+La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres et réutiliser simultanément cette même intelligence pour composer, critiquer, corriger et transformer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La décision du 14 décembre 2026 ([goal.md](goal.md)) ouvre la composition incrémentale ; suivre [l'architecture cible](architecture.md) et [les neuf chantiers](avancement.md).
 
 Les fiches, exemples et corpus servent de matière et de cas de confrontation. Le travail pédagogique complémentaire suit les [procédures](docs/course-material-collection.md) et le [référentiel de compétences](docs/todo-university-coverage.md). Une fiche ou un exemple n'atteste ni un syllabus complet ni une capacité du moteur. Les lacunes restent explicites ; les recherches closes ne sont pas relancées sans preuve nouvelle.
 
 ## Repères
 
-- [AGENTS.md](AGENTS.md) : consignes de reprise et limites de phase.
+- [AGENTS.md](AGENTS.md) : consignes de reprise et autorisations.
 - [Objectifs](docs/OBJECTIVES.md) : finalité et organisation.
 - [Index documentaire](docs/README.md) : registres, programmes et preuves conservées.
 - [Connaissances communes](docs/knowledge-base.md) : architecture et synthèses musicales.
