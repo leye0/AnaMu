@@ -132,3 +132,27 @@ Référence historique : [summary_of_existing_project.md](summary_of_existing_pr
 À chaque lot, noter dans la ligne du chantier ou dans une preuve liée : commit intégré, opération réellement disponible (ID/version si applicable), entrées et sorties, preuve musicale examinée, limites essentielles restantes, interface publique à réutiliser par les autres agents et prochain lot. Si un contrat partagé manque, produire un adaptateur local minimal compatible avec l'architecture, puis coordonner son intégration avec le propriétaire du contrat ; ne pas attendre la clôture d'un chantier voisin. C02/C08 coordonnent notamment l'édition de savoir portable hors checkout ; C08/C09 démontrent son utilisation par un client indépendant avant de déclarer G09 acquis.
 
 Les URL d'agents ne sont renseignées qu'à partir d'un lien effectivement fourni ou vérifié. Le présent état de départ ne crée pas de nouvelle preuve d'exécution et ne modifie aucun pourcentage déjà justifié.
+
+## Traçabilité des preuves de reprise
+
+Pour initialiser le pourcentage de chaque nouveau chantier, l'agent relève dans son premier lot les capacités historiques réutilisables, les preuves consultables et les extensions bidirectionnelles restantes. Il indique un pourcentage numérique motivé dans sa ligne, sans extrapoler les anciens paliers. Jusqu'à ce relevé, « — » est une absence de mesure (ni 0 % ni 100 %). À chaque livraison, noter dans la colonne Notes le lot, la référence du commit ou de la PR, le résultat musical examiné et le prochain manque essentiel ; conserver le lien de conversation s'il est connu. Les preuves de clôture restent celles de la définition de clôture et des briefs, sans pondération arbitraire.
+
+| Critère du goal | Responsable principal de la preuve | Contributions |
+|---|---|---|
+| G01–G03 | 02 | 01, 03, 04 : réutilisation de relations, analyse multiscalaire et révision ascendante |
+| G04 | 08 | 01, 02 : verrouillages, variantes, adoption et révision |
+| G05 | 02 | 03–06 : critique contextualisée et distinction contraintes/conventions |
+| G06 | 07 | Domaines producteurs de caractéristiques : statistiques, découverte, mémoire |
+| G07 | 02, 09 | Domaines : coopération, invalidation et objections |
+| G08 | 09 | 03–06 : couverture musicale et parcours sonore/vocal |
+| G09 | 08, 09 | 01, 02 : client externe, restitution et portabilité du savoir |
+| G10 | 02, 08 | 06, 07 : autonomie algorithmique et reproductibilité |
+| G11 | 09 | Tous : continuité, preuve et livraison |
+
+Compléments contractuels à ne pas perdre dans les premiers lots :
+
+- **01/02 :** distinguer les dépendances de sélecteurs des seuls IDs présents (une insertion peut invalider une conclusion), les horloges de notation et d'exécution, ainsi que les différentes formes de données inconnues.
+- **02/08 :** prévoir une édition portable et versionnée du savoir, chargeable sans checkout complet ni corpus privé. **08/09 :** démontrer le client hors checkout avant clôture de G09 ; expliciter idempotence, reprise des travaux interrompus et droits d'accès aux artefacts.
+- **05/06 :** un guide instrumental ne prouve pas le chant. Livrer un véritable parcours de réalisation vocale, ou maintenir explicitement ce volet non clôturé ; distinguer synthèse, prosodie et qualité perceptive.
+- **07 :** séparer découverte et confrontation par identité d'œuvre, avec contre-cas et contrôle de similarité ; ne pas présenter une fréquence comme causalité ou qualité absolue.
+- **09 :** les anciennes restrictions de phase relevées dans l'audit sont historiques ; harmoniser les textes normatifs avec la décision explicite de goal.md avant que ces restrictions n'entravent les lots de composition. Ne pas étendre les autorisations de tests/CI.
