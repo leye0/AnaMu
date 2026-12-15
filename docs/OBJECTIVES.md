@@ -2,7 +2,7 @@
 
 ## Finalité
 
-Constituer une vaste connaissance musicale issue de plusieurs programmes universitaires complets de composition, cours obligatoires, options et spécialisations pertinentes compris. Elle doit permettre de reconnaître et d'expliquer des choix dans des œuvres existantes, puis de composer à partir de cette même compréhension analytique. L'analyse est le premier jalon opérationnel ; la composition est le second, pas un moteur de connaissance indépendant.
+Constituer une vaste connaissance musicale issue de plusieurs programmes universitaires complets de composition, cours obligatoires, options et spécialisations pertinentes compris. Elle doit permettre de reconnaître et d'expliquer des choix dans des œuvres existantes, puis de composer à partir de cette même compréhension analytique. L'analyse et la composition progressent ensemble, sans moteur de connaissance indépendant, conformément à [goal.md](../goal.md) et [architecture.md](../architecture.md).
 
 Le [référentiel universitaire](university-curriculum.md) définit les sources de savoir. Le [périmètre musical](music-only-scope.md) exclut les cours sans objet musical. L'admissibilité administrative d'une option et sa pertinence musicale sont deux questions distinctes.
 
@@ -32,8 +32,8 @@ Les recherches publiques bloquées ou closes sont conservées comme telles; les 
 | MIDI pédagogique | Des événements illustrent un mécanisme expliqué | Une audition, la jouabilité ou une intention perceptive validée |
 | Œuvre acquise | Des fichiers et leur provenance sont disponibles | La bonne partie vocale, l'alignement et l'analyse musicale vérifiés |
 
-## Moteur actuel et composition ultérieure
+## Moteur actuel et développement bidirectionnel
 
 La [base de connaissances](knowledge-base.md) décrit le rapprochement futur des cours, concepts, exceptions et preuves. Le [volet indépendant `analysis/`](../analysis/README.md), explicitement autorisé le 21 novembre 2026, commence la mise en commun des cours et le système d’analyse de morceau. Les entrées pédagogiques restent en lecture seule pour ce volet. Une simple reprise documentaire des cours n’ouvre pas de développement logiciel hors de ce périmètre.
 
-La composition générative de production demeure soumise aux portes **L01–L05** du TODO et à une décision explicite de Léon. Cette limite ne s'applique pas aux exemples MIDI pédagogiques ponctuels autorisés dans les cours.
+La décision explicite de Léon du 14 décembre 2026 dans goal.md ouvre les livraisons compositionnelles incrémentales et les réalisations originales nécessaires. Les anciennes portes L01–L05 ne bloquent plus ce travail ; la provenance, les preuves et les restrictions relatives aux tests et à la CI demeurent.
