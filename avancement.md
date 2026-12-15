@@ -234,3 +234,4 @@ Les neuf conversations peuvent être ouvertes simultanément, avec exactement le
 
 Pour les points de composition partagés, C02 coordonne l'enregistrement des opérations, C08 l'adoption atomique et l'exposition externe, et C09 l'adaptation du registre de détecteurs et de la CLI historiques. Si un contrat manque, documenter l'adaptateur provisoire, le consommateur concerné et la migration attendue ; ne pas créer un second contrat canonique. Une fois le lot intégré, l'agent renseigne son état réel et les références de preuve dans le tableau, sans modifier les statuts des autres chantiers.
 
+**Dépendances du package :** C09 coordonne les modifications de `analysis/pyproject.toml` proposées par les domaines (notamment les extras audio de C06 et serveur de C08). Aucun ajout de dépendance facultative ne doit rendre les opérations symboliques historiques inutilisables sans cet extra.
