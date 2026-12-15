@@ -2,7 +2,7 @@
 
 ## Mission et organisation
 
-Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser et d'expliquer les œuvres, puis de composer en réutilisant cette même connaissance. Les cours obligatoires, optionnels et voisins pertinents sont tous dans le périmètre. L'objectif n'est ni un catalogue ni un audit de documents : la priorité de développement est la capacité analytique réelle dans `analysis/`, avec la composition fondée sur cette capacité comme deuxième jalon (production après décision dédiée).
+Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser, expliquer, composer, critiquer, corriger et transformer les œuvres en réutilisant cette même connaissance. Les cours obligatoires, optionnels et voisins pertinents sont tous dans le périmètre. L'objectif n'est ni un catalogue ni un audit de documents : la priorité est l'intelligence bidirectionnelle réelle dans `analysis/`, accessible par une API musicale riche et indépendante. Voir [goal.md](goal.md), [architecture.md](architecture.md) et [avancement.md](avancement.md).
 
 Le projet contient trois ensembles de sources et un volet d’analyse indépendant :
 
@@ -26,7 +26,7 @@ Les dossiers `raw-batches/`, les audits et les pistes de sources servent de preu
 
 ## Travail autorisé maintenant
 
-**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer d'abord l'analyse, avec une structure réutilisable dès maintenant. La composition de production reste soumise à décision dédiée.
+**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer en parallèle l'analyse, la proposition, l'évaluation, la correction et la transformation lorsque le phénomène s'y prête.
 
 **Validation proportionnée :** un résultat musical concret, examiné dans son contexte, vaut mieux qu'un quota de preuves. Aucun nombre obligatoire de sources, assertions, contre-exemples, œuvres, experts, champs ou pourcentage de réussite ne doit être inventé pour bloquer un développement ou le passage à la composition. Les lacunes sont signalées et corrigées au besoin, sans transformer la rigueur en procédure administrative.
 
@@ -49,12 +49,12 @@ L'acquisition de corpus peut se poursuivre en parallèle : MIDI originaux acquis
 - Réutiliser les études et rendus présents. Choisir les prochaines lacunes dans le TODO au lieu de régénérer les mêmes lots.
 - Vérifier directement les sources, liens et fichiers modifiés. Préserver les changements d'autrui et les preuves encore utilisées.
 
-## Limites de phase
+## Périmètre et autorisations
 
-**Le développement du volet d’analyse indépendant `analysis/` est explicitement autorisé.** Voir ses [consignes propres](analysis/AGENTS.md). En dehors de ce volet, une simple reprise documentaire n’autorise pas de moteur ni d’expérimentation logicielle. Les portes **L01–L05** restent fermées pour la composition générative de production.
+**Le développement bidirectionnel du moteur dans `analysis/` est explicitement autorisé par la décision du propriétaire du 14 décembre 2026** ([goal.md](goal.md)). Voir ses [consignes propres](analysis/AGENTS.md). Les portes L01–L05 ne sont plus des préalables à la composition de production ; les réalisations originales nécessaires au développement et à la validation sont autorisées. Une simple reprise documentaire ne donne pas d'autorisation logicielle hors de ce périmètre. Les autres règles de preuve et les autorisations de tests et CI restent inchangées.
 
 **Ne pas créer, modifier ou exécuter de suites de tests unitaires**, d'intégration ou de non-régression pour le chantier d'analyse musicale sans autorisation distincte. Ne pas modifier les validateurs, la CI documentaire ou ses workflows pour faire passer une collecte au vert. Les contrôles documentaires existants ne prouvent aucune compétence musicale.
 
-**GitHub Actions est autorisé pour la validation musicale réelle.** Les agents peuvent créer, adapter et déclencher un workflow dédié à l'exécution du moteur d'analyse sur leurs branches, indépendant de la CI documentaire, des tests et du déploiement. Cette autorisation inclut l'exception de périmètre minimale sous `.github/workflows/` et les scripts de parcours sous `analysis/`. Préférer ce mode lorsque le dépôt ne peut être cloné ou exécuté localement ; voir [les consignes d'analyse](analysis/AGENTS.md). Ne pas désactiver ni modifier les contrôles existants, ni publier de secrets.
+**GitHub Actions est autorisé pour la validation musicale réelle.** Les agents peuvent créer, adapter et déclencher un workflow dédié à l'exécution musicale réelle du moteur sur leurs branches, indépendant de la CI documentaire, des tests et du déploiement. Cette autorisation inclut l'exception de périmètre minimale sous `.github/workflows/` et les scripts de parcours sous `analysis/`. Préférer ce mode lorsque le dépôt ne peut être cloné ou exécuté localement ; voir [les consignes d'analyse](analysis/AGENTS.md). Ne pas désactiver ni modifier les contrôles existants, ni publier de secrets.
 
-Pour décider de la prochaine tâche analytique, lire `analysis/AGENTS.md`, le plan opérationnel et les capacités présentes dans le code ; choisir un manque musical et livrer une amélioration intégrée. Le TODO universitaire sert de référentiel de compétences et de lacunes de sources, pas de file imposée au moteur. Actualiser les compteurs seulement lorsque les registres ou les fichiers justifient le changement.
+Pour décider du prochain lot bidirectionnel, lire `analysis/AGENTS.md`, le plan opérationnel et les capacités présentes dans le code ; choisir un manque musical et livrer une amélioration intégrée. Le TODO universitaire sert de référentiel de compétences et de lacunes de sources, pas de file imposée au moteur. Actualiser les compteurs seulement lorsque les registres ou les fichiers justifient le changement.
