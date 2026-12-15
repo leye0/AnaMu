@@ -1,6 +1,6 @@
 # AnaMu — Avancement par domaine
 
-Tableau de bord commun des agents pour la phase d'intelligence musicale opérationnelle (analyse d'abord, composition de production fermée). Ce fichier de pilotage n'est pas un nouveau registre de connaissances ni un audit des cours. Les sources, concepts, preuves et contrats restent dans leurs fichiers de référence : [consignes](analysis/AGENTS.md), [registre](analysis/knowledge/concepts.json), [référentiel universitaire](docs/university-curriculum.md) et [rapports musicaux](analysis/examples/).
+Tableau de bord détaillé des sujets analytiques historiques D01–D13. Les acquis et paliers restent valables dans leurs périmètres. Depuis le 14 décembre 2026, [goal.md](goal.md) autorise le développement bidirectionnel incrémental ; [avancement.md](avancement.md) pilote les nouveaux chantiers sans réinitialiser les sujets ci-dessous. Ce fichier de pilotage n'est pas un nouveau registre de connaissances ni un audit des cours. Les sources, concepts, preuves et contrats restent dans leurs fichiers de référence : [consignes](analysis/AGENTS.md), [registre](analysis/knowledge/concepts.json), [référentiel universitaire](docs/university-curriculum.md) et [rapports musicaux](analysis/examples/).
 
 ## Échelle commune
 
