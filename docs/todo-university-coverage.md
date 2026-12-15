@@ -1,6 +1,6 @@
 # AnaMu — tâches et compétences à approfondir
 
-**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L décrit le passage ultérieur à la composition de production.
+**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L conserve les repères de couverture de la composition ; [goal.md](../goal.md) autorise son développement incrémental depuis le 14 décembre 2026.
 
 ## Travail par cours et présentation
 
@@ -320,7 +320,7 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 - [ ] K12 — Faire approuver le rapport de **couverture exhaustive** par des experts indépendants ; tant que l'avis est réservé, la porte reste fermée.
 - [ ] K13 — Auditer l'intégration **base de connaissances → mécanismes d'analyse → explications musicales** sur des œuvres indépendantes, y compris l'apport unique des cours optionnels et les contradictions stylistiques.
 
-## L. Passage à la composition de production (décision dédiée)
+## L. Repères de couverture et de décision (composition incrémentale autorisée)
 
 Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Aucun quota ni obligation d'expertise externe.
 
@@ -328,6 +328,6 @@ Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Auc
 - L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
 - L03 — Confronter l'analyse intégrée à des œuvres pertinentes, idéalement aussi à des passages nouveaux, lorsque les supports le permettent.
 - L04 — Expliquer brièvement ce qui est encore incertain, non représenté ou non réalisable et son impact musical.
-- L05 — Léon décide explicitement de lancer la composition de production sur la base des capacités et limites observées.
+- L05 — Décision explicite prise le 14 décembre 2026 dans [goal.md](../goal.md) : autorisation de la composition incrémentale, sans condition de clôture analytique globale.
 
-Ces repères ne bloquent jamais le développement des capacités analytiques ou des primitives communes. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).
+Ces repères ne bloquent ni le développement des capacités analytiques et primitives communes ni la composition incrémentale. K12 reste une piste d'expertise, pas une porte préalable. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).
