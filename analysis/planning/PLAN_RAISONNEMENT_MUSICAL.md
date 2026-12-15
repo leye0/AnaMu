@@ -6,7 +6,7 @@ Ce document répond à la précision de Léon : réunir **tous les concepts atte
 
 Ce plan ne déclare pas cette extraction accomplie. Il remplace, pour la suite du volet, l'idée d'étendre simplement une petite liste de détecteurs. Les mécanismes MIDI existants deviennent des fournisseurs d'observations dans une architecture de connaissance et de raisonnement plus large. Aucun moteur, registre universitaire, corpus, site de cours ou mécanisme de composition n'est modifié par ce document.
 
-> **Réorientation du 29 novembre 2026.** Les [consignes normatives](../AGENTS.md) priment sur le séquencement initial. La lecture et la mise en commun de toute la matière servent à réaliser des capacités analytiques, livrées de façon incrémentale. Elles ne constituent pas une phase administrative à terminer avant P6. Les connaissances doivent être conçues pour pouvoir être mobilisées ultérieurement en composition, sans présumer qu'une analyse est toujours inversible ni ouvrir la génération de production. Les inventaires et métriques historiques sont conservés comme moyens de vérification.
+> **Réorientation normative du 14 décembre 2026.** [goal.md](../../goal.md), [architecture.md](../../architecture.md) et [avancement.md](../../avancement.md) ouvrent le développement bidirectionnel incrémental. L'analyse, la composition, la critique et la transformation exploitent les mêmes connaissances ; aucune clôture analytique globale ne précède la composition. Les inventaires et métriques historiques restent des moyens de vérification ; les règles de preuve et les autorisations de tests/CI demeurent inchangées.
 
 ## 1. Résultat à construire
 
@@ -412,9 +412,9 @@ Le noyau commun porte les représentations musicales, concepts, relations, trans
 | Identité et transformation motiviques | Identifier et comparer des occurrences dans leur contexte | Développer un motif selon les mêmes transformations et critères d'identité |
 | Hiérarchies, fonctions et contraintes de forme | Interpréter les rapports locaux et globaux et leurs alternatives | Construire et évaluer une trajectoire formelle selon une intention |
 
-La composition pourra proposer plusieurs réalisations et les évaluer au moyen des capacités analytiques existantes. Une relation descriptive n'est pas nécessairement inversible ni prescriptive ; les choix créatifs, les objectifs, les données contextuelles et les critères esthétiques ne sont pas déduits automatiquement des observations. Ne pas forcer un opérateur de génération à chaque connaissance.
+La composition peut proposer plusieurs réalisations et les évaluer au moyen des capacités analytiques existantes. Une relation descriptive n'est pas nécessairement inversible ni prescriptive ; les choix créatifs, les objectifs, les données contextuelles et les critères esthétiques ne sont pas déduits automatiquement des observations. Ne pas forcer un opérateur de génération à chaque connaissance.
 
-Concevoir les capacités nouvelles dans ce sens dès leur intégration à l'analyse ; ne pas accumuler des détecteurs dont la théorie est inaccessible à la composition. Extraire les primitives communes au moment où elles sont utiles, sans bâtir un framework hypothétique. Le premier jalon est l'analyse mobilisant toute la matière pertinente disponible ; le deuxième est la composition à partir de cette même intelligence, avec décision explicite de Léon avant la génération de production. Pas de seuil administratif automatique entre les deux.
+Concevoir les capacités nouvelles dans ce sens dès leur intégration à l'analyse ; ne pas accumuler des détecteurs dont la théorie est inaccessible à la composition. Extraire les primitives communes au moment où elles sont utiles, sans bâtir un framework hypothétique. Les deux sens progressent ensemble à partir de la matière disponible, conformément à la décision explicite du 14 décembre 2026. Pas de seuil administratif ni de clôture préalable de l'analyse pour proposer, composer et évaluer des réalisations.
 
 ## 15. Préserver les acquis sans en faire des obstacles
 
