@@ -20,7 +20,7 @@ Le [volet `analysis/`](analysis/README.md) met en commun tous les cours et sourc
 
 ## Travail courant
 
-La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres, puis réutiliser cette même intelligence pour composer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La génération de compositions de production reste un deuxième jalon soumis à décision dédiée.
+La priorité est le [moteur musical commun](analysis/README.md) : analyser, composer, critiquer, corriger et transformer avec les mêmes connaissances, par livraisons bidirectionnelles incrémentales. La décision du 14 décembre 2026 ([goal.md](goal.md)) ouvre la composition et privilégie une API de cocomposition indépendante des interfaces clientes. Voir [architecture.md](architecture.md) et [avancement.md](avancement.md), ainsi que le [plan historique de raisonnement](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md).
 
 Les fiches, exemples et corpus servent de matière et de cas de confrontation. Le travail pédagogique complémentaire suit les [procédures](docs/course-material-collection.md) et le [référentiel de compétences](docs/todo-university-coverage.md). Une fiche ou un exemple n'atteste ni un syllabus complet ni une capacité du moteur. Les lacunes restent explicites ; les recherches closes ne sont pas relancées sans preuve nouvelle.
 
