@@ -233,6 +233,10 @@ Temps noté en fractions exactes (JSON explicite numérateur/dénominateur), tem
 
 Un résultat d'interprétation porte un cadre, des observations sources et sa portée maximale ; le degré de confiance n'est pas implicitement probabiliste. `unknown`, `not_provided`, `provided_not_interpreted`, `not_applicable` et `no_matching_observation` sont des états distincts. Les sorties ne comblent pas les données manquantes par défaut. Les catégories de preuve des cours (MIDI_DIRECT, MIDI_PROXY, AUDIO_REQUIRED, CONTEXT_REQUIRED, NOT_MUSIC_ALGORITHM, UNKNOWN) restent utiles.
 
+### Sémantique opérationnelle des protections
+
+Un verrouillage de note protège par défaut les valeurs et l'identité des événements sélectionnés, y compris leur suppression ; il n'interdit pas automatiquement les insertions d'autres événements autour d'eux. Un verrouillage de contenu ou de structure d'une portée peut, en revanche, interdire explicitement l'ajout, le déplacement ou la suppression d'éléments dans cette portée. Distinguer verrouillage de coordonnées notées et verrouillage de coordonnées d'exécution : une modification de tempo peut préserver l'un et changer l'autre. Les commandes de verrouillage/déverrouillage restent distinctes des propositions musicales. Les effets indirects d'une modification (par exemple une transposition de partie ou un changement d'accordage) sont vérifiés à l'adoption, pas seulement les champs directement édités.
+
 ### Édition et persistance
 
 - Snapshot/révision immuable avec parent et patch ; journal minimal des choix (adoption/rejet/modification), verrouillages et intentions. Sauvegarde atomique et possibilité de reconstruire l'état. Historique append-only ; undo crée une révision restaurée, ne supprime pas l'historique. Révisions divergentes explicitement nommées.
@@ -260,6 +264,16 @@ Si l'intention initiale exige strictement une cadence incompatible, le moteur co
 ### F3 — Révision et transformation incrémentale
 
 Le client envoie une modification typée (ex. changement d'instrumentation ou remplacement d'un motif) avec la révision attendue. Le service valide droits de modification et invariants. Le graphe invalide les observations et décisions dépendantes (ex. registre, texture, équilibre, partie de la forme) et préserve les résultats indépendants. Le coordinateur réanalyse, propose des corrections, compare le delta avant/après. Si une décision de niveau supérieur doit être changée, distinguer choix délégué et choix humain. Les résultats portent la nouvelle révision ; les anciennes conclusions restent consultables mais obsolètes.
+
+Exemples discriminants d'invalidation à employer dans les premières verticales, sans créer une suite de tests supplémentaire :
+
+| Modification | Résultats à réexaminer | Résultats potentiellement conservés |
+| --- | --- | --- |
+| Tempo ou carte d'horloge | Conversions en secondes, microtiming relatif, alignement et rendu audio | Intervalles symboliques, transformations de hauteurs indépendantes |
+| Nouvelle attribution de voix | Conduite des voix, lecture de cadence, texture et contraintes de registre | Attaques encodées et classes de hauteurs non modifiées |
+| Nouvelle préférence stylistique | Applicabilité des conventions, classement des candidats, interprétations dépendantes | Observations encodées et contraintes strictes inchangées |
+
+Les dépendances effectivement lues priment sur ce tableau. Pour des tâches indépendantes exécutées en parallèle, fusionner les résultats dans un ordre stable ; vérifier la révision et les versions lues avant de publier une conclusion. Si une dépendance a changé pendant le calcul, l'ancien résultat reste historique ou est recalculé : il ne remplace pas silencieusement le nouveau.
 
 ### F4 — Corpus vers mémoire (G06)
 
@@ -499,6 +513,10 @@ Neuf chantiers à propriétaires distincts. Indépendance signifie zones de code
 - **Livrables** : parcours musicaux composés et compatibilité historique, démonstration des interactions, suivi des écarts de goal et des blocages. N'est pas une équipe de tests/administration ni une autorisation de modifier CI.
 - **Preuve** : scénario intégrateur de goal.md avec mélodie verrouillée, développement, arrangement, interprétation, réalisation audio, critique et révision ; complément vocal et empirique, examen des résultats et contre-cas. Les preuves de domaines restent aux propriétaires ; un scénario unique ne suffit pas pour déclarer toute la matière couverte.
 - **Dépendances** : verticales livrées par les autres chantiers ; peut avancer dès les premières capacités et parcours historiques, sans attendre leur clôture.
+
+### Frontières opérationnelles et blocages partiels
+
+C09 conserve les preuves des parcours transversaux ; C08 fournit un client de référence minimal indépendant (script Python puis exemple HTTP), pas une application de composition propriétaire. Un parcours sans session persistante peut valider les opérations pures avant la livraison du service. Si les fichiers Billboard sont indisponibles, C07 poursuit sur les exemples et œuvres autorisés et déclare la partie Billboard non démontrée ; aucune statistique de substitution n'est présentée comme résultat de ce corpus. Si un backend vocal ou audio est insuffisant, C05 et C06 conservent les sorties symboliques et les preuves déjà valides, avec le résultat sonore correspondant explicitement bloqué ou partiel. Ces limites n'autorisent pas à déclarer G06 ou G08 entièrement satisfaits.
 
 ### Coordination, ordre de démarrage et jalons
 
