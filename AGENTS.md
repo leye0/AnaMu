@@ -2,7 +2,7 @@
 
 ## Mission et organisation
 
-Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser et d'expliquer les œuvres, puis de composer en réutilisant cette même connaissance. Les cours obligatoires, optionnels et voisins pertinents sont tous dans le périmètre. L'objectif n'est ni un catalogue ni un audit de documents : la priorité de développement est la capacité analytique réelle dans `analysis/`, avec la composition fondée sur cette capacité comme deuxième jalon (production après décision dédiée).
+Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser, composer, critiquer, corriger et transformer. La décision du 14 décembre 2026 ([goal.md](goal.md)) autorise le développement bidirectionnel incrémental, principalement algorithmique et symbolique, dans `analysis/`. L'API musicale indépendante est le produit principal. Tous les cours pertinents restent dans le périmètre ; les [chantiers](avancement.md) et [l'architecture](architecture.md) guident les livraisons.
 
 Le projet contient trois ensembles de sources et un volet d’analyse indépendant :
 
@@ -26,7 +26,7 @@ Les dossiers `raw-batches/`, les audits et les pistes de sources servent de preu
 
 ## Travail autorisé maintenant
 
-**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer d'abord l'analyse, avec une structure réutilisable dès maintenant. La composition de production reste soumise à décision dédiée.
+**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer simultanément les usages pertinents par livraisons verticales, y compris les réalisations originales nécessaires à la composition et à sa validation.
 
 **Validation proportionnée :** un résultat musical concret, examiné dans son contexte, vaut mieux qu'un quota de preuves. Aucun nombre obligatoire de sources, assertions, contre-exemples, œuvres, experts, champs ou pourcentage de réussite ne doit être inventé pour bloquer un développement ou le passage à la composition. Les lacunes sont signalées et corrigées au besoin, sans transformer la rigueur en procédure administrative.
 
@@ -49,9 +49,9 @@ L'acquisition de corpus peut se poursuivre en parallèle : MIDI originaux acquis
 - Réutiliser les études et rendus présents. Choisir les prochaines lacunes dans le TODO au lieu de régénérer les mêmes lots.
 - Vérifier directement les sources, liens et fichiers modifiés. Préserver les changements d'autrui et les preuves encore utilisées.
 
-## Limites de phase
+## Périmètre et autorisations
 
-**Le développement du volet d’analyse indépendant `analysis/` est explicitement autorisé.** Voir ses [consignes propres](analysis/AGENTS.md). En dehors de ce volet, une simple reprise documentaire n’autorise pas de moteur ni d’expérimentation logicielle. Les portes **L01–L05** restent fermées pour la composition générative de production.
+**Le développement du volet d’analyse indépendant `analysis/` est explicitement autorisé.** Voir ses [consignes propres](analysis/AGENTS.md). En dehors de ce volet, une simple reprise documentaire n’autorise pas de moteur ni d’expérimentation logicielle. La décision du 14 décembre dans goal.md ouvre la composition incrémentale ; les repères L01–L05 ne sont plus des portes préalables. Les autres restrictions de périmètre et de preuve restent applicables.
 
 **Ne pas créer, modifier ou exécuter de suites de tests unitaires**, d'intégration ou de non-régression pour le chantier d'analyse musicale sans autorisation distincte. Ne pas modifier les validateurs, la CI documentaire ou ses workflows pour faire passer une collecte au vert. Les contrôles documentaires existants ne prouvent aucune compétence musicale.
 
