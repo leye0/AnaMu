@@ -23,6 +23,9 @@ Plan de reprise bidirectionnelle — 14 décembre 2026. Références directrices
 - Chaque agent modifie ses modules et sa ligne de suivi seulement, ainsi que ses sujets historiques si nécessaire. C01 possède le modèle partagé, C02 le catalogue et le raisonnement, C08 le contrat externe et la transaction, C09 le moteur historique et les preuves transversales. Coordonner les modifications des fichiers communs avec leur propriétaire ; relire main et préserver les modifications concurrentes avant fusion. Lots utiles intégrés à main via GitHub.
 - Les chemins sous `analysis/anamu_analysis/` indiqués ci-dessous sont des zones cibles, non une obligation de déplacer les modules existants. Réutiliser le code et les preuves, n'ajouter des abstractions qu'au besoin. Ne pas créer, modifier ou exécuter de suites de tests sans autorisation distincte ; utiliser les parcours musicaux autorisés et examiner leurs résultats. Aucune dépendance obligatoire à un LLM.
 
+
+- **Un seul propriétaire de développement par chantier :** avant tout lancement, vérifier la colonne Agent et reprendre la conversation attribuée si elle existe. En cas d'attribution concurrente, coordonner le relais avant de modifier les mêmes modules ; ne pas créer de nouveaux identifiants ni écraser les liens existants.
+
 ## Briefs
 
 ### 01 - Modèle, représentation et IO
