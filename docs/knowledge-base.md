@@ -106,9 +106,7 @@ Cela exigerait en plus des choix artistiques, un rendu crédible et des
 évaluations auditives humaines. Une bonne analyse n'est pas une garantie
 automatique de bonne composition.
 
-Cette étape demeure **hors de portée opérationnelle** jusqu'à couverture
-et expertise du [TODO universitaire](todo-university-coverage.md), portes
-**L01–L05**, et accord explicite de Léon.
+La décision explicite du 14 décembre 2026 ([goal.md](../goal.md)) autorise désormais la composition incrémentale sans portes L01–L05. Les exigences musicales, les limites et les repères du [TODO universitaire](todo-university-coverage.md) restent pertinents. Les notes historiques ci-dessous décrivent leur état à la date de rédaction, et non une interdiction actuelle.
 
 ### Deux modules, une connaissance commune
 
