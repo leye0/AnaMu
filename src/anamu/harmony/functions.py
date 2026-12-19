@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from enum import Enum
 
-from anamu.harmony.chords import Quality, RomanChord, base_quality
+from anamu.harmony.chords import AUG_SIXTHS, Quality, RomanChord, base_quality
 from anamu.harmony.pitch import Key
 
 
@@ -37,6 +37,8 @@ def function_of(roman: RomanChord, key: Key | None = None) -> HarmonyFunction:
 
     - dominantes secondaires (`V/x`, `V7/x`) -> dominante (elles appellent
       une resolution vers leur cible) ;
+    - sixtes augmentées (`It+6`, `Ger+6`, `Fr+6`) -> pré-dominante
+      chromatique, quel que soit le degré porteur ;
     - degre 1, 3, 6 -> tonique (iii/VI en emprunt incluse) ;
     - degre 2, 4 (dont bII napolitain, iv emprunte) -> pre-dominante ;
     - degre 5 (V, v) et 7 diminue -> dominante ;
@@ -44,6 +46,8 @@ def function_of(roman: RomanChord, key: Key | None = None) -> HarmonyFunction:
     """
     if roman.secondary:
         return HarmonyFunction.DOMINANT
+    if roman.quality in AUG_SIXTHS:
+        return HarmonyFunction.PREDOMINANT
     degree = roman.degree
     base = base_quality(roman.quality)
 
@@ -84,11 +88,23 @@ def is_neapolitan(roman: RomanChord) -> bool:
     return roman.is_neapolitan
 
 
-def predominant_candidates(key: Key, *, seventh: bool = False, neapolitan: bool = True) -> tuple[str, ...]:
+def is_augmented_sixth(roman: RomanChord) -> bool:
+    """Sixte augmentée (It+6 / Ger+6 / Fr+6) : préparation chromatique de V."""
+    return roman.is_augmented_sixth
+
+
+def predominant_candidates(
+    key: Key,
+    *,
+    seventh: bool = False,
+    neapolitan: bool = True,
+    aug6: bool = False,
+) -> tuple[str, ...]:
     """Chiffrages de pre-dominante disponibles dans la tonalite (ordre stable).
 
     Ordonnes du plus courant au plus marque : ii/ii6, IV/IV6, iv (mineur),
-    puis la napolitaine bII6, puis les variantes a septieme.
+    puis la napolitaine bII6, les sixtes augmentees, puis les variantes a
+    septieme.
     """
     minor = key.mode == "minor"
     base = [
@@ -101,6 +117,8 @@ def predominant_candidates(key: Key, *, seventh: bool = False, neapolitan: bool 
         base.extend(["iv", "iv6"])
     if neapolitan:
         base.append("bII6")
+    if aug6:
+        base.extend(["It+6", "Fr+6", "Ger+6"])
     if seventh:
         base.extend(["ii7", "ii6/5", "IV7" if not minor else "iv7"])
     return tuple(base)
@@ -110,6 +128,7 @@ __all__ = [
     "HarmonyFunction",
     "describes_dominant",
     "function_of",
+    "is_augmented_sixth",
     "is_cadential_64",
     "is_neapolitan",
     "predominant_candidates",

@@ -31,6 +31,11 @@ class Quality(str, Enum):
     MIN7 = "min7"
     DIM7 = "dim7"
     HALFDIM7 = "halfdim7"
+    #: sixtes augmentees : fondamentale = 6e degre (b6 en majeur, 6 en mineur),
+    #: intervalle de 6te aug. (0, 10) resolu en octave sur le 5e degre
+    ITA6 = "ita6"
+    GER6 = "ger6"
+    FRA6 = "fra6"
 
 
 #: intervalles depuis la fondamentale, en demi-tons
@@ -44,6 +49,11 @@ INTERVALS: dict[Quality, tuple[int, ...]] = {
     Quality.MIN7: (0, 3, 7, 10),
     Quality.DIM7: (0, 3, 6, 9),
     Quality.HALFDIM7: (0, 3, 6, 10),
+    # b6/1/#4 puis ajouts : It = {0, 4, 10}, Ger = + b3 {0, 4, 7, 10}
+    # (enharmonique d'une septieme de dominante), Fra = + 2 {0, 4, 6, 10}
+    Quality.ITA6: (0, 4, 10),
+    Quality.GER6: (0, 4, 7, 10),
+    Quality.FRA6: (0, 4, 6, 10),
 }
 
 TRIADS: tuple[Quality, ...] = (Quality.MAJ, Quality.MIN, Quality.DIM, Quality.AUG)
@@ -54,6 +64,14 @@ SEVENTHS: tuple[Quality, ...] = (
     Quality.DIM7,
     Quality.HALFDIM7,
 )
+AUG_SIXTHS: tuple[Quality, ...] = (Quality.ITA6, Quality.GER6, Quality.FRA6)
+
+#: libelle canonique des sixtes augmentees
+AUG6_LABELS: dict[Quality, str] = {
+    Quality.ITA6: "It+6",
+    Quality.GER6: "Ger+6",
+    Quality.FRA6: "Fr+6",
+}
 
 #: triade de reference d'une septieme (classement des candidats)
 _BASE_OF: dict[Quality, Quality] = {
@@ -97,6 +115,13 @@ CHROMATIC_VOCAB: frozenset[tuple[int, int, Quality]] = frozenset(
         (7, -1, Quality.MIN),  # vii mineur modal
         (2, 1, Quality.MIN),  # #ii emprunte
         (5, -1, Quality.MAJ),  # bV (rare, transgression assumee)
+        # sixtes augmentees : fondamentale b6 (majeur) / 6 (mineur)
+        (6, -1, Quality.ITA6),
+        (6, -1, Quality.GER6),
+        (6, -1, Quality.FRA6),
+        (6, 0, Quality.ITA6),
+        (6, 0, Quality.GER6),
+        (6, 0, Quality.FRA6),
     }
 )
 
@@ -239,11 +264,18 @@ class RomanChord:
             and not self.secondary
         )
 
+    @property
+    def is_augmented_sixth(self) -> bool:
+        """Sixte augmentee (italienne, allemande, francaise) hors dominante secondaire."""
+        return self.quality in AUG_SIXTHS and not self.secondary
+
     def label(self) -> str:
-        """Chiffrage lisible : `bII6`, `V7`, `vii°7`, `V6/5`, `V/V`, `N6`."""
+        """Chiffrage lisible : `bII6`, `V7`, `vii°7`, `V6/5`, `V/V`, `N6`, `Ger+6`."""
         numeral = ROMAN_NUMERALS[self.degree - 1]
         if self.is_neapolitan and not self.secondary and not self.is_seventh:
             return "N" if self.inversion == 0 else "N6"
+        if self.is_augmented_sixth:
+            return AUG6_LABELS[self.quality]
         if base_quality(self.quality) in (Quality.MAJ, Quality.AUG):
             head = accidental(self.alter) + numeral
         else:
@@ -377,6 +409,14 @@ _SEVENTH_OF: dict[Quality, Quality] = {
 }
 _SEVENTH_FIGURES = frozenset({"7", "6/5", "4/3", "4/2", "2"})
 
+#: sixtes augmentees : `It+6`, `It6`, `Ger+6`, `Fr6`... (prefixe, `+` et `6` optionnels)
+_AUG6_RE = re.compile(r"^(it|ger|fr)\+?6?$", re.IGNORECASE)
+_AUG6_KIND: dict[str, Quality] = {
+    "it": Quality.ITA6,
+    "ger": Quality.GER6,
+    "fr": Quality.FRA6,
+}
+
 
 def parse_roman(text: str, key: Key) -> RomanChord:
     """Parse un chiffrage : `'ii6'`, `'bII6'`, `'V6/5'`, `'V7/V'`, `'N6'`, `'vii°7'`.
@@ -405,6 +445,15 @@ def parse_roman(text: str, key: Key) -> RomanChord:
         return RomanChord(
             degree=2, alter=-1, quality=Quality.MAJ, inversion=inversion, neapolitan=True
         )
+
+    aug_match = _AUG6_RE.match(raw)
+    if aug_match:
+        if secondary:
+            raise ValueError(f"sixte augmentee sans dominante secondaire: {text!r}")
+        quality = _AUG6_KIND[aug_match.group(1).lower()]
+        # fondamentale : 6e degre — b6 en majeur, 6 naturelle en mineur
+        alter = -1 if key.mode == "major" else 0
+        return RomanChord(degree=6, alter=alter, quality=quality)
 
     match = _NUMERAL_RE.match(raw)
     if not match:
@@ -527,7 +576,7 @@ def recognize(pitch_classes: object, key: Key, bass_pc: int | None = None) -> Re
 
     scored: list[tuple[float, int, int, Chord]] = []
     for root in range(12):
-        for quality in TRIADS + SEVENTHS:
+        for quality in TRIADS + SEVENTHS + AUG_SIXTHS:
             chord_pcs = frozenset(pc(root + step) for step in INTERVALS[quality])
             if bass_pc is not None and pc(bass_pc) not in chord_pcs:
                 continue

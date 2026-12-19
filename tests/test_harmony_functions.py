@@ -9,6 +9,7 @@ from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
     function_of,
+    is_augmented_sixth,
     is_cadential_64,
     is_neapolitan,
     predominant_candidates,
@@ -112,3 +113,26 @@ class TestPredominantCandidates:
             for text in predominant_candidates(key, seventh=True):
                 roman = parse_roman(text, key)
                 assert function_of(roman) is HarmonyFunction.PREDOMINANT, text
+
+
+class TestAugmentedSixth:
+    def test_fonction_pre_dominante(self) -> None:
+        for text in ("It+6", "Ger+6", "Fr+6"):
+            roman = parse_roman(text, C)
+            assert function_of(roman) is HarmonyFunction.PREDOMINANT
+            assert is_augmented_sixth(roman)
+            assert not is_neapolitan(roman)
+        assert is_augmented_sixth(parse_roman("It+6", AM))
+        assert not is_augmented_sixth(parse_roman("N6", C))
+        assert not is_augmented_sixth(parse_roman("V7", C))
+
+    def test_candidats(self) -> None:
+        got = predominant_candidates(C, aug6=True)
+        assert got == ("ii", "ii6", "IV", "IV6", "bII6", "It+6", "Fr+6", "Ger+6")
+        minor = predominant_candidates(AM, aug6=True, neapolitan=False)
+        assert "It+6" in minor and "Ger+6" in minor
+
+    def test_tous_parse_et_pre_dominants(self) -> None:
+        for key in (C, AM):
+            for text in predominant_candidates(key, seventh=True, aug6=True):
+                assert function_of(parse_roman(text, key)) is HarmonyFunction.PREDOMINANT, text

@@ -18,6 +18,8 @@ Sous-modules :
 from __future__ import annotations
 
 from anamu.harmony.chords import (
+    AUG6_LABELS,
+    AUG_SIXTHS,
     CHROMATIC_VOCAB,
     INTERVALS,
     SEVENTHS,
@@ -39,6 +41,7 @@ from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
     function_of,
+    is_augmented_sixth,
     is_cadential_64,
     is_neapolitan,
     predominant_candidates,
@@ -89,6 +92,8 @@ from anamu.harmony.voices import (
 
 __all__ = [
     "ALTER_SIGN",
+    "AUG6_LABELS",
+    "AUG_SIXTHS",
     "CHROMATIC_VOCAB",
     "HARMONIC_MINOR_STEPS",
     "INTERVALS",
@@ -129,6 +134,7 @@ __all__ = [
     "describes_dominant",
     "harmonic_alter",
     "harmonize_soprano",
+    "is_augmented_sixth",
     "is_cadential_64",
     "is_neapolitan",
     "is_seventh",
