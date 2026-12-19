@@ -21,7 +21,6 @@ from .degrees import (
     roman_for_degree,
     scale_pcs,
 )
-from .pitch import pc_to_name
 
 __all__ = [
     "DegreeReading",
@@ -29,6 +28,7 @@ __all__ = [
     "RomanChord",
     "RomanError",
     "function_for",
+    "is_cadence",
     "is_compatible",
     "parse_roman",
     "read_chord",
@@ -331,14 +331,16 @@ class DegreeReading:
 
     @property
     def center_name(self) -> str:
-        return f"{pc_to_name(self.tonic_pc)}/{self.mode}"
+        from .context import center_name
+
+        return center_name(self.tonic_pc, self.mode)
 
     @property
     def function_name(self) -> str:
         return self.function.value if self.function is not None else "—"
 
 
-def _degree_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeReading | None:
+def _degree_reading(chord: Chord, tonic_pc: int, mode: Mode, mode_label: str) -> DegreeReading | None:
     degrees = degrees_for_pc(tonic_pc, mode, chord.root_pc)
     if not degrees:
         return None
@@ -350,7 +352,7 @@ def _degree_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeReading | 
     return DegreeReading(
         chord=chord,
         tonic_pc=tonic_pc,
-        mode=mode.name,
+        mode=mode_label,
         degree=degree,
         alteration=alteration,
         quality=chord.quality,
@@ -361,7 +363,9 @@ def _degree_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeReading | 
     )
 
 
-def _tonicization_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeReading | None:
+def _tonicization_reading(
+    chord: Chord, tonic_pc: int, mode: Mode, mode_label: str
+) -> DegreeReading | None:
     """Lecture comme dominante secondaire d'un degré du centre (root = cible + 7)."""
     if chord.quality not in ("dom7", "maj"):
         return None
@@ -375,7 +379,7 @@ def _tonicization_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeRead
     return DegreeReading(
         chord=chord,
         tonic_pc=tonic_pc,
-        mode=mode.name,
+        mode=mode_label,
         degree=None,
         alteration=0,
         quality=chord.quality,
@@ -387,11 +391,11 @@ def _tonicization_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeRead
     )
 
 
-def _foreign_reading(chord: Chord, tonic_pc: int, mode: Mode) -> DegreeReading:
+def _foreign_reading(chord: Chord, tonic_pc: int, mode_label: str) -> DegreeReading:
     return DegreeReading(
         chord=chord,
         tonic_pc=tonic_pc,
-        mode=mode.name,
+        mode=mode_label,
         degree=None,
         alteration=0,
         quality=chord.quality,
@@ -409,23 +413,49 @@ def read_chord_all(chord: Chord, tonic_pc: int, mode: Mode | str) -> tuple[Degre
     puis degré atteint mais qualité divergente, puis absence d'observation.
     """
     resolved = mode_by_name(mode) if isinstance(mode, str) else mode
+    mode_label = mode if isinstance(mode, str) else resolved.name
     readings: list[DegreeReading] = []
-    degree_reading = _degree_reading(chord, tonic_pc, resolved)
+    degree_reading = _degree_reading(chord, tonic_pc, resolved, mode_label)
     if degree_reading is not None and degree_reading.compatible:
         return (degree_reading,)
-    tonicization = _tonicization_reading(chord, tonic_pc, resolved)
+    tonicization = _tonicization_reading(chord, tonic_pc, resolved, mode_label)
     if tonicization is not None:
         readings.append(tonicization)
     if degree_reading is not None:
         readings.append(degree_reading)
     if not readings:
-        readings.append(_foreign_reading(chord, tonic_pc, resolved))
+        readings.append(_foreign_reading(chord, tonic_pc, mode_label))
     return tuple(readings)
 
 
 def read_chord(chord: Chord, tonic_pc: int, mode: Mode | str) -> DegreeReading:
     """Lecture prioritaire d'un accord pour un centre (voir `read_chord_all`)."""
     return read_chord_all(chord, tonic_pc, mode)[0]
+
+
+def is_cadence(previous: DegreeReading | None, current: DegreeReading) -> bool:
+    """Vrai si la transition prev→cur est une cadence pour le centre concerné.
+
+    Critère volontairement étroit : dominante sur le degré 5 ou 7 (observée, ou à
+    qualité divergente comme la V du mineur harmonique) suivie d'un accord
+    observé sur le degré 1. Une arrivée trompeuse (V→vi, V→iii) n'est pas comptée.
+    """
+    if previous is None:
+        return False
+    arrival_on_tonic = (
+        current.status == DegreeReading.OBSERVED
+        and current.function is HarmonicFunction.TONIC
+        and current.degree == 1
+    )
+    if not arrival_on_tonic:
+        return False
+    if previous.status == DegreeReading.TONICIZATION_CANDIDATE:
+        return previous.target_pc == current.chord.root_pc
+    return (
+        previous.function is HarmonicFunction.DOMINANT
+        and previous.status in (DegreeReading.OBSERVED, DegreeReading.QUALITY_MISMATCH)
+        and previous.degree in (5, 7)
+    )
 
 
 def readings_for_centers(

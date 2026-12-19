@@ -2,6 +2,14 @@
 
 Module pur (sans DSP ni I/O) partagé par l'analyse et la composition : les mêmes
 relations servent à décrire une œuvre et à évaluer une réalisation proposée.
+
+Points d'entrée principaux :
+
+- `parse_pitch` / `scale_pitches` : graphie exacte et collections diatoniques ;
+- `parse_chord` / `parse_roman` : symboles d'accords et chiffres romains ;
+- `read_chord` / `readings_for_centers` : lecture d'un accord **par centre** ;
+- `analyze_chords` : hiérarchie de centres concurrents sur une séquence ;
+- `analyze_work` : régions, pivots et lectures au fil d'une œuvre complète.
 """
 
 from __future__ import annotations
@@ -12,6 +20,19 @@ from .chords import (
     ChordError,
     normalize_quality,
     parse_chord,
+)
+from .context import (
+    DEFAULT_MODES,
+    CenterScore,
+    FrameAnalysis,
+    Pivot,
+    Region,
+    TonalContext,
+    WorkAnalysis,
+    analyze_chords,
+    analyze_work,
+    candidate_centers,
+    center_name,
 )
 from .degrees import (
     CHORD_QUALITIES,
@@ -33,6 +54,7 @@ from .function import (
     RomanChord,
     RomanError,
     function_for,
+    is_cadence,
     is_compatible,
     parse_roman,
     read_chord,
@@ -53,24 +75,36 @@ from .pitch import (
 
 __all__ = [
     "CHORD_QUALITIES",
+    "DEFAULT_MODES",
     "LETTERS",
     "MODES",
     "NATURAL_PC",
     "QUALITY_INTERVALS",
+    "CenterScore",
     "Chord",
     "ChordError",
     "DegreeReading",
+    "FrameAnalysis",
     "HarmonicFunction",
     "Mode",
     "Pitch",
     "PitchError",
+    "Pivot",
+    "Region",
     "RomanChord",
     "RomanError",
+    "TonalContext",
+    "WorkAnalysis",
+    "analyze_chords",
+    "analyze_work",
+    "candidate_centers",
+    "center_name",
     "degree_alteration",
     "degree_name",
     "degrees_for_pc",
     "diatonic_quality",
     "function_for",
+    "is_cadence",
     "is_compatible",
     "is_diatonic_pc",
     "mode_by_name",
