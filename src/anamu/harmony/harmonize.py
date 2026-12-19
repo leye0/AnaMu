@@ -103,11 +103,15 @@ def harmonize_soprano(
     return tuple(results)
 
 
-#: patrons de cadence en trois accords : pré-dominante, V, tonique
+#: patrons de cadence en trois accords : préparation (ou accord d'attente), V, tonique
 _MAJOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("ii", "V", "I"),
     ("IV", "V", "I"),
     ("N6", "V", "I"),
+    ("I6/4", "V", "I"),
+    ("It+6", "V", "I"),
+    ("Fr+6", "V", "I"),
+    ("Ger+6", "V", "I"),
 )
 _MINOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("ii°", "V", "i"),
@@ -115,6 +119,10 @@ _MINOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("iv", "V", "i"),
     ("iv6", "V", "i"),
     ("N6", "V", "i"),
+    ("I6/4", "V", "i"),
+    ("It+6", "V", "i"),
+    ("Fr+6", "V", "i"),
+    ("Ger+6", "V", "i"),
 )
 
 
@@ -124,11 +132,11 @@ def cadence_proposals(
     *,
     limit: int = 16,
 ) -> tuple[Harmonization, ...]:
-    """Propose les cadences (ii/IV/napolitaine -> V -> tonique) sous `melody`.
+    """Propose les cadences (ii/IV/napolitaine/6aug/64 -> V -> tonique) sous `melody`.
 
-    `melody` porte trois hauteurs (pré-dominante, dominante, tonique). Chaque
-    patron dont la mélodie est compatible produit ses réalisations ; les
-    patrons incompatibles sont écartés sans erreur.
+    `melody` porte trois hauteurs (préparation, dominante, tonique). Chaque
+    patron dont la mélodie est compatible produit ses réalisations (au plus
+    `limit` par patron) ; les patrons incompatibles sont écartés sans erreur.
     """
     pitches = tuple(int(p) for p in melody)
     if len(pitches) != 3:
@@ -137,15 +145,12 @@ def cadence_proposals(
     patterns = _MINOR_CADENCES if key.mode == "minor" else _MAJOR_CADENCES
     results: list[Harmonization] = []
     for pattern in patterns:
-        if len(results) >= limit:
-            break
         try:
             romans: list[RomanChord] = [parse_roman(text, key) for text in pattern]
         except ValueError:  # pragma: no cover - patrons toujours valides
             continue
-        found = harmonize_soprano(key, pitches, romans, limit=limit - len(results))
-        results.extend(found)
-    return tuple(results[:limit])
+        results.extend(harmonize_soprano(key, pitches, romans, limit=limit))
+    return tuple(results)
 
 
 __all__ = [

@@ -105,3 +105,34 @@ class TestCadenceProposals:
     def test_longueur(self) -> None:
         with pytest.raises(ValueError):
             cadence_proposals(C, (72, 71))
+
+
+class TestCadencesAug6Et64:
+    def test_sixtes_augmentees(self) -> None:
+        # fa#4 (ou #4) - sol4 - mi4 : toutes les 6aug portent #4
+        results = cadence_proposals(C, (66, 67, 64))
+        labels = {r.analysis.sequence_label for r in results}
+        assert labels == {"It+6-V-I", "Fr+6-V-I", "Ger+6-V-I"}
+        assert all(r.ok for r in results)
+        assert all(r.analysis.sequence.value == "substituted" for r in results)
+
+    def test_accord_attente_64(self) -> None:
+        # mi4 - ré4 - ut4 : 3-2-1 sur I6/4-V-I (seul patron compatible)
+        results = cadence_proposals(C, (64, 62, 60))
+        labels = {r.analysis.sequence_label for r in results}
+        assert labels == {"I6/4-V-I"}
+        assert all(r.ok for r in results)
+
+    def test_mineur_6aug(self) -> None:
+        # si4 en la mineur convient à ii° et à Fr+6 (2̂)
+        results = cadence_proposals(AM, (71, 71, 72))
+        labels = {r.analysis.sequence_label for r in results}
+        assert any("Fr+6" in label for label in labels), labels
+        assert all(r.ok for r in results)
+
+    def test_harmonize_soprano_aug6(self) -> None:
+        result = harmonize_soprano(C, (66, 67, 64), ["It+6", "V", "I"])[0]
+        assert result.ok
+        assert result.analysis.sequence_label == "It+6-V-I"
+        data = result.to_dict()
+        assert data["chords"] == ["It+6", "V", "I"]
