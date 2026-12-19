@@ -10,7 +10,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **75 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 54 tests unitaires verts ; H01. |
+| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **80 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 110 tests unitaires verts ; H01. |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 90 tests unitaires verts (`tests/test_tonal_*.py`) sur `main`. |
 | 03 | Harmonie et polyphonie | À faire | — | agent C03 | D01/D02 ; reprise H30 et contrepoint existants. |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
@@ -51,13 +51,14 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
 | L2 | `sonority.fundamental` : candidats fondamentale + qualité avec score, manques explicites (`missing_core`, `missing_shell`, `extras`), `rootless_candidates` (accords sans fondamentale déclarée), `shell_candidates` (coquilles), `symmetric_readings` (diminuée → 4 fondamentales, augmentée → 3) ; ambiguité exposée, jamais tranchée en silence | `tests/test_sonority_incomplete.py` |
 | L3 | `sonority.inversion` : figures exactes (fondamentale, 6, 6/4, 7, 6/5, 4/3, 4/2), membre porté par la basse, **basse indépendante** (hors noyau → aucune figure fabriquée), extensions ne changeant pas la figure ; `sonority.incomplete` : constats `complet` / `coquille` / `sans fondamentale` / `quinte seule`, noms lisibles des membres absents | `tests/test_sonority_incomplete.py` |
 | L4 | `sonority.reading` : `lire` (lecture unifiée fondamentale + renversement + incompletude + notes étrangères candidates), `lire_avec_alternatives` (ambiguité), `group_arpeggio` / `lire_arpege` (agrégation d'attaques non simultanées, écart maximal) ; une seule sonorité sert aux quatre constats | `tests/test_sonority_reading.py` |
+| L5 | `sonority.sequence` : `analyze_sequence` (mouvements de basse, figures, complétude, pédale, basse indépendante, notes étrangères récurrentes), `inversion_chain`, `bass_line` ; unifie renversements/basses/notes à l'échelle d'une progression | `tests/test_sonority_sequence.py` |
+| L6 | `sonority.voicing` : `voicing_geometry` (étalement, intervalles adjacents, registres, doublures, multiplicité), `register_name`, `spread_ratio`, `register_distribution` ; voicing serré/étalé, croisement de doublure | `tests/test_sonority_voicing.py` |
 
 ### Reste
 
-- Exemple de parcours narratif et API publique testée (comme `tonal.example` du
-  chantier 02) — en cours dans ce tour.
 - Confrontation aux partitions de référence du répertoire historique (Bach, jazz)
   — hors périmètre de ce tour, nécessite les corpus de D07/C07.
+- Extension aux voicings à quatre voix réparties et conduite de voix (lien C03).
 - Extension aux voicings à quatre voix réparties et aux conduite de voix (lien C03)
   — coordonné avec le chantier 03 (Harmonie et polyphonie).
 - Aucun blocage dur ; aucune dépendance à un autre chantier pour ce périmètre.
