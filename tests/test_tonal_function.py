@@ -7,6 +7,7 @@ from anamu.tonal.function import (
     HarmonicFunction,
     RomanError,
     function_for,
+    is_cadence,
     is_compatible,
     parse_roman,
     read_chord,
@@ -142,3 +143,52 @@ def test_minor_mode_readings():
     assert read_chord(parse_chord("E7"), 9, "harmonic_minor").status == "observed"
     assert read_chord(parse_chord("E7"), 9, "harmonic_minor").function is HarmonicFunction.DOMINANT
     assert read_chord(parse_chord("Bdim"), 9, "harmonic_minor").label == "ii°"
+
+def _reading(symbol: str, tonic_pc: int, mode: str):
+    return read_chord(parse_chord(symbol), tonic_pc, mode)
+
+
+def test_cadence_needs_a_predecessor():
+    assert is_cadence(None, _reading("C", 0, "major")) is False
+
+
+def test_authentic_cadences_are_recognised():
+    assert is_cadence(_reading("G7", 0, "major"), _reading("C", 0, "major")) is True
+    assert is_cadence(_reading("G", 0, "major"), _reading("C", 0, "major")) is True
+    assert is_cadence(_reading("Bdim", 0, "major"), _reading("C", 0, "major")) is True
+    assert is_cadence(_reading("G7", 0, "major"), _reading("Cmaj7", 0, "major")) is True
+
+
+def test_deceptive_and_weaker_arrivals_are_not_cadences():
+    deceptive = is_cadence(_reading("G7", 0, "major"), _reading("Am", 0, "major"))
+    assert deceptive is False
+    assert is_cadence(_reading("F", 0, "major"), _reading("C", 0, "major")) is False
+    assert is_cadence(_reading("C", 0, "major"), _reading("C", 0, "major")) is False
+    assert is_cadence(_reading("Dm", 0, "major"), _reading("C", 0, "major")) is False
+
+
+def test_quality_mismatched_dominant_still_counts_as_cadence():
+    minor_dominant = _reading("Gm", 0, "major")
+    assert minor_dominant.status == "quality_mismatch"
+    assert minor_dominant.degree == 5
+    assert minor_dominant.function is HarmonicFunction.DOMINANT
+    assert is_cadence(minor_dominant, _reading("C", 0, "major")) is True
+    leading_tone_variant = _reading("Bm", 0, "major")
+    assert leading_tone_variant.status == "quality_mismatch"
+    assert leading_tone_variant.degree == 7
+    assert is_cadence(leading_tone_variant, _reading("C", 0, "major")) is True
+
+
+def test_tonicization_resolving_to_its_target_is_a_cadence():
+    dominant = _reading("E7", 9, "natural_minor")
+    assert dominant.status == "tonicization_candidate"
+    assert dominant.target_pc == 9
+    assert is_cadence(dominant, _reading("Am", 9, "natural_minor")) is True
+    unresolved = is_cadence(_reading("D7", 0, "major"), _reading("G", 0, "major"))
+    assert unresolved is False
+
+
+def test_foreign_chord_arrival_is_not_a_cadence():
+    foreign = _reading("Ab", 0, "major")
+    assert is_cadence(_reading("G7", 0, "major"), foreign) is False
+    assert is_cadence(foreign, _reading("C", 0, "major")) is False
