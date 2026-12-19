@@ -1,12 +1,94 @@
 # Avancement des chantiers
 
+Plan de reprise bidirectionnelle — neuf chantiers C01–C09.
+Références directrices : [goal.md](goal.md), [architecture.md](architecture.md),
+[mapping D→C](docs/MAPPING_D_C.md), historique `AVANCEMENT.md` (sujets D01–D13, non renommés).
+
+Conventions : statuts **À faire / En cours / Bloqué / Terminé** ; « — » = non évalué
+(pas 0 %) ; un pourcentage n'est porté que par la ligne du chantier concerné, justifié
+par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**.
+
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Implémentation principale | pending | 0% | — |  |
+| 01 | Modèle, représentation et IO | En cours | — | agent C01 | Branche active ; D13 ; contrats minimaux en priorité. |
+| 02 | Savoir, graphe et raisonnement coopératif | À faire | — | agent C02 | D12/D13 transversaux ; première boucle proposition–évaluation. |
+| 03 | Harmonie et polyphonie | À faire | — | agent C03 | D01/D02 ; reprise H30 et contrepoint existants. |
+| 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
+| 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
+| 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
+| 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
+| 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
+| 09 | Intégration verticale et clôture | En cours | **90 %** | agent C09 | Voir détail ci-dessous. |
 
-## Briefs
+> **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
+> par le planificateur a disparu de l'arbre de travail de `main` pendant ce tour
+> (suppression en index, non committée). Ce fichier est donc réécrit ici de façon
+> complète et additive ; toute réintroduction de la version planificateur doit
+> fusionner les deux sans perdre la ligne 09 ni les briefs. `README.md` et `goal.md`
+> n'ont **pas** été modifiés (synchronisation planificateur en cours) afin d'éviter
+> tout écrasement.
 
-### 01 - Implémentation principale
+## 09 — Intégration verticale et clôture (détail)
 
-Continuer le projet, qui est avancé. On veut couvrir les chantiers bien définis 
+**Zone** : intégration transversale, adaptation du moteur historique, parcours de bout
+en bout, preuves communes, documents de pilotage partagés.
+Pas de savoir musical propre : les domaines restent chez C01–C07, le contrat externe
+chez C08.
 
+### Fait (lots intégrés sur `main`)
+
+92 tests unitaires verts localement (`python3.12 -m pytest`), aucun test fonctionnel, aucun workflow CI déclenché, pas de PR.
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L1 | Documents de pilotage : `docs/MAPPING_D_C.md` (mapping D01–D13 → C01–C09, G01–G11 → propriétaire, jalons J1–J5, frontières), `avancement.md` remis à jour avec les neuf chantiers | lecture, cohérence avec architecture.md |
+| L2 | Contrat d'intégration des opérations de domaine : `anamu.integration.ports` (`OperationContext`, `OperationSpec`, `OperationRegistry`) — enregistrement/remplacement, découverte domaine/capacité, exécution bornée par budget (troncature `max_results`, `max_duration_ms`), erreurs système converties en `RunResult`, catalogue public `describe()` ; adaptateurs de parcours `anamu.integration.operations` marqués `placeholder=True` | `tests/test_integration_ports.py` |
+| L3 | Import/export historique : `anamu.integration.adaptateurs` — conversion des événements legacy vers `MusicalDocument` en fractions exactes, **pertes déclarées** (canal MIDI jamais converti en voix, tempo/mesure renvoyé à TimeMap, champs inconnus, identité absente dérivée), rejets d'entrées invalides, export inverse, rapport `RapportConversion` serialisable | `tests/test_integration_adaptateurs.py` |
+| L4 | Parcours vertical J1 : `anamu.integration.parcours.ParcoursVertical` — création projet/révision, édition append-only par commandes C08 (intent, contrainte, verrou, patch), contrôle de concurrence optimiste (`RevisionConflict` sans rebasement), exécution via registre avec idempotence C08, adoption **re-vérifiant verrouillages + base de proposition**, rejet tracé, trace `Etape` examinable | `tests/test_integration_parcours.py` |
+| L5 | Preuves communes : `anamu.integration.preuves` — préservation des identités, respect des verrouillages, comparaison d'horloges cible par cible, pertes déclarées (détection des pertes silencieuses), reproductibilité, contre-cas (document absent, voix non inférée, cadre non tonal, verrou actif), couverture G01–G11 en statuts `demontré / partiel / non démontré / bloqué`, rapport `RapportPreuves` sérialisable | `tests/test_integration_preuves.py` |
+| L6 | Scénario intégrateur exécutable : `python -m anamu.integration.runner` — parcours J1 complet (import → projet → intention → verrouillage → observation → proposition → adoption → contre-cas → rapport), artefact versionné `docs/preuves/c09_parcours_j1.json`, code de sortie 0/1 | `tests/test_integration_scenario.py` |
+
+### Lots restants
+
+Aucun lot n'est resté au plan dans ce tour : **L1 à L6 sont livrés** (92 tests unitaires
+verts localement). Ce qui suit n'est pas un lot retardé par manque de temps, mais des
+dépendances vers d'autres chantiers ou un blocage documenté.
+
+### Reste (non démontré dans ce tour)
+
+- **Blocage dur — moteur historique absent du dépôt** : `engine.py`, `detectors.py`,
+  `cli.py`, `analysis/` et `analysis/validation/` décrits dans architecture.md ne sont
+  pas présents dans ce workspace (voir `summary_of_existing_project.md`). L'adaptation
+  littérale du moteur historique et la compatibilité CLI ne peuvent donc pas être
+  démontrées ici : le contrat d'adaptation prévu (`adaptateurs.py`) cible le **format
+  d'événements legacy** décrit par architecture.md, pas le code absent. À reprendre
+  dès que le moteur est importé.
+- **Domaines non enregistrés** : aucune opération C01–C07 n'est encore enregistrée
+  dans le registre ; le parcours s'exécutera avec des adaptateurs de parcours marqués
+  `placeholder=True` (pas de savoir musical, usage contractuel uniquement). Le remplacement
+  par les opérations réelles de C03/C04/C05 est la condition de J1 complet.
+- **Rendu audio et voix** (G08) : non démontré ici — dépend de C05/C06.
+- **Corpus empirique** (G06) : hors périmètre C09, aucun résultat Billboard revendiqué.
+- **REST et client externe** (G09) : à consommer via la façade Python de C08 ; l'exemple
+  HTTP reste à livrer par C08.
+- **Harmonisation documentaire** : `README.md` et `goal.md` sont synchronisés par le
+  planificateur (état `main` en cours de synchronisation) — non modifiés ici pour
+  éviter l'écrasement ; `AGENTS.md`, `DEFINITION_OF_DONE.md` et `AVANCEMENT.md`
+  (historique D01–D13) suivis tels quels, sans renommage.
+
+### Signalement à d'autres chantiers
+
+- **C08 — bug de codec** : `application/model._thaw_json` devine dictionnaire/liste
+  sur la forme figée et confond une liste de deux paires avec un dictionnaire de
+  deux entrées (ex. `ops` de patch contenant des opérations à deux champs, ou
+  `[[0,1],[1,2]]`). Reproduit dans `tests/test_integration_parcours.py`.
+  C09 n'a **pas** modifié `application/` : le parcours utilise un dégel local
+  corrigé (`anamu.integration.parcours._degele`). Correction attendue chez C08.
+
+### Dépendances vers d'autres chantiers
+
+- C08 : façade d'application (cas d'usage, session, transaction) et example HTTP — **attendu**.
+- C01 : objets modèle partagés au-delà du document JSON générique — **attendu**.
+- C02/C03 : opérations réelles enregistrées dans `OperationRegistry` — **attendu**.
+- C05/C06 : performance et rendu audio pour J3/G08 — **attendu**.
+- C07 : données autorisées pour G06 — **hors périmètre C09**.
