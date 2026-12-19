@@ -12,7 +12,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 |---|----------|--------|------------|-------|-------|
 | 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **80 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 78 tests unitaires verts ; H01 ; pont `anamu.harmony`. |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 90 tests unitaires verts (`tests/test_tonal_*.py`) sur `main`. |
-| 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **88 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` ; tour 2 : L1 sixtes augmentées, L2 progression, L3 conduite 6aug, L4 harmonisation (patrons 6aug/64) livrés ; reste H30/contrepoint (dépendances externes). |
+| 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **90 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` + 448 tests verts localement (dont 35 tour 2) ; brief couvert (ii/IV/N6/6aug/6/4) ; reste H30/contrepoint (dépendances externes). |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
@@ -148,6 +148,21 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
 | L4 | `harmony.voices` : `Voicing` SATB (numéros MIDI), `voicings_for` (renversement respecté, couverture des degrés, pas de croisement, espacement, ordre stable, `soprano` verrouillable) ; `check_voice_leading` — **violations dures** (quintes/octaves parallèles, sensible non résolue en voix supérieure, croisement) et **avertissements de convention** (sensible doublée, sensible descendue à la 5e en voix intérieure = liberté d'usage, napolitaine dont la tierce n'est pas doublée, b2 résolue hors sensible/2e) ; `realize_pair` (ii–V, IV–V, N6–V, V–i sans violation dure) | `tests/test_harmony_voices.py` |
 | L5 | `harmony.harmonize` : `harmonize_soprano` (voix supérieure **verrouillée**, voix intérieures choisies, mêmes évaluateurs que L3/L4, tuple vide si impossible — jamais de résultat partiel présenté comme complet) ; `cadence_proposals` (patrons ii/IV/N6 → V → I en majeur, ii°/ii°6/iv/iv6/N6 → V → i en mineur) ; contre-cas testé : ut5–sol4–ut5 sur V/I fondamentales = octaves parallèles externes, aucune réalisation | `tests/test_harmony_harmonize.py` |
 
+### Tour 2 — sixtes augmentées, accord d'attente, exécutable (tous livrés)
+
+**Brief reçu :** même brief (« 03 — Prédominantes, ii/IV, napolitaine, préparation
+de V »), approfondissement chromatique. Branche `chantier/03-harmonie-et-polyphonie`
+(commits `[skip ci]` sur la branche, **aucune fusion** — l'orchestrateur intègre).
+Suite de 448 tests unitaires verts localement.
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L6 | `chords`/`functions` : **sixtes augmentées** `Quality.ITA6/GER6/FRA6` — fondamentale = 6e degré (b6 en majeur, 6 en mineur), intervalles (0,4,10)/(0,4,7,10)/(0,4,6,10) ; parse `It+6`/`Ger+6`/`Fr+6` (+ `It6`, `ger6`), libellé stable, `realize` (Ab-C-F# en do, F-A-D# en la), `label` depuis l'accord, reconnaissance **ambiguë** (Ger+6 = enharmonie V7) ; `function_of` → pré-dominante, `is_augmented_sixth`, `predominant_candidates(aug6=True)` | `tests/test_harmony_chords.py`, `tests/test_harmony_functions.py` |
+| L7 | `progression` : `MotionKind.CADENTIAL_PREPARATION` (I6/4 → V, résolution 6→5 / 4→3), notes `NOTE_AUG6_RESOLUTION` / `NOTE_CADENTIAL_64`, résolution de 6aug sur I signalée, `_terminal_sequence` accepte l'accord d'attente (I6/4-V-I = substitué), `prepare_v(aug6=True)` (It/Fr/Ger après N6, rôles et conduite documentés) | `tests/test_harmony_progression.py` |
+| L8 | `voices` : **résolution caractéristique 6aug → V/I6/4** en violations dures (b6→5 et #4→5 obligatoires, `realize_pair` It/Fr/Ger strict), doublure de 1̂ de l'italienne (avertissement), **saut d'octave** averti (conduite), paires manuelles positives/négatives | `tests/test_harmony_voices.py` |
+| L9 | `harmonize` : patrons `It+6/Fr+6/Ger+6 → V → I` et `I6/4 → V → I` (majeur + mineur), `limit` **par patron** (les patrons suivants ne sont plus évincés) | `tests/test_harmony_harmonize.py` |
+| L10 | `harmony.example` + `python -m anamu.harmony [--json]` : parcours déterministe (6 progressions analysées, 8 options de préparation, mélodie fa#4-sol4-mi4 harmonisée), `WalkthroughReport.to_dict()/summary()`, rendu stable | `tests/test_harmony_example.py` |
+
 ### Reste (au sein de D01/D02, hors brief de ce tour)
 
 - **Reprise H30** : l'évaluateur harmonique historique (`harmonic_intent.py`, chemin
@@ -159,8 +174,12 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
   dissonances non harmoniques (appoggiatures, broderies) — `voices.py` couvre la
   conduite sur une paire d'accords, pas les textures contrapuntiques documentées en D02.
 - **Extension chromatique et jazz** : substitutions étendues (tritonique, emblèmes),
-  dominantes secondaires en préparation, sixtes augmentées ; le vocabulaire les accepte
-  (`CHROMATIC_VOCAB`) mais les stratégies de réalisation ne sont pas encore proposées.
+  dominantes secondaires en préparation ; le vocabulaire chromatique les accepte
+  (`CHROMATIC_VOCAB`) — les sixtes augmentées (famille du brief) sont **livrées**
+  en tour 2 ; reste les substitutions de triton et emblèmes jazz.
+- **Accord d'attente comme non-chord tones** : la figure 6/4 est traitée en accords
+  (voix de soprano sur les tons d'accord) ; les suspensions 6-5 / 4-3 avec non-chord
+  tones au soprano relèvent du contrepoint (voir reste D02).
 - **Conflit harmonie / voix** : arbitrage conditionnel (une tessiture ou un verrou
   bloquant une réalisation) — attend C05 pour les contraintes d'instrumentation.
 - **Enregistrement `OperationRegistry`** (C09/J1) : les opérations de ce module ne sont
