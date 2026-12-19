@@ -1,12 +1,74 @@
 # Avancement des chantiers
 
+Plan de reprise bidirectionnelle — neuf chantiers C01–C09.
+Références directrices : [goal.md](goal.md), [architecture.md](architecture.md),
+[mapping D→C](docs/MAPPING_D_C.md), historique `AVANCEMENT.md` (sujets D01–D13, non renommés).
+
+Conventions : statuts **À faire / En cours / Bloqué / Terminé** ; « — » = non évalué
+(pas 0 %) ; un pourcentage n'est porté que par la ligne du chantier concerné, justifié
+par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**.
+
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Implémentation principale | pending | 0% | — |  |
+| 01 | Modèle, représentation et IO | En cours | — | agent C01 | Branche active ; D13 ; contrats minimaux en priorité. |
+| 02 | Savoir, graphe et raisonnement coopératif | À faire | — | agent C02 | D12/D13 transversaux ; première boucle proposition–évaluation. |
+| 03 | Harmonie et polyphonie | À faire | — | agent C03 | D01/D02 ; reprise H30 et contrepoint existants. |
+| 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
+| 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
+| 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
+| 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
+| 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
+| 09 | Intégration verticale et clôture | En cours | **10 %** | agent C09 | Voir détail ci-dessous. |
 
-## Briefs
+## 09 — Intégration verticale et clôture (détail)
 
-### 01 - Implémentation principale
+**Zone** : intégration transversale, adaptation du moteur historique, parcours de bout
+en bout, preuves communes, documents de pilotage partagés.
+Pas de savoir musical propre : les domaines restent chez C01–C07, le contrat externe
+chez C08.
 
-Continuer le projet, qui est avancé. On veut couvrir les chantiers bien définis 
+### Fait (lots intégrés sur `main`)
 
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L1 | Documents de pilotage : `docs/MAPPING_D_C.md` (mapping D01–D13 → C01–C09, G01–G11 → propriétaire, jalons J1–J5, frontières), `avancement.md` remis à jour avec les neuf chantiers | lecture, cohérence avec architecture.md |
+
+### Plan de lots restants (mis à jour au fil des livraisons)
+
+| Lot | Contenu prévu | Preuve prévue |
+| --- | --- | --- |
+| L2 | Contrat d'intégration des opérations de domaine : `anamu.integration.ports` (`OperationContext`, `OperationSpec`, `OperationRegistry`) — enregistrement, découverte par domaine/capacité, exécution bornée, `OperationNotFound` | `tests/test_integration_ports.py` |
+| L3 | Adaptation de l'IO historique : `anamu.integration.adaptateurs` — import d'événements legacy vers le document canonique avec **pertes déclarées**, export inverse, rapport de conversion | `tests/test_integration_adaptateurs.py` |
+| L4 | Parcours vertical J1 : `anamu.integration.parcours.ParcoursVertical` — projet, révision, intention, verrouillage, exécution d'opération via registre, adoption (contrôle des verrouillages), conflit de révision CAS, historique append-only | `tests/test_integration_parcours.py` |
+| L5 | Preuves communes : `anamu.integration.preuves` — préservation des identités, respect des verrouillages, comparaison d'horloges, pertes déclarées, contre-cas (voix absente, cadre non tonal), couverture G01–G11 avec statut **satisfait / partiel / non démontré** | `tests/test_integration_preuves.py` |
+| L6 | Scénario intégrateur exécutable : `python -m anamu.integration.runner` — parcours complet, écriture d'un rapport de preuves JSON versionné (`docs/preuves/`), démonstration des cas d'erreur (conflit, verrou violé, opération absente) | `tests/test_integration_scenario.py` |
+
+### Reste (non démontré dans ce tour)
+
+- **Blocage dur — moteur historique absent du dépôt** : `engine.py`, `detectors.py`,
+  `cli.py`, `analysis/` et `analysis/validation/` décrits dans architecture.md ne sont
+  pas présents dans ce workspace (voir `summary_of_existing_project.md`). L'adaptation
+  littérale du moteur historique et la compatibilité CLI ne peuvent donc pas être
+  démontrées ici : le contrat d'adaptation prévu (`adaptateurs.py`) cible le **format
+  d'événements legacy** décrit par architecture.md, pas le code absent. À reprendre
+  dès que le moteur est importé.
+- **Domaines non enregistrés** : aucune opération C01–C07 n'est encore enregistrée
+  dans le registre ; le parcours s'exécutera avec des adaptateurs de parcours marqués
+  `placeholder=True` (pas de savoir musical, usage contractuel uniquement). Le remplacement
+  par les opérations réelles de C03/C04/C05 est la condition de J1 complet.
+- **Rendu audio et voix** (G08) : non démontré ici — dépend de C05/C06.
+- **Corpus empirique** (G06) : hors périmètre C09, aucun résultat Billboard revendiqué.
+- **REST et client externe** (G09) : à consommer via la façade Python de C08 ; l'exemple
+  HTTP reste à livrer par C08.
+- **Harmonisation documentaire** : `README.md` et `goal.md` sont synchronisés par le
+  planificateur (état `main` en cours de synchronisation) — non modifiés ici pour
+  éviter l'écrasement ; `AGENTS.md`, `DEFINITION_OF_DONE.md` et `AVANCEMENT.md`
+  (historique D01–D13) suivis tels quels, sans renommage.
+
+### Dépendances vers d'autres chantiers
+
+- C08 : façade d'application (cas d'usage, session, transaction) et example HTTP — **attendu**.
+- C01 : objets modèle partagés au-delà du document JSON générique — **attendu**.
+- C02/C03 : opérations réelles enregistrées dans `OperationRegistry` — **attendu**.
+- C05/C06 : performance et rendu audio pour J3/G08 — **attendu**.
+- C07 : données autorisées pour G06 — **hors périmètre C09**.
