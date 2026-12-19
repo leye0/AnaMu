@@ -28,6 +28,7 @@ Sous-modules :
 
 from __future__ import annotations
 
+from .bridge import HarmonyBridge, bridge, to_harmony_chord, to_roman
 from .fundamental import (
     Fundamental,
     ambiguity,
@@ -86,6 +87,7 @@ __all__ = [
     "TRIADS",
     "TRIAD_FIGURES",
     "ArpeggioGroup",
+    "HarmonyBridge",
     "Attack",
     "Completeness",
     "Fundamental",
@@ -97,6 +99,7 @@ __all__ = [
     "ambiguity",
     "analyze_completeness",
     "base_quality",
+    "bridge",
     "bass_role",
     "best_fundamental",
     "chord_pcs",
@@ -117,4 +120,6 @@ __all__ = [
     "shell_voicing",
     "symmetric_readings",
     "spec",
+    "to_harmony_chord",
+    "to_roman",
 ]
