@@ -1,0 +1,66 @@
+"""Harmonie tonale : fondements, accords, cadences et plans (chantier 04)."""
+
+from anamu.domains.harmony.cadences import (
+    CadenceKind,
+    CadenceSubtype,
+    CadenceVerdict,
+    ClosureAssessment,
+    ClosureStrength,
+    PhraseCadence,
+    assess_closure,
+    classify_cadence,
+    closure_profile,
+    detect_phrase_cadences,
+    is_dominant_function,
+    is_subdominant_function,
+    is_tonic,
+)
+from anamu.domains.harmony.chords import (
+    ChordQuality,
+    Inversion,
+    TonalChord,
+    format_roman,
+    parse_roman,
+)
+from anamu.domains.harmony.planning import (
+    CadenceIssue,
+    CadencePlan,
+    CadenceRealization,
+    EvasionOption,
+    evaluate_realization,
+    propose_evasions,
+    propose_realizations,
+)
+from anamu.domains.harmony.tonal import Degree, Key, Mode, pc_distance
+
+__all__ = [
+    "CadenceIssue",
+    "CadenceKind",
+    "CadencePlan",
+    "CadenceRealization",
+    "CadenceSubtype",
+    "CadenceVerdict",
+    "ChordQuality",
+    "ClosureAssessment",
+    "ClosureStrength",
+    "Degree",
+    "EvasionOption",
+    "Inversion",
+    "Key",
+    "Mode",
+    "PhraseCadence",
+    "TonalChord",
+    "assess_closure",
+    "classify_cadence",
+    "closure_profile",
+    "detect_phrase_cadences",
+    "evaluate_realization",
+    "format_roman",
+    "is_dominant_function",
+    "is_subdominant_function",
+    "is_tonic",
+    "parse_roman",
+    "pc_distance",
+    "propose_evasions",
+    "propose_realizations",
+]
