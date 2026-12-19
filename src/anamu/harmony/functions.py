@@ -35,12 +35,16 @@ _DOMINANT_DEGREES = frozenset({5, 7})
 def function_of(roman: RomanChord, key: Key | None = None) -> HarmonyFunction:
     """Fonction d'un chiffrage.
 
+    - dominantes secondaires (`V/x`, `V7/x`) -> dominante (elles appellent
+      une resolution vers leur cible) ;
     - degre 1, 3, 6 -> tonique (iii/VI en emprunt incluse) ;
     - degre 2, 4 (dont bII napolitain, iv emprunte) -> pre-dominante ;
-    - degre 5 (V, v, dominantes secondaires) et 7 diminue -> dominante ;
+    - degre 5 (V, v) et 7 diminue -> dominante ;
     - bVII majeur modal et degres hors vocabulaire -> indetermine.
     """
-    degree = roman.function_degree
+    if roman.secondary:
+        return HarmonyFunction.DOMINANT
+    degree = roman.degree
     base = base_quality(roman.quality)
 
     if degree in _PREDOMINANT_DEGREES:

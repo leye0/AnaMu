@@ -224,8 +224,19 @@ class RomanChord:
 
     @property
     def is_neapolitan(self) -> bool:
-        return self.neapolitan or (
-            self.degree == 2 and self.alter == -1 and base_quality(self.quality) is Quality.MAJ
+        """Napolitaine : triade majeure sur bII, hors dominante secondaire.
+
+        Une septieme sur bII (`bII7`, sixte augmentee allemande equivalente)
+        n'est **pas** une napolitaine.
+        """
+        if self.neapolitan:
+            return True
+        return (
+            self.degree == 2
+            and self.alter == -1
+            and base_quality(self.quality) is Quality.MAJ
+            and not is_seventh(self.quality)
+            and not self.secondary
         )
 
     def label(self) -> str:
@@ -298,7 +309,13 @@ def label(chord: Chord, key: Key) -> RomanChord:
     candidates: list[tuple[tuple[int, int, int], RomanChord]] = []
 
     def add(rank: tuple[int, int, int], degree: int, alter: int, *, secondary: str = "") -> None:
-        neo = degree == 2 and alter == -1 and base is Quality.MAJ and not secondary
+        neo = (
+            degree == 2
+            and alter == -1
+            and base is Quality.MAJ
+            and not is_seventh(quality)
+            and not secondary
+        )
         candidates.append(
             (
                 rank,
@@ -398,43 +415,53 @@ def parse_roman(text: str, key: Key) -> RomanChord:
     rest = rest.strip()
 
     explicit: Quality | None = None
+    mark = ""
     if rest.lower().startswith("maj"):
         explicit = Quality.MAJ7
         rest = rest[3:]
+    elif rest[:1] in ("°", "o"):
+        mark = "dim"
+        rest = rest[1:]
+    elif rest[:1] == "ø":
+        mark = "halfdim"
+        rest = rest[1:]
+    elif rest[:1] == "+":
+        mark = "aug"
+        rest = rest[1:]
+
+    # la marque peut porter elle-meme la septieme ("°7", "o7", "ø7")
+    if mark and rest[:1] == "7":
+        rest = rest[1:]
+        seventh_figure = True
+    else:
+        seventh_figure = False
 
     inversion = 0
-    seventh_figure = False
     for figure, index in _FIGURES:
         if rest.startswith(figure):
             inversion = index
-            seventh_figure = figure in _SEVENTH_FIGURES
-            rest = rest[len(figure):]
+            seventh_figure = seventh_figure or figure in _SEVENTH_FIGURES
+            rest = rest[len(figure) :]
             break
 
-    default = (
-        Quality.DIM
-        if degree == 7 and alter == 0
-        else (Quality.MAJ if numeral.isupper() else Quality.MIN)
-    )
-    lowered = rest.lower()
-    if explicit is not None:
-        if rest:
-            raise ValueError(f"qualite illisible: {text!r}")
-        quality = explicit
-    elif rest == "":
-        quality = _SEVENTH_OF[default] if seventh_figure else default
-    elif lowered in ("°", "o"):
-        quality = Quality.DIM7 if seventh_figure else Quality.DIM
-    elif rest == "+":
-        quality = Quality.AUG
-    elif lowered in ("ø", "ø7"):
-        quality = Quality.HALFDIM7
-    elif lowered in ("°7", "o7"):
-        quality = Quality.DIM7
-    elif lowered == "7":
-        quality = _SEVENTH_OF[default]
-    else:
+    if rest:
         raise ValueError(f"qualite illisible: {text!r}")
+
+    if explicit is not None:
+        quality = explicit
+    elif mark == "dim":
+        quality = Quality.DIM7 if seventh_figure else Quality.DIM
+    elif mark == "halfdim":
+        quality = Quality.HALFDIM7
+    elif mark == "aug":
+        quality = Quality.AUG
+    else:
+        default = (
+            Quality.DIM
+            if degree == 7 and alter == 0
+            else (Quality.MAJ if numeral.isupper() else Quality.MIN)
+        )
+        quality = _SEVENTH_OF[default] if seventh_figure else default
 
     return RomanChord(
         degree=degree,
@@ -442,7 +469,12 @@ def parse_roman(text: str, key: Key) -> RomanChord:
         quality=quality,
         inversion=inversion,
         secondary=secondary,
-        neapolitan=(degree == 2 and alter == -1 and base_quality(quality) is Quality.MAJ),
+        neapolitan=(
+            degree == 2
+            and alter == -1
+            and base_quality(quality) is Quality.MAJ
+            and not is_seventh(quality)
+        ),
     )
 
 
