@@ -2,25 +2,40 @@
 
 import pytest
 
+from anamu.tonal.chords import ChordError, parse_chord
+from anamu.tonal.context import analyze_chords, analyze_work
 from anamu.tonal.modulation import (
     ABRUPT_ENTRY,
+    ABSENT,
     ALIGNED,
     APPLIED_DOMINANT,
     CHROMATIC_JUNCTION,
     COMMON_CHORD,
-    FormAlignment,
+    CONFIRMED,
     IMBRICATION,
+    INCONCLUSIVE,
     INDETERMINATE,
     JUXTAPOSITION,
+    MULTI_SCALE,
     NO_DATA,
     PARTIAL,
     PARTIAL_PIVOT,
+    SCALE_CADENCE,
+    SCALE_FRAME,
+    SCALE_REGION,
+    SCALE_WINDOW,
+    SCALE_WORK,
+    SINGLE_SCALE,
     SOURCE_ONLY,
     UNDETERMINED_JUNCTION,
     UNMATCHED,
+    CenterConfirmation,
+    Confirmation,
+    FormAlignment,
     align_form_boundaries,
     analyze_junction,
     analyze_pivot,
+    confirm_center,
     junction_kind_label,
     pivot_kind_label,
 )
@@ -107,8 +122,6 @@ def test_alternative_readings_remain_visible():
 
 
 def test_pivot_accepts_chord_objects_and_reports_evidence():
-    from anamu.tonal.chords import parse_chord
-
     pivot = analyze_pivot(parse_chord("Am7"), C_MAJOR, G_MAJOR)
     evidence = pivot.evidence
     assert any("vi7" in item for item in evidence)
@@ -117,8 +130,6 @@ def test_pivot_accepts_chord_objects_and_reports_evidence():
 
 
 def test_pivot_error_on_unknown_symbol():
-    from anamu.tonal.chords import ChordError
-
     with pytest.raises(ChordError):
         analyze_pivot("Zz9", C_MAJOR, G_MAJOR)
 
@@ -245,3 +256,162 @@ def test_form_alignment_unmatched_when_nothing_coincides():
     alignment = align_form_boundaries([4, 8], [3, 9])
     assert alignment.status == UNMATCHED
     assert alignment.matched == ()
+
+
+# --------------------------------------------------------------------------- #
+# Confirmations multi-échelles
+# --------------------------------------------------------------------------- #
+
+D_FLAT_MAJOR = (1, "major")
+
+
+def test_frame_confirmation_counts_observed_supports():
+    result = confirm_center(["C", "G7", "C", "F"], C_MAJOR)
+    frame = result.confirmation(SCALE_FRAME)
+    assert frame is not None
+    assert frame.status == CONFIRMED
+    assert frame.count == 4
+    assert any("I" in item for item in frame.evidence)
+
+
+def test_window_confirmation_sees_repeated_supports():
+    chords = ["G", "D7", "G", "D7", "G", "G"]
+    result = confirm_center(chords, G_MAJOR, window=3, min_supports=2)
+    window = result.confirmation(SCALE_WINDOW)
+    assert window is not None
+    assert window.status == CONFIRMED
+    assert window.count >= 1
+    assert any("appuis répétés" in item for item in window.evidence)
+
+
+def test_repeated_supports_in_g_and_d_flat_historical_case():
+    g_part = ["G", "D7", "G", "Em", "D7", "G"]
+    db_part = ["Db", "Ab7", "Db", "Gb", "Ab7", "Db"]
+    chords = g_part + db_part
+    g_result = confirm_center(chords, G_MAJOR, 0, 6, window=3)
+    db_result = confirm_center(chords, D_FLAT_MAJOR, 6, 12, window=3)
+    assert g_result.confirmation(SCALE_WINDOW).status == CONFIRMED
+    assert db_result.confirmation(SCALE_WINDOW).status == CONFIRMED
+    assert g_result.confirmed_scales
+    assert SCALE_WINDOW in db_result.confirmed_scales
+
+
+def test_window_partial_when_supports_never_repeat():
+    chords = ["C", "F", "Bb", "Am", "F", "Eb"]
+    result = confirm_center(chords, G_MAJOR, window=3, min_supports=2)
+    window = result.confirmation(SCALE_WINDOW)
+    assert window is not None
+    assert window.status == PARTIAL
+    assert window.status != CONFIRMED
+
+
+def test_cadence_confirmation_requires_observed_cadence():
+    closing = confirm_center(["C", "F", "G7", "C"], C_MAJOR)
+    cadence = closing.confirmation(SCALE_CADENCE)
+    assert cadence is not None
+    assert cadence.status == CONFIRMED
+    assert any("clôture" in item for item in cadence.evidence)
+
+    without = confirm_center(["C", "F", "C", "F"], C_MAJOR)
+    assert without.confirmation(SCALE_CADENCE).status == ABSENT
+
+
+def test_region_confirmation_uses_anchored_region():
+    chords = ["C", "Am", "F", "G7", "C", "G", "Am", "D7", "G", "G"]
+    work = analyze_work(chords, window=3)
+    region = next(r for r in work.regions if r.center is not None)
+    anchored = confirm_center(chords, region.center, region.start, region.end, region=region)
+    assert anchored.confirmation(SCALE_REGION).status == CONFIRMED
+    other = confirm_center(chords, D_FLAT_MAJOR, region.start, region.end, region=region)
+    assert other.confirmation(SCALE_REGION).status == ABSENT
+    missing = confirm_center(chords, region.center, region.start, region.end)
+    assert missing.confirmation(SCALE_REGION).status == NO_DATA
+
+
+def test_region_confirmation_marks_concurrent_center_as_partial():
+    chords = ["C", "Am", "F", "G7", "C", "G", "Am", "D7", "G", "G"]
+    work = analyze_work(chords, window=3)
+    region = next(r for r in work.regions if r.center is not None and r.concurrent)
+    concurrent = region.concurrent[0]
+    result = confirm_center(chords, concurrent, region.start, region.end, region=region)
+    assert result.confirmation(SCALE_REGION).status == PARTIAL
+
+
+def test_work_confirmation_uses_global_hierarchy():
+    chords = ["C", "F", "G7", "C"]
+    hierarchy = analyze_chords(chords).centers
+    result = confirm_center(chords, C_MAJOR, hierarchy=hierarchy)
+    work = result.confirmation(SCALE_WORK)
+    assert work is not None
+    assert work.status == CONFIRMED
+    assert any("hiérarchie" in item for item in work.evidence)
+    absent = confirm_center(chords, D_FLAT_MAJOR, hierarchy=hierarchy)
+    assert absent.confirmation(SCALE_WORK).status in (ABSENT, PARTIAL)
+
+
+def test_region_confirmation_inconclusive_when_not_anchored():
+    from anamu.tonal.context import Region
+
+    region = Region(start=0, end=3, center=C_MAJOR, status="inconclusive")
+    result = confirm_center(["C", "F", "C"], C_MAJOR, 0, 3, region=region)
+    item = result.confirmation(SCALE_REGION)
+    assert item is not None
+    assert isinstance(item, Confirmation)
+    assert item.status == INCONCLUSIVE
+
+
+def test_center_confirmation_is_structured():
+    result = confirm_center(["C", "G7", "C"], C_MAJOR, hierarchy=analyze_chords(["C", "G7", "C"]).centers)
+    assert isinstance(result, CenterConfirmation)
+    assert result.center_name == "C/major"
+    assert result.confirmation("unknown") is None
+    assert result.confirmation(SCALE_FRAME).scale_label == "trame"
+
+
+def test_aggregate_status_counts_scales():
+    chords = ["C", "F", "G7", "C"]
+    hierarchy = analyze_chords(chords).centers
+    result = confirm_center(chords, C_MAJOR, hierarchy=hierarchy)
+    assert result.status == MULTI_SCALE
+    assert result.multi_scale
+    assert SCALE_FRAME in result.confirmed_scales
+    assert SCALE_CADENCE in result.confirmed_scales
+    assert result.missing_scales
+    assert result.as_dict()["status"] == MULTI_SCALE
+
+
+def test_aggregate_single_scale_when_only_frames():
+    result = confirm_center(["C"], C_MAJOR, hierarchy=())
+    assert result.status == SINGLE_SCALE
+    assert result.confirmed_scales == (SCALE_FRAME,)
+
+
+def test_aggregate_absent_for_foreign_center():
+    result = confirm_center(["C", "F", "C"], (6, "major"))
+    assert result.status == ABSENT
+    assert result.confirmed_scales == ()
+    assert result.confirmation(SCALE_FRAME).status == ABSENT
+
+
+def test_empty_window_is_explicit_no_data():
+    result = confirm_center([], C_MAJOR)
+    assert result.status == NO_DATA
+    assert all(c.status == NO_DATA for c in result.confirmations)
+    result2 = confirm_center(["C", "G"], C_MAJOR, start=1, end=1)
+    assert result2.status == NO_DATA
+
+
+def test_window_shorter_than_span_uses_the_slice():
+    result = confirm_center(["G", "D7", "G"], G_MAJOR, window=8, min_supports=2)
+    assert result.confirmation(SCALE_WINDOW).status == CONFIRMED
+
+
+def test_confirm_center_validates_arguments():
+    with pytest.raises(ValueError):
+        confirm_center(["C"], C_MAJOR, window=0)
+    with pytest.raises(ValueError):
+        confirm_center(["C"], C_MAJOR, min_supports=0)
+    with pytest.raises(ValueError):
+        confirm_center(["C", "G"], C_MAJOR, start=2, end=1)
+    with pytest.raises(ValueError):
+        confirm_center(["C", "G"], C_MAJOR, start=0, end=5)

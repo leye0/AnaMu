@@ -23,30 +23,44 @@ from dataclasses import dataclass
 from typing import Any
 
 from .chords import Chord, parse_chord
-from .context import center_name
-from .function import DegreeReading, read_chord_all
+from .context import CenterScore, Region, center_name
+from .function import DegreeReading, cadence_credits, read_chord_all
 
 __all__ = [
     "ABRUPT_ENTRY",
+    "ABSENT",
     "ALIGNED",
     "APPLIED_DOMINANT",
     "CHROMATIC_JUNCTION",
     "COMMON_CHORD",
-    "FormAlignment",
+    "CONFIRMED",
     "IMBRICATION",
+    "INCONCLUSIVE",
     "INDETERMINATE",
     "JUXTAPOSITION",
-    "Junction",
+    "MULTI_SCALE",
     "NO_DATA",
     "PARTIAL",
     "PARTIAL_PIVOT",
-    "PivotReading",
+    "SCALES",
+    "SCALE_CADENCE",
+    "SCALE_FRAME",
+    "SCALE_REGION",
+    "SCALE_WINDOW",
+    "SCALE_WORK",
+    "SINGLE_SCALE",
     "SOURCE_ONLY",
-    "UNMATCHED",
     "UNDETERMINED_JUNCTION",
+    "UNMATCHED",
+    "CenterConfirmation",
+    "Confirmation",
+    "FormAlignment",
+    "Junction",
+    "PivotReading",
     "align_form_boundaries",
     "analyze_junction",
     "analyze_pivot",
+    "confirm_center",
     "junction_kind_label",
     "pivot_kind_label",
 ]
@@ -446,8 +460,8 @@ def align_form_boundaries(
     form_boundaries: tuple[int, ...] | list[int],
 ) -> FormAlignment:
     """Alignement exact des frontières de régions sur les frontières de forme."""
-    regions = tuple(sorted(set(int(i) for i in region_boundaries)))
-    forms = tuple(sorted(set(int(i) for i in form_boundaries)))
+    regions = tuple(sorted({int(i) for i in region_boundaries}))
+    forms = tuple(sorted({int(i) for i in form_boundaries}))
     if not forms:
         return FormAlignment(
             region_boundaries=regions,
@@ -472,5 +486,347 @@ def align_form_boundaries(
         matched=matched,
         unbacked=unbacked,
         unmatched_form=unmatched_form,
+        status=status,
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Confirmations multi-échelles d'un centre
+# --------------------------------------------------------------------------- #
+
+#: Un appui observé sur une trame.
+SCALE_FRAME = "frame"
+#: Des appuis répétés dans une fenêtre glissante (« appuis répétés » de H06).
+SCALE_WINDOW = "window"
+#: Une cadence réellement observée pour le centre dans la fenêtre étudiée.
+SCALE_CADENCE = "cadence"
+#: La région étudiée est ancrée à ce centre.
+SCALE_REGION = "region"
+#: Le centre domine la hiérarchie globale de l'œuvre.
+SCALE_WORK = "work"
+
+#: Ordre stable des échelles de confirmation.
+SCALES: tuple[str, ...] = (
+    SCALE_FRAME,
+    SCALE_WINDOW,
+    SCALE_CADENCE,
+    SCALE_REGION,
+    SCALE_WORK,
+)
+
+#: Confirmation présente à cette échelle.
+CONFIRMED = "confirmed"
+#: Élément partiel : visible mais insuffisant pour confirmer.
+# PARTIAL est déjà défini pour l'alignement de forme (valeur "partial").
+#: Aucun élément de confirmation à cette échelle.
+ABSENT = "absent"
+#: Échelle non évaluable (région ou hiérarchie non fournie, région indécise).
+INCONCLUSIVE = "inconclusive"
+
+#: Confirmation portée par au moins deux échelles distinctes.
+MULTI_SCALE = "multi_scale"
+#: Confirmation portée par une seule échelle.
+SINGLE_SCALE = "single_scale"
+
+_SCALE_LABELS: dict[str, str] = {
+    SCALE_FRAME: "trame",
+    SCALE_WINDOW: "fenêtre",
+    SCALE_CADENCE: "cadence",
+    SCALE_REGION: "région",
+    SCALE_WORK: "œuvre",
+}
+
+
+def _slice_readings(
+    sequence: list[Chord], center: tuple[int, str], start: int, end: int
+) -> list[DegreeReading]:
+    return [read_chord_all(chord, center[0], center[1])[0] for chord in sequence[start:end]]
+
+
+def _frame_confirmation(
+    center: tuple[int, str], readings: list[DegreeReading], start: int
+) -> Confirmation:
+    if not readings:
+        return Confirmation(SCALE_FRAME, center, NO_DATA, 0, ("fenêtre vide",))
+    observed = [(index, r) for index, r in enumerate(readings) if _is_observed(r)]
+    if not observed:
+        return Confirmation(
+            SCALE_FRAME, center, ABSENT, 0, ("aucun appui observé sur les trames",)
+        )
+    labels: list[str] = []
+    for _, reading in observed:
+        if reading.label not in labels and len(labels) < 6:
+            labels.append(reading.label)
+    evidence = (
+        f"{len(observed)} appui(s) observé(s) depuis la trame {start}",
+        "lectures : " + ", ".join(labels),
+    )
+    return Confirmation(SCALE_FRAME, center, CONFIRMED, len(observed), evidence)
+
+
+def _window_confirmation(
+    center: tuple[int, str],
+    readings: list[DegreeReading],
+    start: int,
+    window: int,
+    min_supports: int,
+) -> Confirmation:
+    if not readings:
+        return Confirmation(SCALE_WINDOW, center, NO_DATA, 0, ("fenêtre vide",))
+    length = len(readings)
+    span = min(window, length)
+    repeated: list[tuple[int, int]] = []
+    total_observed = sum(1 for r in readings if _is_observed(r))
+    for offset in range(length - span + 1):
+        count = sum(1 for r in readings[offset : offset + span] if _is_observed(r))
+        if count >= min_supports:
+            repeated.append((start + offset, count))
+    if repeated:
+        shown = ", ".join(f"trame {i} ({c} appuis)" for i, c in repeated[:4])
+        return Confirmation(
+            SCALE_WINDOW,
+            center,
+            CONFIRMED,
+            len(repeated),
+            (f"{len(repeated)} fenêtre(s) à appuis répétés : {shown}",),
+        )
+    if total_observed > 0:
+        return Confirmation(
+            SCALE_WINDOW,
+            center,
+            PARTIAL,
+            0,
+            (f"{total_observed} appui(s) sans répétition dans une fenêtre de {span} trame(s)",),
+        )
+    return Confirmation(
+        SCALE_WINDOW, center, ABSENT, 0, ("aucun appui observé sur les fenêtres",)
+    )
+
+
+def _cadence_confirmation(
+    center: tuple[int, str], readings: list[DegreeReading]
+) -> Confirmation:
+    if not readings:
+        return Confirmation(SCALE_CADENCE, center, NO_DATA, 0, ("fenêtre vide",))
+    credits = cadence_credits(readings)
+    if not credits:
+        return Confirmation(
+            SCALE_CADENCE, center, ABSENT, 0, ("aucune cadence observée pour le centre",)
+        )
+    closing = (len(readings) - 1) in credits
+    items = [f"cadence à la position {index}" for index in sorted(credits)]
+    if closing:
+        items.append("clôture en fin de fenêtre")
+    return Confirmation(SCALE_CADENCE, center, CONFIRMED, len(credits), tuple(items))
+
+
+def _region_confirmation(center: tuple[int, str], region: Region | None) -> Confirmation:
+    if region is None:
+        return Confirmation(
+            SCALE_REGION, center, NO_DATA, 0, ("région non fournie",)
+        )
+    scope = f"région [{region.start}, {region.end})"
+    if region.center == center:
+        if region.status == "supported":
+            return Confirmation(
+                SCALE_REGION, center, CONFIRMED, 1, (f"{scope} ancrée à ce centre",)
+            )
+        return Confirmation(
+            SCALE_REGION,
+            center,
+            INCONCLUSIVE,
+            1,
+            (f"{scope} converge vers ce centre sans être ancrée ({region.status})",),
+        )
+    if center in region.concurrent:
+        return Confirmation(
+            SCALE_REGION,
+            center,
+            PARTIAL,
+            1,
+            (f"{scope} : centre concurrent, non dominant",),
+        )
+    return Confirmation(
+        SCALE_REGION, center, ABSENT, 0, (f"{scope} ancrée à un autre centre",)
+    )
+
+
+def _work_confirmation(
+    center: tuple[int, str], hierarchy: tuple[CenterScore, ...] | list[CenterScore] | None
+) -> Confirmation:
+    if not hierarchy:
+        return Confirmation(
+            SCALE_WORK, center, NO_DATA, 0, ("hiérarchie globale non fournie",)
+        )
+    ordered = tuple(hierarchy)
+    position = next(
+        (index for index, score in enumerate(ordered) if score.key == center), None
+    )
+    if position is None:
+        return Confirmation(
+            SCALE_WORK, center, ABSENT, 0, ("centre absent de la hiérarchie globale",)
+        )
+    score = ordered[position]
+    if score.observed == 0:
+        return Confirmation(
+            SCALE_WORK, center, ABSENT, 0, ("centre présent sans appui observé",)
+        )
+    tied = len(ordered) > 1 and ordered[0].rank() == ordered[1].rank()
+    if position == 0 and not tied:
+        return Confirmation(
+            SCALE_WORK,
+            center,
+            CONFIRMED,
+            score.score,
+            (f"centre en tête de la hiérarchie globale (score {score.score})",),
+        )
+    if position < 3:
+        return Confirmation(
+            SCALE_WORK,
+            center,
+            PARTIAL,
+            score.score,
+            (f"centre concurrent en position {position + 1} (score {score.score})",),
+        )
+    return Confirmation(
+        SCALE_WORK,
+        center,
+        ABSENT,
+        score.score,
+        (f"centre en position {position + 1} de la hiérarchie globale",),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Confirmation:
+    """Constat de confirmation d'un centre à une échelle donnée."""
+
+    scale: str
+    center: tuple[int, str]
+    status: str
+    count: int
+    evidence: tuple[str, ...] = ()
+
+    @property
+    def center_name(self) -> str:
+        return center_name(*self.center)
+
+    @property
+    def scale_label(self) -> str:
+        return _SCALE_LABELS.get(self.scale, self.scale)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "scale": self.scale,
+            "scale_label": self.scale_label,
+            "center": self.center_name,
+            "status": self.status,
+            "count": self.count,
+            "evidence": list(self.evidence),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CenterConfirmation:
+    """Confirmations d'un centre sur les cinq échelles (trame → œuvre)."""
+
+    center: tuple[int, str]
+    start: int
+    end: int
+    window: int
+    min_supports: int
+    confirmations: tuple[Confirmation, ...]
+    status: str
+
+    @property
+    def center_name(self) -> str:
+        return center_name(*self.center)
+
+    def confirmation(self, scale: str) -> Confirmation | None:
+        for item in self.confirmations:
+            if item.scale == scale:
+                return item
+        return None
+
+    @property
+    def confirmed_scales(self) -> tuple[str, ...]:
+        return tuple(c.scale for c in self.confirmations if c.status == CONFIRMED)
+
+    @property
+    def missing_scales(self) -> tuple[str, ...]:
+        return tuple(c.scale for c in self.confirmations if c.status != CONFIRMED)
+
+    @property
+    def multi_scale(self) -> bool:
+        return self.status == MULTI_SCALE
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "center": self.center_name,
+            "start": self.start,
+            "end": self.end,
+            "window": self.window,
+            "min_supports": self.min_supports,
+            "status": self.status,
+            "confirmed_scales": list(self.confirmed_scales),
+            "missing_scales": list(self.missing_scales),
+            "confirmations": [c.as_dict() for c in self.confirmations],
+        }
+
+
+def confirm_center(
+    chords: list[Chord | str] | tuple[Chord | str, ...],
+    center: tuple[int, str],
+    start: int = 0,
+    end: int | None = None,
+    *,
+    window: int = 3,
+    min_supports: int = 2,
+    region: Region | None = None,
+    hierarchy: tuple[CenterScore, ...] | list[CenterScore] | None = None,
+) -> CenterConfirmation:
+    """Confirmations multi-échelles de ``center`` sur ``chords[start:end]``.
+
+    Cinq échelles, jamais inventées : trame (appuis observés), fenêtre (appuis
+    répétés sur ``window`` trames), cadence (cadences réellement observées),
+    région (ancrage de la région fournie) et œuvre (place dans la hiérarchie
+    globale fournie). L'agrégat est ``multi_scale`` dès deux échelles confirmées,
+    ``single_scale`` pour une seule, ``absent`` sinon ; une fenêtre vide reste
+    ``no_data``.
+    """
+    sequence = [_as_chord(item) for item in chords]
+    if window < 1:
+        raise ValueError("la fenêtre doit être au moins égale à 1")
+    if min_supports < 1:
+        raise ValueError("le nombre minimal d'appuis doit être au moins 1")
+    stop = len(sequence) if end is None else end
+    if not 0 <= start <= stop <= len(sequence):
+        raise ValueError(f"fenêtre hors séquence: [{start}, {stop})")
+
+    readings = _slice_readings(sequence, center, start, stop)
+    items = (
+        _frame_confirmation(center, readings, start),
+        _window_confirmation(center, readings, start, window, min_supports),
+        _cadence_confirmation(center, readings),
+        _region_confirmation(center, region),
+        _work_confirmation(center, hierarchy),
+    )
+    if stop <= start:
+        status = NO_DATA
+    else:
+        confirmed = sum(1 for item in items if item.status == CONFIRMED)
+        if confirmed >= 2:
+            status = MULTI_SCALE
+        elif confirmed == 1:
+            status = SINGLE_SCALE
+        else:
+            status = ABSENT
+    return CenterConfirmation(
+        center=center,
+        start=start,
+        end=stop,
+        window=window,
+        min_supports=min_supports,
+        confirmations=items,
         status=status,
     )
