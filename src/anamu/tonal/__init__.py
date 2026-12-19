@@ -53,6 +53,12 @@ from .degrees import (
     scale_pcs,
     scale_pitches,
 )
+from .example import (
+    WORK_PROGRESSION,
+    WalkthroughReport,
+    render,
+    walkthrough,
+)
 from .function import (
     DegreeReading,
     HarmonicFunction,
@@ -67,12 +73,6 @@ from .function import (
     read_chord_all,
     readings_for_centers,
     roman_pcs,
-)
-from .example import (
-    WORK_PROGRESSION,
-    WalkthroughReport,
-    render,
-    walkthrough,
 )
 from .journey import (
     JourneyReport,

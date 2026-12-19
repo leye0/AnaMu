@@ -138,6 +138,8 @@ class RomanChord:
         text = roman_for_degree(self.degree, self.alteration, minor=self.quality in _LOWER_NUMERAL)
         figure = self.figure or ""
         markers = {
+            "sus2": "sus2",
+            "sus4": "sus4",
             "dim": "°",
             "dim7": "°7",
             "aug": "+",
@@ -319,15 +321,33 @@ class DegreeReading:
 
     @property
     def label(self) -> str:
-        """Forme chiffrée de la lecture, renversement compris (``I``, ``V7``, ``ii6``)."""
+        """Forme chiffrée de la lecture (``I``, ``V7``, ``ii6``, ``V7/ii``)."""
         if self.degree is None:
-            return "—"
+            return self._secondary_label()
         return RomanChord(
             degree=self.degree,
             alteration=self.alteration,
             quality=self.quality,
             figure=_figure_for(self.quality, self.inversion),
             inversion=self.inversion,
+        ).label()
+
+    def _secondary_label(self) -> str:
+        """Libellé d'une dominante secondaire : ``V7/ii`` ; « — » si indéterminé."""
+        if self.target_pc is None:
+            return "—"
+        targets = degrees_for_pc(self.tonic_pc, self.mode, self.target_pc)
+        if not targets:
+            return "—"
+        target = targets[0]
+        expected = diatonic_quality(self.tonic_pc, self.mode, self.target_pc, size=3)
+        return RomanChord(
+            degree=5,
+            alteration=0,
+            quality=self.quality,
+            target_degree=target,
+            target_alteration=degree_alteration(self.mode, target),
+            target_minor=expected in _LOWER_NUMERAL,
         ).label()
 
     @property
@@ -420,6 +440,15 @@ def read_chord_all(chord: Chord, tonic_pc: int, mode: Mode | str) -> tuple[Degre
     if degree_reading is not None and degree_reading.compatible:
         return (degree_reading,)
     tonicization = _tonicization_reading(chord, tonic_pc, resolved, mode_label)
+    if degree_reading is not None and degree_reading.degree == 1:
+        # Le degré 1 du centre est décisif : même à qualité divergente (tierce de
+        # Picardie, mélange de modes), il prime sur une dominante secondaire qui
+        # ne serait qu'une hypothèse. L'alternative reste listée en second.
+        return (
+            (degree_reading, tonicization)
+            if tonicization is not None
+            else (degree_reading,)
+        )
     if tonicization is not None:
         readings.append(tonicization)
     if degree_reading is not None:
@@ -438,13 +467,14 @@ def is_cadence(previous: DegreeReading | None, current: DegreeReading) -> bool:
     """Vrai si la transition prev→cur est une cadence pour le centre concerné.
 
     Critère volontairement étroit : dominante sur le degré 5 ou 7 (observée, ou à
-    qualité divergente comme la V du mineur harmonique) suivie d'un accord
-    observé sur le degré 1. Une arrivée trompeuse (V→vi, V→iii) n'est pas comptée.
+    qualité divergente comme la V du mineur harmonique) suivie d'un accord sur le
+    degré 1, observé ou à qualité divergente (tierce de Picardie). Une arrivée
+    trompeuse (V→vi, V→iii) n'est pas comptée.
     """
     if previous is None:
         return False
     arrival_on_tonic = (
-        current.status == DegreeReading.OBSERVED
+        current.status in (DegreeReading.OBSERVED, DegreeReading.QUALITY_MISMATCH)
         and current.function is HarmonicFunction.TONIC
         and current.degree == 1
     )

@@ -192,3 +192,31 @@ def test_foreign_chord_arrival_is_not_a_cadence():
     foreign = _reading("Ab", 0, "major")
     assert is_cadence(_reading("G7", 0, "major"), foreign) is False
     assert is_cadence(foreign, _reading("C", 0, "major")) is False
+
+
+def test_secondary_dominant_label_names_its_target():
+    assert _reading("D7", 0, "major").label == "V7/V"
+    assert _reading("E7", 9, "natural_minor").label == "V7/i"
+    assert _reading("D7", 9, "natural_minor").label == "V7/bVII"
+    assert _reading("A7", 0, "major").label == "V7/ii"
+    assert _reading("Bb7", 0, "major").label == "—"
+
+
+def test_tonic_degree_prevails_over_tonicization_speculation():
+    picardy = _reading("D", 2, "dorian")
+    assert picardy.status == "quality_mismatch"
+    assert picardy.degree == 1
+    assert picardy.label == "I"
+    from anamu.tonal.function import read_chord_all
+
+    ordered = read_chord_all(parse_chord("D"), 2, "dorian")
+    assert ordered[0].degree == 1
+    assert ordered[0].label == "I"
+    assert any(r.status == "tonicization_candidate" for r in ordered[1:])
+
+
+def test_sus_quality_keeps_its_marker_in_the_label():
+    sus = _reading("Fsus4", 0, "major")
+    assert sus.status == "quality_mismatch"
+    assert sus.label == "IVsus4"
+    assert _reading("Csus2", 0, "major").label == "Isus2"
