@@ -6,10 +6,12 @@ conduite entre deux accords successifs, en particulier la **préparation de V**
 pratique courante ; dures et conventionnelles restent séparées :
 
 - **violations** (dures) : quintes/octaves parallèles, sensible non résolue
-  vers la tonique dans V -> I (voix aiguës), croisement de voix ;
+  vers la tonique dans V -> I (voix aiguës), croisement de voix, notes
+  caractéristiques de la sixte augmentée (b6, #4) non résolues sur 5 ;
 - **avertissements** (conventions) : doublure de la sensible, napolitaine dont
   la tierce n'est pas doublée, résolution de b2 hors du duo classique
-  (3e diminuée vers la sensible, ou demi-ton chromatique vers 2).
+  (3e diminuée vers la sensible, ou demi-ton chromatique vers 2), italienne
+  dont 1̂ n'est pas la note doublée.
 
 Limites déclarées : pas de registre instrumental (C05), pas de rythme ni de
 dissonance non harmonique (appoggiatures hors périmètre), énumération bornée
@@ -20,11 +22,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from anamu.harmony.chords import RomanChord, realize
+from anamu.harmony.chords import Quality, RomanChord, realize
 from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
     function_of,
+    is_cadential_64,
     is_neapolitan,
 )
 from anamu.harmony.pitch import Key, pc
@@ -204,6 +207,16 @@ def check_voice_leading(
         if upper > lower:
             violations.append(f"croisement de voix {label}")
 
+    # sauts d'octave : admis en basse élargie, ailleurs convention de conduite
+    for name, va, vb in (
+        ("soprano", a.soprano, b.soprano),
+        ("alto", a.alto, b.alto),
+        ("tenor", a.tenor, b.tenor),
+        ("bass", a.bass, b.bass),
+    ):
+        if abs(vb - va) > 12:
+            warnings.append(f"saut de plus d'une octave en {name} ({va}->{vb})")
+
     tonic_pc = key.degree_pc(1)
 
     # V (ou vii) -> tonique : la sensible monte à la tonique
@@ -254,6 +267,30 @@ def check_voice_leading(
                 continue
             if pc(vb) not in (leading, second_degree):
                 warnings.append(f"b2 napolitaine résolue hors sensible/2e en {name}")
+
+    # sixte augmentee : resolution caracteristique b6 -> 5 et #4 -> 5 (octave)
+    if roman_a.is_augmented_sixth and (
+        describes_dominant(roman_b) or is_cadential_64(roman_b)
+    ):
+        chord_a = realize(roman_a, key)
+        lower = chord_a.root  # b6 (6 en mineur)
+        upper = pc(chord_a.root + 10)  # #4
+        fifth = key.degree_pc(5)
+        for name, va, vb in (
+            ("soprano", a.soprano, b.soprano),
+            ("alto", a.alto, b.alto),
+            ("tenor", a.tenor, b.tenor),
+            ("bass", a.bass, b.bass),
+        ):
+            if pc(va) == lower and pc(vb) != fifth:
+                violations.append(f"b6 de la sixte augmentée non résolue sur 5 en {name}")
+            if pc(va) == upper and pc(vb) != fifth:
+                violations.append(f"#4 de la sixte augmentée non résolue sur 5 en {name}")
+        if roman_a.quality is Quality.ITA6:
+            third = pc(chord_a.root + 4)  # 1̂ doublé par convention
+            doubled = {p for p in a.pcs if a.pcs.count(p) > 1}
+            if doubled and third not in doubled:
+                warnings.append("sixte augmentée italienne : 1̂ n'est pas la note doublée")
 
     return VoiceCheck(violations=tuple(violations), warnings=tuple(warnings))
 

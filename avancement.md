@@ -12,7 +12,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 |---|----------|--------|------------|-------|-------|
 | 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **80 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 78 tests unitaires verts ; H01 ; pont `anamu.harmony`. |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 90 tests unitaires verts (`tests/test_tonal_*.py`) sur `main`. |
-| 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **82 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` ; tour 2 : L1 sixtes augmentées + L2 progression (+6→V, 6/4 cadentiel) livrés ; reste conduite des voix 6aug, harmonisation, H30/contrepoint. |
+| 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **85 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` ; tour 2 : L1 sixtes augmentées, L2 progression (+6→V, 6/4), L3 conduite caractéristique 6aug livrés ; reste harmonisation 6aug, H30/contrepoint. |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |

@@ -437,8 +437,9 @@ def prepare_v(
                 (
                     "Ger+6",
                     "chromatic",
-                    "sixte augmentée allemande : vers V (éviter les quintes parallèles vers I6/4)",
-                    (NOTE_AUG6_RESOLUTION, "Ger+6→V strict ; Ger+6→I6/4 : quintes parallèles possibles"),
+                    "sixte augmentée allemande : vers V exige une conduite fine "
+                    "(quintes parallèles b6/b3 si elles restent en quinte) ; vers I6/4 plus sûre",
+                    (NOTE_AUG6_RESOLUTION, "b3 peut sauter vers 7 pour éviter les quintes parallèles"),
                 ),
             ]
         )
