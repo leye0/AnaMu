@@ -18,6 +18,7 @@ __all__ = [
     "pc_to_name",
     "semitones",
     "spellings_for_pc",
+    "split_accidentals",
 ]
 
 LETTERS: tuple[str, ...] = ("C", "D", "E", "F", "G", "A", "B")
@@ -27,7 +28,6 @@ NATURAL_PC: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B
 _ACCIDENTALS: dict[str, int] = {
     "#": 1,
     "♯": 1,
-    "s": 1,
     "b": -1,
     "♭": -1,
     "x": 2,
@@ -100,12 +100,12 @@ def _accidental_text(alter: int) -> str:
     return "b" * (-alter)
 
 
-def _parse_accidentals(text: str) -> tuple[str, int]:
+def split_accidentals(text: str) -> tuple[str, int]:
     i = 0
     alter = 0
     while i < len(text):
         two = text[i : i + 2]
-        if two in _ACCIDENTALS and two not in ("s", "X", "b"):
+        if two in _ACCIDENTALS:
             alter += _ACCIDENTALS[two]
             i += 2
             continue
@@ -128,7 +128,7 @@ def parse_pitch(text: str) -> Pitch:
         letter = letter.upper()
     else:
         raise PitchError(f"lettre inconnue dans {text!r}")
-    rest, alter = _parse_accidentals(raw[1:])
+    rest, alter = split_accidentals(raw[1:])
     octave: int | None = None
     if rest:
         sign = -1 if rest.startswith("-") else 1

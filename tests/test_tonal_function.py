@@ -1,0 +1,144 @@
+"""Chiffres romains, fonctions harmoniques et lectures concurrentes."""
+
+import pytest
+
+from anamu.tonal.chords import parse_chord
+from anamu.tonal.function import (
+    HarmonicFunction,
+    RomanError,
+    function_for,
+    is_compatible,
+    parse_roman,
+    read_chord,
+    read_chord_all,
+    readings_for_centers,
+    roman_pcs,
+)
+
+
+def test_parse_plain_romans():
+    chord = parse_roman("I")
+    assert (chord.degree, chord.alteration, chord.quality) == (1, 0, "maj")
+    assert parse_roman("ii").quality == "min"
+    assert parse_roman("bVI").alteration == -1
+    assert parse_roman("#iv°").quality == "dim"
+    assert parse_roman("V7").quality == "dom7"
+    assert parse_roman("ii7").quality == "min7"
+    assert parse_roman("Imaj7").quality == "maj7"
+    assert parse_roman("viio6").quality == "dim"
+    assert parse_roman("viio6").inversion == 1
+    assert parse_roman("V4/3").quality == "dom7"
+    assert parse_roman("V4/3").inversion == 2
+    assert parse_roman("iiø7").quality == "min7b5"
+
+
+def test_parse_secondary_targets():
+    chord = parse_roman("V/V")
+    assert chord.target_is_secondary and chord.target_degree == 5
+    assert parse_roman("V7/ii").target_degree == 2
+    assert parse_roman("bVII/IV").target_degree == 4
+    assert parse_roman("V7/iv").target_minor is True
+    assert parse_roman("V4/3").target_degree is None
+    assert parse_roman("V/V").label() == "V/V"
+    assert parse_roman("V7/ii").label() == "V7/ii"
+
+
+def test_labels_are_normalised():
+    assert parse_roman("V7").label() == "V7"
+    assert parse_roman("ii6").label() == "ii6"
+    assert parse_roman("V64").label() == "V6/4"
+    assert parse_roman("vii°").label() == "vii°"
+    assert parse_roman("viio6").label() == "vii°6"
+    assert parse_roman("bVI").label() == "bVI"
+    assert parse_roman("Imaj7").label() == "Imaj7"
+
+
+def test_roman_pitch_classes_for_a_tonic():
+    assert roman_pcs(parse_roman("V7"), 0) == frozenset({7, 11, 2, 5})
+    assert roman_pcs(parse_roman("bVI"), 0) == frozenset({8, 0, 3})
+    assert roman_pcs(parse_roman("ii"), 0) == frozenset({2, 5, 9})
+    with pytest.raises(RomanError):
+        parse_roman("")
+    with pytest.raises(RomanError):
+        parse_roman("IX")
+    with pytest.raises(RomanError):
+        parse_roman("Q")
+
+
+def test_function_table():
+    assert function_for(1, "maj", "major") is HarmonicFunction.TONIC
+    assert function_for(2, "min", "major") is HarmonicFunction.SUBDOMINANT
+    assert function_for(4, "maj", "major") is HarmonicFunction.SUBDOMINANT
+    assert function_for(5, "dom7", "major") is HarmonicFunction.DOMINANT
+    assert function_for(7, "dim", "major") is HarmonicFunction.DOMINANT
+    assert function_for(7, "dom7", "natural_minor") is HarmonicFunction.SUBDOMINANT
+    assert function_for(6, "maj", "natural_minor") is HarmonicFunction.TONIC
+    with pytest.raises(RomanError):
+        function_for(9, "maj", "major")
+
+
+def test_diatonic_readings_in_c_major():
+    assert read_chord(parse_chord("C"), 0, "major").label == "I"
+    reading = read_chord(parse_chord("G7"), 0, "major")
+    assert reading.status == "observed"
+    assert reading.function is HarmonicFunction.DOMINANT
+    assert read_chord(parse_chord("Am"), 0, "major").label == "vi"
+    assert read_chord(parse_chord("Dm"), 0, "major").function is HarmonicFunction.SUBDOMINANT
+    assert read_chord(parse_chord("Bdim"), 0, "major").label == "vii°"
+
+
+def test_chromatic_chord_is_not_forced_to_a_degree():
+    foreign = read_chord(parse_chord("Ab"), 0, "major")
+    assert foreign.degree is None
+    assert foreign.status == "no_matching_observation"
+    assert foreign.function is None
+    borrowed = read_chord(parse_chord("Fm"), 0, "major")
+    assert borrowed.status == "quality_mismatch"
+    assert borrowed.degree == 4
+
+
+def test_secondary_dominant_reads_as_tonicization():
+    reading = read_chord(parse_chord("D7"), 0, "major")
+    assert reading.status == "tonicization_candidate"
+    assert reading.function is HarmonicFunction.TONICIZATION
+    assert reading.target_pc == 7
+    assert read_chord(parse_chord("E7"), 0, "major").target_pc == 9
+    assert read_chord(parse_chord("A7"), 0, "major").target_pc == 2
+
+
+def test_a_real_chord_keeps_every_concurrent_reading():
+    readings = read_chord_all(parse_chord("Em"), 0, "major")
+    assert [r.label for r in readings] == ["iii"]
+    readings = read_chord_all(parse_chord("D7"), 0, "major")
+    assert readings[0].status == "tonicization_candidate"
+    assert readings[1].status == "quality_mismatch"
+
+
+def test_same_chord_read_across_centers():
+    chord = parse_chord("Em")
+    readings = readings_for_centers(chord, [(0, "major"), (7, "major"), (9, "natural_minor")])
+    assert [r.label for r in readings] == ["iii", "vi", "v"]
+    assert [r.function for r in readings] == [
+        HarmonicFunction.TONIC,
+        HarmonicFunction.TONIC,
+        HarmonicFunction.DOMINANT,
+    ]
+    pivot = parse_chord("Am")
+    pivot_readings = readings_for_centers(pivot, [(0, "major"), (9, "natural_minor")])
+    assert [r.label for r in pivot_readings] == ["vi", "i"]
+    assert all(r.status == "observed" for r in pivot_readings)
+
+
+def test_compatibility_uses_exact_collections():
+    assert is_compatible(parse_chord("Cmaj7"), 0, "major")
+    assert not is_compatible(parse_chord("C7"), 0, "major")
+    assert is_compatible(parse_chord("Bb"), 0, "mixolydian")
+    assert is_compatible(parse_chord("Bdim"), 0, "major")
+
+
+def test_minor_mode_readings():
+    assert read_chord(parse_chord("Am"), 9, "natural_minor").label == "i"
+    assert read_chord(parse_chord("F"), 9, "natural_minor").label == "bVI"
+    assert read_chord(parse_chord("E7"), 9, "harmonic_minor").status == "observed"
+    assert read_chord(parse_chord("E7"), 9, "harmonic_minor").function is HarmonicFunction.DOMINANT
+    assert read_chord(parse_chord("Bdim"), 9, "harmonic_minor").label == "ii°"
