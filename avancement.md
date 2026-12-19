@@ -17,7 +17,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
-| 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
+| 08 | API et service applicatif (brief livré : **mineur naturel, harmonique, mélodique et inflexions de degrés**) | En cours | **80 %** | agent 08 | Socle C08 API livré sur `main` (précédent) ; **H08** livré ce tour : `src/anamu/minor/` + 64 tests verts — voir détail ci-dessous. |
 | 09 | Intégration verticale et clôture | En cours | **90 %** | agent C09 | Voir détail ci-dessous. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
@@ -78,6 +78,58 @@ unitaires verts** localement. Exécution locale uniquement : `python3.12 -m pyte
   (`tonal.journey` d'un côté, `tonal.example` + API publique de l'autre) dans le même
   workspace ; les deux ont été intégrés, dédupliqués au niveau des exports, et le
   dépôt est vert au moment de la clôture.
+
+## 08 — Mineur naturel, harmonique, mélodique et inflexions de degrés (détail)
+
+**Brief reçu par l'agent 08 :** « 08 — Mineur naturel, harmonique, mélodique et
+inflexions de degrés », qui correspond au sujet hérité **H08** du tableau
+`AVANCEMENT.md` historique (palier 60 %), suite prioritaire : *valider le VI haussé
+distinctif et suivre les degrés variables dans les lignes ascendantes et descendantes*.
+La branche `chantier/08-mineur-naturel` porte le livrable ; le libellé C08 de la
+ligne 08 (API et service applicatif) reste celui de l'architecture, les deux libellés
+désignant la même ligne — c'est le **brief** H08 qui est livré ici.
+
+**Zone :** `src/anamu/minor/` — module pur (aucun DSP, aucun I/O), indépendant des
+autres chantiers (pas d'import privé de `anamu.tonal` ni `anamu.harmony`). Tests :
+`tests/test_minor_collections.py`, `test_minor_inflections.py`, `test_minor_lines.py`,
+`test_minor_evidence.py`, `test_minor_example.py` — **64 tests unitaires verts**
+localement (373 au dépôt entier). Exécution locale uniquement : `python3.12 -m pytest`
+(aucun workflow, aucune PR). Parcours exécutable : `python -m anamu.minor`
+(`--json` pour le rapport sérialisable).
+
+### Lots — tous livrés
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L1 | `minor.collections` : les trois formes du mineur (naturel, harmonique, mélodique ascendant, mélodique descendant), **degrés variables 6 et 7** avec inflexions `raised`/`lowered`, orthographe exacte (7 lettres consécutives depuis la tonique), formes par état de degrés variables, degré par graphie (aucun degré fabriqué hors collection) | `tests/test_minor_collections.py` |
+| L2 | `minor.inflections` : observations d'inflexion (`DegreeInflection`, `InflectionObservation`), **sixte haussée** (intervalle 9) et **sensible haussée** (intervalle 11) nommées, signatures par forme (seconde augmentée b6–7 du harmonique), formes explicatives par inflexion, classification d'une hauteur en degré variable | `tests/test_minor_inflections.py` |
+| L3 | `minor.lines` : suivi **note à note** des degrés variables dans les lignes — direction par pas (ascendante/descendante/répétition), segmentation par direction, convention classique du mélodique (montée → 6+7 haussés, descente → b7+b6) avec états `follows_classical_convention` / `diverges_from_classical_convention` / `no_variable_degrees`, divergences **nommées sans correction**, formes par segment et pour l'ensemble | `tests/test_minor_lines.py` |
+| L4 | `minor.evidence` : **validation du VI haussé distinctif** — preuve mineure (b3), contexte de septième **par segment de direction** (les septièmes des autres segments ne contaminent pas la sixte), verdicts `distinctive_melodic_minor` / `compatible_with_dorian` / `compatible_with_major_degree_sixth` / `ambiguous_multiple_explanations` / `raised_sixth_not_observed`, explications concurrentes conservées (dorien, degré 6 du majeur, septième non observée) | `tests/test_minor_evidence.py` |
+| L5 | `minor.example` : parcours d'exemple complet (`python -m anamu.minor`, `--json`) — collections orthographiées, ligne mélodique classique montée+descente, ligne naturelle et ligne dorienne en comparaison, validation du VI haussé et rapports sérialisables | `tests/test_minor_example.py` |
+
+### Reste
+
+- **Suite prioritaire historique traitée** : le VI haussé est validé (distinctif vs
+  dorien vs degré 6 du majeur, contexte de septième par segment) et les degrés
+  variables sont suivis note à note dans les lignes ascendantes et descendantes,
+  avec la convention classique du mélodique nommée et les divergences nommées.
+- **Limites explicites** (non démontrées dans ce tour) :
+  - aucune confrontation au corpus MIDI/MusicXML historique (`docs/courses/`) —
+    les fichiers ne sont pas présents dans ce workspace ; la validation est
+    vérifiée sur des lignes de test contrastées, pas sur répertoire ;
+  - direction sans octave : l'intervalle le plus court est utilisé, le triton est
+    rapporté ascendant (limite documentée) ;
+  - contexte harmonique et par accords non couvert (lignes mélodiques seules) ;
+  - styles autres que la convention classique (mélodique ascendant dans les deux
+    sens en jazz, emprunts, inflexions chromatiques) : observables mais non
+    classifiés stylistiquement ;
+  - perception, exécution et notation : hors périmètre H08.
+- **Hors périmètre du brief** (autres chantiers si besoin) :
+  - intégration aux détecteurs historiques (`minor_context.py`, `tonal_mode_relations.py`
+    de l'arbre amont) — adaptation C09 ;
+  - enregistrement comme opération dans `OperationRegistry` (C02/C03) ;
+  - analyse harmonique des collections mineures par accords (C03).
+- Aucun blocage dur ; aucune dépendance à un autre chantier pour ce périmètre.
 
 ## 09 — Intégration verticale et clôture (détail)
 
