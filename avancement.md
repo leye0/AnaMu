@@ -11,7 +11,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
 | 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **80 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 78 tests unitaires verts ; H01 ; pont `anamu.harmony`. |
-| 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 90 tests unitaires verts (`tests/test_tonal_*.py`) sur `main`. |
+| 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 95 tests unitaires verts ; L1–L5 livrés (sens analyse **et** composition) ; branche `chantier/02-...-recovered-a9b7b832`. |
 | 03 | Harmonie et polyphonie (brief livré : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **75 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` + 153 tests unitaires verts ; D01/D02 ; reste H30 et contrepoint. |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
@@ -102,16 +102,33 @@ unitaires verts** localement. Exécution locale uniquement : `python3.12 -m pyte
 | L4a | `tonal.journey` : `analyze_journey` / `describe_journey` — parcours narratif trame par trame (lectures concurrentes, fonction du centre régional, drapeaux `cadence`/`pivot`), `JourneyReport` sérialisable (`as_dict`, `lines`, `summary`), `RegionTransition` (pivot observé ou `no_pivot_observed`), helper `cadence_credits` public dans `tonal.function` (partagé avec `tonal.context`) | `tests/test_tonal_journey.py` |
 | L4b | Exemple de parcours complet et API publique : `tonal.example` (`walkthrough`, `render`, `WORK_PROGRESSION` ternaire do→sol→do) + point d'entrée `python -m anamu.tonal` (`--json`) ; libellés de dominantes secondaires (`V7/V`, `V7/bVII`, `V7/i`), marqueurs `sus2`/`sus4`, degré 1 prioritaire sur la spéculation de dominante secondaire (tierce de Picardie) ; exports `anamu.tonal` complets et testés | `tests/test_tonal_example.py`, `tests/test_tonal_api.py` |
 | L4c | Clôture : parcours exécutable déterministe, états indécis explicites (trames sans centre de région, pivots absents déclarés `no_pivot_observed`), hiérarchie sans écrasement des centres concurrents, 90 tests verts | `python -m anamu.tonal`, `python3.12 -m pytest` |
+| L5 | **Sens composition** : `realize_roman` (chiffre romain → `Chord` orthographié, altérations et figures/renversements compris, dominantes secondaires mesurées depuis leur cible) + **correction** `RomanChord.root_pc`/`roman_pcs` pour `V/V`, `V7/ii` (la cible sert de tonique temporaire) ; aller-retour `read_chord` ↔ `realize_roman` testé | `tests/test_tonal_function.py` |
 
 ### Reste
 
-- **Aucun lot restant** : L1–L4 sont livrés sur `main` (90 tests unitaires verts,
-  267 tests au dépôt entier ; aucun test fonctionnel, aucune CI, aucune PR).
+- **Aucun lot bloquant** : L1–L5 sont livrés sur la branche courante (95 tests
+  unitaires verts ; aucun test fonctionnel, aucune CI, aucune PR).
+- **Extensions identifiées, non commencées** (hors périmètre bloquant du brief) :
+  `Chord.transposed` (transposition de progression), profil de fonctions par région
+  dans `journey` — à prendre par un tour ultérieur si besoin.
 - **Hors périmètre du brief** (à prendre par d'autres chantiers si besoin) :
   - graphe de dépendances de raisonnement et arbitrage multi-agents (C02 élargi) ;
   - opérations réelles enregistrées dans `OperationRegistry` (attendu de C03/C04) ;
   - analyse au-delà du cadre tonal conventionnel (C04, systèmes non strictement tonals).
 - Aucun blocage dur ; aucune dépendance à un autre chantier pour ce périmètre.
+
+### Diagnostic du blocage git (tour reçu en échec)
+
+- **Symptôme** : « Conflit Git préexistant dans le worktree : avancement.md — fichiers
+  et index préservés ». `avancement.md` est le fichier partagé que chaque agent édite
+  (une ligne + une section par chantier) : les branches se le disputent à la fusion.
+- **État vérifié à la reprise** : worktree propre, aucun marqueur de conflit, index
+  sans entrées non fusionnées, pas de `MERGE_HEAD`. La récupération a créé la branche
+  `chantier/02-fonctions-tonales-degr-s-et-cont-recovered-a9b7b832` à la pointe de
+  `main` (`da4cbd1e`). **Tout le travail L1–L4 est préservé** (historique + arbre) ;
+  aucune livraison n'a été refaite.
+- **Prévention** : mises à jour d'`avancement.md` strictement **chirurgicales**
+  (ligne 02 + section 02 uniquement), sans réécriture du fichier partagé.
 
 ### Notes de production (2026-12-19)
 

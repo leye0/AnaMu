@@ -72,6 +72,7 @@ from .function import (
     read_chord,
     read_chord_all,
     readings_for_centers,
+    realize_roman,
     roman_pcs,
 )
 from .journey import (
@@ -143,6 +144,7 @@ __all__ = [
     "read_chord",
     "read_chord_all",
     "readings_for_centers",
+    "realize_roman",
     "render",
     "roman_for_degree",
     "roman_pcs",
