@@ -33,22 +33,22 @@ def _revision(events: list[dict] | None = None) -> Revision:
 
 
 def _spec(operation_id: str = "c03.test_op", **kwargs) -> OperationSpec:
-    defaults = dict(
-        operation_id=operation_id,
-        version="1.0.0",
-        objective="operation de test",
-        handler=lambda ctx: RunResult(
+    defaults = {
+        "operation_id": operation_id,
+        "version": "1.0.0",
+        "objective": "operation de test",
+        "handler": lambda ctx: RunResult(
             run_id=new_id("run"),
             base_revision_id=ctx.revision.revision_id,
             status=RunStatus.COMPLETED,
             termination=Termination.OBJECTIVE_SATISFIED,
             operation_id=operation_id,
         ),
-        domains=("harmony",),
-        capabilities=("evaluate",),
-        family="evaluate",
-        owner="C03",
-    )
+        "domains": ("harmony",),
+        "capabilities": ("evaluate",),
+        "family": "evaluate",
+        "owner": "C03",
+    }
     defaults.update(kwargs)
     return OperationSpec(**defaults)
 

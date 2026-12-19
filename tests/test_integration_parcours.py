@@ -31,8 +31,8 @@ from anamu.application.model import (
 )
 from anamu.application.store import InMemoryStore
 from anamu.integration.operations import register_reference_operations
-from anamu.integration.ports import OperationContext, OperationRegistry, OperationSpec
 from anamu.integration.parcours import ParcoursVertical, verifier_verrous
+from anamu.integration.ports import OperationContext, OperationRegistry, OperationSpec
 
 
 def _document(events: list[dict] | None = None) -> MusicalDocument:

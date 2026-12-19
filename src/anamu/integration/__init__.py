@@ -12,13 +12,13 @@ from anamu.integration.adaptateurs import (
     export_legacy,
     import_legacy,
 )
+from anamu.integration.parcours import Etape, ParcoursVertical, verifier_verrous
 from anamu.integration.ports import (
     OperationContext,
     OperationRegistry,
     OperationSpec,
     default_registry,
 )
-from anamu.integration.parcours import Etape, ParcoursVertical, verifier_verrous
 from anamu.integration.preuves import (
     COUVERTURE_GOAL,
     ContreCas,

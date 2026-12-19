@@ -15,9 +15,10 @@ Regles reprises d'architecture.md :
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 from anamu.application.errors import ValidationFailed
 from anamu.application.ids import new_id

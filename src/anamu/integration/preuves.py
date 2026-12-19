@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 from anamu.application.model import (
     MusicalDocument,
@@ -488,8 +489,8 @@ class RapportPreuves:
 __all__ = [
     "COUVERTURE_GOAL",
     "ContreCas",
-    "Resultat",
     "RapportPreuves",
+    "Resultat",
     "Statut",
     "Verification",
     "contre_cas_cadre_non_tonal",

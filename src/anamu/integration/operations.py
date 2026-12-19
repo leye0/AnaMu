@@ -14,7 +14,8 @@ plus exposer que des operations de domaine authentiques.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from anamu.application.ids import new_id
 from anamu.application.model import (

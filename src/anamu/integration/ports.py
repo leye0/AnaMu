@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import re
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from anamu.application.errors import AnaMuError, OperationNotFound, ValidationFailed
 from anamu.application.ids import new_id

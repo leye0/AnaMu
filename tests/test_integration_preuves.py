@@ -45,13 +45,13 @@ def _payload(events: list[dict]) -> dict:
 
 
 def _result(**kwargs) -> RunResult:
-    defaults = dict(
-        run_id=new_id("run"),
-        base_revision_id=new_id("revision"),
-        status=RunStatus.BLOCKED,
-        termination=Termination.MISSING_EVIDENCE,
-        operation_id="c09.test",
-    )
+    defaults = {
+        "run_id": new_id("run"),
+        "base_revision_id": new_id("revision"),
+        "status": RunStatus.BLOCKED,
+        "termination": Termination.MISSING_EVIDENCE,
+        "operation_id": "c09.test",
+    }
     defaults.update(kwargs)
     return RunResult(**defaults)
 
