@@ -105,12 +105,20 @@ def _covers(tones: tuple[int, ...], pcs: tuple[int, ...]) -> bool:
     return set(tones) <= set(pcs)
 
 
-def voicings_for(roman: RomanChord, key: Key, *, limit: int = 64) -> tuple[Voicing, ...]:
+def voicings_for(
+    roman: RomanChord,
+    key: Key,
+    *,
+    limit: int = 64,
+    soprano: int | None = None,
+) -> tuple[Voicing, ...]:
     """Réalisations SATB d'un chiffrage, ordre déterministe, bornées à `limit`.
 
     La basse porte le degré du renversement ; les voix aiguës couvrent tous les
     degrés de l'accord, sans croisement, dans un espacement raisonnable. Les
-    réalisations les plus compactes (faible étendue) passent en premier.
+    réalisations les plus compactes (faible étendue) passent en premier. Si
+    `soprano` (numéro MIDI) est donné, seules les réalisations portant cette
+    hauteur à la voix supérieure sont retournées.
     """
     chord = realize(roman, key)
     tones = chord.pcs
@@ -121,6 +129,8 @@ def voicings_for(roman: RomanChord, key: Key, *, limit: int = 64) -> tuple[Voici
         for tenor_pc in tones:
             for alto_pc in tones:
                 for sop_pc in tones:
+                    if soprano is not None and pc(sop_pc) != pc(int(soprano)):
+                        continue
                     if not _covers(tones, (sop_pc, alto_pc, tenor_pc, chord.bass_pc)):
                         continue
                     for tenor in _pitches_in(tenor_pc, TENOR_RANGE):
@@ -130,6 +140,8 @@ def voicings_for(roman: RomanChord, key: Key, *, limit: int = 64) -> tuple[Voici
                             if alto < tenor or alto - tenor > MAX_ADJACENT_SPAN:
                                 continue
                             for sop in _pitches_in(sop_pc, SOPRANO_RANGE):
+                                if soprano is not None and sop != int(soprano):
+                                    continue
                                 if sop < alto or sop - alto > MAX_ADJACENT_SPAN:
                                     continue
                                 if tenor - bass > MAX_ADJACENT_SPAN + 7:
@@ -194,17 +206,25 @@ def check_voice_leading(
 
     tonic_pc = key.degree_pc(1)
 
-    # V (ou vii) -> tonique : la sensible monte à la tonique, sauf à la basse
+    # V (ou vii) -> tonique : la sensible monte à la tonique
+    # - voix supérieure : obligatoire (violation sinon) ;
+    # - voix intérieures : la descente à la 5e est une liberté d'usage, avertie ;
+    # - basse : descente à la 5e admise (V6 -> I), sinon avertissement.
     if describes_dominant(roman_a) and function_is_tonic(key, roman_b):
         sensitive = _leading_tone_pc(key)
+        fifth = key.degree_pc(5)
         for name, va, vb in (
             ("soprano", a.soprano, b.soprano),
             ("alto", a.alto, b.alto),
             ("tenor", a.tenor, b.tenor),
         ):
-            if pc(va) == sensitive and pc(vb) != tonic_pc:
-                violations.append(f"sensible non résolue en {name}")
-        if pc(a.bass) == sensitive and pc(b.bass) != tonic_pc and pc(b.bass) != key.degree_pc(5):
+            if pc(va) != sensitive or pc(vb) == tonic_pc:
+                continue
+            if name != "soprano" and pc(vb) == fifth:
+                warnings.append(f"sensible descendue à la 5e en {name} (liberté d'usage)")
+                continue
+            violations.append(f"sensible non résolue en {name}")
+        if pc(a.bass) == sensitive and pc(b.bass) != tonic_pc and pc(b.bass) != fifth:
             warnings.append("sensible à la basse résolue hors tonique/5e")
 
     # doublure de la sensible sur l'accord dominant

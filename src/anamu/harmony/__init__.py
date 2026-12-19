@@ -7,11 +7,12 @@ document, au registre d'intégration ni au savoir C02 (`anamu.tonal`), la
 relation entre domaines passera par contrat (architecture.md, frontières C02/C03).
 
 Sous-modules :
-- `pitch`    : classes de hauteur, tonalités, degrés et orthographe ;
-- `chords`   : `Chord` / `RomanChord`, réalisation, étiquetage, reconnaissance ;
-- `functions`: lectures fonctionnelles, pré-dominantes dont napolitaine ;
-- `progression`: analyse de la préparation de V et des cadences ;
-- `voices`   : réalisation à quatre voix et contrôle de la conduite.
+- `pitch`     : classes de hauteur, tonalités, degrés et orthographe ;
+- `chords`    : `Chord` / `RomanChord`, réalisation, étiquetage, reconnaissance ;
+- `functions` : lectures fonctionnelles, pré-dominantes dont napolitaine ;
+- `progression` : analyse de la préparation de V et des cadences ;
+- `voices`    : réalisation à quatre voix et contrôle de la conduite ;
+- `harmonize` : harmonisation d'une voix verrouillée et propositions de cadence.
 """
 
 from __future__ import annotations
@@ -41,6 +42,11 @@ from anamu.harmony.functions import (
     is_cadential_64,
     is_neapolitan,
     predominant_candidates,
+)
+from anamu.harmony.harmonize import (
+    Harmonization,
+    cadence_proposals,
+    harmonize_soprano,
 )
 from anamu.harmony.pitch import (
     ALTER_SIGN,
@@ -72,6 +78,14 @@ from anamu.harmony.progression import (
     classify_motion,
     prepare_v,
 )
+from anamu.harmony.voices import (
+    VoiceCheck,
+    VoiceLeading,
+    Voicing,
+    check_voice_leading,
+    realize_pair,
+    voicings_for,
+)
 
 __all__ = [
     "ALTER_SIGN",
@@ -89,6 +103,7 @@ __all__ = [
     "Cadence",
     "CadenceKind",
     "Chord",
+    "Harmonization",
     "HarmonyFunction",
     "Key",
     "Mode",
@@ -100,14 +115,20 @@ __all__ = [
     "Recognition",
     "RomanChord",
     "SequenceKind",
+    "VoiceCheck",
+    "VoiceLeading",
+    "Voicing",
     "accidental",
     "analyze",
     "base_quality",
     "cadence_at",
+    "cadence_proposals",
+    "check_voice_leading",
     "classify_motion",
     "default_quality",
     "describes_dominant",
     "harmonic_alter",
+    "harmonize_soprano",
     "is_cadential_64",
     "is_neapolitan",
     "is_seventh",
@@ -121,5 +142,7 @@ __all__ = [
     "predominant_candidates",
     "prepare_v",
     "realize",
+    "realize_pair",
     "recognize",
+    "voicings_for",
 ]
