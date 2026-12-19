@@ -1,0 +1,472 @@
+{
+  "chantier": "C09",
+  "scenario": "J1 — verticale bidirectionnelle minimale",
+  "generated_at": "2026-12-19T22:22:38Z",
+  "vert": true,
+  "totaux": {
+    "verifications": 5,
+    "verifications_ok": 5,
+    "contre_cas": 4,
+    "contre_cas_ok": 4
+  },
+  "verifications": [
+    {
+      "id": "pertes",
+      "intitule": "Pertes de conversion declarees",
+      "resultat": "pass",
+      "details": {
+        "pertes_declarees": [
+          "articulation",
+          "tempo_bpm",
+          "voice"
+        ],
+        "rejets_declares": 0,
+        "pertes_silencieuses": [],
+        "entrees": 5,
+        "produits": 5
+      }
+    },
+    {
+      "id": "reproductibilite",
+      "intitule": "Versions et parametres de reproductibilite",
+      "resultat": "pass",
+      "details": {
+        "seed": 1337,
+        "engine_version": "0.1.0",
+        "operation_version": "c09.observe_document@0.1.0",
+        "knowledge_fingerprint": "legacy:exemple_historique.mid",
+        "manquants": []
+      }
+    },
+    {
+      "id": "identites",
+      "intitule": "Preservation des identites d'evenements",
+      "resultat": "pass",
+      "details": {
+        "avant": 5,
+        "apres": 6,
+        "manquantes": [],
+        "ajoutees_non_declarees": [],
+        "modifies": []
+      }
+    },
+    {
+      "id": "horloges",
+      "intitule": "Comparaison des horloges avant/apres",
+      "resultat": "pass",
+      "details": {
+        "horloges_avant": [
+          "score-qn"
+        ],
+        "horloges_apres": [
+          "score-qn"
+        ],
+        "cibles_comparees": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "evenements_decales": []
+      }
+    },
+    {
+      "id": "conflit_revision",
+      "intitule": "Conflit de revision signale sans rebasement automatique",
+      "resultat": "pass",
+      "details": {
+        "expected_revision_id": "r-f4dbc0f98f683eda",
+        "current_revision_id": "r-bee846a2f06c056a",
+        "recoverable": true
+      }
+    }
+  ],
+  "contre_cas": [
+    {
+      "id": "cc_verrou_actif",
+      "intitule": "Verrou actif : adoption refusee explicitement",
+      "attendu": "LockViolation (409) avec violations detaillees, tete inchangee",
+      "observe": "violations=1",
+      "conforme": true,
+      "details": {
+        "violations": [
+          {
+            "target_id": "m1",
+            "action": "update",
+            "effect": "modify",
+            "lock_id": "lk-a53e1ba91a5c45c9",
+            "lock_kind": "identity"
+          }
+        ],
+        "run_id": "run-5d1a9c14b9c19514"
+      }
+    },
+    {
+      "id": "cc_document_absent",
+      "intitule": "Document absent : pas de succes invente",
+      "attendu": "statut bloque, termination missing_evidence, aucune proposition",
+      "observe": "status=blocked, termination=missing_evidence, missing_inputs=['document'], propositions=0",
+      "conforme": true,
+      "details": {
+        "errors": []
+      }
+    },
+    {
+      "id": "cc_voix_absente",
+      "intitule": "Voix absente : aucune inference depuis le canal ou le registre",
+      "attendu": "evenements source sans voix marques unattributed et observation limitee",
+      "observe": "sans_voix=1, inferees=[], limitations=['observation structurelle : aucune capacite musicale revendiquee']",
+      "conforme": true,
+      "details": {
+        "ids_sans_voix": [
+          "v1"
+        ],
+        "inferees": []
+      }
+    },
+    {
+      "id": "cc_cadre_non_tonal",
+      "intitule": "Cadre non tonal declare absent : aucun verdict tonal fabrique",
+      "attendu": "aucune evaluation 'satisfied', cadre absent, limites declarees",
+      "observe": "cadre=absent, evaluations_satisfaites=[], limitations=['observation structurelle : aucune capacite musicale revendiquee']",
+      "conforme": true,
+      "details": {
+        "evaluations": []
+      }
+    }
+  ],
+  "couverture_goal": {
+    "G01": {
+      "proprietaires": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "statut": "non démontré",
+      "preuves": [],
+      "limites": [
+        "domaines C03/C04 non enregistres"
+      ]
+    },
+    "G02": {
+      "proprietaires": [
+        "C02",
+        "C01",
+        "C04"
+      ],
+      "statut": "non démontré",
+      "preuves": [],
+      "limites": [
+        "domaines C03/C04 non enregistres"
+      ]
+    },
+    "G03": {
+      "proprietaires": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "statut": "non démontré",
+      "preuves": [],
+      "limites": [
+        "construction descendante/ascendante non livree (C02/C04)"
+      ]
+    },
+    "G04": {
+      "proprietaires": [
+        "C08",
+        "C01",
+        "C02"
+      ],
+      "statut": "partiel",
+      "preuves": [
+        "intention, verrouillage, adoption et conflit de revision sur parcours J1"
+      ],
+      "limites": [
+        "aucun client HTTP (C08)",
+        "aucune operation de domaine reelle"
+      ]
+    },
+    "G05": {
+      "proprietaires": [
+        "C02"
+      ],
+      "statut": "non démontré",
+      "preuves": [],
+      "limites": [
+        "distinction strict/convention/transgression non livree (C02)"
+      ]
+    },
+    "G06": {
+      "proprietaires": [
+        "C07"
+      ],
+      "statut": "non démontré",
+      "preuves": [],
+      "limites": [
+        "C07 non livre ; aucun corpus mobilise par C09"
+      ]
+    },
+    "G07": {
+      "proprietaires": [
+        "C02",
+        "C09"
+      ],
+      "statut": "non démontré",
+      "preuves": [],
+      "limites": [
+        "arbitrage et invalidation inter-domaines non livres (C02)"
+      ]
+    },
+    "G08": {
+      "proprietaires": [
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C09"
+      ],
+      "statut": "bloqué",
+      "preuves": [],
+      "limites": [
+        "C05/C06 non livres : ni performance ni rendu audio"
+      ]
+    },
+    "G09": {
+      "proprietaires": [
+        "C08",
+        "C09"
+      ],
+      "statut": "partiel",
+      "preuves": [
+        "rapport de preuves JSON",
+        "erreurs structurelles 404/409 avec details"
+      ],
+      "limites": [
+        "transport REST non livre (C08)"
+      ]
+    },
+    "G10": {
+      "proprietaires": [
+        "C02",
+        "C08",
+        "C07",
+        "C06"
+      ],
+      "statut": "partiel",
+      "preuves": [
+        "seed, engine_version et operation_version sur chaque run"
+      ],
+      "limites": [
+        "aucune recherche autonome : domaines non enregistres"
+      ]
+    },
+    "G11": {
+      "proprietaires": [
+        "C09"
+      ],
+      "statut": "partiel",
+      "preuves": [
+        "identites preservees, horloges comparees, pertes declarees",
+        "limites ecrites dans ce rapport"
+      ],
+      "limites": [
+        "preuve musicale reelle absente : domaines C03-C06 non livres",
+        "rendu audio et voix absents (G08 bloque)"
+      ]
+    }
+  },
+  "limites": [
+    "Operations de domaine non enregistrees : adaptateurs placeholder C09 uniquement (remplacables par les operations C01-C07 via OperationRegistry).",
+    "Moteur historique (engine.py, detectors.py, cli.py) absent du depot : l'adaptation cible le format d'evenements legacy, pas le code absent.",
+    "Aucun rendu audio ni rendu vocal : G08 declare bloque.",
+    "Aucun corpus empirique mobilise : G06 non pretendu par C09.",
+    "Un seul parcours : il ne certifie pas la couverture des domaines (architecture.md)."
+  ],
+  "metrique": {
+    "import": {
+      "sens": "import",
+      "source": "exemple_historique.mid",
+      "entrees": 5,
+      "produits": 5,
+      "pertes": [
+        {
+          "champ": "articulation",
+          "raison": "champ legacy non represente dans le document canonique",
+          "cible": "evenement"
+        },
+        {
+          "champ": "tempo_bpm",
+          "raison": "metadonnees (tempo, mesure, systeme) non representables dans la couche evenements : TimeMap requis",
+          "cible": "document"
+        },
+        {
+          "champ": "voice",
+          "raison": "voix non inferee du canal MIDI (interdit par architecture.md)",
+          "cible": "evenement"
+        }
+      ],
+      "rejets": [],
+      "horloge": "score-qn",
+      "ticks_par_noire": 480,
+      "exact": true,
+      "pertes_declarees": true
+    },
+    "import_voix": {
+      "sens": "import",
+      "source": "chant_sans_voix.mid",
+      "entrees": 1,
+      "produits": 1,
+      "pertes": [
+        {
+          "champ": "voice",
+          "raison": "voix non inferee du canal MIDI (interdit par architecture.md)",
+          "cible": "evenement"
+        }
+      ],
+      "rejets": [],
+      "horloge": "score-qn",
+      "ticks_par_noire": 480,
+      "exact": true,
+      "pertes_declarees": true
+    },
+    "seed": 1337,
+    "projet": {
+      "project_id": "p-9fe515bd7a10f3ab",
+      "name": "scenario-j1",
+      "head_revision_id": "r-bee846a2f06c056a",
+      "revision_count": 4,
+      "run_count": 3,
+      "run_statuses": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "engine_version": "0.1.0",
+      "knowledge_fingerprint": "legacy:exemple_historique.mid"
+    },
+    "revisions_parcours": 11,
+    "operations_disponibles": 3,
+    "placeholder_only": true,
+    "erreurs_structurelles": {
+      "verrou_actif": true,
+      "conflit_revision": true
+    }
+  },
+  "trace": [
+    {
+      "index": 0,
+      "action": "creer_projet",
+      "revision_id": "r-f4dbc0f98f683eda",
+      "run_id": "",
+      "detail": {
+        "project_id": "p-9fe515bd7a10f3ab",
+        "name": "scenario-j1"
+      }
+    },
+    {
+      "index": 1,
+      "action": "appliquer_commandes",
+      "revision_id": "r-df0fc3d32bfddb35",
+      "run_id": "",
+      "detail": {
+        "project_id": "p-9fe515bd7a10f3ab",
+        "ops": [
+          "add_intent"
+        ],
+        "patches": []
+      }
+    },
+    {
+      "index": 2,
+      "action": "appliquer_commandes",
+      "revision_id": "r-ec7735a3e0182e79",
+      "run_id": "",
+      "detail": {
+        "project_id": "p-9fe515bd7a10f3ab",
+        "ops": [
+          "add_lock"
+        ],
+        "patches": []
+      }
+    },
+    {
+      "index": 3,
+      "action": "executer",
+      "revision_id": "r-ec7735a3e0182e79",
+      "run_id": "run-c51b8642d80e076b",
+      "detail": {
+        "operation_id": "c09.observe_document",
+        "status": "completed"
+      }
+    },
+    {
+      "index": 4,
+      "action": "executer",
+      "revision_id": "r-ec7735a3e0182e79",
+      "run_id": "run-36b7269ceea96cc0",
+      "detail": {
+        "operation_id": "c09.propose_event",
+        "status": "completed"
+      }
+    },
+    {
+      "index": 5,
+      "action": "adopter",
+      "revision_id": "r-bee846a2f06c056a",
+      "run_id": "run-36b7269ceea96cc0",
+      "detail": {
+        "proposal_id": "prop-a74032d138969d4c"
+      }
+    },
+    {
+      "index": 6,
+      "action": "executer",
+      "revision_id": "r-bee846a2f06c056a",
+      "run_id": "run-5d1a9c14b9c19514",
+      "detail": {
+        "operation_id": "c09.propose_update",
+        "status": "completed"
+      }
+    },
+    {
+      "index": 7,
+      "action": "creer_projet",
+      "revision_id": "r-fba39ed2d341bef6",
+      "run_id": "",
+      "detail": {
+        "project_id": "p-df4c0668ef528497",
+        "name": "sans-document"
+      }
+    },
+    {
+      "index": 8,
+      "action": "executer",
+      "revision_id": "r-fba39ed2d341bef6",
+      "run_id": "run-b28c94c4314ef078",
+      "detail": {
+        "operation_id": "c09.observe_document",
+        "status": "blocked"
+      }
+    },
+    {
+      "index": 9,
+      "action": "creer_projet",
+      "revision_id": "r-4c2fb5f3d1a252ae",
+      "run_id": "",
+      "detail": {
+        "project_id": "p-340018b3cb1e94ae",
+        "name": "voix-absente"
+      }
+    },
+    {
+      "index": 10,
+      "action": "executer",
+      "revision_id": "r-4c2fb5f3d1a252ae",
+      "run_id": "run-3f34f40a691998ca",
+      "detail": {
+        "operation_id": "c09.observe_document",
+        "status": "completed"
+      }
+    }
+  ]
+}
