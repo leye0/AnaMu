@@ -1,0 +1,283 @@
+"""Réalisation à quatre voix et conduite — C03 (D02).
+
+Construit des réalisations SATB (numéros MIDI) de chiffrages et contrôle la
+conduite entre deux accords successifs, en particulier la **préparation de V**
+(ii/IV/napolitaine -> V) et la résolution V -> I. Les règles sont celles de la
+pratique courante ; dures et conventionnelles restent séparées :
+
+- **violations** (dures) : quintes/octaves parallèles, sensible non résolue
+  vers la tonique dans V -> I (voix aiguës), croisement de voix ;
+- **avertissements** (conventions) : doublure de la sensible, napolitaine dont
+  la tierce n'est pas doublée, résolution de b2 hors du duo classique
+  (3e diminuée vers la sensible, ou demi-ton chromatique vers 2).
+
+Limites déclarées : pas de registre instrumental (C05), pas de rythme ni de
+dissonance non harmonique (appoggiatures hors périmètre), énumération bornée
+(`limit`) et déterministe.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from anamu.harmony.chords import RomanChord, realize
+from anamu.harmony.functions import (
+    HarmonyFunction,
+    describes_dominant,
+    function_of,
+    is_neapolitan,
+)
+from anamu.harmony.pitch import Key, pc
+
+#: registres MIDI des quatre voix (C3 = 48)
+BASS_RANGE: tuple[int, int] = (40, 57)
+TENOR_RANGE: tuple[int, int] = (48, 62)
+ALTO_RANGE: tuple[int, int] = (55, 69)
+SOPRANO_RANGE: tuple[int, int] = (60, 79)
+
+#: espacement maximal entre voix adjacentes (demi-tons)
+MAX_ADJACENT_SPAN = 12
+
+
+@dataclass(frozen=True, slots=True)
+class Voicing:
+    """Réalisation SATB : numéros MIDI (do central = 60)."""
+
+    soprano: int
+    alto: int
+    tenor: int
+    bass: int
+
+    def __post_init__(self) -> None:
+        for name in ("soprano", "alto", "tenor", "bass"):
+            value = int(getattr(self, name))
+            if not 0 <= value <= 127:
+                raise ValueError(f"{name} hors registre MIDI: {value}")
+
+    @property
+    def parts(self) -> tuple[int, int, int, int]:
+        return (self.soprano, self.alto, self.tenor, self.bass)
+
+    @property
+    def pcs(self) -> tuple[int, int, int, int]:
+        return tuple(pc(p) for p in self.parts)  # type: ignore[return-value]
+
+    def to_dict(self) -> dict[str, int]:
+        return {"soprano": self.soprano, "alto": self.alto, "tenor": self.tenor, "bass": self.bass}
+
+
+@dataclass(frozen=True, slots=True)
+class VoiceCheck:
+    """Résultat du contrôle de conduite entre deux réalisations."""
+
+    violations: tuple[str, ...]
+    warnings: tuple[str, ...]
+
+    @property
+    def ok(self) -> bool:
+        return not self.violations
+
+    def to_dict(self) -> dict[str, object]:
+        return {"ok": self.ok, "violations": list(self.violations), "warnings": list(self.warnings)}
+
+
+@dataclass(frozen=True, slots=True)
+class VoiceLeading:
+    """Paire (accord A, accord B) avec son contrôle de conduite."""
+
+    first: Voicing
+    second: Voicing
+    check: VoiceCheck
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "first": self.first.to_dict(),
+            "second": self.second.to_dict(),
+            "check": self.check.to_dict(),
+        }
+
+
+def _pitches_in(pitch_class: int, span: tuple[int, int]) -> tuple[int, ...]:
+    return tuple(p for p in range(span[0], span[1] + 1) if pc(p) == pc(pitch_class))
+
+
+def _covers(tones: tuple[int, ...], pcs: tuple[int, ...]) -> bool:
+    return set(tones) <= set(pcs)
+
+
+def voicings_for(roman: RomanChord, key: Key, *, limit: int = 64) -> tuple[Voicing, ...]:
+    """Réalisations SATB d'un chiffrage, ordre déterministe, bornées à `limit`.
+
+    La basse porte le degré du renversement ; les voix aiguës couvrent tous les
+    degrés de l'accord, sans croisement, dans un espacement raisonnable. Les
+    réalisations les plus compactes (faible étendue) passent en premier.
+    """
+    chord = realize(roman, key)
+    tones = chord.pcs
+    results: list[Voicing] = []
+    hard_cap = 5000
+
+    for bass in _pitches_in(chord.bass_pc, BASS_RANGE):
+        for tenor_pc in tones:
+            for alto_pc in tones:
+                for sop_pc in tones:
+                    if not _covers(tones, (sop_pc, alto_pc, tenor_pc, chord.bass_pc)):
+                        continue
+                    for tenor in _pitches_in(tenor_pc, TENOR_RANGE):
+                        if tenor < bass:
+                            continue
+                        for alto in _pitches_in(alto_pc, ALTO_RANGE):
+                            if alto < tenor or alto - tenor > MAX_ADJACENT_SPAN:
+                                continue
+                            for sop in _pitches_in(sop_pc, SOPRANO_RANGE):
+                                if sop < alto or sop - alto > MAX_ADJACENT_SPAN:
+                                    continue
+                                if tenor - bass > MAX_ADJACENT_SPAN + 7:
+                                    continue
+                                results.append(Voicing(sop, alto, tenor, bass))
+                                if len(results) >= hard_cap:
+                                    break
+
+    results.sort(key=lambda v: (max(v.parts) - min(v.parts), v.parts))
+    return tuple(results[:limit])
+
+
+# --------------------------------------------------------------------------- #
+# Contrôle de conduite
+# --------------------------------------------------------------------------- #
+
+_INTERVAL_NAMES = {0: "unisson/octave", 7: "quinte"}
+
+
+def _parallel_violations(a: Voicing, b: Voicing) -> list[str]:
+    violations: list[str] = []
+    names = ("soprano", "alto", "tenor", "bass")
+    parts_a, parts_b = a.parts, b.parts
+    for i in range(4):
+        for j in range(i + 1, 4):
+            moved_i = parts_a[i] != parts_b[i]
+            moved_j = parts_a[j] != parts_b[j]
+            if not (moved_i and moved_j):
+                continue  # mouvement oblique/fé : pas de parallèle
+            ic_a = (parts_a[i] - parts_a[j]) % 12
+            ic_b = (parts_b[i] - parts_b[j]) % 12
+            if ic_a in _INTERVAL_NAMES and ic_a == ic_b:
+                violations.append(f"{_INTERVAL_NAMES[ic_a]} parallèles {names[i]}/{names[j]}")
+    return violations
+
+
+def _leading_tone_pc(key: Key) -> int:
+    """Sensible : degré 7 du mode (relevé en mineur harmonique)."""
+    return key.degree_pc(7, 1 if key.mode == "minor" else 0)
+
+
+def check_voice_leading(
+    a: Voicing,
+    b: Voicing,
+    key: Key,
+    roman_a: RomanChord,
+    roman_b: RomanChord,
+) -> VoiceCheck:
+    """Contrôle la conduite a -> b selon la fonction des deux accords."""
+    violations = _parallel_violations(a, b)
+    warnings: list[str] = []
+
+    # croisement / égalité entre voix adjacentes aiguës
+    for upper, lower, label in (
+        (a.alto, a.soprano, "alto/soprano"),
+        (a.tenor, a.alto, "tenor/alto"),
+        (b.alto, b.soprano, "alto/soprano"),
+        (b.tenor, b.alto, "tenor/alto"),
+    ):
+        if upper > lower:
+            violations.append(f"croisement de voix {label}")
+
+    tonic_pc = key.degree_pc(1)
+
+    # V (ou vii) -> tonique : la sensible monte à la tonique, sauf à la basse
+    if describes_dominant(roman_a) and function_is_tonic(key, roman_b):
+        sensitive = _leading_tone_pc(key)
+        for name, va, vb in (
+            ("soprano", a.soprano, b.soprano),
+            ("alto", a.alto, b.alto),
+            ("tenor", a.tenor, b.tenor),
+        ):
+            if pc(va) == sensitive and pc(vb) != tonic_pc:
+                violations.append(f"sensible non résolue en {name}")
+        if pc(a.bass) == sensitive and pc(b.bass) != tonic_pc and pc(b.bass) != key.degree_pc(5):
+            warnings.append("sensible à la basse résolue hors tonique/5e")
+
+    # doublure de la sensible sur l'accord dominant
+    if describes_dominant(roman_a):
+        sensitive = _leading_tone_pc(key)
+        count = sum(1 for p in a.parts if pc(p) == sensitive)
+        if count > 1:
+            warnings.append("sensible doublée sur l'accord dominant")
+
+    # napolitaine : doublure de la tierce et conduite de b2
+    if is_neapolitan(roman_a):
+        chord_a = realize(roman_a, key)
+        third = chord_a.bass_pc  # 1re inversion : la tierce est à la basse
+        doubled = {p for p in a.pcs if a.pcs.count(p) > 1}
+        if doubled and third not in doubled:
+            warnings.append("napolitaine : la tierce n'est pas la note doublée")
+        flat_two = key.degree_pc(2, -1)
+        leading = _leading_tone_pc(key)
+        second_degree = key.degree_pc(2)
+        for name, va, vb in (
+            ("soprano", a.soprano, b.soprano),
+            ("alto", a.alto, b.alto),
+            ("tenor", a.tenor, b.tenor),
+            ("bass", a.bass, b.bass),
+        ):
+            if pc(va) != flat_two:
+                continue
+            if pc(vb) not in (leading, second_degree):
+                warnings.append(f"b2 napolitaine résolue hors sensible/2e en {name}")
+
+    return VoiceCheck(violations=tuple(violations), warnings=tuple(warnings))
+
+
+def function_is_tonic(key: Key, roman: RomanChord) -> bool:
+    """Tonique fonctionnelle : degrés 1, 3, 6 (hors dominante secondaire)."""
+    return function_of(roman) is HarmonyFunction.TONIC
+
+
+def realize_pair(
+    key: Key,
+    roman_a: RomanChord,
+    roman_b: RomanChord,
+    *,
+    limit: int = 32,
+    strict: bool = True,
+) -> tuple[VoiceLeading, ...]:
+    """Réalisations de A vers B sans violation dure (ou tout si `strict=False`).
+
+    Ordre stable : générations de `voicings_for` puis parcours des paires.
+    """
+    results: list[VoiceLeading] = []
+    for first in voicings_for(roman_a, key):
+        for second in voicings_for(roman_b, key):
+            check = check_voice_leading(first, second, key, roman_a, roman_b)
+            if strict and not check.ok:
+                continue
+            results.append(VoiceLeading(first=first, second=second, check=check))
+            if len(results) >= limit:
+                return tuple(results)
+    return tuple(results)
+
+
+__all__ = [
+    "ALTO_RANGE",
+    "BASS_RANGE",
+    "MAX_ADJACENT_SPAN",
+    "SOPRANO_RANGE",
+    "TENOR_RANGE",
+    "VoiceCheck",
+    "VoiceLeading",
+    "Voicing",
+    "check_voice_leading",
+    "function_is_tonic",
+    "realize_pair",
+    "voicings_for",
+]
