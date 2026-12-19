@@ -11,7 +11,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
 | 01 | Modèle, représentation et IO | En cours | — | agent C01 | Branche active ; D13 ; contrats minimaux en priorité. |
-| 02 | Savoir, graphe et raisonnement coopératif | À faire | — | agent C02 | D12/D13 transversaux ; première boucle proposition–évaluation. |
+| 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | En cours | **75 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + `tests/test_tonal_*.py` ; L1–L3 livrés, L4 en cours. |
 | 03 | Harmonie et polyphonie | À faire | — | agent C03 | D01/D02 ; reprise H30 et contrepoint existants. |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
@@ -27,6 +27,38 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 > fusionner les deux sans perdre la ligne 09 ni les briefs. `README.md` et `goal.md`
 > n'ont **pas** été modifiés (synchronisation planificateur en cours) afin d'éviter
 > tout écrasement.
+
+
+## 02 — Fonctions tonales, degrés et contexte de tonalité (détail)
+
+**Brief reçu par l'agent 02 :** « 02 — Fonctions tonales, degrés et contexte de tonalité »,
+qui correspond au sujet hérité **H02** du tableau `AVANCEMENT.md` (palier 60 %), suite
+prioritaire : *hiérarchiser plusieurs centres et fonctions concurrents au fil d'une
+œuvre complète, sans chiffrage prématuré*. La branche s'appelle
+`chantier/02-savoir-graphe-et-raisonnement-co` (libellé C02 de l'architecture) : les
+deux libellés désignent la même ligne 02 ci-dessus ; c'est le **brief** qui est livré,
+et aucun autre chantier n'est traité ici.
+
+**Zone :** `src/anamu/tonal/` — module pur (aucun DSP, aucun I/O), réutilisable par
+l'analyse et par la composition, conformément à « une seule connaissance musicale,
+deux usages ». Tests : `tests/test_tonal_pitch.py`, `test_tonal_degrees.py`,
+`test_tonal_chords.py`, `test_tonal_function.py`, `test_tonal_context.py`.
+Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR).
+
+### Lots
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L1 | `tonal.pitch` : graphie exacte (lettre + altération), classes dérivées, enharmonie, distances ; `tonal.degrees` : 9 modes, collections orthographiées (7 lettres consécutives), degrés, altérations relatives au majeur, empilement diatonique → qualité | `tests/test_tonal_pitch.py`, `tests/test_tonal_degrees.py` |
+| L2 | `tonal.chords` : symboles (`Cmaj7`, `G7/B`, `F#m7b5`, `Bb°7`, `Csus4`), basses et renversements ; `tonal.function` : chiffres romains (`bVI`, `vii°6`, `V4/3`, `V/V`, `V7/ii`), fonctions T/S/D, lectures d'accord **par centre** avec états `observed` / `quality_mismatch` / `tonicization_candidate` / `no_matching_observation` (aucun degré fabriqué hors collection) | `tests/test_tonal_chords.py`, `tests/test_tonal_function.py` |
+| L3 | `tonal.context` : centres candidats pondérés, hiérarchie multi-centres, régions et pivots au fil d'une œuvre, états `unknown` / `no_data` / `inconclusive` / `supported` ; `analyze_chords` (séquence), `analyze_work` (fenêtres glissantes, régions, pivots observés seulement), `is_cadence` (cadrage étroit, pas de V–I fabriqué), pas de chiffrage prématuré en cas d'égalité | `tests/test_tonal_context.py` |
+| L4 — *en cours* | API publique `anamu.tonal`, exemple de parcours sur une progression complète, clôture du chantier | `src/anamu/tonal/__init__.py` |
+| L4a | `tonal.journey` : `analyze_journey` / `describe_journey` — parcours narratif trame par trame (lectures concurrentes, fonction du centre régional, drapeaux `cadence`/`pivot`), `JourneyReport` sérialisable (`as_dict`, `lines`, `summary`), `RegionTransition` (pivot observé ou `no_pivot_observed`), helper `cadence_credits` public dans `tonal.function` (partagé avec `tonal.context`) | `tests/test_tonal_journey.py` |
+
+### Reste
+
+- L4a livré : parcours narratif (`tonal.journey`) + 11 tests. Reste L4b (exemple de parcours complet + API publique testée) et L4c (clôture).
+- Aucun blocage dur ; aucune dépendance à un autre chantier pour ce périmètre.
 
 ## 09 — Intégration verticale et clôture (détail)
 
