@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 from .chords import Chord, parse_chord
-from .function import DegreeReading, is_cadence, read_chord_all
+from .function import DegreeReading, cadence_credits, read_chord_all
 from .pitch import pc_to_name
 
 __all__ = [
@@ -101,6 +101,7 @@ class CenterScore:
 
     def as_dict(self) -> dict[str, object]:
         return {
+            "name": self.name,
             "tonic_pc": self.tonic_pc,
             "mode": self.mode,
             "observed": self.observed,
@@ -171,26 +172,6 @@ class TonalContext:
         }
 
 
-def _cadence_credits(readings: list[DegreeReading]) -> dict[int, int]:
-    """Cadences retenues, index de trame → 1.
-
-    Une cadence ne crédite un centre que si ce centre avait **déjà** observé son
-    propre degré plus tôt dans la séquence : une simple suite V–I ne suffit pas à
-    installer un centre concurrent, ce qui évite de déclarer prématurément une
-    tonique là où deux lectures restent également possibles.
-    """
-    credits: dict[int, int] = {}
-    seen_tonic = False
-    previous: DegreeReading | None = None
-    for index, reading in enumerate(readings):
-        if previous is not None and seen_tonic and is_cadence(previous, reading):
-            credits[index] = 1
-        if reading.status == DegreeReading.OBSERVED and reading.degree == 1:
-            seen_tonic = True
-        previous = reading
-    return credits
-
-
 def analyze_chords(
     chords: list[Chord | str] | tuple[Chord | str, ...],
     centers: tuple[tuple[int, str], ...] | None = None,
@@ -212,7 +193,7 @@ def analyze_chords(
             1 for r in readings if r.status == DegreeReading.NO_MATCHING_OBSERVATION
         )
         explained = len(sequence) - foreign
-        credits = _cadence_credits(readings)
+        credits = cadence_credits(readings)
         evidence: list[str] = []
         for reading in readings:
             if (
@@ -446,7 +427,7 @@ def analyze_work(
     cadence_maps: list[dict[tuple[int, str], int]] = [{} for _ in sequence]
     for center in centers:
         readings = [readings_maps[index][center] for index in range(len(sequence))]
-        for index, credit in _cadence_credits(readings).items():
+        for index, credit in cadence_credits(readings).items():
             cadence_maps[index][center] = credit
     cadence_maps_tuple = tuple(cadence_maps)
     frames = tuple(

@@ -53,10 +53,11 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
 | L2 | `tonal.chords` : symboles (`Cmaj7`, `G7/B`, `F#m7b5`, `Bb°7`, `Csus4`), basses et renversements ; `tonal.function` : chiffres romains (`bVI`, `vii°6`, `V4/3`, `V/V`, `V7/ii`), fonctions T/S/D, lectures d'accord **par centre** avec états `observed` / `quality_mismatch` / `tonicization_candidate` / `no_matching_observation` (aucun degré fabriqué hors collection) | `tests/test_tonal_chords.py`, `tests/test_tonal_function.py` |
 | L3 | `tonal.context` : centres candidats pondérés, hiérarchie multi-centres, régions et pivots au fil d'une œuvre, états `unknown` / `no_data` / `inconclusive` / `supported` ; `analyze_chords` (séquence), `analyze_work` (fenêtres glissantes, régions, pivots observés seulement), `is_cadence` (cadrage étroit, pas de V–I fabriqué), pas de chiffrage prématuré en cas d'égalité | `tests/test_tonal_context.py` |
 | L4 — *en cours* | API publique `anamu.tonal`, exemple de parcours sur une progression complète, clôture du chantier | `src/anamu/tonal/__init__.py` |
+| L4a | `tonal.journey` : `analyze_journey` / `describe_journey` — parcours narratif trame par trame (lectures concurrentes, fonction du centre régional, drapeaux `cadence`/`pivot`), `JourneyReport` sérialisable (`as_dict`, `lines`, `summary`), `RegionTransition` (pivot observé ou `no_pivot_observed`), helper `cadence_credits` public dans `tonal.function` (partagé avec `tonal.context`) | `tests/test_tonal_journey.py` |
 
 ### Reste
 
-- L4 reste à livrer dans ce tour (parcours exécutable + tests + clôture).
+- L4a livré : parcours narratif (`tonal.journey`) + 11 tests. Reste L4b (exemple de parcours complet + API publique testée) et L4c (clôture).
 - Aucun blocage dur ; aucune dépendance à un autre chantier pour ce périmètre.
 
 ## 09 — Intégration verticale et clôture (détail)

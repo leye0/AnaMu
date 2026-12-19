@@ -27,6 +27,7 @@ __all__ = [
     "HarmonicFunction",
     "RomanChord",
     "RomanError",
+    "cadence_credits",
     "function_for",
     "is_cadence",
     "is_compatible",
@@ -456,6 +457,25 @@ def is_cadence(previous: DegreeReading | None, current: DegreeReading) -> bool:
         and previous.status in (DegreeReading.OBSERVED, DegreeReading.QUALITY_MISMATCH)
         and previous.degree in (5, 7)
     )
+
+
+def cadence_credits(readings: list[DegreeReading]) -> dict[int, int]:
+    """Cadences retenues dans une suite de lectures d'un même centre : index → 1.
+
+    Une cadence ne crédite le centre que s'il avait **déjà** observé son propre
+    degré plus tôt dans la suite : une simple paire V–I en tête de séquence ne
+    suffit pas à installer un centre, ce qui évite un chiffrage prématuré.
+    """
+    credits: dict[int, int] = {}
+    seen_tonic = False
+    previous: DegreeReading | None = None
+    for index, reading in enumerate(readings):
+        if previous is not None and seen_tonic and is_cadence(previous, reading):
+            credits[index] = 1
+        if reading.status == DegreeReading.OBSERVED and reading.degree == 1:
+            seen_tonic = True
+        previous = reading
+    return credits
 
 
 def readings_for_centers(
