@@ -21,13 +21,18 @@ def test_documented_entry_points_are_exported():
         "readings_for_centers",
         "analyze_chords",
         "analyze_work",
+        "is_cadence",
+        "cadence_credits",
         "analyze_journey",
         "describe_journey",
-        "cadence_credits",
-        "is_cadence",
+        "walkthrough",
+        "render",
     ):
         assert name in tonal.__all__
         assert callable(getattr(tonal, name))
+    assert "WORK_PROGRESSION" in tonal.__all__
+    assert "WalkthroughReport" in tonal.__all__
+    assert "JourneyReport" in tonal.__all__
 
 
 def test_combined_walk_from_symbol_to_work_analysis():

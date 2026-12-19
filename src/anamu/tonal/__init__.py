@@ -68,6 +68,12 @@ from .function import (
     readings_for_centers,
     roman_pcs,
 )
+from .example import (
+    WORK_PROGRESSION,
+    WalkthroughReport,
+    render,
+    walkthrough,
+)
 from .journey import (
     JourneyReport,
     JourneyStep,
@@ -93,6 +99,7 @@ __all__ = [
     "MODES",
     "NATURAL_PC",
     "QUALITY_INTERVALS",
+    "WORK_PROGRESSION",
     "CenterScore",
     "Chord",
     "ChordError",
@@ -110,6 +117,7 @@ __all__ = [
     "RomanChord",
     "RomanError",
     "TonalContext",
+    "WalkthroughReport",
     "WorkAnalysis",
     "analyze_chords",
     "analyze_journey",
@@ -135,10 +143,12 @@ __all__ = [
     "read_chord",
     "read_chord_all",
     "readings_for_centers",
+    "render",
     "roman_for_degree",
     "roman_pcs",
     "scale_pcs",
     "scale_pitches",
     "semitones",
     "spellings_for_pc",
+    "walkthrough",
 ]
