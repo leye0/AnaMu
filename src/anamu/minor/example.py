@@ -164,6 +164,11 @@ def _render_analysis(analysis: LineAnalysis) -> list[str]:
             out.append(f"  [{step.index}] {step.pitch.name:4s} {direction:10s} —")
     out.append(f"  convention : {analysis.convention.value}")
     out.append(f"  formes (ensemble) : {[f.value for f in analysis.whole_line_forms]}")
+    for segment, forms in zip(analysis.segments, analysis.segment_forms):
+        out.append(
+            f"  segment {segment.direction.value}[{segment.start}-{segment.end}] "
+            f"→ {[f.value for f in forms]}"
+        )
     return out
 
 
