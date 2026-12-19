@@ -1,6 +1,6 @@
 # Existing project summary
 
-> État des lieux réalisé le 19 décembre 2026 à partir du workspace git local (branche `main`, 16 commits, HEAD `6e6abcd`), complété par une lecture seule de l'origin `leye0/AnaMu` (`main`, HEAD `ea525266`, 1 920 commits, dernier dépôt le 15 décembre 2026). Aucune exécution du moteur, de la CI ni des tests n'a été menée. Ce document décrit l'existant ; il ne propose aucun changement de phase.
+> État des lieux réalisé le 19 décembre 2026 à partir du workspace git local (branche `main`, 16 fichiers versionnés au moment de la rédaction), complété par une lecture seule de l'origin `leye0/AnaMu` (`main`, HEAD `ea525266`, 1 920 commits, dernier dépôt le 15 décembre 2026). Les comptages cités ont été revérifiés par lecture de l'arbre (`git ls-tree`) : 5 033 fichiers, 224 modules sous `analysis/anamu_analysis/`, 926 fichiers `docs/`, 3 490 fichiers `corpus/`, 49 workflows. Aucune exécution du moteur, de la CI ni des tests n'a été menée. Ce document décrit l'existant ; il ne propose aucun changement de phase.
 
 AnaMu est un projet d'intelligence musicale bidirectionnelle : transformer des connaissances musicales universitaires en capacités d'analyse, puis réutiliser le même savoir pour composer, critiquer et corriger. La décision du 14 décembre 2026 inscrite dans `goal.md` a remplacé le séquencement « analyser d'abord, composer ensuite » par un développement bidirectionnel incrémental.
 
@@ -89,8 +89,8 @@ Le modèle applicatif ne contient encore aucune notion musicale au-delà de `Rat
 
 | Dette ou risque | Conséquence / point de vigilance |
 |---|---|
-| **Workspace local incomplet** | 15 fichiers versionnés ici contre 5 033 sur `origin/main` : `analysis/`, `docs/`, `corpus/`, `site/`, `scripts/`, `.github/` sont absents. Aucune analyse musicale, aucun site ni aucune CI n'est exécutable depuis ce workspace. |
-| **Histoires git sans ancêtre commun** | `main` local (16 commits) et `origin/main` (1 920 commits) divergent totalement : aucun fast-forward possible. Toute livraison GitHub exige une branche + PR depuis `origin/main`, sinon elle écraserait le dépôt réel. |
+| **Workspace local incomplet** | 16 fichiers versionnés ici contre 5 033 sur `origin/main` : `analysis/`, `docs/`, `corpus/`, `site/`, `scripts/`, `.github/` sont absents. Aucune analyse musicale, aucun site ni aucune CI n'est exécutable depuis ce workspace. |
+| **Histoires git sans ancêtre commun** | `main` local et `origin/main` (1 920 commits) divergent totalement : `git merge-base` ne renvoie aucun ancêtre commun, aucun fast-forward n'est possible. Toute livraison GitHub exige une branche + PR depuis `origin/main`, sinon elle écraserait le dépôt réel. |
 | **Arbre de travail sale** | Suppression stagiée de `avancement.md`, trois documents de gouvernance (`AGENTS.md`, `AVANCEMENT.md`, `DEFINITION_OF_DONE.md`) présents sur disque mais **non versionnés localement**, trois fichiers modifiés non commités. Un `git commit` global intégrerait des changements qui ne sont pas les miens. |
 | **Duplication par casse** | `summary_of_existing_project.md` et `goal.md` existent déjà ; `SUMMARY_OF_EXISTING_PROJECT.md` et `GOAL.md` diffèrent uniquement par la casse. Deux copies divergentes du même document, incompatibles avec un système de fichiers insensible à la casse. |
 | **Entry point fantôme** | `anamu-api = "anamu.api.rest:main"` alors que `anamu.api` n'existe pas : l'installation du paquet échoue dès qu'on invoque la commande. |
