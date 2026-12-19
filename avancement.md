@@ -147,13 +147,11 @@ branche puis merge `main`).
 
 | Lot | Contenu | Preuve |
 | --- | --- | --- |
+| L2 | `borrowing.classify_chord` : lectures **concurrentes** d'un accord pour un centre — diatonique (variantes du mineur H08 distinguées), **emprunt** (catalogue L1), **appliquée** (V/x et vii°/x, `supported` seulement si arrivée observée sur la cible, jamais de nouveau centre installé), **inflexion** (fondamentale diatonique, une seule hauteur altérée), **modulation** (seulement si région étrangère observée par l'appelant), **indéterminé** sinon ; états `supported` / `candidate` / `inconclusive` + preuves explicites ; `ChordPhenomena` avec priorité stricte et lectures concurrentes conservées | `tests/test_tonal_borrowing.py` |
 | L1 | `borrowing.exchange_catalog` : catalogue des degrés empruntés d'un centre (tonique + mode) — échange majeur/mineur (ionien ↔ éolien, famille `major_minor`) et emprunts modaux (dorien, phrygien, mixolydien, lydien, famille `modal`) ; une entrée par identité (degré, altération, qualité triadique ou de septième) ; `home_variant_modes` / `is_home_explained` : les degrés variables du mineur (naturel, harmonique, mélodique — H08) **ne sont jamais** des emprunts (`G7` en do mineur reste diatonique du mineur harmonique) ; couverture des degrés déjà attestés (`iv` = Fm, `bVI` = A♭) **et** des autres degrés empruntés (`i`, `ii°`, `iiø7`, `bIII`, `v`, `bVII`, `bII` napolitaine, ...) | `tests/test_tonal_borrowing.py` |
 
 ### Reste (lots à venir dans ce tour)
 
-- L2 — distinction **inflexion / appliquée / emprunt / modulation** : lectures
-  concurrentes avec états `supported` / `candidate` / `inconclusive`, preuves
-  explicites, jamais de classification forcée.
 - L3 — analyse de fenêtres sur progression, rapport sérialisable, contre-cas.
 - L4 — API publique `anamu.tonal`, parcours d'exemple, clôture.
 

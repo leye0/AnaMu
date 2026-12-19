@@ -36,6 +36,7 @@ sera importé.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 
 from .chords import QUALITY_INTERVALS, Chord, parse_chord
 from .degrees import (
@@ -267,3 +268,332 @@ def exchange_catalog(tonic_pc: int, home_mode: str) -> ExchangeCatalog:
             )
         )
     return ExchangeCatalog(tonic_pc=tonic_pc, home_mode=home_label, entries=tuple(entries))
+
+# ---------------------------------------------------------------------------
+# Classification d'un événement : inflexion, appliquée, emprunt, modulation
+# ---------------------------------------------------------------------------
+
+
+class Phenomenon(str, Enum):
+    """Phénomène harmonique distingué par H09 (lectures concurrentes possibles)."""
+
+    DIATONIC = "diatonic"
+    INFLEXION = "inflexion"
+    APPLIED = "applied"
+    BORROWING = "borrowing"
+    MODULATION = "modulation"
+    UNDETERMINED = "undetermined"
+
+    def __str__(self) -> str:  # pragma: no cover - confort d'affichage
+        return self.value
+
+
+_PHENOMENON_PRIORITY = (
+    (Phenomenon.DIATONIC, SUPPORTED),
+    (Phenomenon.MODULATION, SUPPORTED),
+    (Phenomenon.BORROWING, SUPPORTED),
+    (Phenomenon.APPLIED, SUPPORTED),
+    (Phenomenon.INFLEXION, SUPPORTED),
+    (Phenomenon.BORROWING, CANDIDATE),
+    (Phenomenon.APPLIED, CANDIDATE),
+    (Phenomenon.INFLEXION, CANDIDATE),
+    (Phenomenon.MODULATION, CANDIDATE),
+    (Phenomenon.UNDETERMINED, INCONCLUSIVE),
+)
+
+
+@dataclass(frozen=True, slots=True)
+class PhenomenonReading:
+    """Lecture d'un phénomène, avec preuves et état d'observation."""
+
+    phenomenon: str
+    status: str
+    evidence: tuple[str, ...]
+    label: str = "—"
+    source_modes: tuple[str, ...] = ()
+    target_pc: int | None = None
+    target_degree: int | None = None
+    note: str = ""
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "phenomenon": self.phenomenon,
+            "status": self.status,
+            "label": self.label,
+            "source_modes": list(self.source_modes),
+            "target_pc": self.target_pc,
+            "target_degree": self.target_degree,
+            "note": self.note,
+            "evidence": list(self.evidence),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ChordPhenomena:
+    """Toutes les lectures d'un accord pour un centre : jamais une seule imposée."""
+
+    index: int
+    chord: Chord
+    readings: tuple[PhenomenonReading, ...]
+
+    @property
+    def primary(self) -> PhenomenonReading | None:
+        """Lecture prioritaire selon l'ordre strict (diatonique > ... > indéterminé)."""
+        for phenomenon, status in _PHENOMENON_PRIORITY:
+            for reading in self.readings:
+                if reading.phenomenon == phenomenon and reading.status == status:
+                    return reading
+        return self.readings[0] if self.readings else None
+
+    def of(self, phenomenon: str | Phenomenon) -> tuple[PhenomenonReading, ...]:
+        wanted = phenomenon.value if isinstance(phenomenon, Phenomenon) else phenomenon
+        return tuple(r for r in self.readings if r.phenomenon == wanted)
+
+    @property
+    def symbol(self) -> str:
+        return self.chord.symbol or str(self.chord.root)
+
+    def as_dict(self) -> dict[str, object]:
+        primary = self.primary
+        return {
+            "index": self.index,
+            "chord": self.symbol,
+            "primary": None if primary is None else primary.as_dict(),
+            "readings": [r.as_dict() for r in self.readings],
+        }
+
+
+def _diatonic_label(chord: Chord, tonic_pc: int, mode_name: str) -> tuple[str, str] | None:
+    """(libellé chiffré, mode explicatif) de l'accord pour une variante du centre."""
+    variant = mode_by_name(mode_name)
+    size = chord.size if chord.size in (3, 4) else 4
+    quality = diatonic_quality(tonic_pc, variant, chord.root_pc, size=size)
+    if quality != chord.quality:
+        return None
+    degrees = degrees_for_pc(tonic_pc, variant, chord.root_pc)
+    if not degrees:
+        return None
+    alteration = degree_alteration(variant, degrees[0])
+    label = RomanChord(degree=degrees[0], alteration=alteration, quality=chord.quality).label()
+    return label, variant.name
+
+
+def _home_diatonic_variant(chord: Chord, tonic_pc: int, home_mode: str) -> tuple[str, str] | None:
+    for name in home_variant_modes(home_mode):
+        found = _diatonic_label(chord, tonic_pc, name)
+        if found is not None:
+            return found
+    return None
+
+
+def _pc_delta(a: Chord, b: Chord) -> tuple[int, int]:
+    """(taille commune, nombre de hauteur remplacée) entre deux accords."""
+    left, right = a.pitch_classes, b.pitch_classes
+    common = len(left & right)
+    return max(len(left), len(right)), max(len(left), len(right)) - common
+
+
+def _inflexion_target(chord: Chord, tonic_pc: int, home_mode: str) -> tuple[str, str] | None:
+    """Accord diatonique du centre sur la même fondamentale, si altération d'une hauteur."""
+    variant = mode_by_name(home_mode)
+    size = chord.size if chord.size in (3, 4) else 4
+    quality = diatonic_quality(tonic_pc, variant, chord.root_pc, size=size)
+    if quality is None or quality == chord.quality:
+        return None
+    reference = Chord(root=chord.root, quality=quality)
+    _, replaced = _pc_delta(chord, reference)
+    if replaced != 1:
+        return None
+    degrees = degrees_for_pc(tonic_pc, variant, chord.root_pc)
+    if not degrees:
+        return None
+    alteration = degree_alteration(variant, degrees[0])
+    label = RomanChord(degree=degrees[0], alteration=alteration, quality=quality).label()
+    return label, quality
+
+
+def classify_chord(
+    chord: Chord | str,
+    tonic_pc: int,
+    home_mode: str,
+    *,
+    index: int = 0,
+    previous: Chord | str | None = None,
+    following: Chord | str | None = None,
+    home_supported: bool = True,
+    catalog: ExchangeCatalog | None = None,
+    foreign_region: tuple[tuple[int, str], str] | None = None,
+) -> ChordPhenomena:
+    """Lectures concurrentes d'un accord pour un centre : diatonique, inflexion,
+    appliquée, emprunt, modulation, indéterminé.
+
+    Aucune lecture n'est fabriquée :
+
+    - **diatonique** : une variante du centre (mineur naturel/harmonique/mélodique
+      compris) explique racine et qualité ;
+    - **emprunt** : l'accord figure au catalogue d'échange du centre ; ``supported``
+      si le centre est soutenu et qu'un voisin immédiat revient au centre ;
+    - **appliquée** : fondamentale à 7 demi-tons d'un degré du centre (V/x) ou
+      sensible de ce degré (vii°/x) ; ``supported`` seulement si l'arrivée sur la
+      cible est observée sur l'accord suivant — une appliquée n'installe jamais
+      à elle seule un nouveau centre ;
+    - **inflexion** : fondamentale diatonique, qualité altérée d'une seule hauteur
+      par rapport à l'accord diatonique du même degré ;
+    - **modulation** : seulement si une région étrangère est passée par l'appelant
+      (``foreign_region``) et que l'accord y est diatonique ;
+    - **indéterminé** : sinon, sans lecture forcée.
+    """
+    target = _as_chord(chord)
+    prev = _as_chord(previous) if previous is not None else None
+    nxt = _as_chord(following) if following is not None else None
+    if catalog is None:
+        catalog = exchange_catalog(tonic_pc, home_mode)
+
+    readings: list[PhenomenonReading] = []
+
+    home = _home_diatonic_variant(target, tonic_pc, home_mode)
+    home_neighbor = (prev is not None and is_home_explained(prev, tonic_pc, home_mode)) or (
+        nxt is not None and is_home_explained(nxt, tonic_pc, home_mode)
+    )
+
+    if home is not None:
+        label, variant = home
+        evidence = [f"diatonique de {variant} pour le centre déclaré"]
+        if variant != mode_by_name(home_mode).name:
+            evidence.append(f"variante du centre ({variant}) — pas un emprunt")
+        readings.append(
+            PhenomenonReading(
+                phenomenon=Phenomenon.DIATONIC,
+                status=SUPPORTED,
+                evidence=tuple(evidence),
+                label=label,
+                source_modes=(variant,),
+            )
+        )
+    else:
+        matches = catalog.find(target.root_pc, target.quality)
+        if matches:
+            entry = matches[0]
+            evidence = [
+                f"diatonique de {', '.join(entry.source_modes)}",
+                "absent des variantes du centre",
+            ]
+            if home_supported:
+                evidence.append("centre soutenu par le contexte")
+            if home_neighbor:
+                evidence.append("voisin immédiat de retour au centre")
+            status = SUPPORTED if home_supported and home_neighbor else CANDIDATE
+            if not home_supported:
+                evidence.append("centre non soutenu — lecture concurrente seulement")
+            readings.append(
+                PhenomenonReading(
+                    phenomenon=Phenomenon.BORROWING,
+                    status=status,
+                    evidence=tuple(evidence),
+                    label=entry.label,
+                    source_modes=entry.source_modes,
+                    note=f"emprunt {entry.family}",
+                )
+            )
+
+        # Appliquée : V/x (fondamentale = cible + 7) ou vii°/x (sensible de la cible).
+        targets: list[tuple[int, int, str]] = []
+        if target.quality in ("dom7", "maj"):
+            targets.append(((target.root_pc - 7) % 12, 0, "V"))
+        if target.quality in ("dim", "dim7"):
+            targets.append(((target.root_pc + 1) % 12, 0, "vii"))
+        home_variant = mode_by_name(home_mode)
+        for target_pc, _, kind in targets:
+            degrees = degrees_for_pc(tonic_pc, home_variant, target_pc)
+            if not degrees:
+                continue
+            degree = degrees[0]
+            alteration = degree_alteration(home_variant, degree)
+            arrival = nxt is not None and nxt.root_pc == target_pc
+            evidence = [
+                f"fondamentale à {'7 demi-tons de' if kind == 'V' else 'un demi-ton sous'} "
+                f"la cible",
+                f"cible = degré {roman_for_degree_label(degree, alteration)} du centre",
+            ]
+            if arrival:
+                evidence.append("arrivée observée sur la cible")
+            else:
+                evidence.append("arrivée non observée sur l'accord suivant")
+            readings.append(
+                PhenomenonReading(
+                    phenomenon=Phenomenon.APPLIED,
+                    status=SUPPORTED if arrival else CANDIDATE,
+                    evidence=tuple(evidence),
+                    label=(
+                        f"{'V' if kind == 'V' else 'vii°'}/"
+                        f"{roman_for_degree_label(degree, alteration, minor=True)}"
+                    ),
+                    target_pc=target_pc,
+                    target_degree=degree,
+                    note="dominante appliquée — n'installe pas de nouveau centre",
+                )
+            )
+
+        # Inflexion : fondamentale diatonique, une seule hauteur altérée.
+        inflexion = _inflexion_target(target, tonic_pc, home_mode)
+        if inflexion is not None:
+            ref_label, ref_quality = inflexion
+            local = (
+                prev is not None
+                and nxt is not None
+                and is_home_explained(prev, tonic_pc, home_mode)
+                and is_home_explained(nxt, tonic_pc, home_mode)
+            )
+            evidence = [
+                "fondamentale diatonique du centre",
+                f"une seule hauteur altérée par rapport à {ref_label} ({ref_quality})",
+            ]
+            if local:
+                evidence.append("encadrée par deux accords du centre")
+            readings.append(
+                PhenomenonReading(
+                    phenomenon=Phenomenon.INFLEXION,
+                    status=SUPPORTED if local else CANDIDATE,
+                    evidence=tuple(evidence),
+                    label=ref_label,
+                    note="inflexion chromatique locale",
+                )
+            )
+
+    # Modulation : seulement si une région étrangère est observée par l'appelant.
+    if foreign_region is not None:
+        (region_tonic, region_mode), region_status = foreign_region
+        if (region_tonic, region_mode) != (tonic_pc, mode_by_name(home_mode).name):
+            region_label = _home_diatonic_variant(target, region_tonic, region_mode)
+            if region_label is not None or is_home_explained(target, region_tonic, region_mode):
+                label = region_label[0] if region_label is not None else "—"
+                readings.append(
+                    PhenomenonReading(
+                        phenomenon=Phenomenon.MODULATION,
+                        status=SUPPORTED if region_status == SUPPORTED else CANDIDATE,
+                        evidence=(
+                            f"région étrangère observée ({region_tonic}/{region_mode})",
+                            f"diatonique de cette région ({label})",
+                        ),
+                        label=label,
+                        note="région confirmée — pas un simple emprunt",
+                    )
+                )
+
+    if not readings:
+        readings.append(
+            PhenomenonReading(
+                phenomenon=Phenomenon.UNDETERMINED,
+                status=INCONCLUSIVE,
+                evidence=(
+                    "ni diatonique, ni emprunté, ni appliqué, ni inflexion d'une hauteur",
+                ),
+                note="aucune lecture forcée",
+            )
+        )
+
+    return ChordPhenomena(index=index, chord=target, readings=tuple(readings))
+
+
+def roman_for_degree_label(degree: int, alteration: int = 0, minor: bool = False) -> str:
+    return RomanChord(degree=degree, alteration=alteration, quality="min" if minor else "maj").label()

@@ -121,3 +121,149 @@ def test_catalog_as_dict_and_determinism():
     assert payload["home"] == "0/ionian"
     assert isinstance(payload["entries"], list)
     assert payload["entries"], "le catalogue de do majeur n'est pas vide"
+
+# ---------------------------------------------------------------------------
+# L2 — distinction inflexion / appliquée / emprunt / modulation
+# ---------------------------------------------------------------------------
+
+from anamu.tonal.borrowing import (  # noqa: E402
+    Phenomenon,
+    classify_chord,
+)
+
+
+def test_borrowing_iv_fm_historical_window():
+    """Fenêtre attestée H09 : C–Fm–G7–C, Fm = iv emprunté, soutenu."""
+    events = classify_chord("Fm", C_MAJOR, "major", previous="C", following="G7")
+    borrowing = events.of(Phenomenon.BORROWING)
+    assert len(borrowing) == 1
+    assert borrowing[0].label == "iv"
+    assert borrowing[0].status == "supported"
+    assert any("aeolian" in e for e in borrowing[0].evidence)
+    assert events.primary is not None
+    assert events.primary.phenomenon == "borrowing"
+
+
+def test_borrowing_bvi_historical_window():
+    """Fenêtre attestée H09 : Ab = bVI en contexte candidat de do majeur."""
+    events = classify_chord("Ab", C_MAJOR, "major", previous="C", following="D")
+    borrowing = events.of(Phenomenon.BORROWING)
+    assert borrowing[0].label == "bVI"
+    assert borrowing[0].status == "supported"
+    assert borrowing[0].note == "emprunt major_minor"
+
+
+def test_borrowing_other_degrees_are_recognized():
+    for symbol, label in (("Cm", "i"), ("Eb", "bIII"), ("Gm", "v"), ("Bb", "bVII"), ("Db", "bII")):
+        events = classify_chord(symbol, C_MAJOR, "major", previous="C", following="C")
+        borrowing = events.of(Phenomenon.BORROWING)
+        assert borrowing, symbol
+        assert borrowing[0].label == label, symbol
+        assert borrowing[0].status == "supported", symbol
+
+
+def test_diatonic_chord_is_not_a_borrowing():
+    events = classify_chord("G7", C_MAJOR, "major", previous="C", following="C")
+    assert events.of(Phenomenon.BORROWING) == ()
+    assert events.primary.phenomenon == "diatonic"
+
+
+def test_minor_home_variant_is_not_a_borrowing():
+    """G7 en do mineur : V du mineur harmonique (H08), pas un emprunt au majeur."""
+    events = classify_chord("G7", C_MAJOR, "natural_minor", previous="Cm", following="Cm")
+    assert events.of(Phenomenon.BORROWING) == ()
+    primary = events.primary
+    assert primary.phenomenon == "diatonic"
+    assert any("harmonic_minor" in e or "variante" in e for e in primary.evidence)
+
+
+def test_applied_with_arrival_is_supported():
+    """C–Ab–D–G–C (CM-212) : D = V/V avec arrivée observée sur G."""
+    events = classify_chord("D", C_MAJOR, "major", previous="Ab", following="G")
+    applied = events.of(Phenomenon.APPLIED)
+    assert applied
+    assert applied[0].status == "supported"
+    assert applied[0].target_degree == 5
+    assert applied[0].target_pc == 7
+    assert any("arrivée observée" in e for e in applied[0].evidence)
+    # lecture concurrente d'emprunt modal conservée (II de lydien)
+    assert events.of(Phenomenon.BORROWING)
+
+
+def test_applied_without_arrival_stays_candidate():
+    events = classify_chord("D7", C_MAJOR, "major", previous="C", following="C")
+    applied = events.of(Phenomenon.APPLIED)
+    assert applied
+    assert applied[0].status == "candidate"
+    assert any("arrivée non observée" in e for e in applied[0].evidence)
+
+
+def test_applied_never_declares_modulation():
+    events = classify_chord("A7", C_MAJOR, "major", previous="C", following="Dm")
+    applied = events.of(Phenomenon.APPLIED)
+    assert applied[0].status == "supported"
+    assert applied[0].target_degree == 2
+    assert "n'installe pas de nouveau centre" in applied[0].note
+    assert events.of(Phenomenon.MODULATION) == ()
+
+
+def test_inflexion_single_tone_alteration():
+    """C+ entre C et Am : altération d'une seule hauteur, pas un emprunt."""
+    events = classify_chord("Caug", C_MAJOR, "major", previous="C", following="Am")
+    inflexion = events.of(Phenomenon.INFLEXION)
+    assert inflexion
+    assert inflexion[0].status == "supported"
+    assert any("seule hauteur altérée" in e for e in inflexion[0].evidence)
+    assert events.of(Phenomenon.BORROWING) == ()
+
+
+def test_inflexion_without_neighbors_is_candidate():
+    events = classify_chord("Caug", C_MAJOR, "major")
+    inflexion = events.of(Phenomenon.INFLEXION)
+    assert inflexion[0].status == "candidate"
+
+
+def test_neapolitan_borrowing_in_minor():
+    """D♭ en do mineur : napolitaine (emprunt phrygien), pas une gamme forcée."""
+    events = classify_chord("Db", C_MAJOR, "natural_minor", previous="Ab", following="G7")
+    borrowing = events.of(Phenomenon.BORROWING)
+    assert borrowing
+    assert borrowing[0].label == "bII"
+    assert "phrygian" in borrowing[0].source_modes
+    assert events.of(Phenomenon.MODULATION) == ()
+
+
+def test_modulation_requires_foreign_region():
+    """Sans région étrangère observée, aucune lecture modulation."""
+    events = classify_chord("Bm", C_MAJOR, "major", previous="C", following="G")
+    assert events.of(Phenomenon.MODULATION) == ()
+
+
+def test_modulation_with_supported_region():
+    events = classify_chord(
+        "Bm",
+        C_MAJOR,
+        "major",
+        following="G",
+        foreign_region=((7, "major"), "supported"),
+    )
+    modulation = events.of(Phenomenon.MODULATION)
+    assert modulation
+    assert modulation[0].status == "supported"
+    assert events.primary.phenomenon == "modulation"
+
+
+def test_undetermined_when_nothing_matches():
+    events = classify_chord("F#m", C_MAJOR, "major", previous="C", following="C")
+    assert events.primary.phenomenon == "undetermined"
+    assert events.primary.status == "inconclusive"
+    assert events.of(Phenomenon.BORROWING) == ()
+    assert events.of(Phenomenon.APPLIED) == ()
+    assert events.of(Phenomenon.INFLEXION) == ()
+
+
+def test_unsupported_home_keeps_borrowing_as_candidate():
+    events = classify_chord("Fm", C_MAJOR, "major", home_supported=False)
+    borrowing = events.of(Phenomenon.BORROWING)
+    assert borrowing[0].status == "candidate"
+    assert any("non soutenu" in e for e in borrowing[0].evidence)
