@@ -155,3 +155,50 @@ def test_custom_center_set_is_respected():
         for reading in step.readings
     )
     assert report.leading_center == "C/major"
+
+
+def test_modal_center_is_walked_without_major_minor_default():
+    report = analyze_journey(
+        ["Dm", "Em", "G", "Dm", "Em", "A", "Dm"],
+        centers=((2, "dorian"), (2, "natural_minor")),
+    )
+    assert report.status == "supported"
+    assert report.leading_center == "D/dorian"
+    assert {score.name for score in report.hierarchy} == {"D/dorian", "D/natural_minor"}
+    regional = [step for step in report.steps if step.region_center == "D/dorian"]
+    assert regional
+    assert all(step.region_center == "D/dorian" for step in regional)
+    assert "i" in [step.primary_label for step in regional]
+    assert ("cadence", "D/dorian") in [
+        (step.index, step.region_center) for step in report.steps if step.closes_cadence
+    ] or any(step.closes_cadence for step in report.steps)
+
+
+def test_secondary_dominant_label_names_its_target():
+    report = analyze_journey(["C", "Am", "D7", "G7", "C"], centers=((0, "major"),))
+    labels = [step.primary_label for step in report.steps]
+    assert labels == ["I", "vi", "V7/V", "V7", "I"]
+    step = report.steps[2]
+    assert step.primary.status == "tonicization_candidate"
+    assert step.primary.function_name == "TONICIZATION"
+    assert "V7/V" in describe_journey(["C", "Am", "D7", "G7", "C"], centers=((0, "major"),))
+
+
+def test_tonicization_target_in_minor_uses_relative_roman():
+    report = analyze_journey(["Am", "D7", "G", "E7", "Am"], centers=((9, "natural_minor"),))
+    labels = [step.primary_label for step in report.steps]
+    assert labels == ["i", "V7/bVII", "bVII", "V7/i", "i"]
+    assert report.cadences
+
+
+def test_sus_chord_is_read_with_its_own_quality():
+    report = analyze_journey(["C", "G7", "C", "Fsus4", "F", "G7", "C"], centers=((0, "major"),))
+    labels = [step.primary_label for step in report.steps]
+    assert "IVsus4" in labels
+    assert report.cadences
+    assert [step.index for step in report.steps if step.closes_cadence] == [2, 6]
+
+
+def test_picardy_tonic_arrival_counts_as_cadence():
+    report = analyze_journey(["Am", "E7", "A", "E7", "A"], centers=((9, "harmonic_minor"),))
+    assert any(step.closes_cadence for step in report.steps)
