@@ -18,7 +18,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
-| 09 | Intégration verticale et clôture | En cours | **25 %** | agent C09 | Voir détail ci-dessous. |
+| 09 | Intégration verticale et clôture | En cours | **40 %** | agent C09 | Voir détail ci-dessous. |
 
 ## 09 — Intégration verticale et clôture (détail)
 
@@ -32,13 +32,13 @@ chez C08.
 | Lot | Contenu | Preuve |
 | --- | --- | --- |
 | L1 | Documents de pilotage : `docs/MAPPING_D_C.md` (mapping D01–D13 → C01–C09, G01–G11 → propriétaire, jalons J1–J5, frontières), `avancement.md` remis à jour avec les neuf chantiers | lecture, cohérence avec architecture.md |
-| L2 | Contrat d'intégration des opérations de domaine : `anamu.integration.ports` (`OperationContext`, `OperationSpec`, `OperationRegistry`) — enregistrement/remplacement, découverte domaine/capacité, exécution bornée par budget (troncature `max_results`, `max_duration_ms`), erreurs système converties en `RunResult`, catalogue public `describe()` ; adaptateurs de parcours `anamu.integration.operations` marqués `placeholder=True` | `tests/test_integration_ports.py` — **42 tests verts** |
+| L2 | Contrat d'intégration des opérations de domaine : `anamu.integration.ports` (`OperationContext`, `OperationSpec`, `OperationRegistry`) — enregistrement/remplacement, découverte domaine/capacité, exécution bornée par budget (troncature `max_results`, `max_duration_ms`), erreurs système converties en `RunResult`, catalogue public `describe()` ; adaptateurs de parcours `anamu.integration.operations` marqués `placeholder=True` | `tests/test_integration_ports.py` |
+| L3 | Import/export historique : `anamu.integration.adaptateurs` — conversion des événements legacy vers `MusicalDocument` en fractions exactes, **pertes déclarées** (canal MIDI jamais converti en voix, tempo/mesure renvoyé à TimeMap, champs inconnus, identité absente dérivée), rejets d'entrées invalides, export inverse, rapport `RapportConversion` serialisable | `tests/test_integration_adaptateurs.py` |
 
 ### Plan de lots restants (mis à jour au fil des livraisons)
 
 | Lot | Contenu prévu | Preuve prévue |
 | --- | --- | --- |
-| L3 | Adaptation de l'IO historique : `anamu.integration.adaptateurs` — import d'événements legacy vers le document canonique avec **pertes déclarées**, export inverse, rapport de conversion | `tests/test_integration_adaptateurs.py` |
 | L4 | Parcours vertical J1 : `anamu.integration.parcours.ParcoursVertical` — projet, révision, intention, verrouillage, exécution d'opération via registre, adoption (contrôle des verrouillages), conflit de révision CAS, historique append-only | `tests/test_integration_parcours.py` |
 | L5 | Preuves communes : `anamu.integration.preuves` — préservation des identités, respect des verrouillages, comparaison d'horloges, pertes déclarées, contre-cas (voix absente, cadre non tonal), couverture G01–G11 avec statut **satisfait / partiel / non démontré** | `tests/test_integration_preuves.py` |
 | L6 | Scénario intégrateur exécutable : `python -m anamu.integration.runner` — parcours complet, écriture d'un rapport de preuves JSON versionné (`docs/preuves/`), démonstration des cas d'erreur (conflit, verrou violé, opération absente) | `tests/test_integration_scenario.py` |
