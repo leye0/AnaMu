@@ -9,8 +9,9 @@ from anamu.contracts.ports import Context, Media
 from anamu.core import AnalysisResult, Provenance, Score, Segment
 from anamu.core.audio import AudioBuffer
 
-NOVELTY_THRESHOLD = 0.12
-SMOOTH = 5
+NOVELTY_THRESHOLD = 0.22
+SMOOTH = 9
+MIN_SEGMENT_FRAMES = 12
 
 
 def novelty_curve(chroma: np.ndarray, smooth: int = SMOOTH) -> np.ndarray:
@@ -28,13 +29,17 @@ def novelty_curve(chroma: np.ndarray, smooth: int = SMOOTH) -> np.ndarray:
     return curve
 
 
-def find_boundaries(curve: np.ndarray, threshold: float = NOVELTY_THRESHOLD) -> list[int]:
+def find_boundaries(
+    curve: np.ndarray,
+    threshold: float = NOVELTY_THRESHOLD,
+    min_gap: int = MIN_SEGMENT_FRAMES,
+) -> list[int]:
     """Indices de pics locaux au-dessus du seuil (bornes de segments)."""
     bounds: list[int] = []
     n = len(curve)
     for i in range(1, n - 1):
         if curve[i] >= threshold and curve[i] >= curve[i - 1] and curve[i] >= curve[i + 1]:
-            if not bounds or i - bounds[-1] >= 2:
+            if not bounds or i - bounds[-1] >= min_gap:
                 bounds.append(i)
     return bounds
 
