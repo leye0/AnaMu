@@ -62,7 +62,8 @@ def test_raised_sixth_without_seventh_is_ambiguous():
     assert CompetingExplanation.SEVENTH_NOT_OBSERVED in evidence.competing_explanations
     assert CompetingExplanation.MELODIC_MINOR_ASC in evidence.competing_explanations
     assert CompetingExplanation.DORIEN in evidence.competing_explanations
-    assert "seventh_not_observed_both_melodic_and_dorian_open" in evidence.reasons
+    assert "seventh_not_in_context" in evidence.reasons
+    assert "seventh_context_mixed_or_missing_explanations_kept" in evidence.reasons
 
 
 def test_raised_sixth_not_observed():
@@ -73,15 +74,29 @@ def test_raised_sixth_not_observed():
     assert "raised_sixth_not_observed" in evidence.reasons
 
 
-def test_both_seventh_inflections_kept_ambiguous():
-    """Sensible et sous-tonique toutes deux observées : état ambigu, pas de tranchée."""
+def test_classical_melodic_line_validates_ascending_context():
+    """Montée F#+G# puis descente G+F : la sixte haussée est validée par sa montée.
+
+    Les septièmes des autres segments ne contaminent pas le contexte de la
+    sixte haussée : la descente (sous-tonique) est hors segment de la montée.
+    """
     evidence = validate_raised_sixth(
-        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4", "G4"], "A"
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4", "G4", "F4"], "A"
+    )
+    assert evidence.state is DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
+    assert evidence.is_distinctive
+    assert "raised_seventh_in_context" in evidence.reasons
+    assert "raised_seventh_co_occurs_rules_out_dorian" in evidence.reasons
+
+
+def test_both_sevenths_in_same_segment_is_ambiguous():
+    """Sensible et sous-tonique dans le même segment : ambigu, pas de tranchée."""
+    evidence = validate_raised_sixth(
+        ["A3", "B3", "C4", "E4", "F#4", "G4", "G#4"], "A"
     )
     assert evidence.state is DistinctivenessState.AMBIGUOUS
-    assert "both_seventh_inflections_observed" in evidence.reasons
-    assert evidence.raised_seventh_count == 1
-    assert evidence.lowered_seventh_count == 1
+    assert not evidence.is_distinctive
+    assert "both_sevenths_in_context" in evidence.reasons
 
 
 def test_minor_evidence_labels():

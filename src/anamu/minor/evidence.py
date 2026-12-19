@@ -117,8 +117,10 @@ def validate_raised_sixth(
 
     Accepte un :class:`LineAnalysis` (tonique déduite) ou une suite de notes
     avec sa tonique. Le verdict ``distinctive_melodic_minor`` exige :
-    sixte haussée observée, preuve mineure (b3) et sensible haussée observée —
-    seule combinaison qui élimine le dorien et le degré 6 du majeur.
+    sixte haussée observée, preuve mineure (b3) et sensible haussée observée
+    **dans le même segment de direction** — seule combinaison qui élimine le
+    dorien et le degré 6 du majeur. Les septièmes des autres segments ne
+    contaminent pas le contexte de la sixte haussée.
     """
     if isinstance(analysis_or_notes, LineAnalysis):
         analysis = analysis_or_notes
@@ -132,9 +134,6 @@ def validate_raised_sixth(
         for e in analysis.variable_events
         if e.inflection == DegreeInflection(6, Inflection.RAISED)
     )
-    seventh_infs = tuple(e.inflection for e in analysis.variable_events if e.inflection.degree == 7)
-    has_raised_seventh = any(d.inflection is Inflection.RAISED for d in seventh_infs)
-    has_lowered_seventh = any(d.inflection is Inflection.LOWERED for d in seventh_infs)
     minor_labels = minor_evidence_labels(analysis)
     has_minor = bool(minor_labels)
 
@@ -153,12 +152,14 @@ def validate_raised_sixth(
             tonic=analysis.tonic,
             occurrences=(),
             minor_evidence=minor_labels,
-            seventh_inflections=seventh_infs,
+            seventh_inflections=(),
             competing_explanations=(),
             state=DistinctivenessState.NOT_OBSERVED,
             reasons=tuple(reasons),
             in_ascending_runs=(),
         )
+
+    seventh_infs = tuple(e.inflection for e in analysis.variable_events if e.inflection.degree == 7)
 
     if not has_minor:
         competing.append(CompetingExplanation.MAJOR_DEGREE_SIXTH)
@@ -166,26 +167,39 @@ def validate_raised_sixth(
     else:
         reasons.append("lowered_third_observed")
 
-    if has_raised_seventh:
+    # Contexte de septième par segment portant une sixte haussée.
+    context_sevenths = _seventh_context_for_raised_sixths(analysis, raised_sixths)
+    for ctx in context_sevenths:
+        reasons.append(ctx)
+
+    has_context_raised_7 = any("raised_seventh_in_context" in ctx for ctx in context_sevenths)
+    has_context_lowered_7 = any("lowered_seventh_in_context" in ctx for ctx in context_sevenths)
+    has_context_missing_7 = any("seventh_not_in_context" in ctx for ctx in context_sevenths)
+
+    if has_context_raised_7 and not has_context_lowered_7 and not has_context_missing_7:
         competing.append(CompetingExplanation.MELODIC_MINOR_ASC)
         reasons.append("raised_seventh_co_occurs_rules_out_dorian")
-        if has_lowered_seventh:
-            reasons.append("both_seventh_inflections_observed")
-    elif has_lowered_seventh:
+    elif has_context_lowered_7 and not has_context_raised_7 and not has_context_missing_7:
         competing.append(CompetingExplanation.DORIEN)
         reasons.append("lowered_seventh_co_occurs_dorian_compatible")
     else:
-        competing.append(CompetingExplanation.SEVENTH_NOT_OBSERVED)
-        competing.append(CompetingExplanation.MELODIC_MINOR_ASC)
-        competing.append(CompetingExplanation.DORIEN)
-        reasons.append("seventh_not_observed_both_melodic_and_dorian_open")
+        if has_context_raised_7:
+            competing.append(CompetingExplanation.MELODIC_MINOR_ASC)
+        if has_context_lowered_7:
+            competing.append(CompetingExplanation.DORIEN)
+        if has_context_missing_7:
+            competing.append(CompetingExplanation.SEVENTH_NOT_OBSERVED)
+        if not has_context_raised_7 and not has_context_lowered_7:
+            competing.append(CompetingExplanation.MELODIC_MINOR_ASC)
+            competing.append(CompetingExplanation.DORIEN)
+        reasons.append("seventh_context_mixed_or_missing_explanations_kept")
 
     if in_ascending:
         reasons.append("raised_sixth_in_ascending_run_supports_melodic_convention")
 
-    if has_minor and has_raised_seventh and not has_lowered_seventh:
+    if has_minor and has_context_raised_7 and not has_context_lowered_7 and not has_context_missing_7:
         state = DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
-    elif has_minor and has_lowered_seventh and not has_raised_seventh:
+    elif has_minor and has_context_lowered_7 and not has_context_raised_7 and not has_context_missing_7:
         state = DistinctivenessState.COMPATIBLE_DORIEN
     elif not has_minor:
         state = DistinctivenessState.COMPATIBLE_MAJOR
@@ -241,3 +255,46 @@ def _is_in_ascending_run(analysis: LineAnalysis, event: InflectionObservation) -
         if segment.start <= event.position <= segment.end:
             return segment.is_ascending_run
     return False
+
+
+def _seventh_context_for_raised_sixths(
+    analysis: LineAnalysis, raised_sixths: tuple[InflectionObservation, ...]
+) -> tuple[str, ...]:
+    """Contexte de septième dans le segment de chaque sixte haussée.
+
+    Retourne un libellé par sixte haussée : ``raised_seventh_in_context``,
+    ``lowered_seventh_in_context``, ``both_sevenths_in_context`` ou
+    ``seventh_not_in_context``. Les septièmes des autres segments sont hors
+    contexte et ne sont pas comptées.
+    """
+    labels: list[str] = []
+    for sixth in raised_sixths:
+        segment = _segment_for(analysis, sixth.position)
+        if segment is None:
+            labels.append("seventh_not_in_context")
+            continue
+        sevenths = [
+            e.inflection
+            for e in segment.variable_events
+            if e.inflection.degree == 7
+        ]
+        has_raised = any(d.inflection is Inflection.RAISED for d in sevenths)
+        has_lowered = any(d.inflection is Inflection.LOWERED for d in sevenths)
+        if has_raised and has_lowered:
+            labels.append("both_sevenths_in_context")
+        elif has_raised:
+            labels.append("raised_seventh_in_context")
+        elif has_lowered:
+            labels.append("lowered_seventh_in_context")
+        else:
+            labels.append("seventh_not_in_context")
+    return tuple(labels)
+
+
+def _segment_for(analysis: LineAnalysis, position: int | None):
+    if position is None:
+        return None
+    for segment in analysis.segments:
+        if segment.start <= position <= segment.end:
+            return segment
+    return None
