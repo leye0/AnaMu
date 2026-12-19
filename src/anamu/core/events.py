@@ -5,8 +5,10 @@ Aucune dependance tierce. Tous les evenements sont immuables.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Union
+
+from anamu.core.identity import GLOBAL_SCOPE, EventId, Scope, SourceProvenance
 
 PITCH_MIN = 0
 PITCH_MAX = 127
@@ -32,15 +34,35 @@ def _check_tick(name: str, value: int) -> None:
         raise ValueError(f"{name} doit etre >= 0, recu {value}")
 
 
+def _check_identity(event_id: object, scope: object, provenance: object) -> None:
+    if event_id is not None and not isinstance(event_id, (str, EventId)):
+        raise TypeError("event_id doit etre une str ou EventId")
+    if not isinstance(scope, Scope):
+        raise TypeError("scope doit etre une Scope")
+    if provenance is not None and not isinstance(provenance, SourceProvenance):
+        raise TypeError("provenance doit etre une SourceProvenance")
+
+
+def _id_str(event_id: str | EventId | None) -> str:
+    return "" if event_id is None else str(event_id)
+
+
 @dataclass(frozen=True, slots=True)
 class Note:
-    """Note MIDI symbolique (pitch, velocite, position et duree en ticks)."""
+    """Note MIDI symbolique (pitch, velocite, position et duree en ticks).
+
+    Porte en plus du contenu musical : identite stable, portee (voix/partie)
+    et provenance — contrat C01.
+    """
 
     pitch: int
     velocity: int
     start_tick: int
     duration_ticks: int
     channel: int = 0
+    event_id: str = ""
+    scope: Scope = GLOBAL_SCOPE
+    provenance: SourceProvenance | None = field(default=None)
 
     def __post_init__(self) -> None:
         _check_int("pitch", self.pitch, PITCH_MIN, PITCH_MAX)
@@ -48,10 +70,16 @@ class Note:
         _check_tick("start_tick", self.start_tick)
         _check_int("duration_ticks", self.duration_ticks, 1, 2**31 - 1)
         _check_int("channel", self.channel, 0, 15)
+        _check_identity(self.event_id, self.scope, self.provenance)
 
     @property
     def end_tick(self) -> int:
         return self.start_tick + self.duration_ticks
+
+    @property
+    def eid(self) -> str:
+        """Identite stable (chaine vide si non assignee)."""
+        return self.event_id
 
 
 @dataclass(frozen=True, slots=True)
