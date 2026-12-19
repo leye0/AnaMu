@@ -153,6 +153,53 @@ def propose_event(context: OperationContext) -> RunResult:
     )
 
 
+
+def propose_update(context: OperationContext) -> RunResult:
+    """Proposition contractuelle de modification d'un evenement existant.
+
+    Sert a exercer le garde-fou des verrouillages a l'adoption : aucune regle
+    musicale n'est appliquee, seuls les champs fournis sont proposes.
+    """
+    revision = context.revision
+    params = dict(context.params)
+    target_id = str(params.get("target_id") or "")
+    fields = dict(params.get("fields") or {})
+    if not target_id or not fields:
+        return RunResult(
+            run_id=new_id("run"),
+            base_revision_id=revision.revision_id,
+            status=RunStatus.BLOCKED,
+            termination=Termination.MISSING_EVIDENCE,
+            operation_id="c09.propose_update",
+            missing_inputs=tuple(k for k in ("target_id", "fields") if k not in params or not params[k]),
+            limits=("adaptateur de parcours C09 : aucune regle musicale appliquee",),
+        )
+
+    patch = Patch(
+        patch_id=new_id("patch"),
+        base_revision_id=revision.revision_id,
+        ops=(PatchOp(action="update", target_id=target_id, fields=fields),),
+    )
+    proposal = Proposal(
+        proposal_id=new_id("proposal"),
+        run_id=new_id("run"),
+        base_revision_id=revision.revision_id,
+        feasibility=Feasibility.SATISFIED,
+        patch=patch,
+        limits=("adaptateur de parcours C09 : faisabilite structurelle uniquement",),
+        parameters={k: params[k] for k in sorted(params)},
+    )
+    return RunResult(
+        run_id=proposal.run_id,
+        base_revision_id=revision.revision_id,
+        status=RunStatus.COMPLETED,
+        termination=Termination.OBJECTIVE_SATISFIED,
+        operation_id="c09.propose_update",
+        proposals=(proposal,),
+        limits=("adaptateur de parcours C09 : a remplacer par une operation de domaine",),
+    )
+
+
 def register_reference_operations(registry: OperationRegistry) -> OperationRegistry:
     """Enregistre les adaptateurs de parcours (a retirer quand les domaines arrivent)."""
     registry.register(
@@ -167,6 +214,20 @@ def register_reference_operations(registry: OperationRegistry) -> OperationRegis
             owner="C09",
             placeholder=True,
             limitations=("aucun savoir musical : adaptateur de parcours",),
+        )
+    )
+    registry.register(
+        OperationSpec(
+            operation_id="c09.propose_update",
+            version="0.1.0",
+            objective="Proposer la modification d'un evenement (contrat uniquement)",
+            handler=propose_update,
+            domains=("integration",),
+            capabilities=("correct", "transform"),
+            family="correct",
+            owner="C09",
+            placeholder=True,
+            limitations=("aucune regle musicale : contrat de proposition seulement",),
         )
     )
     registry.register(
@@ -189,5 +250,6 @@ def register_reference_operations(registry: OperationRegistry) -> OperationRegis
 __all__ = [
     "observe_document",
     "propose_event",
+    "propose_update",
     "register_reference_operations",
 ]

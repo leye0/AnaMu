@@ -225,10 +225,35 @@ def test_budget_duree_force_timeout_partiel():
 # --------------------------------------------------------------------------- #
 
 
+def test_propose_update_contractuel():
+    registry = register_reference_operations(default_registry())
+    revision = _revision([{"id": "e1", "pitch": 60, "voice": "melody"}])
+    bloquee = registry.run(
+        "c09.propose_update", OperationContext(revision=revision, params={})
+    )
+    assert bloquee.status is RunStatus.BLOCKED
+    assert bloquee.termination is Termination.MISSING_EVIDENCE
+    assert bloquee.missing_inputs == ("target_id", "fields")
+
+    result = registry.run(
+        "c09.propose_update",
+        OperationContext(revision=revision, params={"target_id": "e1", "fields": {"pitch": 61}}),
+    )
+    assert result.status is RunStatus.COMPLETED
+    op = result.proposals[0].patch.ops[0]
+    assert op.action == "update"
+    assert op.target_id == "e1"
+    assert op.to_dict()["fields"]["pitch"] == 61
+
+
 def test_adaptateurs_enregistres_et_marques_placeholder():
     registry = register_reference_operations(default_registry())
     specs = registry.list(domain="integration")
-    assert {s.operation_id for s in specs} == {"c09.observe_document", "c09.propose_event"}
+    assert {s.operation_id for s in specs} == {
+        "c09.observe_document",
+        "c09.propose_event",
+        "c09.propose_update",
+    }
     assert all(s.placeholder for s in specs)
     assert all(s.owner == "C09" for s in specs)
 
