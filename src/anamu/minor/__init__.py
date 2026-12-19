@@ -52,6 +52,15 @@ from .inflections import (
     signature_inflections,
     spell_variable_degree,
 )
+from .lines import (
+    ConventionState,
+    Direction,
+    LineAnalysis,
+    LineSegment,
+    LineStep,
+    follow_variable_degrees,
+    track_line,
+)
 
 __all__ = [
     "AUGMENTED_SECOND_PAIR",
@@ -59,9 +68,14 @@ __all__ = [
     "FORM_VARIABLE_STATES",
     "SIGNATURE_INFLECTIONS",
     "VARIABLE_DEGREES",
+    "ConventionState",
     "DegreeInflection",
+    "Direction",
     "Inflection",
     "InflectionObservation",
+    "LineAnalysis",
+    "LineSegment",
+    "LineStep",
     "MinorError",
     "MinorForm",
     "Pitch",
@@ -70,6 +84,7 @@ __all__ = [
     "degree_for_pitch",
     "degree_for_pc",
     "degree_interval",
+    "follow_variable_degrees",
     "form_for_variable_states",
     "forms_explaining",
     "inflection_of_interval",
@@ -86,6 +101,7 @@ __all__ = [
     "pitch_class",
     "signature_inflections",
     "spell_variable_degree",
+    "track_line",
     "variable_degree_state",
     "variable_states_for_form",
 ]
