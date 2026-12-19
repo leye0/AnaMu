@@ -9,7 +9,12 @@ Points d'entrée principaux :
 - `parse_chord` / `parse_roman` : symboles d'accords et chiffres romains ;
 - `read_chord` / `readings_for_centers` : lecture d'un accord **par centre** ;
 - `analyze_chords` : hiérarchie de centres concurrents sur une séquence ;
-- `analyze_work` : régions, pivots et lectures au fil d'une œuvre complète.
+- `analyze_work` : régions, pivots et lectures au fil d'une œuvre complète ;
+- `analyze_journey` / `describe_journey` : parcours narratif trame par trame
+  (fonctions concurrentes, cadences fermées, transitions) ;
+- `cadence_credits` : cadences réellement observées, sans chiffrage prématuré.
+
+Parcours d'exemple (aucun chiffrage prématuré) : `python -m anamu.tonal`.
 """
 
 from __future__ import annotations
@@ -53,6 +58,7 @@ from .function import (
     HarmonicFunction,
     RomanChord,
     RomanError,
+    cadence_credits,
     function_for,
     is_cadence,
     is_compatible,
@@ -61,6 +67,13 @@ from .function import (
     read_chord_all,
     readings_for_centers,
     roman_pcs,
+)
+from .journey import (
+    JourneyReport,
+    JourneyStep,
+    RegionTransition,
+    analyze_journey,
+    describe_journey,
 )
 from .pitch import (
     LETTERS,
@@ -86,22 +99,28 @@ __all__ = [
     "DegreeReading",
     "FrameAnalysis",
     "HarmonicFunction",
+    "JourneyReport",
+    "JourneyStep",
     "Mode",
     "Pitch",
     "PitchError",
     "Pivot",
     "Region",
+    "RegionTransition",
     "RomanChord",
     "RomanError",
     "TonalContext",
     "WorkAnalysis",
     "analyze_chords",
+    "analyze_journey",
     "analyze_work",
+    "cadence_credits",
     "candidate_centers",
     "center_name",
     "degree_alteration",
     "degree_name",
     "degrees_for_pc",
+    "describe_journey",
     "diatonic_quality",
     "function_for",
     "is_cadence",

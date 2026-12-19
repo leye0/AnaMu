@@ -21,6 +21,9 @@ def test_documented_entry_points_are_exported():
         "readings_for_centers",
         "analyze_chords",
         "analyze_work",
+        "analyze_journey",
+        "describe_journey",
+        "cadence_credits",
         "is_cadence",
     ):
         assert name in tonal.__all__
@@ -49,3 +52,15 @@ def test_combined_walk_from_symbol_to_work_analysis():
         tonal.read_chord(tonal.parse_chord("G7"), 0, "major"),
         tonal.read_chord(tonal.parse_chord("C"), 0, "major"),
     )
+
+
+def test_journey_entry_points_are_exported_and_pure():
+    report = tonal.analyze_journey(["C", "Am", "F", "G7", "C"])
+    assert report.status == "supported"
+    assert report.leading_center == "C/major"
+    text = tonal.describe_journey(["C", "Am", "F", "G7", "C"])
+    assert text == "\n".join(report.lines())
+    credits = tonal.cadence_credits(
+        [tonal.read_chord(tonal.parse_chord(s), 0, "major") for s in ("C", "G7", "C")]
+    )
+    assert credits == {2: 1}
