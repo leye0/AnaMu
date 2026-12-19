@@ -18,7 +18,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
-| 09 | Intégration verticale et clôture | En cours | **90 %** | agent C09 | Voir détail ci-dessous. |
+| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **10 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 en cours (`src/anamu/tonal/borrowing.py`). |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
 > par le planificateur a disparu de l'arbre de travail de `main` pendant ce tour
@@ -124,3 +124,48 @@ dépendances vers d'autres chantiers ou un blocage documenté.
 - C02/C03 : opérations réelles enregistrées dans `OperationRegistry` — **attendu**.
 - C05/C06 : performance et rendu audio pour J3/G08 — **attendu**.
 - C07 : données autorisées pour G06 — **hors périmètre C09**.
+## 09 (brief H09) — Emprunts modaux et échange majeur/mineur (détail)
+
+**Brief reçu par l'agent 09 :** « 09 — Emprunts modaux et échange majeur/mineur »,
+qui correspond au sujet hérité **H09** du tableau `AVANCEMENT.md` amont (palier
+60 % : *Fm et A♭ en contexte candidat de do majeur*), suite prioritaire :
+*« Élargir aux autres degrés empruntés et distinguer inflexion, appliquée,
+emprunt et modulation avec partition. »* La branche s'appelle
+`chantier/09-int-gration-verticale-et-cl-ture` (libellé C09 de l'architecture) :
+les deux libellés désignent la même ligne 09 ci-dessus ; c'est le **brief** qui
+est livré ici, et aucun autre chantier n'est traité. Le travail C09 antérieur
+(L1–L6, intégration verticale) est **préservé** dans sa section ci-dessus.
+
+**Zone :** `src/anamu/tonal/borrowing.py` — module pur (aucun DSP, aucun I/O),
+construit sur `tonal.degrees` / `tonal.function` / `tonal.chords` du brief 02 ;
+une seule connaissance musicale, deux usages (analyse et composition). Tests :
+`tests/test_tonal_borrowing.py`. Exécution locale uniquement :
+`python3.12 -m pytest` (aucun workflow, aucune PR, commits `[skip ci]` sur la
+branche puis merge `main`).
+
+### Lots
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L1 | `borrowing.exchange_catalog` : catalogue des degrés empruntés d'un centre (tonique + mode) — échange majeur/mineur (ionien ↔ éolien, famille `major_minor`) et emprunts modaux (dorien, phrygien, mixolydien, lydien, famille `modal`) ; une entrée par identité (degré, altération, qualité triadique ou de septième) ; `home_variant_modes` / `is_home_explained` : les degrés variables du mineur (naturel, harmonique, mélodique — H08) **ne sont jamais** des emprunts (`G7` en do mineur reste diatonique du mineur harmonique) ; couverture des degrés déjà attestés (`iv` = Fm, `bVI` = A♭) **et** des autres degrés empruntés (`i`, `ii°`, `iiø7`, `bIII`, `v`, `bVII`, `bII` napolitaine, ...) | `tests/test_tonal_borrowing.py` |
+
+### Reste (lots à venir dans ce tour)
+
+- L2 — distinction **inflexion / appliquée / emprunt / modulation** : lectures
+  concurrentes avec états `supported` / `candidate` / `inconclusive`, preuves
+  explicites, jamais de classification forcée.
+- L3 — analyse de fenêtres sur progression, rapport sérialisable, contre-cas.
+- L4 — API publique `anamu.tonal`, parcours d'exemple, clôture.
+
+### Limites déclarées (H09)
+
+- **« avec partition »** : non exécuté dans ce tour — le module travaille sur
+  données symboliques (symboles d'accords / chiffres romains) ; la confrontation
+  aux partitions notées (lecteur MIDI/MusicXML du moteur historique) reste à
+  faire dès que le moteur est importé (blocage documenté C09 : moteur absent du
+  dépôt). Les statuts `supported` signifient « soutenu par le contexte
+  symbolique », pas « vérifié sur partition ».
+- Frontière H08/H09 : un accord expliqué par une variante du mineur (ex. `IV`
+  majeur par le mineur mélodique) est traité comme **diatonique d'une variante**,
+  pas comme emprunt ; les deux lectures restent conciliables par la note de
+  variante portée dans les preuves.
