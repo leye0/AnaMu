@@ -3,6 +3,9 @@
 Un `TonalChord` porte le degré, la qualité, le renversement, la basse et
 optionnellement le degré de soprano — exactement ce dont la classification
 des cadences a besoin, sans duplication de théorie harmonique complète.
+
+Les dominantes appliquées chaînées (V/V/V, V7/V/V) portent leur cible
+immédiate dans `applied_to` et la chaîne complète dans `applied_chain`.
 """
 
 from __future__ import annotations
@@ -53,10 +56,13 @@ _ROMAN_RE = re.compile(
     (?P<roman>[IViv]+)
     (?P<acc2>[b#]*)
     (?P<fig>7|65|63|64|6|43|42|2|6/4)?
-    (?P<slash>/(?P<target_acc>[b#]*) (?P<target_roman>[IViv]+))?
+    (?P<marker>ø7|ø|°7|°|\+)?
+    (?P<slashes>(?:/[b#]*[IViv]+)+)?
     $""",
     re.VERBOSE,
 )
+
+_TARGET_RE = re.compile(r"^([b#]*)([IViv]+)$")
 
 _FIG_INVERSION = {
     "": 0,
@@ -102,6 +108,19 @@ def _alteration(prefix: str) -> int:
     return value
 
 
+def _target_token(degree: Degree) -> str:
+    """Un niveau de cible appliquée, ex. 'V', 'ii', 'bVI' (casse par degré)."""
+    prefix = ""
+    if degree.alteration > 0:
+        prefix = "#" * degree.alteration
+    elif degree.alteration < 0:
+        prefix = "b" * (-degree.alteration)
+    roman = ("I", "II", "III", "IV", "V", "VI", "VII")[degree.number - 1]
+    if degree.number in (2, 3, 6, 7):
+        roman = roman.lower()
+    return f"{prefix}{roman}"
+
+
 def _quality_for(
     upper: bool, seventh: bool, degree: int, key: Key | None
 ) -> ChordQuality:
@@ -122,7 +141,10 @@ def _quality_for(
 class TonalChord:
     """Accord tonal : degré, qualité, renversement, basse, soprano optionnel.
 
-    `applied_to` porte la cible d'un accord secondaire (V/V, V7/vi...).
+    `applied_to` porte la cible immédiate d'un accord secondaire (V/V, V7/vi...).
+    `applied_chain` porte la chaîne appliquée complète, cible immédiate en tête
+    et cible ultime en fin (V/V/V : applied_to=V, applied_chain=(V, V)) ; elle
+    vaut () pour un accord non appliqué et (applied_to,) pour un seul niveau.
     """
 
     degree: Degree
@@ -131,16 +153,30 @@ class TonalChord:
     bass: Degree | None = None
     soprano: Degree | None = None
     applied_to: Degree | None = None
+    applied_chain: tuple[Degree, ...] = ()
 
     def __post_init__(self) -> None:
         if int(self.inversion) < 0 or int(self.inversion) > 3:
             raise ValueError(f"renversement hors 0-3: {self.inversion}")
+        chain = tuple(self.applied_chain)
+        if self.applied_to is None and chain:
+            object.__setattr__(self, "applied_to", chain[0])
+        elif self.applied_to is not None and not chain:
+            chain = (self.applied_to,)
+        elif self.applied_to is not None and chain and chain[0] != self.applied_to:
+            raise ValueError("applied_to doit être le premier niveau de applied_chain")
+        object.__setattr__(self, "applied_chain", chain)
         if self.bass is None:
             object.__setattr__(self, "bass", self.implied_bass())
 
     @property
     def is_seventh(self) -> bool:
         return self.quality in _SEVENTH_QUALITIES
+
+    @property
+    def is_applied(self) -> bool:
+        """Accord secondaire : au moins un niveau de cible appliquée."""
+        return self.applied_to is not None
 
     @property
     def is_tonic_quality(self) -> bool:
@@ -190,6 +226,8 @@ class TonalChord:
             data["soprano"] = self.soprano.to_dict()
         if self.applied_to is not None:
             data["applied_to"] = self.applied_to.to_dict()
+        if len(self.applied_chain) > 1:
+            data["applied_chain"] = [d.to_dict() for d in self.applied_chain]
         return data
 
     @classmethod
@@ -197,6 +235,8 @@ class TonalChord:
         bass = data.get("bass")
         soprano = data.get("soprano")
         applied = data.get("applied_to")
+        chain_data = data.get("applied_chain")
+        chain = tuple(Degree.from_dict(d) for d in chain_data) if chain_data else ()
         return cls(
             degree=Degree.from_dict(data["degree"]),
             quality=ChordQuality(str(data.get("quality", "major"))),
@@ -204,14 +244,17 @@ class TonalChord:
             bass=Degree.from_dict(bass) if bass else None,
             soprano=Degree.from_dict(soprano) if soprano else None,
             applied_to=Degree.from_dict(applied) if applied else None,
+            applied_chain=chain,
         )
 
 
 def parse_roman(symbol: str, key: Key | None = None) -> TonalChord:
-    """Parse 'V7', 'vi', 'iv6', 'I64', 'V65', 'V/V', 'bVI', 'vii°', 'viiø7'.
+    """Parse 'V7', 'vi', 'iv6', 'I64', 'V65', 'V/V', 'V/V/V', 'V7/V/V', 'bVI'.
 
     Les figures suivent la convention d'inversion classique
     (6, 64, 7, 65, 43, 42, 2) ; '°' et 'ø' imposent la qualité diminuée.
+    Les barres successives chaînent les cibles appliquées : V/V/V est la
+    dominante de V/V, elle-même dominante de V.
     """
     raw = symbol.strip()
     quality_override: ChordQuality | None = None
@@ -231,6 +274,16 @@ def parse_roman(symbol: str, key: Key | None = None) -> TonalChord:
     if not match:
         raise ValueError(f"chiffre romain invalide: {symbol!r}")
 
+    marker = match.group("marker") or ""
+    if quality_override is None and marker:
+        quality_override = {
+            "ø7": ChordQuality.HALF_DIMINISHED_SEVENTH,
+            "ø": ChordQuality.HALF_DIMINISHED_SEVENTH,
+            "°7": ChordQuality.DIMINISHED_SEVENTH,
+            "°": ChordQuality.DIMINISHED,
+            "+": ChordQuality.AUGMENTED,
+        }[marker]
+
     degree, upper = _degree_from_roman(match.group("roman"))
     alter = _alteration(match.group("acc1") or "") + _alteration(match.group("acc2") or "")
     if alter:
@@ -247,22 +300,38 @@ def parse_roman(symbol: str, key: Key | None = None) -> TonalChord:
         if quality in _SEVENTH_QUALITIES and not has_fig_seventh and fig not in {"", "7"}:
             pass
 
-    applied_to: Degree | None = None
-    if match.group("target_roman"):
-        target_degree, _ = _degree_from_roman(match.group("target_roman"))
-        target_alter = _alteration(match.group("target_acc") or "")
-        applied_to = Degree(target_degree.number, target_alter)
+    applied_chain: tuple[Degree, ...] = ()
+    slashes = match.group("slashes") or ""
+    if slashes:
+        levels: list[Degree] = []
+        for part in slashes.split("/")[1:]:
+            token = _TARGET_RE.match(part)
+            if token is None:
+                raise ValueError(f"cible appliquée invalide: {symbol!r}")
+            target_degree, _ = _degree_from_roman(token.group(2))
+            target_alter = _alteration(token.group(1) or "")
+            levels.append(Degree(target_degree.number, target_alter))
+        applied_chain = tuple(levels)
 
     return TonalChord(
         degree=degree,
         quality=quality,
         inversion=inversion,
-        applied_to=applied_to,
+        applied_to=applied_chain[0] if applied_chain else None,
+        applied_chain=applied_chain,
     )
 
 
+def format_target(chord: TonalChord) -> str:
+    """Cible appliquée en notation slash : 'V', 'ii', 'V/V' (vide si non appliqué)."""
+    if chord.applied_to is None:
+        return ""
+    chain = chord.applied_chain or (chord.applied_to,)
+    return "/".join(_target_token(d) for d in chain)
+
+
 def format_roman(chord: TonalChord) -> str:
-    """Forme textuelle compacte, ex. 'V7', 'vi', 'iv6', 'I64', 'V/V'."""
+    """Forme textuelle compacte, ex. 'V7', 'vi', 'iv6', 'I64', 'V/V', 'V/V/V'."""
     upper = chord.quality in (
         ChordQuality.MAJOR,
         ChordQuality.AUGMENTED,
@@ -304,14 +373,5 @@ def format_roman(chord: TonalChord) -> str:
 
     text = f"{prefix}{body}"
     if chord.applied_to is not None:
-        target = chord.applied_to
-        target_prefix = ""
-        if target.alteration > 0:
-            target_prefix = "#" * target.alteration
-        elif target.alteration < 0:
-            target_prefix = "b" * (-target.alteration)
-        target_roman = ("I", "II", "III", "IV", "V", "VI", "VII")[target.number - 1]
-        if target.number in (2, 3, 6, 7):
-            target_roman = target_roman.lower()
-        text = f"{text}/{target_prefix}{target_roman}"
+        text = f"{text}/{format_target(chord)}"
     return text

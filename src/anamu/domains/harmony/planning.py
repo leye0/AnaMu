@@ -160,6 +160,7 @@ def _templates_for(plan: CadencePlan) -> list[tuple[tuple[str, ...], tuple[Degre
     elif plan.kind is CadenceKind.HALF:
         templates.append((("I", "V"), (None, None), "demi-cadence basique"))
         templates.append((("V/V", "V"), (None, None), "demi-cadence avec dominante appliquée"))
+        templates.append((("V/V/V", "V/V"), (None, None), "demi-cadence appliquée en chaîne"))
     elif plan.kind is CadenceKind.PHRYGIAN_HALF:
         if plan.key.mode is Mode.MINOR:
             templates.append((("iv6", "V"), (None, None), "demi-cadence phrygienne"))
@@ -171,6 +172,10 @@ def _templates_for(plan: CadencePlan) -> list[tuple[tuple[str, ...], tuple[Degre
     elif plan.kind is CadenceKind.AVOIDED:
         templates.append((("V", "V/V"), (None, None), "dominante prolongee par applique"))
         templates.append((("V", "ii"), (None, None), "retour vers la sous-dominante"))
+        templates.append(
+            (("V/V", "V/V/V"), (None, None), "prolongation par dominante appliquée en chaîne")
+        )
+        templates.append((("V/V/V", "V"), (None, None), "évasion par saut d'objectif en chaîne"))
     elif plan.kind is CadenceKind.ELIDED:
         templates.append((("V", tonic), (None, one), "tonique elidee"))
     return templates

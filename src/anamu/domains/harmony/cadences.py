@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-from anamu.domains.harmony.chords import ChordQuality, TonalChord, format_roman
+from anamu.domains.harmony.chords import ChordQuality, TonalChord, format_roman, format_target
 from anamu.domains.harmony.tonal import Key, Mode
 
 
@@ -268,11 +268,16 @@ def classify_cadence(
     - IAC : fonction dominante -> tonique sans critère de perfection ;
     - HC : le final porte la fonction dominante ;
     - HC phrygienne : iv6 -> V en mineur ;
-    - HC appliquée : dominante appliquée résolue sur son objectif (ex. V/V → V) ;
+    - HC appliquée : dominante appliquée résolue sur son objectif immédiat
+      (V/V → V ; V/V/V → V/V, chaîne raccourcie d'un niveau) — les deux cas
+      sont symétriques ;
+    - saut d'objectif : jamais authentique — V/V → I et V/V/V → I sont des
+      arrivées évitées citant l'objectif attendu, jamais PAC ni IAC ;
     - rompue : fonction dominante -> degré non tonique (vi classique) ;
     - plagale : IV/iv -> tonique ;
     - évitée : fonction dominante -> ni tonique ni cible de substitution
-      attendue (continuation, appliqué, ou pré-cadence abandonnée) ;
+      attendue (continuation, appliqué, objectif franchi, ou pré-cadence
+      abandonnée) ;
     - élidée : la tonique d'arrivée coïncide avec du matériau neuf.
     """
     used_64 = preceded_by_cadential_six_four
@@ -293,6 +298,29 @@ def classify_cadence(
     final_tonic = is_tonic(final, key)
 
     if prev_dom:
+        applied = prev.applied_to is not None
+        target_reached = False
+        if applied:
+            # L'objectif immédiat d'une chaîne est le niveau appliqué suivant :
+            # V/V/V attend V/V (chaîne raccourcie d'un niveau), V/V attend V.
+            target_reached = (
+                final.degree.number == prev.applied_to.number
+                and final.applied_chain == prev.applied_chain[1:]
+            )
+            if final_tonic and not target_reached:
+                return CadenceVerdict(
+                    kind=CadenceKind.AVOIDED,
+                    subtype=CadenceSubtype.UNRESOLVED_DOMINANT,
+                    strength=_KIND_TO_STRENGTH[CadenceKind.AVOIDED],
+                    reason=(
+                        f"saut d'objectif : dominante appliquée résolue sur "
+                        f"{format_roman(final)} au lieu de son objectif "
+                        f"{format_target(prev)}"
+                    ),
+                    expected_degree=1,
+                    resolved_degree=final.degree.number,
+                )
+
         if final_tonic:
             verdict = _classify_authentic(prev, final)
             if used_64:
@@ -317,16 +345,23 @@ def classify_cadence(
                 )
             return verdict
 
-        if (
-            prev.applied_to is not None
-            and final.degree.number == prev.applied_to.number
-        ):
+        if applied and target_reached:
             if final_dom:
+                if len(prev.applied_chain) > 1:
+                    reason = (
+                        "dominante appliquée en chaîne résolue sur son "
+                        f"objectif immédiat (degré {final.degree.number})"
+                    )
+                else:
+                    reason = (
+                        "dominante appliquée résolue sur son objectif "
+                        f"(degré {final.degree.number})"
+                    )
                 return CadenceVerdict(
                     kind=CadenceKind.HALF,
                     subtype=CadenceSubtype.NOT_APPLICABLE,
                     strength=_KIND_TO_STRENGTH[CadenceKind.HALF],
-                    reason=f"dominante appliquée résolue sur son objectif (degré {final.degree.number})",
+                    reason=reason,
                     expected_degree=5,
                     resolved_degree=final.degree.number,
                     used_cadential_six_four=used_64,
@@ -344,11 +379,14 @@ def classify_cadence(
             )
 
         if final.applied_to is not None:
+            reason = "dominante non résolue : accord appliqué suivant"
+            if applied:
+                reason += f" au lieu de son objectif {format_target(prev)}"
             return CadenceVerdict(
                 kind=CadenceKind.AVOIDED,
                 subtype=CadenceSubtype.UNRESOLVED_DOMINANT,
                 strength=_KIND_TO_STRENGTH[CadenceKind.AVOIDED],
-                reason="dominante non résolue : accord appliqué suivant",
+                reason=reason,
                 expected_degree=1,
                 resolved_degree=final.degree.number,
             )
@@ -365,6 +403,19 @@ def classify_cadence(
                 subtype=subtype,
                 strength=_KIND_TO_STRENGTH[CadenceKind.DECEPTIVE],
                 reason=f"dominante résolue sur {format_roman(final)} au lieu de la tonique",
+                expected_degree=1,
+                resolved_degree=resolved,
+            )
+
+        if applied:
+            return CadenceVerdict(
+                kind=CadenceKind.AVOIDED,
+                subtype=CadenceSubtype.UNRESOLVED_DOMINANT,
+                strength=_KIND_TO_STRENGTH[CadenceKind.AVOIDED],
+                reason=(
+                    f"objectif immédiat {format_target(prev)} franchi : "
+                    f"arrivée sur {format_roman(final)}"
+                ),
                 expected_degree=1,
                 resolved_degree=resolved,
             )
