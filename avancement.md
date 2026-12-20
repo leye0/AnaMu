@@ -10,7 +10,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 124 tests unitaires verts ; H01. |
+| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 140 tests unitaires verts ; H01. |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 90 tests unitaires verts (`tests/test_tonal_*.py`) sur `main`. |
 | 03 | Harmonie et polyphonie | À faire | — | agent C03 | D01/D02 ; reprise H30 et contrepoint existants. |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
@@ -54,6 +54,7 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
 | L5 | `sonority.sequence` : `analyze_sequence` (mouvements de basse, figures, complétude, pédale, basse indépendante, notes étrangères récurrentes), `inversion_chain`, `bass_line` ; unifie renversements/basses/notes à l'échelle d'une progression | `tests/test_sonority_sequence.py` |
 | L6 | `sonority.voicing` : `voicing_geometry` (étalement, intervalles adjacents, registres, doublures, multiplicité), `register_name`, `spread_ratio`, `register_distribution` ; voicing serré/étalé, croisement de doublure | `tests/test_sonority_voicing.py` |
 | L7 | `sonority.report` : `build_report` (rapport unifié lecture + séquence + géométrie), `SonorityReport` / `UnifiedReport` sérialisables, `python -m anamu.sonority.report_main` ; compteurs de familles (complets, coquilles, sans fondamentale, basses indépendantes, renversements, notes étrangères) | `tests/test_sonority_report.py` |
+| L8 | `sonority.voice_leading` : `voice_leading` (tons communs, mouvements conjoints/disjoints, appariement glouton), `sequence_voice_leading` ; **parallèles de quintes (7) et d'octaves (12)** détectées par intervalle entre voix + direction commune | `tests/test_sonority_voice_leading.py` |
 
 ### Reste
 
