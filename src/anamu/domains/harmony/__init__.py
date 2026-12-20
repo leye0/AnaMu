@@ -40,8 +40,10 @@ from anamu.domains.harmony.planning import (
     CadencePlan,
     CadenceRealization,
     EvasionOption,
+    check_arrival_melody,
     evaluate_realization,
     propose_closing_extension,
+    propose_compatible_plans,
     propose_evasions,
     propose_realizations,
 )
@@ -72,6 +74,7 @@ __all__ = [
     "analyze_payload",
     "assess_closure",
     "attach_analysis",
+    "check_arrival_melody",
     "classify_cadence",
     "closure_profile",
     "detect_phrase_cadences",
@@ -87,6 +90,7 @@ __all__ = [
     "parse_roman",
     "pc_distance",
     "propose_closing_extension",
+    "propose_compatible_plans",
     "propose_evasions",
     "propose_realizations",
 ]

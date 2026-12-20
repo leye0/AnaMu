@@ -13,7 +13,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 140 tests unitaires verts ; H01 ; pont `anamu.harmony` (relevé chantier 03 : 80 %, 78 tests unitaires verts). |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 95 tests unitaires verts ; L1–L5 livrés (sens analyse **et** composition) ; branche `chantier/02-...-recovered-a9b7b832`. |
 | 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **90 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` + 448 tests verts localement (dont 35 tour 2) ; brief couvert (ii/IV/N6/6aug/6/4) ; reste H30/contrepoint (dépendances externes). |
-| 04 | Cadences, demi-cadences, arrivées évitées et clôture | en cours | 85% | agent-04 | Domaine `anamu.domains.harmony` livré, 84 tests unitaires verts, ruff clean |
+| 04 | Cadences, demi-cadences, arrivées évitées et clôture | en cours | 90% | agent-04 | Domaine `anamu.domains.harmony` livré, 90 tests unitaires verts, ruff clean |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Dominantes secondaires, tonicisation et cibles locales (H05) | En cours | **80 %** | agent 05 | **L1–L5 livrés** : `src/anamu/tonicization/` (7 modules purs) + **71 tests unitaires verts** + parcours CLI `python -m anamu.tonicization [--json]` sur 7 cas contrastés. Appui ≠ clôture : `closures_established` toujours 0 ; faux positif diatonique jamais revendiqué ; jamais de « modulation » (seulement `installation_candidat`). Reste : confrontation sur œuvres complètes (corpus C07), ponts `harmony`/`tonal` par contrat. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
@@ -300,9 +300,17 @@ dépendances vers d'autres chantiers ou un blocage documenté.
 - `src/anamu/domains/harmony/phrase.py` — `HarmonicEvent` (accord + poids métrique + élision), `ProgressionAnalysis` (cadences, profil de clôture, comptages, lignes de synthèse), inférence automatique des fins de phrase par poids, pont document : payload `harmony` ↔ `cadence_analysis` pour `MusicalDocument`.
 - Tests : `test_tonal.py`, `test_chords.py`, `test_cadences.py`, `test_planning.py`, `test_phrase.py` — **84 tests unitaires verts** (pytest local uniquement), `ruff check` propre sur le domaine.
 
+**Lot 3 (part 3, commits `3d35b939`, `49eba798`) :**
+
+- Correction théorique : une dominante appliquée **résolue sur son objectif** (ex. `V/V → V`) est une **demi-cadence**, plus une arrivée évitée ; `V/ii → ii` devient « résolue localement sans clôture tonale » ; gabarit HC `V/V → V` ajouté à `propose_realizations`.
+- Sous-type rompue affiné : `V → bVI` = `DECEPTIVE_TO_OTHER` (seul `vi` diatonique garde `DECEPTIVE_TO_VI`) ; raison cite l'accord réel (`format_roman`).
+- `format_roman` : cible appliquée en notation standard (`V/V`, `V/vi` — pas `V/5`).
+- `events_from_symbols(..., sopranos=[...])` : degré de soprano par événement.
+- Scénario directeur d'`architecture.md` (« la mélodie empêche la cadence envisagée ») : `check_arrival_melody(plan, soprano)` retourne `CadenceIssue` typées (`melody_blocks_cadence`, `soprano_mismatch`) ; `propose_compatible_plans(plan, soprano)` propose les alternatives par force décroissante (PAC → IAC → plagale → rompue → HC), vérifiées par les mêmes règles que l'analyse.
+- Tests : 90 unitaires verts, ruff clean.
+
 **Reste (prochain tour) :**
 
-- Soprano/basse portés automatiquement par `events_from_symbols` (actuellement à renseigner event par event).
 - Pont direct `MusicalDocument`/store : écrire `cadence_analysis` via l'application (dépend coordination C08, non traitée ici).
 - Variantes chromatiques élargies (doubles dominantes, cadences modales empruntées) ; conduite de voix/parallèles → renvoi C03 (harmonie), hors périmètre 04.
 - Aucune dépendance vers les autres chantiers n'est requise pour poursuivre ; versets 04 autonomes sur `domains/harmony`.

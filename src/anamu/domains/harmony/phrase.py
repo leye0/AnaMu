@@ -213,13 +213,22 @@ def events_from_symbols(
     key: Key | None = None,
     *,
     weights: Sequence[float] | None = None,
+    sopranos: Sequence[int | None] | None = None,
     elided_indices: Sequence[int] = (),
 ) -> tuple[HarmonicEvent, ...]:
-    """Construit des événements à partir de symboles romains ('V7', 'vi'...)."""
+    """Construit des événements à partir de symboles romains ('V7', 'vi'...).
+
+    `sopranos` porte le degré de soprano (1-7) par événement ; une entrée
+    None laisse le soprano non renseigné.
+    """
     elided_set = set(elided_indices)
     out: list[HarmonicEvent] = []
     for idx, symbol in enumerate(symbols):
         chord = parse_roman(symbol, key)
+        if sopranos is not None and idx < len(sopranos):
+            soprano = sopranos[idx]
+            if soprano is not None:
+                chord = chord.with_soprano(Degree(soprano))
         weight = 1.0
         if weights is not None and idx < len(weights):
             weight = float(weights[idx])
