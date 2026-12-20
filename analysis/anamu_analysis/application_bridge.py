@@ -566,3 +566,55 @@ def source_sonorities(imported: ImportedAnalysis, *, alternatives: int = 6) -> l
                        'no spelling, voice identity or phrase function inferred'],
         })
     return result
+
+
+#: observation kinds actually consumed by `harmonic_intent.evaluate_harmonic_intent`
+#: (its KINDS/DETECTOR tables), plus the scope kinds it consults for blocking.
+#: Other engine rows are not forwarded: several contain integer-keyed maps
+#: that the C08 JSON codec refuses, and the evaluator ignores them anyway.
+_HARMONIC_EVIDENCE_KINDS = frozenset({
+    'harmonic_formula_candidate',
+    'associated_ii_path',
+    'extended_dominant_chain',
+    'cadential_shape',
+    'tonal_installation_comparison',
+    'harmonic_syntax_scope',
+    'harmonic_path_scope',
+})
+
+
+def harmonic_evidence(imported: ImportedAnalysis) -> dict:
+    """Extract the harmonic-intent evidence bundle from a historical analysis.
+
+    Returns `{observations, execution}` in exactly the shape consumed by
+    the unique port operation `harmony.evaluate_harmonic_intent`
+    (`params.harmonic_observations` / `payload.harmonic_observations`).
+    No detector is re-run and no observation is fabricated: the rows are
+    the historical engine's own, deep-copied so later mutation by the
+    caller cannot rewrite the source report.
+
+    Only the rows the evaluator actually reads are forwarded (its
+    KINDS/DETECTOR tables plus the harmonic scope kinds it checks for
+    blocking protection): the full engine output contains rows with
+    integer-keyed maps that the C08 JSON codec refuses, rows the
+    evaluator never reads, and far more bulk than a persisted run
+    request can carry. Filtering here is a codec/contract projection
+    on already-produced evidence — indices in witnesses refer to this
+    bundle, not to the full engine list; the port's provenance records
+    the counts and fingerprint of what was actually evaluated.
+
+    The declared end is NOT guessed here: pass
+    `imported.analysis['features']['end_tick']` (or leave the document's
+    `source_features.end_tick` to the port) explicitly to the facade.
+    """
+    analysis = imported.analysis
+    observations = [
+        copy.deepcopy(row)
+        for row in (analysis.get('observations') or ())
+        if isinstance(row, dict) and row.get('kind') in _HARMONIC_EVIDENCE_KINDS
+    ]
+    return {
+        'observations': observations,
+        'execution': copy.deepcopy(list(analysis.get('detector_execution') or ())),
+    }
+
