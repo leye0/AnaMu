@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Protocol, runtime_checkable
 
-from anamu.application.errors import IdempotencyConflict, NotFound
+from anamu.application.errors import IdempotencyConflict, NotFound, RevisionConflict
 from anamu.application.model import Artifact, Project, Revision, RunRecord, _freeze_mapping
 
 
@@ -72,6 +72,13 @@ class Store(Protocol):
     def get_project(self, project_id: str) -> Project: ...
     def list_projects(self) -> list[Project]: ...
     def compare_and_set_head(self, project_id: str, expected_head: str, new_head: str) -> bool: ...
+    def adopt_revision(
+        self,
+        revision: Revision,
+        *,
+        expected_head_revision_id: str,
+        idempotency_record: IdempotencyRecord | None = None,
+    ) -> Revision: ...
     def append_revision(self, revision: Revision) -> Revision: ...
     def get_revision(self, revision_id: str) -> Revision: ...
     def list_revisions(self, project_id: str) -> list[Revision]: ...
@@ -136,6 +143,66 @@ class InMemoryStore:
                 meta=project.meta,
             )
             return True
+
+    def adopt_revision(
+        self,
+        revision: Revision,
+        *,
+        expected_head_revision_id: str,
+        idempotency_record: IdempotencyRecord | None = None,
+    ) -> Revision:
+        """Adoption atomique : append + deplacement de tete + idempotence.
+
+        Une seule prise du verrou, validation complete avant toute mutation :
+        repetition idempotente (meme cle, meme empreinte) -> revision deja
+        creee retournee sans rien ajouter ; meme cle, empreinte differente
+        -> `IdempotencyConflict` ; tete differente de l'attendue ->
+        `RevisionConflict` sans revision orpheline.
+        """
+        with self._lock:
+            if idempotency_record is not None:
+                existing = self._idem.get(idempotency_record.key)
+                if existing is not None:
+                    if existing.request_hash != idempotency_record.request_hash:
+                        raise IdempotencyConflict(
+                            "cle d'idempotence reutilisee avec un payload different",
+                            details={"key": idempotency_record.key, "resource": existing.resource},
+                        )
+                    deja_id = str(existing.result.get("revision_id", ""))
+                    if not deja_id or deja_id not in self._revisions:
+                        raise IdempotencyConflict(
+                            "enregistrement d'idempotence sans revision adoptee",
+                            details={"key": idempotency_record.key, "resource": existing.resource},
+                        )
+                    return _snapshot_revision(self._revisions[deja_id])
+            project = self._projects.get(revision.project_id)
+            if project is None:
+                raise NotFound(
+                    f"projet absent: {revision.project_id}", details={"project_id": revision.project_id}
+                )
+            if project.head_revision_id != expected_head_revision_id:
+                raise RevisionConflict(
+                    "tete du projet modifiee : adoption refusee sans rebasement",
+                    expected_revision_id=expected_head_revision_id,
+                    current_revision_id=project.head_revision_id,
+                )
+            if revision.revision_id in self._revisions:
+                raise ValueError(f"revision existante: {revision.revision_id}")
+            stored = _snapshot_revision(revision)
+            self._revisions[stored.revision_id] = stored
+            self._revision_order.append(stored.revision_id)
+            self._projects[project.project_id] = Project(
+                project_id=project.project_id,
+                head_revision_id=stored.revision_id,
+                created_at=project.created_at,
+                name=project.name,
+                engine_version=project.engine_version,
+                knowledge_fingerprint=project.knowledge_fingerprint,
+                meta=project.meta,
+            )
+            if idempotency_record is not None:
+                self._idem[idempotency_record.key] = idempotency_record._snapshot()
+            return _snapshot_revision(stored)
 
     def append_revision(self, revision: Revision) -> Revision:
         with self._lock:
@@ -330,6 +397,109 @@ class SQLiteStore:
             )
             self._conn.commit()
             return True
+
+    def adopt_revision(
+        self,
+        revision: Revision,
+        *,
+        expected_head_revision_id: str,
+        idempotency_record: IdempotencyRecord | None = None,
+    ) -> Revision:
+        """Adoption atomique : append + deplacement de tete + idempotence.
+
+        Meme contrat que l'adaptateur memoire, en une seule transaction
+        SQLite : tout echec (conflit de revision, d'idempotence, integrite)
+        annule l'insertion de la revision — aucune revision orpheline.
+        """
+        with self._lock:
+            try:
+                if idempotency_record is not None:
+                    row = self._conn.execute(
+                        "SELECT request_hash, result FROM idempotency WHERE key = ?",
+                        (idempotency_record.key,),
+                    ).fetchone()
+                    if row is not None:
+                        if row["request_hash"] != idempotency_record.request_hash:
+                            raise IdempotencyConflict(
+                                "cle d'idempotence reutilisee avec un payload different",
+                                details={"key": idempotency_record.key, "resource": idempotency_record.resource},
+                            )
+                        deja = json.loads(row["result"])
+                        deja_id = str(deja.get("revision_id", ""))
+                        rev_row = (
+                            self._conn.execute(
+                                "SELECT body FROM revisions WHERE revision_id = ?", (deja_id,)
+                            ).fetchone()
+                            if deja_id
+                            else None
+                        )
+                        if rev_row is None:
+                            raise IdempotencyConflict(
+                                "enregistrement d'idempotence sans revision adoptee",
+                                details={"key": idempotency_record.key, "resource": idempotency_record.resource},
+                            )
+                        return Revision.from_dict(json.loads(rev_row["body"]))
+                proj_row = self._conn.execute(
+                    "SELECT head_revision_id, body FROM projects WHERE project_id = ?",
+                    (revision.project_id,),
+                ).fetchone()
+                if proj_row is None:
+                    raise NotFound(
+                        f"projet absent: {revision.project_id}",
+                        details={"project_id": revision.project_id},
+                    )
+                if proj_row["head_revision_id"] != expected_head_revision_id:
+                    raise RevisionConflict(
+                        "tete du projet modifiee : adoption refusee sans rebasement",
+                        expected_revision_id=expected_head_revision_id,
+                        current_revision_id=proj_row["head_revision_id"],
+                    )
+                self._conn.execute(
+                    "INSERT INTO revisions(revision_id, project_id, parent_id, created_at, body) VALUES (?,?,?,?,?)",
+                    (
+                        revision.revision_id,
+                        revision.project_id,
+                        revision.parent_id,
+                        revision.created_at or _now(),
+                        json.dumps(revision.to_dict(), sort_keys=True),
+                    ),
+                )
+                body = json.loads(proj_row["body"])
+                body["head_revision_id"] = revision.revision_id
+                cursor = self._conn.execute(
+                    "UPDATE projects SET head_revision_id = ?, body = ? WHERE project_id = ? AND head_revision_id = ?",
+                    (
+                        revision.revision_id,
+                        json.dumps(body, sort_keys=True),
+                        revision.project_id,
+                        expected_head_revision_id,
+                    ),
+                )
+                if cursor.rowcount != 1:  # pragma: no cover - verrou + controle ci-dessus
+                    raise RevisionConflict(
+                        "course sur la tete du projet pendant l'adoption",
+                        expected_revision_id=expected_head_revision_id,
+                        current_revision_id=expected_head_revision_id,
+                    )
+                if idempotency_record is not None:
+                    self._conn.execute(
+                        "INSERT INTO idempotency(key, principal, resource, request_hash, result) VALUES (?,?,?,?,?)",
+                        (
+                            idempotency_record.key,
+                            idempotency_record.principal,
+                            idempotency_record.resource,
+                            idempotency_record.request_hash,
+                            json.dumps(dict(idempotency_record.result), sort_keys=True),
+                        ),
+                    )
+                self._conn.commit()
+            except sqlite3.IntegrityError:
+                self._conn.rollback()
+                raise ValueError(f"revision existante: {revision.revision_id}") from None
+            except BaseException:
+                self._conn.rollback()
+                raise
+            return _snapshot_revision(revision)
 
     def append_revision(self, revision: Revision) -> Revision:
         with self._lock:
