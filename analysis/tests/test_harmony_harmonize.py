@@ -13,8 +13,13 @@ Melodies de reference (Do majeur, suite I6/4 -> V -> I) :
 
 from __future__ import annotations
 
-from anamu.harmony.harmonize import cadence_proposals, harmonize_soprano
+from anamu.harmony.harmonize import (
+    cadence_proposals,
+    diagnose_harmonization,
+    harmonize_soprano,
+)
 from anamu.harmony.pitch import Key
+from anamu.harmony.voices import SOPRANO_RANGE, voicings_for
 
 KEY_C = Key.parse("C")
 
@@ -71,3 +76,75 @@ def test_cadence_proposals_soprano_en_suspension_6_5():
     assert {h.origin for h in results} == {"cadence_proposals:I6/4-V-I"}
     assert all(h.ok for h in results)
     assert _suspension_violations(results) == []
+
+
+# --------------------------------------------------------------------------- #
+# Diagnostic des blocages : tuple vide inchangé, causes nommées, alternatives
+# --------------------------------------------------------------------------- #
+
+
+def test_diagnostic_verrou_hors_tons_d_accord_pas_seulement_tuple_vide():
+    """73 sur I : harmonize_soprano reste (), le diagnostic nomme le verrou."""
+    assert harmonize_soprano(KEY_C, (73, 71, 72), ["I", "V", "I"]) == ()
+    diag = diagnose_harmonization(KEY_C, (73, 71, 72), ["I", "V", "I"])
+    assert diag.strict == ()
+    assert diag.blocked
+    assert any(
+        c.kind == "locked_pitch_not_in_chord"
+        and c.lock == 73
+        and "verrou soprano=73" in c.detail
+        and "étape 0" in c.detail
+        for c in diag.causes
+    )
+    # aucune harmonisation partielle présentée comme complète
+    assert diag.strict == ()
+
+
+def test_diagnostic_tessiture_soprano_nommes_avec_registre():
+    """48 sur I : ton d'accord, mais hors tessiture soprano (60..79)."""
+    assert harmonize_soprano(KEY_C, (48, 71, 72), ["I", "V", "I"]) == ()
+    diag = diagnose_harmonization(KEY_C, (48, 71, 72), ["I", "V", "I"])
+    assert diag.strict == ()
+    assert any(
+        c.kind == "range" and c.voice == "soprano" and "60..79" in c.detail
+        for c in diag.causes
+    )
+
+
+def test_diagnostic_blocage_de_conduite_nomme_sans_partielle():
+    """72-74-72 sur I6/4-V-I : chaque étape seule est réalisable, aucune chaîne
+    ne passe la conduite (suspension 4-3) ; cause de conduite, strict vide."""
+    assert harmonize_soprano(KEY_C, (72, 74, 72), ["I6/4", "V", "I"]) == ()
+    diag = diagnose_harmonization(KEY_C, (72, 74, 72), ["I6/4", "V", "I"])
+    assert diag.strict == ()
+    assert any(c.kind == "voice_leading" for c in diag.causes)
+    released = [a for a in diag.alternatives if a.kind == "lock_released"]
+    assert released and all(a.lock_released for a in released)
+
+
+def test_diagnostic_alternatives_closes_dans_registres_actuels():
+    """79 sur I : alternative même verrou (I6) dans SOPRANO_RANGE, voicing réel
+    de voicings_for ; l'alternative relâchée est signalée comme telle."""
+    diag = diagnose_harmonization(KEY_C, (79, 71, 72), ["I", "V", "I"])
+    assert diag.strict == ()
+    assert any(c.kind == "spacing" for c in diag.causes)
+    assert diag.alternatives
+    for alt in diag.alternatives:
+        v = alt.voicing
+        assert SOPRANO_RANGE[0] <= v.soprano <= SOPRANO_RANGE[1]
+        assert v in voicings_for(alt.roman, KEY_C, soprano=v.soprano, limit=256)
+        if alt.kind == "same_lock":
+            assert not alt.lock_released
+            assert v.soprano == 79
+        else:
+            assert alt.lock_released
+            assert "relâché" in alt.detail
+
+
+def test_diagnostic_succes_sans_cause_ni_alternative():
+    """Demande réalisable : strict identique à harmonize_soprano, rien d'inventé."""
+    diag = diagnose_harmonization(KEY_C, (72, 71, 72), ["I6/4", "V", "I"])
+    assert diag.strict
+    assert diag.strict == harmonize_soprano(KEY_C, (72, 71, 72), ["I6/4", "V", "I"])
+    assert diag.causes == ()
+    assert diag.alternatives == ()
