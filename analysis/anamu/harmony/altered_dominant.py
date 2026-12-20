@@ -30,6 +30,16 @@ rend ``status="unknown"`` et ``spelling_hypotheses=()``.
 Sens composition : ``describe_collection(root, pcs)`` énumère les tensions
 altérées présentes dans une collection et leurs conflits, pour vérifier une
 réalisation proposée sans la décider à la place du compositeur.
+``propose_altered_dominant(root, tensions, ...)`` construit dans le sens
+inverse un gabarit borné au niveau des classes de hauteur depuis la
+coquille DOM7 : fondamentale, tierce majeure rel4 et septième mineure
+rel10 requises, quinte naturelle rel7 optionnelle, tensions demandées
+parmi rel1/rel3/rel6/rel8. La proposition donne les classes ajoutées ou
+retirées par rapport au DOM7 naturel {0, 4, 7, 10}, les hypothèses de
+graphie et les conflits avec les degrés naturels ; aucun octave,
+registre ni voicing n'est inventé. Une coquille incomplète rend la
+proposition refusée (jamais valide) ; une tension hors {1, 3, 6, 8} est
+inconnue et exclue du gabarit.
 
 Lecture verticale d'un voicing DOM7 : ``reading_from_lecture``,
 ``readings_from_sonority`` et ``voicing_report`` classent chaque classe
@@ -734,6 +744,277 @@ def _voicing_example_cases() -> list[dict[str, object]]:
     ]
 
 
+# --------------------------------------------------------------------------- #
+# Sens composition : proposition bornée d'une dominante altérée (gabarit)
+# --------------------------------------------------------------------------- #
+#
+# Même contrat que l'analyse, sens inverse : ``propose_altered_dominant``
+# part de la coquille DOM7 déclarée dans ``SPECS[Quality.DOM7]``
+# (fondamentale rel0, tierce majeure rel4, septième mineure rel10 — la
+# coquille) et de la quinte naturelle rel7 omissible, puis ajoute les
+# tensions altérées **demandées** (rel1/rel3/rel6/rel8, ``ALTERATIONS``).
+# Seules la coquille requise, la quinte éventuellement conservée et les
+# tensions demandées apparaissent dans le gabarit : aucun degré naturel
+# concurrent (rel2/rel9…), aucun octave, aucun voicing n'est inventé.
+# La coexistence d'un degré naturel concurrent et de son altération —
+# par exemple la quinte naturelle conservée avec rel6 demandé — est
+# rapportée comme conflit (``AlterationConflict``, calculé par
+# ``alteration_description`` sur le gabarit), jamais résolue en silence :
+# retirer ou conserver la quinte est un choix explicite du demandeur
+# (``keep_fifth`` / ``remove_fifth``), pas une décision du module.
+
+#: DOM7 naturel de référence pour le diff : coquille + quinte (``SPECS``).
+_DOM7_NATURAL_RELATIVE: tuple[int, ...] = tuple(sorted(SPECS[Quality.DOM7].core))
+_DOM7_SHELL_RELATIVE: tuple[int, ...] = tuple(sorted(SPECS[Quality.DOM7].shell))
+_DOM7_FIFTH_RELATIVE: int = SPECS[Quality.DOM7].fifth
+
+#: Limites déclarées de toute proposition du présent sens : gabarit de
+#: classes seules, ni octave, ni registre, ni voicing, ni graphie affirmée.
+_PROPOSAL_LIMITATIONS: tuple[str, ...] = (
+    "gabarit de classes de hauteur seules : aucun octave, registre ni voicing inventé",
+    "graphies aux rel3/rel6/rel8 hypothétiques et multiples, jamais affirmées depuis les classes",
+    "conflit naturel/altéré exposé, jamais résolu silencieusement (retrait de quinte explicite requis)",
+)
+
+
+class ProposalStatus(str, Enum):
+    """Issue d'une proposition de dominante altérée (sens composition)."""
+
+    VALID = "valid"
+    """Coquille complète et tensions toutes admises : gabarit proposé."""
+
+    REFUSED = "refused"
+    """Coquille incomplète (tierce majeure ou septième mineure absente)."""
+
+    UNKNOWN = "unknown"
+    """Au moins une tension demandée hors {1, 3, 6, 8} : jamais altérée."""
+
+
+@dataclass(frozen=True, slots=True)
+class AlteredDominantProposal:
+    """Gabarit proposé d'une dominante altérée, au niveau des classes.
+
+    ``relative_pcs`` est le gabarit relatif depuis ``root`` (coquille
+    requise + quinte éventuellement conservée + tensions demandées
+    admises) ; ``pitch_classes`` en est la projection absolue.
+    ``added_relative`` / ``removed_relative`` sont le diff par rapport au
+    DOM7 naturel {0, 4, 7, 10} (``core`` de ``SPECS[Quality.DOM7]``) :
+    classes ajoutées (les tensions) et classes retirées (la quinte, si
+    explicitement retirée). ``descriptions`` est une
+    ``AlterationDescription`` par tension admise, calculée sur le
+    gabarit proposé lui-même — ses ``conflicts`` signalent donc toute
+    coexistence entre un degré naturel du gabarit et l'altération
+    concurrente (quinte conservée avec rel6, par exemple).
+    ``unknown_tensions`` liste les tensions demandées hors
+    ``ALTERATIONS`` : exclues du gabarit, jamais classées altérées.
+    ``removed_fifth`` n'est vrai que si le demandeur a explicitement
+    retiré la quinte naturelle (``remove_fifth=True``).
+    """
+
+    root: int
+    status: ProposalStatus
+    relative_pcs: tuple[int, ...]
+    pitch_classes: tuple[int, ...]
+    added_relative: tuple[int, ...]
+    removed_relative: tuple[int, ...]
+    keep_fifth: bool
+    removed_fifth: bool
+    requested_tensions: tuple[int, ...]
+    unknown_tensions: tuple[int, ...]
+    descriptions: tuple[AlterationDescription, ...]
+    conflicts: tuple[AlterationConflict, ...]
+    limitations: tuple[str, ...] = _PROPOSAL_LIMITATIONS
+
+    @property
+    def is_valid(self) -> bool:
+        return self.status is ProposalStatus.VALID
+
+    @property
+    def has_conflict(self) -> bool:
+        return bool(self.conflicts)
+
+    @property
+    def shell_complete(self) -> bool:
+        return set(_DOM7_SHELL_RELATIVE) <= set(self.relative_pcs)
+
+    @property
+    def spelling_hypotheses(self) -> tuple[str, ...]:
+        """Hypothèses de graphie des tensions admises, dans l'ordre demandé."""
+        seen: list[str] = []
+        for description in self.descriptions:
+            for hypothesis in description.spelling_hypotheses:
+                if hypothesis not in seen:
+                    seen.append(hypothesis)
+        return tuple(seen)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "root": self.root,
+            "status": self.status.value,
+            "is_valid": self.is_valid,
+            "relative_pcs": list(self.relative_pcs),
+            "pitch_classes": list(self.pitch_classes),
+            "shell": list(_DOM7_SHELL_RELATIVE),
+            "shell_complete": self.shell_complete,
+            "natural_dom7_relative": list(_DOM7_NATURAL_RELATIVE),
+            "diff": {
+                "added_relative": list(self.added_relative),
+                "removed_relative": list(self.removed_relative),
+            },
+            "added_relative": list(self.added_relative),
+            "removed_relative": list(self.removed_relative),
+            "keep_fifth": self.keep_fifth,
+            "removed_fifth": self.removed_fifth,
+            "requested_tensions": list(self.requested_tensions),
+            "unknown_tensions": list(self.unknown_tensions),
+            "spelling_hypotheses": list(self.spelling_hypotheses),
+            "descriptions": [d.to_dict() for d in self.descriptions],
+            "conflicts": [c.to_dict() for c in self.conflicts],
+            "has_conflict": self.has_conflict,
+            "limitations": list(self.limitations),
+        }
+
+
+def _normalized_tensions(tensions: Iterable[int]) -> tuple[int, ...]:
+    """Tensions demandées normalisées (mod 12), dédupliquées, ordre conservé."""
+    seen: list[int] = []
+    for tension in tensions:
+        rel = pc(int(tension))
+        if rel not in seen:
+            seen.append(rel)
+    return tuple(seen)
+
+
+def propose_altered_dominant(
+    root: int,
+    tensions: Iterable[int] = (),
+    *,
+    keep_fifth: bool = True,
+    remove_fifth: bool = False,
+    include_major_third: bool = True,
+    include_minor_seventh: bool = True,
+) -> AlteredDominantProposal:
+    """Propose un gabarit de dominante altérée depuis la coquille DOM7.
+
+    Construction bornée, au niveau des classes de hauteur seules :
+
+    - coquille requise : fondamentale rel0, tierce majeure rel4 et
+      septième mineure rel10 (``SPECS[Quality.DOM7].shell``) ;
+    - quinte naturelle rel7 **optionnelle** : conservée par défaut
+      (``keep_fifth=True``) ; ``remove_fifth=True`` la retire
+      explicitement (et prime sur ``keep_fifth``) ;
+    - tensions demandées parmi rel1/rel3/rel6/rel8 (``ALTERATIONS``) :
+      seules celles-là sont ajoutées au gabarit ; une tension hors de
+      cet ensemble est listée dans ``unknown_tensions``, exclue du
+      gabarit et rend le statut ``unknown`` — jamais altérée.
+
+    ``include_major_third`` / ``include_minor_seventh`` permettent
+    d'exprimer une demande de coquille incomplète : si la tierce majeure
+    ou la septième mineure manque, le statut est ``refused`` et le
+    gabarit proposé est **vide** — jamais valide. Une proposition
+    ``valid`` avec conflit (par exemple quinte conservée et rel6
+    demandé) reste ``valid`` mais expose le conflit dans
+    ``conflicts`` : il n'est ni résolu ni masqué silencieusement.
+
+    Aucun octave, registre ni voicing SATB n'est inventé : le gabarit
+    est un ensemble de classes relatives et absolues, sérialisable par
+    ``to_dict()`` avec racine, classes, diff, hypothèses, conflits et
+    limites.
+    """
+    r = pc(root)
+    if remove_fifth:
+        keep_fifth = False
+    requested = _normalized_tensions(tensions)
+    unknown = tuple(t for t in requested if t not in ALTERATIONS)
+    admitted = tuple(t for t in requested if t in ALTERATIONS)
+
+    shell: set[int] = {0}
+    if include_major_third:
+        shell.add(NATURAL_THIRD_REL)
+    if include_minor_seventh:
+        shell.add(10)
+    shell_complete = set(_DOM7_SHELL_RELATIVE) <= shell
+
+    if not shell_complete:
+        return AlteredDominantProposal(
+            root=r,
+            status=ProposalStatus.REFUSED,
+            relative_pcs=(),
+            pitch_classes=(),
+            added_relative=(),
+            removed_relative=(),
+            keep_fifth=keep_fifth,
+            removed_fifth=not keep_fifth,
+            requested_tensions=requested,
+            unknown_tensions=unknown,
+            descriptions=(),
+            conflicts=(),
+        )
+
+    relatives: set[int] = set(shell)
+    if keep_fifth:
+        relatives.add(_DOM7_FIFTH_RELATIVE)
+    relatives.update(admitted)
+    relative_pcs = tuple(sorted(relatives))
+    pitch_classes = tuple(sorted(pc(r + rel) for rel in relative_pcs))
+
+    natural = set(_DOM7_NATURAL_RELATIVE)
+    added = tuple(sorted(set(relative_pcs) - natural))
+    removed = tuple(sorted(natural - set(relative_pcs)))
+    descriptions = tuple(
+        alteration_description(r, rel, pitch_classes) for rel in admitted
+    )
+    conflicts: tuple[AlterationConflict, ...] = tuple(
+        conflict for description in descriptions for conflict in description.conflicts
+    )
+    status = ProposalStatus.UNKNOWN if unknown else ProposalStatus.VALID
+    return AlteredDominantProposal(
+        root=r,
+        status=status,
+        relative_pcs=relative_pcs,
+        pitch_classes=pitch_classes,
+        added_relative=added,
+        removed_relative=removed,
+        keep_fifth=keep_fifth,
+        removed_fifth=not keep_fifth,
+        requested_tensions=requested,
+        unknown_tensions=unknown,
+        descriptions=descriptions,
+        conflicts=conflicts,
+    )
+
+
+def _proposal_example_cases() -> list[dict[str, object]]:
+    """Propositions bornées de démonstration (sens composition).
+
+    - ``g7_flat_ninth`` : G7(b9) — gabarit {0, 4, 7, 10, 1}, hypothèse
+      ``flat_ninth`` ;
+    - ``c_sharp_eleventh_without_fifth`` : C7(#11) avec retrait explicite
+      de la quinte — gabarit {0, 4, 6, 10}, hypothèses ``flat_fifth`` et
+      ``sharp_eleventh`` conservées ;
+    - ``c_flat_fifth_with_natural_fifth_conflict`` : même tension rel6
+      mais quinte conservée — conflit explicite, jamais résolu en silence ;
+    - ``incomplete_shell_refused`` : sans tierce majeure — proposition
+      refusée, jamais valide.
+    """
+    cases = [
+        ("g7_flat_ninth", propose_altered_dominant(7, (1,))),
+        (
+            "c_sharp_eleventh_without_fifth",
+            propose_altered_dominant(0, (6,), remove_fifth=True),
+        ),
+        (
+            "c_flat_fifth_with_natural_fifth_conflict",
+            propose_altered_dominant(0, (6,)),
+        ),
+        (
+            "incomplete_shell_refused",
+            propose_altered_dominant(0, (1,), include_major_third=False),
+        ),
+    ]
+    return [{"name": name, "proposal": proposal.to_dict()} for name, proposal in cases]
+
+
 def example_report() -> dict[str, object]:
     """Rapport de démonstration : les quatre altérations et un conflit.
 
@@ -764,6 +1045,7 @@ def example_report() -> dict[str, object]:
         ],
         "unknown_description": alteration_description(0, 2, (0, 2)).to_dict(),
         "voicing_cases": _voicing_example_cases(),
+        "proposal_cases": _proposal_example_cases(),
     }
 
 
@@ -786,13 +1068,16 @@ __all__ = [
     "AlterationDescription",
     "AlterationStatus",
     "AlteredCollectionReport",
+    "AlteredDominantProposal",
     "DominantVoicingReading",
     "DominantVoicingReport",
+    "ProposalStatus",
     "VoicingTone",
     "VoicingToneKind",
     "alteration_description",
     "describe_collection",
     "example_report",
+    "propose_altered_dominant",
     "reading_from_lecture",
     "readings_from_lectures",
     "readings_from_sonority",
