@@ -105,7 +105,7 @@ def guide_tones(root_pc: int, quality: Quality) -> GuideTones | None:
 
     Les triades n'ont pas de couple de guides au sens de H13. Les sixtes
     augmentées sont exclues : malgré leur équivalence énharmonique avec une
-    septième de dominante, elles relèvent de `anamu.harmony.tritone` et ne
+    septième de dominante, elles relèvent de `anamu.harmony.aug6` et ne
     doivent pas être confondues avec elle.
     """
     offsets = GUIDE_OFFSETS.get(quality)
@@ -212,7 +212,7 @@ def resolve_guides(
     la fondamentale de la cible, la septième descend d'un demi-ton vers la
     tierce de la cible. Le triton se résout donc vers l'intérieur. La
     direction divergente des sixtes augmentées n'est **pas** modélisée ici ;
-    elle est distinguée dans `anamu.harmony.tritone` pour ne jamais être
+    elle est distinguée dans `anamu.harmony.aug6` pour ne jamais être
     confondue avec cette résolution.
     """
     intervals = INTERVALS.get(target_quality)

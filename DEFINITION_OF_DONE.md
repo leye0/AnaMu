@@ -82,7 +82,7 @@ Aucune phase de recherche, d'architecture ou de documentation supplémentaire ne
 
 ## 8. Suivi honnête de l'avancement
 
-Les pourcentages dans [AVANCEMENT.md](AVANCEMENT.md) reflètent le travail réellement restant pour satisfaire les critères de clôture, pas la quantité de code écrite, le nombre d'exécutions ou une estimation de la perfection théorique.
+Les pourcentages dans [AVANCEMENT.md](analysis/progress/HISTORIQUE.md) reflètent le travail réellement restant pour satisfaire les critères de clôture, pas la quantité de code écrite, le nombre d'exécutions ou une estimation de la perfection théorique.
 
 Réexaminer les sujets existants à la lumière de cette définition à partir du code et des preuves déjà disponibles. Ne pas exiger de nouvelles validations redondantes pour appliquer le présent document. Promouvoir un sujet lorsque les critères sont effectivement satisfaits, y compris directement à 100 % ; ne pas imposer des paliers arbitraires. À l'inverse, ne pas augmenter un pourcentage pour donner une impression de rapidité.
 

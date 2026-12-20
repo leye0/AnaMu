@@ -1,0 +1,855 @@
+{
+  "chords": [
+    "C",
+    "Am",
+    "F",
+    "G7",
+    "C",
+    "Am",
+    "Dm",
+    "G7",
+    "C",
+    "G",
+    "Em",
+    "C",
+    "G",
+    "D7",
+    "G",
+    "C",
+    "F",
+    "G7",
+    "C"
+  ],
+  "analysis": {
+    "status": "supported",
+    "window": 4,
+    "frames": [
+      {
+        "index": 0,
+        "chords": [
+          "C"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 1,
+        "chords": [
+          "Am"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 2,
+        "chords": [
+          "F"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "F/major",
+          "G/natural_minor",
+          "A/natural_minor",
+          "Bb/major"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 3,
+        "chords": [
+          "G7"
+        ],
+        "supported": [
+          "C/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 4,
+        "chords": [
+          "C"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 5,
+        "chords": [
+          "Am"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 6,
+        "chords": [
+          "Dm"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "F/major",
+          "G/natural_minor",
+          "A/natural_minor",
+          "Bb/major"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 7,
+        "chords": [
+          "G7"
+        ],
+        "supported": [
+          "C/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 8,
+        "chords": [
+          "C"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 9,
+        "chords": [
+          "G"
+        ],
+        "supported": [
+          "C/major",
+          "D/major",
+          "E/natural_minor",
+          "G/major",
+          "A/natural_minor",
+          "B/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 10,
+        "chords": [
+          "Em"
+        ],
+        "supported": [
+          "C/major",
+          "D/major",
+          "E/natural_minor",
+          "G/major",
+          "A/natural_minor",
+          "B/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 11,
+        "chords": [
+          "C"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 12,
+        "chords": [
+          "G"
+        ],
+        "supported": [
+          "C/major",
+          "D/major",
+          "E/natural_minor",
+          "G/major",
+          "A/natural_minor",
+          "B/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 13,
+        "chords": [
+          "D7"
+        ],
+        "supported": [
+          "E/natural_minor",
+          "G/major"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 14,
+        "chords": [
+          "G"
+        ],
+        "supported": [
+          "C/major",
+          "D/major",
+          "E/natural_minor",
+          "G/major",
+          "A/natural_minor",
+          "B/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 15,
+        "chords": [
+          "C"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 16,
+        "chords": [
+          "F"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "F/major",
+          "G/natural_minor",
+          "A/natural_minor",
+          "Bb/major"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 17,
+        "chords": [
+          "G7"
+        ],
+        "supported": [
+          "C/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      },
+      {
+        "index": 18,
+        "chords": [
+          "C"
+        ],
+        "supported": [
+          "C/major",
+          "D/natural_minor",
+          "E/natural_minor",
+          "F/major",
+          "G/major",
+          "A/natural_minor"
+        ],
+        "best": null,
+        "status": "inconclusive"
+      }
+    ],
+    "regions": [
+      {
+        "start": 0,
+        "end": 4,
+        "center": "—",
+        "status": "inconclusive",
+        "concurrent": [
+          "C/major",
+          "A/natural_minor",
+          "D/natural_minor"
+        ]
+      },
+      {
+        "start": 4,
+        "end": 12,
+        "center": "C/major",
+        "status": "supported",
+        "concurrent": [
+          "A/natural_minor",
+          "E/natural_minor",
+          "G/major"
+        ]
+      },
+      {
+        "start": 12,
+        "end": 14,
+        "center": "—",
+        "status": "inconclusive",
+        "concurrent": [
+          "E/natural_minor",
+          "G/major",
+          "C/major"
+        ]
+      },
+      {
+        "start": 14,
+        "end": 16,
+        "center": "G/major",
+        "status": "supported",
+        "concurrent": [
+          "C/major",
+          "E/natural_minor",
+          "A/natural_minor"
+        ]
+      },
+      {
+        "start": 16,
+        "end": 19,
+        "center": "C/major",
+        "status": "supported",
+        "concurrent": [
+          "A/natural_minor",
+          "F/major",
+          "D/natural_minor"
+        ]
+      }
+    ],
+    "pivots": [
+      {
+        "frame_index": 14,
+        "centers": [
+          "C/major",
+          "G/major"
+        ],
+        "status": "pivot_candidate",
+        "evidence": [
+          "G"
+        ]
+      },
+      {
+        "frame_index": 15,
+        "centers": [
+          "G/major",
+          "C/major"
+        ],
+        "status": "pivot_candidate",
+        "evidence": [
+          "C"
+        ]
+      }
+    ],
+    "hierarchy": [
+      {
+        "name": "C/major",
+        "tonic_pc": 0,
+        "mode": "major",
+        "observed": 18,
+        "explained": 19,
+        "mismatched": 0,
+        "foreign": 0,
+        "total": 19,
+        "cadences": 4,
+        "closing_cadence": 1,
+        "score": 23,
+        "support": 0.9473684210526315,
+        "evidence": [
+          "I",
+          "vi",
+          "IV",
+          "V7",
+          "ii",
+          "V"
+        ]
+      },
+      {
+        "name": "A/natural_minor",
+        "tonic_pc": 9,
+        "mode": "natural_minor",
+        "observed": 18,
+        "explained": 19,
+        "mismatched": 0,
+        "foreign": 0,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 18,
+        "support": 0.9473684210526315,
+        "evidence": [
+          "bIII",
+          "i",
+          "bVI",
+          "bVII7",
+          "iv",
+          "bVII"
+        ]
+      },
+      {
+        "name": "G/major",
+        "tonic_pc": 7,
+        "mode": "major",
+        "observed": 13,
+        "explained": 17,
+        "mismatched": 4,
+        "foreign": 2,
+        "total": 19,
+        "cadences": 1,
+        "closing_cadence": 0,
+        "score": 14,
+        "support": 0.6842105263157895,
+        "evidence": [
+          "IV",
+          "ii",
+          "I",
+          "vi",
+          "V7"
+        ]
+      },
+      {
+        "name": "E/natural_minor",
+        "tonic_pc": 4,
+        "mode": "natural_minor",
+        "observed": 13,
+        "explained": 17,
+        "mismatched": 1,
+        "foreign": 2,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 13,
+        "support": 0.6842105263157895,
+        "evidence": [
+          "bVI",
+          "iv",
+          "bIII",
+          "i",
+          "bVII7"
+        ]
+      },
+      {
+        "name": "F/major",
+        "tonic_pc": 5,
+        "mode": "major",
+        "observed": 11,
+        "explained": 19,
+        "mismatched": 1,
+        "foreign": 0,
+        "total": 19,
+        "cadences": 1,
+        "closing_cadence": 0,
+        "score": 12,
+        "support": 0.5789473684210527,
+        "evidence": [
+          "V",
+          "iii",
+          "I",
+          "vi"
+        ]
+      },
+      {
+        "name": "D/natural_minor",
+        "tonic_pc": 2,
+        "mode": "natural_minor",
+        "observed": 11,
+        "explained": 19,
+        "mismatched": 2,
+        "foreign": 0,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 11,
+        "support": 0.5789473684210527,
+        "evidence": [
+          "bVII",
+          "v",
+          "bIII",
+          "i"
+        ]
+      },
+      {
+        "name": "B/natural_minor",
+        "tonic_pc": 11,
+        "mode": "natural_minor",
+        "observed": 4,
+        "explained": 11,
+        "mismatched": 6,
+        "foreign": 8,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 4,
+        "support": 0.21052631578947367,
+        "evidence": [
+          "bVI",
+          "iv"
+        ]
+      },
+      {
+        "name": "D/major",
+        "tonic_pc": 2,
+        "mode": "major",
+        "observed": 4,
+        "explained": 11,
+        "mismatched": 7,
+        "foreign": 8,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 4,
+        "support": 0.21052631578947367,
+        "evidence": [
+          "IV",
+          "ii"
+        ]
+      },
+      {
+        "name": "Bb/major",
+        "tonic_pc": 10,
+        "mode": "major",
+        "observed": 3,
+        "explained": 18,
+        "mismatched": 2,
+        "foreign": 1,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 3,
+        "support": 0.15789473684210525,
+        "evidence": [
+          "V",
+          "iii"
+        ]
+      },
+      {
+        "name": "G/natural_minor",
+        "tonic_pc": 7,
+        "mode": "natural_minor",
+        "observed": 3,
+        "explained": 18,
+        "mismatched": 8,
+        "foreign": 1,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 3,
+        "support": 0.15789473684210525,
+        "evidence": [
+          "bVII",
+          "v"
+        ]
+      },
+      {
+        "name": "Eb/major",
+        "tonic_pc": 3,
+        "mode": "major",
+        "observed": 0,
+        "explained": 16,
+        "mismatched": 1,
+        "foreign": 3,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "C/natural_minor",
+        "tonic_pc": 0,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 16,
+        "mismatched": 7,
+        "foreign": 3,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "Ab/major",
+        "tonic_pc": 8,
+        "mode": "major",
+        "observed": 0,
+        "explained": 15,
+        "mismatched": 0,
+        "foreign": 4,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "F/natural_minor",
+        "tonic_pc": 5,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 15,
+        "mismatched": 2,
+        "foreign": 4,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "Db/major",
+        "tonic_pc": 1,
+        "mode": "major",
+        "observed": 0,
+        "explained": 14,
+        "mismatched": 0,
+        "foreign": 5,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "Bb/natural_minor",
+        "tonic_pc": 10,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 14,
+        "mismatched": 0,
+        "foreign": 5,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "Eb/natural_minor",
+        "tonic_pc": 3,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 8,
+        "mismatched": 0,
+        "foreign": 11,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "F#/major",
+        "tonic_pc": 6,
+        "mode": "major",
+        "observed": 0,
+        "explained": 8,
+        "mismatched": 0,
+        "foreign": 11,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "F#/natural_minor",
+        "tonic_pc": 6,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 5,
+        "mismatched": 5,
+        "foreign": 14,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "A/major",
+        "tonic_pc": 9,
+        "mode": "major",
+        "observed": 0,
+        "explained": 5,
+        "mismatched": 5,
+        "foreign": 14,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "Ab/natural_minor",
+        "tonic_pc": 8,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 3,
+        "mismatched": 1,
+        "foreign": 16,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "B/major",
+        "tonic_pc": 11,
+        "mode": "major",
+        "observed": 0,
+        "explained": 3,
+        "mismatched": 1,
+        "foreign": 16,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "Db/natural_minor",
+        "tonic_pc": 1,
+        "mode": "natural_minor",
+        "observed": 0,
+        "explained": 3,
+        "mismatched": 3,
+        "foreign": 16,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      },
+      {
+        "name": "E/major",
+        "tonic_pc": 4,
+        "mode": "major",
+        "observed": 0,
+        "explained": 3,
+        "mismatched": 3,
+        "foreign": 16,
+        "total": 19,
+        "cadences": 0,
+        "closing_cadence": 0,
+        "score": 0,
+        "support": 0.0,
+        "evidence": []
+      }
+    ]
+  },
+  "junctions": [
+    {
+      "index": 14,
+      "chord": "G",
+      "readings": [
+        {
+          "center": "C/major",
+          "label": "V",
+          "function": "DOMINANT",
+          "status": "observed"
+        },
+        {
+          "center": "G/major",
+          "label": "I",
+          "function": "TONIC",
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "chord": "C",
+      "readings": [
+        {
+          "center": "G/major",
+          "label": "IV",
+          "function": "SUBDOMINANT",
+          "status": "observed"
+        },
+        {
+          "center": "C/major",
+          "label": "I",
+          "function": "TONIC",
+          "status": "observed"
+        }
+      ]
+    }
+  ],
+  "closing_cadence": true,
+  "unresolved_frames": [
+    0,
+    1,
+    2,
+    3,
+    12,
+    13
+  ]
+}

@@ -1,0 +1,689 @@
+{
+  "cases": [
+    {
+      "name": "cadentielle-majeur",
+      "description": "I – quarte et sixte sur sol – V, do majeur, résolution simultanée",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          }
+        ],
+        "figure": {
+          "label": "0:majeure/5 (basse G3)",
+          "bass": "G3",
+          "triad": {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          },
+          "root_pitches": [
+            "C4"
+          ],
+          "third_pitches": [
+            "E4"
+          ],
+          "written_fourth": "Pitch(letter='C', alter=0, octave=4)",
+          "written_sixth": "Pitch(letter='E', alter=0, octave=4)",
+          "doublings": {
+            "0": 1,
+            "4": 1,
+            "7": 1
+          }
+        }
+      },
+      "reading": {
+        "primary": "cadentielle",
+        "alternatives": [],
+        "ambiguous": false,
+        "bass": "G3",
+        "grid": "1",
+        "readings": [
+          {
+            "kind": "cadentielle",
+            "supported": true,
+            "evidence": [
+              "résolution locale 4→3 et 6→5 observée",
+              "basse enregistrée préservée vers la tranche suivante",
+              "accord fondamental sur la basse à la tranche suivante"
+            ],
+            "counterevidence": []
+          },
+          {
+            "kind": "de passage",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non conjointe en même direction de part et d'autre",
+              "basse constante avec une voisine : non-passante"
+            ]
+          },
+          {
+            "kind": "de pédale",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non constante avec les tranches voisines"
+            ]
+          },
+          {
+            "kind": "arpégiante",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "collections voisines distinctes de la triade de la figure",
+              "basse non déplacée entre les tranches"
+            ]
+          }
+        ],
+        "notes": [
+          "lecture unique supportée par les faits observés"
+        ]
+      },
+      "resolution": {
+        "kind": "simultanée",
+        "bass": "G3",
+        "fourth": "C4",
+        "sixth": "E4",
+        "fourth_to_third": true,
+        "sixth_to_fifth": true,
+        "bass_preserved": true,
+        "fourth_resolved_at": "2",
+        "sixth_resolved_at": "2",
+        "expected_third": "B3",
+        "expected_fifth": "D4",
+        "competing": [],
+        "notes": [],
+        "mode": "majeur"
+      },
+      "extra": [
+        "quarte écrite C4 → tierce attendue B3",
+        "sixte écrite E4 → quinte attendue D4",
+        "inventaire à grave constant : 2 groupe(s), C3×0, G3×1"
+      ]
+    },
+    {
+      "name": "cadentielle-mineur",
+      "description": "i – quarte et sixte sur sol – V (sensible haussée), do mineur",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 0,
+            "quality": "mineure",
+            "third_pc": 3,
+            "fifth_pc": 7
+          }
+        ],
+        "figure": {
+          "label": "0:mineure/5 (basse G3)",
+          "bass": "G3",
+          "triad": {
+            "root_pc": 0,
+            "quality": "mineure",
+            "third_pc": 3,
+            "fifth_pc": 7
+          },
+          "root_pitches": [
+            "C4"
+          ],
+          "third_pitches": [
+            "Eb4"
+          ],
+          "written_fourth": "Pitch(letter='C', alter=0, octave=4)",
+          "written_sixth": "Pitch(letter='E', alter=-1, octave=4)",
+          "doublings": {
+            "0": 1,
+            "3": 1,
+            "7": 1
+          }
+        }
+      },
+      "reading": {
+        "primary": "cadentielle",
+        "alternatives": [],
+        "ambiguous": false,
+        "bass": "G3",
+        "grid": "1",
+        "readings": [
+          {
+            "kind": "cadentielle",
+            "supported": true,
+            "evidence": [
+              "résolution locale 4→3 et 6→5 observée",
+              "basse enregistrée préservée vers la tranche suivante",
+              "accord fondamental sur la basse à la tranche suivante"
+            ],
+            "counterevidence": []
+          },
+          {
+            "kind": "de passage",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non conjointe en même direction de part et d'autre",
+              "basse constante avec une voisine : non-passante"
+            ]
+          },
+          {
+            "kind": "de pédale",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non constante avec les tranches voisines"
+            ]
+          },
+          {
+            "kind": "arpégiante",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "collections voisines distinctes de la triade de la figure",
+              "basse non déplacée entre les tranches"
+            ]
+          }
+        ],
+        "notes": [
+          "lecture unique supportée par les faits observés"
+        ]
+      },
+      "resolution": {
+        "kind": "simultanée",
+        "bass": "G3",
+        "fourth": "C4",
+        "sixth": "Eb4",
+        "fourth_to_third": true,
+        "sixth_to_fifth": true,
+        "bass_preserved": true,
+        "fourth_resolved_at": "2",
+        "sixth_resolved_at": "2",
+        "expected_third": "B3",
+        "expected_fifth": "D4",
+        "competing": [],
+        "notes": [
+          "sensible haussée attendue en tierce de la résolution (graphie, non imposée)"
+        ],
+        "mode": "mineur"
+      },
+      "extra": [
+        "sensible haussée attendue en tierce de la résolution (graphie, non imposée)"
+      ]
+    },
+    {
+      "name": "de-passage",
+      "description": "basse do–ré–mi, figure exacte en ré, pas écrit conjoint de part et d'autre",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 7,
+            "quality": "majeure",
+            "third_pc": 11,
+            "fifth_pc": 2
+          }
+        ],
+        "figure": {
+          "label": "7:majeure/5 (basse D3)",
+          "bass": "D3",
+          "triad": {
+            "root_pc": 7,
+            "quality": "majeure",
+            "third_pc": 11,
+            "fifth_pc": 2
+          },
+          "root_pitches": [
+            "G3"
+          ],
+          "third_pitches": [
+            "B3"
+          ],
+          "written_fourth": "Pitch(letter='G', alter=0, octave=3)",
+          "written_sixth": "Pitch(letter='B', alter=0, octave=3)",
+          "doublings": {
+            "2": 1,
+            "7": 1,
+            "11": 1
+          }
+        }
+      },
+      "reading": {
+        "primary": "de passage",
+        "alternatives": [],
+        "ambiguous": false,
+        "bass": "D3",
+        "grid": "1",
+        "readings": [
+          {
+            "kind": "cadentielle",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "résolution locale incomplète ou absente",
+              "basse non préservée",
+              "tranche suivante non fondamentale sur la basse"
+            ]
+          },
+          {
+            "kind": "de passage",
+            "supported": true,
+            "evidence": [
+              "basse en pas écrits conjoints (ascendante) à travers la figure"
+            ],
+            "counterevidence": []
+          },
+          {
+            "kind": "de pédale",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non constante avec les tranches voisines"
+            ]
+          },
+          {
+            "kind": "arpégiante",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "collections voisines distinctes de la triade de la figure"
+            ]
+          }
+        ],
+        "notes": [
+          "lecture unique supportée par les faits observés"
+        ]
+      },
+      "resolution": null,
+      "extra": [
+        "pas écrits de basse observés : do→ré puis ré→mi (même direction)"
+      ]
+    },
+    {
+      "name": "de-pedale",
+      "description": "I – IV 6/4 – I sur pédale grave de do, concurrence conservée",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 5,
+            "quality": "majeure",
+            "third_pc": 9,
+            "fifth_pc": 0
+          }
+        ],
+        "figure": {
+          "label": "5:majeure/5 (basse C3)",
+          "bass": "C3",
+          "triad": {
+            "root_pc": 5,
+            "quality": "majeure",
+            "third_pc": 9,
+            "fifth_pc": 0
+          },
+          "root_pitches": [
+            "F3"
+          ],
+          "third_pitches": [
+            "A3"
+          ],
+          "written_fourth": "Pitch(letter='F', alter=0, octave=3)",
+          "written_sixth": "Pitch(letter='A', alter=0, octave=3)",
+          "doublings": {
+            "0": 1,
+            "5": 1,
+            "9": 1
+          }
+        }
+      },
+      "reading": {
+        "primary": "de pédale",
+        "alternatives": [],
+        "ambiguous": false,
+        "bass": "C3",
+        "grid": "1",
+        "readings": [
+          {
+            "kind": "cadentielle",
+            "supported": false,
+            "evidence": [
+              "résolution locale 4→3 et 6→5 observée",
+              "basse enregistrée préservée vers la tranche suivante",
+              "accord fondamental sur la basse à la tranche suivante"
+            ],
+            "counterevidence": [
+              "retour de pédale observé : lecture cadentielle concurrente, non retenue seule"
+            ]
+          },
+          {
+            "kind": "de passage",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non conjointe en même direction de part et d'autre",
+              "basse constante avec une voisine : non-passante"
+            ]
+          },
+          {
+            "kind": "de pédale",
+            "supported": true,
+            "evidence": [
+              "basse enregistrée constante avec les tranches voisines",
+              "la figure s'élève au-dessus d'un appui grave déjà tenu"
+            ],
+            "counterevidence": []
+          },
+          {
+            "kind": "arpégiante",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "collections voisines distinctes de la triade de la figure",
+              "basse non déplacée entre les tranches"
+            ]
+          }
+        ],
+        "notes": [
+          "lecture unique supportée par les faits observés",
+          "retour de pédale : lecture concurrente de la résolution conservée"
+        ]
+      },
+      "resolution": {
+        "kind": "simultanée",
+        "bass": "C3",
+        "fourth": "F3",
+        "sixth": "A3",
+        "fourth_to_third": true,
+        "sixth_to_fifth": true,
+        "bass_preserved": true,
+        "fourth_resolved_at": "2",
+        "sixth_resolved_at": "2",
+        "expected_third": "E3",
+        "expected_fifth": "G3",
+        "competing": [
+          "retour de pédale observé sur C3 à 2"
+        ],
+        "notes": [
+          "lecture concurrente de retour de pédale conservée"
+        ],
+        "mode": "majeur"
+      },
+      "extra": [
+        "lecture concurrente : retour de pédale observable avec la résolution 4→3 / 6→5"
+      ]
+    },
+    {
+      "name": "arpégienne",
+      "description": "triade de do arpégée en basse (do–mi–sol–mi), figure sur sol",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          }
+        ],
+        "figure": {
+          "label": "0:majeure/5 (basse G3)",
+          "bass": "G3",
+          "triad": {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          },
+          "root_pitches": [
+            "C4"
+          ],
+          "third_pitches": [
+            "E4"
+          ],
+          "written_fourth": "Pitch(letter='C', alter=0, octave=4)",
+          "written_sixth": "Pitch(letter='E', alter=0, octave=4)",
+          "doublings": {
+            "0": 1,
+            "4": 1,
+            "7": 1
+          }
+        }
+      },
+      "reading": {
+        "primary": "arpégiante",
+        "alternatives": [],
+        "ambiguous": false,
+        "bass": "G3",
+        "grid": "2",
+        "readings": [
+          {
+            "kind": "cadentielle",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "résolution locale incomplète ou absente",
+              "basse non préservée",
+              "tranche suivante non fondamentale sur la basse"
+            ]
+          },
+          {
+            "kind": "de passage",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non conjointe en même direction de part et d'autre"
+            ]
+          },
+          {
+            "kind": "de pédale",
+            "supported": false,
+            "evidence": [],
+            "counterevidence": [
+              "basse non constante avec les tranches voisines"
+            ]
+          },
+          {
+            "kind": "arpégiante",
+            "supported": true,
+            "evidence": [
+              "même triade exacte de part et d'autre ; basse en membres de la triade",
+              "basses successives sur les membres de la triade"
+            ],
+            "counterevidence": []
+          }
+        ],
+        "notes": [
+          "lecture unique supportée par les faits observés"
+        ]
+      },
+      "resolution": null,
+      "extra": [
+        "segment arpégiant : 4 membres, six-quarte à ['2']"
+      ]
+    },
+    {
+      "name": "resolution-decalee",
+      "description": "sixte résolue d'abord, quarte une tranche plus tard",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          }
+        ],
+        "figure": {
+          "label": "0:majeure/5 (basse G3)",
+          "bass": "G3",
+          "triad": {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          },
+          "root_pitches": [
+            "C4"
+          ],
+          "third_pitches": [
+            "E4"
+          ],
+          "written_fourth": "Pitch(letter='C', alter=0, octave=4)",
+          "written_sixth": "Pitch(letter='E', alter=0, octave=4)",
+          "doublings": {
+            "0": 1,
+            "4": 1,
+            "7": 1
+          }
+        }
+      },
+      "reading": null,
+      "resolution": {
+        "kind": "décalée",
+        "bass": "G3",
+        "fourth": "C4",
+        "sixth": "E4",
+        "fourth_to_third": true,
+        "sixth_to_fifth": true,
+        "bass_preserved": true,
+        "fourth_resolved_at": "2",
+        "sixth_resolved_at": "1",
+        "expected_third": "B3",
+        "expected_fifth": "D4",
+        "competing": [],
+        "notes": [
+          "résolution décalée : quarte à 2, sixte à 1"
+        ],
+        "mode": "majeur"
+      },
+      "extra": [
+        "résolution décalée : quarte à 2, sixte à 1"
+      ]
+    },
+    {
+      "name": "ligne-de-basse",
+      "description": "doublure de do, tenue de sol, coupure observée avant la réattaque",
+      "figure": null,
+      "reading": null,
+      "resolution": null,
+      "extra": [
+        "1 doublure(s) grave",
+        "1 tenue(s) sur plusieurs tranches",
+        "1 interruption(s) de la ligne",
+        "doublures : [['C2', 'C3']]",
+        "tenues : [('G2', 2)]",
+        "interruptions : [('1', '3')]"
+      ]
+    },
+    {
+      "name": "lignes-correspondantes",
+      "description": "deux lignes de graves à motif identique, registres à l'octave",
+      "figure": null,
+      "reading": null,
+      "resolution": null,
+      "extra": [
+        "paires : 1 ; même motif True, octave True"
+      ]
+    },
+    {
+      "name": "graphies-et-lignes",
+      "description": "intervalles écrits de la figure, enharmonie conservée, ligne notée",
+      "figure": {
+        "is_exact": true,
+        "reasons": [
+          "figure triadique exacte 6/4"
+        ],
+        "extras": [],
+        "readings": [
+          {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          }
+        ],
+        "figure": {
+          "label": "0:majeure/5 (basse G3)",
+          "bass": "G3",
+          "triad": {
+            "root_pc": 0,
+            "quality": "majeure",
+            "third_pc": 4,
+            "fifth_pc": 7
+          },
+          "root_pitches": [
+            "C4"
+          ],
+          "third_pitches": [
+            "E4"
+          ],
+          "written_fourth": "Pitch(letter='C', alter=0, octave=4)",
+          "written_sixth": "Pitch(letter='E', alter=0, octave=4)",
+          "doublings": {
+            "0": 1,
+            "4": 1,
+            "7": 1
+          }
+        }
+      },
+      "reading": null,
+      "resolution": null,
+      "extra": [
+        "depuis la basse G3 : quarte juste → C4, sixte majeure → E4",
+        "enharmonie F#4/Gb4 distinguée : True",
+        "ligne notée voix supérieure : quarte juste → tierce majeure → seconde majeure"
+      ]
+    },
+    {
+      "name": "refus-motive",
+      "description": "tranche avec note étrangère : figure refusée, motif conservé",
+      "figure": {
+        "is_exact": false,
+        "reasons": [
+          "classes actives non triadiques exactes (premières trois non triadiques: [])"
+        ],
+        "extras": [
+          0,
+          2,
+          4,
+          7
+        ],
+        "readings": [],
+        "figure": null
+      },
+      "reading": null,
+      "resolution": null,
+      "extra": [
+        "classes actives non triadiques exactes (premières trois non triadiques: [])"
+      ]
+    }
+  ]
+}

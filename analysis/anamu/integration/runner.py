@@ -2,7 +2,7 @@
 
 Execution locale et reproductible :
 
-    python -m anamu.integration.runner [--out docs/preuves/c09_parcours_j1.json] [--seed N]
+    python -m anamu.integration.runner [--out analysis/.cache/c09_parcours_j1.json] [--seed N]
 
 Le parcours : import historique a pertes declarees -> projet -> intention ->
 verrouillage -> observation -> proposition -> adoption -> contre-cas (verrou
@@ -67,7 +67,7 @@ VOIX_HISTORIQUE: list[dict[str, Any]] = [
     {"id": "v1", "pitch": 60, "start": 0.0, "dur": 1.0, "channel": 4},
 ]
 
-RAPPORT_PAR_DEFAUT = Path("docs/preuves/c09_parcours_j1.json")
+RAPPORT_PAR_DEFAUT = Path("analysis/.cache/c09_parcours_j1.json")
 
 
 def executer_scenario(

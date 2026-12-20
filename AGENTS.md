@@ -1,8 +1,13 @@
 # AnaMu — consignes de travail
 
+## Base de reprise consolidée — 20 décembre 2026
+
+Lire [AVANCEMENT.md](AVANCEMENT.md) et le [bilan de reprise](analysis/recovery/README.md) avant de choisir une tâche. Les acquis D01–D13 sont dans [analysis/progress/HISTORIQUE.md](analysis/progress/HISTORIQUE.md) ; la collision de casse entre deux suivis racine a été supprimée. Réutiliser le moteur historique, les opérateurs récupérés, les contrats applicatifs et le stockage. Ne pas relancer une architecture générale, reconstruire le projet depuis un répertoire vide ni considérer les chantiers partiels comme inexistants. Les démonstrateurs explicitement marqués placeholders ne prouvent pas une opération musicale réelle.
+
+
 ## Mission et organisation
 
-Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune, bidirectionnelle, capable d'analyser, composer, critiquer, corriger et transformer la musique. Les cours obligatoires, optionnels et voisins pertinents restent dans le périmètre. La décision du 14 décembre 2026 est fixée dans [goal.md](goal.md) ; [architecture.md](architecture.md) et [avancement.md](avancement.md) guident les livraisons parallèles.
+Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune, bidirectionnelle, capable d'analyser, composer, critiquer, corriger et transformer la musique. Les cours obligatoires, optionnels et voisins pertinents restent dans le périmètre. La décision du 14 décembre 2026 est fixée dans [goal.md](goal.md) ; [architecture.md](architecture.md) et [AVANCEMENT.md](AVANCEMENT.md) guident les livraisons parallèles.
 
 Le projet contient trois ensembles de sources et un volet d’analyse indépendant :
 

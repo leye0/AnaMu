@@ -1,10 +1,17 @@
 # AnaMu — volet indépendant de mise en commun et d'analyse
 
+## Base récupérée — 20 décembre 2026
+
+Le [bilan de reprise](recovery/README.md) décrit la consolidation des branches. Le moteur `anamu_analysis` conserve ses lecteurs, ses concepts et ses parcours. Les opérateurs récupérés sont dans `anamu`, le prototype alternatif est isolé dans `anamu_pipeline`. Les appels de `anamu_analysis.application_bridge` exposent les données réelles du moteur sous les contrats applicatifs récupérés.
+
+Le suivi courant est [AVANCEMENT.md](../AVANCEMENT.md), les paliers historiques sont dans [progress/HISTORIQUE.md](progress/HISTORIQUE.md). Un seul fichier de suivi est présent à la racine ; aucun redémarrage ne doit assimiler « non chiffré » à « aucun existant ».
+
+
 Ce volet commence la réunion de **tous les cours et connaissances disponibles** pour analyser un morceau. Il lit les sources existantes sans modifier les fiches, leur site, leurs exemples ou les corpus. Son code, ses contrats et ses rapports sont séparés sous `analysis/`.
 
 ## Orientation du chantier
 
-Exploiter toute la matière académique disponible pour construire une intelligence musicale commune capable d'analyser, composer, critiquer, corriger et transformer. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées, sans quota de preuves ni de cas. Le noyau musical (représentations, relations, transformations, contraintes et critères d'évaluation) doit servir aux deux usages dès sa conception : l'analyse interprète une réalisation, la composition en propose et en évalue de nouvelles avec les mêmes connaissances. Les stratégies propres à chaque usage restent distinctes, sans duplication du savoir. La décision du 14 décembre 2026 ([goal.md](../goal.md)) ouvre le développement compositionnel incrémental et les réalisations originales nécessaires. Voir [architecture](../architecture.md) et [avancement](../avancement.md).
+Exploiter toute la matière académique disponible pour construire une intelligence musicale commune capable d'analyser, composer, critiquer, corriger et transformer. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées, sans quota de preuves ni de cas. Le noyau musical (représentations, relations, transformations, contraintes et critères d'évaluation) doit servir aux deux usages dès sa conception : l'analyse interprète une réalisation, la composition en propose et en évalue de nouvelles avec les mêmes connaissances. Les stratégies propres à chaque usage restent distinctes, sans duplication du savoir. La décision du 14 décembre 2026 ([goal.md](../goal.md)) ouvre le développement compositionnel incrémental et les réalisations originales nécessaires. Voir [architecture](../architecture.md) et [avancement](../AVANCEMENT.md).
 
 Les [concepts](knowledge/concepts.json), [assertions musicales](knowledge/mentions/), [contributions aux concepts](knowledge/material-knowledge-maps/links.json) et [sources des connaissances acquises](knowledge/source-provenance.json) conservent les apprentissages déjà rapprochés, leurs distinctions et leurs preuves. Le [contrat de raisonnement](architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md) sépare observations, connaissances et conclusions.
 

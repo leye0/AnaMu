@@ -68,3 +68,31 @@ def import_and_analyse(path: Path, *, profile: str = "unknown", repo: Path = REP
     if report["features"]["sha256"] != features["sha256"]:
         raise ValueError("MIDI source changed while importing and analysing")
     return ImportedAnalysis(MusicalDocument(payload=payload), conversion, report, tuple(missing))
+
+
+def source_sonorities(imported: ImportedAnalysis, *, alternatives: int = 6) -> list[dict]:
+    """Apply recovered sonority operators to historical key-down observations.
+
+    These are ranked collection readings, not certified chord functions, voices
+    or phrase boundaries. MIDI pitch spelling is not reconstructed.
+    """
+    from anamu.sonority.reading import lire_avec_alternatives
+    from .detectors import sonority_candidates
+
+    if not 1 <= alternatives <= 64:
+        raise ValueError('alternatives must be between 1 and 64')
+    features = imported.analysis['features']
+    notes = {note['id']: note for note in features['notes']}
+    result = []
+    for frame in sonority_candidates(features):
+        ids = frame['observed']['active_note_ids']
+        readings = lire_avec_alternatives([notes[uid]['midi_key'] for uid in ids], limit=alternatives)
+        result.append({
+            'span_ticks': frame['span_ticks'], 'note_ids': list(ids),
+            'coordinate_system': 'midi_ticks', 'ticks_per_quarter': features['ticks_per_quarter'],
+            'candidate_interpretations': [reading.to_dict() for reading in readings],
+            'limits': ['ranked collection readings, not certified harmonic functions',
+                       'key-release intervals are not acoustic durations',
+                       'no spelling, voice identity or phrase function inferred'],
+        })
+    return result

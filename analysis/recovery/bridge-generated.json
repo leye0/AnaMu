@@ -1,0 +1,36 @@
+{
+  "source": "/tmp/anamu-recovery-parcours/generated.mid",
+  "notes": 24,
+  "document_events": 24,
+  "persisted_events": 24,
+  "rejections": 0,
+  "limits": {
+    "notes_without_release": [],
+    "source_analysis_does_not_cover_later_document_edits": true,
+    "voice_identity": "unattributed; channel is source provenance only"
+  },
+  "conversion": {
+    "sens": "import",
+    "source": "generated.mid",
+    "entrees": 24,
+    "produits": 24,
+    "pertes": [
+      {
+        "champ": "tempos,time_signatures",
+        "raison": "metadonnees (tempo, mesure, systeme) non representables dans la couche evenements : TimeMap requis",
+        "cible": "document"
+      },
+      {
+        "champ": "voice",
+        "raison": "voix non inferee du canal MIDI (interdit par architecture.md)",
+        "cible": "evenement"
+      }
+    ],
+    "rejets": [],
+    "horloge": "score-qn",
+    "ticks_par_noire": 480,
+    "exact": true,
+    "pertes_declarees": true
+  },
+  "observations": 212
+}

@@ -1,0 +1,1105 @@
+{
+  "collections": [
+    {
+      "pcs": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "roots": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "transposition": 0
+    },
+    {
+      "pcs": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "roots": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "transposition": 1
+    },
+    {
+      "pcs": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "roots": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "transposition": 2
+    }
+  ],
+  "deferred_v": [
+    {
+      "deferred": false,
+      "guides": [
+        {
+          "alternatives": [],
+          "from_pc": 6,
+          "motion_semitones": 1,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [
+            11
+          ],
+          "from_pc": 9,
+          "motion_semitones": -2,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [],
+          "from_pc": 0,
+          "motion_semitones": -1,
+          "to_pc": 11
+        },
+        {
+          "alternatives": [],
+          "from_pc": 3,
+          "motion_semitones": -1,
+          "to_pc": 2
+        }
+      ],
+      "kind": "deferred_v",
+      "spelling": {
+        "label": "F#°7",
+        "notes": [
+          "F#",
+          "A",
+          "C",
+          "Eb"
+        ],
+        "pcs": [
+          6,
+          9,
+          0,
+          3
+        ],
+        "root": "F#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "steps": [
+        "F#°7",
+        "V@7"
+      ],
+      "target": "V@7",
+      "target_tonic_pc": 7
+    },
+    {
+      "deferred": true,
+      "guides": [
+        {
+          "alternatives": [],
+          "from_pc": 6,
+          "motion_semitones": 1,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [
+            11
+          ],
+          "from_pc": 9,
+          "motion_semitones": -2,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [],
+          "from_pc": 0,
+          "motion_semitones": -1,
+          "to_pc": 11
+        },
+        {
+          "alternatives": [],
+          "from_pc": 3,
+          "motion_semitones": -1,
+          "to_pc": 2
+        }
+      ],
+      "kind": "deferred_v",
+      "spelling": {
+        "label": "F#°7",
+        "notes": [
+          "F#",
+          "A",
+          "C",
+          "Eb"
+        ],
+        "pcs": [
+          6,
+          9,
+          0,
+          3
+        ],
+        "root": "F#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "steps": [
+        "F#°7",
+        "V6/4@7",
+        "V@7"
+      ],
+      "target": "V@7",
+      "target_tonic_pc": 7
+    },
+    {
+      "deferred": true,
+      "guides": [
+        {
+          "alternatives": [],
+          "from_pc": 6,
+          "motion_semitones": 1,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [
+            11
+          ],
+          "from_pc": 9,
+          "motion_semitones": -2,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [],
+          "from_pc": 0,
+          "motion_semitones": -1,
+          "to_pc": 11
+        },
+        {
+          "alternatives": [],
+          "from_pc": 3,
+          "motion_semitones": -1,
+          "to_pc": 2
+        }
+      ],
+      "kind": "deferred_v",
+      "spelling": {
+        "label": "F#°7",
+        "notes": [
+          "F#",
+          "A",
+          "C",
+          "Eb"
+        ],
+        "pcs": [
+          6,
+          9,
+          0,
+          3
+        ],
+        "root": "F#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "steps": [
+        "F#°7",
+        "ii6@2",
+        "V@7"
+      ],
+      "target": "V@7",
+      "target_tonic_pc": 7
+    },
+    {
+      "deferred": true,
+      "guides": [
+        {
+          "alternatives": [],
+          "from_pc": 6,
+          "motion_semitones": 1,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [
+            11
+          ],
+          "from_pc": 9,
+          "motion_semitones": -2,
+          "to_pc": 7
+        },
+        {
+          "alternatives": [],
+          "from_pc": 0,
+          "motion_semitones": -1,
+          "to_pc": 11
+        },
+        {
+          "alternatives": [],
+          "from_pc": 3,
+          "motion_semitones": -1,
+          "to_pc": 2
+        }
+      ],
+      "kind": "deferred_v",
+      "spelling": {
+        "label": "F#°7",
+        "notes": [
+          "F#",
+          "A",
+          "C",
+          "Eb"
+        ],
+        "pcs": [
+          6,
+          9,
+          0,
+          3
+        ],
+        "root": "F#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "steps": [
+        "F#°7",
+        "IV6@5",
+        "V@7"
+      ],
+      "target": "V@7",
+      "target_tonic_pc": 7
+    }
+  ],
+  "passage": [
+    {
+      "case": "voisinage autour de do",
+      "common_next": {
+        "count": 2,
+        "only_dim": [
+          1,
+          10
+        ],
+        "only_other": [
+          0
+        ],
+        "shared": [
+          4,
+          7
+        ]
+      },
+      "common_prev": {
+        "count": 2,
+        "only_dim": [
+          1,
+          10
+        ],
+        "only_other": [
+          0
+        ],
+        "shared": [
+          4,
+          7
+        ]
+      },
+      "common_prev_next": [
+        0,
+        4,
+        7
+      ],
+      "detail": "retour à l'accord précédent : diminuée de voisinage, tons communs tenus",
+      "notes": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "prev_equals_next": true,
+      "role": "neighbor"
+    },
+    {
+      "case": "passage do -> ré mineur",
+      "common_next": {
+        "count": 0,
+        "only_dim": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "only_other": [
+          2,
+          5,
+          9
+        ],
+        "shared": []
+      },
+      "common_prev": {
+        "count": 2,
+        "only_dim": [
+          1,
+          10
+        ],
+        "only_other": [
+          0
+        ],
+        "shared": [
+          4,
+          7
+        ]
+      },
+      "common_prev_next": [],
+      "detail": "relie deux accords différents : fonction de passage",
+      "notes": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "prev_equals_next": false,
+      "role": "passing"
+    },
+    {
+      "case": "passage avec un ton tenu",
+      "common_next": {
+        "count": 1,
+        "only_dim": [
+          1,
+          4,
+          10
+        ],
+        "only_other": [
+          2,
+          5
+        ],
+        "shared": [
+          7
+        ]
+      },
+      "common_prev": {
+        "count": 2,
+        "only_dim": [
+          1,
+          10
+        ],
+        "only_other": [
+          0
+        ],
+        "shared": [
+          4,
+          7
+        ]
+      },
+      "common_prev_next": [
+        7
+      ],
+      "detail": "relié aux deux voisins par des tons communs",
+      "notes": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "prev_equals_next": false,
+      "role": "common_tone"
+    }
+  ],
+  "reinterprets": [
+    {
+      "from": "C#°7",
+      "from_root_pc": 1,
+      "path": {
+        "deferred": false,
+        "guides": [
+          {
+            "alternatives": [],
+            "from_pc": 4,
+            "motion_semitones": 1,
+            "to_pc": 5
+          },
+          {
+            "alternatives": [
+              9
+            ],
+            "from_pc": 7,
+            "motion_semitones": -2,
+            "to_pc": 5
+          },
+          {
+            "alternatives": [],
+            "from_pc": 10,
+            "motion_semitones": -1,
+            "to_pc": 9
+          },
+          {
+            "alternatives": [],
+            "from_pc": 1,
+            "motion_semitones": -1,
+            "to_pc": 0
+          }
+        ],
+        "kind": "reinterpreted",
+        "spelling": {
+          "label": "E°7",
+          "notes": [
+            "E",
+            "G",
+            "Bb",
+            "Db"
+          ],
+          "pcs": [
+            4,
+            7,
+            10,
+            1
+          ],
+          "root": "E",
+          "spelling_score": 1,
+          "well_spelled": true
+        },
+        "steps": [
+          "E°7",
+          "I@5"
+        ],
+        "target": "I@5",
+        "target_tonic_pc": 5
+      },
+      "respelled": [
+        [
+          "C#",
+          "E"
+        ],
+        [
+          "E",
+          "G"
+        ],
+        [
+          "G",
+          "Bb"
+        ],
+        [
+          "Bb",
+          "Db"
+        ]
+      ],
+      "to": "E°7",
+      "to_root_pc": 4
+    },
+    {
+      "from": "C#°7",
+      "from_root_pc": 1,
+      "path": {
+        "deferred": false,
+        "guides": [
+          {
+            "alternatives": [],
+            "from_pc": 7,
+            "motion_semitones": 1,
+            "to_pc": 8
+          },
+          {
+            "alternatives": [
+              8
+            ],
+            "from_pc": 10,
+            "motion_semitones": 2,
+            "to_pc": 0
+          },
+          {
+            "alternatives": [],
+            "from_pc": 1,
+            "motion_semitones": -1,
+            "to_pc": 0
+          },
+          {
+            "alternatives": [],
+            "from_pc": 4,
+            "motion_semitones": -1,
+            "to_pc": 3
+          }
+        ],
+        "kind": "reinterpreted",
+        "spelling": {
+          "label": "G°7",
+          "notes": [
+            "G",
+            "Bb",
+            "Db",
+            "Fb"
+          ],
+          "pcs": [
+            7,
+            10,
+            1,
+            4
+          ],
+          "root": "G",
+          "spelling_score": 1,
+          "well_spelled": true
+        },
+        "steps": [
+          "G°7",
+          "I@8"
+        ],
+        "target": "I@8",
+        "target_tonic_pc": 8
+      },
+      "respelled": [
+        [
+          "C#",
+          "G"
+        ],
+        [
+          "E",
+          "Bb"
+        ],
+        [
+          "G",
+          "Db"
+        ],
+        [
+          "Bb",
+          "Fb"
+        ]
+      ],
+      "to": "G°7",
+      "to_root_pc": 7
+    },
+    {
+      "from": "C#°7",
+      "from_root_pc": 1,
+      "path": {
+        "deferred": false,
+        "guides": [
+          {
+            "alternatives": [],
+            "from_pc": 10,
+            "motion_semitones": 1,
+            "to_pc": 11
+          },
+          {
+            "alternatives": [
+              11
+            ],
+            "from_pc": 1,
+            "motion_semitones": 2,
+            "to_pc": 3
+          },
+          {
+            "alternatives": [],
+            "from_pc": 4,
+            "motion_semitones": -1,
+            "to_pc": 3
+          },
+          {
+            "alternatives": [],
+            "from_pc": 7,
+            "motion_semitones": -1,
+            "to_pc": 6
+          }
+        ],
+        "kind": "reinterpreted",
+        "spelling": {
+          "label": "A#°7",
+          "notes": [
+            "A#",
+            "C#",
+            "E",
+            "G"
+          ],
+          "pcs": [
+            10,
+            1,
+            4,
+            7
+          ],
+          "root": "A#",
+          "spelling_score": 1,
+          "well_spelled": true
+        },
+        "steps": [
+          "A#°7",
+          "I@11"
+        ],
+        "target": "I@11",
+        "target_tonic_pc": 11
+      },
+      "respelled": [
+        [
+          "C#",
+          "A#"
+        ],
+        [
+          "E",
+          "C#"
+        ],
+        [
+          "G",
+          "E"
+        ],
+        [
+          "Bb",
+          "G"
+        ]
+      ],
+      "to": "A#°7",
+      "to_root_pc": 10
+    }
+  ],
+  "spellings": [
+    {
+      "label": "C#°7",
+      "notes": [
+        "C#",
+        "E",
+        "G",
+        "Bb"
+      ],
+      "pcs": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "root": "C#",
+      "spelling_score": 1,
+      "well_spelled": true
+    },
+    {
+      "label": "E°7",
+      "notes": [
+        "E",
+        "G",
+        "Bb",
+        "Db"
+      ],
+      "pcs": [
+        4,
+        7,
+        10,
+        1
+      ],
+      "root": "E",
+      "spelling_score": 1,
+      "well_spelled": true
+    },
+    {
+      "label": "G°7",
+      "notes": [
+        "G",
+        "Bb",
+        "Db",
+        "Fb"
+      ],
+      "pcs": [
+        7,
+        10,
+        1,
+        4
+      ],
+      "root": "G",
+      "spelling_score": 1,
+      "well_spelled": true
+    },
+    {
+      "label": "A#°7",
+      "notes": [
+        "A#",
+        "C#",
+        "E",
+        "G"
+      ],
+      "pcs": [
+        10,
+        1,
+        4,
+        7
+      ],
+      "root": "A#",
+      "spelling_score": 1,
+      "well_spelled": true
+    }
+  ],
+  "targets": [
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "root_pc": 1
+      },
+      "roman": "vii°7@2",
+      "spelling": {
+        "label": "C#°7",
+        "notes": [
+          "C#",
+          "E",
+          "G",
+          "Bb"
+        ],
+        "pcs": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "root": "C#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "major",
+      "target_tonic_pc": 2
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "root_pc": 1
+      },
+      "roman": "vii°7/i@2",
+      "spelling": {
+        "label": "C#°7",
+        "notes": [
+          "C#",
+          "E",
+          "G",
+          "Bb"
+        ],
+        "pcs": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "root": "C#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "minor",
+      "target_tonic_pc": 2
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          4,
+          7,
+          10,
+          1
+        ],
+        "root_pc": 4
+      },
+      "roman": "vii°7@5",
+      "spelling": {
+        "label": "E°7",
+        "notes": [
+          "E",
+          "G",
+          "Bb",
+          "Db"
+        ],
+        "pcs": [
+          4,
+          7,
+          10,
+          1
+        ],
+        "root": "E",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "major",
+      "target_tonic_pc": 5
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          4,
+          7,
+          10,
+          1
+        ],
+        "root_pc": 4
+      },
+      "roman": "vii°7/i@5",
+      "spelling": {
+        "label": "E°7",
+        "notes": [
+          "E",
+          "G",
+          "Bb",
+          "Db"
+        ],
+        "pcs": [
+          4,
+          7,
+          10,
+          1
+        ],
+        "root": "E",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "minor",
+      "target_tonic_pc": 5
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          7,
+          10,
+          1,
+          4
+        ],
+        "root_pc": 7
+      },
+      "roman": "vii°7@8",
+      "spelling": {
+        "label": "G°7",
+        "notes": [
+          "G",
+          "Bb",
+          "Db",
+          "Fb"
+        ],
+        "pcs": [
+          7,
+          10,
+          1,
+          4
+        ],
+        "root": "G",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "major",
+      "target_tonic_pc": 8
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          7,
+          10,
+          1,
+          4
+        ],
+        "root_pc": 7
+      },
+      "roman": "vii°7/i@8",
+      "spelling": {
+        "label": "G°7",
+        "notes": [
+          "G",
+          "Bb",
+          "Db",
+          "Fb"
+        ],
+        "pcs": [
+          7,
+          10,
+          1,
+          4
+        ],
+        "root": "G",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "minor",
+      "target_tonic_pc": 8
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          10,
+          1,
+          4,
+          7
+        ],
+        "root_pc": 10
+      },
+      "roman": "vii°7@11",
+      "spelling": {
+        "label": "A#°7",
+        "notes": [
+          "A#",
+          "C#",
+          "E",
+          "G"
+        ],
+        "pcs": [
+          10,
+          1,
+          4,
+          7
+        ],
+        "root": "A#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "major",
+      "target_tonic_pc": 11
+    },
+    {
+      "reading": {
+        "collection": {
+          "pcs": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "roots": [
+            1,
+            4,
+            7,
+            10
+          ],
+          "transposition": 1
+        },
+        "notes": [
+          10,
+          1,
+          4,
+          7
+        ],
+        "root_pc": 10
+      },
+      "roman": "vii°7/i@11",
+      "spelling": {
+        "label": "A#°7",
+        "notes": [
+          "A#",
+          "C#",
+          "E",
+          "G"
+        ],
+        "pcs": [
+          10,
+          1,
+          4,
+          7
+        ],
+        "root": "A#",
+        "spelling_score": 1,
+        "well_spelled": true
+      },
+      "target_quality": "minor",
+      "target_tonic_pc": 11
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 # Volet indépendant d'analyse musicale
 
+## Reprise après consolidation — 20 décembre 2026
+
+Le [bilan de reprise](recovery/README.md) et [AVANCEMENT.md](../AVANCEMENT.md) recensent les capacités déjà présentes. `anamu_analysis` reste le moteur historique, `anamu` conserve les opérateurs et contrats récupérés, `anamu_pipeline` est un prototype séparé. Étendre les relations, lecteurs et évaluateurs existants ; ne pas réimplémenter une théorie déjà disponible. Les types concurrents restent à faire converger selon leurs contrats réels, sans les confondre par leur seul nom. Les anciennes variantes de planning sont archivées, pas actives.
+
+
 Décision explicite de Léon du 21 novembre 2026 : mettre en commun **tous les cours disponibles** et commencer ici un système d'analyse de morceau tenant compte de leurs connaissances. Le développement de ce volet est autorisé; les limitations documentaires des autres dossiers ne doivent pas être interprétées comme l'interdiction de ce chantier. La décision explicite du 14 décembre 2026 ([goal.md](../goal.md)) ouvre également la composition, par verticales bidirectionnelles.
 
 ## Priorité normative — développement bidirectionnel sur une connaissance commune (14 décembre 2026)
 
-La finalité est de transformer **l'intégralité de la matière musicale académique disponible** en connaissances mobilisables par AnaMu pour analyser des œuvres, et composer en réutilisant cette même intelligence. Le référentiel documentaire et le graphe sont des moyens, pas des livrables musicaux suffisants. L'analyse et la composition avancent ensemble, selon [architecture.md](../architecture.md) et [avancement.md](../avancement.md) ; la critique, la transformation et la révision réutilisent le même savoir.
+La finalité est de transformer **l'intégralité de la matière musicale académique disponible** en connaissances mobilisables par AnaMu pour analyser des œuvres, et composer en réutilisant cette même intelligence. Le référentiel documentaire et le graphe sont des moyens, pas des livrables musicaux suffisants. L'analyse et la composition avancent ensemble, selon [architecture.md](../architecture.md) et [AVANCEMENT.md](../AVANCEMENT.md) ; la critique, la transformation et la révision réutilisent le même savoir.
 
 - Travailler par ensembles cohérents d'apprentissages musicaux, en lisant les fiches complètes et les sources transversales pertinentes. Couvrir les contenus effectivement disponibles, pas les syllabi absents. Consolider les redondances entre sources tout en conservant les différences de cadre théorique et de contexte.
 - Pour chaque ensemble, transformer la matière en représentations musicales, observations, relations, procédures de raisonnement, conditions d'application et interprétations ; implémenter et intégrer les opérations pertinentes au moteur immédiatement, sans attendre une clôture documentaire globale. Un seul mécanisme paramétré peut réaliser plusieurs apprentissages.

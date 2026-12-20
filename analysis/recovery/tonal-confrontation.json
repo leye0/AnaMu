@@ -1,0 +1,1606 @@
+{
+  "cas": [
+    {
+      "cas_id": "CM-212",
+      "titre": "CM-212 — tonicisation ou région en sol (cas contrastés A et B)",
+      "sequences": [
+        {
+          "sequence_id": "CM-212-A",
+          "cas_id": "CM-212",
+          "titre": "CM-212 long, variante A — retour rapide à do",
+          "source_path": "analysis/examples/tonal-installation-execution.md",
+          "source_date": "2026-12-02",
+          "source_locator": "tableau des cinq comparaisons, lignes « CM-212 long, A » ; constats complémentaires dans analysis/examples/cadential-anchor-alignment-execution.md",
+          "transcription_note": "Seuls les accords nommés dans les rapports cités sont transcrits : la mineure septième (Am7), D7, G, C. Les accords intermédiaires de la variante ne sont pas nommés dans ces rapports et ne sont pas ajoutés.",
+          "evenements": [
+            {
+              "tick": 7680,
+              "symbole": "Am7",
+              "nom": "la mineure septième",
+              "lecture": "vi de do / ii de sol",
+              "note": "double lecture dans les deux variantes ; aucun pivot certain désigné",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "« la mineure septième aux ticks 7680 et 40320 reçoit respectivement les degrés vi de do et ii de sol, dans les deux variantes »"
+            },
+            {
+              "tick": null,
+              "symbole": "D7",
+              "nom": "D7",
+              "lecture": null,
+              "note": "D7–G attesté dans les deux variantes ; tick du D7 non daté dans les rapports",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "« les mêmes accords communs et D7–G ne suffisent pas à distinguer les deux parcours »"
+            },
+            {
+              "tick": 11520,
+              "symbole": "G",
+              "nom": "arrivée incomplète G",
+              "lecture": null,
+              "note": "arrivée vers sol ; quinte absente de l'observation",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« première arrivée incomplète G à 11520, puis retour C à 14400 »"
+            },
+            {
+              "tick": 14400,
+              "symbole": "C",
+              "nom": "retour C",
+              "lecture": null,
+              "note": "retour à do",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« première arrivée incomplète G à 11520, puis retour C à 14400 »"
+            },
+            {
+              "tick": 21120,
+              "symbole": "C",
+              "nom": "arrivée vers do",
+              "lecture": null,
+              "note": "",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "tableau « CM-212 long, A | sol majeur → do majeur | 3 (14400, 21120, 28800) »"
+            },
+            {
+              "tick": 28800,
+              "symbole": "C",
+              "nom": "arrivée vers do",
+              "lecture": null,
+              "note": "",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "tableau « CM-212 long, A | sol majeur → do majeur | 3 (14400, 21120, 28800) »"
+            }
+          ],
+          "symboles": [
+            "Am7",
+            "D7",
+            "G",
+            "C",
+            "C",
+            "C"
+          ],
+          "regions_observees": [
+            {
+              "start": 0,
+              "end": 1,
+              "label": "—",
+              "status": "inconclusive"
+            },
+            {
+              "start": 1,
+              "end": 2,
+              "label": "G/major",
+              "status": "supported"
+            },
+            {
+              "start": 2,
+              "end": 6,
+              "label": "—",
+              "status": "inconclusive"
+            }
+          ],
+          "jonctions": [],
+          "jonctions_retenues": [],
+          "confirmations": [
+            {
+              "centre": "G/major",
+              "start": 1,
+              "end": 2,
+              "status": "multi_scale",
+              "echelles": [
+                "frame",
+                "region",
+                "work"
+              ]
+            }
+          ],
+          "lectures_doubles": [
+            {
+              "symbole": "Am7",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "vi7",
+                "ii7"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "D7",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "V7/V",
+                "V7"
+              ],
+              "kind": "applied_dominant",
+              "kind_label": "jonction chromatique (dominante du centre d'arrivée)",
+              "is_pivot": false,
+              "certifie": false
+            },
+            {
+              "symbole": "G",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "V",
+                "I"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "C",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "I",
+                "IV"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "C",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "I",
+                "IV"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "C",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "I",
+                "IV"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            }
+          ],
+          "forme": {
+            "status": "no_data",
+            "region_boundaries": [],
+            "form_boundaries": [],
+            "matched": [],
+            "unbacked": [],
+            "unmatched_form": []
+          },
+          "frontieres_candidates": [
+            {
+              "tick": null,
+              "description": "séparation de bloc après les appuis répétés vers do (variante A)",
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "promue": false
+            }
+          ],
+          "etats": [
+            {
+              "constat_id": "cm212a-arrivee-sol",
+              "genre": "region",
+              "attendu": {
+                "depart": {
+                  "centre": "C/major",
+                  "libelle": "do majeur"
+                },
+                "cible": {
+                  "centre": "G/major",
+                  "libelle": "sol majeur"
+                },
+                "arrivees_ticks": [
+                  11520
+                ],
+                "nombre": 1,
+                "suite": "retour à do à 14400"
+              },
+              "etat": "accord",
+              "observe": {
+                "depart": "C/major",
+                "cible": "G/major",
+                "arrivees_ticks": [
+                  11520
+                ],
+                "tranche_depart": [
+                  "Am7",
+                  "D7"
+                ],
+                "tranche_cible": [
+                  "G"
+                ],
+                "depart_observe": {
+                  "status": "single_scale",
+                  "echelles": [
+                    "frame"
+                  ],
+                  "frame": "confirmed"
+                },
+                "cible_observee": {
+                  "status": "single_scale",
+                  "echelles": [
+                    "frame"
+                  ],
+                  "frame": "confirmed"
+                }
+              },
+              "detail": "pôles soutenus dans l'ordre documenté : C/major puis G/major ; arrivées [11520]",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "cm212a-retour-do",
+              "genre": "arrivee",
+              "attendu": {
+                "cible": "C/major",
+                "ticks": [
+                  14400
+                ]
+              },
+              "etat": "accord",
+              "observe": {
+                "ticks_documentes": [
+                  14400
+                ],
+                "ticks_transcrits": [
+                  14400
+                ],
+                "positions_rejetees": [
+                  3
+                ]
+              },
+              "detail": "arrivées transcrites aux ticks [14400] ; destinations documentées —",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            },
+            {
+              "constat_id": "cm212a-arrivees-do",
+              "genre": "region",
+              "attendu": {
+                "depart": {
+                  "centre": "G/major",
+                  "libelle": "sol majeur"
+                },
+                "cible": {
+                  "centre": "C/major",
+                  "libelle": "do majeur"
+                },
+                "arrivees_ticks": [
+                  14400,
+                  21120,
+                  28800
+                ],
+                "nombre": 3,
+                "suite": "répétition d'appuis, puis séparation de bloc"
+              },
+              "etat": "accord",
+              "observe": {
+                "depart": "G/major",
+                "cible": "C/major",
+                "arrivees_ticks": [
+                  14400,
+                  21120,
+                  28800
+                ],
+                "tranche_depart": [
+                  "Am7",
+                  "D7",
+                  "G"
+                ],
+                "tranche_cible": [
+                  "C",
+                  "C",
+                  "C"
+                ],
+                "depart_observe": {
+                  "status": "multi_scale",
+                  "echelles": [
+                    "frame",
+                    "window"
+                  ],
+                  "frame": "confirmed"
+                },
+                "cible_observee": {
+                  "status": "multi_scale",
+                  "echelles": [
+                    "frame",
+                    "window"
+                  ],
+                  "frame": "confirmed"
+                }
+              },
+              "detail": "pôles soutenus dans l'ordre documenté : G/major puis C/major ; arrivées [14400, 21120, 28800]",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "cm212a-appuis-repetes",
+              "genre": "appui_repete",
+              "attendu": {
+                "centre": "C/major",
+                "arrivees_ticks": [
+                  14400,
+                  21120,
+                  28800
+                ],
+                "echelle": "window"
+              },
+              "etat": "accord",
+              "observe": {
+                "centre": "C/major",
+                "tranche": [
+                  "C",
+                  "C",
+                  "C"
+                ],
+                "status": "multi_scale",
+                "echelles_confirmees": [
+                  "frame",
+                  "window"
+                ]
+              },
+              "detail": "appuis répétés observés à l'échelle window pour C/major sur ['C', 'C', 'C']",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "cm212a-separation-bloc",
+              "genre": "separation_de_bloc",
+              "attendu": {
+                "promue": false
+              },
+              "etat": "accord",
+              "observe": {
+                "promue": false,
+                "forme": "no_data"
+              },
+              "detail": "séparation de bloc conservée comme frontière candidate non promue ; aucune frontière de forme fabriquée (alignement no_data)",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            }
+          ]
+        },
+        {
+          "sequence_id": "CM-212-B",
+          "cas_id": "CM-212",
+          "titre": "CM-212 long, variante B — région de sol prolongée",
+          "source_path": "analysis/examples/tonal-installation-execution.md",
+          "source_date": "2026-12-02",
+          "source_locator": "tableau « CM-212 long, B | do majeur → sol majeur | 3 (44160, 51840, 61440) | appuis répétés ; pas de retour dans cette variante »",
+          "transcription_note": "Seuls les accords nommés dans les rapports cités sont transcrits : C, Am7, D7, G. Les accords intermédiaires de la variante ne sont pas nommés dans ces rapports et ne sont pas ajoutés.",
+          "evenements": [
+            {
+              "tick": 38400,
+              "symbole": "C",
+              "nom": "C (I/IV)",
+              "lecture": "I de do / IV de sol",
+              "note": "pivot compatible, jamais pivot certain",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-context-execution.md",
+              "source_locator": "« 38400–40320 C (I/IV) puis 40320–42240 Am7 (vi7/ii7) »"
+            },
+            {
+              "tick": 40320,
+              "symbole": "Am7",
+              "nom": "Am7 (vi7/ii7)",
+              "lecture": "vi7 de do / ii7 de sol",
+              "note": "pivot compatible, jamais pivot certain",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-context-execution.md",
+              "source_locator": "« 38400–40320 C (I/IV) puis 40320–42240 Am7 (vi7/ii7) »"
+            },
+            {
+              "tick": null,
+              "symbole": "D7",
+              "nom": "D7",
+              "lecture": null,
+              "note": "premier D7→G soutenu ; tick du D7 non daté dans les rapports",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-context-execution.md",
+              "source_locator": "« avant le premier D7→G soutenu »"
+            },
+            {
+              "tick": 44160,
+              "symbole": "G",
+              "nom": "arrivée G",
+              "lecture": null,
+              "note": "",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« trois arrivées G aux ticks 44160, 51840, 61440 »"
+            },
+            {
+              "tick": 51840,
+              "symbole": "G",
+              "nom": "arrivée G",
+              "lecture": null,
+              "note": "",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« trois arrivées G aux ticks 44160, 51840, 61440 »"
+            },
+            {
+              "tick": 61440,
+              "symbole": "G",
+              "nom": "arrivée G",
+              "lecture": null,
+              "note": "",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« trois arrivées G aux ticks 44160, 51840, 61440 »"
+            }
+          ],
+          "symboles": [
+            "C",
+            "Am7",
+            "D7",
+            "G",
+            "G",
+            "G"
+          ],
+          "regions_observees": [
+            {
+              "start": 0,
+              "end": 2,
+              "label": "—",
+              "status": "inconclusive"
+            },
+            {
+              "start": 2,
+              "end": 3,
+              "label": "G/major",
+              "status": "supported"
+            },
+            {
+              "start": 3,
+              "end": 6,
+              "label": "—",
+              "status": "inconclusive"
+            }
+          ],
+          "jonctions": [],
+          "jonctions_retenues": [],
+          "confirmations": [
+            {
+              "centre": "G/major",
+              "start": 2,
+              "end": 3,
+              "status": "multi_scale",
+              "echelles": [
+                "frame",
+                "region",
+                "work"
+              ]
+            }
+          ],
+          "lectures_doubles": [
+            {
+              "symbole": "C",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "I",
+                "IV"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "Am7",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "vi7",
+                "ii7"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "D7",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "V7/V",
+                "V7"
+              ],
+              "kind": "applied_dominant",
+              "kind_label": "jonction chromatique (dominante du centre d'arrivée)",
+              "is_pivot": false,
+              "certifie": false
+            },
+            {
+              "symbole": "G",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "V",
+                "I"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "G",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "V",
+                "I"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            },
+            {
+              "symbole": "G",
+              "depart": "C/major",
+              "cible": "G/major",
+              "libelles": [
+                "V",
+                "I"
+              ],
+              "kind": "common_chord",
+              "kind_label": "pivot commun (imbrication)",
+              "is_pivot": true,
+              "certifie": false
+            }
+          ],
+          "forme": {
+            "status": "no_data",
+            "region_boundaries": [],
+            "form_boundaries": [],
+            "matched": [],
+            "unbacked": [],
+            "unmatched_form": []
+          },
+          "frontieres_candidates": [
+            {
+              "tick": null,
+              "description": "séparation de bloc après les appuis répétés vers do (variante A)",
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "promue": false
+            }
+          ],
+          "etats": [
+            {
+              "constat_id": "cm212b-region",
+              "genre": "region",
+              "attendu": {
+                "depart": {
+                  "centre": "C/major",
+                  "libelle": "do majeur"
+                },
+                "cible": {
+                  "centre": "G/major",
+                  "libelle": "sol majeur"
+                },
+                "arrivees_ticks": [
+                  44160,
+                  51840,
+                  61440
+                ],
+                "nombre": 3,
+                "suite": "appuis répétés ; pas de retour dans cette variante"
+              },
+              "etat": "accord",
+              "observe": {
+                "depart": "C/major",
+                "cible": "G/major",
+                "arrivees_ticks": [
+                  44160,
+                  51840,
+                  61440
+                ],
+                "tranche_depart": [
+                  "C",
+                  "Am7",
+                  "D7"
+                ],
+                "tranche_cible": [
+                  "G",
+                  "G",
+                  "G"
+                ],
+                "depart_observe": {
+                  "status": "multi_scale",
+                  "echelles": [
+                    "frame",
+                    "window"
+                  ],
+                  "frame": "confirmed"
+                },
+                "cible_observee": {
+                  "status": "multi_scale",
+                  "echelles": [
+                    "frame",
+                    "window"
+                  ],
+                  "frame": "confirmed"
+                }
+              },
+              "detail": "pôles soutenus dans l'ordre documenté : C/major puis G/major ; arrivées [44160, 51840, 61440]",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "cm212b-appuis-repetes",
+              "genre": "appui_repete",
+              "attendu": {
+                "centre": "G/major",
+                "arrivees_ticks": [
+                  44160,
+                  51840,
+                  61440
+                ],
+                "echelle": "window"
+              },
+              "etat": "accord",
+              "observe": {
+                "centre": "G/major",
+                "tranche": [
+                  "G",
+                  "G",
+                  "G"
+                ],
+                "status": "multi_scale",
+                "echelles_confirmees": [
+                  "frame",
+                  "window"
+                ]
+              },
+              "detail": "appuis répétés observés à l'échelle window pour G/major sur ['G', 'G', 'G']",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "cm212b-pivots-compatibles",
+              "genre": "lecture_double",
+              "attendu": {
+                "symboles": [
+                  "C",
+                  "Am7"
+                ],
+                "attendus": [
+                  [
+                    "I",
+                    "IV"
+                  ],
+                  [
+                    "vi7",
+                    "ii7"
+                  ]
+                ],
+                "ticks": [
+                  38400,
+                  40320
+                ],
+                "suite": "avant le premier D7→G soutenu"
+              },
+              "etat": "accord",
+              "observe": {
+                "lectures": [
+                  {
+                    "symbole": "C",
+                    "depart": "C/major",
+                    "cible": "G/major",
+                    "libelles": [
+                      "I",
+                      "IV"
+                    ],
+                    "kind": "common_chord",
+                    "kind_label": "pivot commun (imbrication)",
+                    "is_pivot": true,
+                    "certifie": false
+                  },
+                  {
+                    "symbole": "Am7",
+                    "depart": "C/major",
+                    "cible": "G/major",
+                    "libelles": [
+                      "vi7",
+                      "ii7"
+                    ],
+                    "kind": "common_chord",
+                    "kind_label": "pivot commun (imbrication)",
+                    "is_pivot": true,
+                    "certifie": false
+                  }
+                ]
+              },
+              "detail": "lectures doubles observées : C I/IV, Am7 vi7/ii7 ; candidats structurels, non certifiés",
+              "source_path": "analysis/examples/tonal-context-execution.md"
+            },
+            {
+              "constat_id": "cm212b-support",
+              "genre": "etendue_support",
+              "attendu": {
+                "etendue": [
+                  44160,
+                  63360
+                ],
+                "frontiere_certifiee": false
+              },
+              "etat": "accord",
+              "observe": {
+                "etendue": [
+                  44160,
+                  63360
+                ],
+                "frontiere_certifiee": false
+              },
+              "detail": "étendue de support transcrite ; aucune frontière de région certifiée ni fabriquée à partir de l'étendue",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "cm212b-arrivee-pas-modulation",
+              "genre": "jonction",
+              "attendu": {
+                "certification": false
+              },
+              "etat": "accord",
+              "observe": {
+                "certifications": 0,
+                "jonctions_retenues": 0
+              },
+              "detail": "aucune modulation certifiée par arrivée ; les lectures restent descriptives et aucune certification n'est produite",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            },
+            {
+              "constat_id": "cm212b-pas-de-retour",
+              "genre": "continuite_non_etablie",
+              "attendu": {
+                "retour": false
+              },
+              "etat": "accord",
+              "observe": {
+                "retour_documente": false,
+                "retour_fabrique": false
+              },
+              "detail": "aucun retour documenté dans cette variante ; aucun retour fabriqué",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            }
+          ]
+        }
+      ],
+      "etats": [
+        {
+          "constat_id": "cm212-lecture-am7",
+          "genre": "lecture_double",
+          "attendu": {
+            "symbole": "Am7",
+            "attendus": [
+              "vi7",
+              "ii7"
+            ],
+            "ticks": [
+              7680,
+              40320
+            ],
+            "variantes": [
+              "A",
+              "B"
+            ]
+          },
+          "etat": "accord",
+          "observe": {
+            "symbole": "Am7",
+            "depart": "C/major",
+            "cible": "G/major",
+            "libelles": [
+              "vi7",
+              "ii7"
+            ],
+            "kind": "common_chord",
+            "kind_label": "pivot commun (imbrication)",
+            "is_pivot": true,
+            "certifie": false
+          },
+          "detail": "lecture double Am7 : vi7/ii7 (pivot commun (imbrication)) ; candidat structurel, non certifié",
+          "source_path": "analysis/examples/tonal-installation-execution.md"
+        },
+        {
+          "constat_id": "cm212-lecture-c",
+          "genre": "lecture_double",
+          "attendu": {
+            "symbole": "C",
+            "attendus": [
+              "I",
+              "IV"
+            ],
+            "ticks": null,
+            "variantes": [
+              "A",
+              "B"
+            ]
+          },
+          "etat": "accord",
+          "observe": {
+            "symbole": "C",
+            "depart": "C/major",
+            "cible": "G/major",
+            "libelles": [
+              "I",
+              "IV"
+            ],
+            "kind": "common_chord",
+            "kind_label": "pivot commun (imbrication)",
+            "is_pivot": true,
+            "certifie": false
+          },
+          "detail": "lecture double C : I/IV (pivot commun (imbrication)) ; candidat structurel, non certifié",
+          "source_path": "analysis/examples/tonal-installation-execution.md"
+        },
+        {
+          "constat_id": "cm212-aucun-pivot-certain",
+          "genre": "pivot_non_certifie",
+          "attendu": {
+            "certifie": false
+          },
+          "etat": "accord",
+          "observe": {
+            "certifie": false,
+            "certifications": 0
+          },
+          "detail": "les lectures doubles restent des candidats structurels ; aucune certification de pivot n'est produite, conformément au rapport",
+          "source_path": "analysis/examples/tonal-installation-execution.md"
+        },
+        {
+          "constat_id": "cm212-forme",
+          "genre": "forme",
+          "attendu": {
+            "forme_documentee": false
+          },
+          "etat": "accord",
+          "observe": {
+            "status": "no_data",
+            "region_boundaries": [],
+            "form_boundaries": [],
+            "matched": [],
+            "unbacked": [],
+            "unmatched_form": []
+          },
+          "detail": "forme non documentée : alignement no_data, aucune forme fabriquée",
+          "source_path": "analysis/examples/tonal-installation-execution.md"
+        }
+      ],
+      "separations_de_blocs": [
+        {
+          "tick": null,
+          "description": "séparation de bloc après les appuis répétés vers do (variante A)",
+          "source_path": "analysis/examples/tonal-installation-execution.md",
+          "source_locator": "« répétition d'appuis, puis séparation de bloc »",
+          "promue": false
+        }
+      ],
+      "forme_documentee": false
+    },
+    {
+      "cas_id": "MTE-1221",
+      "titre": "MTE-1221 — même touche fa dièse / sol bémol, passage do mineur → ré♭ majeur",
+      "sequences": [
+        {
+          "sequence_id": "MTE-1221-B",
+          "cas_id": "MTE-1221",
+          "titre": "MTE-1221, variante B — dominante de ré♭",
+          "source_path": "analysis/examples/tonal-installation-execution.md",
+          "source_date": "2026-12-02",
+          "source_locator": "tableau « MTE-1221, B | do mineur → ré♭ majeur | 2 (26880, 30720) »",
+          "transcription_note": "Seuls les accords nommés dans les rapports cités sont transcrits : A♭7 et D♭ (arrivée « sans quinte »). Aucun accord du côté do mineur n'est nommé dans ces rapports : la région de départ n'est pas rejouée.",
+          "evenements": [
+            {
+              "tick": null,
+              "symbole": "Ab7",
+              "nom": "A♭7",
+              "lecture": null,
+              "note": "accord avant l'arrivée ; les lectures allemandes et autres destinations restent distinctes",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« arrivée D♭ sans quinte à 26880 après A♭7 »"
+            },
+            {
+              "tick": 26880,
+              "symbole": "Db",
+              "nom": "arrivée D♭ sans quinte",
+              "lecture": null,
+              "note": "coquille fondamentale–tierce ; quinte omise de l'observation",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« arrivée D♭ sans quinte à 26880 après A♭7 »"
+            },
+            {
+              "tick": 30720,
+              "symbole": "Db",
+              "nom": "arrivée vers ré♭",
+              "lecture": null,
+              "note": "seconde arrivée vers ré♭",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "tableau « MTE-1221, B | do mineur → ré♭ majeur | 2 (26880, 30720) »"
+            }
+          ],
+          "symboles": [
+            "Ab7",
+            "Db",
+            "Db"
+          ],
+          "regions_observees": [
+            {
+              "start": 0,
+              "end": 3,
+              "label": "Db/major",
+              "status": "supported"
+            }
+          ],
+          "jonctions": [],
+          "jonctions_retenues": [],
+          "confirmations": [
+            {
+              "centre": "Db/major",
+              "start": 0,
+              "end": 3,
+              "status": "multi_scale",
+              "echelles": [
+                "frame",
+                "window",
+                "region",
+                "work"
+              ]
+            }
+          ],
+          "lectures_doubles": [
+            {
+              "symbole": "Ab7",
+              "depart": "C/natural_minor",
+              "cible": "Db/major",
+              "libelles": [
+                "bVI7",
+                "V7"
+              ],
+              "kind": "applied_dominant",
+              "kind_label": "jonction chromatique (dominante du centre d'arrivée)",
+              "is_pivot": false,
+              "certifie": false
+            }
+          ],
+          "forme": {
+            "status": "no_data",
+            "region_boundaries": [],
+            "form_boundaries": [],
+            "matched": [],
+            "unbacked": [],
+            "unmatched_form": []
+          },
+          "frontieres_candidates": [],
+          "etats": [
+            {
+              "constat_id": "mte-region",
+              "genre": "region",
+              "attendu": {
+                "depart": {
+                  "centre": "C/natural_minor",
+                  "libelle": "do mineur"
+                },
+                "cible": {
+                  "centre": "Db/major",
+                  "libelle": "ré♭ majeur"
+                },
+                "arrivees_ticks": [
+                  26880,
+                  30720
+                ],
+                "nombre": 2,
+                "suite": "appuis répétés"
+              },
+              "etat": "inconnu",
+              "observe": {
+                "depart": "C/natural_minor",
+                "cible": "Db/major",
+                "arrivees_ticks": [
+                  26880,
+                  30720
+                ],
+                "tranche_depart": [
+                  "Ab7"
+                ],
+                "tranche_cible": [
+                  "Db",
+                  "Db"
+                ],
+                "depart_observe": {
+                  "status": "absent",
+                  "echelles": [],
+                  "frame": "absent"
+                },
+                "cible_observee": {
+                  "status": "multi_scale",
+                  "echelles": [
+                    "frame",
+                    "window"
+                  ],
+                  "frame": "confirmed"
+                }
+              },
+              "detail": "le matériel nommé ne soutient pas C/natural_minor (aucun appui observé) ; région de départ non rejouable sans accord ajouté",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "mte-appuis-repetes",
+              "genre": "appui_repete",
+              "attendu": {
+                "centre": "Db/major",
+                "arrivees_ticks": [
+                  26880,
+                  30720
+                ],
+                "echelle": "window"
+              },
+              "etat": "accord",
+              "observe": {
+                "centre": "Db/major",
+                "tranche": [
+                  "Db",
+                  "Db"
+                ],
+                "status": "multi_scale",
+                "echelles_confirmees": [
+                  "frame",
+                  "window"
+                ]
+              },
+              "detail": "appuis répétés observés à l'échelle window pour Db/major sur ['Db', 'Db']",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "mte-sans-accord-commun",
+              "genre": "absence_accord_commun",
+              "attendu": {
+                "depart": "C/natural_minor",
+                "cible": "Db/major"
+              },
+              "etat": "accord",
+              "observe": {
+                "depart": "C/natural_minor",
+                "cible": "Db/major",
+                "lectures": [
+                  {
+                    "symbole": "Ab7",
+                    "depart": "C/natural_minor",
+                    "cible": "Db/major",
+                    "libelles": [
+                      "bVI7",
+                      "V7"
+                    ],
+                    "kind": "applied_dominant",
+                    "kind_label": "jonction chromatique (dominante du centre d'arrivée)",
+                    "is_pivot": false,
+                    "certifie": false
+                  },
+                  {
+                    "symbole": "Db",
+                    "depart": "C/natural_minor",
+                    "cible": "Db/major",
+                    "libelles": [
+                      "—",
+                      "I"
+                    ],
+                    "kind": "abrupt_entry",
+                    "kind_label": "juxtaposition (entrée abrupte)",
+                    "is_pivot": false,
+                    "certifie": false
+                  },
+                  {
+                    "symbole": "Db",
+                    "depart": "C/natural_minor",
+                    "cible": "Db/major",
+                    "libelles": [
+                      "—",
+                      "I"
+                    ],
+                    "kind": "abrupt_entry",
+                    "kind_label": "juxtaposition (entrée abrupte)",
+                    "is_pivot": false,
+                    "certifie": false
+                  }
+                ],
+                "accords_communs": []
+              },
+              "detail": "aucun accord commun exact entre C/natural_minor et Db/major ; aucun pivot diatonique fabriqué",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "mte-sans-jonction-chromatique",
+              "genre": "jonction",
+              "attendu": {
+                "depart": "C/natural_minor",
+                "cible": "Db/major",
+                "condition": "même cardinalité entre collections adjacentes",
+                "qualifiee": false
+              },
+              "etat": "accord",
+              "observe": {
+                "typage_retenu": null,
+                "jonctions_retenues": 0,
+                "candidats_non_retenus": []
+              },
+              "detail": "aucun typage de jonction retenu : les candidats du noyau restent non retenus conformément aux constats documentés ; aucune juxtaposition fabriquée",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "mte-arrivee-sans-quinte",
+              "genre": "coquille_quinte_omise",
+              "attendu": {
+                "tick": 26880,
+                "observation": "fondamentale–tierce, quinte absente"
+              },
+              "etat": "non_couvert",
+              "observe": {
+                "tick": 26880,
+                "observation": "fondamentale–tierce, quinte absente",
+                "quinte_ajoutee": false
+              },
+              "detail": "coquille fondamentale–tierce transcrite (quinte omise de l'observation, aucun événement de quinte ajouté) ; le noyau symbolique lit des qualités complètes : la quinte omise n'est pas représentable et reste non couverte",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            },
+            {
+              "constat_id": "mte-formule",
+              "genre": "formule",
+              "attendu": {
+                "formule_inventee": false
+              },
+              "etat": "accord",
+              "observe": {
+                "formule_inventee": false
+              },
+              "detail": "aucune formule de trois degrés fabriquée à partir de la paire",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            }
+          ]
+        }
+      ],
+      "etats": [],
+      "separations_de_blocs": [],
+      "forme_documentee": false
+    },
+    {
+      "cas_id": "OLART-234",
+      "titre": "OLART-234 — cadencer sans conclure (silence non conclusif)",
+      "sequences": [
+        {
+          "sequence_id": "OLART-234",
+          "cas_id": "OLART-234",
+          "titre": "OLART-234 — cadencer sans conclure",
+          "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+          "source_date": "2026-12-02",
+          "source_locator": "« cinq arrivées retrouvées aux ticks 2880, 5760, 12480, 15360, 19200 »",
+          "transcription_note": "Les arrivées sont nommées par leur destination (« ré mineur », « do mineur ») : les symboles Dm/Cm reprennent cette nomination, avec la coquille fondamentale–tierce (quinte omise) notée sans ajouter d'événement de quinte. Les événements 13920 et 14880 ne sont nommés que par leurs lectures communes : aucun symbole n'est ajouté. Le retour à 19200 est documenté hors du bloc, au-delà d'une rupture : il reste hors de la suite rejouée.",
+          "evenements": [
+            {
+              "tick": 2880,
+              "symbole": "Dm",
+              "nom": "arrivée ré mineur",
+              "lecture": null,
+              "note": "destination nommée « ré mineur » ; coquille fondamentale–tierce, quinte absente",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« cinq arrivées retrouvées aux ticks 2880, 5760, 12480, 15360, 19200 (ré mineur, ré mineur, ré mineur, do mineur, ré mineur) »"
+            },
+            {
+              "tick": 5760,
+              "symbole": "Dm",
+              "nom": "arrivée ré mineur",
+              "lecture": null,
+              "note": "destination nommée « ré mineur » ; coquille fondamentale–tierce, quinte absente",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« cinq arrivées retrouvées aux ticks 2880, 5760, 12480, 15360, 19200 (ré mineur, ré mineur, ré mineur, do mineur, ré mineur) »"
+            },
+            {
+              "tick": 12480,
+              "symbole": "Dm",
+              "nom": "arrivée ré mineur",
+              "lecture": null,
+              "note": "destination nommée « ré mineur » ; coquille fondamentale–tierce, quinte absente",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« cinq arrivées retrouvées aux ticks 2880, 5760, 12480, 15360, 19200 (ré mineur, ré mineur, ré mineur, do mineur, ré mineur) »"
+            },
+            {
+              "tick": 13920,
+              "symbole": null,
+              "nom": "IV de ré mineur / V de do mineur",
+              "lecture": "IV de ré mineur / V de do mineur",
+              "note": "lectures communes documentées ; le rapport ne nomme pas de symbole d'accord : aucun symbole n'est ajouté et l'événement n'est pas rejoué",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "« OLART-234 conserve les lectures communes de IV de ré mineur/V de do mineur (13920 et 14880) »"
+            },
+            {
+              "tick": 14880,
+              "symbole": null,
+              "nom": "IV de ré mineur / V de do mineur",
+              "lecture": "IV de ré mineur / V de do mineur",
+              "note": "lectures communes documentées ; le rapport ne nomme pas de symbole d'accord : aucun symbole n'est ajouté et l'événement n'est pas rejoué",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "« OLART-234 conserve les lectures communes de IV de ré mineur/V de do mineur (13920 et 14880) »"
+            },
+            {
+              "tick": 15360,
+              "symbole": "Cm",
+              "nom": "arrivée do mineur",
+              "lecture": null,
+              "note": "destination nommée « do mineur » ; coquille fondamentale–tierce, quinte absente",
+              "hors_bloc": false,
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md",
+              "source_locator": "« cinq arrivées retrouvées aux ticks 2880, 5760, 12480, 15360, 19200 (ré mineur, ré mineur, ré mineur, do mineur, ré mineur) »"
+            },
+            {
+              "tick": 19200,
+              "symbole": "Dm",
+              "nom": "retour ré mineur",
+              "lecture": null,
+              "note": "hors du bloc, au-delà d'une rupture ; continuité non établie ; un silence ne suffit pas à établir une juxtaposition",
+              "hors_bloc": true,
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "source_locator": "« suite à ré mineur à 19200 au-delà d'une rupture, continuité non établie » et « le retour à ré mineur hors du bloc »"
+            }
+          ],
+          "symboles": [
+            "Dm",
+            "Dm",
+            "Dm",
+            "Cm"
+          ],
+          "regions_observees": [
+            {
+              "start": 0,
+              "end": 3,
+              "label": "D/natural_minor",
+              "status": "supported"
+            },
+            {
+              "start": 3,
+              "end": 4,
+              "label": "C/natural_minor",
+              "status": "supported"
+            }
+          ],
+          "jonctions": [
+            {
+              "frontiere": 3,
+              "depart": "D/natural_minor",
+              "cible": "C/natural_minor",
+              "kind_noyau": "juxtaposition",
+              "retenue": false,
+              "motif": "juxtaposition non établie : la zone documente des lectures communes (IV de ré mineur / V de do mineur; IV de ré mineur / V de do mineur) dont les symboles ne sont pas nommés ; aucune juxtaposition fabriquée",
+              "libelles_pivot": [
+                "bvii",
+                "i"
+              ]
+            }
+          ],
+          "jonctions_retenues": [],
+          "confirmations": [
+            {
+              "centre": "D/natural_minor",
+              "start": 0,
+              "end": 3,
+              "status": "multi_scale",
+              "echelles": [
+                "frame",
+                "window",
+                "region",
+                "work"
+              ]
+            },
+            {
+              "centre": "C/natural_minor",
+              "start": 3,
+              "end": 4,
+              "status": "multi_scale",
+              "echelles": [
+                "frame",
+                "region"
+              ]
+            }
+          ],
+          "lectures_doubles": [],
+          "forme": {
+            "status": "no_data",
+            "region_boundaries": [],
+            "form_boundaries": [],
+            "matched": [],
+            "unbacked": [],
+            "unmatched_form": []
+          },
+          "frontieres_candidates": [
+            {
+              "tick": 19200,
+              "description": "rupture avant le retour à ré mineur (hors du bloc)",
+              "source_path": "analysis/examples/tonal-installation-execution.md",
+              "promue": false
+            }
+          ],
+          "etats": [
+            {
+              "constat_id": "olart-cinq-arrivees",
+              "genre": "arrivee",
+              "attendu": {
+                "cible": "arrivées authentiques compatibles",
+                "ticks": [
+                  2880,
+                  5760,
+                  12480,
+                  15360,
+                  19200
+                ],
+                "destinations": [
+                  "ré mineur",
+                  "ré mineur",
+                  "ré mineur",
+                  "do mineur",
+                  "ré mineur"
+                ]
+              },
+              "etat": "accord",
+              "observe": {
+                "ticks_documentes": [
+                  2880,
+                  5760,
+                  12480,
+                  15360,
+                  19200
+                ],
+                "ticks_transcrits": [
+                  2880,
+                  5760,
+                  12480,
+                  15360,
+                  19200
+                ],
+                "positions_rejetees": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "detail": "arrivées transcrites aux ticks [2880, 5760, 12480, 15360, 19200] ; destinations documentées ['ré mineur', 'ré mineur', 'ré mineur', 'do mineur', 'ré mineur']",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            },
+            {
+              "constat_id": "olart-region",
+              "genre": "region",
+              "attendu": {
+                "depart": {
+                  "centre": "D/natural_minor",
+                  "libelle": "ré mineur"
+                },
+                "cible": {
+                  "centre": "C/natural_minor",
+                  "libelle": "do mineur"
+                },
+                "arrivees_ticks": [
+                  15360
+                ],
+                "nombre": 1,
+                "suite": "suite à ré mineur à 19200 au-delà d'une rupture, continuité non établie"
+              },
+              "etat": "accord",
+              "observe": {
+                "depart": "D/natural_minor",
+                "cible": "C/natural_minor",
+                "arrivees_ticks": [
+                  15360
+                ],
+                "tranche_depart": [
+                  "Dm",
+                  "Dm",
+                  "Dm"
+                ],
+                "tranche_cible": [
+                  "Cm"
+                ],
+                "depart_observe": {
+                  "status": "multi_scale",
+                  "echelles": [
+                    "frame",
+                    "window"
+                  ],
+                  "frame": "confirmed"
+                },
+                "cible_observee": {
+                  "status": "single_scale",
+                  "echelles": [
+                    "frame"
+                  ],
+                  "frame": "confirmed"
+                }
+              },
+              "detail": "pôles soutenus dans l'ordre documenté : D/natural_minor puis C/natural_minor ; arrivées [15360]",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "olart-lectures-communes",
+              "genre": "lecture_double",
+              "attendu": {
+                "ticks": [
+                  13920,
+                  14880
+                ],
+                "lectures": [
+                  "IV de ré mineur",
+                  "V de do mineur"
+                ],
+                "symbole": null
+              },
+              "etat": "inconnu",
+              "observe": {
+                "symbole": null,
+                "lectures": [
+                  "IV de ré mineur",
+                  "V de do mineur"
+                ],
+                "ticks": [
+                  13920,
+                  14880
+                ]
+              },
+              "detail": "lectures transcrites sans symbole nommé dans les rapports cités ; non rejouable sans symbole ajouté ; aucune lecture double promue",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "olart-retour-hors-bloc",
+              "genre": "continuite_non_etablie",
+              "attendu": {
+                "tick": 19200,
+                "hors_bloc": true,
+                "continuite": false
+              },
+              "etat": "accord",
+              "observe": {
+                "tick": 19200,
+                "hors_bloc": true,
+                "continuite": false
+              },
+              "detail": "retour conservé hors du bloc, au-delà d'une rupture ; continuité non établie et non fabriquée",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "olart-silence",
+              "genre": "silence_non_conclusif",
+              "attendu": {
+                "juxtaposition_etablie": false
+              },
+              "etat": "accord",
+              "observe": {
+                "juxtapositions_etablies": 0,
+                "juxtapositions_fondees_sur_silence": 0,
+                "jonctions_retenues": []
+              },
+              "detail": "aucune juxtaposition établie : « un silence ne suffit pas à établir une juxtaposition » ; le retour hors du bloc n'est pas rejoué comme jonction",
+              "source_path": "analysis/examples/tonal-installation-execution.md"
+            },
+            {
+              "constat_id": "olart-sans-quinte",
+              "genre": "coquille_quinte_omise",
+              "attendu": {
+                "observation": "fondamentale–tierce, quinte absente",
+                "inventer_quinte": false
+              },
+              "etat": "non_couvert",
+              "observe": {
+                "tick": null,
+                "observation": "fondamentale–tierce, quinte absente",
+                "quinte_ajoutee": false
+              },
+              "detail": "coquille fondamentale–tierce transcrite (quinte omise de l'observation, aucun événement de quinte ajouté) ; le noyau symbolique lit des qualités complètes : la quinte omise n'est pas représentable et reste non couverte",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            },
+            {
+              "constat_id": "olart-approches-comparables",
+              "genre": "jonction",
+              "attendu": {
+                "certification": false
+              },
+              "etat": "accord",
+              "observe": {
+                "certifications": 0,
+                "jonctions_retenues": 0
+              },
+              "detail": "aucune modulation certifiée par arrivée ; les lectures restent descriptives et aucune certification n'est produite",
+              "source_path": "analysis/examples/cadential-anchor-alignment-execution.md"
+            }
+          ]
+        }
+      ],
+      "etats": [],
+      "separations_de_blocs": [
+        {
+          "tick": 19200,
+          "description": "rupture avant le retour à ré mineur (hors du bloc)",
+          "source_path": "analysis/examples/tonal-installation-execution.md",
+          "source_locator": "« suite à ré mineur à 19200 au-delà d'une rupture »",
+          "promue": false
+        }
+      ],
+      "forme_documentee": false
+    }
+  ],
+  "limites_non_couvertes": [
+    {
+      "nom": "perception",
+      "statut": "non_couvert",
+      "motif": "aucune écoute ni jugement perceptif dans le module pur ; la clôture perceptive n'est jamais déduite d'un appui"
+    },
+    {
+      "nom": "graphie",
+      "statut": "non_couvert",
+      "motif": "les rapports cités travaillent sur des collections de touches ; l'orthographe (fa♯/sol♭, enharmonie) n'est pas discriminée ici"
+    },
+    {
+      "nom": "rythme_harmonique",
+      "statut": "non_couvert",
+      "motif": "aucune durée d'accord ni trame rythmique n'est transcrite dans les séquences sourcées ; le rythme harmonique reste hors comparaison"
+    },
+    {
+      "nom": "validation_tradition_distincte",
+      "statut": "non_couvert",
+      "motif": "aucune validation historique ou stylistique des typages (imbrication / chromatique / juxtaposition) n'est couverte"
+    },
+    {
+      "nom": "extraction_midi_partition_worktree",
+      "statut": "non_couvert",
+      "motif": "les MIDI et partitions des cas sont absents du worktree ; aucune extraction n'y est exécutée et la quinte omise des observations n'est pas rejouable par le noyau symbolique"
+    }
+  ],
+  "compteurs": {
+    "cas": 3,
+    "sequences": 4,
+    "constats": 28,
+    "accord": 24,
+    "ecart": 0,
+    "non_couvert": 2,
+    "inconnu": 2,
+    "jonctions_retenues": 0,
+    "juxtapositions_etablies": 0
+  }
+}

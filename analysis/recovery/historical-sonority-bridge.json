@@ -1,0 +1,7687 @@
+{
+  "source_notes": 64,
+  "frames": [
+    {
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "note_ids": [
+        "track:1:event:5",
+        "track:2:event:5",
+        "track:3:event:5",
+        "track:4:event:5"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "maj6",
+            "bass_pc": 0,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj7",
+            "bass_pc": 0,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "halfdim7",
+            "bass_pc": 0,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "minmaj7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        1920,
+        3840
+      ],
+      "note_ids": [
+        "track:1:event:7",
+        "track:2:event:7",
+        "track:3:event:7",
+        "track:4:event:7"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "min",
+            "bass_pc": 5,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj6",
+            "bass_pc": 5,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "maj7",
+            "bass_pc": 5,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "halfdim7",
+            "bass_pc": 5,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "min7",
+            "bass_pc": 5,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "minmaj7",
+            "bass_pc": 5,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        3840,
+        5760
+      ],
+      "note_ids": [
+        "track:1:event:9",
+        "track:2:event:9",
+        "track:3:event:9",
+        "track:4:event:9"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "dom7",
+            "score": 1.05,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "dom7",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "dom7",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              10
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "maj",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "maj",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "maj",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            65
+          ],
+          "non_chord_tones": [
+            65
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "aug",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "aug",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "aug",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte augmentee"
+            ],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            65
+          ],
+          "non_chord_tones": [
+            65
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "dom7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "dom7",
+            "bass_pc": 7,
+            "bass_interval": 6,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (7)"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "dom7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              10
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "dim7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              6
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "dim7",
+            "bass_pc": 7,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (7)"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "dim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              9
+            ],
+            "missing_core": [
+              0,
+              6
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte diminuee"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "min6",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "min6",
+            "bass_pc": 7,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (7)"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "min6",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              9
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        5760,
+        7680
+      ],
+      "note_ids": [
+        "track:1:event:11",
+        "track:2:event:11",
+        "track:3:event:11",
+        "track:4:event:11"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "maj6",
+            "bass_pc": 0,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj7",
+            "bass_pc": 0,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "halfdim7",
+            "bass_pc": 0,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "minmaj7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        7680,
+        9600
+      ],
+      "note_ids": [
+        "track:1:event:13",
+        "track:2:event:13",
+        "track:3:event:13",
+        "track:4:event:13"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "dom7",
+            "score": 1.42,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "dom7",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "dom7",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7,
+              10
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "dim7",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              6
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "dim7",
+            "bass_pc": 8,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "dim7",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              9
+            ],
+            "missing_core": [
+              6
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte diminuee"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "min6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "min6",
+            "bass_pc": 8,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "min6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj",
+            "score": 0.89,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            66
+          ],
+          "non_chord_tones": [
+            66
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "dim",
+            "score": 0.79,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [
+              8
+            ],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "dim",
+            "bass_pc": 8,
+            "bass_interval": 8,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "dim",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              6
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [
+              8
+            ],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": true,
+          "foreign_notes": [
+            44
+          ],
+          "non_chord_tones": [
+            44
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "halfdim7",
+            "score": 0.52,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "halfdim7",
+            "bass_pc": 8,
+            "bass_interval": 8,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "halfdim7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              6
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        9600,
+        11520
+      ],
+      "note_ids": [
+        "track:1:event:15",
+        "track:2:event:15",
+        "track:3:event:15",
+        "track:4:event:15"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              43,
+              60,
+              63,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min",
+            "score": 1.29,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min",
+            "bass_pc": 7,
+            "bass_interval": 7,
+            "bass_member": "quinte",
+            "figure": "6/4",
+            "position": 2,
+            "independent_bass": false,
+            "label": "6/4"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              60,
+              63,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "maj6",
+            "bass_pc": 7,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              60,
+              63,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj7",
+            "bass_pc": 7,
+            "bass_interval": 11,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              60,
+              63,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "halfdim7",
+            "bass_pc": 7,
+            "bass_interval": 10,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              60,
+              63,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min7",
+            "score": 0.52,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min7",
+            "bass_pc": 7,
+            "bass_interval": 7,
+            "bass_member": "quinte",
+            "figure": "4/3",
+            "position": 2,
+            "independent_bass": false,
+            "label": "4/3"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              60,
+              63,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "minmaj7",
+            "score": 0.52,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "minmaj7",
+            "bass_pc": 7,
+            "bass_interval": 7,
+            "bass_member": "quinte",
+            "figure": "4/3",
+            "position": 2,
+            "independent_bass": false,
+            "label": "4/3"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        11520,
+        13440
+      ],
+      "note_ids": [
+        "track:1:event:17",
+        "track:2:event:17",
+        "track:3:event:17",
+        "track:4:event:17"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              43,
+              59,
+              62,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              2,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "maj",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "maj",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "maj",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              59,
+              62,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              2,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 4,
+            "quality": "min7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 4,
+            "quality": "min7",
+            "bass_pc": 7,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 4,
+            "quality": "min7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              7,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              59,
+              62,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              2,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "dom7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "dom7",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "dom7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              59,
+              62,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              2,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "maj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "maj7",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "maj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              59,
+              62,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              2,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "maj6",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              9
+            ],
+            "missing_shell": [
+              9
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "maj6",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "maj6",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [
+              9
+            ],
+            "missing_shell": [
+              9
+            ],
+            "missing_names": [
+              "sixte / septieme diminuee"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              59,
+              62,
+              67
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              2,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "aug",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "extras": [
+              7
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "aug",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "aug",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte augmentee"
+            ],
+            "extras": [
+              7
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            62
+          ],
+          "non_chord_tones": [
+            62
+          ]
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        13440,
+        15360
+      ],
+      "note_ids": [
+        "track:1:event:19",
+        "track:2:event:19",
+        "track:3:event:19",
+        "track:4:event:19"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              48,
+              60,
+              63,
+              67
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 19
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              60,
+              63,
+              67
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 19
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "maj6",
+            "bass_pc": 0,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              60,
+              63,
+              67
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 19
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj7",
+            "bass_pc": 0,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              60,
+              63,
+              67
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 19
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "halfdim7",
+            "bass_pc": 0,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              60,
+              63,
+              67
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 19
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              60,
+              63,
+              67
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 19
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "minmaj7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        17280,
+        19200
+      ],
+      "note_ids": [
+        "track:1:event:21",
+        "track:2:event:21",
+        "track:3:event:21",
+        "track:4:event:21"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "maj6",
+            "bass_pc": 0,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj7",
+            "bass_pc": 0,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "halfdim7",
+            "bass_pc": 0,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "minmaj7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        19200,
+        21120
+      ],
+      "note_ids": [
+        "track:1:event:23",
+        "track:2:event:23",
+        "track:3:event:23",
+        "track:4:event:23"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "min",
+            "bass_pc": 5,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj6",
+            "bass_pc": 5,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "maj7",
+            "bass_pc": 5,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "halfdim7",
+            "bass_pc": 5,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "min7",
+            "bass_pc": 5,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              41,
+              56,
+              65,
+              72
+            ],
+            "bass": 41,
+            "pitch_classes": [
+              0,
+              5,
+              8
+            ],
+            "doublings": [
+              5
+            ],
+            "span_semitones": 31
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "minmaj7",
+            "bass_pc": 5,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        21120,
+        23040
+      ],
+      "note_ids": [
+        "track:1:event:25",
+        "track:2:event:25",
+        "track:3:event:25",
+        "track:4:event:25"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "dom7",
+            "score": 1.05,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "dom7",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "dom7",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              10
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "maj",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "maj",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "maj",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            65
+          ],
+          "non_chord_tones": [
+            65
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 7,
+            "quality": "aug",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 7,
+            "quality": "aug",
+            "bass_pc": 7,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 7,
+            "quality": "aug",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte augmentee"
+            ],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            65
+          ],
+          "non_chord_tones": [
+            65
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "dom7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "dom7",
+            "bass_pc": 7,
+            "bass_interval": 6,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (7)"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "dom7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              10
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "dim7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              6
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "dim7",
+            "bass_pc": 7,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (7)"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "dim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              9
+            ],
+            "missing_core": [
+              0,
+              6
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte diminuee"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              43,
+              55,
+              65,
+              71
+            ],
+            "bass": 43,
+            "pitch_classes": [
+              5,
+              7,
+              11
+            ],
+            "doublings": [
+              7
+            ],
+            "span_semitones": 28
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "min6",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "min6",
+            "bass_pc": 7,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (7)"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "min6",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              9
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        23040,
+        24960
+      ],
+      "note_ids": [
+        "track:1:event:27",
+        "track:2:event:27",
+        "track:3:event:27",
+        "track:4:event:27"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "maj6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "maj6",
+            "bass_pc": 0,
+            "bass_interval": 9,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "maj6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj7",
+            "bass_pc": 0,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              7,
+              11
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "halfdim7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "halfdim7",
+            "bass_pc": 0,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "halfdim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              6,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "min7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "min7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "min7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              48,
+              55,
+              63,
+              72
+            ],
+            "bass": 48,
+            "pitch_classes": [
+              0,
+              3,
+              7
+            ],
+            "doublings": [
+              0
+            ],
+            "span_semitones": 24
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "minmaj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "minmaj7",
+            "bass_pc": 0,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "minmaj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        24960,
+        26880
+      ],
+      "note_ids": [
+        "track:1:event:29",
+        "track:2:event:29",
+        "track:3:event:29",
+        "track:4:event:29"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "dom7",
+            "score": 1.42,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "dom7",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "dom7",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7,
+              10
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "dim7",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              6
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "dim7",
+            "bass_pc": 8,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "dim7",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              9
+            ],
+            "missing_core": [
+              6
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte diminuee"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "min6",
+            "score": 0.95,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "min6",
+            "bass_pc": 8,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "min6",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              9
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj",
+            "score": 0.89,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            66
+          ],
+          "non_chord_tones": [
+            66
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "dim",
+            "score": 0.79,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [
+              8
+            ],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "dim",
+            "bass_pc": 8,
+            "bass_interval": 8,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "dim",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              6
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [
+              8
+            ],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": true,
+          "foreign_notes": [
+            44
+          ],
+          "non_chord_tones": [
+            44
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              51,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              3,
+              6,
+              8
+            ],
+            "doublings": [],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 0,
+            "quality": "halfdim7",
+            "score": 0.52,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 0,
+            "quality": "halfdim7",
+            "bass_pc": 8,
+            "bass_interval": 8,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 0,
+            "quality": "halfdim7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              3,
+              6
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        26880,
+        28800
+      ],
+      "note_ids": [
+        "track:1:event:31",
+        "track:2:event:31",
+        "track:3:event:31",
+        "track:4:event:31"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              49,
+              53,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5
+            ],
+            "doublings": [
+              1,
+              5
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "maj",
+            "score": 0.9367,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "maj",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "maj",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              53,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5
+            ],
+            "doublings": [
+              1,
+              5
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "aug",
+            "score": 0.9367,
+            "root_present": true,
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "aug",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "aug",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte augmentee"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              53,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5
+            ],
+            "doublings": [
+              1,
+              5
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 9,
+            "quality": "aug",
+            "score": 0.5967,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 9,
+            "quality": "aug",
+            "bass_pc": 1,
+            "bass_interval": 4,
+            "bass_member": "tierce",
+            "figure": "6",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6"
+          },
+          "completeness": {
+            "root": 9,
+            "quality": "aug",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              8
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              53,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5
+            ],
+            "doublings": [
+              1,
+              5
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 10,
+            "quality": "min",
+            "score": 0.5967,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 10,
+            "quality": "min",
+            "bass_pc": 1,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6"
+          },
+          "completeness": {
+            "root": 10,
+            "quality": "min",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              7
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              53,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5
+            ],
+            "doublings": [
+              1,
+              5
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 5,
+            "quality": "aug",
+            "score": 0.4067,
+            "root_present": true,
+            "missing_core": [
+              4
+            ],
+            "missing_shell": [
+              4
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 5,
+            "quality": "aug",
+            "bass_pc": 1,
+            "bass_interval": 8,
+            "bass_member": "quinte",
+            "figure": "6/4",
+            "position": 2,
+            "independent_bass": false,
+            "label": "6/4"
+          },
+          "completeness": {
+            "root": 5,
+            "quality": "aug",
+            "kind": "quinte seule",
+            "root_present": true,
+            "present_core": [
+              0,
+              8
+            ],
+            "missing_core": [
+              4
+            ],
+            "missing_shell": [
+              4
+            ],
+            "missing_names": [
+              "tierce majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": true,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              53,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5
+            ],
+            "doublings": [
+              1,
+              5
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "minmaj7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "minmaj7",
+            "bass_pc": 1,
+            "bass_interval": 11,
+            "bass_member": "septieme",
+            "figure": "4/2",
+            "position": 3,
+            "independent_bass": false,
+            "label": "4/2"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "minmaj7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              11
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        28800,
+        30720
+      ],
+      "note_ids": [
+        "track:1:event:33",
+        "track:2:event:33",
+        "track:3:event:33",
+        "track:4:event:33"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              44,
+              56,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              6,
+              8
+            ],
+            "doublings": [
+              8
+            ],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "dom7",
+            "score": 1.05,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "dom7",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "dom7",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              10
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              56,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              6,
+              8
+            ],
+            "doublings": [
+              8
+            ],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "maj",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "maj",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "maj",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              7
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte juste"
+            ],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            66
+          ],
+          "non_chord_tones": [
+            66
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              56,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              6,
+              8
+            ],
+            "doublings": [
+              8
+            ],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 8,
+            "quality": "aug",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "extras": [
+              10
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 8,
+            "quality": "aug",
+            "bass_pc": 8,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 8,
+            "quality": "aug",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte augmentee"
+            ],
+            "extras": [
+              10
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            66
+          ],
+          "non_chord_tones": [
+            66
+          ]
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              56,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              6,
+              8
+            ],
+            "doublings": [
+              8
+            ],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 2,
+            "quality": "dom7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 2,
+            "quality": "dom7",
+            "bass_pc": 8,
+            "bass_interval": 6,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 2,
+            "quality": "dom7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              4,
+              10
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              56,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              6,
+              8
+            ],
+            "doublings": [
+              8
+            ],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "dim7",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              6
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "dim7",
+            "bass_pc": 8,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "dim7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              9
+            ],
+            "missing_core": [
+              0,
+              6
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte diminuee"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              44,
+              56,
+              60,
+              66
+            ],
+            "bass": 44,
+            "pitch_classes": [
+              0,
+              6,
+              8
+            ],
+            "doublings": [
+              8
+            ],
+            "span_semitones": 22
+          },
+          "fundamental": {
+            "root": 3,
+            "quality": "min6",
+            "score": 0.34,
+            "root_present": false,
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 3,
+            "quality": "min6",
+            "bass_pc": 8,
+            "bass_interval": 5,
+            "bass_member": "etrangere",
+            "figure": "",
+            "position": -1,
+            "independent_bass": true,
+            "label": "basse etrangere (8)"
+          },
+          "completeness": {
+            "root": 3,
+            "quality": "min6",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              9
+            ],
+            "missing_core": [
+              0,
+              7
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale",
+              "quinte juste"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": true,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    },
+    {
+      "span_ticks": [
+        30720,
+        32640
+      ],
+      "note_ids": [
+        "track:1:event:35",
+        "track:2:event:35",
+        "track:3:event:35",
+        "track:4:event:35"
+      ],
+      "coordinate_system": "midi_ticks",
+      "ticks_per_quarter": 480,
+      "candidate_interpretations": [
+        {
+          "sonority": {
+            "keys": [
+              49,
+              56,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5,
+              8
+            ],
+            "doublings": [
+              1
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "maj",
+            "score": 1.39,
+            "root_present": true,
+            "missing_core": [],
+            "missing_shell": [],
+            "extras": [],
+            "shell_complete": true,
+            "core_complete": true,
+            "rootless": false,
+            "incomplete": false,
+            "shell": false,
+            "exact": true
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "maj",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "maj",
+            "kind": "complet",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [],
+            "missing_shell": [],
+            "missing_names": [],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": true
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              56,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5,
+              8
+            ],
+            "doublings": [
+              1
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 10,
+            "quality": "min7",
+            "score": 0.71,
+            "root_present": false,
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": true,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 10,
+            "quality": "min7",
+            "bass_pc": 1,
+            "bass_interval": 3,
+            "bass_member": "tierce",
+            "figure": "6/5",
+            "position": 1,
+            "independent_bass": false,
+            "label": "6/5"
+          },
+          "completeness": {
+            "root": 10,
+            "quality": "min7",
+            "kind": "sans fondamentale",
+            "root_present": false,
+            "present_core": [
+              3,
+              7,
+              10
+            ],
+            "missing_core": [
+              0
+            ],
+            "missing_shell": [
+              0
+            ],
+            "missing_names": [
+              "fondamentale"
+            ],
+            "extras": [],
+            "rootless": true,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              56,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5,
+              8
+            ],
+            "doublings": [
+              1
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "dom7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "dom7",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "dom7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [
+              10
+            ],
+            "missing_shell": [
+              10
+            ],
+            "missing_names": [
+              "septieme mineure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              56,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5,
+              8
+            ],
+            "doublings": [
+              1
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "maj7",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "maj7",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "maj7",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [
+              11
+            ],
+            "missing_shell": [
+              11
+            ],
+            "missing_names": [
+              "septieme majeure"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              56,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5,
+              8
+            ],
+            "doublings": [
+              1
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "maj6",
+            "score": 0.62,
+            "root_present": true,
+            "missing_core": [
+              9
+            ],
+            "missing_shell": [
+              9
+            ],
+            "extras": [],
+            "shell_complete": false,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": false,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "maj6",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "7",
+            "position": 0,
+            "independent_bass": false,
+            "label": "7"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "maj6",
+            "kind": "coquille partielle",
+            "root_present": true,
+            "present_core": [
+              0,
+              4,
+              7
+            ],
+            "missing_core": [
+              9
+            ],
+            "missing_shell": [
+              9
+            ],
+            "missing_names": [
+              "sixte / septieme diminuee"
+            ],
+            "extras": [],
+            "rootless": false,
+            "shell": false,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [],
+          "non_chord_tones": []
+        },
+        {
+          "sonority": {
+            "keys": [
+              49,
+              56,
+              61,
+              65
+            ],
+            "bass": 49,
+            "pitch_classes": [
+              1,
+              5,
+              8
+            ],
+            "doublings": [
+              1
+            ],
+            "span_semitones": 16
+          },
+          "fundamental": {
+            "root": 1,
+            "quality": "aug",
+            "score": 0.4367,
+            "root_present": true,
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "extras": [
+              7
+            ],
+            "shell_complete": true,
+            "core_complete": false,
+            "rootless": false,
+            "incomplete": true,
+            "shell": true,
+            "exact": false
+          },
+          "inversion": {
+            "root": 1,
+            "quality": "aug",
+            "bass_pc": 1,
+            "bass_interval": 0,
+            "bass_member": "fondamentale",
+            "figure": "",
+            "position": 0,
+            "independent_bass": false,
+            "label": "fondamentale"
+          },
+          "completeness": {
+            "root": 1,
+            "quality": "aug",
+            "kind": "coquille",
+            "root_present": true,
+            "present_core": [
+              0,
+              4
+            ],
+            "missing_core": [
+              8
+            ],
+            "missing_shell": [],
+            "missing_names": [
+              "quinte augmentee"
+            ],
+            "extras": [
+              7
+            ],
+            "rootless": false,
+            "shell": true,
+            "power": false,
+            "complete": false
+          },
+          "foreign_bass": false,
+          "foreign_notes": [
+            56
+          ],
+          "non_chord_tones": [
+            56
+          ]
+        }
+      ],
+      "limits": [
+        "ranked collection readings, not certified harmonic functions",
+        "key-release intervals are not acoustic durations",
+        "no spelling, voice identity or phrase function inferred"
+      ]
+    }
+  ],
+  "guide_resolution": {
+    "source": {
+      "root_pc": 7,
+      "quality": "dom7",
+      "third_pc": 11,
+      "seventh_pc": 5,
+      "interval": 6,
+      "is_tritone": true
+    },
+    "target_root_pc": 0,
+    "target_quality": "maj",
+    "third_path": [
+      11,
+      0
+    ],
+    "seventh_path": [
+      5,
+      4
+    ],
+    "motion": "inward",
+    "notes": [
+      "triton résolu vers l'intérieur (tierce -> fondamentale, septième -> tierce)",
+      "cible sans septième : arrivées sur fondamentale et tierce"
+    ]
+  }
+}

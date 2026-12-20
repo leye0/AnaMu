@@ -1,5 +1,12 @@
 # AnaMu — intelligence musicale pour l'analyse et la composition
 
+## Base consolidée — 20 décembre 2026
+
+Le moteur historique et les apports utiles des branches sont réunis dans cette base. Le [suivi courant](AVANCEMENT.md) décrit les neuf chantiers et leurs lacunes ; le [suivi historique](analysis/progress/HISTORIQUE.md) conserve les acquis par domaine. Le [bilan de reprise](analysis/recovery/README.md) donne les composants récupérés et les parcours réellement exécutés.
+
+Installation : `python -m pip install -e "./analysis[audio]"`. La CLI principale reste `anamu-analyze`. Le prototype alternatif est accessible par `anamu-prototype` ; il ne remplace pas le moteur historique. Les contrats applicatifs sont importables en Python ; aucun serveur HTTP complet n’est annoncé.
+
+
 AnaMu rassemble les connaissances de programmes universitaires de composition pour développer des compétences d'analyse musicale et comprendre comment employer ces connaissances en composition. Les programmes et cours servent de sources; leurs crédits ne sont pas un parcours étudiant à reproduire.
 
 ## Contenu du projet
@@ -20,7 +27,7 @@ Le [volet `analysis/`](analysis/README.md) met en commun tous les cours et sourc
 
 ## Travail courant
 
-La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres et réutiliser simultanément cette même intelligence pour composer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La décision du 14 décembre 2026 ([goal.md](goal.md)) ouvre le développement bidirectionnel incrémental ; [architecture.md](architecture.md) et [avancement.md](avancement.md) organisent la reprise par neuf chantiers.
+La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres et réutiliser simultanément cette même intelligence pour composer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La décision du 14 décembre 2026 ([goal.md](goal.md)) ouvre le développement bidirectionnel incrémental ; [architecture.md](architecture.md) et [AVANCEMENT.md](AVANCEMENT.md) organisent la reprise par neuf chantiers.
 
 Les fiches, exemples et corpus servent de matière et de cas de confrontation. Le travail pédagogique complémentaire suit les [procédures](docs/course-material-collection.md) et le [référentiel de compétences](docs/todo-university-coverage.md). Une fiche ou un exemple n'atteste ni un syllabus complet ni une capacité du moteur. Les lacunes restent explicites ; les recherches closes ne sont pas relancées sans preuve nouvelle.
 

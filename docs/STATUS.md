@@ -1,5 +1,12 @@
 # AnaMu — état opérationnel de référence
 
+## Consolidation logicielle — 20 décembre 2026
+
+Les compteurs académiques ci-dessous conservent leur date et leur portée. Ils ne sont pas recalculés à partir du nombre de modules. L’état logiciel courant est décrit par le [bilan de reprise](../analysis/recovery/README.md) et le [suivi des neuf chantiers](../AVANCEMENT.md). Les acquis historiques sont conservés [séparément](../analysis/progress/HISTORIQUE.md).
+
+La consolidation récupère les opérateurs récents, les contrats applicatifs et SQLite, les grilles locales et la microtonalité. Les parcours exécutés et leurs limites sont consignés ; ni l’ensemble du moteur musical ni la couverture académique complète ne sont déclarés achevés.
+
+
 État documentaire de référence au **21 novembre 2026**, orientation du moteur actualisée le 29 novembre 2026. Ce document présente les capacités et les manques actuels; l'historique des étapes est dans Git et les preuves sont dans les fiches, registres et manifestes.
 
 ## Structure et travail courant

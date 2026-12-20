@@ -1,4 +1,4 @@
-> Archive du 19 décembre 2026, conservée pour provenance. Ce bilan décrit une ancienne branche ; le suivi courant est [AVANCEMENT.md](../../../AVANCEMENT.md) et l’état consolidé est décrit dans [la reprise](../README.md). Les anciens chemins et pourcentages ne définissent pas le travail restant.
+> Archive du 19 décembre 2026, conservée pour provenance. Ce bilan décrit une ancienne branche ; le suivi courant est [AVANCEMENT.md](../../../../AVANCEMENT.md) et l’état consolidé est décrit dans [la reprise](../../README.md). Les anciens chemins et pourcentages ne définissent pas le travail restant.
 
 # Bilan de consolidation — chantier 01 : Sonorités, fondamentales, renversements et accords incomplets
 
