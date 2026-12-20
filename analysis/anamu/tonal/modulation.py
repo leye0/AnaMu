@@ -818,23 +818,14 @@ THREE_JUNCTION_TYPES: tuple[str, ...] = (
     JUXTAPOSITION,
 )
 
-#: Types de pivot définis dans ce module.
-_PIVOT_KINDS: tuple[str, ...] = (
-    COMMON_CHORD,
-    PARTIAL_PIVOT,
-    APPLIED_DOMINANT,
-    ABRUPT_ENTRY,
-    SOURCE_ONLY,
-    INDETERMINATE,
-)
+#: Types de pivot définis dans ce module (dérivés de `_KIND_LABELS` pour que
+#: la table de statuts couvre tout type défini, sans omission possible).
+_PIVOT_KINDS: tuple[str, ...] = tuple(_KIND_LABELS)
 
-#: Types de jonction définis dans ce module.
-_JUNCTION_KINDS: tuple[str, ...] = (
-    IMBRICATION,
-    CHROMATIC_JUNCTION,
-    JUXTAPOSITION,
-    UNDETERMINED_JUNCTION,
-)
+#: Types de jonction définis dans ce module (dérivés de `_JUNCTION_LABELS` :
+#: imbrication, jonction chromatique, juxtaposition, jonction enharmonique,
+#: jonction indéterminée — aucun type défini ne peut manquer à la table).
+_JUNCTION_KINDS: tuple[str, ...] = tuple(_JUNCTION_LABELS)
 
 #: Statut épistémique de chaque type de pivot défini : vocabulaire historique
 #: des trois types du pivotement, certification historique non établie,
