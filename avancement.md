@@ -22,7 +22,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 07 | Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) | En cours | **80 %** | agent 07 | Brief hérité **H07** ; `src/anamu/sixfour/` + 53 tests unitaires verts localement ; parcours `python -m anamu.sixfour` (10 cas). Voir détail ci-dessous. Blocage : corpus/moteur historique absents du workspace. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif (brief livré : **mineur naturel, harmonique, mélodique et inflexions de degrés**) | En cours | **80 %** | agent 08 | Socle C08 API livré sur `main` (précédent) ; **H08** livré ce tour : `src/anamu/minor/` + 64 tests verts — voir détail ci-dessous. |
-| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`src/anamu/tonal/borrowing.py`, 35 tests) ; reste parcours d'exemple + confrontation partition. |
+| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`analysis/anamu/tonal/borrowing.py`, 35 tests) + parcours d'exemple `--borrowings` livré (`analysis/anamu/tonal/example.py`, 13 tests dont mode emprunts) ; reste confrontation partition. |
 | 10 | Septièmes diminuées, symétrie, note commune et réinterprétation (brief hérité **H10**) | Terminé | **80 %** | agent 10 | Voir détail ci-dessous ; `src/anamu/diminished/` + 73 tests unitaires verts (suite complète 625 verts), `ruff` propre, `python -m anamu.diminished [--json]` ; L1–L7 livrés : quatre lectures symétriques, graphies réelles, note commune/passage, **résolutions différées vers V**, réinterprétation enharmonique, **réalisation SATB** `vii°7→I/i` via `harmony.voices` sans violation dure, équivalence `sonority.symmetric_readings` vérifiée. Reste : confrontation sur MIDI/parts du répertoire (corpus absent de ce worktree), ambiguïté Ger+6 enharmonique, changements de registre. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
@@ -546,11 +546,11 @@ les deux libellés désignent la même ligne 09 ci-dessus ; c'est le **brief** q
 est livré ici, et aucun autre chantier n'est traité. Le travail C09 antérieur
 (L1–L6, intégration verticale) est **préservé** dans sa section ci-dessus.
 
-**Zone :** `src/anamu/tonal/borrowing.py` — module pur (aucun DSP, aucun I/O),
+**Zone :** `analysis/anamu/tonal/borrowing.py` — module pur (aucun DSP, aucun I/O),
 construit sur `tonal.degrees` / `tonal.function` / `tonal.chords` du brief 02 ;
 une seule connaissance musicale, deux usages (analyse et composition). Tests :
-`tests/test_tonal_borrowing.py`. Exécution locale uniquement :
-`python3.12 -m pytest` (aucun workflow, aucune PR, commits `[skip ci]` sur la
+`tests/test_tonal_borrowing.py`, `tests/test_tonal_example.py`. Exécution locale uniquement :
+`PYTHONPATH=analysis python3.12 -m pytest` (aucun workflow, aucune PR, commits `[skip ci]` sur la
 branche puis merge `main`).
 
 ### Lots
@@ -563,11 +563,18 @@ branche puis merge `main`).
 
 ### Reste
 
-- Parcours d'exemple exécutable (`python -m anamu.tonal` étendu ou script dédié)
-  et export complet dans la surface publique — partiellement fait (imports dans
-  `tonal/__init__.py`), rendu d'exemple à finir.
 - Confrontation « avec partition » : bloquée sur l'absence du moteur historique
   (voir limite déclarée ci-dessous).
+- Parcours d'exemple exécutable livré : `python -m anamu.tonal --borrowings`
+  (`analysis/anamu/tonal/example.py`, mode bâti sur `BorrowingReport.lines()/
+  summary()/as_dict()` sans classification ajoutée ; parcours par défaut
+  `WORK_PROGRESSION`, 19 accords, inchangé). Fenêtres : C–Fm–G7–C (`iv`
+  supported), C–Ab–D–G–C (`bVI` + appliquée `V/V` supported), Cm–Ab–G7–Cm
+  (mineur, `borrowing=0`), C–G (`undetermined`, aucun centre imposé) ;
+  `--borrowings --json` sérialisable (`borrowing=2`, `modulation=0`),
+  rendu déterministe. Preuve : `tests/test_tonal_example.py` (13 tests),
+  `tests/test_tonal_borrowing.py` restauré (48 tests verts au total avec
+  l'exemple, `PYTHONPATH=analysis python3.12 -m pytest ... -q`).
 
 ### Limites déclarées (H09)
 

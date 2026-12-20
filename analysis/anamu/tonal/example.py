@@ -9,6 +9,13 @@ Exécution locale :
 
     python -m anamu.tonal
     python -m anamu.tonal --json
+    python -m anamu.tonal --borrowings
+    python -m anamu.tonal --borrowings --json
+
+Le mode ``--borrowings`` (H09) rejoue les fenêtres d'emprunt déjà attestées
+dans les tests de ``borrowing`` via ``analyze_borrowings`` : aucune logique de
+classification n'est ajoutée ici, et le parcours par défaut (``walkthrough``,
+``WORK_PROGRESSION``, 19 accords) reste inchangé.
 
 Le module reste pur (aucune écriture, aucun réseau) : `main` se contente
 d'imprimer le rapport rendu par `render`.
@@ -22,16 +29,21 @@ import sys
 from dataclasses import dataclass
 from typing import Any
 
+from .borrowing import BorrowingReport, analyze_borrowings
 from .chords import parse_chord
 from .context import WorkAnalysis, analyze_work, center_name
 from .function import DegreeReading, is_cadence, read_chord_all
 
 __all__ = [
+    "BORROWING_EXAMPLES",
+    "BorrowingsReport",
     "SECTION_LABELS",
     "WORK_PROGRESSION",
     "WalkthroughReport",
+    "borrowings_walkthrough",
     "main",
     "render",
+    "render_borrowings",
     "walkthrough",
 ]
 
@@ -63,6 +75,21 @@ SECTION_LABELS: tuple[tuple[int, str], ...] = (
     (0, "A — exposition en do majeur"),
     (9, "B — digression en sol majeur"),
     (15, "A' — retour et cadence finale"),
+)
+
+#: Fenêtres d'emprunt déjà attestées dans les tests (H09) : (libellé,
+#: progression, tonique_pc déclarée ou None, mode déclaré ou None). Le centre
+#: n'est déclaré que pour les trois premières ; C–G reste sans centre imposé.
+BORROWING_EXAMPLES: tuple[tuple[str, tuple[str, ...], int | None, str | None], ...] = (
+    ("iv emprunté (C–Fm–G7–C)", ("C", "Fm", "G7", "C"), 0, "major"),
+    ("bVI et V/V appliquée (C–Ab–D–G–C)", ("C", "Ab", "D", "G", "C"), 0, "major"),
+    (
+        "mineur sans emprunt fabriqué (Cm–Ab–G7–Cm)",
+        ("Cm", "Ab", "G7", "Cm"),
+        0,
+        "natural_minor",
+    ),
+    ("contexte indécis, sans centre imposé (C–G)", ("C", "G"), None, None),
 )
 
 
@@ -238,6 +265,73 @@ def render(report: WalkthroughReport) -> str:
     return "\n".join(lines)
 
 
+@dataclass(frozen=True, slots=True)
+class BorrowingsReport:
+    """Rapport du mode emprunts : un ``BorrowingReport`` par progression d'exemple."""
+
+    reports: tuple[BorrowingReport, ...]
+
+    def as_dict(self) -> dict[str, Any]:
+        counts: dict[str, int] = {}
+        for report in self.reports:
+            for phenomenon, amount in report.counts().items():
+                counts[phenomenon] = counts.get(phenomenon, 0) + amount
+        return {
+            "examples": [
+                {
+                    "label": label,
+                    "chords": list(progression),
+                    "report": report.as_dict(),
+                }
+                for (label, progression, _tonic, _mode), report in zip(
+                    BORROWING_EXAMPLES, self.reports, strict=True
+                )
+            ],
+            "counts": counts,
+            "borrowing": counts.get("borrowing", 0),
+            "modulation": counts.get("modulation", 0),
+        }
+
+    def summary(self) -> str:
+        counts = self.as_dict()["counts"]
+        formatted = " ".join(f"{key}={counts[key]}" for key in sorted(counts)) or "—"
+        return (
+            f"{len(self.reports)} progressions d'exemple — "
+            f"borrowing={counts.get('borrowing', 0)} "
+            f"modulation={counts.get('modulation', 0)} ({formatted})"
+        )
+
+
+def borrowings_walkthrough() -> BorrowingsReport:
+    """Mode emprunts (H09) : ``analyze_borrowings`` sur les fenêtres attestées, sans classification ajoutée."""
+    reports: list[BorrowingReport] = []
+    for _label, progression, tonic_pc, mode in BORROWING_EXAMPLES:
+        if tonic_pc is None or mode is None:
+            reports.append(analyze_borrowings(progression))
+        else:
+            reports.append(analyze_borrowings(progression, tonic_pc, mode))
+    return BorrowingsReport(reports=tuple(reports))
+
+
+def render_borrowings(report: BorrowingsReport) -> str:
+    """Rendu lisible du mode emprunts, bâti sur ``BorrowingReport.lines()``/``summary()``."""
+    lines: list[str] = [
+        "Emprunts modaux et échange majeur/mineur — parcours d'exemple (H09)",
+        "=" * 60,
+        "",
+    ]
+    for (label, _progression, _tonic, _mode), example in zip(
+        BORROWING_EXAMPLES, report.reports, strict=True
+    ):
+        lines.append(label)
+        lines.append("-" * 60)
+        lines.extend(example.lines())
+        lines.append(f"  synthèse : {example.summary()}")
+        lines.append("")
+    lines.append(report.summary())
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m anamu.tonal",
@@ -248,7 +342,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="émettre le rapport sérialisable au lieu du rendu lisible",
     )
+    parser.add_argument(
+        "--borrowings",
+        action="store_true",
+        help="mode emprunts modaux (H09) au lieu du parcours tonal par défaut",
+    )
     args = parser.parse_args(argv)
+    if args.borrowings:
+        borrowings = borrowings_walkthrough()
+        if args.json:
+            json.dump(borrowings.as_dict(), sys.stdout, ensure_ascii=False, indent=2)
+            sys.stdout.write("\n")
+        else:
+            sys.stdout.write(render_borrowings(borrowings) + "\n")
+        return 0
     report = walkthrough()
     if args.json:
         json.dump(report.as_dict(), sys.stdout, ensure_ascii=False, indent=2)
