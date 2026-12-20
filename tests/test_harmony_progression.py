@@ -5,10 +5,13 @@ from __future__ import annotations
 import pytest
 
 from anamu.harmony.chords import parse_roman
+from anamu.harmony.functions import HarmonyFunction, function_of
 from anamu.harmony.pitch import Key
 from anamu.harmony.progression import (
     CadenceKind,
     MotionKind,
+    NOTE_AUG6_RESOLUTION,
+    NOTE_CADENTIAL_64,
     NOTE_NEAPOLITAN_DOUBLING,
     NOTE_SUBSTITUTION,
     NOTE_UNPREPARED_V,
@@ -202,3 +205,55 @@ class TestPrepareV:
         data = prepare_v(C)[0].to_dict()
         assert data["label"] == "ii"
         assert data["target"] == "V"
+
+
+class TestAug6EtAccordAttente:
+    def test_sixte_augmentee_v_prepare(self) -> None:
+        motion = classify_motion(parse_roman("It+6", C), parse_roman("V", C))
+        assert motion.kind is MotionKind.PREDOMINANT_TO_DOMINANT
+        assert motion.prepared
+        assert NOTE_AUG6_RESOLUTION in motion.notes
+
+    def test_ger6_vers_tonique(self) -> None:
+        motion = classify_motion(parse_roman("Ger+6", C), parse_roman("I6/4", C))
+        assert motion.kind is MotionKind.PLAGAL
+        assert any("sixte augmentée" in note for note in motion.notes)
+
+    def test_accord_attente_v(self) -> None:
+        motion = classify_motion(parse_roman("I6/4", C), parse_roman("V", C))
+        assert motion.kind is MotionKind.CADENTIAL_PREPARATION
+        assert motion.prepared
+        assert NOTE_CADENTIAL_64 in motion.notes
+
+    def test_suite_64_v_i(self) -> None:
+        result = analyze(C, ["I6/4", "V", "I"])
+        assert result.sequence is SequenceKind.SUBSTITUTED
+        assert any("accord d'attente" in note for note in result.notes)
+        assert result.cadences[-1].kind is CadenceKind.AUTHENTIC
+
+    def test_suite_ger6_v_i(self) -> None:
+        result = analyze(C, ["Ger+6", "V", "I"])
+        assert result.sequence is SequenceKind.SUBSTITUTED
+        assert any("sixte augmentée" in note for note in result.notes)
+        assert result.motions[0].prepared
+
+    def test_demi_cadence_apres_64(self) -> None:
+        result = analyze(C, ["I6/4", "V"])
+        assert result.cadences[-1].kind is CadenceKind.HALF
+        assert result.motions[-1].prepared
+
+    def test_prepare_v_aug6(self) -> None:
+        labels = tuple(opt.label for opt in prepare_v(C, aug6=True))
+        assert labels == ("ii", "ii6", "IV", "IV6", "N6", "It+6", "Fr+6", "Ger+6")
+        ger = [opt for opt in prepare_v(C, aug6=True, only=("Ger+6",))][0]
+        assert ger.kind == "chromatic"
+        assert any(NOTE_AUG6_RESOLUTION == note for note in ger.voice_notes)
+        assert ger.target == "V"
+
+    def test_prepare_v_mineur_aug6(self) -> None:
+        labels = tuple(opt.label for opt in prepare_v(AM, aug6=True))
+        assert "It+6" in labels and "Ger+6" in labels
+        assert all(
+            function_of(opt.roman) is HarmonyFunction.PREDOMINANT
+            for opt in prepare_v(AM, aug6=True)
+        )

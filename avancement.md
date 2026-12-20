@@ -10,9 +10,9 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 124 tests unitaires verts ; H01. |
+| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 124 tests unitaires verts ; H01 ; pont `anamu.harmony` (relevé chantier 03 : 80 %, 78 tests unitaires verts). |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 90 tests unitaires verts (`tests/test_tonal_*.py`) sur `main`. |
-| 03 | Harmonie et polyphonie | À faire | — | agent C03 | D01/D02 ; reprise H30 et contrepoint existants. |
+| 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **90 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` + 448 tests verts localement (dont 35 tour 2) ; brief couvert (ii/IV/N6/6aug/6/4) ; reste H30/contrepoint (dépendances externes). |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
@@ -51,19 +51,22 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
 | L2 | `sonority.fundamental` : candidats fondamentale + qualité avec score, manques explicites (`missing_core`, `missing_shell`, `extras`), `rootless_candidates` (accords sans fondamentale déclarée), `shell_candidates` (coquilles), `symmetric_readings` (diminuée → 4 fondamentales, augmentée → 3) ; ambiguité exposée, jamais tranchée en silence | `tests/test_sonority_incomplete.py` |
 | L3 | `sonority.inversion` : figures exactes (fondamentale, 6, 6/4, 7, 6/5, 4/3, 4/2), membre porté par la basse, **basse indépendante** (hors noyau → aucune figure fabriquée), extensions ne changeant pas la figure ; `sonority.incomplete` : constats `complet` / `coquille` / `sans fondamentale` / `quinte seule`, noms lisibles des membres absents | `tests/test_sonority_incomplete.py` |
 | L4 | `sonority.reading` : `lire` (lecture unifiée fondamentale + renversement + incompletude + notes étrangères candidates), `lire_avec_alternatives` (ambiguité), `group_arpeggio` / `lire_arpege` (agrégation d'attaques non simultanées, écart maximal) ; une seule sonorité sert aux quatre constats | `tests/test_sonority_reading.py` |
-| L5 | `sonority.sequence` : `analyze_sequence` (mouvements de basse, figures, complétude, pédale, basse indépendante, notes étrangères récurrentes), `inversion_chain`, `bass_line` ; unifie renversements/basses/notes à l'échelle d'une progression | `tests/test_sonority_sequence.py` |
-| L6 | `sonority.voicing` : `voicing_geometry` (étalement, intervalles adjacents, registres, doublures, multiplicité), `register_name`, `spread_ratio`, `register_distribution` ; voicing serré/étalé, croisement de doublure | `tests/test_sonority_voicing.py` |
-| L7 | `sonority.report` : `build_report` (rapport unifié lecture + séquence + géométrie), `SonorityReport` / `UnifiedReport` sérialisables, `python -m anamu.sonority.report_main` ; compteurs de familles (complets, coquilles, sans fondamentale, basses indépendantes, renversements, notes étrangères) | `tests/test_sonority_report.py` |
+| L5 | `sonority.example` + `python -m anamu.sonority` : parcours exécutable sur 10 cas contrastés (complet, coquille, sans fondamentale, 6, 6/4, basse indépendante, note étrangère, quinte seule, diminuée symétrique) + 2 arpèges ; rapport `CaseReport` sérialisable, compteurs `summary()` | `tests/test_sonority_example.py` |
+| L6 | `sonority.bridge` : conversion vers `anamu.harmony` (`Chord`, `RomanChord`) avec **déclaration des pertes** (minmaj7, sixtes, sans fondamentale, basse indépendante, incomplet) ; pont C03 sans duplication de vocabulaire | `tests/test_sonority_bridge.py` |
+| L7 | `sonority.sequence` : `analyze_sequence` (mouvements de basse, figures, complétude, pédale, basse indépendante, notes étrangères récurrentes), `inversion_chain`, `bass_line` ; unifie renversements/basses/notes à l'échelle d'une progression | `tests/test_sonority_sequence.py` |
+| L8 | `sonority.voicing` : `voicing_geometry` (étalement, intervalles adjacents, registres, doublures, multiplicité), `register_name`, `spread_ratio`, `register_distribution` ; voicing serré/étalé, croisement de doublure | `tests/test_sonority_voicing.py` |
+| L9 | `sonority.report` : `build_report` (rapport unifié lecture + séquence + géométrie), `SonorityReport` / `UnifiedReport` sérialisables, `python -m anamu.sonority.report_main` ; compteurs de familles (complets, coquilles, sans fondamentale, basses indépendantes, renversements, notes étrangères) | `tests/test_sonority_report.py` |
 
 ### Reste
 
 - Confrontation aux partitions de référence du répertoire historique (Bach, jazz)
   — hors périmètre de ce tour, nécessite les corpus de D07/C07.
-- Extension aux voicings à quatre voix réparties et conduite de voix (lien C03).
+- Extension aux voicings à quatre voix réparties et à la conduite de voix (lien C03).
 - **Suite prioritaire H01 couverte** : renversements unifiés, basses indépendantes
   déclarées, notes étrangères candidates, arpèges agrégeés, accords sans fondamentale
-  vérifiés — les quatre points de la suite historique sont traités dans un seul
-  mécanisme de lecture, étendu aux séquences et à la géométrie de voicing.
+  vérifiés (déclarés, jamais fabriqués) — les quatre points de la suite historique sont
+  traités dans un seul mécanisme de lecture, étendu aux séquences et à la géométrie de
+  voicing.
 - Extension aux voicings à quatre voix réparties et aux conduite de voix (lien C03)
   — coordonné avec le chantier 03 (Harmonie et polyphonie).
 - Aucun blocage dur ; aucune dépendance à un autre chantier pour ce périmètre.
@@ -125,6 +128,81 @@ unitaires verts** localement. Exécution locale uniquement : `python3.12 -m pyte
   (`tonal.journey` d'un côté, `tonal.example` + API publique de l'autre) dans le même
   workspace ; les deux ont été intégrés, dédupliqués au niveau des exports, et le
   dépôt est vert au moment de la clôture.
+
+## 03 — Prédominantes, ii/IV, napolitaine, préparation de V (détail)
+
+**Brief reçu par l'agent 03 :** « 03 - Prédominantes, ii/IV, napolitaine, préparation
+de V », sujet hérité **D01** (harmonie : relations, évaluateurs, réalisations) avec
+**D02** (conduite des voix) pour la partie réalisation. La branche est
+`chantier/03-harmonie-et-polyphonie` : le brief est livré dans la ligne 03 ci-dessus,
+et aucun autre chantier n'est traité ici.
+
+**Zone :** `src/anamu/harmony/` — module pur (aucun DSP, aucun I/O), consommable par
+l'analyse et par la construction (« une seule relation, deux usages »). Tests :
+`tests/test_harmony_pitch.py`, `test_harmony_chords.py`, `test_harmony_functions.py`,
+`test_harmony_progression.py`, `test_harmony_voices.py`, `test_harmony_harmonize.py` —
+**153 tests unitaires verts** localement ; suite complète du dépôt : 413 verts.
+Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR).
+
+### Lots — tous livrés
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L1 | `harmony.pitch` : classes de hauteur, tonalités (`Key` avec orthographe de la tonique conservée), degrés 1–7, orthographe par degré et par classe (`prefer=sharp/flat`) ; `harmony.chords` : `Chord` / `RomanChord`, vocabulaire chromatique documenté (dont bII, bVI, bIII), réalisation (`realize`), étiquetage (`label`, `parse_roman` à casse significative : capitale = tierce majeure, minuscule = tierce mineure, `vii` = diminué), reconnaissance (`recognize`) avec **ambiguité déclarée** | `tests/test_harmony_pitch.py`, `tests/test_harmony_chords.py` |
+| L2 | `harmony.functions` : lectures tonique / pré-dominante / dominante / indéterminée par degré (les emprunts gardent leur fonction), dominantes secondaires = dominante, `is_neapolitan` (triade majeure sur bII ; `bII7` exclue — sixte augmentée), `is_cadential_64`, `describes_dominant`, `predominant_candidates` (ii/ii6/IV/IV6/iv/iv6/bII6 + septièmes) | `tests/test_harmony_functions.py` |
+| L3 | `harmony.progression` : `classify_motion` (préparé / non préparé, chaînes de dominantes, plagal, trompée), `cadence_at` (authentique avec candidat parfait, trompée, plagale, demi-cadence **fin de suite seulement**, phrygienne iv6–V), `analyze` (mouvements + cadences + lecture terminale **ii–V–I littéral / substitué (IV, N6) / indéterminé**, signalement des V non préparées) ; `prepare_v` (propositions de préparation de V, du plus courant au plus marqué, `only`/`seventh`/`neapolitan`) | `tests/test_harmony_progression.py` |
+| L4 | `harmony.voices` : `Voicing` SATB (numéros MIDI), `voicings_for` (renversement respecté, couverture des degrés, pas de croisement, espacement, ordre stable, `soprano` verrouillable) ; `check_voice_leading` — **violations dures** (quintes/octaves parallèles, sensible non résolue en voix supérieure, croisement) et **avertissements de convention** (sensible doublée, sensible descendue à la 5e en voix intérieure = liberté d'usage, napolitaine dont la tierce n'est pas doublée, b2 résolue hors sensible/2e) ; `realize_pair` (ii–V, IV–V, N6–V, V–i sans violation dure) | `tests/test_harmony_voices.py` |
+| L5 | `harmony.harmonize` : `harmonize_soprano` (voix supérieure **verrouillée**, voix intérieures choisies, mêmes évaluateurs que L3/L4, tuple vide si impossible — jamais de résultat partiel présenté comme complet) ; `cadence_proposals` (patrons ii/IV/N6 → V → I en majeur, ii°/ii°6/iv/iv6/N6 → V → i en mineur) ; contre-cas testé : ut5–sol4–ut5 sur V/I fondamentales = octaves parallèles externes, aucune réalisation | `tests/test_harmony_harmonize.py` |
+
+### Tour 2 — sixtes augmentées, accord d'attente, exécutable (tous livrés)
+
+**Brief reçu :** même brief (« 03 — Prédominantes, ii/IV, napolitaine, préparation
+de V »), approfondissement chromatique. Branche `chantier/03-harmonie-et-polyphonie`
+(commits `[skip ci]` sur la branche, **aucune fusion** — l'orchestrateur intègre).
+Suite de 448 tests unitaires verts localement.
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L6 | `chords`/`functions` : **sixtes augmentées** `Quality.ITA6/GER6/FRA6` — fondamentale = 6e degré (b6 en majeur, 6 en mineur), intervalles (0,4,10)/(0,4,7,10)/(0,4,6,10) ; parse `It+6`/`Ger+6`/`Fr+6` (+ `It6`, `ger6`), libellé stable, `realize` (Ab-C-F# en do, F-A-D# en la), `label` depuis l'accord, reconnaissance **ambiguë** (Ger+6 = enharmonie V7) ; `function_of` → pré-dominante, `is_augmented_sixth`, `predominant_candidates(aug6=True)` | `tests/test_harmony_chords.py`, `tests/test_harmony_functions.py` |
+| L7 | `progression` : `MotionKind.CADENTIAL_PREPARATION` (I6/4 → V, résolution 6→5 / 4→3), notes `NOTE_AUG6_RESOLUTION` / `NOTE_CADENTIAL_64`, résolution de 6aug sur I signalée, `_terminal_sequence` accepte l'accord d'attente (I6/4-V-I = substitué), `prepare_v(aug6=True)` (It/Fr/Ger après N6, rôles et conduite documentés) | `tests/test_harmony_progression.py` |
+| L8 | `voices` : **résolution caractéristique 6aug → V/I6/4** en violations dures (b6→5 et #4→5 obligatoires, `realize_pair` It/Fr/Ger strict), doublure de 1̂ de l'italienne (avertissement), **saut d'octave** averti (conduite), paires manuelles positives/négatives | `tests/test_harmony_voices.py` |
+| L9 | `harmonize` : patrons `It+6/Fr+6/Ger+6 → V → I` et `I6/4 → V → I` (majeur + mineur), `limit` **par patron** (les patrons suivants ne sont plus évincés) | `tests/test_harmony_harmonize.py` |
+| L10 | `harmony.example` + `python -m anamu.harmony [--json]` : parcours déterministe (6 progressions analysées, 8 options de préparation, mélodie fa#4-sol4-mi4 harmonisée), `WalkthroughReport.to_dict()/summary()`, rendu stable | `tests/test_harmony_example.py` |
+
+### Reste (au sein de D01/D02, hors brief de ce tour)
+
+- **Reprise H30** : l'évaluateur harmonique historique (`harmonic_intent.py`, chemin
+  `engine.py`) n'est pas présent dans ce workspace (voir `summary_of_existing_project.md`
+  et le blocage moteur de C09) — la confrontation du candidat à H30 telle que décrite
+  par architecture.md (amorçage J1) ne peut pas être démontrée ici. À reprendre dès
+  l'import du moteur.
+- **Contrepoint / polyphonie au-delà de la paire** : indépendance des voix, imitation,
+  dissonances non harmoniques (appoggiatures, broderies) — `voices.py` couvre la
+  conduite sur une paire d'accords, pas les textures contrapuntiques documentées en D02.
+- **Extension chromatique et jazz** : substitutions étendues (tritonique, emblèmes),
+  dominantes secondaires en préparation ; le vocabulaire chromatique les accepte
+  (`CHROMATIC_VOCAB`) — les sixtes augmentées (famille du brief) sont **livrées**
+  en tour 2 ; reste les substitutions de triton et emblèmes jazz.
+- **Accord d'attente comme non-chord tones** : la figure 6/4 est traitée en accords
+  (voix de soprano sur les tons d'accord) ; les suspensions 6-5 / 4-3 avec non-chord
+  tones au soprano relèvent du contrepoint (voir reste D02).
+- **Conflit harmonie / voix** : arbitrage conditionnel (une tessiture ou un verrou
+  bloquant une réalisation) — attend C05 pour les contraintes d'instrumentation.
+- **Enregistrement `OperationRegistry`** (C09/J1) : les opérations de ce module ne sont
+  pas encore publiées dans le registre d'intégration.
+
+### Signalement à d'autres chantiers
+
+- **C01 (sonorités)** : `anamu.sonority.bridge` convertit déjà vers `anamu.harmony`
+  (`Chord`, `RomanChord`) — compatible avec L1/L2 livrés ici ; toute extension de
+  `Quality` devra être proposée par contrat, pas par import privé.
+- **C02 (tonal)** : frontière tenue sans duplication de zone — `anamu.tonal` porte les
+  **lectures par centre** (centres concurrents, régions) ; `anamu.harmony` porte la
+  **construction et l'évaluation fonctionnelle** (préparation de V, conduite). Les
+  deux expriment des fonctions T/S/D ; une conversion reste à faire par contrat si
+  C02/C09 en ont besoin.
+- **C09** : `analyze`, `harmonize_soprano` et `realize_pair` sont purs et sérialisables
+  (`to_dict`) — enregistrables tels quels dans `OperationRegistry` pour J1.
 
 ## 09 — Intégration verticale et clôture (détail)
 
