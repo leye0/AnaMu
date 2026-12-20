@@ -7,7 +7,9 @@ Module pur (sans DSP ni I/O) de la théorie du mineur :
 - `lines` : suivi note à note des degrés variables dans les lignes ascendantes
   et descendantes ;
 - `evidence` : validation du VI haussé distinctif face aux explications
-  concurrentes (dorien, majeur, harmonique).
+  concurrentes (dorien, majeur, harmonique) ;
+- `repertoire` : confrontation des règles à des lignes attestées du dépôt
+  (transcriptions sourcées, provenance vérifiable, limites nommées).
 
 Points d'entrée principaux : voir les sous-modules.
 """
@@ -88,17 +90,34 @@ from .lines import (
     follow_variable_degrees,
     track_line,
 )
+from .repertoire import (
+    EXCLUDED_SOURCES,
+    REPERTOIRE_LINES,
+    AttestationStatus,
+    ConfrontationEntry,
+    ConfrontationReport,
+    ExcludedSource,
+    RepertoireLine,
+    confront_repertoire,
+    repertoire_report,
+)
 
 __all__ = [
     "AUGMENTED_SECOND_PAIR",
+    "EXCLUDED_SOURCES",
+    "REPERTOIRE_LINES",
+    "AttestationStatus",
     "ChromaticDegreeInflection",
     "ChromaticInflectionObservation",
     "ChromaticQualifier",
     "CompetingExplanation",
+    "ConfrontationEntry",
+    "ConfrontationReport",
     "ConventionState",
     "DegreeInflection",
     "Direction",
     "DistinctivenessState",
+    "ExcludedSource",
     "FORM_INTERVALS",
     "FORM_VARIABLE_STATES",
     "Inflection",
@@ -115,7 +134,9 @@ __all__ = [
     "OutsideInflectionObservation",
     "OutsideQualifier",
     "Pitch",
+    "REPERTOIRE_LINES",
     "RaisedSixthEvidence",
+    "RepertoireLine",
     "SIGNATURE_INFLECTIONS",
     "VARIABLE_DEGREES",
     "VariableDegree",
@@ -125,6 +146,7 @@ __all__ = [
     "classify_outside_collection_pitch",
     "classify_outside_pitch",
     "classify_variable_pitch",
+    "confront_repertoire",
     "degree_by_letter",
     "degree_for_pitch",
     "degree_for_pc",
@@ -149,6 +171,7 @@ __all__ = [
     "outside_qualifications",
     "parse_pitch",
     "pitch_class",
+    "repertoire_report",
     "signature_inflections",
     "spell_variable_degree",
     "track_line",
