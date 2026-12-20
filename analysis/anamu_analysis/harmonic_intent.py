@@ -29,7 +29,7 @@ _DETECTOR_BY_SYSTEM={
 }
 
 FIELDS={
-    'formula':('name','tonic_pc','mode','terminal'),
+    'formula':('name','tonic_pc','mode','terminal','intervention_kind'),
     'associated_ii':('target_pc','dominant_relation','destination_status'),
     'dominant_chain':('target_pc','dominant_count'),
     'cadential_arrival':('candidate_tonic_pc','dominant_quality','mode','relation'),
@@ -108,6 +108,34 @@ _PHRASE_POLICIES=('local_arrival_partition','articulation_supported_partition',
 _PLAGAL_ANCHOR_SHAPES=('surrounding_tonic','isolated_preparation_tonic',
                        'start_degree_preparation_tonic')
 _PLAGAL_FAMILIES=('diatonic_predominant','french_sixth','italian_sixth','neapolitan')
+# Formula intervention kinds: the closed vocabulary actually emitted by
+# functional_units and carried verbatim by a formula candidate -- its
+# ``interventions`` (substitutions of the three applied-dominant kinds,
+# the adjacent-predominant interpolation and the pleonastic pair) and
+# the unit's edge alternatives (substitutions iv_for_ii / tonic heads /
+# deceptive tonic, and Beaudet deviations types 1-4, the dry jump being
+# type 4). Interpolated template positions ride under their own basis
+# ``interpolation_candidate`` and are never a realized position. Any
+# other kind is rejected at spec validation, never silently ignored.
+_INTERVENTION_SUBSTITUTIONS=('applied_dominant_substitution_candidate',
+                             'iv_for_ii_substitution_candidate',
+                             'tonic_substitute_head_candidate',
+                             'tonic_substitute_deceptive_candidate')
+_INTERVENTION_INTERPOLATIONS=('applied_dominant_interpolation_candidate',
+                              'adjacent_predominant_interpolation_candidate',
+                              'pleonastic_pair_candidate',
+                              'interpolation_candidate')
+_INTERVENTION_DEVIATIONS=('deviation_type1_semantic_reinterpretation_candidate',
+                          'deviation_type2_enharmonic_reinterpretation_candidate',
+                          'deviation_type3_chromatic_glide_candidate',
+                          'jump_to_dominant_candidate')
+_INTERVENTION_KINDS=_INTERVENTION_SUBSTITUTIONS+_INTERVENTION_INTERPOLATIONS+_INTERVENTION_DEVIATIONS
+# Substitution mechanisms (applied substitution and the edge substitutions)
+# share the structural-substitution semantics of a formula position: a
+# candidate whose only support is one stays substitution_only unless the
+# spec allows structural substitution. Interpolation and deviation kinds
+# are observed interventions and never, by themselves, a realized slot.
+_INTERVENTION_SUBSTITUTION_KINDS=frozenset(_INTERVENTION_SUBSTITUTIONS)
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -276,6 +304,30 @@ def _extract(o,index):
         span=(list(o['span_ticks']) if o.get('span_ticks')
               else [x['anchor']['tick'],(x.get('following_anchor') or x['anchor'])['tick']])
         return [dict(x,span_ticks=span,observation_index=index)]
+    if kind=='formula':
+        # One row per formula candidate at its exact span. The candidate
+        # carries its unit's interventions verbatim (anchor indices, not
+        # ticks) and, for an extended suffix, one interpolated position
+        # under its own basis. Intervention ticks are recovered only from
+        # the candidate's own positions (realized template anchors) and
+        # its interpolated_position anchor; an intervention touching an
+        # anchor outside the candidate's realized+interpolated anchors is
+        # not scoped to this candidate and is not reported here. The
+        # candidate's ``interventions`` list alone cannot name edge
+        # deviation/substitution kinds: those ride on the sibling
+        # functional-unit observation, matched here by unit_indices and
+        # anchor indices, never by overlapping spans.
+        rows=[]
+        position_ticks={p['anchor_index']:p['anchor']['tick'] for p in o['observed'].get('positions') or ()
+                        if p.get('anchor_index') is not None and (p.get('anchor') or {}).get('tick') is not None}
+        for pos in o['observed'].get('interpolated_positions') or ():
+            anchor=pos.get('anchor') or {}
+            if pos.get('anchor_index') is not None and anchor.get('tick') is not None:
+                position_ticks[pos['anchor_index']]=anchor['tick']
+        rows.append(dict(o['observed'],span_ticks=list(o['span_ticks']),intervention_kinds=[],
+                         intervention_anchors={},observation_index=index,
+                         _position_ticks=position_ticks))
+        return rows
     x=o['observed']
     if kind=='associated_ii':
         # Incoming applied preparation is evidence, not part of the ii onset.
@@ -326,6 +378,101 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         if o['detector']!=_detector_for(k) or not _in_system(o):
             continue
         rows[k].extend(_extract(o,i))
+    # Formula intervention kinds ride on the candidate's own interventions
+    # and on the sibling functional-unit observation's edges/interventions.
+    # The unit is matched by the candidate's unit_indices (start,end anchor
+    # indices), never by overlapping spans; only interventions whose every
+    # anchor index is a realized or interpolated anchor of the candidate
+    # are scoped to it. Kinds outside the closed emitted vocabulary are
+    # never reported here (and are rejected in a spec, below).
+    if system=='midi_ticks':
+        formula_detector=_detector_for('formula')
+        units_by_indices={}
+        for i,o in enumerate(observations):
+            if o.get('kind')!='functional_unit_candidate' or o.get('detector')!=formula_detector:
+                continue
+            if not _in_system(o):
+                continue
+            u=o.get('observed') or {}
+            key=(u.get('start_index'),u.get('end_index'))
+            if key[0] is not None and key[1] is not None:
+                units_by_indices.setdefault(key,[]).append((i,u))
+        for row in rows['formula']:
+            position_ticks=row.pop('_position_ticks',{})
+            kinds=[];anchors={}
+            def _record(ikind,indices):
+                if ikind not in _INTERVENTION_KINDS:
+                    return
+                ticks=[position_ticks[idx] for idx in indices if idx in position_ticks]
+                if len(ticks)!=len(indices):
+                    return
+                entry={'kind':ikind,'anchor_indices':list(indices),'ticks':ticks}
+                if ikind=='interpolation_candidate':
+                    entry['basis']='interpolation_candidate'
+                kinds.append(ikind)
+                anchors.setdefault(ikind,[]).append(entry)
+            for iv in row.get('interventions') or ():
+                if isinstance(iv,dict) and iv.get('kind') in _INTERVENTION_KINDS:
+                    _record(iv['kind'],list(iv.get('indices') or ()))
+            for pos in row.get('interpolated_positions') or ():
+                if isinstance(pos,dict) and pos.get('anchor_index') is not None:
+                    # The interpolated position itself is the interpolation
+                    # intervention, reported under its own basis even when a
+                    # unit intervention (adjacent/pleonastic) also covers
+                    # the same anchor.
+                    _record('interpolation_candidate',[pos['anchor_index']])
+            key=tuple(row.get('unit_indices') or ())
+            for _,u in units_by_indices.get(key,()):
+                rows_ticks={r.get('anchor_index'):(r.get('anchor') or {}).get('tick')
+                            for r in u.get('rows') or ()
+                            if r.get('anchor_index') is not None}
+                def _record_edge(ikind,indices,ticks_by_anchor):
+                    if ikind not in _INTERVENTION_KINDS:
+                        return
+                    ticks=[ticks_by_anchor[idx] for idx in indices if idx in ticks_by_anchor]
+                    if len(ticks)!=len(indices):
+                        return
+                    entry={'kind':ikind,'anchor_indices':list(indices),'ticks':ticks}
+                    kinds.append(ikind)
+                    anchors.setdefault(ikind,[]).append(entry)
+                for e in u.get('edges') or ():
+                    eidx=list(e.get('indices') or ())
+                    for alt in e.get('alternatives') or ():
+                        ak=alt.get('kind') if isinstance(alt,dict) else None
+                        if ak not in _INTERVENTION_KINDS:
+                            continue
+                        if ak in ('deviation_type1_semantic_reinterpretation_candidate',
+                                  'deviation_type2_enharmonic_reinterpretation_candidate'):
+                            aidx=alt.get('anchor_index')
+                            if aidx is None or aidx not in position_ticks:
+                                continue
+                            _record_edge(ak,[aidx],rows_ticks)
+                        else:
+                            _record_edge(ak,eidx,rows_ticks)
+                for iv in u.get('interventions') or ():
+                    if isinstance(iv,dict) and iv.get('kind') in _INTERVENTION_KINDS:
+                        _record_edge(iv['kind'],list(iv.get('indices') or ()),rows_ticks)
+            # dedupe preserving order; entries already scoped by anchors
+            seen=set();ordered=[]
+            for k in kinds:
+                if k not in seen:
+                    seen.add(k);ordered.append(k)
+            # Dedupe anchors entries: the candidate and its sibling unit
+            # carry the same interventions verbatim; keep one entry per
+            # (kind, anchor_indices).
+            deduped={}
+            for ik,entries in anchors.items():
+                seen_idx=set();uniq=[]
+                for e in entries:
+                    key_e=tuple(e['anchor_indices'])
+                    if key_e in seen_idx: continue
+                    seen_idx.add(key_e);uniq.append(e)
+                deduped[ik]=uniq
+            row['intervention_kinds']=ordered
+            row['intervention_anchors']=deduped
+    else:
+        for row in rows['formula']:
+            row.pop('_position_ticks',None)
     statuses={x['id']:x['status'] for x in execution}
     scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope',
                  'constant_structure':'layered_harmony_scope','dominant_continuation':'dominant_contrast_scope',
@@ -380,6 +527,13 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                 raise ValueError('mode must be major or minor')
         if 'terminal' in match and match['terminal'] not in ('tonic_arrival','deceptive','open_dominant'):
             raise ValueError('unknown functional terminal')
+        if kind=='formula' and 'intervention_kind' in match:
+            # Closed emitted vocabulary only: a kind the engine never emits
+            # is rejected here, never silently ignored. On the written
+            # route the formula kind itself is already rejected above, so
+            # this MIDI-only predicate never reaches a score row.
+            if match['intervention_kind'] not in _INTERVENTION_KINDS:
+                raise ValueError('unknown formula intervention kind')
         if kind=='composite_layer':
             if match.get('basis') not in (None,'source_partition','registered_cut'):
                 raise ValueError('unknown composite basis')
@@ -574,17 +728,39 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
             return ('structural_substitution' if kind=='formula' and
                     any(p['basis']=='structural_substitution' for p in x['positions']) else 'observed_candidate')
         def witness(x):
-            return {'observation_index':x['observation_index'],'span_ticks':x['span_ticks'],
-                    'reading':{k:x.get(k) for k in FIELDS[kind]},'basis':basis(x)}
+            w={'observation_index':x['observation_index'],'span_ticks':x['span_ticks'],
+               'reading':{k:x.get(k) for k in FIELDS[kind]},'basis':basis(x)}
+            if kind=='formula' and 'intervention_kind' in match:
+                ik=match['intervention_kind']
+                w['intervention_kind']=ik
+                w['intervention_anchors']=[dict(e) for e in (x.get('intervention_anchors') or {}).get(ik,())]
+            return w
         def _value_matches(x,k,v):
             if kind=='dominant_continuation' and k=='functional_evidence_status':
                 if isinstance(v,str):return x.get('evidence_status')==v
                 if isinstance(v,dict):
                     nested=x.get('functional_evidence_status') or {}
                     return all((nested.get(nk)==nv) for nk,nv in v.items())
+            if kind=='formula' and k=='intervention_kind':
+                return v in (x.get('intervention_kinds') or ())
             return x.get(k)==v
         matching=[x for x in scoped if all(_value_matches(x,k,v) for k,v in match.items())]
-        accepted=[x for x in matching if allow_sub or basis(x)!='structural_substitution']
+        def _substitution_only(x):
+            # A formula whose only support is a structural substitution
+            # stays substitution_only without allow_structural_substitution,
+            # including when the named intervention is itself a substitution
+            # mechanism (applied/edge substitution) on an otherwise
+            # observed candidate. An interpolated event alone never counts
+            # as a realized position: its formula positions keep their own
+            # observed/substituted bases untouched here.
+            if basis(x)=='structural_substitution':
+                return True
+            if kind=='formula' and 'intervention_kind' in match:
+                ik=match['intervention_kind']
+                if ik in _INTERVENTION_SUBSTITUTION_KINDS:
+                    return True
+            return False
+        accepted=[x for x in matching if allow_sub or not _substitution_only(x)]
         if (profile!='gm1' and system=='midi_ticks') or statuses.get(_detector_for(kind)) in (None,'blocked') or kind in scope_blocked:
             status='blocked_input_or_detector'
         elif accepted:status='supported' if expect=='require' else 'avoidance_conflict'
