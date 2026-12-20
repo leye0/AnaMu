@@ -1,0 +1,123 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "cm212-interpolated-iv-v-i-exact",
+      "kind": "formula",
+      "span_ticks": [15360, 21120],
+      "expect": "require",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "adjacent_predominant_interpolation_candidate"
+      }
+    },
+    {
+      "id": "cm212-interpolated-shifted-one-anchor",
+      "kind": "formula",
+      "span_ticks": [14400, 21120],
+      "expect": "require",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "adjacent_predominant_interpolation_candidate"
+      }
+    },
+    {
+      "id": "cm212-pleonastic-exact",
+      "kind": "formula",
+      "span_ticks": [15360, 21120],
+      "expect": "require",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "pleonastic_pair_candidate"
+      }
+    },
+    {
+      "id": "cm212-interpolated-position-exact",
+      "kind": "formula",
+      "span_ticks": [15360, 21120],
+      "expect": "require",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "interpolation_candidate"
+      }
+    },
+    {
+      "id": "cm212-avoid-interpolation-exact",
+      "kind": "formula",
+      "span_ticks": [15360, 21120],
+      "expect": "avoid",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "adjacent_predominant_interpolation_candidate"
+      }
+    },
+    {
+      "id": "hr112-applied-substitution-only",
+      "kind": "formula",
+      "span_ticks": [7680, 11520],
+      "expect": "require",
+      "match": {
+        "name": "predominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "applied_dominant_substitution_candidate"
+      }
+    },
+    {
+      "id": "hr112-applied-substitution-allowed",
+      "kind": "formula",
+      "span_ticks": [7680, 11520],
+      "expect": "require",
+      "allow_structural_substitution": true,
+      "match": {
+        "name": "predominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "applied_dominant_substitution_candidate"
+      }
+    },
+    {
+      "id": "hr212-iv-for-ii-substitution-only",
+      "kind": "formula",
+      "span_ticks": [1920, 5760],
+      "expect": "require",
+      "match": {
+        "name": "predominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "iv_for_ii_substitution_candidate"
+      }
+    },
+    {
+      "id": "hr212--interpolated-alone-not-supported",
+      "kind": "formula",
+      "span_ticks": [1920, 5760],
+      "expect": "require",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival",
+        "intervention_kind": "interpolation_candidate"
+      }
+    }
+  ]
+}
