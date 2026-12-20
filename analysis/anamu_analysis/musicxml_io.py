@@ -146,14 +146,15 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
     if root.tag!='score-partwise':raise ValueError('Only uncompressed score-partwise MusicXML is supported')
     if not allow_navigation and (root.findall('.//repeat') or root.findall('.//ending') or any(set(s.attrib)&{'dacapo','dalsegno','tocoda','fine','segno','coda'} for s in root.findall('.//sound'))):
         raise ValueError('Nonlinear playback navigation is unsupported')
-    parts=_parts(root);notes=[];grace_notes=[];directions=[];grids=[];divs=[];seen=set();grid_parts=[];staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[];attribute_changes=[];time_declarations=[];barline_events=[]
+    parts=_parts(root);notes=[];grace_notes=[];cue_notes=[];directions=[];grids=[];divs=[];seen=set();grid_parts=[];staff_declarations=[];transposition_declarations=[];clef_declarations=[];part_extraction_metadata=[];sound_declarations=[];attribute_changes=[];time_declarations=[];barline_events=[]
     concert_score_declared=root.find('defaults/concert-score') is not None
     for part in root.findall('part'):
         pid=part.attrib['id']
         if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
         seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None;staff_meters={}
-        part_note_start=len(notes);part_grace_start=len(grace_notes);part_tr_start=len(transposition_declarations);part_ex_start=len(part_extraction_metadata)
-        for index,measure in enumerate(part.findall('measure'),1):
+        part_note_start=len(notes);part_grace_start=len(grace_notes);part_cue_start=len(cue_notes);part_tr_start=len(transposition_declarations);part_ex_start=len(part_extraction_metadata)
+        part_measures=part.findall('measure')
+        for index,measure in enumerate(part_measures,1):
             cursor=extent=Fraction(0);anchor=None;grace_anchor=None;ordinal=0;local_barlines=[]
             label=measure.attrib.get('number',str(index))
             inherited_divisions=divisions;inherited_meter=meter;division_changes={};meter_changes={};duration_records=[];scoped_changes={};inherited_staff_meters=dict(staff_meters)
@@ -254,7 +255,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                             'sound_commands':[dict(x.attrib) for x in node.findall('sound')]})
                         anchor=None;continue
                     grace=node.find('grace') if tag=='note' else None
-                    if node.find('cue') is not None:raise ValueError('Cue notes unsupported')
+                    is_cue=node.find('cue') is not None if tag=='note' else False
                     if grace is not None:
                         if node.find('duration') is not None or node.find('rest') is not None:raise ValueError('Unsupported grace duration/rest')
                         duration=Fraction(0)
@@ -290,7 +291,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                     instrument=ids[0] if ids else None;inst=info['instruments'].get(instrument,{})
                     n={'id':f'{pid}:measure:{index}:note:{ordinal}','part':pid,'staff':staff,'voice':voice,'line':line,
                        'measure_index':index,'measure_label':label,'source_ordinal':ordinal,'onset_tick':origin+onset,'release_tick':origin+onset+duration,
-                       'kind':kind,'chord_member':is_chord,'instrument_id':instrument,'attack':False,
+                       'kind':kind,'chord_member':is_chord,'cue':is_cue,'instrument_id':instrument,'attack':False,
                        'staff_origin':'explicit' if node.find('staff') is not None else 'reader_default',
                        'voice_origin':'explicit' if node.find('voice') is not None else 'reader_default',
                        'instrument_origin':instrument_origin,
@@ -325,6 +326,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                         n['grace']=grace_attributes(grace);n['release_tick']=None;n['written_duration_ticks']=None
                         n['performance_onset_tick']=None;n['performance_release_tick']=None
                         grace_notes.append(n)
+                    elif is_cue:cue_notes.append(n)
                     else:notes.append(n)
                 elif tag=='harmony':
                     # Keep literal harmony annotation separate from derived candidates.
@@ -357,8 +359,14 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
             if start_meter is None and not scopes:raise ValueError('Explicit meter required at measure start')
             signature,groups=start_meter if start_meter is not None else (None,())
             nominal=Fraction(4*signature[0],signature[1]) if signature is not None else None
-            if nominal is not None and not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
+            boundary_measure=index==1 or index==len(part_measures)
+            nonaligned_explicit=(nominal is not None and not scopes and not internal and not implicit
+                and extent!=nominal and boundary_measure)
+            if nominal is not None and extent!=nominal and nonaligned_explicit:
+                row_status=('explicit_extent_non_aligned_nominal',nominal)
+            elif nominal is not None and not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
                 raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
+            else:row_status=None
             row={'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
                  'signature':list(signature) if signature is not None else None,'implicit':implicit}
             def region(lo,hi,value):
@@ -377,7 +385,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                         for staff,changes in scoped_changes.items():
                             if date in changes:overrides[staff]=changes[date]
                     return default,overrides
-                local_notes=notes[part_note_start:]+grace_notes[part_grace_start:]
+                local_notes=notes[part_note_start:]+grace_notes[part_grace_start:]+cue_notes[part_cue_start:]
                 used={n['staff'] for n in local_notes if n['measure_index']==index}
                 declared_counts=[d['staff_count'] for d in staff_declarations if d['part']==pid and d['tick']<=origin]
                 known=used|scopes|({str(i) for i in range(1,declared_counts[-1]+1)} if declared_counts else set())
@@ -395,6 +403,8 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                     row['staff_meter_regions'][staff]=regions
                 _,staff_meters=state_at(extent)
                 row['meter_extent_status']='explicit_container_extent_not_staff_bar_proof'
+            if row_status is not None:
+                row['meter_extent_status'],row['nominal_extent_ticks']=row_status
             for bar in local_barlines:
                 loc=bar['location'];local=Fraction(0) if loc=='left' else extent if loc=='right' else bar['tick']
                 if not 0<=local<=extent:raise ValueError('Barline outside container')
@@ -402,7 +412,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                 barline_events.append(bar)
             grid.append(row)
             origin+=extent
-        _apply_pitch_declarations(notes[part_note_start:]+grace_notes[part_grace_start:],
+        _apply_pitch_declarations(notes[part_note_start:]+grace_notes[part_grace_start:]+cue_notes[part_cue_start:],
             sorted(transposition_declarations[part_tr_start:],key=lambda v:v['tick']),
             sorted(part_extraction_metadata[part_ex_start:],key=lambda v:v['tick']),allow_microtonal=allow_microtonal)
         grids.append(grid);grid_parts.append(pid)
@@ -411,23 +421,29 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
     if not shared and not allow_independent_grids:raise ValueError('Parts must have identical explicit measure grids')
     ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations+clef_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
+            *(n[k].denominator for n in cue_notes for k in ('onset_tick','release_tick')),
             *(n['onset_tick'].denominator for n in grace_notes),
             *(t.denominator for g in grids for m in g for t in m['span_ticks']),
+            *(m['nominal_extent_ticks'].denominator for g in grids for m in g if 'nominal_extent_ticks' in m),
             *(d['tick'].denominator for d in attribute_changes+time_declarations+barline_events))
     for grid in grids:
         for m in grid:
             m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
+            if 'nominal_extent_ticks' in m:m['nominal_extent_ticks']=int(m['nominal_extent_ticks']*ppq)
             for r in m.get('meter_regions',[])+[r for rr in m.get('staff_meter_regions',{}).values() for r in rr]:
                 r['span_ticks']=[int(t*ppq) for t in r['span_ticks']]
     for n in notes:
         for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
         n['written_duration_ticks']=n['release_tick']-n['onset_tick']
     for g in grace_notes:g['onset_tick']=int(g['onset_tick']*ppq)
+    for n in cue_notes:
+        for key in ('onset_tick','release_tick'):n[key]=int(n[key]*ppq)
+        n['written_duration_ticks']=n['release_tick']-n['onset_tick']
     for d in directions:d['tick']=int(d['tick']*ppq)
     for d in staff_declarations+transposition_declarations+clef_declarations+part_extraction_metadata+sound_declarations+attribute_changes+time_declarations+barline_events:d['tick']=int(d['tick']*ppq)
     _ties(notes)
     result={'sha256':hashlib.sha256(raw).hexdigest(),'source_format':'linear score-partwise MusicXML',
-            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0] if shared else [],'notes':notes,'grace_notes':grace_notes,'directions':directions,
+            'ticks_per_quarter':ppq,'parts':parts,'measures':grids[0] if shared else [],'notes':notes,'grace_notes':grace_notes,'cue_notes':cue_notes,'directions':directions,
             'end_tick':max(g[-1]['span_ticks'][1] for g in grids),'staff_declarations':staff_declarations,'transposition_declarations':transposition_declarations,
             'clef_declarations':clef_declarations,'part_extraction_metadata':part_extraction_metadata,'concert_score_declared':concert_score_declared,'sound_declarations':sound_declarations,'attribute_changes':attribute_changes,'time_declarations':time_declarations}
 
