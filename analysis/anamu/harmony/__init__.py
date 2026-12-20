@@ -17,7 +17,9 @@ Sous-modules :
 - `aug6`      : sixtes augmentées (italienne, française, allemande), résolutions
   et équivalences enharmoniques ;
 - `operations` : publication explicite au registre d'intégration (contrat J1),
-  sans effet de bord à l'import : `register_operations(registry)` uniquement.
+  sans effet de bord à l'import : `register_operations(registry)` uniquement ;
+- `guides`    : notes-guides, triton caractéristique, résolutions et
+  substitution tritonique V7 → subV7 (H13).
 """
 
 from __future__ import annotations
@@ -76,6 +78,30 @@ from anamu.harmony.functions import (
     is_cadential_64,
     is_neapolitan,
     predominant_candidates,
+)
+from anamu.harmony.guides import (
+    GuideResolution,
+    GuideSpellingComparison,
+    GuideTones,
+    EnharmonicGuidePair,
+    ResolutionMotion,
+    SpelledGuideMotion,
+    SpelledGuideResolution,
+    SpelledGuideTone,
+    SpelledGuideTones,
+    SpelledTritoneSubstitution,
+    SpellingStatus,
+    TritoneSubstitution,
+    compare_guide_spellings,
+    guide_targets,
+    guide_tones,
+    has_guide_tritone,
+    resolve_guides,
+    spell_guide_resolution,
+    spell_guide_tones,
+    spell_tritone_substitution,
+    tritone_pcs,
+    tritone_substitute,
 )
 from anamu.harmony.harmonize import (
     Harmonization,
@@ -161,6 +187,18 @@ __all__ = [
     "CadenceKind",
     "Chord",
     "AnswerKind",
+    "GuideResolution",
+    "GuideSpellingComparison",
+    "GuideTones",
+    "EnharmonicGuidePair",
+    "ResolutionMotion",
+    "SpelledGuideMotion",
+    "SpelledGuideResolution",
+    "SpelledGuideTone",
+    "SpelledGuideTones",
+    "SpelledTritoneSubstitution",
+    "SpellingStatus",
+    "TritoneSubstitution",
     "ImitationDetection",
     "ImitativeAnswer",
     "JointCheck",
@@ -196,6 +234,7 @@ __all__ = [
     "cadence_proposals",
     "check_voice_leading",
     "classify_motion",
+    "compare_guide_spellings",
     "compare_variants",
     "default_quality",
     "describes_dominant",
@@ -211,6 +250,12 @@ __all__ = [
     "letter_index",
     "function_of",
     "graphie",
+    "guide_targets",
+    "guide_tones",
+    "has_guide_tritone",
+    "spell_guide_resolution",
+    "spell_guide_tones",
+    "spell_tritone_substitution",
     "parse_tonic",
     "parse_roman",
     "pc",
@@ -222,6 +267,9 @@ __all__ = [
     "register_operations",
     "recognize",
     "resolution_report",
+    "resolve_guides",
     "six_four_route",
+    "tritone_pcs",
+    "tritone_substitute",
     "voicings_for",
 ]

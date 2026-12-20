@@ -4,8 +4,20 @@ from .pitch_class_relations import pitch_classes, collection_relation, transform
 from .tonal_relations import tendency_motion
 from .tonal_context import TONAL_SCALE_VARIANTS
 from .formal_observations import formal_observations
+from anamu.sonority.qualities import SPECS, Quality
 
 # Required shell, optional fifth, possible extensions (pitch classes, not spelling).
+# Historical names map onto SPECS qualities dom7, maj7, min7, minmaj7,
+# halfdim7, maj6, min6, maj and min; those entries already carry the SPECS
+# extensions. Remaining differences from SPECS: SPECS shells always include
+# the root (0), historical seventh shells omit it so rootless candidates
+# remain possible, and historical triad shells include it. For diminished
+# sevenths the diminished fifth (the SPECS fifth) belongs to the required
+# historical shell, as in half_diminished7, so the bare SPECS shell without
+# interval 6 is not read as dim7 here. The diminished triad entry below
+# matches the SPECS dim shell/fifth directly.
+_dim7_spec = SPECS[Quality.DIM7]
+_augmented_spec = SPECS[Quality.AUG]
 QUALITIES = {
     'dominant7': ((4,10),7,(1,2,3,5,6,8,9)),
     'major7': ((4,11),7,(2,5,6,9)),
@@ -16,6 +28,9 @@ QUALITIES = {
     'minor6': ((3,9),7,(2,5)),
     'major_triad': ((0,4),7,()),
     'minor_triad': ((0,3),7,()),
+    'dim7': (tuple(sorted((set(_dim7_spec.shell)-{0})|{_dim7_spec.fifth})),_dim7_spec.fifth,_dim7_spec.extensions),
+    'augmented_triad': (_augmented_spec.shell,_augmented_spec.fifth,_augmented_spec.extensions),
+    'diminished_triad': ((0,3),6,()),
 }
 SCALES = {
     'ionian': TONAL_SCALE_VARIANTS['major'], 'dorian': (0,2,3,5,7,9,10),
@@ -41,27 +56,91 @@ def voicing_geometry(keys):
             'third_stack':len(gaps)>=2 and all(g in (3,4) for g in gaps)}
 
 
+def _covering_collections(interval, compatible_scales):
+    return [name for name in compatible_scales if interval in SCALES[name]]
+
+
+def tension_classification(interval, quality, compatible_scales):
+    """Separate collection coverage from declared-extension availability.
+
+    ``compatible_scales`` are the collections (from ``SCALES``, intervals
+    relative to the candidate root) already known to contain every pitch
+    class of the background/chord classes.  A note outside the core is
+    covered when at least one of those collections also contains its
+    interval; it is available as a tension only when the quality declares
+    that interval as an extension (``QUALITIES[quality][2]``).  The
+    returned status names exactly which of the two facts hold, so
+    coverage alone never reads as availability and a declared extension
+    outside every covering collection stays visible as such.  No scale
+    is elected.
+    """
+    covered_by = _covering_collections(interval, compatible_scales)
+    declared = interval in QUALITIES[quality][2]
+    if covered_by and declared:
+        status = 'covered_and_declared_available'
+    elif covered_by:
+        status = 'covered_not_declared_available'
+    elif declared:
+        status = 'declared_available_not_covered'
+    else:
+        status = 'neither_covered_nor_declared_available'
+    return {'relative_pc': interval,
+            'covered_by_collections': covered_by,
+            'collection_covered': bool(covered_by),
+            'declared_extension_available': declared,
+            'status': status}
+
+
+def chord_tension_classifications(candidate):
+    """Classify every present non-core interval of an existing candidate.
+
+    Pure addition over ``chord_candidates`` output: generation and
+    ``compatible_scales`` are untouched.  Existing fields keep their
+    meaning (``extension_intervals`` lists the present intervals beyond
+    the core, each of which is by construction a declared extension of
+    the quality, so their coverage status is what this adds);
+    ``non_core_tensions`` therefore also carries ``extension_intervals``
+    with an explicit per-interval record rather than a bare list.
+    """
+    return [dict(tension_classification(interval, candidate['quality'],
+                                        candidate['compatible_scales']),
+                 pitch_class=(candidate['root_pc']+interval)%12)
+            for interval in candidate['extension_intervals']]
+
+
 def chord_candidates(keys):
-    """Retain each compatible shell, including omitted root/fifth hypotheses."""
+    """Retain each compatible shell, including omitted root/fifth hypotheses.
+
+    A complete two-class guide shell (e.g. dominant7 tierce+septième) is
+    admitted as a rootless candidate; a single pitch class never yields a
+    candidate. Non-triad shells therefore require at least two distinct
+    pitch classes, triads keep their root-in-shell requirement.
+    """
     keys = list(keys)
     if not keys:
         return []
     pcs = set(pitch_classes(keys))
+    if len(pcs)<2:
+        return []
     out = []
     for root in range(12):
         rel = {(p-root)%12 for p in pcs}
         for quality,(shell,fifth,extensions) in QUALITIES.items():
             if not set(shell)<=rel<=set(shell)|{0,fifth}|set(extensions):
                 continue
-            if not quality.endswith('_triad') and len(pcs)<3:
+            if not quality.endswith('_triad') and len(pcs)<2:
                 continue
             core = set(shell)|{0,fifth}
+            compatible = [name for name,scale in SCALES.items()
+                          if pcs<=set(transform(scale,1,root))]
+            present = sorted(rel-core)
             out.append({'root_pc':root,'quality':quality,'root_present':0 in rel,
                         'bass_is_root':min(keys)%12==root,'fifth_interval':fifth,
                         'missing_core_intervals':sorted(core-rel),
-                        'shell_intervals':list(shell),'extension_intervals':sorted(rel-core),
-                        'compatible_scales':[name for name,scale in SCALES.items()
-                                             if pcs<=set(transform(scale,1,root))]})
+                        'shell_intervals':list(shell),'extension_intervals':present,
+                        'compatible_scales':compatible,
+                        'non_core_tensions':[tension_classification(interval,quality,compatible)
+                                             for interval in present]})
     return out
 
 
