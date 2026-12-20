@@ -162,7 +162,8 @@ def test_pont_episode_declare_statut_arrivee_et_continuation():
 def test_coeur_tonicization_sans_import_tonal_ni_harmony():
     pkg_dir = Path(tonicization_pkg.__file__).parent
     for path in sorted(pkg_dir.glob("*.py")):
-        if path.name == "bridge_tonal.py":
+        # les ponts (bridge_*) importent leur vocabulaire ; le cœur reste pur
+        if path.name.startswith("bridge_"):
             continue
         source = path.read_text(encoding="utf-8")
         assert "anamu.tonal" not in source, path.name
