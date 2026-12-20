@@ -136,6 +136,18 @@ def main():
                 row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
                 # Preserve written phase and turnaround alternatives in the existing musical run.
                 row['written_harmony']=summarize_written_harmony(written)
+                # Adjacent written respellings: same key, singleton line,
+                # distinct contiguous attacks (tied continuations and
+                # same-event reattacks excluded upstream). The per-source
+                # summary and bounded examples are copied verbatim so a
+                # zero is visible here, never inferred from absence.
+                row['adjacent_respelling']={
+                  'evidence_status':'executed',
+                  'count':written['adjacent_respelling_summary']['count'],
+                  'same_registered_multiset_count':
+                      written['adjacent_respelling_summary']['same_registered_multiset_count'],
+                  'examples':written['adjacent_respelling_summary']['examples'],
+                  'functional_reinterpretation':'not_established'}
                 deferred_rootless=[]
                 for rd in written['rootless_dominant_readings']:
                     for g in rd['guide_motion']:
@@ -218,6 +230,11 @@ def main():
               'sharp_eleventh_written_count':0,'sharp_eleventh_complete_count':0,
               'sharp_eleventh_witnesses':[],'sharp_eleventh_complete_witnesses':[],
               'complete_voicing_without_simultaneous_written_core':0}
+            # Explicit zero for a source that could not be read: no
+            # witness established, never an established absence.
+            row['adjacent_respelling']={'evidence_status':'abstained_no_witness_established',
+              'count':0,'same_registered_multiset_count':0,'examples':[],
+              'functional_reinterpretation':'not_established'}
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
     # Re-examine written and annotated-grid routes with independent metric policy.
     from jht_repertoire import run_jht
