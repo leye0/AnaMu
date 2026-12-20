@@ -111,10 +111,15 @@ def layered_harmony(features):
             if not delta:
                 continue
             # Geometry remains equal, while the surrounding bass and union can change.
-            counts['constant_structure_transitions']+=1
-            counts['quartal_constant_transitions']+=x['quartal_perfect_stack']
-            rows.append({'kind':'constant_layer_structure','span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
-                         'line':line,'registered_shift_semitones':delta,'silence_ticks':gap,'source_block':a,'response_block':b})
+            regime = x['stacking_regime']
+            counts['constant_structure_transitions'] += 1
+            counts['quartal_constant_transitions'] += x['quartal_perfect_stack']
+            counts[f'constant_transitions:{regime}'] += 1
+            rows.append({'kind': 'constant_layer_structure', 'span_ticks': [a['span_ticks'][0], b['span_ticks'][1]],
+                         'line': line, 'registered_shift_semitones': delta, 'silence_ticks': gap,
+                         'stacking_regime': regime,
+                         'adjacent_interval_families': x['adjacent_interval_families'],
+                         'source_block': a, 'response_block': b})
     triadic=sorted((b for b in blocks.values() if b['triad_readings']),key=lambda b:b['span_ticks'])
     checked=0
     for i,a in enumerate(triadic):
