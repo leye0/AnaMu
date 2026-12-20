@@ -1,8 +1,19 @@
-"""Exact repeated source lines, compared under their written backgrounds."""
+"""Exact repeated source lines, compared under their written backgrounds.
+
+Repeated lines are matched by their interval and relative-attack signature
+(``interval_signature``), so a directly transposed repetition with a constant
+chromatic offset is admitted alongside the exact repetition (offset 0).
+Inversion remains excluded: only the direct sign is compared. A candidate
+pair is emitted only when ``compare_realizations`` confirms time_scale
+[1, 1] with every key duration preserved exactly, so differing durations
+or relative attacks never yield a transposed pair. Gates are compared
+against the written stable background, never inferred themes.
+"""
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from .melodic_harmony import stable_background
-from .melodic_relations import compare_realizations, split_at_extended_silences
+from .melodic_relations import (compare_realizations, interval_signature,
+                                split_at_extended_silences)
 
 MIN_ATTACKS = 4
 MAX_NOTES = 4096
@@ -16,14 +27,60 @@ def _layer(n):
     return f"track:{n['track']}:channel:{n['channel']}"
 
 
-def _signature(notes):
-    t = notes[0]['onset_tick']
-    return tuple((n['onset_tick']-t,n['midi_key'],n['release_tick']-n['onset_tick']) for n in notes)
+def _seed_signature(notes):
+    """Transposition-invariant seed: interval + relative-attack signature.
+
+    The constant chromatic offset is not part of the signature. Window seeds
+    additionally carry exact relative attacks and durations; final acceptance
+    still requires ``compare_realizations`` with time_scale [1, 1] and every
+    duration preserved, so any attack or duration mismatch rejects.
+    """
+    sig = interval_signature(notes)
+    if sig is None:
+        return None
+    spans = tuple(b['onset_tick']-a['onset_tick'] for a, b in zip(notes, notes[1:]))
+    durations = tuple(n['release_tick']-n['onset_tick'] for n in notes)
+    return sig, spans, durations
 
 
-def _matches(a,b,delay):
+def _reading_key(reading):
+    return (reading['root_pc'],reading['quality'],reading['relative_pc'],reading['role'],
+            tuple(reading['compatible_scales_at_note']))
+
+
+def _dedup_readings(readings):
+    seen=set();result=[]
+    for reading in readings:
+        key=_reading_key(reading)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append({'root_pc':reading['root_pc'],'quality':reading['quality'],
+                       'relative_pc':reading['relative_pc'],'role':reading['role'],
+                       'compatible_scales_at_note':reading['compatible_scales_at_note']})
+    return result
+
+
+def _pair_reading_state(source,response):
+    if not source and not response:
+        return 'absent_on_both_sides'
+    if not source:
+        return 'readings_only_on_response'
+    if not response:
+        return 'readings_only_on_source'
+    source_keys={_reading_key(r) for r in source}
+    response_keys={_reading_key(r) for r in response}
+    if source_keys==response_keys:
+        return 'identical_hypotheses'
+    if source_keys&response_keys:
+        return 'overlapping_hypotheses'
+    return 'disjoint_hypotheses'
+
+
+def _matches(a,b,delay,offset):
     return (b['onset_tick']-a['onset_tick']==delay and
-            b['release_tick']-a['release_tick']==delay and a['midi_key']==b['midi_key'])
+            b['release_tick']-a['release_tick']==delay and
+            b['midi_key']-a['midi_key']==offset)
 
 
 def _frame_at(frames,starts,t):
@@ -116,11 +173,15 @@ def _compare_note(a,b,frames,starts,roles):
         if revoicing is not None:
             background_slice['revoicing']=revoicing
         slices.append(background_slice)
+    source=_dedup_readings(roles.get(a['id'],[]))
+    response=_dedup_readings(roles.get(b['id'],[]))
     return {'source_note_id':a['id'],'response_note_id':b['id'],'key':a['midi_key'],
+            'source_key':a['midi_key'],'response_key':b['midi_key'],
             'source_tick':a['onset_tick'],'response_tick':b['onset_tick'],
             'duration_ticks':a['release_tick']-a['onset_tick'],'background_slices':slices,
-            'source_stable_chord_roles':roles.get(a['id'],[]),
-            'response_stable_chord_roles':roles.get(b['id'],[])}
+            'source_stable_chord_roles':source,
+            'response_stable_chord_roles':response,
+            'pair_reading_state':_pair_reading_state(source,response)}
 
 
 def reharmonization(features,lines,melodic):
@@ -140,8 +201,9 @@ def reharmonization(features,lines,melodic):
         segments=split_at_extended_silences(seq); index=defaultdict(list)
         for si,segment in enumerate(segments):
             for i in range(len(segment)-MIN_ATTACKS+1):
-                index[_signature(segment[i:i+MIN_ATTACKS])].append((si,i))
-        # Flatten only for pairing; segment bounds prevent extension across a rest.
+                index[_seed_signature(segment[i:i+MIN_ATTACKS])].append((si,i))
+        # Flatten only for pairing; each seed signature matches its own
+        # occurrence copies, exact or transposed, independently.
         offsets=[]; cursor=0
         for seg in segments:
             offsets.append(cursor);cursor+=len(seg)
@@ -155,23 +217,24 @@ def reharmonization(features,lines,melodic):
                     seeds.append((offsets[si]+i,offsets[sj]+k))
         # Preserve maximal non-overlapping windows inside their respective segments.
         end_by_index={i:offsets[si]+len(seg) for si,seg in enumerate(segments) for i in range(offsets[si],offsets[si]+len(seg))}
-        by_delay=defaultdict(list)
+        by_delay_offset=defaultdict(list)
         for i,j in seeds:
             if i+MIN_ATTACKS<=j:
-                by_delay[seq[j]['onset_tick']-seq[i]['onset_tick']].append((i,j))
-        for delay, matches in sorted(by_delay.items()):
+                by_delay_offset[(seq[j]['onset_tick']-seq[i]['onset_tick'],
+                                  seq[j]['midi_key']-seq[i]['midi_key'])].append((i,j))
+        for (delay,offset), matches in sorted(by_delay_offset.items()):
             covered_until=0
             for i,j in sorted(matches):
                 if i<covered_until:
                     continue
                 length=MIN_ATTACKS
-                while i+length<min(j,end_by_index[i]) and j+length<end_by_index[j] and _matches(seq[i+length],seq[j+length],delay):
+                while i+length<min(j,end_by_index[i]) and j+length<end_by_index[j] and _matches(seq[i+length],seq[j+length],delay,offset):
                     length+=1
                 a,b=seq[i:i+length],seq[j:j+length]
                 if len({n['midi_key'] for n in a})<2:
                     continue
                 rel=compare_realizations(a,b,1)
-                if rel is None or rel['pitch_affine_offset']!=0 or rel['time_scale']!=[1,1] or not rel['all_key_durations_scale']:
+                if rel is None or rel['pitch_affine_offset']!=offset or rel['time_scale']!=[1,1] or not rel['all_key_durations_scale']:
                     continue
                 covered_until=i+length
                 pairs.append((line,a,b,rel))
@@ -193,7 +256,8 @@ def reharmonization(features,lines,melodic):
         counts.update(kinds); counts.update(axis_counts); counts['paired_notes']+=len(a)
         counts['revoicing_slices']+=kinds['revoicing_same_collection_and_bass_class']
         counts['registered_bass_octave_only_slices']+=kinds['registered_background_change_only']
-        counts['paired_notes_with_stable_roles_on_both_sides']+=sum(bool(n['source_stable_chord_roles'] and n['response_stable_chord_roles']) for n in compared)
+        counts.update('paired_note_'+n['pair_reading_state'] for n in compared)
+        counts['paired_notes_with_stable_roles_on_both_sides']+=sum(n['pair_reading_state'] in ('identical_hypotheses','overlapping_hypotheses','disjoint_hypotheses') for n in compared)
         counts['pairs']+=1
         kind=('changed_pitch_class_or_bass_context' if kinds['pitch_class_or_bass_class_change'] else
               'changed_background_presence' if kinds['background_presence_change'] else

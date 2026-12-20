@@ -1589,12 +1589,13 @@ def jazz_voicing_context(features, ornament_episodes=()):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
             row['span_ticks'],limits=altered_limits))
     reharmonized = reharmonization(features, lines, melodic)
-    reharm_limits = ['same monophonic source partition, exact registered pitches, relative onsets and gates, not inferred theme',
-        'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
+    reharm_limits = ['same monophonic source partition, exact registered intervals with constant chromatic offset (inversion excluded), relative onsets and gates, not inferred theme',
+        'four-attack seeds, nonoverlapping greedy extensions per (delay, offset), no extended-rest crossing within a window',
         'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
         'pitch-class collection, bass class and registered bass are separate slice axes; a bass-class change alone does not establish a collection, chord or function change',
-        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict']
+        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict',
+        'each paired note keeps the complete source and response melodic_harmony readings (root_pc, quality, relative_pc, role, compatible_scales_at_note) for that note, strictly duplicate readings removed, distinct concurrent readings never merged and no chord, scale or center elected; pair_reading_state is identical_hypotheses, overlapping_hypotheses, disjoint_hypotheses, readings_only_on_source, readings_only_on_response or absent_on_both_sides from those two complete sets, with explicitly empty lists marking absence (including one- or two-class backgrounds); paired_note_* counters cover every paired note']
     result.append(finding('jazz_voicing_context','reharmonization_scope',[],
         {k:v for k,v in reharmonized.items() if k!='relations'},[0,features['end_tick']],limits=reharm_limits))
     for row in reharmonized['relations']:
