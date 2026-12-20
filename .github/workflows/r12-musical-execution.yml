@@ -1,0 +1,20 @@
+name: AnaMu - R12 native musical execution
+on:
+  push:
+    branches: ['agent/rythme-r12']
+    paths: ['.github/workflows/r12-musical-execution.yml', 'analysis/validation/r12_native.py', 'analysis/anamu_analysis/backbeat_relations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r12_native.py

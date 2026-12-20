@@ -22,7 +22,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 07 | Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) | En cours | **80 %** | agent 07 | Brief hérité **H07** ; `src/anamu/sixfour/` + 53 tests unitaires verts localement ; parcours `python -m anamu.sixfour` (10 cas). Voir détail ci-dessous. Blocage : corpus/moteur historique absents du workspace. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif (brief livré : **mineur naturel, harmonique, mélodique et inflexions de degrés**) | En cours | **80 %** | agent 08 | Socle C08 API livré sur `main` (précédent) ; **H08** livré ce tour : `src/anamu/minor/` + 64 tests verts — voir détail ci-dessous. |
-| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`src/anamu/tonal/borrowing.py`, 35 tests) ; reste parcours d'exemple + confrontation partition. |
+| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`analysis/anamu/tonal/borrowing.py`, 35 tests) + surface publique `anamu.tonal` complétée (`EXCHANGE_SOURCES`, `PARALLEL_MODES`, docstring d'emprunt) + parcours d'exemple `--borrowings` livré (`analysis/anamu/tonal/example.py`, 13 tests dont mode emprunts) ; confrontation partition exécutée sur HR-211 (voir détail : `iv` retrouvé sur le Fm exactement extrait, 4 G7 incomplets non résolus) — artefact `docs/preuves/confrontation_emprunts_partition.json`. |
 | 10 | Septièmes diminuées, symétrie, note commune et réinterprétation (brief hérité **H10**) | Terminé | **80 %** | agent 10 | Voir détail ci-dessous ; `src/anamu/diminished/` + 73 tests unitaires verts (suite complète 625 verts), `ruff` propre, `python -m anamu.diminished [--json]` ; L1–L7 livrés : quatre lectures symétriques, graphies réelles, note commune/passage, **résolutions différées vers V**, réinterprétation enharmonique, **réalisation SATB** `vii°7→I/i` via `harmony.voices` sans violation dure, équivalence `sonority.symmetric_readings` vérifiée. Reste : confrontation sur MIDI/parts du répertoire (corpus absent de ce worktree), ambiguïté Ger+6 enharmonique, changements de registre. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
@@ -546,12 +546,17 @@ les deux libellés désignent la même ligne 09 ci-dessus ; c'est le **brief** q
 est livré ici, et aucun autre chantier n'est traité. Le travail C09 antérieur
 (L1–L6, intégration verticale) est **préservé** dans sa section ci-dessus.
 
-**Zone :** `src/anamu/tonal/borrowing.py` — module pur (aucun DSP, aucun I/O),
+**Zone :** `analysis/anamu/tonal/borrowing.py` — module pur (aucun DSP, aucun I/O),
 construit sur `tonal.degrees` / `tonal.function` / `tonal.chords` du brief 02 ;
 une seule connaissance musicale, deux usages (analyse et composition). Tests :
-`tests/test_tonal_borrowing.py`. Exécution locale uniquement :
-`python3.12 -m pytest` (aucun workflow, aucune PR, commits `[skip ci]` sur la
+`tests/test_tonal_borrowing.py`, `tests/test_tonal_api.py`, `tests/test_tonal_example.py`. Exécution locale uniquement :
+`PYTHONPATH=analysis python3.12 -m pytest` (aucun workflow, aucune PR, commits `[skip ci]` sur la
 branche puis merge `main`).
+
+Surface publique complétée : `EXCHANGE_SOURCES` et `PARALLEL_MODES` importés
+dans `anamu.tonal` (mêmes objets que `borrowing`), ajoutés à `tonal.__all__`
+sans doublon ; docstring d'entrée listant `analyze_borrowings`,
+`classify_chord`, `exchange_catalog`. Aucune modification de `borrowing.py`.
 
 ### Lots
 
@@ -564,19 +569,41 @@ branche puis merge `main`).
 ### Reste
 
 - Parcours d'exemple exécutable (`python -m anamu.tonal` étendu ou script dédié)
-  et export complet dans la surface publique — partiellement fait (imports dans
-  `tonal/__init__.py`), rendu d'exemple à finir.
-- Confrontation « avec partition » : bloquée sur l'absence du moteur historique
-  (voir limite déclarée ci-dessous).
+  et export complet dans la surface publique — export complété (`EXCHANGE_SOURCES`,
+  `PARALLEL_MODES` dans `tonal.__all__`, docstring d'emprunt) ; parcours d'exemple
+  livré (voir détail ci-dessous).
+- Confrontation « avec partition » exécutée (bornée) : partition MusicXML
+  HR-211 (`partition-une-note-change-iv-majeur-mineur.musicxml`) lue par le
+  lecteur consolidé `witness_musicxml`, événements passés par `import_legacy`
+  puis le pont `document_to_tonal_chords`, centre do majeur déclaré :
+  12 accords extraits exactement, `Fm` de la mesure 15 retrouvé `iv`
+  borrowing `supported` comme sur les symboles ; les 4 attaques `G7`
+  incomplètes ({5,7,11}, sans correspondance exacte) restent non résolues
+  dans l'artefact, sans emprunt fabriqué. Artefact versionné :
+  `docs/preuves/confrontation_emprunts_partition.json`, rejeu vérifié par
+  le test de cohérence `test_confrontation_partition_emprunts_artefact_coherent`
+  (`analysis/tests/test_tonal_borrowing.py`).
+- Parcours d'exemple exécutable livré : `python -m anamu.tonal --borrowings`
+  (`analysis/anamu/tonal/example.py`, mode bâti sur `BorrowingReport.lines()/
+  summary()/as_dict()` sans classification ajoutée ; parcours par défaut
+  `WORK_PROGRESSION`, 19 accords, inchangé). Fenêtres : C–Fm–G7–C (`iv`
+  supported), C–Ab–D–G–C (`bVI` + appliquée `V/V` supported), Cm–Ab–G7–Cm
+  (mineur, `borrowing=0`), C–G (`undetermined`, aucun centre imposé) ;
+  `--borrowings --json` sérialisable (`borrowing=2`, `modulation=0`),
+  rendu déterministe. Preuve : `tests/test_tonal_example.py` (13 tests),
+  `tests/test_tonal_borrowing.py` restauré (48 tests verts au total avec
+  l'exemple, `PYTHONPATH=analysis python3.12 -m pytest ... -q`).
 
 ### Limites déclarées (H09)
 
-- **« avec partition »** : non exécuté dans ce tour — le module travaille sur
-  données symboliques (symboles d'accords / chiffres romains) ; la confrontation
-  aux partitions notées (lecteur MIDI/MusicXML du moteur historique) reste à
-  faire dès que le moteur est importé (blocage documenté C09 : moteur absent du
-  dépôt). Les statuts `supported` signifient « soutenu par le contexte
-  symbolique », pas « vérifié sur partition ».
+- **« avec partition »** : exécutée de façon bornée sur la seule partition
+  HR-211 ci-dessus (artefact `docs/preuves/confrontation_emprunts_partition.json`) :
+  le statut « vérifié sur partition » ne vaut que pour les accords
+  effectivement extraits exactement de ce fichier (12 sur 16 attaques ;
+  les 4 `G7` incomplets {5,7,11} sont non résolus, sans lecture fabriquée).
+  Hors ce fichier, les statuts `supported` restent « soutenus par le
+  contexte symbolique » et les partitions non confrontées restent
+  `UNKNOWN`.
 - Frontière H08/H09 : un accord expliqué par une variante du mineur (ex. `IV`
   majeur par le mineur mélodique) est traité comme **diatonique d'une variante**,
   pas comme emprunt ; les deux lectures restent conciliables par la note de
@@ -645,3 +672,65 @@ exécutable : `python -m anamu.diminished [--json]`.
   collections).
 - **C09** : `readings`, `passage_function`, `deferred_toward_v` sont purs et
   sérialisables (`to_dict`) — enregistrables tels quels dans `OperationRegistry`.
+## Bilan du lot de reprise (20 décembre 2026)
+
+Ce lot de 9 chantiers (consolidation autour du MusicalDocument) a été remplacé par le plan
+harmonique à 39 chantiers. Son travail terminé est conservé ici et sur les branches `task/*`.
+
+### #01 — Document stable et conversions MIDI (done)
+- t1 [done] Stabiliser la conversion des événements et coordonnées MIDI — commit `28736709be`
+  - Aller-retour MIDI borné stabilisé (commit local 28736709) : IDs source et dates rationnelles conservés ; durée/voix/graphie absentes = inconnus explicites signalés par événement ; retour MIDI notes-seules préservant les 
+- t2 [done] Garantir la stabilité des révisions utilisées par les opérations — commit `7b02dd2135`
+  - Commit local 7b02dd21 (branche courante, aucun push) : codec JSON typé _FrozenMapping/_FrozenList dans model.py (genre explicite, feuilles autorisées validées), payload/params/meta/commandes/patchs gelés en copie profond
+
+### #02 — Opérations musicales et révision de propositions (done)
+- t1 [done] Exposer un évaluateur musical existant sous un port d’opération unique — commit `dbf02bbc97`
+  - Port unique choisi: anamu.integration.ports (seul consommé par ParcoursVertical/façade verticale). evaluate_harmonic_intent_operation l'adapte (import paresseux) vers anamu_analysis.harmonic_intent.evaluate_harmonic_inte
+- t2 [done] Réévaluer une proposition après changement d’intention — commit `6b3e495acc`
+  - Commit local 6b3e495a (2 fichiers du lot) : provenance proposition→intention→révision→opération capturée au run, refus explicite d'adoption obsolète, réévaluation ciblée du seul run dépendant de l'intention modifiée (ou 
+
+### #03 — Cadences et mélodie verrouillée (done)
+- t1 [done] Relier les réalisations de cadence au document existant — commit `2d09440003`
+  - Commit local 2d094400 (3 fichiers) : cadence_document_proposals dans application_bridge.py réalise un CadencePlan sous soprano verrouillée du document via les opérateurs récupérés (planning.propose_realizations/with_lock
+- t2 [done] Proposer une harmonisation avec soprano verrouillé — commit `cdcfa7c0ec`
+  - Commit local cdcfa7c0 (2 fichiers) : nouveau harmonization_document_proposals dans analysis/anamu/application/harmonization.py (+ export dans application/__init__.py). Lit les événements verrouillés d'un MusicalDocument 
+- t3 [done] Comparer les variantes avec les évaluateurs communs — commit `ba72415561`
+  - Commit local ba724155 : nouveau module analysis/anamu/application/variant_comparison.py (+ export application/__init__.py) comparant les propositions de harmonization_document_proposals sur le même passage verrouillé, ré
+
+### #04 — Transformation motivique bornée (done)
+- t1 [done] Appliquer une transformation motivique existante au document — commit `905adfc2ec`
+  - Transformation motivique bornée livrée (commit 905adfc2) : apply_motif_transformation + propose_motif_transformation dans motif_development.py, cellule explicitement sélectionnée, proposition create-only C08, aucun nouve
+- t2 [done] Respecter des frontières déclarées dans un développement motivique — commit `050c352a2d`
+  - Commit local 050c352a : plan local déclaré (zone_ticks) bornant propose_motif_transformation — dérivé hors zone refusé sans patch avec objections par événement ; hypothèses analytiques confrontées aux axes describe_spans
+
+### #05 — Répartition instrumentale explicite (done)
+- t1 [done] Confronter une partie aux contraintes instrumentales documentées — commit `c5d2c5e50c`
+  - Confrontation d'une partie déclarée aux registres écrits documentés (table Brooks via IntMus 12a) ajoutée au noyau de transposition existant et au parcours CLI transposition-study ; validation sur les préfixes réels Muto
+- t2 [done] Répartir les rôles en conservant la mélodie verrouillée — commit `477642ecbd`
+  - Commit local 477642ec : nouveau application/instrumentation.py (export dans __init__.py). instrumental_distribution redistribue les rôles SATB d'une réalisation bornée entre PartAssignment explicites (clé documentaire Br
+
+### #06 — Rendu et retour analytique (done)
+- t1 [done] Extraire le rendu utile du prototype vers le document courant — commit `67ea92b65c`
+  - Tâche déjà livrée au commit 108fff5e (ancêtre de HEAD 67ea92b6, arbre propre). Revalidée en session par trois parcours locaux ; aucun nouveau commit, aucun push, aucun autre chantier.
+- t2 [done] Analyser le rendu et comparer une variante explicite — commit `1d39219526`
+  - Retour analytique chantier 6 livré (commit 1d392195) : analyse_rendu réutilise analyze_audio sur le WAV du rendu et une variante explicite (waveform), mesures reliées aux SHA-256 et paramètres complets, comparaison appar
+
+### #07 — Mémoire sur corpus autorisé (done)
+- t1 [done] Extraire des observations contextualisées depuis le corpus déjà disponible — commit `88f9ff6e5e`
+  - Contexte optionnel œuvre canonique/variante/méthode/provenance ajouté aux observations mémoire et relationnelles (mission inchangée sans contexte) ; extracteur corpus groupé par work_id depuis les manifestes existants, c
+- t2 [done] Retrouver puis réinstancier une solution abstraite — commit `49b20fbd0c`
+  - Commit local 49b20fbd (2 fichiers) : extraction de solutions abstraites dédupliquées sur la seule structure depuis les témoins de relational_memory, réinstanciation exacte sur un contexte cible déclaré via apply_motif_tr
+
+### #08 — Façade et adoption atomique (done)
+- t1 [done] Exposer la façade Python sur les opérations réelles — commit `1485b2c882`
+  - Façade Python AnaMuClient (anamu.application.facade, réexportée depuis anamu) : import + appel de l’opération réelle harmony.evaluate_harmonic_intent (port unique anamu.integration.ports → évaluateur historique inchangé)
+- t2 [done] Adopter atomiquement une proposition avec contrôle de révision et de locks — commit `1072fe152a`
+  - Commit local 1072fe15 (2 fichiers) : Store.adopt_revision atomique (append+tête+idempotence, mémoire et SQLite transactionnel, aucune révision orpheline) ; ParcoursVertical.adopter idempotent et nouveau adopter_propositi
+- t3 [done] Fournir un transport HTTP minimal de la façade validée — commit `7ea717cee1`
+  - Transport HTTP stdlib borné (commit local 7ea717ce, 3 fichiers) autour d'AnaMuClient : découverte, projets, exécution générique, raccourci harmonic-intent et adoption, sans nouvelle dépendance ni règle musicale propre.
+
+### #09 — Verticale de cocomposition réelle (pending)
+- t1 [done] Exécuter import, lock, proposition, évaluation et adoption sur un passage — commit `c189e161de`
+  - Verticale réelle exécutée et commitée localement (c189e161) : import du passage vocal MF4-ArieScore-1 avec provenance vérifiée, verrou explicite, proposition SATB réelle, comparaison, évaluation d'intention via AnaMuClie
+- t2 [pending] Relier transformation, répartition, rendu et retour analytique
+
