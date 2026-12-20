@@ -23,6 +23,18 @@ witnesses are rewritten to conditional observed candidates
 (``attestation='conditional_observed_candidate'``); a rootless guide
 shell never enters a row and never manufactures a certain root.  The
 written route is untouched.
+
+Symbol/MIDI confrontation (added later): ``confront_idiom_symbols_with_midi``
+aligns the declared symbols that actually occur under a written blues
+window or turnaround formula with the accompaniment sonorities really
+played in a MIDI file the caller explicitly declares paired with the
+score. Alignment is exact quarter coordinates (score tick / score PPQ
+equals MIDI tick / MIDI PPQ); no clock map is discovered or assumed
+silently. Each confronted symbol is classified concordant, discordant
+or non-confrontable, with its MIDI segments cited; an absent
+fundamental, an omitted fifth and the observed bass are stated per
+segment. Without an explicitly paired source the confrontation
+abstains (every symbol non-confrontable) instead of filling the gap.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -389,42 +401,132 @@ def cyclic_return_candidates(rows):
                    repeat_performed='not_established')
 
 
+def _tail_start_family(target):
+    """Quality family of a written tail start relative to the first symbol.
+
+    Major/minor first chords keep their decoded quality; a dominant-quality
+    first chord is a blues I7 reference, whose family is major/dominant:
+    a start must stay dominant or major, never silently become a tonic
+    major triad or a minor chord.
+    """
+    if target['quality']=='major_quality':return {'major_quality'}
+    if target['quality']=='minor_quality':return {'minor_quality'}
+    if target['quality']=='dominant_quality':return {'dominant_quality','major_quality'}
+    return set()
+
+
+def _tail_candidate(target,start,tail,family_id,route,route_name,basis,tonic):
+    return {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
+            'target_quality':target['quality'],'dominant_route':route,
+            'dominant_route_name':route_name,'tail_length':len(tail),
+            'tail_family':family_id,
+            'route_witnesses':[route_witness(route_name,[start]+tail,tonic,
+                'cyclic_terminal_tail',basis=basis)],
+            'route_attestation_status':'attested_declared','positions':[start]+tail,
+            'span_ticks':[start['span_ticks'][0],tail[-1]['span_ticks'][1]],
+            'conditional_repeat_target':target,'repeat_performed':'not_established',
+            'function':'candidate_not_certified'}
+
+
+def _tail_rel(row,tonic):
+    return (row['root_pc']-tonic)%12
+
+
 def cyclic_terminal_tail_candidates(rows):
     """Short written tails after a local tonic, conditional on the first chord.
 
     A final dominant alone or a ii–V may serve as a turnaround. Require
     a witnessed tonic before the tail; do not treat every last V as one.
+
+    Extended families (chantier 25, attested JHT tails): the start keeps the
+    root of the first real symbol and stays in its quality family (a
+    dominant-quality first chord counts as a blues I7 reference). Beyond
+    the original V / ii–V / (vi|VI7|bIII7)–ii–V shapes, a written tail may
+    carry a diminished prefix before ii, a bVI prefix before a final V, a
+    VI7|vi prefix before a dominant-quality ii, a bVI/bVII approach before
+    a final V, and a major-quality bIII–bVI–subV chain or a lone major
+    subV ending. The target is always the first real symbol; no projected
+    resolution event is added and repeat stays ``not_established``. Shapes
+    already covered by the original families are yielded once, with the
+    original family id, so prior witnesses are unchanged.
     """
     seq=compress(rows)
     if len(seq)<2:return
     target=seq[0]
-    if target['kind'] not in TONIC_KINDS:return
-    tonic=target['root_pc']
-    family=target['quality']
     final=seq[-1]
-    if final['quality']!='dominant_quality' or relative(final,tonic) not in (7,1):return
-    route='ordinary' if relative(final,tonic)==7 else 'tritone_substitute'
+    tonic=target['root_pc']
+    start_family=_tail_start_family(target)
+    if not start_family:return
+    # Original gate: a non-tonic-kind first chord only counts when it is a
+    # dominant-quality blues reference; other kinds still abstain.
+    if target['kind'] not in TONIC_KINDS and target['quality']!='dominant_quality':return
+    final_rel=_tail_rel(final,tonic)
+    final_is_dom=final['quality']=='dominant_quality' and final_rel in (7,1)
+    final_is_major_subv=final['quality']=='major_quality' and final_rel==1
+    if not final_is_dom and not final_is_major_subv:return
+    route='ordinary' if final_rel==7 else 'tritone_substitute'
+    route_name='V' if final_rel==7 else 'subV'
+    dom_basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
+               'declared_written_tonic_tail_tritone_displaced_dominant_degrees')
     for size in (1,2,3):
         if len(seq)<=size:continue
         start=seq[-size-1]
         tail=seq[-size:]
-        if start['root_pc']!=tonic or start['quality']!=family:continue
-        if size>=2 and (relative(tail[-2],tonic)!=2 or tail[-2]['quality'] not in
-                        ('minor_quality','half_diminished_quality')):continue
-        if size==3 and not ((relative(tail[0],tonic)==9 and tail[0]['quality'] in
-                            ('minor_quality','dominant_quality')) or
-                           (relative(tail[0],tonic)==3 and tail[0]['quality']=='dominant_quality')):continue
-        yield {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
-               'target_quality':family,'dominant_route':route,
-               'dominant_route_name':('V' if route=='ordinary' else 'subV'),'tail_length':size,
-               'route_witnesses':[route_witness('V' if route=='ordinary' else 'subV',[start]+tail,tonic,
-                   'cyclic_terminal_tail',
-                   basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
-                          'declared_written_tonic_tail_tritone_displaced_dominant_degrees'))],
-               'route_attestation_status':'attested_declared','positions':[start]+tail,
-               'span_ticks':[start['span_ticks'][0],final['span_ticks'][1]],
-               'conditional_repeat_target':target,'repeat_performed':'not_established',
-               'function':'candidate_not_certified'}
+        if start['root_pc']!=tonic or start['quality'] not in start_family:continue
+        rel0=_tail_rel(tail[0],tonic)
+        if final_is_dom:
+            if size==1:
+                # Original family only under the original exact-quality start.
+                if start['quality']!=target['quality']:continue
+                yield _tail_candidate(target,start,tail,'original_V',route,route_name,dom_basis,tonic)
+                continue
+            if size==2:
+                pred=tail[0]
+                if _tail_rel(pred,tonic)==2 and pred['quality'] in ('minor_quality','half_diminished_quality'):
+                    if start['quality']!=target['quality']:continue
+                    yield _tail_candidate(target,start,tail,'original_ii_V',route,route_name,dom_basis,tonic)
+                    continue
+                if final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
+                    yield _tail_candidate(target,start,tail,'bVI_V',route,route_name,
+                        'declared_written_tonic_tail_bVI_and_final_dominant_degrees',tonic)
+                    continue
+                continue
+            # size == 3; tail = [prefix, predom, final]
+            prefix,predom=tail[0],tail[1]
+            prefix_rel=_tail_rel(prefix,tonic)
+            predom_rel=_tail_rel(predom,tonic)
+            is_original_ii=predom_rel==2 and predom['quality'] in ('minor_quality','half_diminished_quality')
+            if is_original_ii and ((prefix_rel==9 and prefix['quality'] in ('minor_quality','dominant_quality')) or
+                                   (prefix_rel==3 and prefix['quality']=='dominant_quality')):
+                if start['quality']!=target['quality']:continue
+                yield _tail_candidate(target,start,tail,'original_prefix_ii_V',route,route_name,dom_basis,tonic)
+                continue
+            if predom_rel==2 and prefix['quality']=='diminished_quality' and prefix_rel in (1,3):
+                yield _tail_candidate(target,start,tail,'dim_prefix_ii_V',route,route_name,
+                    'declared_written_tonic_tail_diminished_prefix_and_dominant_degrees',tonic)
+                continue
+            if prefix_rel==9 and prefix['quality'] in ('minor_quality','dominant_quality') and predom_rel==2 and predom['quality']=='dominant_quality':
+                yield _tail_candidate(target,start,tail,'prefix_dominant_ii_V',route,route_name,
+                    'declared_written_tonic_tail_prefix_and_dominant_quality_predominant_degrees',tonic)
+                continue
+            if final_rel==7 and predom_rel in (8,10) and predom['quality'] in ('major_quality','dominant_quality','minor_quality'):
+                yield _tail_candidate(target,start,tail,'approach_chain_V',route,route_name,
+                    'declared_written_tonic_tail_bVI_or_bVII_approach_and_final_dominant_degrees',tonic)
+                continue
+            continue
+        # Major-quality final: only the attested subV-major endings.
+        if size==1:
+            yield _tail_candidate(target,start,tail,'major_subV',route,route_name,
+                'declared_written_tonic_tail_major_quality_subV_degrees',tonic)
+            continue
+        if size==3:
+            prefix,predom=tail[0],tail[1]
+            if (_tail_rel(prefix,tonic)==3 and prefix['quality']=='major_quality' and
+                _tail_rel(predom,tonic)==8 and predom['quality']=='major_quality'):
+                yield _tail_candidate(target,start,tail,'major_bIII_bVI_subV',route,route_name,
+                    'declared_written_tonic_tail_major_bIII_bVI_and_subV_degrees',tonic)
+                continue
+        continue
 
 
 def dominant_destination_route(a,b):
@@ -472,27 +574,140 @@ def dominant_chain_candidates(rows):
                'positions':[p,a,b],'function':'candidate_not_certified'}
 
 
-def compare_blues_windows(a,b):
-    """Compare homologous written bars, not an asserted common composition."""
-    changed=[]
-    for i,(x,y) in enumerate(zip(a['bars'],b['bars'])):
-        def profile(bar):
-            start,end=bar['span_ticks']
-            return [{'relative_pc':r['relative_pc'],'quality':r['quality'],
-                     'degrees':r['degree_coordinates'],
-                     'relative_span':[(max(start,r['span_ticks'][0])-start)/(end-start),
-                                      (min(end,r['span_ticks'][1])-start)/(end-start)],
-                     'direction_indices':r['direction_indices']} for r in bar['chords']]
-        left,right=profile(x),profile(y)
-        signature=lambda rr:[(r['relative_pc'],r['quality'],r['degrees'],r['relative_span']) for r in rr]
-        if signature(left)!=signature(right):
-            changed.append({'bar':i+1,'first':left,'second':right})
-    return {'kind':'blues_grid_variant_comparison','target_pc':b['tonic_pc'],
-            'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
-            'first_measure_indices':a['measure_indices'],'second_measure_indices':b['measure_indices'],
-            'tonic_displacement_pc':(b['tonic_pc']-a['tonic_pc'])%12,
-            'changed_bars':changed,'unchanged_bar_count':12-len(changed),
-            'same_compositional_intent':'not_established'}
+def _pairing_declaration(pairing, declared):
+    """Effective pairing status, stated instead of assumed.
+
+    ``pairing`` is a caller declaration distinguishing an adjacent
+    same-work recurrence (``adjacent_same_work``), two independently
+    sourced versions of one grid explicitly paired by the caller
+    (``independent_paired_versions`` with a ``pairing_id``/``basis``),
+    or an exact per-mode window pairing supplied directly
+    (``declared_pairing``).  Anything else abstains explicitly:
+    windows are never matched by title, transpose, or the engine.
+    """
+    if isinstance(pairing, dict):
+        mode = pairing.get('pairing_mode')
+    elif pairing is None:
+        mode = None
+    else:
+        mode = pairing
+    if mode in ('adjacent_same_work', 'independent_paired_versions', 'declared_pairing'):
+        return {'status': 'declared_pairing', 'pairing_mode': mode,
+                'pairing_id': (pairing.get('pairing_id') if isinstance(pairing, dict) else None),
+                'basis': (pairing.get('basis') if isinstance(pairing, dict) else None)}
+    if declared:
+        return {'status': 'declared_pairing', 'pairing_mode': 'declared_pairing',
+                'pairing_id': (pairing.get('pairing_id') if isinstance(pairing, dict) else None),
+                'basis': (pairing.get('basis') if isinstance(pairing, dict) else None)}
+    return {'status': 'not_declared', 'pairing_mode': mode,
+            'identity_basis': 'not_established'}
+
+
+def _bar_profile(bar):
+    start, end = bar['span_ticks']
+    return [{'relative_pc': r['relative_pc'], 'quality': r['quality'],
+             'degrees': r['degree_coordinates'],
+             'relative_span': [(max(start, r['span_ticks'][0]) - start) / (end - start),
+                               (min(end, r['span_ticks'][1]) - start) / (end - start)],
+             'direction_indices': r['direction_indices']} for r in bar['chords']]
+
+
+def _bar_signature(profile):
+    return [(r['relative_pc'], r['quality'], r['degrees'], r['relative_span'])
+            for r in profile]
+
+
+def _classify_bar_pair(left, right):
+    """Classify one homologous bar pair; the three contracts stay separate."""
+    same_rhythm = _bar_signature(left) == _bar_signature(right)
+    anchor = [(r['relative_pc'], r['quality'], r['degrees']) for r in left]
+    anchor_r = [(r['relative_pc'], r['quality'], r['degrees']) for r in right]
+    if same_rhythm and anchor == anchor_r:
+        return ('unchanged', 'identical_relative_pc_quality_degrees_and_relative_spans')
+    if anchor == anchor_r:
+        return ('transformed_harmonic_rhythm_only',
+                'same_relative_pc_quality_degrees_different_relative_spans')
+    if len(left) == len(right) and all(
+            a['relative_span'] == b['relative_span'] for a, b in zip(left, right)) \
+            and any(a['relative_pc'] != b['relative_pc'] or a['quality'] != b['quality']
+                    for a, b in zip(left, right)):
+        return ('transformed_root_or_quality',
+                'same_relative_spans_different_relative_pc_or_quality')
+    return ('transformed_root_or_quality',
+            'different_relative_pc_quality_or_degree_structure')
+
+
+def compare_blues_windows(a, b, pairing=None, transpose_mode=None, declared_pairing=None):
+    """Compare homologous written bars, not an asserted common composition.
+
+    Adjacent same-work calls keep the historical ``span_ticks``/counts
+    contract.  The pairing is a declared, revisable input: two
+    independent versions explicitly paired by the caller, with an
+    explicit relative transposition (``transpose_mode='relative_to_first``
+    by default, or ``None`` for absolute pitch-space comparison), are
+    compared mode by mode -- 12-bar with 12-bar, 8-bar with 8-bar --
+    while the common compositional intent stays ``not_established``.
+    A missing bar on either side yields a named partial comparison
+    (``partial_missing_bar``) rather than an assumed identity.
+    """
+    a_bars, b_bars = a['bars'], b['bars']
+    a_mode, b_mode = a.get('kind'), b.get('kind')
+    if transpose_mode is None:
+        transpose_mode = 'relative_to_first'
+    n_a, n_b = len(a_bars), len(b_bars)
+    n = max(n_a, n_b)
+    pairing_state = _pairing_declaration(pairing, declared_pairing is not None)
+    missing = []
+    classifications = []
+    changed = []
+    for i in range(n):
+        left = _bar_profile(a_bars[i]) if i < n_a else None
+        right = _bar_profile(b_bars[i]) if i < n_b else None
+        row = {'bar': i + 1, 'first_present': left is not None,
+               'second_present': right is not None, 'first': left, 'second': right}
+        if left is None or right is None:
+            if left is None:
+                missing.append({'bar': i + 1, 'missing_side': 'first',
+                                'missing_measure_index': (a['measure_indices'][i]
+                                    if i < len(a.get('measure_indices', [])) else None)})
+            if right is None:
+                missing.append({'bar': i + 1, 'missing_side': 'second',
+                                'missing_measure_index': (b['measure_indices'][i]
+                                    if i < len(b.get('measure_indices', [])) else None)})
+            row['classification'] = 'partial_missing_bar'
+            row['classification_basis'] = 'missing_bar_on_one_side'
+            classifications.append(row)
+            changed.append(row)
+            continue
+        cls, basis = _classify_bar_pair(left, right)
+        row['classification'] = cls
+        row['classification_basis'] = basis
+        classifications.append(row)
+        if _bar_signature(left) != _bar_signature(right):
+            changed.append(row)
+    by_mode = {}
+    for mode in ('twelve_bar_blues_backbone_candidate',
+                 'eight_bar_blues_backbone_candidate'):
+        by_mode[mode] = (mode == a_mode and mode == b_mode)
+    unchanged = sum(1 for c in classifications if c['classification'] == 'unchanged')
+    return {'kind': 'blues_grid_variant_comparison', 'target_pc': b['tonic_pc'],
+            'span_ticks': [a['span_ticks'][0], b['span_ticks'][1]],
+            'first_measure_indices': a['measure_indices'],
+            'second_measure_indices': b['measure_indices'],
+            'tonic_displacement_pc': (b['tonic_pc'] - a['tonic_pc']) % 12,
+            'changed_bars': changed, 'unchanged_bar_count': unchanged,
+            'first_window_kind': a_mode, 'second_window_kind': b_mode,
+            'paired_windows': bool(by_mode.get(a_mode) and by_mode.get(b_mode)),
+            'window_modes': dict(by_mode),
+            'bar_classifications': classifications,
+            'counts': dict(Counter(c['classification'] for c in classifications)),
+            'missing_bars': missing,
+            'comparison_scope': ('partial_missing_bar' if missing else 'complete'),
+            'comparison_complete': not missing,
+            'expanded_measure_count': n,
+            'transpose_mode': transpose_mode,
+            'pairing': pairing_state,
+            'same_compositional_intent': 'not_established'}
 
 
 def _boundary_tick(value):
@@ -585,7 +800,7 @@ def formal_boundary_alignment(span_ticks, boundaries):
             'at_end': at_end, 'inside_ticks': inside}
 
 
-def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=()):
+def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=(),paired_windows=None):
     result=[]
     boundaries=declared_formal_boundaries(score,formal_boundaries)
     lookup={s['direction_index']:s for s in symbols}
@@ -730,8 +945,42 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_bo
     for a in blues:
         for b in blues:
             if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
-                result.append(dict(compare_blues_windows(a,b),part=a['part'],staff=a['staff'],
-                                   source=source))
+                result.append(dict(compare_blues_windows(
+                    a,b,pairing={'pairing_mode':'adjacent_same_work'}),
+                    part=a['part'],staff=a['staff'],source=source))
+    # Independent sources never enter a same-work context: their pairing is
+    # a declared, revisable caller input (``paired_windows``), never a
+    # title, transpose or engine match.  Each pair is consumed once; a
+    # missing bar on either side yields a named partial comparison.
+    if paired_windows:
+        seen_pairs=set()
+        for pair in paired_windows:
+            if not isinstance(pair,dict):continue
+            key=(pair.get('pairing_id'),pair.get('first'),pair.get('second'))
+            if key in seen_pairs:continue
+            seen_pairs.add(key)
+            wa=next((r for r in result if r['kind']==pair.get('first') and
+                     r.get('measure_indices')==pair.get('first_measure_indices')),None)
+            wb=next((r for r in result if r['kind']==pair.get('second') and
+                     r.get('measure_indices')==pair.get('second_measure_indices')),None)
+            if wa is None or wb is None:
+                result.append({'kind':'independent_paired_version_comparison',
+                    'pairing':_pairing_declaration(pair,True),
+                    'pairing_id':pair.get('pairing_id'),
+                    'basis':pair.get('basis'),
+                    'first_window':pair.get('first'),
+                    'second_window':pair.get('second'),
+                    'status':'abstained_window_not_found',
+                    'comparison_scope':'partial_missing_bar',
+                    'comparison_complete':False,
+                    'expanded_measure_count':None,
+                    'same_compositional_intent':'not_established',
+                    'part':None,'staff':None,'source':source})
+                continue
+            result.append(dict(compare_blues_windows(
+                wa,wb,pairing=pair,transpose_mode=pair.get('transpose_mode')),
+                pairing_id=pair.get('pairing_id'),basis=pair.get('basis'),
+                part=None,staff=None,source=source))
     return result
 
 
@@ -807,7 +1056,16 @@ def summarize_jazz_idioms(rows):
                            'blue_note_intonation_verdict':'not_established'})}
         if r['kind']=='blues_grid_variant_comparison':
             return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
-                    'second_measure_indices','unchanged_bar_count','changed_bars')}
+                    'second_measure_indices','unchanged_bar_count','changed_bars')} | {
+                    'tonic_displacement_pc':r.get('tonic_displacement_pc'),
+                    'bar_classifications':r.get('bar_classifications',[]),
+                    'counts':r.get('counts',{}),
+                    'missing_bars':r.get('missing_bars',[]),
+                    'comparison_scope':r.get('comparison_scope','complete'),
+                    'comparison_complete':r.get('comparison_complete',True),
+                    'pairing':r.get('pairing',{'status':'not_declared','pairing_mode':None,
+                        'identity_basis':'not_established'}),
+                    'same_compositional_intent':r.get('same_compositional_intent','not_established')}
         witnesses=r.get('route_witnesses') or []
         return {k:r[k] for k in ('kind','target_pc','dominant_route','span_ticks')} | {
             'dominant_route_name':r.get('dominant_route_name'),
@@ -821,7 +1079,8 @@ def summarize_jazz_idioms(rows):
             'submediant_label':r.get('submediant_label'),
             'preceding_route':r.get('preceding_route'),'preceding_route_name':r.get('preceding_route_name'),
             'preparation_quality':r.get('preparation_quality'),
-            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
+            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length'),
+            'tail_family':r.get('tail_family'),'repeat_performed':r.get('repeat_performed')}
     # Distinct-attack counting across competing windows: occurrences repeat
     # whenever sliding/overlapping candidates share a span, so only the
     # deduplicated (note_id, direction_index) union counts as observations,
@@ -1321,3 +1580,313 @@ def midi_idiom_limits():
             'blues windows, turnarounds and dominant chains remain '
             'conditional candidates; no genre, chorus or function verdict',
             'several readings of one anchor stay concurrent; none is elected']
+
+
+# ---------------------------------------------------------------------------
+# Symbol/MIDI confrontation: declared blues/turnaround symbols checked
+# against the accompaniment sonorities really played in a paired MIDI.
+# Reuses jazz_voicings.chord_candidates and voicing_geometry unchanged.
+# ---------------------------------------------------------------------------
+
+EXACT_QUARTER_ALIGNMENT = 'exact_quarter_offset_zero'
+
+# Idiom kinds whose symbols are confronted: blues windows and turnaround
+# formulas only.  Bare dominant destinations/chains are root-motion
+# compatibilities, not blues/turnaround symbols; confronting their
+# compressed reiterations would recount one declaration several times.
+CONFRONTED_IDIOM_KINDS = {
+    'twelve_bar_blues_backbone_candidate',
+    'eight_bar_blues_backbone_candidate',
+    'turnaround_candidate', 'ii_V_arrival',
+    'cyclic_turnaround_candidate', 'cyclic_ii_V_arrival',
+    'cyclic_terminal_tail_candidate',
+}
+
+
+def _quarter_text(value):
+    return int(value) if value.denominator == 1 else str(value)
+
+
+def _midi_active_frames(features):
+    """Stable active-key frames from the MIDI notes themselves.
+
+    Percussion-channel notes and notes without a positive gate are
+    excluded (counted, never repaired).  Silence produces no frame, so a
+    melody-only passage yields single-class frames that the caller
+    records as excluded melody segments rather than accompaniment.
+    """
+    notes = [n for n in features.get('notes') or []
+             if n.get('channel') != 9 and n.get('release_tick') is not None
+             and n['release_tick'] > n['onset_tick']]
+    excluded = len(features.get('notes') or []) - len(notes)
+    ticks = sorted({n['onset_tick'] for n in notes} |
+                   {n['release_tick'] for n in notes})
+    frames = []
+    for start, end in zip(ticks, ticks[1:]):
+        active = [n for n in notes
+                  if n['onset_tick'] < end and n['release_tick'] > start]
+        if active:
+            frames.append({'span_ticks': [start, end],
+                           'keys': sorted(n['midi_key'] for n in active),
+                           'note_ids': [n['id'] for n in active]})
+    return frames, excluded
+
+
+def _declared_expectation(row):
+    """Declared pitch-class expectations of one normalized symbol row."""
+    degrees = [tuple(d) for d in row.get('degree_coordinates') or []]
+    expected = sorted({pc for _, pc in degrees})
+    fifths = sorted({pc for step, pc in degrees if step == 4})
+    bass = row.get('bass')
+    declared_bass_pc = bass['key'] % 12 if isinstance(bass, dict) and 'key' in bass else None
+    return {'expected_relative_pcs': expected,
+            'declared_fifth_relative_pcs': fifths,
+            'declared_root_relative_pc': 0 if (0, 0) in degrees else None,
+            'declared_bass_pc': declared_bass_pc}
+
+
+def confront_declared_symbol_with_midi(row, features=None, *, paired=False,
+                                       alignment=EXACT_QUARTER_ALIGNMENT,
+                                       score_ticks_per_quarter=None,
+                                       frames=None):
+    """Confront one declared symbol with the played MIDI accompaniment.
+
+    ``row`` is a normalized-scope row (or an idiom position of the same
+    shape): ``root_pc``, ``degree_coordinates``, ``span_ticks`` in score
+    ticks, optional ``bass``/``kind``/``quality``/``direction_indices``.
+    ``features`` is a parsed MIDI feature dict.  The caller must
+    explicitly declare the pairing (``paired=True``) and the alignment
+    contract; otherwise the symbol is non-confrontable and the
+    abstention reason is stated, never filled in.
+
+    Segment contract: a cited MIDI segment is a stable active-key frame
+    overlapping the declared span (compared in exact quarter
+    coordinates) with at least two distinct pitch classes.  Single-class
+    frames are melody-only evidence and are cited separately as excluded
+    segments; they never count as accompaniment.  A segment is
+    discordant when it sounds a pitch class outside the declared
+    degrees, when it shares no pitch class with them, or when its
+    observed bass contradicts an explicitly declared bass; it is
+    concordant otherwise.  An absent fundamental (rootless voicing) and
+    an omitted fifth are recorded as omissions on the segment, not
+    silently treated as faults or as presence.
+    """
+    from .jazz_voicings import chord_candidates, voicing_geometry
+    expectation = _declared_expectation(row)
+    declared = {'root_pc': row.get('root_pc'), 'kind': row.get('kind'),
+                'quality': row.get('quality'),
+                'degree_coordinates': [list(d) for d in
+                                       row.get('degree_coordinates') or []],
+                'span_ticks': list(row.get('span_ticks') or []),
+                'direction_indices': list(row.get('direction_indices') or []),
+                **expectation}
+    base = {'declared': declared, 'paired_source_declared': bool(paired),
+            'alignment': alignment,
+            'coordinate_contract': ('score_tick/score_ticks_per_quarter equals '
+                                    'midi_tick/midi_ticks_per_quarter (exact '
+                                    'quarters, offset zero); no clock map '
+                                    'discovered or assumed beyond this contract'),
+            'midi_segments': [], 'excluded_melody_only_segments': [],
+            'fundamental_absent': None, 'fifth_omitted': None,
+            'observed_bass_relative_pcs': [],
+            'observed_bass_matches_declared_bass': None}
+    if not paired or features is None:
+        return dict(base, classification='non_confrontable',
+                    reasons=['no_paired_midi_source_declared'])
+    if alignment != EXACT_QUARTER_ALIGNMENT:
+        return dict(base, classification='non_confrontable',
+                    reasons=['unsupported_alignment:' + str(alignment)])
+    score_ppq = score_ticks_per_quarter or 0
+    midi_ppq = features.get('ticks_per_quarter') or 0
+    if score_ppq <= 0 or midi_ppq <= 0:
+        return dict(base, classification='non_confrontable',
+                    reasons=['missing_declared_ticks_per_quarter'])
+    if row.get('root_pc') is None or not declared['span_ticks'] \
+            or not expectation['expected_relative_pcs']:
+        return dict(base, classification='non_confrontable',
+                    reasons=['declared_symbol_without_root_span_or_degrees'])
+    if frames is None:
+        frames, _excluded_notes = _midi_active_frames(features)
+    root = row['root_pc'] % 12
+    d_start = Fraction(declared['span_ticks'][0], score_ppq)
+    d_end = Fraction(declared['span_ticks'][1], score_ppq)
+    expected = set(expectation['expected_relative_pcs'])
+    fifths = set(expectation['declared_fifth_relative_pcs'])
+    segments, melody_only = [], []
+    for frame in frames:
+        f_start = Fraction(frame['span_ticks'][0], midi_ppq)
+        f_end = Fraction(frame['span_ticks'][1], midi_ppq)
+        if f_start >= d_end or f_end <= d_start:
+            continue
+        keys = list(frame['keys'])
+        rel = sorted({(k - root) % 12 for k in keys})
+        cited = {'span_ticks_midi': list(frame['span_ticks']),
+                 'overlap_quarters': [_quarter_text(max(f_start, d_start)),
+                                      _quarter_text(min(f_end, d_end))],
+                 'note_ids': list(frame['note_ids']), 'keys': keys,
+                 'observed_relative_pcs': rel}
+        if len(rel) < 2:
+            melody_only.append(dict(cited,
+                exclusion_reason='melody_only_single_pitch_class_not_accompaniment'))
+            continue
+        observed_bass_pc = min(keys) % 12
+        declared_bass_pc = expectation['declared_bass_pc']
+        bass_matches = None if declared_bass_pc is None else observed_bass_pc == declared_bass_pc
+        reasons = []
+        if set(rel) - expected:
+            reasons.append('pitch_class_outside_declared_degrees')
+        if not set(rel) & expected:
+            reasons.append('no_observed_pitch_class_in_declared_degrees')
+        if bass_matches is False:
+            reasons.append('observed_bass_differs_from_declared_bass')
+        candidates = [c for c in chord_candidates(keys) if c['root_pc'] == root]
+        segments.append(dict(cited,
+            classification='discordant' if reasons else 'concordant',
+            reasons=reasons,
+            fundamental_present=0 in rel,
+            fundamental_absent=0 not in rel,
+            declared_fifth_relative_pcs=sorted(fifths),
+            fifth_present=bool(fifths & set(rel)),
+            fifth_omitted=bool(fifths) and not fifths & set(rel),
+            missing_declared_relative_pcs=sorted(expected - set(rel)),
+            outside_declared_relative_pcs=sorted(set(rel) - expected),
+            observed_bass_key=min(keys),
+            observed_bass_pc=observed_bass_pc,
+            observed_bass_relative_pc=(observed_bass_pc - root) % 12,
+            observed_bass_is_root=observed_bass_pc == root,
+            declared_bass_pc=declared_bass_pc,
+            observed_bass_matches_declared_bass=bass_matches,
+            chord_candidates_at_declared_root=candidates,
+            voicing_geometry=voicing_geometry(keys)))
+    out = dict(base, midi_segments=segments,
+               excluded_melody_only_segments=melody_only)
+    if not segments:
+        return dict(out, classification='non_confrontable',
+                    reasons=['no_accompaniment_segment_overlapping_declared_span'])
+    out['fundamental_absent'] = any(s['fundamental_absent'] for s in segments)
+    out['fifth_omitted'] = any(s['fifth_omitted'] for s in segments)
+    out['observed_bass_relative_pcs'] = sorted(
+        {s['observed_bass_relative_pc'] for s in segments})
+    matches = [s['observed_bass_matches_declared_bass'] for s in segments
+               if s['observed_bass_matches_declared_bass'] is not None]
+    out['observed_bass_matches_declared_bass'] = all(matches) if matches else None
+    discordant = [s for s in segments if s['classification'] == 'discordant']
+    return dict(out,
+                classification='discordant' if discordant else 'concordant',
+                reasons=sorted({r for s in discordant for r in s['reasons']}))
+
+
+def _idiom_symbol_positions(result):
+    if result.get('positions'):
+        return list(result['positions'])
+    if result.get('bars'):
+        return [chord for bar in result['bars'] for chord in bar['chords']]
+    return []
+
+
+def confront_idiom_symbols_with_midi(score, symbols, features=None, *,
+                                     idiom_rows=None, paired=False,
+                                     alignment=EXACT_QUARTER_ALIGNMENT):
+    """Confront every symbol occurring under the written idioms with MIDI.
+
+    Symbols are collected from the positions/bars of the declared blues
+    windows and turnaround formulas produced by ``jazz_idiom_context``
+    (kinds in ``CONFRONTED_IDIOM_KINDS``; computed here when not
+    supplied), deduplicated by span/root/declared degrees, with every
+    idiom context that cites
+    the symbol preserved.  Without an explicitly paired MIDI source
+    every collected symbol is non-confrontable with the abstention
+    reason stated; no segment is fabricated.
+    """
+    if idiom_rows is None:
+        idiom_rows = jazz_idiom_context(score, symbols)
+    frames = None
+    if paired and features is not None:
+        frames, _excluded = _midi_active_frames(features)
+    collected = {}
+    for result in idiom_rows:
+        if result.get('kind') not in CONFRONTED_IDIOM_KINDS:
+            continue
+        for row in _idiom_symbol_positions(result):
+            key = (tuple(row.get('span_ticks') or []), row.get('root_pc'),
+                   tuple(tuple(d) for d in row.get('degree_coordinates') or []),
+                   tuple(row.get('direction_indices') or []))
+            entry = collected.setdefault(key, {'row': row, 'contexts': []})
+            context = {'kind': result.get('kind'),
+                       'span_ticks': list(result.get('span_ticks') or [])}
+            if context not in entry['contexts']:
+                entry['contexts'].append(context)
+    rows = []
+    for entry in collected.values():
+        confronted = confront_declared_symbol_with_midi(
+            entry['row'], features, paired=paired, alignment=alignment,
+            score_ticks_per_quarter=(score or {}).get('ticks_per_quarter'),
+            frames=frames)
+        confronted['idiom_contexts'] = entry['contexts']
+        rows.append(confronted)
+    rows.sort(key=lambda r: (r['declared']['span_ticks'] or [0],
+                             r['declared']['root_pc'] or 0))
+    if not paired or features is None:
+        status = 'abstained_no_paired_midi_source_declared'
+    elif not rows:
+        status = 'no_declared_symbol_under_blues_or_turnaround_idiom'
+    else:
+        status = 'confronted'
+    return {'status': status, 'source': 'declared_symbol_vs_paired_midi',
+            'paired_source_declared': bool(paired and features is not None),
+            'alignment': alignment,
+            'rows': rows}
+
+
+def summarize_symbol_midi_confrontation(context):
+    """Compact counts for a confrontation context; abstention stays explicit."""
+    rows = context.get('rows', [])
+    by_classification = Counter(r['classification'] for r in rows)
+    examples = {}
+    for classification in ('concordant', 'discordant', 'non_confrontable'):
+        picked = []
+        for r in rows:
+            if r['classification'] != classification or len(picked) >= 3:
+                continue
+            picked.append({
+                'declared': r['declared'],
+                'reasons': r['reasons'],
+                'fundamental_absent': r['fundamental_absent'],
+                'fifth_omitted': r['fifth_omitted'],
+                'observed_bass_relative_pcs': r['observed_bass_relative_pcs'],
+                'midi_segment_spans': [s['span_ticks_midi'] for s in r['midi_segments']],
+                'idiom_contexts': r.get('idiom_contexts', [])})
+        examples[classification] = picked
+    return {'status': context.get('status'),
+            'paired_source_declared': context.get('paired_source_declared'),
+            'alignment': context.get('alignment'),
+            'confronted_symbol_count': len(rows),
+            'classification_counts': dict(by_classification),
+            'fundamental_absent_symbol_count': sum(
+                r['fundamental_absent'] is True for r in rows),
+            'fifth_omitted_symbol_count': sum(
+                r['fifth_omitted'] is True for r in rows),
+            'declared_bass_mismatch_symbol_count': sum(
+                r['observed_bass_matches_declared_bass'] is False for r in rows),
+            'midi_segment_count': sum(len(r['midi_segments']) for r in rows),
+            'melody_only_excluded_segment_count': sum(
+                len(r['excluded_melody_only_segments']) for r in rows),
+            'examples': examples,
+            'limits': symbol_midi_confrontation_limits()}
+
+
+def symbol_midi_confrontation_limits():
+    return ['paired source must be explicitly declared by the caller; '
+            'without it the confrontation abstains instead of aligning silently',
+            'alignment is exact quarter coordinates with zero offset; '
+            'no clock map is discovered and performed timing deviations '
+            'outside that contract are not confronted',
+            'a cited segment is a stable active-key frame with at least two '
+            'pitch classes; melody-only frames are excluded and cited as such',
+            'fundamental absence and fifth omission are recorded voicing '
+            'omissions, not by themselves discordances; pitch classes outside '
+            'the declared degrees, or an observed bass contradicting an '
+            'explicitly declared bass, are discordant',
+            'concordance compares pitch classes with the declared degrees; '
+            'it certifies no spelling, voice identity, function, genre or '
+            'performance intention']

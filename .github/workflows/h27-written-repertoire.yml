@@ -3,11 +3,14 @@ on:
   push:
     branches:
       - 'agent/harmonie-h27-symboles'
+      - 'task/29419a9b-f59b-46e8-aacc-441007adc662'
     paths:
       - '.github/workflows/h27-written-repertoire.yml'
       - 'analysis/validation/h27_external_written.py'
       - 'analysis/anamu_analysis/harmony_symbols.py'
       - 'analysis/anamu_analysis/written_harmony_evidence.py'
+      - 'analysis/anamu_analysis/detectors.py'
+      - 'analysis/anamu_analysis/harmonic_hierarchy.py'
 permissions:
   contents: read
 jobs:

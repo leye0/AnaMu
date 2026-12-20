@@ -78,9 +78,9 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
-from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
 from .harmony_symbols import symbol_contexts, summarize_symbols
-from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits
+from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
@@ -1794,7 +1794,7 @@ def performance_setup_context(features, setup):
     return result
 
 
-def score_notation_context(report):
+def score_notation_context(report, features=None):
     score = report["score"]
     limits = ["global tonal function", "perceptual articulation", "actual performance"]
     result = [finding("score_notation_context", "written_score_inventory",
@@ -1821,6 +1821,24 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=idioms,
             limits=["symbolic backbone is not certified genre, chorus, or harmonic function",
                     "blue degree pitch classes do not establish blue-note intonation"]))
+    if symbols:
+        paired = features is not None and report.get("midi_alignment") is not None
+        confrontation = confront_idiom_symbols_with_midi(
+            score, symbols, features, idiom_rows=idioms, paired=paired)
+        alignment = report.get("midi_alignment") or {}
+        result.append(finding("score_notation_context","declared_symbol_midi_confrontation",
+            ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
+            dict(summarize_symbol_midi_confrontation(confrontation),
+                 coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"],
+                 midi_ticks_per_quarter=(features or {}).get("ticks_per_quarter"),
+                 paired_midi_alignment_summary={
+                     "matched_attack_events": alignment.get("matched_attack_events"),
+                     "score_mapped_attacks": alignment.get("score_mapped_attacks"),
+                     "midi_attacks": alignment.get("midi_attacks"),
+                     "all_attacks_match": alignment.get("all_attacks_match")}),
+            [0,score["end_tick"]],candidates=confrontation["rows"],
+            limits=symbol_midi_confrontation_limits()))
     hierarchies = hierarchy_context(score,symbols)
     declared_resolutions = declared_resolution_context(score,symbols)
     attach_resolution_evidence(hierarchies,declared_resolutions)
@@ -1830,7 +1848,8 @@ def score_notation_context(report):
             dict(summarize_declared_resolutions(declared_resolutions),coordinate_system="score_ticks",
                  ticks_per_quarter=score["ticks_per_quarter"]),[0,score["end_tick"]],
             candidates=declared_resolutions,limits=["singleton written line only; accompaniment and voicing not established",
-                "nonadjacent structural dependencies do not imply voice-leading"]))
+                "nonadjacent structural dependencies do not imply voice-leading",
+                "deferred destinations follow only contiguous singleton frames under the same destination symbol while pitch is retained; intermediate frames and stops are cited, immediate tendencies keep priority"]))
     if hierarchies:
         result.append(finding("score_notation_context","declared_harmonic_hierarchy",
             ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
@@ -1841,6 +1860,27 @@ def score_notation_context(report):
                     "unresolved joins are not harmonic evidence; alternatives are pruned",
                     "declared roots do not establish sounding voicings"]))
     written_harmony = written_harmonic_evidence(report)
+    # Declared-shell confrontation (H27): declared dominant tranches
+    # without a sounding root, joined to the written root-spelling
+    # hypotheses of the same scoped written slice.  Melodic tranches
+    # with insufficient guides are cited as insufficient, never as
+    # certified rootless shells.  No root, MIDI spelling, voicing or
+    # harmonic function is certified on any row.
+    declared_shell_lookup = {n["id"]: n for n in score["notes"]}
+    declared_shell_rows = confront_declared_shells(
+        symbols, declared_shell_lookup, idiom_rows=idioms, hierarchy_rows=hierarchies)
+    if declared_shell_rows:
+        result.append(finding("score_notation_context","declared_rootless_shell_confrontation",
+            ["harmony.written_symbol_context","harmony.notated_dominant_degree"],
+            dict(summarize_declared_shell_confrontation(declared_shell_rows),
+                 coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=declared_shell_rows,
+            limits=["declared symbol is not a certified functional chord",
+                    "hypothetical root spelling is conditional on the written guides; the root never sounds in these tranches",
+                    "insufficient simultaneous written guides are not a certified rootless shell",
+                    "idiom and hierarchy links are co-location witnesses, not proof of function or voicing",
+                    "MIDI spelling not inferred"]))
     if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
@@ -1849,6 +1889,7 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=[written_harmony],
             limits=limits+["written degree is not structural chord membership",
                 "chromatic motion and staff-step motion are separate",
+                "deferred destinations follow only contiguous singleton-line frames while pitch is retained; breaks abstain explicitly and immediate tendencies keep priority",
                 "MIDI groups are coordinate evidence, not spelling or voice identity"]))
     for row in report["spelling_contexts"]:
         concepts = ["harmony.notated_enharmonic_context"]
@@ -2161,7 +2202,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         elif name == "spectral_voicing_context":
             observations = fn(spectral_voicing)
         elif name == "score_notation_context":
-            observations = fn(score_notation)
+            observations = fn(score_notation, features)
         elif name == "performance_setup_context":
             observations = fn(features,performance_setup)
         elif name == "motif_metric_context":
