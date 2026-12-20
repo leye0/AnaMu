@@ -22,7 +22,9 @@ from anamu.harmony.augmented_midi import (
     AugmentedMidiStatus,
     analyze_midi_file,
     analyze_midi_notes,
+    bass_view_for_window,
     inventory_midi_arpeggios,
+    observed_basses_from_slices,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +102,85 @@ class TestMuth251Reel:
         assert "MUTH251_WINDOW" not in source
         assert "(0, 4, 8)" not in source
         assert "(11, 2, 5, 8)" not in source
+
+
+class TestBasseObserveeH11f:
+    """H11.f : basse observée par fenêtre, distincte des lectures/endossement."""
+
+    def test_muth251_basse_observee_des_evenements(self) -> None:
+        report = analyze_midi_file(MUTH251_MID)
+        assert len(report.basses) == 1
+        view = report.basses[0]
+        # Basse observée de la première tranche : C3 (48), issue des événements.
+        assert view.observed_bass.known
+        assert view.observed_bass.pitch is not None
+        assert view.observed_bass.pitch.full_name == "C3"
+        assert view.observed_bass.pc == 0
+        assert view.observed_bass.midi == 48
+        assert view.observed_bass.source == "slice"
+        assert view.observed_bass.event_ids  # identités d'événements actifs
+        # Corroboration ligne de grave sixfour (sans duplication de primitive).
+        assert view.observed_bass.bass_line_pitch == "C3"
+        assert view.observed_bass.trace_notes
+        # Distincte des trois lectures candidates : membership seulement.
+        assert view.candidate_roots == (0, 4, 8)
+        assert view.bass_pc == 0
+        assert view.bass_in_candidates is True
+        # Racine endossée par graphie conventionnelle, présentée séparément.
+        assert view.endorsed_roots == (0,)
+        assert view.endorsed_by == "C-E-G#"
+        assert view.bass_endorsed is True
+        # Sérialisation : plans séparés dans le JSON du rapport.
+        payload = report.to_dict()
+        assert payload["basses"][0]["observed_bass"]["pitch"] == "C3"
+        assert payload["basses"][0]["observed_bass"]["pc"] == 0
+        assert payload["basses"][0]["candidate_roots"] == [0, 4, 8]
+        assert payload["windows_with_bass"][0]["observed_bass"]["midi"] == 48
+        assert "basse observée" in payload["bass_notes"]
+        json.dumps(payload)
+
+    def test_basse_inconnue_explicite_sans_tranche(self) -> None:
+        """Aucune note grave identifiable : inconnue explicite, pas de racine fabriquée."""
+        window = analyze_sequence(((0, 4, 8), (0, 4, 7)))[0]
+        observed = observed_basses_from_slices((), ((0, 4, 8),), events=())
+        assert observed[0].pitch is None
+        assert observed[0].pc is None
+        assert observed[0].midi is None
+        assert observed[0].source == "unknown"
+        view = bass_view_for_window(window, observed[0])
+        assert view.bass_pc is None
+        assert view.bass_in_candidates is False
+        assert view.candidate_roots == (0, 4, 8)  # candidates inchangées
+        payload = view.to_dict()
+        assert payload["observed_bass"]["status"] == "unknown"
+        assert payload["observed_bass"]["pitch"] is None
+        assert payload["observed_bass"]["pc"] is None
+        assert "inconnue" in payload["note"]
+        assert "fabriquée" in payload["note"]
+
+    def test_rapport_distigue_basse_endossee_et_arrivee(self) -> None:
+        """Basse observée ≠ racine endossée ≠ arrivée observée : trois plans."""
+        report = analyze_midi_file(MUTH251_MID)
+        view = report.basses[0]
+        payload = report.to_dict()
+        win = payload["windows"][0]
+        # Arrivée observée : lecture 0 différée (offset 2) vers C majeur.
+        by_root = {r["root"]: r for r in win["readings"]}
+        later = by_root[0]["later_arrivals"]
+        assert len(later) == 1
+        assert later[0]["basis"] == "later_collection_only"
+        assert later[0]["offset"] == 2
+        assert later[0]["observed"] == [0, 4, 7]
+        # La basse observée n'impose pas la lecture : les 3 racines restent.
+        assert [r["root"] for r in win["readings"]] == [0, 4, 8]
+        assert view.candidate_roots == (0, 4, 8)
+        # Endossement conventionnel séparé (statut convention, jamais source).
+        assert view.endorsed_roots == (0,)
+        assert payload["basses"][0]["spelling_status"] == "convention"
+        assert payload["windows_with_bass"][0]["endorsed_roots"] == [0]
+        # Note du rapport nommant les trois plans distinctement.
+        assert "endossée" in payload["bass_notes"]
+        assert "arrivées observées" in payload["bass_notes"]
 
 
 class TestIllisibleEtSansTriade:
