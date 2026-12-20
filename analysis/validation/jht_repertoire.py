@@ -53,6 +53,10 @@ def run_jht():
                 for route in r['ninth_bar_routes']:
                     tag='blues:'+r['tonic_quality_family']+':'+route
                     routes[tag]+=1;witness(tag,e,r)
+            if k=='eight_bar_blues_backbone_candidate':
+                for route in r['dominant_bar_routes']:
+                    tag='eight_bar_blues:'+r['tonic_quality_family']+':'+route
+                    routes[tag]+=1;witness(tag,e,r)
             if k in ('turnaround_candidate','cyclic_turnaround_candidate','ii_V_arrival','cyclic_ii_V_arrival'):
                 tag=k+':'+r['dominant_route']+':'+r['preparation_quality']+':'+str(r.get('submediant_route'))
                 routes[tag]+=1;witness(tag,e,r)
