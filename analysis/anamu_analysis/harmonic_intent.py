@@ -2,9 +2,31 @@
 
 No new theory rules, generation, or scalar aesthetic ranking. A missing
 witness is not a refutation, and a matching structural slot is not a literal
-degree. Coordinates are MIDI ticks on the supplied realization.
+degree. Coordinates are the spec's own system, either MIDI ticks on the
+supplied realization or score ticks on the written route; the two systems
+never mix within one report.
 """
 from .harmonic_syntax import FORMULAS
+
+_COORDINATE_SYSTEMS=('midi_ticks','score_ticks')
+# Intent kinds admitted on each route. The MIDI route keeps every kind; the
+# written route admits only the kinds whose observations the
+# score_notation_context detector actually emits on score ticks
+# (metric reduction, phrase hierarchy, composite layer). Formula kinds and
+# the other MIDI-only families have no written rows to match against.
+_KINDS_BY_SYSTEM={
+    'midi_ticks':None,
+    'score_ticks':('metric_reduction','phrase_hierarchy','composite_layer'),
+}
+# Detector expected per intent kind on each route: the written route reads
+# its H26 findings from score_notation_context, never from the MIDI
+# detectors, so a same-system spec cannot silently fall back to MIDI rows.
+_DETECTOR_BY_SYSTEM={
+    'midi_ticks':None,
+    'score_ticks':{'metric_reduction':'score_notation_context',
+                   'phrase_hierarchy':'score_notation_context',
+                   'composite_layer':'score_notation_context'},
+}
 
 FIELDS={
     'formula':('name','tonic_pc','mode','terminal'),
@@ -247,23 +269,43 @@ def _extract(o,index):
     return [dict(x,span_ticks=span,observation_index=index)]
 
 def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
-    """An ordered set of explicit required/avoided observations, scoped by ticks."""
+    """An ordered set of explicit required/avoided observations, scoped by ticks.
+
+    The spec names its coordinate system explicitly (``midi_ticks`` or
+    ``score_ticks``); every row is then taken only from observations emitted
+    in that system and, for the kinds routed per system, only from the
+    detector of that route. The two routes may coexist in one report without
+    ever matching each other's spans. On the MIDI route the H26 kinds keep
+    their detector (``tonal_continuation``); on the written route they are
+    read from ``score_notation_context`` only. ``profile`` gates the MIDI
+    route (``gm1`` required as before); the written route is gated by the
+    score detector's own execution status instead.
+    """
     constraints=spec.get('constraints')
     if not isinstance(constraints,list) or not 1<=len(constraints)<=64:
         raise ValueError('harmonic intent requires 1–64 constraints')
-    if spec.get('coordinate_system')!='midi_ticks':
-        raise ValueError('harmonic intent requires explicit midi_ticks coordinates')
+    system=spec.get('coordinate_system')
+    if system not in _COORDINATE_SYSTEMS:
+        raise ValueError('harmonic intent requires explicit midi_ticks or score_ticks coordinates')
+    route_kinds=_KINDS_BY_SYSTEM[system]
+    route_detectors=_DETECTOR_BY_SYSTEM[system]
+    def _detector_for(kind):
+        return route_detectors[kind] if route_detectors else DETECTOR[kind]
+    def _in_system(o):
+        # Every observation the intent may read carries its coordinate
+        # system in observed; the MIDI-only families are implicitly
+        # midi_ticks (their findings predate the field) and are therefore
+        # never in_system on the written route, whose admitted kinds are
+        # exactly those that declare it.
+        return (o.get('observed') or {}).get('coordinate_system','midi_ticks')==system
     rows={k:[] for k in FIELDS}
     for i,o in enumerate(observations):
         k=KINDS.get(o['kind'])
-        if k and o['detector']==DETECTOR[k]:
-            # Score-ticks rows share kind names with the MIDI route but never
-            # carry MIDI coordinates: a metric window or phrase-hierarchy row
-            # emitted on score_ticks must never be matched against a
-            # midi_ticks intent span.
-            if k in ('metric_reduction','phrase_hierarchy') and (o.get('observed') or {}).get('coordinate_system')!='midi_ticks':
-                continue
-            rows[k].extend(_extract(o,i))
+        if not k or (route_kinds is not None and k not in route_kinds):
+            continue
+        if o['detector']!=_detector_for(k) or not _in_system(o):
+            continue
+        rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
     scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope',
                  'constant_structure':'layered_harmony_scope','dominant_continuation':'dominant_contrast_scope'}
@@ -271,19 +313,24 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
     # A composite profile that stopped on its partition budget is partial
     # evidence: the affected constraints are blocked, never not_demonstrated.
     # Other non-observed budgets (note/slice/pair) abort the detector outright;
-    # the blocked detector status above already covers them.
-    composite_blocked=any(o['kind']=='composite_harmony_profile' and o['detector']=='jazz_voicing_context'
-                          and (o['observed'].get('coordinate_system')=='midi_ticks'
+    # the blocked detector status above already covers it. On the written
+    # route the equivalent partial budget arrives under the score detector
+    # and its own coordinate system, and blocks the same kind there.
+    composite_blocked=any(o['kind']=='composite_harmony_profile' and o['detector']==_detector_for('composite_layer')
+                          and (o['observed'].get('coordinate_system','midi_ticks')==system
                                and o['observed'].get('status')=='partial_partition_budget')
                           for o in observations)
     if composite_blocked:scope_blocked.add('composite_layer')
-    # A hierarchy finding that never materialised is a blocked detector, not
-    # a proof that the span has no phrase partition: absence of the finding
-    # blocks phrase_hierarchy constraints, it is never read as absence of
-    # phrase. A finding emitted at another span still yields not_demonstrated.
+    # A hierarchy finding that never materialised on the spec's own route is
+    # a blocked detector, not a proof that the span has no phrase partition:
+    # absence of the finding blocks phrase_hierarchy constraints, it is never
+    # read as absence of phrase. A finding emitted at another span still
+    # yields not_demonstrated. (A metric_reduction finding that never
+    # materialised has no scoped rows at all and its detector status blocks
+    # the kind the same way below.)
     if not any(o.get('kind')=='harmonic_phrase_hierarchy'
-               and o.get('detector')==DETECTOR['phrase_hierarchy']
-               and (o.get('observed') or {}).get('coordinate_system')=='midi_ticks'
+               and o.get('detector')==_detector_for('phrase_hierarchy')
+               and _in_system(o)
                for o in observations):
         scope_blocked.add('phrase_hierarchy')
     result=[];ids=set()
@@ -291,6 +338,8 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         cid=c['id'];kind=c['kind'];span=c['span_ticks'];expect=c['expect']
         if not isinstance(cid,str) or not cid or cid in ids or kind not in FIELDS:
             raise ValueError('invalid or duplicate harmonic intent identifier/kind')
+        if route_kinds is not None and kind not in route_kinds:
+            raise ValueError('harmonic intent kind is not admitted on the score_ticks route')
         ids.add(cid)
         if (not isinstance(span,list) or len(span)!=2 or any(type(t)!=int for t in span)
                 or not 0<=span[0]<span[1]<=end_tick or expect not in ('require','avoid')):
@@ -487,7 +536,7 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
             return x.get(k)==v
         matching=[x for x in scoped if all(_value_matches(x,k,v) for k,v in match.items())]
         accepted=[x for x in matching if allow_sub or basis(x)!='structural_substitution']
-        if profile!='gm1' or statuses.get(DETECTOR[kind]) in (None,'blocked') or kind in scope_blocked:
+        if (profile!='gm1' and system=='midi_ticks') or statuses.get(_detector_for(kind)) in (None,'blocked') or kind in scope_blocked:
             status='blocked_input_or_detector'
         elif accepted:status='supported' if expect=='require' else 'avoidance_conflict'
         elif matching:status='substitution_only' if expect=='require' else 'avoidance_unresolved'
@@ -496,7 +545,7 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                        'status':status,'matching_witnesses':[witness(x) for x in accepted],
                        'substitution_only_witnesses':[witness(x) for x in matching if x not in accepted],
                        'other_readings':[witness(x) for x in scoped if x not in matching]})
-    return {'coordinate_system':'midi_ticks','constraints':result,
+    return {'coordinate_system':system,'constraints':result,
             'status_counts':{s:sum(x['status']==s for x in result) for s in sorted({x['status'] for x in result})},
             'limits':['exact scoped candidate evidence only; absence is not musical impossibility',
                       'no certified function, key, style, or aesthetic score']}
