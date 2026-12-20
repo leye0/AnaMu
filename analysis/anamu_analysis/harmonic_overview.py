@@ -2,13 +2,16 @@
 
 The source observations remain authoritative. Arrival dates group alternative
 readings of the same events, not independent votes. Intervals between
-arrival dates are navigational scopes, not inferred phrases.
+arrival dates are navigational scopes, not inferred phrases. Twelve-bar blues
+candidates are likewise listed with their declared-formal-boundary alignment
+and adjacent/overlapping phase alternatives, without arrival votes or any
+certified chorus boundary.
 """
 from collections import defaultdict, Counter
 from bisect import bisect_left, bisect_right
 
 def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
-    groups=defaultdict(list); formulas=[]; regions=[]; partitions=[]; rhythm=[]
+    groups=defaultdict(list); formulas=[]; regions=[]; partitions=[]; rhythm=[]; blues_windows=[]
     def arrival(t,pc,mode,basis,index,span,**extra):
         if 0<=t<=end_tick:
             groups[t].append(dict(target_pc=pc,mode=mode,basis=basis,
@@ -46,6 +49,21 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
                     'run_counts','supported_ticks','collection_changes','arrival_count','articulated_changes')} for p in ('literal','metric_projection')}})
         if coordinates=='score_ticks' and k=='declared_jazz_idioms':
             for a in o['candidate_interpretations']:
+                if a['kind']=='twelve_bar_blues_backbone_candidate':
+                    # Listed navigationally only: a blues skeleton, its declared
+                    # boundary alignment and adjacent recurrence are not arrival
+                    # votes and never certify a chorus boundary here.
+                    blues_windows.append({'observation_index':i,'span_ticks':a.get('span_ticks'),
+                        'measure_indices':a.get('measure_indices'),'tonic_pc':a.get('tonic_pc'),
+                        'formal_boundary_support':a.get('formal_boundary_support','not_reported_in_source_candidate'),
+                        'formal_evidence_status':a.get('formal_evidence_status','not_reported_in_source_candidate'),
+                        'declared_boundary_at_start':a.get('declared_boundary_at_start'),
+                        'declared_boundary_at_end':a.get('declared_boundary_at_end'),
+                        'adjacent_twelve_measure_candidates':a.get('adjacent_twelve_measure_candidates',[]),
+                        'overlapping_candidate_starts':a.get('overlapping_candidate_starts',[]),
+                        'chorus_boundary_certified':a.get('chorus_boundary_certified',False),
+                        'part':a.get('part'),'staff':a.get('staff')})
+                    continue
                 if a['kind'] not in ('ii_V_arrival','turnaround_candidate'):continue
                 target=a['positions'][-1]
                 mode={'major_quality':'major','minor_quality':'minor'}.get(target['quality'])
@@ -90,8 +108,9 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
     def keys(x):return {(c['pc'],c['mode']) for c in x['center_candidates']} if x else set()
     shared=sorted(keys(first)&keys(last)) if first is not last else []
     return {'coordinate_system':coordinates,'ticks_per_quarter':ppq,'span_ticks':[0,end_tick],
-            'status':'conditional_overview' if dates or formulas or rhythm else 'no_harmonic_evidence',
+            'status':'conditional_overview' if dates or formulas or rhythm or blues_windows else 'no_harmonic_evidence',
             'arrivals':timeline,'formulas':formulas,'region_comparisons':regions,
+            'blues_windows':blues_windows,
             'partition_alternatives':partitions,'rhythm_evidence':rhythm,'navigation_scopes':scopes,
             'first_supported_arrival_tick':first['tick'] if first else None,
             'last_supported_arrival_tick':last['tick'] if last else None,
@@ -99,6 +118,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
             'tail_after_last_arrival_ticks':end_tick-last['tick'] if last else None,
             'limits':['arrival scopes are navigation, not phrase segmentation',
                       'same source events and observations are not independent proof',
+                      'blues windows are skeleton candidates; declared boundary alignment or adjacent recurrence does not certify a chorus',
                       'unresolved spans remain unassigned; no definitive global key']}
 
 def summarize_overview(r):
@@ -113,4 +133,8 @@ def summarize_overview(r):
         'rhythm_profile_count':len(r['rhythm_evidence']),
         'arrival_examples':[{'tick':a['tick'],'centers':a['center_candidates']} for a in arr[:4]],
         'region_examples':r['region_comparisons'][:3],
+        'blues_window_count':len(r.get('blues_windows',[])),
+        'blues_declared_boundary_aligned_count':sum(1 for b in r.get('blues_windows',[]) if b.get('declared_boundary_at_start')),
+        'blues_limited_evidence_count':sum(1 for b in r.get('blues_windows',[]) if str(b.get('formal_evidence_status') or '').startswith('limited')),
+        'blues_window_examples':r.get('blues_windows',[])[:5],
         'navigation_scope_count':len(r['navigation_scopes'])}
