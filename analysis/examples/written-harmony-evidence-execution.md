@@ -100,3 +100,35 @@ Commande du workflow `h27-written-repertoire.yml` exécutée localement sur les 
 | chopin-etude-op10-4 | exécutée | **2 (2)** | 0 (0) | 0 |
 
 Limites : les témoins de Chopin sont renversés et sans symbole déclaré ; la route symboles ne produit aucun ♭5 membre écrit simultané sur l'ensemble balayé ; les notes de classe 6 mélodiques isolées (#11 chez Berlin/Limehouse/Fascinating Rhythm) ne deviennent pas des témoins complets faute de noyau écrit simultané. Aucune fonction, aucune résolution de tension et aucune graphie élue au-delà du rôle écrit observé ne sont affirmées.
+
+## Extension — Témoins positifs de réorthographies adjacentes
+
+`written_harmonic_evidence` détectait déjà une réorthographie adjacente seulement entre deux tranches contiguës, sur une même ligne singleton aux deux dates, de même touche de concert (`enharmonic_same_pitch`), avec des attaques distinctes : même événement exclu (`u.id == v.id`), destination non-attaque exclue (`v.attack` faux, donc continuation liée), et — explicitement ajouté — même chaîne liée exclue. Une ligne à plusieurs notes aux deux dates reste `unavailable_line` : aucune voix n'est appariée à l'invention. La réinterprétation fonctionnelle reste `not_established` sur chaque ligne.
+
+Le résumé écrit expose désormais, à côté du compte `adjacent_respelling_count`, un compte `adjacent_respelling_same_multiset_count` et jusqu'à cinq exemples bornés (`adjacent_respelling_examples`, même bloc sous `adjacent_respelling_summary`). Chaque exemple cite les indices de trames, la ligne, les identifiants de notes et d'attaques source/destination, les graphies écrites et de concert source/destination au format `[degré, altération, octave, touche]`, l'intervalle de concert complet, le statut du groupe MIDI de chaque attaque (`midi_coordinate_group` : `singleton`/`unavailable`/… avec ses attaquantes MIDI), l'indicateur `same_registered_multiset` enregistré, et `functional_reinterpretation: not_established`. Le résumé brut porte en outre `source_requirement: same_key_singleton_line_distinct_contiguous_attacks` et `non_singleton_line_status: unavailable_line`.
+
+Cas synthétique de contrôle (rapport construit en mémoire, aucune lecture de partition) : Fa♯4 (touche 66, attaque `n0`, groupe `singleton`/`m0`) → Sol♭4 (touche 66, attaque `n1`, groupe `singleton`/`m1`), tranches 0→1 contiguës, même ligne, `same_registered_multiset: true`, intervalle de concert 0 demi-ton, 1 degré diatonique (`diminished`, `enharmonic_same_pitch: true`). Compteurs liées et réattaques du même événement : continuation liée → 0, réattaque du même événement → 0, destination non-singleton → 0, attaques distinctes non liées → 1. Ces contre-cas vérifient l'exclusion ; seul le cas positif est un témoin de détection, pas une preuve sur répertoire.
+
+### Recherche de témoin positif : répertoire épinglé et comparateurs pédagogiques
+
+Le script `h27_external_written.py` publie par source un bloc `adjacent_respelling` (`evidence_status`, `count`, `same_registered_multiset_count`, `examples`, `functional_reinterpretation: not_established`), avec zéro explicite `abstained_no_witness_established` là où la source n'a pas pu être lue. Exécution locale du script sur les 29 sources épinglées, branche de tâche `task/6faf208a-11fc-4090-bd47-62fd12b1f1b4`, sans push (le workflow `h27-written-repertoire.yml` vise des branches `agent/harmonie-h27-symboles` et deux tâches antérieures ; il n'a pas été déclenché pour cette itération — voir Validation ci-dessous) : **0 témoin adjacent sur les 18 sources exécutées, 11 en abstention avec zéro explicite, total 0**. Aucun exemple n'est donc produit sur le répertoire épinglé.
+
+Comparateurs pédagogiques appariés MIDI/partition lus par la route historique `analyze` (MIDI `gm1` + MusicXML apparié, même opérateur que la CLI) :
+
+| Comparateur | Réorthographies adjacentes |
+|---|---:|
+| MTE-1221, Fa♯/Sol♭ | 0 |
+| MUTH-251, diminué ornement/dominante | 0 |
+| MUTH-251, septième diminuée (quatre destinations) | 0 |
+| HR-211, substitution | 0 |
+| HR-211, emprunt iv/IV | 0 |
+| CM-211, six-quartes | 0 |
+
+Relecture MTE-1221 par la CLI existante (`analyse --midi-profile gm1 --score …` sur le couple `meme-touche-fa-diese-sol-bemol.mid` + partition appariée) : le finding `written_harmonic_evidence` rapporte `adjacent_respelling_count: 0`, `adjacent_respelling_same_multiset_count: 0`, `adjacent_respelling_examples: []`, avec `guide_source_midi_group_counts: {singleton_pair: 10}`. Le cas Fa♯/Sol♭ y reste ce qu'il est : deux lectures concurrentes (sixte allemande Fa♯ vs dominante La♭7 Sol♭) sur des tranches distinctes, un conflit de noyau écrit à la mesure 5 — **non** une réorthographie adjacente sur deux attaques contiguës de même touche. La CLI ne le promeut pas, et ce rapport ne le fait pas non plus.
+
+Limites : aucun témoin positif réel (répertoire épinglé ni comparateurs pédagogiques) n'a été produit ; le seul positif observé est le cas synthétique de contrôle ci-dessus, qui prouve le format d'exposition et les exclusions, pas une occurrence dans une œuvre. Les lignes à plusieurs notes restent `unavailable_line` sans appariement de voix inventé, et la fonction reste `not_established`.
+
+### Validation de cette extension
+
+- CLI native `analyse` (profil `gm1`, MIDI + partition MTE-1221 appariés, sortie hors dépôt) : `adjacent_respelling_count: 0`, exemples `[]` — le cas Fa♯/Sol♭ n'est pas promu en réorthographie adjacente.
+- Script `h27_external_written.py` exécuté localement (branche courante, `PYTHONPATH=analysis`, `RUNNER_TEMP` temporaire) : 29 sources lues, 18 exécutées / 11 abstentions, bloc `adjacent_respelling` présent partout avec zéro explicite en abstention, total adjacent 0 ; artefacts `execution.json` du lanceur examinés. Pas de suite de tests ajoutée (interdite par les consignes du dépôt) ; pas de workflow déclenché (la branche courante n'est pas dans le filtre du workflow `h27-written-repertoire.yml` et aucun push n'est autorisé par cette tâche).

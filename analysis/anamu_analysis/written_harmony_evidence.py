@@ -640,6 +640,11 @@ def written_harmonic_evidence(report):
                 if len(a[line])!=1 or len(b[line])!=1:continue
                 u,v=a[line][0],b[line][0]
                 if u['id']==v['id'] or not v['attack']:continue
+                # Tied continuation: the attack id already folds the chain,
+                # but a written respelling across a tie is not a new attack
+                # and must never read as an adjacent respelling.
+                if (u.get('tie_chain_id') is not None
+                        and u['tie_chain_id']==v.get('tie_chain_id')):continue
                 interval=spelled_interval(u['concert_pitch'],v['concert_pitch'])
                 if interval['enharmonic_same_pitch']:
                     respellings.append({'frame_indices':[i-1,i],'line':line,
@@ -648,7 +653,54 @@ def written_harmonic_evidence(report):
                         'functional_reinterpretation':'not_established'})
     return {'dominant_readings':dominants,'rootless_dominant_readings':rootless,'guide_paths':guide_paths,
         'adjacent_written_respelling':respellings,
+        'adjacent_respelling_summary':{
+            'count':len(respellings),
+            'same_registered_multiset_count':sum(
+                1 for r in respellings if r['same_registered_multiset']),
+            'same_registered_multiset_indicator':True,
+            'examples':_adjacent_respelling_examples(respellings),
+            'source_requirement':'same_key_singleton_line_distinct_contiguous_attacks',
+            'non_singleton_line_status':'unavailable_line',
+            'functional_reinterpretation':'not_established'},
         'midi_spelling_inferred':False}
+
+
+def _adjacent_respelling_examples(rows, limit=5):
+    """Bounded readout of already-detected adjacent written respellings.
+
+    Each row names frame indices, line, source/destination note and
+    attack ids, their written and concert spellings, the concert
+    interval, the MIDI coordinate-group status of each attack, and the
+    recorded same-multiset indicator. Rows already exclude same-event
+    identities, tied continuations (the destination is an attack), and
+    non-singleton lines; functional reinterpretation stays
+    ``not_established``.
+    """
+    out=[]
+    for r in rows[:limit]:
+        src,dst=r['source'],r['destination']
+        def _pitch_label(p):
+            return [p.get('step'),p.get('alter'),p.get('octave'),p.get('key')]
+        out.append({'frame_indices':r['frame_indices'],'line':r['line'],
+            'source_note_id':src['score_note_id'],'source_attack_id':src['score_attack_id'],
+            'source_written_pitch':_pitch_label(src['written_pitch']),
+            'source_concert_pitch':_pitch_label(src['concert_pitch']),
+            'source_midi_coordinate_group_status':
+                (src.get('midi_coordinate_group') or {}).get('status','unavailable'),
+            'source_midi_attack_ids':
+                (src.get('midi_coordinate_group') or {}).get('midi_attack_ids',[]),
+            'destination_note_id':dst['score_note_id'],
+            'destination_attack_id':dst['score_attack_id'],
+            'destination_written_pitch':_pitch_label(dst['written_pitch']),
+            'destination_concert_pitch':_pitch_label(dst['concert_pitch']),
+            'destination_midi_coordinate_group_status':
+                (dst.get('midi_coordinate_group') or {}).get('status','unavailable'),
+            'destination_midi_attack_ids':
+                (dst.get('midi_coordinate_group') or {}).get('midi_attack_ids',[]),
+            'concert_interval':r['concert_interval'],
+            'same_registered_multiset':r['same_registered_multiset'],
+            'functional_reinterpretation':'not_established'})
+    return out
 
 
 def summarize_written_harmony(row):
@@ -725,6 +777,10 @@ def summarize_written_harmony(row):
         'guide_path_counts':dict(Counter(p['candidate']['relation'] for p in paths)),
         'guide_evidence_counts':dict(Counter(g['status'] for g in guides)),
         'adjacent_respelling_count':len(row['adjacent_written_respelling']),
+        'adjacent_respelling_same_multiset_count':sum(
+            1 for r in row['adjacent_written_respelling'] if r['same_registered_multiset']),
+        'adjacent_respelling_examples':_adjacent_respelling_examples(
+            row['adjacent_written_respelling']),
         'guide_source_midi_group_counts':dict(Counter(
             (g['source']['midi_coordinate_group'] or {}).get('status','unavailable') for g in guides)),
         'midi_spelling_inferred':False}
