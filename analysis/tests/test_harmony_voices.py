@@ -111,3 +111,99 @@ def test_suspension_resolue_dans_plusieurs_tonalites(tonic, mode):
     pairs = realize_pair(key, parse_roman("I6/4", key), parse_roman("V", key), limit=16)
     assert pairs
     assert all(pair.check.ok for pair in pairs)
+
+
+# --------------------------------------------------------------------------- #
+# Quintes / octaves directes (arrivees similaires sur consonnance parfaite)
+# Rigueur declaree pour le couple soprano/basse ; avertissement de convention
+# distinct des violations dures de paralleles.
+# --------------------------------------------------------------------------- #
+
+
+def _direct_warnings(check):
+    return [w for w in check.warnings if "directe" in w]
+
+
+def test_octave_directe_soprano_basse_similaire_avertissement():
+    """Soprano La69->Do72 et basse Do48->Do60 ( memes sens, classe 9 -> 0)."""
+    a = Voicing(soprano=69, alto=64, tenor=60, bass=48)
+    b = Voicing(soprano=72, alto=67, tenor=64, bass=60)
+    check = check_voice_leading(a, b, KEY_C, I_C, I_C)
+    assert check.violations == ()
+    assert check.ok
+    direct = _direct_warnings(check)
+    assert len(direct) == 1
+    assert "octave directe" in direct[0]
+    assert "soprano/bass" in direct[0]
+
+
+def test_quinte_directe_soprano_basse_similaire_avertissement():
+    """Soprano Do72->La69 et basse Sol55->Re50 (memes sens, classe 5 -> 7)."""
+    a = Voicing(soprano=72, alto=64, tenor=60, bass=55)
+    b = Voicing(soprano=69, alto=64, tenor=60, bass=50)
+    check = check_voice_leading(a, b, KEY_C, I_C, I_C)
+    assert check.violations == ()
+    direct = _direct_warnings(check)
+    assert len(direct) == 1
+    assert "quinte directe" in direct[0]
+    assert "soprano/bass" in direct[0]
+
+
+def test_arrivee_similaire_sur_tierce_ou_sixte_non_signalee():
+    """Mouvement similaire du couple extreme, arrivee imparfaite : rien."""
+    a = Voicing(soprano=69, alto=64, tenor=60, bass=48)  # classe soprano/basse 9
+    tierce = Voicing(soprano=72, alto=64, tenor=60, bass=57)  # classe 3
+    sixte = Voicing(soprano=72, alto=64, tenor=60, bass=52)  # classe 8
+    for b in (tierce, sixte):
+        check = check_voice_leading(a, b, KEY_C, I_C, I_C)
+        assert _direct_warnings(check) == []
+
+
+def test_arrivee_contraire_ou_oblique_sur_parfaite_non_signalee():
+    """Mouvement contraire ou oblique vers une octave : pas de directe."""
+    a = Voicing(soprano=69, alto=64, tenor=60, bass=48)  # classe 9
+    contraire = Voicing(soprano=72, alto=64, tenor=60, bass=36)  # classe 0, sens inverses
+    oblique_soprano = Voicing(soprano=72, alto=64, tenor=60, bass=48)  # basse tenue
+    check = check_voice_leading(a, contraire, KEY_C, I_C, I_C)
+    assert _direct_warnings(check) == []
+    check = check_voice_leading(a, oblique_soprano, KEY_C, I_C, I_C)
+    assert _direct_warnings(check) == []
+    # oblique dans l'autre sens : soprano tenue, basse seule en mouvement
+    c = Voicing(soprano=72, alto=64, tenor=60, bass=50)  # classe 10
+    d = Voicing(soprano=72, alto=64, tenor=60, bass=48)  # classe 0
+    check = check_voice_leading(c, d, KEY_C, I_C, I_C)
+    assert _direct_warnings(check) == []
+
+
+def test_paralleles_restent_violations_dures_sans_directe():
+    """Octaves/quintes paralleles : violation dure, jamais redeclaree directe."""
+    a_oct = Voicing(soprano=72, alto=64, tenor=60, bass=48)  # classe 0
+    b_oct = Voicing(soprano=74, alto=64, tenor=60, bass=50)  # classe 0
+    check = check_voice_leading(a_oct, b_oct, KEY_C, I_C, I_C)
+    assert not check.ok
+    assert any("parallèles soprano/bass" in v for v in check.violations)
+    assert _direct_warnings(check) == []
+
+    a_fifth = Voicing(soprano=67, alto=64, tenor=60, bass=48)  # classe 7
+    b_fifth = Voicing(soprano=69, alto=64, tenor=60, bass=50)  # classe 7
+    check = check_voice_leading(a_fifth, b_fifth, KEY_C, I_C, I_C)
+    assert not check.ok
+    assert any("quinte parallèles soprano/bass" in v for v in check.violations)
+    assert _direct_warnings(check) == []
+
+
+def test_quinte_diminuee_vers_parfaite_tolerée_non_signalee():
+    """Classe 6 -> 7 par mouvement similaire : toleree, usage declare."""
+    a = Voicing(soprano=66, alto=64, tenor=60, bass=48)  # classe 6
+    b = Voicing(soprano=69, alto=64, tenor=60, bass=50)  # classe 7
+    check = check_voice_leading(a, b, KEY_C, I_C, I_C)
+    assert check.violations == ()
+    assert _direct_warnings(check) == []
+
+
+def test_directe_non_signalee_entre_voix_interieures():
+    """Rigueur declaree aux voix extremes : alto/tenor similaires sans signal."""
+    a = Voicing(soprano=76, alto=64, tenor=55, bass=48)
+    b = Voicing(soprano=76, alto=72, tenor=60, bass=48)  # alto/tenor : classe 9 -> 0
+    check = check_voice_leading(a, b, KEY_C, I_C, I_C)
+    assert _direct_warnings(check) == []
