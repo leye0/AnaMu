@@ -1,16 +1,38 @@
-"""Suivi des degrés variables dans les lignes ascendantes et descendantes."""
+"""Suivi des degrés variables : convention classique et usages non classiques.
+
+La classification ``LineUsage`` est distincte de ``ConventionState`` : elle
+nomme uniquement le bidirectionnel jazz observé et l'emprunt dorien, sans
+supprimer les divergences nommées ni attribuer de style non observé.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 
 import pytest
 
 from anamu.minor.collections import Inflection, MinorError, MinorForm, Pitch
+from anamu.minor.evidence import DistinctivenessState, validate_raised_sixth
 from anamu.minor.lines import (
     ConventionState,
     Direction,
     LineNote,
+    LineUsage,
     follow_variable_degrees,
     parse_line_note,
     track_line,
 )
+
+JAZZ_LINE = [
+    "A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4",
+    "G#4", "F#4", "E4", "D4", "C4", "B3", "A3",
+]
+CLASSICAL_LINE = [
+    "A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4",
+    "G4", "F4", "E4", "D4", "C4", "B3", "A3",
+]
+DORIAN_LINE = ["A3", "B3", "C4", "D4", "E4", "F#4", "G4", "A4"]
 
 
 def test_parse_line_note_with_and_without_octave():
@@ -189,6 +211,7 @@ def test_line_analysis_summary_serialisable():
     assert summary["raised_sixth_count"] == 1
     assert summary["raised_seventh_count"] == 1
     assert summary["convention"] == "follows_classical_convention"
+    assert summary["usage"] is None
     assert summary["is_classical_melodic"] is True
     assert summary["whole_line_forms"] == ["melodic_asc"]
 
@@ -276,3 +299,129 @@ def test_ambiguous_steps_exposed_in_summary():
     clean = track_line(["A3", "B3", "C4"], "A").summary()
     assert clean["ambiguous_step_count"] == 0
     assert clean["ambiguous_step_positions"] == []
+
+
+# --- Classification d'usage non classique (distincte de la convention) ---
+
+
+def test_bidirectional_jazz_usage_when_raised_degrees_in_both_directions():
+    """6↑ et 7↑ en montée et en descente : usage bidirectionnel nommé."""
+    analysis = track_line(JAZZ_LINE, "A")
+    assert analysis.usage is LineUsage.BIDIRECTIONAL_JAZZ_MELODIC
+    # Distinct de la convention classique, sans l'effacer ni la corriger.
+    assert analysis.convention is ConventionState.DIVERGES
+    assert set(analysis.divergences) == {
+        "raised_sixth_in_descending_run",
+        "raised_seventh_in_descending_run",
+    }
+    assert not analysis.is_classical_melodic
+    ascending = [s for s in analysis.segments if s.is_ascending_run]
+    descending = [s for s in analysis.segments if s.is_descending_run]
+    assert ascending and descending
+    assert {e.label for e in ascending[0].variable_events} == {"6", "7"}
+    assert {e.label for e in descending[0].variable_events} == {"7", "6"}
+
+
+def test_dorian_borrowing_usage_with_raised_sixth_and_lowered_seventh():
+    """6↑ avec sous-tonique : emprunt dorien nommé."""
+    analysis = track_line(DORIAN_LINE, "A")
+    assert analysis.usage is LineUsage.DORIAN_BORROWING
+    assert analysis.convention is ConventionState.DIVERGES
+    assert analysis.divergences == ("lowered_seventh_in_ascending_run",)
+
+
+def test_dorian_usage_preserves_evidence_competing_explanations():
+    """L'usage dorien ne supprime pas compatible_with_dorian au niveau evidence."""
+    analysis = track_line(DORIAN_LINE, "A")
+    evidence = validate_raised_sixth(analysis)
+    assert analysis.usage is LineUsage.DORIAN_BORROWING
+    assert evidence.state is DistinctivenessState.COMPATIBLE_DORIEN
+    assert evidence.state.value == "compatible_with_dorian"
+
+
+def test_dorian_borrowing_also_when_both_directions_carry_b7():
+    """6↑ montant et descendant avec b7 des deux côtés : dorien, pas jazz."""
+    analysis = track_line(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G4", "A4", "G4", "F#4", "E4"], "A"
+    )
+    assert analysis.usage is LineUsage.DORIAN_BORROWING
+    assert len(analysis.raised_sevenths) == 0
+    assert len(analysis.lowered_sevenths) == 2
+
+
+def test_classical_line_keeps_convention_and_no_usage():
+    """Montée/descente classique : follows_classical_convention, aucun usage."""
+    analysis = track_line(CLASSICAL_LINE, "A")
+    assert analysis.convention is ConventionState.FOLLOWS
+    assert analysis.usage is None
+    assert analysis.divergences == ()
+
+
+def test_no_variable_degrees_line_keeps_state_and_no_usage():
+    analysis = track_line(["A3", "B3", "C4", "D4", "E4"], "A")
+    assert analysis.convention is ConventionState.NO_VARIABLE_DEGREES
+    assert analysis.usage is None
+
+
+def test_mixed_line_gets_no_named_usage_and_keeps_divergences():
+    """Montée mélodique + descente harmonique : mixte, aucun usage nommé."""
+    analysis = track_line(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4", "G#4", "F4", "E4"], "A"
+    )
+    assert analysis.usage is None
+    assert analysis.convention is ConventionState.DIVERGES
+    assert analysis.divergences == ("raised_seventh_in_descending_run",)
+    assert len(analysis.raised_sixths) == 1
+    assert len(analysis.raised_sevenths) == 2
+    assert len(analysis.lowered_sixths) == 1
+
+
+def test_partial_bidirectional_candidate_gets_no_named_usage():
+    """7↑ descendante seule (sans 6↑ descendant) : insuffisamment déterminé."""
+    analysis = track_line(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4", "G#4", "G4"], "A"
+    )
+    assert analysis.usage is None
+    assert analysis.convention is ConventionState.DIVERGES
+    assert "raised_seventh_in_descending_run" in analysis.divergences
+
+
+def test_raised_sixth_without_seventh_is_underdetermined_no_usage():
+    """Sixte haussée seule : aucun usage nommé, evidence reste ambiguë."""
+    analysis = track_line(["A3", "B3", "C4", "D4", "E4", "F#4", "A4"], "A")
+    assert analysis.usage is None
+    evidence = validate_raised_sixth(analysis)
+    assert evidence.state is DistinctivenessState.AMBIGUOUS
+
+
+def test_both_sevenths_with_raised_sixth_is_mixed_no_usage():
+    """Sensible et sous-tonique dans le segment de la 6↑ : aucun usage nommé."""
+    analysis = track_line(["A3", "B3", "C4", "E4", "F#4", "G4", "G#4"], "A")
+    assert analysis.usage is None
+    assert validate_raised_sixth(analysis).state is DistinctivenessState.AMBIGUOUS
+
+
+def test_usage_exposed_in_summary_beside_convention():
+    """Le résumé sérialisable expose usage à côté de convention, pas à sa place."""
+    jazz = track_line(JAZZ_LINE, "A").summary()
+    assert jazz["usage"] == "bidirectional_jazz_melodic"
+    assert jazz["convention"] == "diverges_from_classical_convention"
+    assert jazz["divergences"] == [
+        "raised_seventh_in_descending_run",
+        "raised_sixth_in_descending_run",
+    ]
+
+    dorian = track_line(DORIAN_LINE, "A").summary()
+    assert dorian["usage"] == "dorian_borrowing"
+    assert dorian["convention"] == "diverges_from_classical_convention"
+
+    classical = track_line(CLASSICAL_LINE, "A").summary()
+    assert classical["usage"] is None
+    assert classical["convention"] == "follows_classical_convention"
+
+
+def test_line_usage_values_are_stable_labels():
+    assert LineUsage.BIDIRECTIONAL_JAZZ_MELODIC.value == "bidirectional_jazz_melodic"
+    assert LineUsage.DORIAN_BORROWING.value == "dorian_borrowing"
+    assert LineUsage.BIDIRECTIONAL_JAZZ_MELODIC.value != ConventionState.FOLLOWS.value
+    assert LineUsage.DORIAN_BORROWING.value != ConventionState.FOLLOWS.value
