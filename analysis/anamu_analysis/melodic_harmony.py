@@ -1,7 +1,7 @@
 """Harmonic roles of source-line notes under independently stable key activity."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from .jazz_voicings import QUALITIES, SCALES, chord_candidates
+from .jazz_voicings import QUALITIES, SCALES, chord_candidates, tension_classification
 
 MAX_NOTES = 4096
 MAX_PARTITION_WORK = 1000000
@@ -68,19 +68,36 @@ def _describe(reading, keys, melody):
         rel = (pc-root)%12
         if rel in reading['core_intervals']:
             role = 'core_member' if pc in pcs else 'completes_missing_core'
-        elif rel in reading['possible_extension_intervals']:
-            role = 'modeled_extension'
+            tension = None
         else:
-            role = 'outside_declared_chord_model'
+            # Separate facts for every non-core target (chantier 16):
+            # collection_covered is membership in a collection already
+            # covering the background classes; declared_extension_available
+            # is membership in the quality's declared extensions.  Neither
+            # implies the other, and neither elects a scale.  ``role``
+            # keeps its historical vocabulary for core/extension/outside.
+            tension = tension_classification(rel, reading['quality'], reading['compatible_scales'])
+            role = 'modeled_extension' if tension['declared_extension_available'] else 'outside_declared_chord_model'
         roles.append({'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
                       'release_tick':n['release_tick'],'relative_pc':rel,'role':role,'pitch_class_in_background':pc in pcs,
                       'bass_relation':('below_background' if n['midi_key']<min(keys) else
                                        'at_background_bass' if n['midi_key']==min(keys) else 'above_background'),
-                      'compatible_scales_at_note':[name for name in reading['compatible_scales'] if rel in SCALES[name]]})
+                      'compatible_scales_at_note':[name for name in reading['compatible_scales'] if rel in SCALES[name]],
+                      'tension_classification':tension,
+                      'collection_covered':tension['collection_covered'] if tension else None,
+                      'covered_by_collections':tension['covered_by_collections'] if tension else None,
+                      'declared_extension_available':tension['declared_extension_available'] if tension else None,
+                      'tension_status':tension['status'] if tension else None})
     scales = [{'name':name,'pitch_classes':sorted((root+s)%12 for s in SCALES[name]),'outside_note_ids':[r['note_id'] for r in roles if name not in r['compatible_scales_at_note']]}
               for name in reading['compatible_scales']]
+    non_core = [r for r in roles if r['tension_classification'] is not None]
+    tension_counts = dict(Counter(r['tension_status'] for r in non_core))
     return {'reading':reading,'notes':roles,'scale_comparison':scales,
-            'scales_covering_all_target_notes':[r['name'] for r in scales if not r['outside_note_ids']]}
+            'scales_covering_all_target_notes':[r['name'] for r in scales if not r['outside_note_ids']],
+            'non_core_tension_counts':tension_counts,
+            'available_tensions':[r['note_id'] for r in non_core if r['declared_extension_available']],
+            'covered_not_available_note_ids':[r['note_id'] for r in non_core
+                                              if r['collection_covered'] and not r['declared_extension_available']]}
 
 
 def melodic_harmony(features, lines):
