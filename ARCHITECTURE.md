@@ -1,0 +1,672 @@
+# Architecture
+
+> Architecture cible d'AnaMu — 14 décembre 2026, état du dépôt vérifié le 19 décembre 2026. Document directeur pour le planificateur et les agents de développement. Les interfaces et chemins nouveaux décrits ici sont des cibles de conception, pas des fonctionnalités déclarées livrées ; l'état réel du code est décrit dans [Vue d'ensemble → État réel du dépôt](#état-réel-du-dépôt-au-19-décembre-2026) et [Composants → Inventaire du code existant](#inventaire-du-code-existant).
+>
+> Ce fichier remplace `architecture.md` : il en reprend le contenu (écrit le 14 décembre, commit `0887e4b`) et l'enrichit de l'état réel des branches de chantier. `architecture.md` ne contient plus qu'un renvoi vers ce document.
+
+Références : [goal.md](goal.md) (décision du propriétaire du 14 décembre, blob `795da16569b9ed0cc09ca31e411ef88ea62a9ae5`, identique à `origin/main`), [summary_of_existing_project.md](summary_of_existing_project.md) (audit au commit `19ac7d03416c8c29d334c6e6b7d8cc861dc87905`), [contrat P0](analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md) (présent sur `origin/main`, absent de la copie de reprise locale), [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md), [AGENTS.md](AGENTS.md). Lecture complémentaire des consignes, du manifeste Python et du moteur existant. Aucun résultat d'exécution nouveau n'est revendiqué par ce document.
+
+**Sommaire** : [Vue d'ensemble](#vue-densemble) · [Composants](#composants) · [Données / modèles](#données--modèles) · [Flux](#flux) · [Décisions structurantes](#décisions-structurantes) · [Interfaces](#interfaces-api-ui-io) · [Risques & dettes](#risques--dettes) · [Découpage en chantiers](#découpage-recommandé-en-chantiers-5-10-indépendants)
+
+## Vue d'ensemble
+
+### Mission et changement de phase
+
+AnaMu est une bibliothèque et un service d'intelligence musicale **bidirectionnelle**, principalement symbolique et algorithmique, consommable par n'importe quel client. Son produit principal est l'API, pas un DAW, un chatbot ni une collection de détecteurs. Le système doit savoir proposer, comprendre, contester, corriger, transformer, orchestrer, interpréter et réaliser une idée musicale, du détail de la note au projet sonore global, sous le contrôle du compositeur.
+
+La décision explicite inscrite dans goal.md remplace le séquencement « terminer l'analyse avant la composition ». Le planificateur doit harmoniser AGENTS.md, analysis/AGENTS.md, README.md, docs/OBJECTIVES.md, les plans de phase et les formulations concernées de la définition de clôture, sans retirer leurs exigences de preuve ni modifier les autorisations relatives aux tests et à la CI. Les anciennes portes de phase ne doivent plus constituer un préalable à une livraison bidirectionnelle. Ce document ne modifie pas lui-même ces fichiers.
+
+Le noyau décrit les phénomènes, les conditions, les relations, les transformations et leur évaluation ; ses stratégies d'utilisation peuvent être asymétriques. Un savoir historique n'exige pas un générateur, une mesure spectrale ne détermine pas une partition unique, une règle descriptive ne devient pas automatiquement une contrainte. Les domaines incomplets avancent en parallèle ; l'objectif demeure l'intégralité des connaissances essentielles attestées, pas seulement un MVP tonal.
+
+### Architecture logique
+
+```mermaid
+flowchart TD
+  C[Clients externes: DAW, éditeur, CLI, scripts]
+  A[API Python et transport HTTP local/serveur]
+  S[Service applicatif: projets, révisions, opérations, travaux]
+  O[Orchestrateur de recherche et de raisonnement]
+  K[Noyau musical commun: modèles, relations, opérateurs]
+  G[Graphe de savoir et dépendances]
+  D[Modules musicaux spécialisés]
+  M[Corpus, statistiques, découvertes et mémoire]
+  I[Adaptateurs partition, MIDI, texte, audio]
+  R[Réalisation sonore, interprétation, production]
+  P[Stockage révisions, traces et artefacts]
+  C <--> A
+  A --> S
+  S --> O
+  S --> P
+  S --> I
+  O <--> K
+  O <--> G
+  O <--> D
+  D <--> K
+  D <--> G
+  M <--> K
+  M --> G
+  O <--> M
+  I <--> K
+  O <--> R
+  R <--> K
+  R --> I
+  O --> P
+```
+
+Trois boucles sont centrales :
+
+- **Analyse** : réalisation → observations → relations/interprétations → hypothèses concurrentes → critique et possibilités.
+- **Création/révision** : intention + état + contraintes → propositions → analyse et évaluation par le même noyau → arbitrage → adoption explicite ou déléguée.
+- **Apprentissage empirique** : corpus acquis et licite → faits mesurables → régularités et contre-cas → mémoire abstraite → suggestions contextualisées → réévaluation sur la réalisation cible.
+
+Une décision globale (forme, tension, orchestration, intention dramatique) peut imposer des conditions locales ; une observation locale (tessiture impossible, cadence déplacée, prosodie maladroite) peut invalider une hypothèse globale ou déclencher une alternative. Aucun agent ne doit écrire directement dans l'état canonique.
+
+### État réel du dépôt au 19 décembre 2026
+
+Ce paragraphe décrit ce qui **existe** ; tout le reste du document décrit ce qui doit **exister**. Le planificateur doit traiter les écarts de ce tableau comme des entrées de travail, pas comme des détails.
+
+**Topologie Git.** Le dépôt `leye0/AnaMu` contient deux histoires sans ancêtre commun (`git merge-base origin/main HEAD` est vide) :
+
+| Référence | Contenu vérifié | Rôle |
+| --- | --- | --- |
+| `origin/main` (`ea525266`) | Projet complet, 5 033 fichiers : `analysis/anamu_analysis/` (≈200 modules : `engine.py`, `detectors.py`, contrepoint, harmonie, motifs, rythme, audio, notation…), `analysis/knowledge/`, `analysis/validation/`, `docs/` (cours, registres, audits), `corpus/` (opéra, pop), `site/`, `scripts/`, `.github/workflows/` (≈48 workflows d'exécution musicale + `docs-consistency.yml` + `pages.yml`), `AGENTS.md`, `AVANCEMENT.md`, `DEFINITION_OF_DONE.md`, `architecture.md`, `tests/test_project_docs.py`. | Référence historique et matière du projet. |
+| `main` local (`6e6abcd`, racine `c82e8a97` du 19 décembre 2026) | 15 fichiers : `goal.md` (version courte antérieure à la décision du 14 décembre), `README.md`, `architecture.md`, `summary_of_existing_project.md`, `pyproject.toml`, `src/anamu/application/{model,store,errors,ids}.py`, `tests/{test_model,test_store}.py`. | Copie de reprise : c'est la branche d'intégration des chantiers. |
+| 9 branches `chantier/0X-*` | Chacune dans son propre worktree (`git worktree list`). | Zones de travail parallèles. |
+
+**Conséquence immédiate :** aucun des chantiers locaux ne dispose, dans son arbre de travail, de `analysis/`, `docs/`, `corpus/`, `site/` ni de `.github/workflows/`. Le savoir académique, les corpus et les workflows d'exécution musicale ne sont accessibles que par `git show origin/main:<chemin>` ou par une fusion/réintégration explicite. C'est le premier point à trancher (voir ADR-14 et C09).
+
+**État des branches de chantier :**
+
+| Branche | Contenu réel au 19/12/2026 | État |
+| --- | --- | --- |
+| `chantier/01-impl-mentation-principale` | 106 fichiers : `src/anamu/{core,io,analysis,generation,render,pipeline,cli,contracts}/` (modèle musical, codecs WAV/MIDI/JSON, capteurs MIR tempo/beats/key/chords/segments, générateur Markov + harmonie/rythme, synthèse OSC/ADSR + mixage, CLI `anamu`, registre de plugins, cache et manifeste de run), 8 fichiers `tests/*`, **ainsi que des `__pycache__/*.pyc` commis** (dette, voir Risques). | Le plus avancé ; non fusionné. |
+| `chantier/02-*` à `chantier/07-*` | 5 fichiers de gabarit uniquement (`README.md`, `architecture.md`, `avancement.md`, `goal.md`, `pyproject.toml`). | Non démarrés (C02, C03, C04, C05, C06, C07). |
+| `chantier/08-api-et-service-applicatif` | Socle applicatif : `src/anamu/application/{model,store,errors,ids}.py` + `tests/{test_model,test_store}.py`, idempotence et persistance mémoire/SQLite. **Fusionné sur `main`** (`6e6abcd`). | Partiellement intégré ; `api/` et `application/` restants absents. |
+| `chantier/09-int-gration-verticale-et-cl-ture` | `docs/MAPPING_D_C.md` (table D01–D13 → C01–C09 et G01–G11 → propriétaires), `src/anamu/integration/{ports,operations}.py` (registre d'opérations, `OPERATION_FAMILIES`, `ENGINE_VERSION`), `tests/test_integration_ports.py`. | Démarré ; non fusionné, dépend de `application/` (C08). |
+
+**Modifications en attente dans l'arbre de travail** (non commitées au moment de la rédaction, à la charge de leur auteur) : `goal.md` (décision du 14 décembre, identique à `origin/main`), `summary_of_existing_project.md`, `README.md`, `AGENTS.md`, `AVANCEMENT.md`, `DEFINITION_OF_DONE.md`, suppression de l'ancien `avancement.md` (passage aux noms en majuscules). **Ce document suppose que `goal.md` est commité sur `main`** : c'est la référence obligatoire du projet.
+
+**Écarts structurels constatés dans le code :**
+
+1. `pyproject.toml` déclare `[project.scripts] anamu-api = "anamu.api.rest:main"` alors que **`src/anamu/api/` n'existe sur aucune branche** : l'entrée installée est cassée (voir ADR-16).
+2. Deux lignes d'implémentation Python parallèles : `analysis/anamu_analysis` (historique, sur `origin/main`) et `src/anamu/*` (reprise). Il ne doit pas en devenir trois (voir ADR-15).
+3. Trois mécanismes d'enregistrement concurrents apparaissent déjà : `anamu.contracts.registry.PluginRegistry` (C01), `anamu.integration.ports.OperationRegistry` (C09), et le registre de détecteurs historique (`detectors.DECTECTORS`). Un seul doit devenir le point de composition du projet (ADR-17).
+4. Des suites de tests existent (`tests/` sur `main`, 8 fichiers sur C01, `test_project_docs.py` sur `origin/main`) alors que `AGENTS.md` interdit de créer, modifier ou exécuter des suites de tests sans autorisation distincte : le statut de ces tests doit être tranché explicitement (voir Risques).
+
+### Héritage à préserver
+
+| Existant constaté | Trajectoire architecturale |
+| --- | --- |
+| Python >= 3.11, package anamu-analysis 0.1.0, mido, extra NumPy | Garder le package et la CLI installables. Étendre par modules internes ; dépendances audio/serveur facultatives. Pas de réécriture générale. |
+| analysis/anamu_analysis/knowledge.py et analysis/knowledge/ | Conserver IDs, sources et compilation ; ajouter les relations opérationnelles et projections manquantes sans créer un référentiel rival. |
+| engine.py: analyse(path, profile, repo, extra_inputs, ...) | Conserver la signature et le rapport historique v1 ; adapter progressivement le parcours au noyau et au service de raisonnement. |
+| detectors.py: DETECTORS et run_detectors | Garder les mécanismes utiles ; adapter les détecteurs vers observations typées et opérations fines. Extraire les règles réellement communes, pas simplement renommer. |
+| harmonic_intent.py, parcours contrapuntiques, motifs, rythmes, notation et audio | Réutiliser les évaluateurs et transformations comme premiers opérateurs bidirectionnels. |
+| docs/courses/, docs/data/, corpus/, site/ | Sources en lecture seule pour le moteur. Site pédagogique autonome préservé. Artefacts générés dans l'espace de travail choisi. |
+| analysis/examples/, analysis/validation/, workflows musicaux | Réutiliser les preuves et entrées existantes ; exécuter les nouveaux parcours autorisés et examiner les résultats musicaux. |
+
+L'audit historique ne prouve ni que tous les parcours spécialisés sont déjà fédérés ni que les 219 concepts alors recensés sont maîtrisés. Le premier travail de chaque domaine est la reprise ciblée des capacités présentes et des lacunes essentielles, pas une réimplémentation.
+
+## Composants
+
+### 1. Organisation du code et frontières
+
+Organisation cible à introduire progressivement sous `analysis/anamu_analysis/`. Les noms de sous-packages sont des frontières de responsabilité proposées, pas des déplacements obligatoires du code existant. Les fichiers existants peuvent rester là où ils sont et satisfaire les nouveaux contrats via adaptateurs.
+
+| Frontière | Responsabilité / dépendances autorisées |
+| --- | --- |
+| model/ | Identités, temps, partitions, événements, intentions, révisions, observations, résultats. Ne dépend ni du moteur ni d'un transport. |
+| knowledge.py + graph/ | Connaissance compilée, relations typées, provenance, index et invalidation. Dépend des modèles ; pas du HTTP. |
+| operations/ | Contrat des opérations, catalogue, liaison entre capacités et implémentations. Dépend de model et des interfaces de lecture du savoir. |
+| domains/ | Opérateurs musicaux spécialisés, évaluateurs, stratégies locales. Dépend de model, savoir et opérations communes ; coopération par contrats publics. |
+| reasoning/ | Ordonnanceur, recherche, arbitrage, révision, preuves et dépendances. Ne connaît pas les règles privées des domaines. |
+| empirical/ | Acquisition logique des manifestes, observations de corpus, statistiques, découverte, mémoire, index de recherche de solutions. Consomme les opérations du noyau. |
+| realization/ | Interprétation, synthèse, traitement audio, mixage et export d'artefacts. Ne décide pas de la forme musicale à la place du noyau. |
+| adapters/ | Import/export de formats et correspondances ; réutilise midi_io et adaptateurs existants. |
+| application/ | Cas d'usage, sessions, stockage, transactions, travaux, contrôle des budgets. |
+| api/ | Façade Python et adaptateur HTTP facultatif, validation externe et sérialisation. |
+| engine.py, cli.py | Compatibilité historique ; migrer par délégation, éviter d'ajouter de nouvelles politiques musicales à la CLI. |
+
+Aucun grand déplacement préventif. Lorsqu'un opérateur existant est déjà pur, l'enregistrer derrière le contrat commun sans le réécrire. Les dépendances cycliques entre savoirs musicaux sont légitimes ; les imports Python circulaires entre domaines ne le sont pas. Enregistrer les opérations dans un point de composition explicite ; éviter les effets de bord à l'import.
+
+### Cartographie du code existant vers les frontières cibles
+
+Ce tableau répond à la question « par où commencer » : chaque frontière cible a déjà, ou non, un point d'appui réel. Les chemins sont vérifiés ; la colonne *Branche* indique où le code se trouve aujourd'hui.
+
+| Fichier réel (lignes) | Frontière cible | Branche | Statut / première action |
+| --- | --- | --- | --- |
+| `src/anamu/application/model.py` (1 054) | `application/` + contrat externe | `main` (C08, fusionné) | Objets JSON canoniques `SCHEMA_VERSION = 1` : `Rational`, documents, révisions, patchs, verrouillages, `RunResult`, `Budget`, `Reproducibility`, `Evaluation`. Sert de contrat à C01–C07 : ne pas le dupliquer. |
+| `src/anamu/application/store.py` (434) | `application/` persistance | `main` (C08) | `Store` Protocol, historique append-only, comparaison `expected_head`, enregistrements d'idempotence, backends mémoire + SQLite. À étendre, pas à refaire. |
+| `src/anamu/application/errors.py` (132), `ids.py` (51) | `application/` | `main` (C08) | Enveloppe d'erreurs stable, validation d'IDs. Réutiliser pour toute nouvelle interface. |
+| `src/anamu/core/{score,events,timemap,spec,analysis,audio}.py` | `model/` | `chantier/01` | Modèle musical et horloges. Candidat naturel pour devenir le `model/` canonique (C01) après confrontation avec `application/model.py`. |
+| `src/anamu/io/{midi,wav,jsonio,sniff}.py` | `adapters/` | `chantier/01` | Codecs WAV/MIDI SMF/JSON + détection de format. À rapprocher des lecteurs historiques (`midi_io`, MusicXML, kern) plutôt que de les concurrencer. |
+| `src/anamu/analysis/{tempo,beats,key,chords,segment,features,dsp,chain}.py` | `domains/` (MIR) | `chantier/01` | Capteurs tempo/battes/tonalité/accords/segments. Deuxième lineage analytique face à `analysis/anamu_analysis` (voir ADR-15) : clarifier rôles (MIR de signal vs relations symboliques). |
+| `src/anamu/generation/{composer,markov,harmony,rhythm,rules}.py` | `domains/` + `reasoning/` | `chantier/01` | Première capacité générative (Markov déterministe harmonie/rythme). À valider par les évaluateurs de C03/C04, pas par sa propre logique. |
+| `src/anamu/render/{synth,mixer,score_renderer}.py` | `realization/` | `chantier/01` | Synthèse OSC/ADSR + mixage, `Score → AudioBuffer`. Précurseur de C06 ; hors temps réel, conforme ADR-11. |
+| `src/anamu/pipeline/{runner,steps,cache,store}.py` | `application/` (runs) | `chantier/01` | Cache par hash, manifeste de run, CLI complète. À aligner sur `Run` de C08. |
+| `src/anamu/contracts/{ports,registry}.py` | `operations/` | `chantier/01` | Registre de plugins analyzers/generators/codecs/renderers. **Conflit de frontière** avec `integration/` (C09) : un seul point de composition (ADR-17). |
+| `src/anamu/integration/{ports,operations}.py` | `operations/` + `reasoning/` | `chantier/09` | `OperationRegistry`, familles `observe/interpret/build/transform/evaluate/correct`, dépend de `application/`. Documenté comme « point de composition explicite » : c'est la direction retenue. |
+| `src/anamu/cli/main.py` | `cli.py` (compatibilité) | `chantier/01` | Entrée `anamu = anamu.cli.main:main`. N'ajouter aucune politique musicale ici. |
+| `tests/{test_model,test_store}.py` (390) | validation C08 | `main` | Existent déjà ; statut à trancher vis-à-vis de la règle « pas de suites de tests sans autorisation ». |
+| `analysis/anamu_analysis/*` (≈200 modules), `analysis/knowledge/`, `analysis/validation/` | `knowledge/`, `domains/`, `engine.py` | `origin/main` uniquement | Le savoir et le moteur historiques. Les adapter via ports, ne pas les réécrire ni les importer en privé depuis un autre chantier. |
+| `docs/`, `corpus/`, `site/`, `scripts/`, `.github/workflows/` | entrées en lecture seule + CI musicale | `origin/main` uniquement | Matière académique, corpus, site pédagogique, workflows d'exécution musicale autorisés. |
+| `src/anamu/api/` | `api/` | **inexistant** | Entrée `anamu-api` déclarée dans `pyproject.toml` mais module absent : livrer ou retirer (ADR-16). |
+| `src/anamu/{knowledge,graph,operations,reasoning,domains,empirical,realization}/` | frontières cibles | **inexistantes** | À créer par petits lots au premier besoin vertical, sans grande phase de rearchitecture. |
+
+
+Une opération est une fonction sur un contexte musical versionné. Elle ne fait pas nécessairement toutes les actions ci-dessous :
+
+| Famille | Exemple |
+| --- | --- |
+| Observer | Mesurer les intervalles et mouvements effectivement encodés dans deux voix. |
+| Interpréter | Proposer une lecture fonctionnelle d'une sonorité dans un contexte, avec alternatives. |
+| Construire / proposer | Énumérer des réalisations compatibles avec une relation de conduite des voix. |
+| Transformer | Transposer ou augmenter une cellule, redistribuer une texture. |
+| Évaluer | Examiner une réalisation au regard d'une convention, d'une contrainte ou d'une intention. |
+| Corriger | Proposer un patch local qui améliore un problème identifié sans violer les verrouillages. |
+
+Contrat logique minimal : identifiant stable, version, question ou objectif musical, modes disponibles, schémas des entrées et paramètres, portées et modalités requises, sorties, limites, dépendances strictes/facultatives, règles d'invalidation, référence au savoir, fonction d'exécution. Les métadonnées sont proportionnées au mécanisme ; pas de formulaire exhaustif à remplir avant de coder. Une opération peut exposer plusieurs routes de preuve conformément à P0.
+
+Les opérateurs retournent des résultats purs ou des propositions de changement. Les services d'IO, d'horloge, d'aléatoire et de stockage sont injectés. La recherche n'est pas une seconde théorie : un constructeur de voicings utilise les mêmes relations d'intervalles et évaluateurs de conduite des voix que l'analyste. Les règles encore privées d'un détecteur sont factorisées lorsqu'une utilisation concrète le justifie.
+
+### 3. Modules musicaux coopératifs
+
+Chaque module détient ses connaissances et algorithmes, expose ses opérations fines et annonce les informations utiles aux autres. Le coordinateur déclenche les opérations par capacités et dépendances, non par ordre pédagogique.
+
+| Domaine | Observations et interprétations | Construction, transformation, critique |
+| --- | --- | --- |
+| Harmonie tonale, chromatique, jazz | Fonctions, voix, substitutions, centres, cadences, modulations, trajectoires | Plans harmoniques, voicings, harmonisation, réharmonisation, réalisation d'intention via évaluateurs existants |
+| Contrepoint et polyphonie | Relations intervalliques, mouvements, dissonances, indépendance, imitation | Recherche de voix compatibles, imitation, corrections contextualisées, arbitrage avec harmonie |
+| Mélodie, motifs, développement | Segmentation candidate, contour, familles, transformations, reprises, prolongements | Développer une cellule, compléter une phrase, varier et relier le matériau, préserver les invariants |
+| Rythme, métrique, temporalité | Onsets, accents, syncopes, pulsations, subdivisions et métriques alternatives | Générer/transformer cellules rythmiques, superposer, déplacer, adapter au cadre et au texte |
+| Forme, hiérarchie, tension | Sections, groupes, réductions, transitions, attentes, tensions multifactorielles | Plans formels, trajectoires, reprises, transitions et révision ascendante du plan |
+| Modal, post-tonal, expérimental et traditions | Ensembles, axes, modes, cycles, contraintes et cadres documentés | Génération selon le système déclaré, transformations appropriées ; pas de tonalité/12-TET imposés |
+| Orchestration, instrumentation, texture | Rôles, tessitures, doublures, densité, équilibre et interactions | Allocation de rôles, distributions, choix de registre, réorchestration et vérification de faisabilité |
+| Voix, texte, dramaturgie | Syllabes, accents, phonétique, relations texte-musique, rôle/scène documentés | Alignement, mélismes, déclamation, révision de prosodie et adaptation au souffle ; génération textuelle bornée si étayée |
+| Interprétation et geste | Articulations, timing, dynamique, phrasé, profils et limites de mesure | Nuances, rubato, microtiming, articulations et gestes cohérents avec le matériau |
+| Acoustique et production | Spectre, enveloppe, résonance, mesures de niveau et signal ; limites perceptives | Synthèse, choix de timbre, effets, automation, mixage, espace et corrections mesurées |
+| Style, contexte, mémoire et attentes | Conditions historiques, usages, indices empiriques, interprétations concurrentes | Préférences contextualisées, récupération de solutions abstraites, transformation et critique |
+
+Les modules ne sont pas des agents LLM. Un agent algorithmique est une stratégie paramétrée capable de demander des preuves, proposer une action et contester une conclusion. Il peut être aussi simple qu'une fonction d'énumération suivie d'un évaluateur. Le module de forme peut demander une évaluation cadentielle et celui de prosodie signaler un accent incompatible ; ils n'ont pas à copier leurs règles respectives.
+
+### 4. Graphe de savoir et dépendances
+
+Conserver quatre projections distinctes, liées par IDs et versions :
+
+- Graphe académique durable : concepts/sens, assertions conditionnelles, sources, exceptions, relations et opérations. Réutiliser P0 et les fichiers de provenance.
+- Graphe musical d'une révision : événements, voix, groupes, sections, objets sonores, relations temporelles et structurelles ; plusieurs analyses possibles.
+- Graphe de preuves : observations, hypothèses, objections, alternatives, routes ET/OU, décisions ; distinguer appui indépendant et réutilisation de la même preuve.
+- Graphe d'exécution et de dépendances : lectures (IDs, plages, paramètres, version), résultats calculés, tâches prêtes/bloquées et invalidations.
+
+Les relations `part_of`, `elaborates`, `alternative_to` ne sont pas des dépendances strictes de calcul ; `requires_evidence`, `benefits_from` et `revisits_on` gardent des sémantiques distinctes. Les cycles d'interprétation sont admis, mais une conclusion doit posséder un appui extérieur à son cycle. Utiliser index inverses (objet → dépendants), intervalles temporels et empreintes de versions pour invalider à granularité pertinente. Un changement de style peut affecter un passage complet ; ne pas prétendre que tout impact est local. Une hypothèse obsolète est conservée en historique, mais jamais utilisée silencieusement comme actuelle.
+
+Les lectures de collections doivent être déclarées comme des dépendances sur des sélecteurs (par exemple toutes les notes d'une mesure, pas seulement les IDs actuellement présents). L'insertion d'une note, même d'identité nouvelle, invalide ainsi les conclusions concernées. Quand un détecteur historique ne permet pas de déterminer ses lectures, réexécuter à une portée plus large et annoncer cette limite plutôt que de réutiliser un résultat potentiellement périmé. Regrouper les tâches cycliques en composantes fortement connexes et réévaluer sur snapshots bornés ; conserver un ordre stable de traitement et les résultats non stabilisés.
+
+Initialement : structures Python et documents JSON existants, index adjacency et inverses en mémoire, persistance SQLite pour les projections et requêtes utiles. Pas de base graphe externe nécessaire ; le modèle de graphe est logique, non un choix de fournisseur.
+
+### 5. Orchestrateur et recherche compositionnelle
+
+Le coordinateur travaille sur un snapshot immuable et un agenda de problèmes/questions. Les agents renvoient des observations, propositions (patchs), exigences, objections ou alternatives, avec provenance, portée et coût. Ils ne mutent pas les résultats d'un autre domaine. Le coordinateur possède la politique de décision, le budget et les transactions.
+
+Stratégies initiales : propagation de domaines de valeurs, recherche bornée avec retour arrière pour les contraintes discrètes, programmation dynamique lorsque les états locaux se factorisent, beam search pour les alternatives multiscalaires, transformations directes pour les cas déterministes, heuristiques musicales contextualisées et améliorations locales pour la révision. Des solveurs de contraintes/optimisation optionnels peuvent être intégrés si une lacune réelle le justifie. Le noyau doit rester utilisable sans eux pour les opérations élémentaires.
+
+Priorité d'évaluation :
+
+1. Validité structurelle (coordonnées, références, format, contraintes d'intégrité).
+2. Verrouillages, contraintes strictes et faisabilité explicitement requise. Un candidat qui les viole ne peut être adopté ; une preuve manquante ne vaut pas satisfaction.
+3. Intentions et préférences classées/priorisées, conventions conditionnelles, qualités et compromis expliqués.
+4. Signaux empiriques contextuels (similarité, fréquence, surprise) et critères de diversification. Jamais de primauté automatique de la popularité.
+
+Représenter un vecteur d'évaluation, pas un score esthétique universel. Comparer par dominance de Pareto ou ordre lexicographique/pondération déclarée ; scores uniquement comparables dans une même définition d'objectif et unités explicites. Une convention non satisfaite peut être une transgression souhaitée ; un verrouillage ne peut pas être neutralisé par une bonne moyenne.
+
+Boucle de recherche (schéma, pas une implémentation existante) :
+
+```text
+base = revision demandée
+agenda = compiler(intentions, objectifs, lacunes, dépendances)
+frontière = initialiser(base, agenda)
+tant que frontière non vide et budget disponible:
+    état = sélectionner(frontière, politique déclarée, seed)
+    analyser les données nouvelles et résoudre les tâches prêtes
+    évaluer contraintes et preuves ; conserver objections et alternatives
+    si objectif satisfait: enregistrer le candidat faisable
+    sinon: demander aux agents les patchs et/ou preuves pertinents
+    pour chaque patch:
+        vérifier préconditions, intégrité et verrouillages
+        dériver un état temporaire ; invalider ses dépendants
+        dédupliquer les états équivalents et prioriser les successeurs
+retourner candidats + explications + conflits + limites + état de recherche
+```
+
+Un candidat temporaire peut contenir des contraintes encore indéterminées et des violations réparables durant la recherche ; il n'est pas une réalisation adoptable. Les verrouillages restent des invariants dès la création d'un patch. Pour l'exploration ascendante, les agents proposent aussi des changements d'intention déléguée ou de plan formel ; ils ne modifient jamais une intention stricte humaine sans une nouvelle commande explicite.
+
+Convergence : empreinte canonique d'état, détection de revisites/oscillations, budget configurable de nœuds, itérations et temps, annulation coopérative, arrêt au point fixe ou à la limite. Ne pas confondre aucun candidat trouvé, incompatibilité démontrée, données manquantes et recherche interrompue. Une preuve d'incompatibilité exige une déduction ou exploration exhaustive du domaine réellement spécifié ; sinon retourner conflits observés et limites. Un résultat partiel peut contenir des candidats valides déjà trouvés. Tri et graines stables, budgets en opérations pour le replay ; une limite murale peut introduire de la non-reproductibilité à signaler.
+
+### Contrat d'échange interdomaines : premier incrément
+
+Pour rendre les frontières de C01/C02 et des agents musicaux concrètes, convenir dès J1 d'un petit contrat d'échange stable (noms indicatifs, pas de classes déjà livrées). Un agent reçoit un snapshot et non un objet de projet mutable.
+
+| Message | Données et effet |
+| --- | --- |
+| TaskRequest | task_id, operation_id, revision_id, édition du savoir, scope, objectifs pertinents, références d'entrées, budget et graine ; lecture seule. |
+| ObservationResult | observations localisées, route de preuve, versions lues, sorties effectivement calculées, données manquantes. |
+| ProposalResult | patch isolé, préconditions, IDs créés/préservés, dépendances affectées, évaluations disponibles et raisons ; aucune adoption automatique. |
+| Objection | décision/candidat visé, portée, contrainte ou convention concernée, preuve, sévérité et réparations envisageables. |
+| RevisitRequest | changement observé, résultats à réexaminer et justification ; le coordinateur choisit la tâche, pas l'agent émetteur. |
+
+Un résultat émis sur une révision ancienne reste consultable mais ne satisfait pas une tâche de la révision courante sans vérification des entrées/version. Les tâches pures peuvent s'exécuter en parallèle ; la transaction d'adoption reste sérialisée. En cas de dépendance inverse non instrumentée, recalculer une portée plus large plutôt que revendiquer une invalidation incrémentale sûre.
+
+Exemple de frontière C03/C04/C05 : C04 propose une trajectoire de retour thématique avec fenêtre de cadence ; C03 propose plusieurs basses et voix intérieures satisfaisant une mélodie verrouillée et évalue avec les relations existantes ; C05 retourne une objection de tessiture sur une attribution instrumentale. C02 peut demander un autre voicing à C03, une autre attribution à C05, ou une autre fenêtre à C04 si la forme est déléguée. Aucun agent ne change une intention stricte du compositeur. C08 expose ces choix et C09 démontre le parcours. Une objection documentée non résolue vaut mieux qu'une orchestration déclarée jouable sans preuve.
+
+**Amorçage concret dans l'existant :** engine.py compile actuellement le savoir puis lit le MIDI et appelle run_detectors ; harmonic_intent.py est déjà invoqué dans ce chemin. En J1, isoler les entrées de l'évaluateur harmonique H30 et ses observations pertinentes derrière un port du noyau, construire un candidat par les primitives de voix/harmonie existantes et le confronter à ce même évaluateur. La compatibilité littérale d'un ii–V–I, une substitution et une lecture indéterminée doivent rester distinguées. Ne pas appeler tout le registre de détecteurs et recompiler toutes les sources à chaque branche si une route plus étroite produit la même preuve nécessaire. Conserver l'édition du savoir et les paramètres pour la durée du run. Ce premier incrément n'impose pas une migration simultanée des autres détecteurs.
+
+### 6. Intelligence empirique et mémoire
+
+Trois capacités séparées mais fondées sur les mêmes représentations :
+
+**Statistiques.** Construire les ensembles à partir des manifestes d'œuvres réellement disponibles et de leur provenance. Extraire par le moteur les événements, relations, motifs, profils, formes, etc. Rapporter les distributions, fréquences conditionnelles, transitions, cooccurrences, dénominateurs, tailles et données manquantes. Les déductions provenant d'une interprétation incertaine gardent leur statut. Comparer par époque, style, instrumentation ou cadre de mesure quand ces métadonnées sont fiables. Ne pas transformer une fréquence en règle absolue.
+
+**Découverte.** Motifs séquentiels, n-grammes, graphes de transitions, clusters de structures normalisées, associations conditionnelles, comparaison à un modèle de référence et estimation d'incertitude. Contrôler l'effet des variantes du même morceau, la multiplicité des explorations, le surajustement et les facteurs confondants. Séparer découverte et confrontation sur œuvres distinctes par groupe d'identité ; documenter les contre-cas. Une régularité devient une hypothèse empirique liée aux observations, pas une assertion académique validée automatiquement.
+
+**Mémoire.** Indexer des solutions abstraites : plan de cadence, motif transformable, texture, parcours de tension, conduite de voix, alignement prosodique, etc. Associer rôle, conditions, invariants, paramètres libres, contexte, provenance, limites, transformations admissibles. Recherche par compatibilité structurelle et features symboliques, index inversés et distance pondérée ; optionnellement méthodes vectorielles non obligatoires. Réinstancier via les opérateurs du noyau, jamais copier un passage source par défaut. Vérifier la proximité avec les œuvres disponibles à l'échelle pertinente (séquences, contour et rythme combinés, structures) ; une alerte de similarité n'est ni preuve de plagiat ni garantie juridique. Les choix explicites du compositeur et les limites d'accès s'appliquent aussi à la mémoire.
+
+Le catalogue pop recensait 1 331 identités candidates dans l'audit, non autant de chansons intégralement disponibles. Les MIDI/paroles acquis sont privés ; permettre une ingestion locale autorisée à partir d'un manifest, sans requérir leur publication. Les œuvres d'opéra, exemples originaux et autres sources disponibles peuvent débloquer immédiatement les parcours. Stocker dérivés autorisés, identifiants et empreintes ; isoler originaux et métadonnées privées. Pas d'envoi automatique à un fournisseur ni de redistribution via les exports. Une indisponibilité Billboard bloque les résultats qui prétendent spécifiquement utiliser ce corpus, pas l'architecture ni l'étude des autres corpus.
+
+### 7. Réalisation sonore et analyse du signal
+
+La représentation musicale symbolique n'est pas l'audio. Maintenir trois niveaux : notation/intention, performance (événements exécutés avec timing et expression), rendu (signal et chaîne de production). Des liens d'alignement versionnés relient leurs coordonnées quand ils sont observables.
+
+Pipeline de référence : partition/événements → interprétation → performance MIDI ou contrôle de synthèse → synthétiseurs/échantillons → pistes audio → graphe de bus/effets/automations → master PCM → analyse signal → révision. Envisager en premier un rendu hors temps réel avec synthèse algorithmique simple ou adaptateur SoundFont licencié ; aucune dépendance à un service neuronal ou à un plugin propriétaire. Le lecteur SpessaSynth du site n'est pas le moteur audio Python ; un partage de ressources licenciées ou un adaptateur est envisageable, pas imposé.
+
+Pour le parcours vocal, prévoir un contrat de backend chanté distinct du rendu instrumental : phonèmes/syllabes alignés, langue, hauteurs et durées, courbes de phonation et de dynamique, capacités et provenance des ressources. Explorer une synthèse algorithmique locale (par exemple source-filtre) lorsque faisable ; la technologie définitive dépend de la preuve musicale et des licences. Une piste-guide jouée par un instrument ne constitue pas une réalisation chantée et ne suffit pas à G08. Si le backend vocal manque, signaler le blocage précisément sans empêcher les parcours instrumentaux et prosodiques.
+
+Graphe de production acyclique par défaut (feedback uniquement via effet explicitement borné et retardé) ; formats de pistes, fréquence d'échantillonnage, canaux, gain, pan, envois, bus, latence, automation et références d'assets explicites. Mesurer niveau, crêtes, spectre, dynamique, masquage proxy, équilibre et spatialisation selon capacités réelles. Préserver headroom et signaler clipping ; aucun objectif de loudness unique. Le rendu vocal synthétique ou phonémique, quand disponible, ne prouve pas une diction humaine naturelle ni une faisabilité réelle ; distinguer paroles, prosodie, articulation, voix de rendu et jugement d'écoute. Les plugins externes éventuels s'exécutent hors du processus critique avec capacités déclarées et limites de ressources ; aucun code tiers arbitraire soumis par un client.
+
+## Données / modèles
+
+### Représentation canonique progressive
+
+Ne pas imposer une conversion destructrice de tous les formats ni créer une classe géante. Utiliser des objets Python typés (dataclasses immuables aux frontières, enums et protocoles), avec un codec JSON documenté. Réutiliser les modèles/coordonnées existants chaque fois qu'ils couvrent la sémantique. Les noms ci-dessous définissent le contrat logique cible ; le mapping exact est à établir avec le code en place.
+
+| Objet | Champs et invariants essentiels |
+| --- | --- |
+| Project / Revision | IDs opaques, révision parent (ou parents si fusion explicite), versions moteur/schéma/savoir, références aux objets et artefacts ; snapshot immuable après commit. |
+| MusicalDocument | Œuvre/réalisation, parties, pistes, couches symbolique/performance/audio/texte, systèmes de coordonnées, contexte et liens explicites ; objets absents admis. |
+| Span / Anchor | Horloge, intervalle demi-ouvert [start,end), portée (voix/partie/groupe), identité de l'événement si ponctuel. Une portée globale est explicite. |
+| Note / Event | ID stable, onset/durée, hauteur ou type sonore, graphie si connue, voix/partie si attestée, articulation, dynamique et source. Une percussion n'est pas forcément une hauteur. |
+| Pitch / Tuning | Hauteur écrite, sonnante, système d'accordage, éventuellement fréquence ou cents, classe relative au cadre ; pas de modulo 12 implicite. |
+| TimeMap | Rationnels exacts pour temps noté, PPQ/ticks source, tempo, métriques, positions d'exécution, échantillons et conversions déclarées ; mesures irrégulières et anacrouses admises. |
+| StructuralUnit | Cellule, motif, phrase, section, voix, texture, réduction ; parents et relations typées, chevauchements et alternatives possibles. |
+| Context / StyleFrame | Cadres théoriques et culturels, instrumentation, langue, accordage, usages, conditions ; degré de certitude et source. |
+| Intent | Objectif musical, portée, autorité (humain, délégué), statut, priorité, paramètres ; distingue intention déclarée et hypothèse d'intention. |
+| Constraint / Preference | Prédicat ou évaluateur identifié/versionné, paramètres, portée, type strict/préférence/convention, politique d'inconnu et priorité. Pas de code client arbitraire. |
+| Lock | Cible ID ou portée et type de protection (objet, champs, contenu, structure), révision d'origine ; contrôler modifications directes et effets indirects, suppression et déplacements. |
+| Observation / EvidenceItem | Fait encodé ou dérivé, données et coordonnées, version d'entrée, algorithme, qualité/limites ; distinct de l'interprétation. |
+| Claim / KnowledgeAssertion | Proposition conditionnelle, portée, statut épistémique, appuis, objections, alternatives, source/version, état de revue. Assertion générale distincte d'une conclusion sur une révision. |
+| Proposal / Patch | Base, opérations d'édition typées, préconditions, modifications proposées, dépendances et effets attendus, évaluations, auteur stratégique. |
+| Evaluation / Conflict | Statut satisfait/violé/inconnu/non applicable, niveau, portée, éléments explicatifs, alternative/relaxation possible ; mesures et unités déclarées. |
+| CorpusItem / Feature / Pattern | Identité d'œuvre/version/fichier, source, droits, couverture, extracteur/version, scope, features et incertitude, dérivés autorisés. |
+| MemorySolution | Abstraction paramétrée, contexte d'origine, contraintes, stratégie de réinstanciation et provenance. |
+| Performance / AudioGraph | Événements exécutés, routing, nœuds et paramètres, enveloppes, automation, assets, format audio, liens vers symbolique et alignements. |
+| Run / Artifact | Entrées, paramètres, seed, versions, budgets, état, traces, sorties par ID/empreinte, erreurs et limites. |
+
+Temps noté en fractions exactes (JSON explicite numérateur/dénominateur), temps de performance en unités déclarées, audio en indices d'échantillons ; ne pas aligner arbitrairement des horloges. Conserver provenance MIDI, MusicXML et autres formats ; ne jamais inférer une voix ou graphie exacte du seul canal MIDI. Les liens de partition et de performance peuvent être plusieurs-à-plusieurs (ornements, répétitions, ornements réalisés). Des identifiants stables survivent aux modifications d'une note ; duplication ou scission crée de nouvelles identités avec `derived_from`.
+
+Un résultat d'interprétation porte un cadre, des observations sources et sa portée maximale ; le degré de confiance n'est pas implicitement probabiliste. `unknown`, `not_provided`, `provided_not_interpreted`, `not_applicable` et `no_matching_observation` sont des états distincts. Les sorties ne comblent pas les données manquantes par défaut. Les catégories de preuve des cours (MIDI_DIRECT, MIDI_PROXY, AUDIO_REQUIRED, CONTEXT_REQUIRED, NOT_MUSIC_ALGORITHM, UNKNOWN) restent utiles.
+
+### Sémantique opérationnelle des protections
+
+Un verrouillage de note protège par défaut les valeurs et l'identité des événements sélectionnés, y compris leur suppression ; il n'interdit pas automatiquement les insertions d'autres événements autour d'eux. Un verrouillage de contenu ou de structure d'une portée peut, en revanche, interdire explicitement l'ajout, le déplacement ou la suppression d'éléments dans cette portée. Distinguer verrouillage de coordonnées notées et verrouillage de coordonnées d'exécution : une modification de tempo peut préserver l'un et changer l'autre. Les commandes de verrouillage/déverrouillage restent distinctes des propositions musicales. Les effets indirects d'une modification (par exemple une transposition de partie ou un changement d'accordage) sont vérifiés à l'adoption, pas seulement les champs directement édités.
+
+### Édition et persistance
+
+- Snapshot/révision immuable avec parent et patch ; journal minimal des choix (adoption/rejet/modification), verrouillages et intentions. Sauvegarde atomique et possibilité de reconstruire l'état. Historique append-only ; undo crée une révision restaurée, ne supprime pas l'historique. Révisions divergentes explicitement nommées.
+- Implémentation initiale en mémoire pour la bibliothèque et les parcours reproductibles ; adaptateur SQLite + stockage fichiers par empreinte pour sessions persistantes et travaux. SQLite est une décision de simplicité, non un format public. Les connaissances compilées sont versionnées séparément et figées pour un run. Pas de migration implicite d'une révision vers un nouveau savoir.
+- Contrôle de concurrence optimiste sur expected_revision_id : si la tête a changé, retourner conflit et nouvelle tête ; ne pas rebaser une proposition automatiquement. Une fusion explicite doit recalculer verrouillages, préconditions et dépendances. Un travail en cours sur ancienne révision peut finir mais ne peut l'adopter comme tête sans contrôle.
+- Cache dérivé indexé par entrées, portée, versions opération/savoir/contexte et paramètres ; invalidation explicite, résultats reproductibles hors cache. Privilégier snapshots partageant leurs objets et patchs plutôt que des copies massives pour la recherche.
+- Stocker blobs audio/notation, rapports volumineux et mémoire empirique séparément du journal. Éviter d'insérer des fichiers audio entiers en JSON. Politique de rétention/export explicite, nettoyage des candidats temporaires, protection des originaux de corpus. Migrations de schémas versionnées, sauvegarde préalable et compatibilité de lecture documentée.
+
+## Flux
+
+### F1 — Import et analyse intégrée (G01, G02, G07)
+
+1. L'adaptateur lit une entrée et renvoie document + modalités + limites + empreinte ; si plusieurs formats sont présents, conserver sources et alignements séparés.
+2. Le service crée une révision, choisit cadre et objectifs d'analyse, demande les opérations pertinentes plutôt que d'invoquer tous les détecteurs pour chaque question fine.
+3. Les opérations émettent observations, interprétations et preuves ; le graphe réunit plusieurs échelles et routes alternatives. Les tâches bloquées restent visibles.
+4. Le coordinateur confronte lectures concurrentes et réexamine les conclusions affectées ; il s'arrête selon budget, conserve hypothèses et objections.
+5. Le client récupère rapport, observations filtrables, relations et explications, y compris absence de données nécessaires. Le parcours historique conserve son format.
+
+### F2 — Cocomposition descendante et ascendante (G03, G04, G05)
+
+Exemple directeur : un client fournit une mélodie et la verrouille, demande une phrase puis une section et exprime un cadre harmonique, un objectif de tension et une préférence de texture. Le plan formel propose des points d'arrivée et contraintes locales. Les agents élaborent plusieurs harmonisations, développements et répartitions de rôles. L'analyse de ces candidats peut détecter que le rythme réel de la mélodie ou une note verrouillée empêche la cadence envisagée. Une alternative de phrase ou de plan compatible est proposée (révision ascendante). Le moteur évalue les mêmes relations que pour une œuvre importée, produit des propositions distinctes et des compromis localisés. Le client choisit ; l'adoption vérifie à nouveau la base et les contraintes.
+
+Si l'intention initiale exige strictement une cadence incompatible, le moteur conserve le verrouillage et retourne un conflit ou une recherche non résolue, avec les relaxations possibles soumises au compositeur. Une préférence de cadence peut être relâchée selon sa politique explicite. Les éléments délégués peuvent être adoptés automatiquement seulement dans les limites de délégation spécifiées.
+
+### F3 — Révision et transformation incrémentale
+
+Le client envoie une modification typée (ex. changement d'instrumentation ou remplacement d'un motif) avec la révision attendue. Le service valide droits de modification et invariants. Le graphe invalide les observations et décisions dépendantes (ex. registre, texture, équilibre, partie de la forme) et préserve les résultats indépendants. Le coordinateur réanalyse, propose des corrections, compare le delta avant/après. Si une décision de niveau supérieur doit être changée, distinguer choix délégué et choix humain. Les résultats portent la nouvelle révision ; les anciennes conclusions restent consultables mais obsolètes.
+
+Exemples discriminants d'invalidation à employer dans les premières verticales, sans créer une suite de tests supplémentaire :
+
+| Modification | Résultats à réexaminer | Résultats potentiellement conservés |
+| --- | --- | --- |
+| Tempo ou carte d'horloge | Conversions en secondes, microtiming relatif, alignement et rendu audio | Intervalles symboliques, transformations de hauteurs indépendantes |
+| Nouvelle attribution de voix | Conduite des voix, lecture de cadence, texture et contraintes de registre | Attaques encodées et classes de hauteurs non modifiées |
+| Nouvelle préférence stylistique | Applicabilité des conventions, classement des candidats, interprétations dépendantes | Observations encodées et contraintes strictes inchangées |
+
+Les dépendances effectivement lues priment sur ce tableau. Pour des tâches indépendantes exécutées en parallèle, fusionner les résultats dans un ordre stable ; vérifier la révision et les versions lues avant de publier une conclusion. Si une dépendance a changé pendant le calcul, l'ancien résultat reste historique ou est recalculé : il ne remplace pas silencieusement le nouveau.
+
+### F4 — Corpus vers mémoire (G06)
+
+Manifest autorisé → groupement par œuvre/variante → extraction versionnée par opérations communes → contrôle qualité et couverture → statistiques et hypothèses → confrontation sur données distinctes → mémoire abstraite consultable. Lors d'une composition, recherche par contexte/intention, instanciation et transformation par noyau, évaluation et contrôle de proximité ; les candidats sont des propositions et non des passages copiés. Une découverte utile peut enrichir le catalogue de stratégies après revue, sans altérer silencieusement les assertions académiques ni les résultats historiques.
+
+### F5 — Du symbolique au son et retour (G08)
+
+Après adoption ou sur une proposition explicitement sélectionnée, produire performance et plan de production, puis rendre les pistes et bus. Mesurer l'audio, relier les mesures à leurs fenêtres et aux événements connus via alignement, proposer des ajustements de jeu, orchestration ou mixage. Conserver l'intention, la chaîne, les paramètres, les versions des synthétiseurs/effets et les limites. Si aucune donnée de signal n'est disponible, retourner le plan symbolique sans présenter de résultat audio. Un parcours vocal combine texte, segmentation syllabique, rythme, hauteurs, souffle, interprétation et rendu disponible avec limites explicites.
+
+## Décisions structurantes
+
+| ID | Décision cible | Raison / alternative |
+| --- | --- | --- |
+| ADR-01 | Monolithe modulaire Python, évolution du package actuel | Réutilisation, coûts bas, communication in-process ; pas de microservices ni réécriture. Isoler workers audio/corpus lorsque nécessaire. |
+| ADR-02 | Noyau musical commun avec opérations asymétriques | Évite duplication analyse/création et fausse inversibilité. |
+| ADR-03 | Graphe logique multi-projections, cycles de savoir autorisés | P0 préservé ; invalidation et preuves distinctes ; pas de dépendance à Neo4j ou autre infrastructure. |
+| ADR-04 | Révisions immuables, patchs, verrouillages contrôlés centralement | Contrôle humain, traçabilité, concurrence et annulation ; pas d'état mutable partagé entre agents. |
+| ADR-05 | Agents spécialisés algorithmiques et coordinateur borné | Priorité au symbolique, recherche inspectable ; pas de LLM obligatoire ni négociation opaque. |
+| ADR-06 | Évaluation multidimensionnelle, contraintes strictes séparées | Une note globale ne doit pas masquer les violations ou l'incertitude ; style ≠ loi universelle. |
+| ADR-07 | API Python canonique + REST/JSON HTTP versionné (OpenAPI), serveur facultatif | Utilisable localement et depuis n'importe quel langage ; pas de protocole binaire imposé. FastAPI + serveur ASGI proposés en extra facultatif ; pas de logique musicale dans le framework. |
+| ADR-08 | SQLite et fichiers d'artefacts pour première persistance, adaptateur mémoire | Pas d'infrastructure lourde ; remplacer l'adaptateur si déploiement multi-instance le requiert. |
+| ADR-09 | Modalités distinctes, temps explicite, import/export à pertes déclarées | Évite de confondre son, partition, performance et contexte ; respecte traditions non occidentales. |
+| ADR-10 | Empirique contextualisé, mémoire abstraite et séparation des droits | Billboard enrichit mais ne définit pas le goût ; corpus privé non requis pour démarrer. |
+| ADR-11 | Rendu audio hors temps réel d'abord, plugins optionnels | Éviter de faire du temps réel/DAW un préalable ; mesurer avant optimisation. |
+| ADR-12 | Migration verticale, validation selon Definition of Done | Ne pas attendre un framework général ; pas de quota arbitraire ni nouvelle autorisation implicite pour tests/CI. |
+
+Ces décisions fixent des défauts raisonnables pour le planificateur, sans prétendre que les dépendances proposées sont déjà installées. Pas de valeur arbitraire de latence, nombre de candidats, taux de réussite, mémoire ou qualité garantie. Les budgets opérationnels sont configurables ; mesurer sur des parcours réels avant de fixer des objectifs de performance.
+
+### Politique de migration et livraison
+
+- Introduire les contrats minimaux au premier besoin vertical. Commencer par une relation harmonique et contrapuntique déjà étayée, l'exposer comme observation/évaluation/proposition sans recopier la théorie. Unifier progressivement les autres parcours et éliminer la duplication quand elle est démontrée.
+- Ne pas renommer massivement le package ni les IDs de concepts ; préserver rapports et CLI existants via adaptateurs. Les clients anciens conservent la sémantique v1 ; les nouveaux rapports portent leur propre version. Les extensions de contrat sont compatibles ou accompagnées d'une migration explicite.
+- Chaque lot utile contient capacité, intégration, preuve musicale appropriée et limites ; intégrer sur main selon le flux convenu. Ne pas rouvrir un sujet clos sans manque essentiel ou extension de périmètre explicitée ; l'ajout d'un usage compositionnel est une extension, non une négation des acquis analytiques.
+- Les validations existantes restent une ressource. Exécuter le vrai moteur sur entrées pertinentes, y compris réalisations originales nécessaires au nouveau volet, examiner sorties et contre-cas, garder preuves proportionnées. Workflows musicaux dédiés autorisés selon les consignes ; ne pas créer/modifier/exécuter des suites de tests ni modifier CI documentaire/déploiement sans autorisation distincte. Le planificateur peut proposer une décision de stratégie de non-régression future mais ne la présume pas.
+- Les agents disposent de zones d'écriture identifiées ; le responsable d'un contrat partagé approuve ses changements. Pas de modification simultanée des mêmes fichiers centralisés sans coordination ; préférer des extensions de modules et intégrations étroites. Le suivi AVANCEMENT.md reste la référence des sujets anciens, à relier aux chantiers sans inventer un pourcentage global.
+
+## Interfaces (API, UI, IO)
+
+### API interne et transport
+
+La façade Python est le contrat d'usage primaire (nommage indicatif à stabiliser en premier lot). Le transport HTTP est une adaptation sans logique musicale. Le SDK Python ne requiert pas un serveur pour exécuter les opérations.
+
+```python
+# Exemple de contrat cible, non exécutable tant que la façade n'est pas livrée.
+client = AnaMu(workspace=workspace, knowledge_version=version)
+p = client.projects.create(document=imported_document)
+r = client.revisions.apply(p.id, expected_revision_id=p.head,
+    patch=[AddIntent(...), AddLock(...)])
+ops = client.operations.list(mode="propose", domain="harmony")
+job = client.compose(project=p.id, revision=r.id,
+    intent_ids=[...], scope=..., budget=..., seed=42)
+result = client.runs.get(job.id)
+client.proposals.adopt(p.id, result.proposals[0].id,
+    expected_revision_id=r.id)
+```
+
+Les opérations élémentaires doivent être accessibles indépendamment d'un projet persistant (contexte temporaire ou snapshot fourni), pour permettre un éditeur de notes, un outil de recherche, un logiciel de notation ou une intégration DAW. Les opérations composées réutilisent le même contrat. Pas d'obligation d'utiliser un format MIDI comme interface universelle.
+
+| Groupe REST /v1 (cible) | Exemples de ressources et actions |
+| --- | --- |
+| Capacités | GET /capabilities ; GET /operations?domain=&mode= ; GET /operations/{id} ; POST /operations/{id}/runs |
+| Savoir | GET /knowledge/concepts ; GET /knowledge/concepts/{id} ; GET /knowledge/relations ; GET /knowledge/sources/{id} (selon droits) |
+| Entrées / projets | POST /imports ; POST /projects ; GET /projects/{id} ; GET /projects/{id}/revisions/{rev} ; POST /projects/{id}/revisions (patchs) |
+| Analyse et édition | POST /analyses ; POST /compositions ; POST /evaluations ; POST /transformations ; POST /corrections ; POST /arrangements ; POST /performances ; POST /renders |
+| Propositions | GET /runs/{id}/proposals ; GET /proposals/{id} ; POST /projects/{id}/adoptions ; POST /projects/{id}/rejections ; POST /comparisons |
+| Graphe et preuves | GET /projects/{id}/revisions/{rev}/observations ; GET .../claims ; GET .../dependencies ; GET .../conflicts ; GET /explanations/{id} |
+| Corpus et mémoire | GET /corpora ; POST /corpus-extractions ; POST /statistics ; POST /discoveries ; POST /memory/search ; POST /memory/instantiate |
+| Travaux et artefacts | GET /runs/{id} ; POST /runs/{id}/cancel ; GET /runs/{id}/events ; POST /exports ; GET /artifacts/{id} |
+
+Les routes avec ... sont relatives à la même révision. Les intentions/verrouillages sont édités par commandes typées de révision ; des endpoints de commodité peuvent déléguer à ces commandes. Les ressources listées sont des cibles, à exposer au fil des verticales ; une capacité indisponible doit être annoncée dans /capabilities, pas simulée.
+
+Appels rapides synchrones possibles ; travaux longs (recherche, corpus, rendu) retournent un run ID, avec état, progression par étapes, annulation, résultats partiels et expiration documentée. HTTP 202 pour acceptation asynchrone ; polling obligatoire supporté, SSE facultatif pour événements de run (pas de WebSocket obligatoire). Une déconnexion client ne vaut pas annulation. Travaux en processus séparé lorsque charge ou isolation l'exige. Pagination et filtrage des grands graphes/observations. Préférer fichiers binaires ou flux pour les artefacts volumineux.
+
+### Contrats externes
+
+Exemple simplifié d'entrée de proposition :
+
+```json
+{
+  "schema_version": 1,
+  "project_id": "p-opaque",
+  "revision_id": "r-opaque",
+  "scope": {"clock_id": "score-qn", "start": [0, 1], "end": [8, 1]},
+  "intent_ids": ["i-harmony", "i-form"],
+  "operation": "compose.develop",
+  "parameters": {"allow_plan_alternatives": true},
+  "seed": 42,
+  "budget": {"max_expansions": 5000}
+}
+```
+
+Les valeurs numériques ci-dessus ne sont que des exemples de paramètres, pas des objectifs du projet.
+
+Exemple simplifié de résultat :
+
+```json
+{
+  "schema_version": 1,
+  "run_id": "run-opaque",
+  "base_revision_id": "r-opaque",
+  "status": "partial",
+  "termination": "budget_exhausted",
+  "proposals": [{"id": "prop-opaque", "feasibility": "satisfied", "patch_ref": "patch-opaque",
+    "evaluation_ref": "eval-opaque", "explanation_ref": "exp-opaque"}],
+  "conflicts": [],
+  "missing_inputs": [],
+  "limits": ["Alternatives non exhaustives"],
+  "reproducibility": {"seed": 42, "engine_version": "...", "knowledge_fingerprint": "..."}
+}
+```
+
+Le statut de run (queued, running, completed, partial, blocked, cancelled, failed) est séparé du statut musical et de la terminaison de recherche (objective_satisfied, frontier_exhausted, proven_infeasible, budget_exhausted, missing_evidence, cancelled...). Une demande valide mais musicalement incompatible n'est pas une erreur HTTP 500 ; retourner résultat de domaine et explication. Erreurs de transport structurées : code stable, message, détails localisés, révision attendue/actuelle si pertinent, caractère récupérable. HTTP 400/422 pour contrat invalide, 404 pour ID absent, 409 pour conflit de révision, 413 pour taille excessive, 429 pour capacité de travail limitée, 5xx pour erreur système. Idempotency key pour création/adoption à distance lorsque réessayable. Version majeure dans URL et schémas ; changements incompatibles par nouvelle version, champs inconnus compatibles selon règles documentées.
+
+### Sécurité et déploiement
+
+La portabilité du savoir est une exigence d'intégration : le compilateur historique résout actuellement les sources depuis le checkout (REPO_ROOT dans knowledge.py). C02 et C08 doivent fournir un fournisseur de savoir configurable et une édition portable versionnée (manifestes, IDs, assertions, opérations, empreintes et références autorisées), installable ou chargeable sans disposer du clone complet. Ne pas embarquer les corpus privés ni des textes tiers non redistribuables ; les ressources optionnelles manquantes restent signalées. Démontrer un client réellement externe dans un environnement hors checkout, utilisant une édition de savoir identifiée, avant de déclarer G09 satisfait.
+
+Par défaut bibliothèque locale ou serveur lié à loopback. Si exposé au réseau : authentification, autorisation par projet/corpus, TLS via couche de déploiement, isolation des espaces, quotas et limitation de concurrence, journal sans contenu privé non nécessaire. Le serveur n'accepte pas de chemin arbitraire du système de fichiers ni de code, pickle, plugin ou URL distante à exécuter ; les entrées passent par IDs/flux autorisés, contrôle de format et limites d'expansion XML/archives/audio. Désactiver entités XML externes et téléchargements implicites ; workers à privilèges minimaux, budgets et répertoires dédiés. L'adoption d'un patch contrôle autorité et verrouillages côté service, même si le client les a déjà contrôlés. Les exports ne donnent pas accès aux originaux privés. Pas de télémétrie musicale externe obligatoire.
+
+### Contrat de reprise, idempotence et artefacts
+
+La première façade réseau peut utiliser une file locale bornée et une persistance des états de run ; pas de broker obligatoire. Au redémarrage, un run interrompu est signalé comme tel, sauf si un vrai mécanisme de checkpoint compatible a été livré. Un checkpoint référence le snapshot et les versions, la frontière de recherche, la politique et l'état aléatoire nécessaires à la reprise ; un simple pourcentage ne suffit pas. La reprise n'adopte jamais implicitement un résultat sur une nouvelle tête.
+
+Pour une commande réessayable, stocker la clé d'idempotence avec le principal, la ressource, l'empreinte de la requête et le résultat : même clé/même requête → même résultat ; même clé/payload différent → conflit explicite. Un résultat de run et son artifact manifest identifient version, taille, hash, MIME, portée, origine temporelle (si pertinente) et droits. Les fichiers binaires ne transitent pas dans des objets de graphe JSON ; l'accès par ID vérifie l'autorisation de l'appelant. Les sorties privées et caches dérivés restent hors Git sauf preuve partageable explicitement choisie.
+
+Ne fixer des objectifs de performance qu'après instrumentation sur de vrais parcours : temps par opération, expansions/évaluations de recherche, taille des snapshots, invalidations et volume d'artefacts. Les limites de ressources de sécurité demeurent configurables dès le premier service.
+
+### IO et interfaces humaines
+
+| Format / interface | Politique |
+| --- | --- |
+| JSON canonique | État, graphes, intentions, patchs, résultats, métadonnées. Versionné, documenté ; préserve identités et inconnus. |
+| MIDI SMF | Import via mido et export de performance/notes ; perte de graphie, identité vocale, accordages et gestes selon encodage ; signaler pertes. |
+| MusicXML | Import/export progressif de notation, voix, articulations, mesures ; sous-ensemble déclaré, répétitions et graphies complexes non supposées supportées. |
+| Humdrum, DCML, grilles jazz, LilyPond borné | Préserver lecteurs existants, annoncer capacités réelles et limites ; exporter uniquement si opération implémentée. |
+| Texte / paroles | Texte encodé, langue, syllabes/phonèmes, repères temporels explicites ; ne pas déduire la voix chantée d'un timbre GM. |
+| PCM WAV et pistes | Signal de référence, formats/canaux/fréquences explicites ; autres codecs via adaptateurs facultatifs. Rendre stems/master et chaîne de production. |
+| CLI | anamu-analyze demeure compatible ; nouveaux cas d'usage via sous-commandes ou nouvelle entrée CLI sans changer silencieusement les anciens rapports. |
+| UI | Site pédagogique existant préservé ; les clients externes gèrent édition, navigation, audition, affichage des alternatives. API et contrats suffisants pour leur intégration, aucun DAW propriétaire requis. |
+
+Pour chaque import/export, retourner rapport de conversion : modalités réellement interprétées, transformations, avertissements, pertes, identifiants et correspondances. Aucun aller-retour sans perte promis pour un format qui ne peut exprimer tous les objets.
+
+## Risques & dettes
+
+| Risque | Traitement / signal de blocage |
+| --- | --- |
+| Silos et duplication de théorie | Réutiliser évaluateurs existants via opérateurs communs ; démontrer analyse et construction utilisant la même relation. Dépendances par contrats, pas appels privés croisés. |
+| Graphe/plateforme construits avant le savoir | Introduire les primitives au premier besoin musical, aucune phase de réarchitecture globale ; fermer des verticales opérationnelles. |
+| Explosion combinatoire et oscillations | Domaines bornés, heuristiques, déduplication, budgets, invalidation locale, retour partiel. Ne pas présenter échec heuristique comme impossibilité. |
+| Contradictions entre agents ou objectif humain | Arbitrage explicite, vecteur d'évaluation, verrouillages centralisés, preuve/objection et alternatives ; ne jamais écraser un choix humain. |
+| Couverture académique incomplète | Reprendre sujets D01–D13, vérifier savoir essentiel et capacité démontrée ; distinguer indexation, savoir, opération et preuve. |
+| Cadres culturels et perception | Systèmes de coordonnées/cadres paramétrables, modalités et statut épistémique ; aucun diagnostic tonal, culturel ou émotionnel universel. |
+| Formats et preuves partielles | Adaptateurs à pertes explicites, alignements versionnés ; traiter entrées absentes plutôt que faux résultats. |
+| Corpus pop indisponible, droits et biais | Ingestion privée sur autorisation, séparation des variantes, provenance et couverture ; pas de copie brute ni d'attribution causale du succès. |
+| Réalisation audio et voix | Backend simple d'abord, ressources licenciées, limites de jouabilité/écoute, contrôle de latence des effets ; ne pas promettre rendu vocal naturel ni jugement humain automatisé. |
+| Performance et taille des états | Mesurer compilations, analyses, recherche et rendu sur parcours réels ; cache versionné, partage structurel, stockage externe d'artefacts, instrumentation ciblée. |
+| Dette de non-régression et consignes obsolètes | Harmoniser les documents de phase, conserver politique tests/CI ; preuves musicales existantes et autorisées, stratégie de tests à décider explicitement. |
+| Concurrence de développement | Propriétaires de frontières, adaptateurs temporaires, commits petits et intégrés, conflits de contrats traités avant fusion. Pas de registre central édité par tous. |
+| Sécurité des entrées et données privées | Contrôle de ressources, isolation, validation formats, accès explicite, pas d'exécution de code tiers ni de publication automatique. |
+
+Le suivi de l'audit indiquait D05–D12 non évalués, et des capacités très inégalement documentées dans D01–D04/D13. Aucun pourcentage de maturité globale n'est dérivé de ces chiffres. Les capacités de ces domaines doivent être vérifiées dans le code et les preuves, non déclarées absentes ou acquises selon les seuls paliers. L'audit ne constitue pas un benchmark. Les dépendances exactes, les performances et la maturité des implémentations audio, corpus et API restent à établir par les chantiers.
+
+## Découpage recommandé en chantiers (5-10, indépendants)
+
+Neuf chantiers à propriétaires distincts. Indépendance signifie zones de code et résultats propres, travail possible en parallèle via contrats et adaptateurs, pas absence de dépendance musicale. Les interfaces minimales partagées sont livrées en premier dans C01/C02, tandis que les autres chantiers avancent sur leurs modules existants. Les IDs C01–C09 sont propres à cette architecture ; conserver les références historiques D01–D13 et leurs sous-sujets (H, C, R, etc.) sans les renommer. Le planificateur doit en dériver les lots, pas recopier un nouveau catalogue administratif.
+
+| Chantier | Responsabilité exclusive | Héritage et objectifs |
+| --- | --- | --- |
+| C01 — Modèle, représentation et IO | Modèles, coordonnées, identités, patchs, alignements, codecs/import/export | D13 ; G01, G02, G04, G09, G11 |
+| C02 — Savoir, graphe et raisonnement coopératif | Contrat d'opérations, graphe, agenda, recherche et arbitrage, preuves | D12/D13 transversaux ; G01–G05, G07, G10 |
+| C03 — Harmonie et polyphonie | Harmonie, contrepoint, voix, évaluateurs et constructeurs | D01, D02 ; G01–G05 |
+| C04 — Matériau, rythme et architecture musicale | Mélodie, motifs, temporalité, forme, réduction, systèmes modaux/post-tonaux et cadres stylistiques | D03, D04, D05, D09, D10 ; G01–G03, G05, G08 |
+| C05 — Arrangement, voix et interprétation | Instrumentation, texture, prosodie, texte, dramaturgie, performance | D06, D08, D11 ; G05, G07, G08 |
+| C06 — Acoustique, synthèse et production | Signal, rendu, synthèse, mixage, spatialisation et effets | D07 et production nouvelle ; G08 |
+| C07 — Empirique et mémoire | Corpus, extraction, statistiques, découverte, mémoire abstraite | D12 empirique ; G06, G10 |
+| C08 — API et service applicatif | Façade Python, REST, persistance, sessions, jobs, concurrence et sécurité | Nouvelle couche produit ; G04, G09, G10 |
+| C09 — Intégration verticale et clôture | Adaptation du moteur historique, parcours de bout en bout, preuves communes, coordination de migration | D01–D13 transversal ; G07, G08, G09, G11 |
+
+### C01 — Modèle, représentation et IO
+
+- **Zone** : model/, adapters/, contrats de coordonnées et codecs ; coordination avec mainteneurs des lecteurs historiques.
+- **Premiers lots** : adapter les événements MIDI et partition existants vers identités/portées explicites, représentation de l'intention et patch/lock, conservation de sources et rapports de conversion. Étendre vers performance/audio, texte et systèmes d'accordage au fil des besoins.
+- **Livrables** : objets communs consommables par domaines et application, validation structurelle des patchs, import/export explicite et compatible.
+- **Preuve de clôture** : import d'un passage, édition/restitution préservant les identités et déclarant pertes, verrouillage de champs et comparaison d'horloges ; contre-cas de voix/graphie absente ou cadre non tonal. Couvrir les formats utiles réellement disponibles, pas les déclarer équivalents.
+- **Dépendances** : aucune pour les modèles de base ; C08 possède les transactions et l'autorité applicative, C02 les dépendances de raisonnement.
+
+### C02 — Savoir, graphe et raisonnement coopératif
+
+- **Zone** : knowledge.py/knowledge/ (évolution coordonnée), graph/, operations/, reasoning/.
+- **Premiers lots** : adapter le contrat P0, catalogue fin réutilisant un évaluateur existant, relations de preuve et invalidation ; agenda simple et recherche bornée sur propositions, puis arbitrage multi-agents et propagation multiscalaire.
+- **Livrables** : orchestration commune, routes ET/OU, états bloqués, preuves, contraintes, objections, comparateur, mécanismes de recherche et convergence reproductibles.
+- **Preuve** : lectures harmoniques concurrentes et révision après nouvelle preuve ; deux agents proposent/contestent et une décision globale est révisée ; contraintes incompatibles ou budget épuisé signalés sans faux succès. Réutilisation réelle du savoir, pas uniquement un graphe.
+- **Dépendances** : contrats C01 et premiers opérateurs C03/C04 ; peut commencer sur données et évaluateurs présents. C07 possède la découverte empirique, C02 la logique de décision.
+
+### C03 — Harmonie et polyphonie
+
+- **Zone** : modules de relations harmoniques/contrapuntiques, évaluateurs et opérateurs correspondants.
+- **Premiers lots** : reprendre H30 et les capacités contrapuntiques déjà documentées, proposer réalisations paramétrées (cadence, harmonisation d'une voix, voix complémentaires) puis les soumettre aux mêmes évaluateurs. Achever les lacunes essentielles des sujets hérités sans refaire ceux clos.
+- **Livrables** : bibliothèque d'opérations fines, stratégies de réalisation et transformation, critique de style/intentions, résolution conditionnelle des conflits entre harmonie et voix.
+- **Preuve** : passage initial verrouillé, réalisations distinctes, analyse des substitutions et de la conduite des voix, conflit d'intention littérale, correction expliquée ; extension progressive aux phénomènes chromatiques, jazz et polyphoniques attestés.
+- **Dépendances** : adaptateurs C01/C02 ; exécuter les opérateurs purs avec modèles présents avant intégration complète.
+
+### C04 — Matériau, rythme et architecture musicale
+
+- **Zone** : motifs, mélodie, métrique, temporalité, forme, réduction, systèmes non strictement tonals, profils historiques/stylistiques documentés.
+- **Premiers lots** : réutiliser transformations et segmentation existantes ; construire phrase/variation à partir d'une cellule, plan formel et révision ascendante ; exposer métriques et transformations exactes, cadres de style conditionnels.
+- **Livrables** : développement mélodique et motivique, structures rythmiques, hiérarchies concurrentes, trajectoires de forme/tension et opérations adaptées aux systèmes représentés.
+- **Preuve** : développement ascendant et descendant d'un même matériau, variation contrôlée conservant ses invariants, révision de plan après observation locale, contre-cas hors tonalité conventionnelle. Cartographier les savoirs D05/D09/D10 réellement présents et manquants.
+- **Dépendances** : C01/C02 ; relation harmonique de C03 via contrat, pas par import privé.
+
+### C05 — Arrangement, voix et interprétation
+
+- **Zone** : domaines instrumentation/texture, texte/phonétique/prosodie, dramaturgie, interprétation et gestes ; produit performance et plan d'arrangement, pas le moteur DSP.
+- **Premiers lots** : établir contraintes instrumentales/roles et limites attestées, proposer redistribution de notes/voix ; aligner texte et rythme avec entrées explicites ; convertir articulations/nuances en performance.
+- **Livrables** : opérateurs d'arrangement et réorchestration, contraintes de tessiture et faisabilité documentées, alignement et critique vocale, phrasé et expression.
+- **Preuve** : mélodie verrouillée arrangée pour plusieurs effectifs, conflit de registre signalé, parcours vocal où changement de texte ou rythme déclenche révision, performance expressive reproductible. Ne pas confondre proxy MIDI avec jeu réel.
+- **Dépendances** : C01/C02 ; C06 reçoit performance/plan ; les connaissances existantes D06/D08/D11 sont à auditer de façon ciblée.
+
+### C06 — Acoustique, synthèse et production
+
+- **Zone** : realization/ pour DSP, synthèse, graphe audio, effets, automation, mixage, analyse du signal et export PCM. C05 possède les décisions de performance symbolique.
+- **Premiers lots** : reprendre audio_relations et spectral_voicing, établir un rendu hors temps réel reproductible, pistes/bus, analyse mesurée du rendu ; développer synthèse, timbres, effets et automation selon savoir musical.
+- **Livrables** : audio et stems, plan de production versionné, mesures et propositions de correction, gestion des ressources/licences et limites perceptives.
+- **Preuve** : réalisation sonore issue d'une performance, comparaison de variantes de traitement, mesure d'un défaut et correction réévaluée ; pas seulement un fichier MIDI. Les parcours vocaux collaborent avec C05.
+- **Dépendances** : contrat performance/AudioGraph C01 et C05 ; peut avancer avec des entrées audio existantes sans attendre la composition.
+
+### C07 — Empirique et mémoire
+
+- **Zone** : empirical/, adaptateurs de manifestes et artefacts dérivés privés, statistiques/découverte et recherche de mémoire.
+- **Premiers lots** : manifest d'œuvres disponibles et groupement des variantes ; extraction via moteur existant, statistiques conditionnelles ; découverte vérifiable et abstraction paramétrée. Préparer ingestion Billboard privée sans en faire un préalable général.
+- **Livrables** : API de consultation/statistiques, découverte avec provenance, mémoire réutilisable et contrôles de similarité/droits.
+- **Preuve** : données identifiées, distribution contextualisée, régularité confrontée à des œuvres distinctes et solution abstraite instanciée puis transformée ; préciser couverture, contre-cas et limites du corpus.
+- **Dépendances** : C01/C02 et opérations des domaines ; commencer sur sorties existantes. Aucun accès privé inventé.
+
+### C08 — API et service applicatif
+
+- **Zone** : application/, api/, persistance, transports et jobs ; pas de règles de musique.
+- **Premiers lots** : façade Python sur opérations existantes, création de révision et patch/lock, contrat de résultat, puis REST versionné et découverte d'opérations. Persistance SQLite, travaux bornés, artefacts et sécurité au besoin.
+- **Livrables** : client externe capable d'analyse fine et composition/révision, adoption atomique, erreurs et provenance, documentation de schémas, gestion de concurrence et stockage.
+- **Preuve** : client indépendant soumet matériau, verrouille, demande variantes, adopte, modifie une intention, récupère preuve et artefact ; conflit de révision et annulation sans corruption. Pas de dépendance à UI ni LLM.
+- **Dépendances** : C01/C02 minimaux ; intégrer d'abord les fonctions existantes, puis les verticales. C09 coordonne la compatibilité CLI historique.
+
+### C09 — Intégration verticale et clôture
+
+- **Zone** : intégration engine.py/detectors.py/cli.py (en coordination avec propriétaires d'opérateurs), analysis/validation/, preuves de parcours et documents de pilotage partagés.
+- **Premiers lots** : harmoniser les documents normatifs avec goal.md, définir mapping D→C sans réinitialiser les sujets, relier une verticale C03/C01/C02/C08. Préserver rapports existants et preuves utiles.
+- **Livrables** : parcours musicaux composés et compatibilité historique, démonstration des interactions, suivi des écarts de goal et des blocages. N'est pas une équipe de tests/administration ni une autorisation de modifier CI.
+- **Preuve** : scénario intégrateur de goal.md avec mélodie verrouillée, développement, arrangement, interprétation, réalisation audio, critique et révision ; complément vocal et empirique, examen des résultats et contre-cas. Les preuves de domaines restent aux propriétaires ; un scénario unique ne suffit pas pour déclarer toute la matière couverte.
+- **Dépendances** : verticales livrées par les autres chantiers ; peut avancer dès les premières capacités et parcours historiques, sans attendre leur clôture.
+
+### Livrables verticaux et responsabilité des preuves
+
+Pour éviter que le planificateur transforme les neuf chantiers en couches à terminer séquentiellement, une livraison de domaine doit identifier l'opération réellement utilisable, la provenance académique, le contrat partagé concerné, un parcours musical effectivement exécuté et examiné, et le manque essentiel restant. Une capacité non générative ne reçoit pas de générateur artificiel. Pour une capacité générative, distinguer analyse/évaluation réutilisée, stratégie de proposition, révision et restitution. Le premier parcours de chaque chantier peut être borné, mais ne certifie pas la totalité de son domaine.
+
+Le partage des responsabilités reste celui des C01–C09 ci-dessus : C05 possède ensemble arrangement/voix/interprétation (les sous-domaines peuvent être livrés en lots distincts), C06 possède le signal et la chaîne de rendu, C07 l'empirique, C08 la façade, C09 les démonstrations transversales. Les agents du moteur sont des composants algorithmiques ; les agents de développement GitHub sont des propriétaires de lots, et ne doivent pas être confondus avec eux. Le premier travail du planificateur est de relier les anciens sujets D01–D13 et les preuves existantes à ces propriétaires, sans renumérotation des sujets historiques ni réévaluation artificielle des pourcentages. Le 100 % d'un sujet analytique n'atteste pas automatiquement le nouvel usage de création, mais ses preuves valables restent acquises.
+
+### Frontières opérationnelles et blocages partiels
+
+C09 conserve les preuves des parcours transversaux ; C08 fournit un client de référence minimal indépendant (script Python puis exemple HTTP), pas une application de composition propriétaire. Un parcours sans session persistante peut valider les opérations pures avant la livraison du service. Si les fichiers Billboard sont indisponibles, C07 poursuit sur les exemples et œuvres autorisés et déclare la partie Billboard non démontrée ; aucune statistique de substitution n'est présentée comme résultat de ce corpus. Si un backend vocal ou audio est insuffisant, C05 et C06 conservent les sorties symboliques et les preuves déjà valides, avec le résultat sonore correspondant explicitement bloqué ou partiel. Ces limites n'autorisent pas à déclarer G06 ou G08 entièrement satisfaits.
+
+### Coordination, ordre de démarrage et jalons
+
+```mermaid
+flowchart LR
+ C01[C01 contrats modèles] --> C02[C02 opérations et coordination]
+ C01 --> C08[C08 façade]
+ C02 --> C08
+ C01 --> C03[C03 harmonie et voix]
+ C01 --> C04[C04 matériau et forme]
+ C01 --> C05[C05 arrangement/voix/jeu]
+ C01 --> C06[C06 audio]
+ C02 --> C03
+ C02 --> C04
+ C02 --> C05
+ C02 --> C07[C07 corpus/mémoire]
+ C05 --> C06
+ C03 --> C09[C09 intégration]
+ C04 --> C09
+ C05 --> C09
+ C06 --> C09
+ C07 --> C09
+ C08 --> C09
+```
+
+Les flèches indiquent la dépendance de contrat ou d'intégration, **pas une barrière de fin de chantier**. C03–C07 peuvent travailler immédiatement sur leurs primitives actuelles ; des adaptateurs en mémoire permettent les premiers parcours. Les changements de contrats C01/C02 font l'objet de lots ciblés en coordination avec consommateurs. C08 est propriétaire du contrat externe, C09 des parcours transversaux, pas du savoir musical des domaines.
+
+Jalons fonctionnels indicatifs, sans calendrier ni quotas :
+
+| Jalon | Résultat démontrable | Chantiers principalement impliqués |
+| --- | --- | --- |
+| J1 — Première verticale bidirectionnelle | Import, intention, verrouillage, réalisation harmonique/contrapuntique proposée et évaluée par le même noyau, adoption depuis client Python. | C01/C02/C03/C08/C09 |
+| J2 — Construction multiscalaire | Motif développé, forme/rythme, révision ascendante et coopération inter-domaines, alternatives et conflits visibles. | C02/C03/C04/C08/C09 |
+| J3 — Réalisation élargie | Arrangement, texte/prosodie, interprétation, rendu audio et critique de signal ; intégration des cadres musicaux supplémentaires. | C04/C05/C06/C09 |
+| J4 — Intelligence empirique | Statistiques, découverte et solution abstraite réutilisée sur données autorisées, parcours Billboard si fichiers disponibles. | C07 et domaines concernés |
+| J5 — API et scénario intégrateur | Client externe sans LLM ni DAW obligatoire, opérations fines et composées, révision persistante, artefacts et preuves accessibles ; parcours complet examiné. | C01–C09 |
+
+J1–J5 sont des parcours de démonstration et peuvent se chevaucher. J5 ne signifie pas automatiquement clôture totale. Chaque chantier continue d'intégrer les connaissances essentielles disponibles de son domaine au-delà des premiers parcours. Le planificateur doit identifier les connaissances couvertes ou encore bloquantes, les interfaces réellement nécessaires, le prochain lot utile et ses preuves proportionnées.
+
+### Traçabilité des critères du goal
+
+| Critère | Propriétaire de preuve principale | Dépendances / preuve attendue |
+| --- | --- | --- |
+| G01 | C02 + C03/C04 | Même relation musicale analysée, proposée/transformée, évaluée. |
+| G02 | C02 + C01/C04 | Analyse locale/globale, preuves, alternatives, limites, plusieurs domaines. |
+| G03 | C02 + C03/C04 | Construction descendante, révision ascendante observée. |
+| G04 | C08 + C01/C02 | Client indépendant, locks, variantes, adoption et révision. |
+| G05 | C02 + domaines | Distinction strict/convention/transgression voulue, critique contextualisée. |
+| G06 | C07 | Statistiques, découverte, mémoire réinstanciée, provenance et anti-copie. |
+| G07 | C02 + C09 | Échange entre agents, invalidation et conflit inter-domaines. |
+| G08 | C03/C04/C05/C06 + C09 | Couverture de chaque domaine et chaîne sonore/vocale réelle, limites. |
+| G09 | C08 + C09 | Contrat externe fin et composé, état, explications et restitution. |
+| G10 | C02 + C08/C07/C06 | Fonctionnement autonome algorithmique, versions/seed/paramètres. |
+| G11 | C09 + tous | Acquis préservés, preuve musicale réelle, limites, livraison et suivi. |
+
+La définition de clôture demeure le guide pour chaque sujet : couverture essentielle, opération réelle, robustesse, intégration, preuve examinée, livraison et traçabilité. Pour les nouveaux sujets bidirectionnels, examiner les sens d'usage pertinents, pas imposer une symétrie artificielle. Ne pas retarder la livraison pour une variante marginale ni contourner une lacune essentielle. Un chantier est clos quand son périmètre convenu est démontré ; les améliorations facultatives restent distinctes. La qualité d'AnaMu résulte de la profondeur du savoir musical mobilisable ensemble et de sa capacité à servir le compositeur, non du nombre de classes, d'opérations ou de pages de documentation.

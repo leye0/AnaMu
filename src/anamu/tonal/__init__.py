@@ -53,6 +53,19 @@ from .degrees import (
     scale_pcs,
     scale_pitches,
 )
+from .borrowing import (
+    BorrowedDegree,
+    BorrowingReport,
+    ChordPhenomena,
+    ExchangeCatalog,
+    Phenomenon,
+    PhenomenonReading,
+    analyze_borrowings,
+    classify_chord,
+    exchange_catalog,
+    home_variant_modes,
+    is_home_explained,
+)
 from .example import (
     WORK_PROGRESSION,
     WalkthroughReport,
@@ -72,6 +85,7 @@ from .function import (
     read_chord,
     read_chord_all,
     readings_for_centers,
+    realize_roman,
     roman_pcs,
 )
 from .journey import (
@@ -143,6 +157,7 @@ __all__ = [
     "read_chord",
     "read_chord_all",
     "readings_for_centers",
+    "realize_roman",
     "render",
     "roman_for_degree",
     "roman_pcs",
@@ -151,4 +166,15 @@ __all__ = [
     "semitones",
     "spellings_for_pc",
     "walkthrough",
+    "BorrowedDegree",
+    "BorrowingReport",
+    "ChordPhenomena",
+    "ExchangeCatalog",
+    "Phenomenon",
+    "PhenomenonReading",
+    "analyze_borrowings",
+    "classify_chord",
+    "exchange_catalog",
+    "home_variant_modes",
+    "is_home_explained",
 ]
