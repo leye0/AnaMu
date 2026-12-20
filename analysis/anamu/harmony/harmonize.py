@@ -274,9 +274,13 @@ def diagnose_harmonization(
     )
 
 
-#: patrons de cadence en trois accords : préparation (ou accord d'attente), V, tonique
+#: patrons de cadence en trois accords : préparation (ou accord d'attente), V, tonique.
+#: Le patron à septième (`ii7` majeur, `iiø7` mineur) s'ajoute aux patrons
+#: triadiques historiques, inchangés ; son analyse reste la lecture littérale
+#: à septième de `progression.analyze`.
 _MAJOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("ii", "V", "I"),
+    ("ii7", "V", "I"),
     ("IV", "V", "I"),
     ("N6", "V", "I"),
     ("I6/4", "V", "I"),
@@ -287,6 +291,7 @@ _MAJOR_CADENCES: tuple[tuple[str, str, str], ...] = (
 _MINOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("ii°", "V", "i"),
     ("ii°6", "V", "i"),
+    ("iiø7", "V", "i"),
     ("iv", "V", "i"),
     ("iv6", "V", "i"),
     ("N6", "V", "i"),
@@ -296,6 +301,17 @@ _MINOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("Ger+6", "V", "i"),
 )
 
+#: patrons à préparation associée sur quatre hauteurs : la dominante secondaire
+#: déclarée `V/ii` prépare le `ii` (triadique) de la séquence terminale
+#: `ii–V–I` / `ii°–V–i` ; `progression.analyze` expose alors la préparation
+#: imbriquée, sans inférence au-delà du chiffrage déclaré.
+_MAJOR_ASSOCIATED_CADENCES: tuple[tuple[str, str, str, str], ...] = (
+    ("V/ii", "ii", "V", "I"),
+)
+_MINOR_ASSOCIATED_CADENCES: tuple[tuple[str, str, str, str], ...] = (
+    ("V/ii", "ii°", "V", "i"),
+)
+
 
 def cadence_proposals(
     key: Key,
@@ -303,17 +319,32 @@ def cadence_proposals(
     *,
     limit: int = 16,
 ) -> tuple[Harmonization, ...]:
-    """Propose les cadences (ii/IV/napolitaine/6aug/64 -> V -> tonique) sous `melody`.
+    """Propose les cadences sous `melody` verrouillée, sans adoption automatique.
 
-    `melody` porte trois hauteurs (préparation, dominante, tonique). Chaque
-    patron dont la mélodie est compatible produit ses réalisations (au plus
-    `limit` par patron) ; les patrons incompatibles sont écartés sans erreur.
+    Sur trois hauteurs (préparation, dominante, tonique) : les patrons
+    triadiques historiques (`ii`, `ii°`, `ii°6`, `IV`, `N6`, `I6/4`, sixtes
+    augmentées, `iv`/`iv6` en mineur) et, depuis l'alignement sur les lectures
+    littérales à septième, `ii7–V–I` en majeur et `iiø7–V–i` en mineur.
+    Sur quatre hauteurs : le patron à préparation associée
+    `V/ii–ii–V–I` (majeur) / `V/ii–ii°–V–i` (mineur), dont l'analyse expose
+    la préparation imbriquée portée par `progression.analyze`.
+
+    Chaque patron compatible produit ses réalisations via
+    `harmonize_soprano` (au plus `limit` par patron, soprano inchangée,
+    contrôles de conduite portés par chaque candidat) ; les patrons
+    incompatibles sont écartés sans erreur — tuple vide si la mélodie
+    n'est compatible avec aucun patron de la longueur demandée.
     """
     pitches = tuple(int(p) for p in melody)
-    if len(pitches) != 3:
-        raise ValueError(f"mélodie de cadence attendue sur 3 hauteurs: {len(pitches)}")
+    if len(pitches) == 3:
+        patterns: tuple[tuple[str, ...], ...] = _MINOR_CADENCES if key.mode == "minor" else _MAJOR_CADENCES
+    elif len(pitches) == 4:
+        patterns = _MINOR_ASSOCIATED_CADENCES if key.mode == "minor" else _MAJOR_ASSOCIATED_CADENCES
+    else:
+        raise ValueError(
+            f"mélodie de cadence attendue sur 3 hauteurs (ou 4 avec préparation associée): {len(pitches)}"
+        )
 
-    patterns = _MINOR_CADENCES if key.mode == "minor" else _MAJOR_CADENCES
     results: list[Harmonization] = []
     for pattern in patterns:
         try:
