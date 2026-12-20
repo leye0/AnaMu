@@ -22,6 +22,7 @@ from anamu.domains.harmony.chords import (
     Inversion,
     TonalChord,
     format_roman,
+    format_target,
     parse_roman,
 )
 from anamu.domains.harmony.phrase import (
@@ -83,6 +84,7 @@ __all__ = [
     "events_from_symbols",
     "find_avoided_resolutions",
     "format_roman",
+    "format_target",
     "harmony_payload",
     "is_dominant_function",
     "is_subdominant_function",
