@@ -15,7 +15,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | 05 | Répartition instrumentale explicite | En cours | 50 % | 5.2 — Répartir les rôles en conservant la mélodie verrouillée | 1/2 tâches acceptées |
 | 06 | Rendu et retour analytique | Bloqué | — | 6.1 — Extraire le rendu utile du prototype vers le document courant | 0/2 tâches acceptées |
 | 07 | Mémoire sur corpus autorisé | En cours | 50 % | 7.2 — Retrouver puis réinstancier une solution abstraite | 1/2 tâches acceptées |
-| 08 | Façade et adoption atomique | À faire | — | — | 0/3 tâches acceptées |
+| 08 | Façade et adoption atomique | En cours | — | 8.1 — Exposer la façade Python sur les opérations réelles | 0/3 tâches acceptées |
 | 09 | Verticale de cocomposition réelle | Bloqué | — | — | 0/2 tâches acceptées |
 
 ## Livraison et coordination
