@@ -61,7 +61,40 @@ def _readings(keys):
     return out
 
 
-def _describe(reading, keys, melody, metric_grid=None, source_line=None, window_span_ticks=None):
+def _played_bend_index(features):
+    """Literal pitch-wheel evidence per MIDI note id, from the existing analyzer.
+
+    Returns a dict (possibly empty) keyed by note id: attack snapshot plus the
+    wheel events occurring while that key was down. Notes on scopes without
+    any attributable wheel event are absent, which ``_describe`` reports as
+    unknown -- never as a straight or in-tune performance. No bend range or
+    tuning is assumed beyond what ``analyze_pitch_bends`` already abstains on.
+    """
+    if not isinstance(features, dict) or not features.get('pitch_bend_events'):
+        return {}
+    if not all(k in features for k in ('notes', 'controls', 'warnings')):
+        return {}
+    from .midi_pitch_bends import analyze_pitch_bends
+    analysis = analyze_pitch_bends(features)
+    during = defaultdict(list)
+    for ev in analysis['wheel_evidence']:
+        for nid in ev.get('key_down_note_ids') or []:
+            during[nid].append({'event_id': ev['event_id'], 'tick': ev['tick'],
+                                'wheel': ev['pitch'], 'status': ev['status'],
+                                'encoded_offset_semitones': ev.get('encoded_offset_semitones'),
+                                'range_semitones': ev.get('range_semitones')})
+    index = {}
+    for snap in analysis['attack_snapshots']:
+        index[snap['note_id']] = {
+            'attack_snapshot': {k: snap.get(k) for k in (
+                'status', 'wheel', 'range_semitones', 'encoded_offset_semitones',
+                'track', 'channel', 'tick', 'midi_key', 'conditional_nominal_coordinate')},
+            'during_gate_wheel_events': during.get(snap['note_id'], [])}
+    return index
+
+
+def _describe(reading, keys, melody, metric_grid=None, source_line=None, window_span_ticks=None,
+              pitch_bend_index=None):
     root = reading['root_pc']
     pcs = {k%12 for k in keys}
     # Full source-line partition (chantier 18): prev/next are the really
@@ -167,6 +200,56 @@ def _describe(reading, keys, melody, metric_grid=None, source_line=None, window_
         # in the line stays explicit.  Distinct from the partition
         # adjacency fields above, which carry both bounds for every note.
         # Neither field states a perceived accent nor a required resolution.
+        # Three axes stay separate on every row: the nominal pitch class
+        # (written 12-TET key, relative to this reading's root -- a chord
+        # root, not an established tonic, so a b3/b5/b7 label here is only
+        # versus that root), the chordal role/tension fields below, and the
+        # played expressive observation. The latter exists only when the
+        # caller supplies a played bend index (the MIDI route): literal
+        # wheel snapshots during the gate, performed gate ticks and MIDI
+        # velocity. Absent bend/trajectory evidence stays unknown; no
+        # blue-note intonation verdict is derived from nominal pitch alone,
+        # and a conditional nominal coordinate is not a heard frequency.
+        bend = pitch_bend_index.get(n['id']) if pitch_bend_index is not None else None
+        bend_during = bend['during_gate_wheel_events'] if bend else []
+        bend_snap = bend['attack_snapshot'] if bend else None
+        if pitch_bend_index is None:
+            bend_status = 'unknown_no_played_trajectory_supplied_to_this_describe'
+        elif bend is None:
+            bend_status = 'unknown_no_attributable_pitch_bend_event_for_note'
+        elif any(ev.get('encoded_offset_semitones') is not None for ev in bend_during):
+            bend_status = 'observed_literal_wheel_trajectory_during_gate'
+        elif bend_snap is not None and bend_snap.get('encoded_offset_semitones') is not None:
+            bend_status = 'observed_literal_wheel_offset_at_attack'
+        elif bend_snap is not None and bend_snap.get('wheel') is not None:
+            bend_status = 'literal_wheel_observed_offset_unknown_range'
+        else:
+            bend_status = 'unknown_no_wheel_state_for_note'
+        played_supplied = pitch_bend_index is not None
+        gate_ticks = (n['release_tick'] - n['onset_tick']
+                      if played_supplied and isinstance(n.get('onset_tick'), int)
+                      and isinstance(n.get('release_tick'), int)
+                      and not isinstance(n.get('onset_tick'), bool)
+                      and not isinstance(n.get('release_tick'), bool)
+                      and n['release_tick'] > n['onset_tick'] else None)
+        velocity = (n.get('velocity') if played_supplied and isinstance(n.get('velocity'), int)
+                    and not isinstance(n.get('velocity'), bool) else None)
+        played_expressive = {
+            'status': bend_status,
+            'pitch_bend_attack_snapshot': bend_snap,
+            'during_gate_wheel_events': bend_during,
+            'during_gate_wheel_event_count': len(bend_during),
+            'gate_duration_ticks': gate_ticks,
+            'gate_status': ('observed_midi_gate' if gate_ticks is not None
+                            else 'unknown_no_performed_gate_in_input'),
+            'velocity': velocity,
+            'velocity_status': ('observed_midi_velocity' if velocity is not None
+                                else 'unknown_no_velocity_in_input'),
+            'blue_note_intonation_verdict': 'not_established',
+            'perceived_intonation': 'unknown_requires_audio_evidence',
+            'contract': ('literal MIDI wheel/gate/velocity only, with no assumed bend range '
+                         'beyond the analyzer abstentions; nominal 12-TET pitch classes and '
+                         'chordal roles above do not establish perceived blue-note intonation')}
         row = {'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
                       'release_tick':n['release_tick'],'relative_pc':rel,'role':role,'pitch_class_in_background':pc in pcs,
                       'bass_relation':('below_background' if n['midi_key']<min(keys) else
@@ -194,7 +277,13 @@ def _describe(reading, keys, melody, metric_grid=None, source_line=None, window_
                       'resolution_within_window':resolution_note_id is not None,
                       'resolution_note_id':resolution_note_id,
                       'local_candidate_role':candidate_role,
-                      'stepwise_ornament_role':stepwise_role}
+                      'stepwise_ornament_role':stepwise_role,
+                      'nominal_class_vs_reading_root':{
+                          'midi_key':n['midi_key'],'pitch_class':pc,'relative_pc':rel,
+                          'relative_to':'reading_root_not_established_tonic',
+                          'tonic_established':False,
+                          'blue_class_label_vs_reading_root':{3:'b3',6:'b5',10:'b7'}.get(rel)},
+                      'played_expressive_observation':played_expressive}
         if tension is not None:
             row['encoded_metric_position'] = local_encoded
             row['encoded_metric_status'] = ('observed' if row['encoded_metric_position'] is not None
@@ -367,6 +456,9 @@ def evaluate_candidate_note(reading, background, candidate, metric_grid=None, so
     unknown for the candidate instead of being asserted absent. The
     caller declares that the background applies at the candidate tick:
     a supplied frame span is returned for that check but not enforced.
+    The candidate is not observed, so its ``played_expressive_observation``
+    stays unknown (no supplied bend index); nominal class versus the reading
+    root and chordal role remain reported on their own axes.
     """
     reading_used = _reading_for_candidate(reading)
     keys, span = _background_keys_and_span(background)
@@ -392,6 +484,7 @@ def melodic_harmony(features, lines):
     if len(notes)>MAX_NOTES or len(notes)*len(lines)>MAX_PARTITION_WORK:
         return {'status':'blocked_budget','eligible_notes':len(notes),'source_lines':len(lines),'relations':[]}
     rows = []; counts = Counter(); covered_note_ids = set()
+    bend_index = _played_bend_index(features)
     for line, melody in sorted(lines.items()):
         frames = list(stable_background(n for n in notes if _layer(n)!=line))
         starts = [f['span_ticks'][0] for f in frames]
@@ -430,14 +523,47 @@ def melodic_harmony(features, lines):
             counts['multiple_readings_windows'] += len(readings)>1
             metric_grid = (features['ticks_per_quarter'], features.get('time_signature_events') or [])
             comparisons = [_describe(c,frame['keys'],group,metric_grid,source_line=melody,
-                                     window_span_ticks=frame['span_ticks']) for c in readings]
+                                     window_span_ticks=frame['span_ticks'],
+                                     pitch_bend_index=bend_index) for c in readings]
             counts['reading_note_comparisons'] += len(readings)*len(group)
             counts['scale_hypotheses_without_full_coverage'] += sum(bool(s['outside_note_ids']) for c in comparisons for s in c['scale_comparison'])
             rows.append({'line':line,'span_ticks':[lo,hi], 'background_span_ticks':frame['span_ticks'],
                          'background':frame,
                          'target_note_ids':[n['id'] for n in group], 'comparisons':comparisons})
     counts['covered_target_notes'] = len(covered_note_ids)
+    # Distinct-attack counting: the same note reappears across slices and
+    # concurrent readings, so occurrences are not independent attacks. The
+    # b3/b5/b7 label is versus each reading's root (not an established
+    # tonic); a note may carry different labels under concurrent readings,
+    # hence per-label distinct counts are not additive.
+    blue_occurrences = 0; blue_attacks = set(); blue_by_label = defaultdict(set)
+    status_by_note = {}
+    for emitted in rows:
+        for comparison in emitted['comparisons']:
+            for note in comparison['notes']:
+                status_by_note.setdefault(
+                    note['note_id'], note['played_expressive_observation']['status'])
+                label = note['nominal_class_vs_reading_root']['blue_class_label_vs_reading_root']
+                if label:
+                    blue_occurrences += 1
+                    blue_attacks.add(note['note_id'])
+                    blue_by_label[label].add(note['note_id'])
+    counts['blue_class_vs_reading_root_occurrences'] = blue_occurrences
+    counts['blue_class_vs_reading_root_distinct_attack_count'] = len(blue_attacks)
+    counts['blue_class_vs_reading_root_distinct_counts_by_label'] = {
+        k: len(v) for k, v in sorted(blue_by_label.items())}
+    counts['played_expressive_status_distinct_note_counts'] = dict(Counter(status_by_note.values()))
     fields=('target_notes','no_background_at_attack','covered_target_slices','covered_target_notes',
             'insufficient_background_classes','no_declared_chord_reading','stable_background_windows',
-            'multiple_readings_windows','reading_note_comparisons','scale_hypotheses_without_full_coverage')
-    return {'status':'observed','counts':{k:counts[k] for k in fields},'relations':rows}
+            'multiple_readings_windows','reading_note_comparisons','scale_hypotheses_without_full_coverage',
+            'blue_class_vs_reading_root_occurrences',
+            'blue_class_vs_reading_root_distinct_attack_count',
+            'blue_class_vs_reading_root_distinct_counts_by_label',
+            'played_expressive_status_distinct_note_counts')
+    return {'status':'observed','counts':{k:counts[k] for k in fields},'relations':rows,
+            'blue_note_expressive_contract':(
+                'nominal_class_vs_reading_root, chordal role/tension and '
+                'played_expressive_observation are separate axes; absent pitch-bend '
+                'trajectory evidence stays unknown and no blue-note intonation verdict '
+                'is derived from nominal 12-TET pitch classes; blue-class occurrences '
+                'repeat across slices/readings and are not independent attacks')}
