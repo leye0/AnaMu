@@ -49,11 +49,9 @@ from .chords import parse_chord
 from .context import center_name
 from .modulation import (
     ABSENT,
-    ABRUPT_ENTRY,
     APPLIED_DOMINANT,
     COMMON_CHORD,
     CONFIRMED,
-    IMBRICATION,
     JUXTAPOSITION,
     NO_DATA,
     UNDETERMINED_JUNCTION,
@@ -907,7 +905,17 @@ _MTE1221 = Cas(
     id="MTE-1221",
     titre="MTE-1221 — même touche fa dièse / sol bémol, passage do mineur → ré♭ majeur",
     sequences=(_MTE1221_B,),
-    constats=(),
+    constats=(
+        _constat(
+            "mte-forme",
+            GENRE_FORME,
+            {"forme_documentee": False},
+            "aucune frontière de forme documentée pour MTE-1221 ; alignement no_data",
+            RAPPORT_INSTALLATION,
+            RAPPORT_INSTALLATION_DATE,
+            "« Ne pas attribuer une frontière formelle à un silence »",
+        ),
+    ),
     separations_de_blocs=(),
     forme_documentee=False,
 )
@@ -1104,6 +1112,19 @@ _OLART = SequenceSourcee(
             RAPPORT_ANCRAGES_DATE,
             "« les approches successives en ré et do mineurs sont comparables sans inventer la quinte »",
         ),
+        _constat(
+            "olart-jonction",
+            GENRE_JONCTION,
+            {"typage": None},
+            "aucun typage de jonction établi entre ré mineur et do mineur : les lectures communes documentées et la rupture ne fondent ni imbrication retenue ni juxtaposition",
+            RAPPORT_INSTALLATION,
+            RAPPORT_INSTALLATION_DATE,
+            (
+                "« OLART-234 conserve les lectures communes de IV de ré mineur/"
+                "V de do mineur (13920 et 14880) » et « un silence ne suffit pas "
+                "à établir une juxtaposition »"
+            ),
+        ),
     ),
 )
 
@@ -1111,7 +1132,17 @@ _OLART_CAS = Cas(
     id="OLART-234",
     titre="OLART-234 — cadencer sans conclure (silence non conclusif)",
     sequences=(_OLART,),
-    constats=(),
+    constats=(
+        _constat(
+            "olart-forme",
+            GENRE_FORME,
+            {"forme_documentee": False},
+            "aucune frontière de forme documentée pour OLART-234 ; la rupture reste une frontière candidate non promue",
+            RAPPORT_INSTALLATION,
+            RAPPORT_INSTALLATION_DATE,
+            "« Ne pas attribuer une frontière formelle à un silence »",
+        ),
+    ),
     separations_de_blocs=(
         FrontiereCandidate(
             tick=19200,
@@ -1284,9 +1315,9 @@ class RapportSequence:
             f"### Séquence {self.sequence_id} — {self.titre}",
             f"  source: {self.source_path} ({self.source_date})",
             f"  repere: {self.source_locator}",
-            f"  suite rejetee: {' '.join(self.symboles)}",
+            f"  suite rejouée: {' '.join(self.symboles)}",
             f"  transcription: {self.transcription_note}",
-            "  evenements documentes:",
+            "  événements documentés:",
         ]
         for event in self.evenements:
             tick = "—" if event.get("tick") is None else str(event.get("tick"))
@@ -1295,7 +1326,7 @@ class RapportSequence:
             lecture = event.get("lecture") or ""
             lecture_part = f" lecture={lecture}" if lecture else ""
             lines.append(f"    @{tick} {symbole} {event.get('nom')}{lecture_part}{hors}")
-        lines.append("  regions observees (analyze_modulation):")
+        lines.append("  régions observées (analyze_modulation):")
         for region in self.regions_observees:
             lines.append(
                 f"    [{region['start']}, {region['end']}) {region['label']} ({region['status']})"
@@ -1309,27 +1340,27 @@ class RapportSequence:
             )
         if not self.jonctions:
             lines.append("    —")
-        lines.append("  confirmations multi-echelles (confirm_center / analyze_modulation):")
+        lines.append("  confirmations multi-échelles (confirm_center / analyze_modulation):")
         for confirmation in self.confirmations:
             lines.append(
                 f"    {confirmation['centre']} [{confirmation['start']}, {confirmation['end']}) "
-                f"{confirmation['status']} echelles={confirmation['echelles']}"
+                f"{confirmation['status']} échelles={confirmation['echelles']}"
             )
-        lines.append("  lectures doubles (candidats structurels, jamais certifies):")
+        lines.append("  lectures doubles (candidats structurels, jamais certifiés):")
         for reading in self.lectures_doubles:
             lines.append(
                 f"    {reading.symbole} {reading.depart}→{reading.cible} "
-                f"libelles={'/'.join(reading.libelles)} kind={reading.kind} "
-                f"certifie={str(reading.certifie).lower()}"
+                f"libellés={'→'.join(reading.libelles)} kind={reading.kind} "
+                f"certifié={str(reading.certifie).lower()}"
             )
         if not self.lectures_doubles:
             lines.append("    —")
         forme = self.forme
         lines.append(
-            f"  forme: {forme['status']} — accordees {forme['matched']} "
-            f"sans appui {forme['unbacked']} sans region {forme['unmatched_form']}"
+            f"  forme: {forme['status']} — accordées {forme['matched']} "
+            f"sans appui {forme['unbacked']} sans région {forme['unmatched_form']}"
         )
-        lines.append("  frontieres de blocs (candidates, non promues forme):")
+        lines.append("  frontières de blocs (candidates, non promues forme):")
         for candidate in self.frontieres_candidates:
             tick = "—" if candidate.get("tick") is None else str(candidate.get("tick"))
             lines.append(
@@ -1368,12 +1399,12 @@ class RapportCas:
     def render(self) -> str:
         lines = [
             f"## Cas {self.cas_id} — {self.titre}",
-            f"  forme documentee: {str(self.forme_documentee).lower()}",
+            f"  forme documentée: {str(self.forme_documentee).lower()}",
         ]
         for separation in self.separations_de_blocs:
             tick = "—" if separation.get("tick") is None else str(separation.get("tick"))
             lines.append(
-                f"  separation de bloc candidate @{tick}: {separation['description']} "
+                f"  séparation de bloc candidate @{tick}: {separation['description']} "
                 f"promue={str(separation['promue']).lower()}"
             )
         for sequence in self.sequences:
@@ -1851,7 +1882,7 @@ def _confronter_jonction(
             ),
             constat.source_path,
         )
-    if attendu.get("typage") is None:
+    if "typage" in attendu and attendu["typage"] is None:
         retenues = tuple(j for j in jonctions if j.retenue)
         if not retenues:
             return EtatConstat(
