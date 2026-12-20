@@ -1,0 +1,27 @@
+name: AnaMu - H29 hierarchy tonal regions execution (read-only)
+on:
+  push:
+    branches: ['task/*']
+    paths: ['.github/workflows/h29-hierarchy-tonal-regions.yml', 'analysis/validation/h29_hierarchy_tonal_regions.py',
+            'analysis/validation/h27_external_written.py', 'analysis/anamu_analysis/harmonic_hierarchy.py',
+            'analysis/anamu_analysis/detectors.py', 'analysis/anamu_analysis/tonal_region_paths.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/h29_hierarchy_tonal_regions.py > h29-hierarchy-tonal-regions.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h29-hierarchy-tonal-regions-execution
+          path: h29-hierarchy-tonal-regions.json
