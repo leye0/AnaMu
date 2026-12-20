@@ -27,10 +27,18 @@ Règles de non-surinterprétation, dérivées du parcours historique
 - une médiante chromatique ou une lecture concurrente n'est **pas** une
   modulation sans appui cadentiel.
 
-Limite déclarée : la confrontation aux partitions notées (« avec partition »)
-n'est pas exécutée ici — le chantier travaille sur données symboliques ; la
-validation sur lecteur MIDI/MusicXML reste à faire quand le moteur historique
-sera importé.
+Limite déclarée : confrontation exécutée sur une partition réelle
+(``docs/preuves/confrontation_emprunts_partition.json``) — la partition
+MusicXML HR-211 lue par le lecteur consolidé ``witness_musicxml``, ses
+événements passés par ``import_legacy`` puis le pont document-accords :
+le ``Fm`` de la mesure 15, exactement extrait (classes {0,5,8}), est
+retrouvé ``iv`` en borrowing ``supported``, comme sur les symboles. Les
+quatre attaques ``G7`` incomplètes de cette partition (classes {5,7,11},
+sans correspondance exacte) restent non résolues, sans aucun emprunt
+fabriqué. Le statut « vérifié sur partition » ne vaut donc que pour les
+accords effectivement extraits de ce fichier ; toute autre partition
+reste non confrontée (``UNKNOWN``), et la graphie de racine du pont
+reste une perte déclarée.
 """
 
 from __future__ import annotations
