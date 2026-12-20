@@ -38,8 +38,16 @@ def evidence(anchor):
 def formula_match(unit, name, pattern):
     """Match a terminal-aligned suffix, with explicit per-position evidence.
 
-    No arbitrary skipped events, inferred chords, or cross-unit key choice.
-    An open V is a truncated template, not an invented tonic event.
+    The contiguous suffix is tried first, so historical readings are
+    unchanged. Only if it fails may one event flagged
+    ``interpolation_candidate`` in ``structural_slot_options`` sit between
+    two template positions of an extended suffix: it is reported in
+    ``interpolated_positions`` under its own basis and never counts as a
+    realized template position (``positions`` keeps only observed or
+    structurally substituted template positions). Two interpolated events,
+    at the same gap or otherwise, stay out of scope. No other skipped
+    events, inferred chords, or cross-unit key choice are allowed. An open
+    V is a truncated template, not an invented tonic event.
     """
     terminal = unit.get('terminal')
     if terminal not in ('tonic_arrival','deceptive','open_dominant'):
@@ -47,32 +55,59 @@ def formula_match(unit, name, pattern):
     expected = pattern[:-1] if terminal=='open_dominant' else pattern
     if len(expected)<3:
         return None
-    slots=unit['structural_slot_options'][-len(expected):]
-    rows=unit['rows'][-len(expected):]
-    if len(slots)!=len(expected) or rows[-1 if terminal=='open_dominant' else -2]['anchor_index']!=unit['principal_dominant_index']:
-        return None
-    matched=[]
-    for slot,row,d in zip(slots,rows,expected):
-        if d in slot['observed_degree_options']:
-            basis='observed_degree'
-        elif d in slot['substitution_slot_options']:
-            basis='structural_substitution'
-        else:
-            return None
-        a=row['anchor']
-        matched.append({'anchor_index':row['anchor_index'],'expected_degree':d,'basis':basis,
-                        'observed_degrees':slot['observed_degree_options'],
-                        'substitution_options':slot['substitution_slot_options'],
-                        'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
-                        'degree_readings':row['degree_readings'],'anchor':a})
-    if terminal=='deceptive' and matched[-1]['basis']!='structural_substitution':
-        return None
-    return {'kind':'harmonic_formula_candidate','name':name,'template_degrees':list(pattern),
-            'realized_degrees':list(expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
-            'terminal':terminal,'span_ticks':[matched[0]['anchor']['tick'],matched[-1]['anchor']['tick']],
-            'positions':matched,'unit_indices':[unit['start_index'],unit['end_index']],
-            'nested_arrivals':unit['nested_local_arrivals'],
-            'interventions':unit['interventions'], 'catalogue_identity':'not_established'}
+    dominant_row=-1 if terminal=='open_dominant' else -2
+    attempts=[(None,len(expected))]
+    extended=len(expected)+1
+    if len(unit['structural_slot_options'])>=extended and len(unit['rows'])>=extended:
+        attempts.extend((skip,extended) for skip in range(1,len(expected)))
+    for skip,width in attempts:
+        slots=unit['structural_slot_options'][-width:]
+        rows=unit['rows'][-width:]
+        if len(slots)!=width or rows[dominant_row]['anchor_index']!=unit['principal_dominant_index']:
+            continue
+        if skip is not None and not slots[skip].get('interpolation_candidate'):
+            continue
+        template_slots=slots if skip is None else slots[:skip]+slots[skip+1:]
+        template_rows=rows if skip is None else rows[:skip]+rows[skip+1:]
+        matched=[]
+        for slot,row,d in zip(template_slots,template_rows,expected):
+            if d in slot['observed_degree_options']:
+                basis='observed_degree'
+            elif d in slot['substitution_slot_options']:
+                basis='structural_substitution'
+            else:
+                break
+            a=row['anchor']
+            matched.append({'anchor_index':row['anchor_index'],'expected_degree':d,'basis':basis,
+                            'observed_degrees':slot['observed_degree_options'],
+                            'substitution_options':slot['substitution_slot_options'],
+                            'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
+                            'degree_readings':row['degree_readings'],'anchor':a})
+        if len(matched)!=len(expected):
+            continue
+        if terminal=='deceptive' and matched[-1]['basis']!='structural_substitution':
+            continue
+        result={'kind':'harmonic_formula_candidate','name':name,'template_degrees':list(pattern),
+                'realized_degrees':list(expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
+                'terminal':terminal,'span_ticks':[matched[0]['anchor']['tick'],matched[-1]['anchor']['tick']],
+                'positions':matched,'unit_indices':[unit['start_index'],unit['end_index']],
+                'nested_arrivals':unit['nested_local_arrivals'],
+                'interventions':unit['interventions'], 'catalogue_identity':'not_established'}
+        if skip is not None:
+            slot,row=slots[skip],rows[skip]
+            a=row['anchor']
+            result['interpolated_positions']=[{'kind':'interpolated_position',
+                'anchor_index':row['anchor_index'],'expected_degree':None,
+                'basis':'interpolation_candidate','interpolation_candidate':True,
+                'observed_degrees':slot['observed_degree_options'],
+                'substitution_options':slot['substitution_slot_options'],
+                'between_template_degrees':[expected[skip-1],expected[skip]],
+                'between_template_position_indices':[skip-1,skip],
+                'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
+                'degree_readings':row['degree_readings'],'anchor':a}]
+            result['interpolated_anchor_indices']=[row['anchor_index']]
+        return result
+    return None
 
 
 def formula_candidates(units):
