@@ -9,6 +9,7 @@ conservé à côté, sans confondre les deux.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Sequence
 
 __all__ = [
     "LETTERS",
@@ -17,7 +18,9 @@ __all__ = [
     "PitchError",
     "WrittenInterval",
     "enharmonic_pair",
+    "noted_line",
     "parse_pitch",
+    "simple_number",
     "written_interval",
 ]
 
@@ -199,3 +202,12 @@ def written_interval(lower: Pitch, upper: Pitch) -> WrittenInterval:
 def enharmonic_pair(a: Pitch, b: Pitch) -> bool:
     """Même hauteur MIDI, graphies distinctes conservées."""
     return a.midi == b.midi and (a.letter, a.alter) != (b.letter, b.alter)
+
+
+def noted_line(pitches: Sequence[Pitch]) -> tuple[WrittenInterval, ...]:
+    """Ligne notée : intervalles écrits successifs entre les graphies consécutives.
+
+    Les directions et nombres diatoniques sont observés ; aucune pulsation ni
+    accent n'est supposé — la ligne est donnée telle qu'écrite.
+    """
+    return tuple(written_interval(a, b) for a, b in zip(pitches, tuple(pitches)[1:]))
