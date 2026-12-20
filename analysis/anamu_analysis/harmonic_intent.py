@@ -13,13 +13,16 @@ FIELDS={
     'cadential_arrival':('candidate_tonic_pc','dominant_quality','mode','relation'),
     'tonal_installation':('continuation_evidence','reference_pc','destination_pc','reference_mode','destination_mode'),
     'composite_layer':('basis','kind','single_chord_model_status','has_layer_continuation'),
+    'constant_structure':('stacking_regime','registered_shift_semitones','background_status'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
-       'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer'}
+       'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer',
+       'constant_layer_structure':'constant_structure'}
 DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context',
           'dominant_chain':'jazz_voicing_context','cadential_arrival':'cadential_context',
-          'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context'}
+          'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context',
+          'constant_structure':'jazz_voicing_context'}
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -59,7 +62,8 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         k=KINDS.get(o['kind'])
         if k and o['detector']==DETECTOR[k]:rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
-    scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope'}
+    scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope',
+                 'constant_structure':'layered_harmony_scope'}
     scope_blocked={k for k,v in scope_kinds.items() if any(o['kind']==v and o['observed'].get('status')!='observed' for o in observations)}
     # A composite profile that stopped on its partition budget is partial
     # evidence: the affected constraints are blocked, never not_demonstrated.
@@ -103,6 +107,18 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                 raise ValueError('unknown composite single-chord model status')
             if 'has_layer_continuation' in match and type(match['has_layer_continuation']) is not bool:
                 raise ValueError('composite layer continuation must be boolean')
+        if kind=='constant_structure':
+            # Bounded to the detector's own stacking/background vocabularies
+            # and the registered shift; no functional predicate is admitted
+            # (fields outside FIELDS are already rejected above) and no
+            # geometry is recomputed here.
+            if match.get('stacking_regime') not in (None,'insufficient','pure_fourth','pure_chromatic_cluster',
+                                                   'pure_second','pure_third','pure_fifth','mixed'):
+                raise ValueError('unknown constant stacking regime')
+            if match.get('background_status') not in (None,'held','changed','absent'):
+                raise ValueError('unknown constant background status')
+            if 'registered_shift_semitones' in match and type(match['registered_shift_semitones']) is not int:
+                raise ValueError('constant registered shift must be an integer number of semitones')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
