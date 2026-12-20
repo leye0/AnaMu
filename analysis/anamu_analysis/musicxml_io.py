@@ -153,7 +153,8 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
         if pid not in parts or pid in seen:raise ValueError('Unknown or duplicate part '+pid)
         seen.add(pid);info=parts[pid];grid=[];origin=Fraction(0);divisions=None;meter=None;staff_meters={}
         part_note_start=len(notes);part_grace_start=len(grace_notes);part_cue_start=len(cue_notes);part_tr_start=len(transposition_declarations);part_ex_start=len(part_extraction_metadata)
-        for index,measure in enumerate(part.findall('measure'),1):
+        part_measures=part.findall('measure')
+        for index,measure in enumerate(part_measures,1):
             cursor=extent=Fraction(0);anchor=None;grace_anchor=None;cue_anchor=None;ordinal=0;local_barlines=[]
             label=measure.attrib.get('number',str(index))
             inherited_divisions=divisions;inherited_meter=meter;division_changes={};meter_changes={};duration_records=[];scoped_changes={};inherited_staff_meters=dict(staff_meters)
@@ -255,6 +256,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                         anchor=None;cue_anchor=None;continue
                     grace=node.find('grace') if tag=='note' else None
                     cue=node.find('cue') if tag=='note' else None
+                    is_cue=cue is not None
                     if cue is not None and grace is not None:raise ValueError('cue: combined cue and grace declarations unsupported')
                     if grace is not None:
                         if node.find('duration') is not None or node.find('rest') is not None:raise ValueError('Unsupported grace duration/rest')
@@ -301,7 +303,7 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                     instrument=ids[0] if ids else None;inst=info['instruments'].get(instrument,{})
                     n={'id':f'{pid}:measure:{index}:note:{ordinal}','part':pid,'staff':staff,'voice':voice,'line':line,
                        'measure_index':index,'measure_label':label,'source_ordinal':ordinal,'onset_tick':origin+onset,'release_tick':origin+onset+duration,
-                       'kind':kind,'chord_member':is_chord,'instrument_id':instrument,'attack':False,
+                       'kind':kind,'chord_member':is_chord,'cue':is_cue,'instrument_id':instrument,'attack':False,
                        'staff_origin':'explicit' if node.find('staff') is not None else 'reader_default',
                        'voice_origin':'explicit' if node.find('voice') is not None else 'reader_default',
                        'instrument_origin':instrument_origin,
@@ -377,8 +379,14 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
             if start_meter is None and not scopes:raise ValueError('Explicit meter required at measure start')
             signature,groups=start_meter if start_meter is not None else (None,())
             nominal=Fraction(4*signature[0],signature[1]) if signature is not None else None
-            if nominal is not None and not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
+            boundary_measure=index==1 or index==len(part_measures)
+            nonaligned_explicit=(nominal is not None and not scopes and not internal and not implicit
+                and extent!=nominal and boundary_measure)
+            if nominal is not None and extent!=nominal and nonaligned_explicit:
+                row_status=('explicit_extent_non_aligned_nominal',nominal)
+            elif nominal is not None and not scopes and not internal and (extent>nominal or (extent!=nominal and not implicit)):
                 raise ValueError(f'Nonaligned measure {pid}:{label}: {extent} vs {nominal}')
+            else:row_status=None
             row={'measure_index':index,'measure_label':label,'span_ticks':[origin,origin+extent],
                  'signature':list(signature) if signature is not None else None,'implicit':implicit}
             def region(lo,hi,value):
@@ -415,6 +423,8 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
                     row['staff_meter_regions'][staff]=regions
                 _,staff_meters=state_at(extent)
                 row['meter_extent_status']='explicit_container_extent_not_staff_bar_proof'
+            if row_status is not None:
+                row['meter_extent_status'],row['nominal_extent_ticks']=row_status
             for bar in local_barlines:
                 loc=bar['location'];local=Fraction(0) if loc=='left' else extent if loc=='right' else bar['tick']
                 if not 0<=local<=extent:raise ValueError('Barline outside container')
@@ -431,13 +441,15 @@ def read_musicxml(path, *, allow_navigation=False, allow_independent_grids=False
     if not shared and not allow_independent_grids:raise ValueError('Parts must have identical explicit measure grids')
     ppq=lcm(*divs,*(d['tick'].denominator for d in directions+sound_declarations+clef_declarations),
             *(n[k].denominator for n in notes for k in ('onset_tick','release_tick')),
-            *(n['onset_tick'].denominator for n in grace_notes),
             *(n[k].denominator for n in cue_notes for k in ('onset_tick','release_tick')),
+            *(n['onset_tick'].denominator for n in grace_notes),
             *(t.denominator for g in grids for m in g for t in m['span_ticks']),
+            *(m['nominal_extent_ticks'].denominator for g in grids for m in g if 'nominal_extent_ticks' in m),
             *(d['tick'].denominator for d in attribute_changes+time_declarations+barline_events))
     for grid in grids:
         for m in grid:
             m['span_ticks']=[int(t*ppq) for t in m['span_ticks']]
+            if 'nominal_extent_ticks' in m:m['nominal_extent_ticks']=int(m['nominal_extent_ticks']*ppq)
             for r in m.get('meter_regions',[])+[r for rr in m.get('staff_meter_regions',{}).values() for r in rr]:
                 r['span_ticks']=[int(t*ppq) for t in r['span_ticks']]
     for n in notes:
