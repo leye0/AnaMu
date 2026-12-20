@@ -17,8 +17,13 @@ Une ligne mélodique est parcourue note à note ; pour chaque hauteur :
 le suivi ne tranche pas, il rapporte les formes par segment et pour l'ensemble.
 
 Direction : avec octave explicite (``A3``, ``F#4``), la hauteur absolue décide ;
-sans octave, l'intervalle le plus court en classes de hauteur est utilisé —
-le triton est rapporté ascendant (limite documentée).
+sans octave, l'intervalle le plus court en classes de hauteur est utilisé.
+Cas limite sans octave : un écart d'exactement 6 demi-tons (triton) n'a pas
+d'intervalle le plus court — +6 et -6 sont égaux — donc la direction est
+**ambiguë** (``Direction.AMBIGUOUS``, jamais ascendante par défaut). Un pas
+ambigu n'appartient à aucun segment ascendant ou descendant, ne fonde aucune
+divergence de convention, mais son inflexion et son évidence restent
+enregistrées ; le résumé sérialisable expose ces pas.
 """
 
 from __future__ import annotations
@@ -61,6 +66,8 @@ class Direction(str, Enum):
     DESCENDING = "descending"
     REPEAT = "repeat"
     ORIGIN = "origin"
+    #: Triton sans octave des deux côtés : +6 et -6 sont équiprobables.
+    AMBIGUOUS = "ambiguous"
 
 
 class ConventionState(str, Enum):
@@ -103,7 +110,15 @@ def _coerce_note(value: Pitch | LineNote | str) -> LineNote:
 
 
 def _direction(source: LineNote, target: LineNote) -> tuple[Direction, int]:
-    """Direction et intervalle signé entre deux notes consécutives."""
+    """Direction et intervalle signé entre deux notes consécutives.
+
+    Avec octaves explicites des deux côtés, la hauteur absolue décide
+    (y compris pour un triton). Sinon — octave manquante d'un ou des deux
+    côtés — la direction vient de l'intervalle le plus court en classes de
+    hauteur, sauf pour un écart de 6 demi-tons où les deux sens sont
+    égaux : direction ``AMBIGUOUS`` (l'intervalle signé rapporté vaut +6,
+    valeur d'égalité sans signification directionnelle).
+    """
     if source.height is not None and target.height is not None:
         delta = target.height - source.height
         if delta > 0:
@@ -112,6 +127,8 @@ def _direction(source: LineNote, target: LineNote) -> tuple[Direction, int]:
             return Direction.DESCENDING, delta
         return Direction.REPEAT, 0
     diff = (target.pitch.pc - source.pitch.pc) % 12
+    if diff == 6:
+        return Direction.AMBIGUOUS, 6
     signed = diff - 12 if diff > 6 else diff
     if signed > 0:
         return Direction.ASCENDING, signed
@@ -150,7 +167,11 @@ class LineStep:
 
 @dataclass(frozen=True, slots=True)
 class LineSegment:
-    """Segment de direction constante (ascendant, descendant ou répétition)."""
+    """Segment de direction constante.
+
+    Un segment ``AMBIGUOUS`` ne contient que le pas ambigu lui-même : il
+    n'est ni ascendant ni descendant et n'appartient à aucun run orienté.
+    """
 
     direction: Direction
     start: int
@@ -180,7 +201,11 @@ DIVERGENCE_LABELS: dict[str, str] = {
 
 
 def _divergence_for(event: InflectionObservation, direction: Direction) -> str | None:
-    """Nom de la divergence par rapport à la convention mélodique classique."""
+    """Nom de la divergence par rapport à la convention mélodique classique.
+
+    Un pas ``AMBIGUOUS`` ne produit aucune divergence : sa direction n'est
+    pas supposée, donc ni ascension ni descente ne peuvent être invoquées.
+    """
     if direction is Direction.ASCENDING:
         if event.inflection.degree == 6 and event.inflection.inflection is Inflection.LOWERED:
             return DIVERGENCE_LABELS["lowered_sixth_in_ascending_run"]
@@ -207,6 +232,10 @@ class LineAnalysis:
     whole_line_forms: tuple[MinorForm, ...]
     segment_forms: tuple[tuple[MinorForm, ...], ...]
     is_classical_melodic: bool
+
+    @property
+    def ambiguous_steps(self) -> tuple[LineStep, ...]:
+        return tuple(s for s in self.steps if s.direction is Direction.AMBIGUOUS)
 
     @property
     def raised_sixths(self) -> tuple[InflectionObservation, ...]:
@@ -240,6 +269,8 @@ class LineAnalysis:
             "lowered_seventh_count": len(self.lowered_sevenths),
             "convention": self.convention.value,
             "divergences": list(self.divergences),
+            "ambiguous_step_count": len(self.ambiguous_steps),
+            "ambiguous_step_positions": [s.index for s in self.ambiguous_steps],
             "whole_line_forms": [f.value for f in self.whole_line_forms],
             "is_classical_melodic": self.is_classical_melodic,
         }
@@ -376,6 +407,7 @@ def _is_classical_melodic(
     mélodique ascendant (6 haussé, 7 haussée) et les segments descendants que
     celles du mélodique descendant / naturel (b7, b6). Une ligne sans degrés
     variables n'est pas « classique » : l'état est ``no_variable_degrees``.
+    Les segments ``AMBIGUOUS`` ne tranchent ni dans un sens ni dans l'autre.
     """
     if not events:
         return False
