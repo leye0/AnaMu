@@ -239,3 +239,71 @@ Résultat relu (identique en mémoire et via le CLI) : 17 symboles confrontés �
 | 17 | C majeur (turnaround) | C–E–G–B♭ | discordant | B♭ (rel. 10) hors de la triade majeure déclarée |
 
 Les 9 autres symboles sont concordants en voicing complet à la racine. Sans MIDI apparié, le détecteur sur la même partition émet le statut `abstained_no_paired_midi_source_declared` avec 17 symboles non confrontables et aucun segment fabriqué. Non-régression de la route MIDI observée : rejeu sur les quatre MIDI h25 (HR-211/exemple 4 candidats/10 coquilles, substitution 10/20, AR-201 5/48, HR-212 0/13), compteurs inchangés. Aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés. Restent hors contrat : tout appariement à carte d'horloge non exacte en quarts, les voicings arpégés dont aucune tranche stable ne porte l'accord complet, et toute lecture de fonction, de genre ou d'intention à partir de la concordance de classes.
+
+## Extension — Fins courtes et irrégulières hors des familles historiques (20 décembre 2026)
+
+### Contrat ajouté : `cyclic_terminal_tail_candidate`, familles explicites
+
+Les familles historiques (`original_V`, `original_ii_V`, `original_prefix_ii_V` : tonique + V/subV seul, ii–V/subV, ou vi/VI7/bIII7–ii–V/subV, départ strictement égal en racine **et** qualité au premier symbole) produisent les mêmes candidats qu'avant sur les témoins déjà vérifiés (voir vérification ci-dessous). S'y ajoutent, toujours conditionnelles au retour au **premier symbole réel** (`conditional_repeat_target=seq[0]`, `repeat_performed='not_established'`, aucun événement de résolution projeté ajouté) :
+
+- `bVI_V` : départ tonique-family, bVI majeure/dominante (relatif 8), V ordinaire final.
+- `approach_chain_V` : départ tonique-family, préfixe quelconque, approche bVI/bVII (relatif 8 ou 10, majeure/dominante/mineure), V ordinaire final — chaînes descendantes attestées (p. ex. Israel : Dm–F7–Bb7–A7 lu relatif à Dm).
+- `dim_prefix_ii_V` : départ tonique-family, préfixe diminué (relatif 1 ou 3), ii mineur/demi-diminué, final dominant.
+- `prefix_dominant_ii_V` : départ tonique-family, préfixe vi/VI7 (relatif 9), prédominante de qualité dominante sur degré ii (relatif 2), final dominant.
+- `major_subV` : départ tonique-family, final majeur sur subV (relatif 1, qualité majeure) — fin martellée attestée (Sugar, Deluge).
+- `major_bIII_bVI_subV` : départ tonique-family, bIII majeur (relatif 3), bVI majeur (relatif 8), subV majeur final (relatif 1) — chaîne majeure attestée (Lady Bird, Half Nelson).
+
+Un premier symbole de qualité dominante (blues I7, p. ex. Doxy Bb7, Si Si F7) est désormais admis comme référence de retour : le départ reste dans la famille majeure/dominante déjà ouverte du contrat blues douze mesures, et les formes historiques s'y appliquent sous l'identifiant `original_*` sans changer de seuil pour les autres qualités. Toute famille nouvelle porte `tail_family` explicite ; les chevauchements entre familles restent des lectures concurrentes conservées, jamais additionnées en un rappel unique.
+
+### Comparaison avant/après sur la même révision épinglée JHT
+
+Parcours `jht_repertoire.run_jht()` (révision `26ec6170…`, blob vérifié, 1 170 grilles lues / 1 071 acceptées / 50 324 déclarations, inchangés) exécuté avant puis après modification, puis rejoué via le parcours complet `h27_external_written.py` (26 partitions : 16 exécutées / 10 abstentions, sorties pedagogiques inchangées, `JHT_SUMMARY` identique au rejeu direct) :
+
+| Compteur | Avant | Après |
+|---|---:|---:|
+| `cyclic_terminal_tail_candidate` | 286 | 347 |
+| Toutes autres familles (destinations, chaînes, ii–V–I, turnarounds, fenêtres 12/8 mesures, comparaisons) | identiques | identiques (12 293 / 2 148 / 5 495 / 1 050+70 / 52+147 / 5) |
+| Anciens candidats par famille | — | `original_V` 71, `original_ii_V` 163, `original_prefix_ii_V` 74 (308 ; les 286 historiques y sont inclus à l'identique, +22 par l'admission I7 ci-dessus) |
+| Nouvelles familles | — | `bVI_V` 3, `approach_chain_V` 17, `dim_prefix_ii_V` 7, `prefix_dominant_ii_V` 6, `major_subV` 3, `major_bIII_bVI_subV` 3 |
+
+Vérification d'identité des anciens témoins : recomputation directe de l'ancien opérateur sur toutes les portées à fenêtre complète des 1 071 grilles acceptées — 286 anciens candidats, **0 manquant** dans les `original_*` nouveaux (308 au total avec les 22 admissions I7 : Doxy, Si Si et leurs pairs, dont les témoins historiques Interplay Fm–Gø7–C7, Booker's Waltz Ab–A7 et Someday My Prince Will Come Bb–G7–Cm–F7 sont inchangés, mêmes spans/racines/indices). Les routes de destination `cyclic_terminal_tail_candidate:{1,2,3}:{ordinaire,subV}` bougent seulement par les ajouts (`1:ordinaire` 55→64, `1:subV` 5→10, `2:ordinaire` 162→166, `3:ordinaire` 64→104, nouveau `3:subV` 0→3) ; aucun autre compteur de route ne change.
+
+### Comparaison aux annotations, publiée séparément
+
+Aucune mesure générale de précision n'est publiée. Les trois populations sont disjointes et rapportées séparément (`tail_family_positive_start`, `tail_family_null_charts`, `unannotated_turnaround`) :
+
+- **Positives** (105 grilles à queue annotée) : les fins courtes émettent un candidat dans 58 grilles (avant : 43) dont le départ contient l'index annoté dans 55 (avant : 42) ; les longs cycliques en retrouvent 3 — les familles se recouvrent, ces nombres ne s'additionnent pas. Par famille (participations au niveau grille, non additives) : `original_V` 17, `original_ii_V` 23, `original_prefix_ii_V` 4, `approach_chain_V` 3, `dim_prefix_ii_V` 2, `major_subV` 2, `major_bIII_bVI_subV` 2, `bVI_V` 1, `prefix_dominant_ii_V` 1. Les 11 grilles positives nouvellement couvertes au départ annoté sont Israel, Sugar, Lady Bird, Deluge, Half Nelson, Why Don't You Do Right?, Night Dreamer, All Of Me, Struttin' With Some Barbecue, My Melancholy Baby, Beautiful Friendship, A. 50 positives restent non couvertes au départ annoté, nommées (`positive_uncovered_titles`) : queues dont la tonique terminale n'est pas la racine du premier symbole de la portée (référence maintenue car la cible du contrat est le premier symbole réel, pas une tonique ré-élue), queues interrompues par des symboles non supportés (`^` seul), et queues hors des formes déclarées ci-dessus — le rappel de frontière reste incomplet et consigné comme tel.
+- **Nulles** (103 grilles à turnaround annoté nul) : aucun candidat de queue courte dans aucune famille (`tail_family_null_charts` vide), comme avant ; les longs cycliques restent à 0 dans ces grilles.
+- **Non annotées** (863 grilles) : 289 portent un candidat de queue courte — population publiée pour transparence, jamais assimilée à des faux positifs ni à des vrais positifs.
+
+### Réalisations pédagogiques originales déclarées
+
+Six grilles originales construites en mémoire par le décodeur de symboles déclarés et le noyau commun (aucune œuvre reproduite) produisent chacune exactement un candidat de la famille visée (I7→V type Doxy, préfixe diminué, bVI–V, prédominante dominante, subV majeur, chaîne majeure bIII–bVI–subV), tous avec `repeat_performed='not_established'` ; deux contre-cas (absence de dominante finale, départ hors racine du premier symbole) produisent zéro candidat. Aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés.
+
+
+## Extension — Comparaison de versions indépendantes réharmonisées d'une même grille (20 décembre 2026)
+
+La comparaison de fenêtres historiques (`blues_grid_variant_comparison`) ne couvrait que deux réalisations adjacentes d'une même œuvre, détectées dans `jazz_idiom_context` lorsque `a.span_ticks[1] == b.span_ticks[0]`. Elle est généralisée dans le même noyau `jazz_idioms.compare_blues_windows` : l'appariement est désormais une entrée déclarée et révisable (`pairing`), jamais déduite d'un titre, d'une transposition ou d'une ressemblance. Trois modes sont nommés : `adjacent_same_work` (les adjacentes intra-œuvre auto-détectées, inchangées), `independent_paired_versions` (deux sources indépendantes explicitement appariées par l'appelant, avec `pairing_id` et `basis`), et `declared_pairing` (appariement exact fourni directement). Sans déclaration, le statut est `not_declared` avec `identity_basis='not_established'` ; dans tous les cas `same_compositional_intent='not_established'` — l'identité des versions appariées est fondée sur la déclaration, pas prouvée par le moteur.
+
+La transposition relative est explicite (`transpose_mode='relative_to_first'` par défaut : les profils sont comparés en pitch-classes relatives à la tonique de chaque fenêtre, et `tonic_displacement_pc=(b-a)%12` nomme le décalage). Les fenêtres sont comparées mode par mode — douze mesures avec douze mesures, huit mesures avec huit mesures (`first_window_kind`/`second_window_kind`, `paired_windows`, `window_modes`) — sans mélanger les contrats. Chaque mesure homologue reçoit une classification séparée, jamais fusionnée :
+
+- `unchanged` : racines relatives, qualités, degrés décodés et proportions temporelles identiques ;
+- `transformed_root_or_quality` : même structure temporelle mais racine relative ou qualité différente (ou structure de degrés différente) ;
+- `transformed_harmonic_rhythm_only` : même séquence d'ancres (racine relative, qualité, degrés) mais frontières internes déplacées — le rythme harmonique seul change ;
+- `partial_missing_bar` : une mesure absente d'un côté ; la comparaison est nommée partielle (`comparison_scope='partial_missing_bar'`, `comparison_complete=False`, `missing_bars` listées) et la mesure manquante n'est jamais comptée comme inchangée.
+
+Les anciens champs du contrat adjacent (`span_ticks`, indices de mesures, `unchanged_bar_count`, `changed_bars` avec `first`/`second`, `target_pc`, `tonic_displacement_pc`, `same_compositional_intent`) sont conservés à l'identique ; `bar_classifications`, `counts`, `missing_bars`, `comparison_scope`/`comparison_complete`, `expanded_measure_count`, `transpose_mode` et `pairing` s'y ajoutent. `jazz_idiom_context(..., paired_windows=[...])` consomme chaque paire déclarée une fois (fenêtre introuvable → `independent_paired_version_comparison` en abstention `partial_missing_bar`) ; sans `paired_windows`, aucun appariement inter-sources n'est inventé.
+
+### Réexécution h27 relue (20 décembre 2026)
+
+Parcours `h27_external_written.py` relancé localement (`PYTHONPATH=analysis`, 26 partitions épinglées, empreintes vérifiées, route JHT intégrée) : 16 exécutées / 10 abstentions, compteurs inchangés (101 destinations, 22 chaînes, 9 ii–V–I, 2 turnarounds, 5 fenêtres douze mesures, 4 huit mesures, 1 comparaison) ; JHT : 1 170 grilles lues, 1 071 acceptées, 50 324 déclarations, 5 comparaisons inchangées. La comparaison adjacente de West End Blues produit les mêmes résultats qu'avant (10 mesures inchangées, mesures 2 et 12 modifiées) et les nomme désormais : mesure 2 `transformed_root_or_quality` (Eb → Ab7, quick IV), mesure 12 `transformed_harmonic_rhythm_only` (mêmes Eb puis Bb7, frontière de 1/2 à 5/8 de la mesure) — la distinction que le texte de 2026 décrivait déjà sans la classifier. Le payload historique de `changed_bars` (`bar`/`first`/`second`) est inchangé octet pour octet sur la sonde adjacente capturée avant modification ; seuls les champs de classification s'ajoutent. Limehouse Blues reste sans candidat (le titre ne suffit pas).
+
+### Versions appariées pédagogiques originales déclarées
+
+Le script construit trois paires originales en mémoire (aucune œuvre reproduite), appariées explicitement et transposées de +7 pc :
+
+- **Racine/qualité** : A en do contre B en sol ; mesures 2 (C7 → F7 transposé) et 10 (G7 → C7 transposé) réharmonisées en racine — 10 `unchanged`, 2 `transformed_root_or_quality`, déplacement tonique 7, intention commune `not_established`.
+- **Rythme harmonique seul** : même séquence d'ancres en mesure 10 (F7@1→G7@2 contre C7@1→D7@3 transposés), frontière interne déplacée de 1/4 à 1/2 — 11 `unchanged`, 1 `transformed_harmonic_rhythm_only`.
+- **Partiel nommé** : la seconde version raccourcie d'une mesure — `partial_missing_bar`, `comparison_complete=False`, mesure 12 listée manquante côté second, jamais supposée inchangée (9 inchangées comptées sur les mesures appariées présentes).
+
+Le script échoue si une classification manque ou si le partiel n'est pas nommé : l'abstention partielle est vérifiée, jamais une identité supposée. Aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés. Restent hors contrat : tout appariement fondé sur la ressemblance plutôt que sur une déclaration révisable, les fenêtres de modes différents comparées entre elles, et toute lecture d'intention compositionnelle commune.

@@ -401,42 +401,132 @@ def cyclic_return_candidates(rows):
                    repeat_performed='not_established')
 
 
+def _tail_start_family(target):
+    """Quality family of a written tail start relative to the first symbol.
+
+    Major/minor first chords keep their decoded quality; a dominant-quality
+    first chord is a blues I7 reference, whose family is major/dominant:
+    a start must stay dominant or major, never silently become a tonic
+    major triad or a minor chord.
+    """
+    if target['quality']=='major_quality':return {'major_quality'}
+    if target['quality']=='minor_quality':return {'minor_quality'}
+    if target['quality']=='dominant_quality':return {'dominant_quality','major_quality'}
+    return set()
+
+
+def _tail_candidate(target,start,tail,family_id,route,route_name,basis,tonic):
+    return {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
+            'target_quality':target['quality'],'dominant_route':route,
+            'dominant_route_name':route_name,'tail_length':len(tail),
+            'tail_family':family_id,
+            'route_witnesses':[route_witness(route_name,[start]+tail,tonic,
+                'cyclic_terminal_tail',basis=basis)],
+            'route_attestation_status':'attested_declared','positions':[start]+tail,
+            'span_ticks':[start['span_ticks'][0],tail[-1]['span_ticks'][1]],
+            'conditional_repeat_target':target,'repeat_performed':'not_established',
+            'function':'candidate_not_certified'}
+
+
+def _tail_rel(row,tonic):
+    return (row['root_pc']-tonic)%12
+
+
 def cyclic_terminal_tail_candidates(rows):
     """Short written tails after a local tonic, conditional on the first chord.
 
     A final dominant alone or a ii–V may serve as a turnaround. Require
     a witnessed tonic before the tail; do not treat every last V as one.
+
+    Extended families (chantier 25, attested JHT tails): the start keeps the
+    root of the first real symbol and stays in its quality family (a
+    dominant-quality first chord counts as a blues I7 reference). Beyond
+    the original V / ii–V / (vi|VI7|bIII7)–ii–V shapes, a written tail may
+    carry a diminished prefix before ii, a bVI prefix before a final V, a
+    VI7|vi prefix before a dominant-quality ii, a bVI/bVII approach before
+    a final V, and a major-quality bIII–bVI–subV chain or a lone major
+    subV ending. The target is always the first real symbol; no projected
+    resolution event is added and repeat stays ``not_established``. Shapes
+    already covered by the original families are yielded once, with the
+    original family id, so prior witnesses are unchanged.
     """
     seq=compress(rows)
     if len(seq)<2:return
     target=seq[0]
-    if target['kind'] not in TONIC_KINDS:return
-    tonic=target['root_pc']
-    family=target['quality']
     final=seq[-1]
-    if final['quality']!='dominant_quality' or relative(final,tonic) not in (7,1):return
-    route='ordinary' if relative(final,tonic)==7 else 'tritone_substitute'
+    tonic=target['root_pc']
+    start_family=_tail_start_family(target)
+    if not start_family:return
+    # Original gate: a non-tonic-kind first chord only counts when it is a
+    # dominant-quality blues reference; other kinds still abstain.
+    if target['kind'] not in TONIC_KINDS and target['quality']!='dominant_quality':return
+    final_rel=_tail_rel(final,tonic)
+    final_is_dom=final['quality']=='dominant_quality' and final_rel in (7,1)
+    final_is_major_subv=final['quality']=='major_quality' and final_rel==1
+    if not final_is_dom and not final_is_major_subv:return
+    route='ordinary' if final_rel==7 else 'tritone_substitute'
+    route_name='V' if final_rel==7 else 'subV'
+    dom_basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
+               'declared_written_tonic_tail_tritone_displaced_dominant_degrees')
     for size in (1,2,3):
         if len(seq)<=size:continue
         start=seq[-size-1]
         tail=seq[-size:]
-        if start['root_pc']!=tonic or start['quality']!=family:continue
-        if size>=2 and (relative(tail[-2],tonic)!=2 or tail[-2]['quality'] not in
-                        ('minor_quality','half_diminished_quality')):continue
-        if size==3 and not ((relative(tail[0],tonic)==9 and tail[0]['quality'] in
-                            ('minor_quality','dominant_quality')) or
-                           (relative(tail[0],tonic)==3 and tail[0]['quality']=='dominant_quality')):continue
-        yield {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
-               'target_quality':family,'dominant_route':route,
-               'dominant_route_name':('V' if route=='ordinary' else 'subV'),'tail_length':size,
-               'route_witnesses':[route_witness('V' if route=='ordinary' else 'subV',[start]+tail,tonic,
-                   'cyclic_terminal_tail',
-                   basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
-                          'declared_written_tonic_tail_tritone_displaced_dominant_degrees'))],
-               'route_attestation_status':'attested_declared','positions':[start]+tail,
-               'span_ticks':[start['span_ticks'][0],final['span_ticks'][1]],
-               'conditional_repeat_target':target,'repeat_performed':'not_established',
-               'function':'candidate_not_certified'}
+        if start['root_pc']!=tonic or start['quality'] not in start_family:continue
+        rel0=_tail_rel(tail[0],tonic)
+        if final_is_dom:
+            if size==1:
+                # Original family only under the original exact-quality start.
+                if start['quality']!=target['quality']:continue
+                yield _tail_candidate(target,start,tail,'original_V',route,route_name,dom_basis,tonic)
+                continue
+            if size==2:
+                pred=tail[0]
+                if _tail_rel(pred,tonic)==2 and pred['quality'] in ('minor_quality','half_diminished_quality'):
+                    if start['quality']!=target['quality']:continue
+                    yield _tail_candidate(target,start,tail,'original_ii_V',route,route_name,dom_basis,tonic)
+                    continue
+                if final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
+                    yield _tail_candidate(target,start,tail,'bVI_V',route,route_name,
+                        'declared_written_tonic_tail_bVI_and_final_dominant_degrees',tonic)
+                    continue
+                continue
+            # size == 3; tail = [prefix, predom, final]
+            prefix,predom=tail[0],tail[1]
+            prefix_rel=_tail_rel(prefix,tonic)
+            predom_rel=_tail_rel(predom,tonic)
+            is_original_ii=predom_rel==2 and predom['quality'] in ('minor_quality','half_diminished_quality')
+            if is_original_ii and ((prefix_rel==9 and prefix['quality'] in ('minor_quality','dominant_quality')) or
+                                   (prefix_rel==3 and prefix['quality']=='dominant_quality')):
+                if start['quality']!=target['quality']:continue
+                yield _tail_candidate(target,start,tail,'original_prefix_ii_V',route,route_name,dom_basis,tonic)
+                continue
+            if predom_rel==2 and prefix['quality']=='diminished_quality' and prefix_rel in (1,3):
+                yield _tail_candidate(target,start,tail,'dim_prefix_ii_V',route,route_name,
+                    'declared_written_tonic_tail_diminished_prefix_and_dominant_degrees',tonic)
+                continue
+            if prefix_rel==9 and prefix['quality'] in ('minor_quality','dominant_quality') and predom_rel==2 and predom['quality']=='dominant_quality':
+                yield _tail_candidate(target,start,tail,'prefix_dominant_ii_V',route,route_name,
+                    'declared_written_tonic_tail_prefix_and_dominant_quality_predominant_degrees',tonic)
+                continue
+            if final_rel==7 and predom_rel in (8,10) and predom['quality'] in ('major_quality','dominant_quality','minor_quality'):
+                yield _tail_candidate(target,start,tail,'approach_chain_V',route,route_name,
+                    'declared_written_tonic_tail_bVI_or_bVII_approach_and_final_dominant_degrees',tonic)
+                continue
+            continue
+        # Major-quality final: only the attested subV-major endings.
+        if size==1:
+            yield _tail_candidate(target,start,tail,'major_subV',route,route_name,
+                'declared_written_tonic_tail_major_quality_subV_degrees',tonic)
+            continue
+        if size==3:
+            prefix,predom=tail[0],tail[1]
+            if (_tail_rel(prefix,tonic)==3 and prefix['quality']=='major_quality' and
+                _tail_rel(predom,tonic)==8 and predom['quality']=='major_quality'):
+                yield _tail_candidate(target,start,tail,'major_bIII_bVI_subV',route,route_name,
+                    'declared_written_tonic_tail_major_bIII_bVI_and_subV_degrees',tonic)
+                continue
+        continue
 
 
 def dominant_destination_route(a,b):
@@ -484,27 +574,140 @@ def dominant_chain_candidates(rows):
                'positions':[p,a,b],'function':'candidate_not_certified'}
 
 
-def compare_blues_windows(a,b):
-    """Compare homologous written bars, not an asserted common composition."""
-    changed=[]
-    for i,(x,y) in enumerate(zip(a['bars'],b['bars'])):
-        def profile(bar):
-            start,end=bar['span_ticks']
-            return [{'relative_pc':r['relative_pc'],'quality':r['quality'],
-                     'degrees':r['degree_coordinates'],
-                     'relative_span':[(max(start,r['span_ticks'][0])-start)/(end-start),
-                                      (min(end,r['span_ticks'][1])-start)/(end-start)],
-                     'direction_indices':r['direction_indices']} for r in bar['chords']]
-        left,right=profile(x),profile(y)
-        signature=lambda rr:[(r['relative_pc'],r['quality'],r['degrees'],r['relative_span']) for r in rr]
-        if signature(left)!=signature(right):
-            changed.append({'bar':i+1,'first':left,'second':right})
-    return {'kind':'blues_grid_variant_comparison','target_pc':b['tonic_pc'],
-            'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
-            'first_measure_indices':a['measure_indices'],'second_measure_indices':b['measure_indices'],
-            'tonic_displacement_pc':(b['tonic_pc']-a['tonic_pc'])%12,
-            'changed_bars':changed,'unchanged_bar_count':12-len(changed),
-            'same_compositional_intent':'not_established'}
+def _pairing_declaration(pairing, declared):
+    """Effective pairing status, stated instead of assumed.
+
+    ``pairing`` is a caller declaration distinguishing an adjacent
+    same-work recurrence (``adjacent_same_work``), two independently
+    sourced versions of one grid explicitly paired by the caller
+    (``independent_paired_versions`` with a ``pairing_id``/``basis``),
+    or an exact per-mode window pairing supplied directly
+    (``declared_pairing``).  Anything else abstains explicitly:
+    windows are never matched by title, transpose, or the engine.
+    """
+    if isinstance(pairing, dict):
+        mode = pairing.get('pairing_mode')
+    elif pairing is None:
+        mode = None
+    else:
+        mode = pairing
+    if mode in ('adjacent_same_work', 'independent_paired_versions', 'declared_pairing'):
+        return {'status': 'declared_pairing', 'pairing_mode': mode,
+                'pairing_id': (pairing.get('pairing_id') if isinstance(pairing, dict) else None),
+                'basis': (pairing.get('basis') if isinstance(pairing, dict) else None)}
+    if declared:
+        return {'status': 'declared_pairing', 'pairing_mode': 'declared_pairing',
+                'pairing_id': (pairing.get('pairing_id') if isinstance(pairing, dict) else None),
+                'basis': (pairing.get('basis') if isinstance(pairing, dict) else None)}
+    return {'status': 'not_declared', 'pairing_mode': mode,
+            'identity_basis': 'not_established'}
+
+
+def _bar_profile(bar):
+    start, end = bar['span_ticks']
+    return [{'relative_pc': r['relative_pc'], 'quality': r['quality'],
+             'degrees': r['degree_coordinates'],
+             'relative_span': [(max(start, r['span_ticks'][0]) - start) / (end - start),
+                               (min(end, r['span_ticks'][1]) - start) / (end - start)],
+             'direction_indices': r['direction_indices']} for r in bar['chords']]
+
+
+def _bar_signature(profile):
+    return [(r['relative_pc'], r['quality'], r['degrees'], r['relative_span'])
+            for r in profile]
+
+
+def _classify_bar_pair(left, right):
+    """Classify one homologous bar pair; the three contracts stay separate."""
+    same_rhythm = _bar_signature(left) == _bar_signature(right)
+    anchor = [(r['relative_pc'], r['quality'], r['degrees']) for r in left]
+    anchor_r = [(r['relative_pc'], r['quality'], r['degrees']) for r in right]
+    if same_rhythm and anchor == anchor_r:
+        return ('unchanged', 'identical_relative_pc_quality_degrees_and_relative_spans')
+    if anchor == anchor_r:
+        return ('transformed_harmonic_rhythm_only',
+                'same_relative_pc_quality_degrees_different_relative_spans')
+    if len(left) == len(right) and all(
+            a['relative_span'] == b['relative_span'] for a, b in zip(left, right)) \
+            and any(a['relative_pc'] != b['relative_pc'] or a['quality'] != b['quality']
+                    for a, b in zip(left, right)):
+        return ('transformed_root_or_quality',
+                'same_relative_spans_different_relative_pc_or_quality')
+    return ('transformed_root_or_quality',
+            'different_relative_pc_quality_or_degree_structure')
+
+
+def compare_blues_windows(a, b, pairing=None, transpose_mode=None, declared_pairing=None):
+    """Compare homologous written bars, not an asserted common composition.
+
+    Adjacent same-work calls keep the historical ``span_ticks``/counts
+    contract.  The pairing is a declared, revisable input: two
+    independent versions explicitly paired by the caller, with an
+    explicit relative transposition (``transpose_mode='relative_to_first``
+    by default, or ``None`` for absolute pitch-space comparison), are
+    compared mode by mode -- 12-bar with 12-bar, 8-bar with 8-bar --
+    while the common compositional intent stays ``not_established``.
+    A missing bar on either side yields a named partial comparison
+    (``partial_missing_bar``) rather than an assumed identity.
+    """
+    a_bars, b_bars = a['bars'], b['bars']
+    a_mode, b_mode = a.get('kind'), b.get('kind')
+    if transpose_mode is None:
+        transpose_mode = 'relative_to_first'
+    n_a, n_b = len(a_bars), len(b_bars)
+    n = max(n_a, n_b)
+    pairing_state = _pairing_declaration(pairing, declared_pairing is not None)
+    missing = []
+    classifications = []
+    changed = []
+    for i in range(n):
+        left = _bar_profile(a_bars[i]) if i < n_a else None
+        right = _bar_profile(b_bars[i]) if i < n_b else None
+        row = {'bar': i + 1, 'first_present': left is not None,
+               'second_present': right is not None, 'first': left, 'second': right}
+        if left is None or right is None:
+            if left is None:
+                missing.append({'bar': i + 1, 'missing_side': 'first',
+                                'missing_measure_index': (a['measure_indices'][i]
+                                    if i < len(a.get('measure_indices', [])) else None)})
+            if right is None:
+                missing.append({'bar': i + 1, 'missing_side': 'second',
+                                'missing_measure_index': (b['measure_indices'][i]
+                                    if i < len(b.get('measure_indices', [])) else None)})
+            row['classification'] = 'partial_missing_bar'
+            row['classification_basis'] = 'missing_bar_on_one_side'
+            classifications.append(row)
+            changed.append(row)
+            continue
+        cls, basis = _classify_bar_pair(left, right)
+        row['classification'] = cls
+        row['classification_basis'] = basis
+        classifications.append(row)
+        if _bar_signature(left) != _bar_signature(right):
+            changed.append(row)
+    by_mode = {}
+    for mode in ('twelve_bar_blues_backbone_candidate',
+                 'eight_bar_blues_backbone_candidate'):
+        by_mode[mode] = (mode == a_mode and mode == b_mode)
+    unchanged = sum(1 for c in classifications if c['classification'] == 'unchanged')
+    return {'kind': 'blues_grid_variant_comparison', 'target_pc': b['tonic_pc'],
+            'span_ticks': [a['span_ticks'][0], b['span_ticks'][1]],
+            'first_measure_indices': a['measure_indices'],
+            'second_measure_indices': b['measure_indices'],
+            'tonic_displacement_pc': (b['tonic_pc'] - a['tonic_pc']) % 12,
+            'changed_bars': changed, 'unchanged_bar_count': unchanged,
+            'first_window_kind': a_mode, 'second_window_kind': b_mode,
+            'paired_windows': bool(by_mode.get(a_mode) and by_mode.get(b_mode)),
+            'window_modes': dict(by_mode),
+            'bar_classifications': classifications,
+            'counts': dict(Counter(c['classification'] for c in classifications)),
+            'missing_bars': missing,
+            'comparison_scope': ('partial_missing_bar' if missing else 'complete'),
+            'comparison_complete': not missing,
+            'expanded_measure_count': n,
+            'transpose_mode': transpose_mode,
+            'pairing': pairing_state,
+            'same_compositional_intent': 'not_established'}
 
 
 def _boundary_tick(value):
@@ -597,7 +800,7 @@ def formal_boundary_alignment(span_ticks, boundaries):
             'at_end': at_end, 'inside_ticks': inside}
 
 
-def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=()):
+def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=(),paired_windows=None):
     result=[]
     boundaries=declared_formal_boundaries(score,formal_boundaries)
     lookup={s['direction_index']:s for s in symbols}
@@ -742,8 +945,42 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_bo
     for a in blues:
         for b in blues:
             if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
-                result.append(dict(compare_blues_windows(a,b),part=a['part'],staff=a['staff'],
-                                   source=source))
+                result.append(dict(compare_blues_windows(
+                    a,b,pairing={'pairing_mode':'adjacent_same_work'}),
+                    part=a['part'],staff=a['staff'],source=source))
+    # Independent sources never enter a same-work context: their pairing is
+    # a declared, revisable caller input (``paired_windows``), never a
+    # title, transpose or engine match.  Each pair is consumed once; a
+    # missing bar on either side yields a named partial comparison.
+    if paired_windows:
+        seen_pairs=set()
+        for pair in paired_windows:
+            if not isinstance(pair,dict):continue
+            key=(pair.get('pairing_id'),pair.get('first'),pair.get('second'))
+            if key in seen_pairs:continue
+            seen_pairs.add(key)
+            wa=next((r for r in result if r['kind']==pair.get('first') and
+                     r.get('measure_indices')==pair.get('first_measure_indices')),None)
+            wb=next((r for r in result if r['kind']==pair.get('second') and
+                     r.get('measure_indices')==pair.get('second_measure_indices')),None)
+            if wa is None or wb is None:
+                result.append({'kind':'independent_paired_version_comparison',
+                    'pairing':_pairing_declaration(pair,True),
+                    'pairing_id':pair.get('pairing_id'),
+                    'basis':pair.get('basis'),
+                    'first_window':pair.get('first'),
+                    'second_window':pair.get('second'),
+                    'status':'abstained_window_not_found',
+                    'comparison_scope':'partial_missing_bar',
+                    'comparison_complete':False,
+                    'expanded_measure_count':None,
+                    'same_compositional_intent':'not_established',
+                    'part':None,'staff':None,'source':source})
+                continue
+            result.append(dict(compare_blues_windows(
+                wa,wb,pairing=pair,transpose_mode=pair.get('transpose_mode')),
+                pairing_id=pair.get('pairing_id'),basis=pair.get('basis'),
+                part=None,staff=None,source=source))
     return result
 
 
@@ -819,7 +1056,16 @@ def summarize_jazz_idioms(rows):
                            'blue_note_intonation_verdict':'not_established'})}
         if r['kind']=='blues_grid_variant_comparison':
             return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
-                    'second_measure_indices','unchanged_bar_count','changed_bars')}
+                    'second_measure_indices','unchanged_bar_count','changed_bars')} | {
+                    'tonic_displacement_pc':r.get('tonic_displacement_pc'),
+                    'bar_classifications':r.get('bar_classifications',[]),
+                    'counts':r.get('counts',{}),
+                    'missing_bars':r.get('missing_bars',[]),
+                    'comparison_scope':r.get('comparison_scope','complete'),
+                    'comparison_complete':r.get('comparison_complete',True),
+                    'pairing':r.get('pairing',{'status':'not_declared','pairing_mode':None,
+                        'identity_basis':'not_established'}),
+                    'same_compositional_intent':r.get('same_compositional_intent','not_established')}
         witnesses=r.get('route_witnesses') or []
         return {k:r[k] for k in ('kind','target_pc','dominant_route','span_ticks')} | {
             'dominant_route_name':r.get('dominant_route_name'),
@@ -833,7 +1079,8 @@ def summarize_jazz_idioms(rows):
             'submediant_label':r.get('submediant_label'),
             'preceding_route':r.get('preceding_route'),'preceding_route_name':r.get('preceding_route_name'),
             'preparation_quality':r.get('preparation_quality'),
-            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
+            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length'),
+            'tail_family':r.get('tail_family'),'repeat_performed':r.get('repeat_performed')}
     # Distinct-attack counting across competing windows: occurrences repeat
     # whenever sliding/overlapping candidates share a span, so only the
     # deduplicated (note_id, direction_index) union counts as observations,
