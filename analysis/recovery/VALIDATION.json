@@ -3474,5 +3474,908 @@
         }
       }
     ]
+  },
+  {
+    "request": "analysis/validation/requests/architecture-a08-audio.json",
+    "executed_commit": "d552244c7289f36da79a3bf96c7fd7def2bb2e9b",
+    "cases": [
+      {
+        "id": "existing-clarinet-audio",
+        "args": [
+          "audio-study",
+          "docs/courses/udem/MUS-3322X/attaque-courte-longue.mp3",
+          "--spec",
+          "analysis/validation/projections/a08-existing-clarinet-audio.json"
+        ],
+        "exit_code": 0,
+        "report_sha256": "cc46cc05925813dfa2b1aa2605c97571b765f5804c6dc9ed6f913c2be0e422ed",
+        "observations": {
+          "windows.short_attack_sustain.spectral_model.microtonal_tuning.summary": [
+            {
+              "partial_id": "1",
+              "observed_frequency_hz": 219.82873107899778,
+              "ideal_ratio": "1",
+              "harmonic_residual_cents": 0.0,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482820999217893
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482820999217893
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482820999217893
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482820999217893
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "2",
+              "observed_frequency_hz": 439.6575336343288,
+              "ideal_ratio": "2",
+              "harmonic_residual_cents": 0.00028145149876540913,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.3480006484228986
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.3480006484228986
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.3480006484228986
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.3480006484228986
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "3",
+              "observed_frequency_hz": 659.4859412500879,
+              "ideal_ratio": "3",
+              "harmonic_residual_cents": -0.0006614973876496285,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060572680780751
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060572680780751
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060572680780751
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060572680780751
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "4",
+              "observed_frequency_hz": 879.3142673056145,
+              "ideal_ratio": "4",
+              "harmonic_residual_cents": -0.001293551522907203,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3495756514448658
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3495756514448658
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3495756514448658
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3495756514448658
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "5",
+              "observed_frequency_hz": 1099.142844153713,
+              "ideal_ratio": "5",
+              "harmonic_residual_cents": -0.0012777665869163903,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "85",
+                      "residual_cents": -15.035846001673917
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "85",
+                      "residual_cents": -15.035846001673917
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "85",
+                      "residual_cents": -15.035846001673917
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "509/6",
+                      "residual_cents": 1.6308206649925978
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "6",
+              "observed_frequency_hz": 1318.9718733504367,
+              "ideal_ratio": "6",
+              "harmonic_residual_cents": -0.0006735069991611048,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.6060452584665654
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.6060452584665654
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.606045258466338
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.606045258466338
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "7",
+              "observed_frequency_hz": 1538.8000617492576,
+              "ideal_ratio": "7",
+              "harmonic_residual_cents": -0.0011878364052960722,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "91",
+                      "residual_cents": -32.523563467202166
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "181/2",
+                      "residual_cents": 17.476436532797834
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "272/3",
+                      "residual_cents": 0.8097698661308641
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "272/3",
+                      "residual_cents": 0.8097698661308641
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "8",
+              "observed_frequency_hz": 1758.6285941579995,
+              "ideal_ratio": "8",
+              "harmonic_residual_cents": -0.0012349323247332967,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.3495170322466947
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.3495170322466947
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.3495170322466947
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.3495170322466947
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "9",
+              "observed_frequency_hz": 1978.4573379668618,
+              "ideal_ratio": "9",
+              "harmonic_residual_cents": -0.0010865784073345772,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.56063305244561
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.56063305244561
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.56063305244561
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.56063305244561
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "10",
+              "observed_frequency_hz": 2198.2855383057185,
+              "ideal_ratio": "10",
+              "harmonic_residual_cents": -0.0013958986720187473,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "97",
+                      "residual_cents": -15.03596413375908
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "97",
+                      "residual_cents": -15.03596413375908
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "97",
+                      "residual_cents": -15.03596413375908
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "581/6",
+                      "residual_cents": 1.630702532907435
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "windows.long_attack_sustain.spectral_model.microtonal_tuning.summary": [
+            {
+              "partial_id": "1",
+              "observed_frequency_hz": 219.8287311669776,
+              "ideal_ratio": "1",
+              "harmonic_residual_cents": 0.0,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482814070475797
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482814070475797
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482814070475797
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "57",
+                      "residual_cents": -1.3482814070475797
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "2",
+              "observed_frequency_hz": 439.6570483442515,
+              "ideal_ratio": "2",
+              "harmonic_residual_cents": -0.0016301631835088843,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.349911570231092
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.349911570231092
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.349911570231092
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "69",
+                      "residual_cents": -1.349911570231092
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "3",
+              "observed_frequency_hz": 659.4859274633975,
+              "ideal_ratio": "3",
+              "harmonic_residual_cents": -0.0006983820691040041,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060210762707356
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060210762707356
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060210762707356
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "76",
+                      "residual_cents": 0.6060210762707356
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "4",
+              "observed_frequency_hz": 879.3142117352014,
+              "ideal_ratio": "4",
+              "harmonic_residual_cents": -0.0014036539655041052,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3496850610129059
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3496850610129059
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3496850610129059
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "81",
+                      "residual_cents": -1.3496850610129059
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "5",
+              "observed_frequency_hz": 1099.1428940652856,
+              "ideal_ratio": "5",
+              "harmonic_residual_cents": -0.001199844918543363,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "85",
+                      "residual_cents": -15.035767387131273
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "85",
+                      "residual_cents": -15.035767387131273
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "85",
+                      "residual_cents": -15.035767387131273
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "509/6",
+                      "residual_cents": 1.6308992795352424
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "6",
+              "observed_frequency_hz": 1318.9725390386802,
+              "ideal_ratio": "6",
+              "harmonic_residual_cents": 0.0001995578507983931,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.606919016190659
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.606919016190659
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.6069190161904316
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "88",
+                      "residual_cents": 0.6069190161904316
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "7",
+              "observed_frequency_hz": 1538.7998574933251,
+              "ideal_ratio": "7",
+              "harmonic_residual_cents": -0.0014183283660864324,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "91",
+                      "residual_cents": -32.523793266288976
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "181/2",
+                      "residual_cents": 17.476206733711024
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "272/3",
+                      "residual_cents": 0.809540067044054
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "272/3",
+                      "residual_cents": 0.809540067044054
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "8",
+              "observed_frequency_hz": 1758.6288024792073,
+              "ideal_ratio": "8",
+              "harmonic_residual_cents": -0.001030549068677117,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.349311956116253
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.349311956116253
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.349311956116253
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "93",
+                      "residual_cents": -1.349311956116253
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "9",
+              "observed_frequency_hz": 1978.4570621621335,
+              "ideal_ratio": "9",
+              "harmonic_residual_cents": -0.0013286121284828045,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.5603917115986405
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.5603917115986405
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.5603917115986405
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "95",
+                      "residual_cents": 2.5603917115986405
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "partial_id": "10",
+              "observed_frequency_hz": 2198.28682415087,
+              "ideal_ratio": "10",
+              "harmonic_residual_cents": -0.0003839395418636675,
+              "grids": [
+                {
+                  "divisions": 12,
+                  "nearest": [
+                    {
+                      "target": "97",
+                      "residual_cents": -15.034951481754888
+                    }
+                  ]
+                },
+                {
+                  "divisions": 24,
+                  "nearest": [
+                    {
+                      "target": "97",
+                      "residual_cents": -15.034951481754888
+                    }
+                  ]
+                },
+                {
+                  "divisions": 36,
+                  "nearest": [
+                    {
+                      "target": "97",
+                      "residual_cents": -15.034951481754888
+                    }
+                  ]
+                },
+                {
+                  "divisions": 72,
+                  "nearest": [
+                    {
+                      "target": "581/6",
+                      "residual_cents": 1.6317151849116271
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

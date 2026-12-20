@@ -27,3 +27,9 @@ Les projections temporaires n'ajoutent ni ne déplacent d'événement musical. E
 La requête audio directe est conservée séparément dans `analysis/validation/requests/architecture-a08-audio.json` pour une exécution dans un environnement disposant du décodeur. Le précédent run en échec reste lié ci-dessus. La requête principale conserve les deux parcours exécutables ; aucun workflow ni corpus n'est modifié.
 
 **Clôture A08.a :** représentation fractionnaire et systèmes explicites de coordonnées, relations et projections opérationnelles. **A08.b :** 90 % ; branchements écrits, MIDI et mesures documentées vérifiés ; le dernier parcours direct sur signal reste à démontrer. Pas de certification de systèmes culturels, de perception ou de synthèse instrumentale.
+
+## Reprise du parcours audio — 20 décembre 2026
+
+Le blocage FFmpeg/FFprobe décrit dans les runs historiques ci-dessus est levé dans l’environnement de consolidation. La requête `architecture-a08-audio` a été exécutée sur le MP3 pédagogique existant `docs/courses/udem/MUS-3322X/attaque-courte-longue.mp3`, depuis la base consolidée `d552244c`. Le décodage réussit ; les fenêtres courte et longue exposent respectivement sept et dix partiels avec leurs fréquences, rapports harmoniques et écarts aux grilles 12/24/36/72. La fondamentale mesurée est proche de 219,829 Hz ; les mesures et empreintes sont dans [la trace de consolidation](../recovery/VALIDATION.json).
+
+Cette exécution établit le fonctionnement du parcours direct sur ce support pédagogique. Elle ne prouve ni une pratique microtonale native, ni une interprétation culturelle, ni la validité perceptive d’un accordage. Les pourcentages et blocages précédents restent des observations historiques ; le [suivi courant](../../AVANCEMENT.md) décrit l’avancement consolidé sans les transformer en score global.
