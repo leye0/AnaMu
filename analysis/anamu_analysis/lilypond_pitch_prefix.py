@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 import re
 from .pitch_coordinates import STEPS,NATURAL,pitch_coordinates
-from .instrument_transposition import transposition,pitch_projection_evidence
+from .instrument_transposition import transposition,pitch_projection_evidence,confront_part_register
 
 
 PITCH=r"([a-g])(isis|eses|is|es|as|s)?([',]*)"
@@ -111,7 +111,7 @@ def read_prefix(path,variable,count):
     return {"sha256":hashlib.sha256(raw).hexdigest(),"variable":variable,"notes":notes,"end":t}
 
 
-def analyze_transposition_prefix(declaration,source,voices,midi,track, *, chromatic_only=False):
+def analyze_transposition_prefix(declaration,source,voices,midi,track, *, chromatic_only=False, instrument_key=None):
     from .midi_io import read_midi
     if not voices or any(n<=0 or n>64 for _,n in voices):raise ValueError("Bounded positive prefix counts required")
     meta=read_declaration(declaration,[v for v,_ in voices])
@@ -138,7 +138,7 @@ def analyze_transposition_prefix(declaration,source,voices,midi,track, *, chroma
             actual[t,n["midi_key"]]+=1
             observed.append({"id":n["id"],"quarter_onset":str(t),"key":n["midi_key"]})
     def count(a,b):return sum((a&b).values())
-    return {"declaration":meta,"source_path":str(source),"source_sha256":prefixes[0]["sha256"],
+    result={"declaration":meta,"source_path":str(source),"source_sha256":prefixes[0]["sha256"],
             "selected_voices":[v for v,_ in voices],"midi_sha256":m["sha256"],"midi_track":m["tracks"][track],
             "quarter_span":["0",str(end)],"written_projections":rows,"observed_midi":observed,
             "effective_relation":relation,"projection_mode":"chromatic_only" if chromatic_only else "literal_declaration",
@@ -151,3 +151,11 @@ def analyze_transposition_prefix(declaration,source,voices,midi,track, *, chroma
                        "written_keys":[row["written_pitch"]["key"] for row in rows],
                        "concert_keys":[row["projection"]["concert_pitch"]["key"] for row in rows]},
             "contract":"Declared source variable prefixes and selected MIDI track, literal quarter-date/key multisets. No full LilyPond parser, include execution, staff assignment, duration or physical-instrument validation."}
+    if instrument_key is not None:
+        # Explicitly declared documented key only (c05-ranges): confront the
+        # written pitches of the selected prefixes against the documented
+        # written register, through the same declared relation used above.
+        # Nothing is inferred from label, track or MIDI program.
+        confrontation_notes=[{"note_id":row["id"],"written_pitch":row["written_pitch"]} for row in rows]
+        result["register_confrontation"]=confront_part_register(confrontation_notes,instrument_key,relation)
+    return result
