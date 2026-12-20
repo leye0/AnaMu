@@ -5954,7 +5954,7 @@
         "Encodage à côté des neuf gabarits génériques, ni renommés ni remplacés ; les lectures génériques conservent catalogue_identity not_established sur le lot historique (45→63 lectures, 18→33 rapprochements rejoués).",
         "Seuls les schémas traduisibles en degrés simples sans invention sont encodés ; un pattern ne dépasse pas six positions et n'est lu que sur une arrivée tonique réalisée (les figures du catalogue se terminent sur I).",
         "Les divergences figure/étiquette sont consignées motif par motif dans BEAUDET_MOTIFS et dans analysis/examples/h34-catalogue-motifs-execution.md ; aucune variante n'est électée quand la source en donne deux.",
-        "Les combinaisons de motifs (melange.htm) et la classification des douze types de marche sont vérifiées à la source mais non encodées : pas de schéma de degrés pour les combinaisons, et les types de marche exigent une géométrie modèle/reproduction au-delà des candidates plurisonores existantes."
+        "Les combinaisons de motifs (melange.htm) et la classification des douze types de marche comme types nommés de Beaudet restent non établies : pas de schéma de degrés pour les combinaisons, et les candidates diatoniques génériques (harmony.multi_sonority_sequence, base diatonic_degree_displacement) ne portent aucun nom de type de Beaudet."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -5972,7 +5972,7 @@
     {
       "id": "harmony.multi_sonority_sequence",
       "name": "Modèle et reproduction transposée de plusieurs sonorités",
-      "definition": "Une marche harmonique candidate répète un modèle de plusieurs sonorités à un autre palier, à distinguer du parallélisme d'une seule sonorité et d'une simple chaîne de quintes. Les intervalles de déplacement, les collections relatives et la symétrie des dates d'attaque documentent plusieurs dimensions distinctes.",
+      "definition": "Une marche harmonique candidate répète un modèle de plusieurs sonorités à un autre palier, à distinguer du parallélisme d'une seule sonorité et d'une simple chaîne de quintes. La reproduction peut être chromatique exacte (mêmes collections relatives transposées au demi-ton près) ou diatonique : sous une tonique et un mode candidats déclarés, chaque degré du modèle est déplacé du même palier de ±1 degré de gamme, la qualité de chaque sonorité pouvant varier par position. Les intervalles de déplacement, les collections relatives, les degrés relatifs, les qualités par position et la symétrie des dates d'attaque documentent plusieurs dimensions distinctes.",
       "question": "Quel modèle de plusieurs sonorités est reproduit immédiatement, avec quel déplacement de basse et quelles invariances harmoniques et temporelles, et la chaîne peut-elle également recevoir une lecture de dominantes successives ?",
       "requires": [
         "midi"
@@ -5996,7 +5996,8 @@
       ],
       "limits": [
         "Modèle de 2 à 6 ancrages coattaqués et reproduction immédiate à déplacement chromatique non nul; classes et basse actives concordantes; collections relatives exactes, pas de voix inférées. La classe de basse n'est pas une fondamentale certifiée. Les modèles à seules quintes demandent symétrie rythmique initiale et diversité de forme ou une arête de septième de dominante vers la basse à la quinte. Les profils des reproductions et mouvements enregistrés sont exposés sans inférer une métrique ou une identité mélodique.",
-        "Témoin HR-216 : modèle E7–A7 puis D7–G7, compatible aussi avec une chaîne de dominantes. Aucun type de marche de Beaudet ni modulation établi; marches diatoniques à qualité variable, variations internes, structure tripartite et modèles à voix non coattaquées restent à approfondir."
+        "Témoin HR-216 : modèle E7–A7 puis D7–G7, compatible aussi avec une chaîne de dominantes. Aucun type de marche de Beaudet ni modulation établi.",
+        "Reproduction diatonique (chantier 34) : réutilise la primitive partagée degree_readings/diatonic_roles, sans table d'échelle parallèle. Sous chaque tonique candidate et une seule collection (majeure, mineure naturelle, harmonique ou mélodique ; les candidates concurrentes sont conservées séparément, aucun centre n'est imposé ni établi), la reproduction immédiate déplace chaque degré du même palier de ±1 degré de gamme, le modèle compte au moins deux sonorités distinctes en degrés, et la qualité (intervalles tertiaires relatifs, taille, collection) de chaque sonorité ainsi que son changement par position sont exposés. Le parallélisme d'une seule sonorité et une chaîne ordinaire de quintes à dominantes septièmes ne sont pas promus en marche diatonique; les modèles à seules quintes suivent la même garde que la voie chromatique. Ni modulation, ni identité de voix, ni type de marche de Beaudet ne sont déduits du déplacement diatonique."
       ],
       "detectors": [
         "jazz_voicing_context"
