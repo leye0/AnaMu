@@ -100,14 +100,33 @@ def spelling_contexts(frames,lookup):
                     for d in dominant_relation(frames[j],frames[j+1]):
                         if d['quality']=='seventh' and d['expected_target_pc']==h['target_pc'] and d['arrival_modes']:
                             witnesses.append({'from_frame':j,'to_frame':j+1,'relation':d})
-                h['later_compatible_dominant_arrivals']=witnesses
+                    h['later_compatible_dominant_arrivals']=witnesses
+            elif h['relation']=='common_tone_diminished_neighbor_candidate':
+                # Whole-collection neighbor pattern: no single anchor pc.
+                # Compatibility is the existence of a diminished7 spelling
+                # at this frame, not a certified root or function.
+                h=dict(h,spelled_shape_compatible=(None if shapes is None else
+                    any(s['shape']=='diminished7' for s in shapes)))
             candidates.append(h)
         if following:
+            enharmonic_roots=set()
             for h in augmented_sixth_relations(current,following,later):
                 if h['relation']=='german_sixth_preparation_candidate':
                     candidates.append(_annotate(h,shapes,('german_sixth',),h['enharmonic_dominant_root_pc']))
+                elif h['relation']=='enharmonic_dominant_seventh_reading':
+                    # Same keys, same root class as the german preparation:
+                    # keep both readings side by side. The enharmonic
+                    # equivalence alone certifies no spelling or function;
+                    # spelled_shape_compatible is checked against the
+                    # actually written dominant7 shape, separately from
+                    # the german_sixth shape above.
+                    enharmonic_roots.add(h['dominant_root_pc'])
+                    candidates.append(_annotate(h,shapes,
+                        ('dominant7','dominant7_without_fifth'),h['dominant_root_pc']))
             for h in dominant_relation(current,following):
-                if h['quality']=='seventh':
+                # A root already represented by its enharmonic reading at
+                # this frame is not duplicated as an ordinary dominant.
+                if h['quality']=='seventh' and h['dominant_root_pc'] not in enharmonic_roots:
                     candidates.append(_annotate(dict(h,relation='dominant_seventh_candidate'),shapes,
                         ('dominant7','dominant7_without_fifth'),h['dominant_root_pc']))
             for h in tritone_substitution(current,following):
