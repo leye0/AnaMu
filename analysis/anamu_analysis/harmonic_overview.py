@@ -23,13 +23,25 @@ support span already observed. Crossing a candidate boundary invalidates
 neither the partition nor the motif, and containment asserts no phrase
 function. Budget-blocked or otherwise unavailable contexts abstain
 explicitly, never as a silent zero.
+
+The conflict register (``harmonic_conflict_register``) is a read-only
+navigation over the proofs already above: competing centers at one arrival
+date, a regional destination outside a phrase partition's shared reference
+set, a declared/hierarchy arrival disjoint from the literal arrival at the
+same date (or a declared dominant destination without co-located written
+regional correspondence on the score route), and a memory destination whose
+chronology link is not concordant with the actual arrival. Every entry
+cites its source observation indices, bases, ticks and proof statuses; no
+center is elected, no proof is fused, and independence is declared
+``not_established`` whenever the source events overlap (never established
+from co-location alone).
 """
 from collections import defaultdict, Counter
 from bisect import bisect_left, bisect_right
 
 def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
     groups=defaultdict(list); formulas=[]; regions=[]; partitions=[]; rhythm=[]; blues_windows=[]
-    memory_queries=[]; motif_queries=[]
+    memory_queries=[]; motif_queries=[]; declared_queries=[]; partition_spans=[]
     def arrival(t,pc,mode,basis,index,span,**extra):
         if 0<=t<=end_tick:
             groups[t].append(dict(target_pc=pc,mode=mode,basis=basis,
@@ -63,6 +75,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
                     'closing':h['closing_reference_candidates'],'shared':h['shared_reference_candidates'],
                     'alternatives':[{'policies':a['policies'],'unit_count':len(a['units']),
                         'boundary_ticks':[b['tick'] for b in a['internal_boundaries']]} for a in h['alternatives']]})
+                partition_spans.append(o.get('span_ticks'))
         if k=='harmonic_rhythm_profile' and v.get('coordinate_system')==coordinates:
             rhythm.append({'observation_index':i,'policies':{p:{q:z for q,z in v[p].items() if q in (
                     'run_counts','supported_ticks','collection_changes','arrival_count','articulated_changes')} for p in ('literal','metric_projection')}})
@@ -78,6 +91,13 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
            (coordinates=='score_ticks' and k=='notated_motif_harmonic_context'):
             motif_queries.append({'observation_index':i,'kind':k,'observed':v,
                                   'candidates':o.get('candidate_interpretations') or []})
+        # Declared hierarchy destinations (score route) are collected read-only
+        # for the conflict register only: their tonal-region comparison
+        # already distinguishes linked destinations from explicitly
+        # uncorresponding ones, and neither state is re-decided here.
+        if coordinates=='score_ticks' and k=='declared_harmonic_hierarchy' and v.get('coordinate_system')==coordinates:
+            declared_queries.append({'observation_index':i,'observed':v,
+                                     'candidates':o.get('candidate_interpretations') or []})
         if coordinates=='score_ticks' and k=='declared_jazz_idioms':
             for a in o['candidate_interpretations']:
                 if a['kind']=='twelve_bar_blues_backbone_candidate':
@@ -387,6 +407,167 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
                     occurrences=occurrences,pairs=pair_links,comparisons=comparisons)
         motif_links.append(link)
     motif_status_counts=dict(Counter(m['status'] for m in motif_links))
+    # --- Conflict register (read-only navigation, no election/fusion) -------
+    # Entries cite the source observations, bases, ticks and proof statuses
+    # already computed above. Co-location is exact-tick, span-overlap, or the
+    # stated same-scope set comparison; agreement (concordant memory links,
+    # regional destinations inside the shared set, linked declared
+    # destinations) produces no entry. Independence is 'not_established'
+    # when source spans overlap or an observation serves both sides, and
+    # 'not_assessed' otherwise; it is never upgraded from co-location.
+    def _spans_overlap(a,b):
+        try:return a[0]<b[1] and b[0]<a[1]
+        except Exception:return False
+    def _independence(spans_a,obs_a,spans_b,obs_b):
+        if set(obs_a)&set(obs_b):return 'not_established'
+        if any(_spans_overlap(x,y) for x in spans_a if x for y in spans_b if y):
+            return 'not_established'
+        return 'not_assessed'
+    def _reading_proof(role,readings,status):
+        return {'role':role,'status':status,
+                'centers':[{'pc':a,'mode':b} for a,b in sorted({(x['target_pc'],x['mode']) for x in readings},key=lambda z:(z[0] is None,z[0],z[1] or ''))],
+                'bases':sorted({x['basis'] for x in readings}),
+                'observation_indices':sorted({x['observation_index'] for x in readings}),
+                'support_span_ticks':[x['support_span_ticks'] for x in readings]}
+    conflicts=[]
+    # A. Every date already signalled competing_targets becomes an entry
+    # listing, per center, its bases and source observation indices.
+    for entry in timeline:
+        if entry['status']!='competing_targets':continue
+        proofs=[]
+        for c in entry['center_candidates']:
+            reads=[x for x in entry['readings'] if (x['target_pc'],x['mode'])==(c['pc'],c['mode'])]
+            p=_reading_proof('center_candidate',reads,'competing_target_candidate')
+            p.update({'center':{'pc':c['pc'],'mode':c['mode']},
+                      'formula_indices':list(c['formula_indices']),
+                      'region_indices':list(c['region_indices'])})
+            proofs.append(p)
+        first_center=(entry['center_candidates'][0]['pc'],entry['center_candidates'][0]['mode'])
+        conflicts.append({'kind':'competing_centers_same_date','tick':entry['tick'],
+            'ticks':[entry['tick']],'status':'competing_targets','proofs':proofs,
+            'bases':sorted({x['basis'] for x in entry['readings']}),
+            'observation_indices':sorted({x['observation_index'] for x in entry['readings']}),
+            'independence':_independence(
+                [x['support_span_ticks'] for x in entry['readings'] if (x['target_pc'],x['mode'])==first_center],
+                [x['observation_index'] for x in entry['readings'] if (x['target_pc'],x['mode'])==first_center],
+                [x['support_span_ticks'] for x in entry['readings'] if (x['target_pc'],x['mode'])!=first_center],
+                [x['observation_index'] for x in entry['readings'] if (x['target_pc'],x['mode'])!=first_center]),
+            'elected_center':None,'resolution':'none_elected_or_fused'})
+    # B. Regional destination outside the shared (opening/closing) reference
+    # set of a co-localised phrase partition. The shared set is an
+    # intersection of reference candidates, not a global tonic claim.
+    region_basis=('written_tonal_installation_comparison' if coordinates=='score_ticks'
+                  else 'tonal_installation_comparison')
+    for pi,p in enumerate(partitions):
+        shared=[(c['pc'],c['mode']) for c in p.get('shared') or []]
+        if not shared:continue
+        pspan=partition_spans[pi] if pi<len(partition_spans) else None
+        for j,r in enumerate(regions):
+            dest=r.get('destination') or {}
+            dkey=(dest.get('pc'),dest.get('mode'))
+            if dkey in shared:continue
+            if pspan is not None and not _spans_overlap(r['support_span_ticks'],pspan):continue
+            conflicts.append({'kind':'regional_destination_vs_shared_phrase_reference',
+                'tick':(r.get('destination_ticks') or [None])[0],'ticks':list(r.get('destination_ticks') or []),
+                'status':'regional_destination_not_in_shared_reference_set',
+                'proofs':[
+                    {'role':'regional_destination','status':'regional_destination_candidate',
+                     'observation_index':r['observation_index'],'basis':region_basis,
+                     'center':dest,'reference_center':r.get('reference'),
+                     'reference_tick':r.get('reference_tick'),'destination_ticks':list(r.get('destination_ticks') or []),
+                     'support_span_ticks':r.get('support_span_ticks'),'continuation':r.get('continuation')},
+                    {'role':'shared_phrase_reference','status':'shared_reference_candidate',
+                     'observation_index':p['observation_index'],'basis':'harmonic_phrase_hierarchy_shared_reference',
+                     'centers':[{'pc':a,'mode':b} for a,b in shared],
+                     'opening_reference_candidates':p.get('opening'),'closing_reference_candidates':p.get('closing'),
+                     'span_ticks':pspan}],
+                'bases':[region_basis,'harmonic_phrase_hierarchy_shared_reference'],
+                'observation_indices':sorted({r['observation_index'],p['observation_index']}),
+                'independence':_independence([r.get('support_span_ticks')],[r['observation_index']],[pspan],[p['observation_index']]),
+                'elected_center':None,'resolution':'none_elected_or_fused'})
+    # C1. Declared/hierarchy arrival disjoint from the literal arrival at the
+    # same date (MIDI route; hierarchy:literal_* repeats the literal basis
+    # and agrees by construction, so it is not a declared counter-proof).
+    for entry in timeline:
+        literal=[x for x in entry['readings'] if x['basis']=='literal_cadential_shape']
+        declared=[x for x in entry['readings']
+                  if x['basis']=='declared_symbol_formula'
+                  or (x['basis'].startswith('hierarchy:') and x['basis']!='hierarchy:literal_cadential_shape')]
+        if not literal or not declared:continue
+        lcenters={(x['target_pc'],x['mode']) for x in literal}
+        dcenters={(x['target_pc'],x['mode']) for x in declared}
+        if lcenters&dcenters:continue
+        conflicts.append({'kind':'declared_head_vs_literal_arrival','tick':entry['tick'],
+            'ticks':[entry['tick']],'status':'disjoint_declared_and_literal_centers_same_date',
+            'proofs':[_reading_proof('literal_arrival',literal,'literal_arrival_candidate'),
+                      _reading_proof('declared_hierarchy_arrival',declared,'declared_arrival_candidate')],
+            'bases':sorted({x['basis'] for x in literal+declared}),
+            'observation_indices':sorted({x['observation_index'] for x in literal+declared}),
+            'independence':_independence([x['support_span_ticks'] for x in literal],
+                [x['observation_index'] for x in literal],[x['support_span_ticks'] for x in declared],
+                [x['observation_index'] for x in declared]),
+            'elected_center':None,'resolution':'none_elected_or_fused'})
+    # C2. Declared dominant destinations on the score route already declared
+    # without co-located written regional correspondence. The written side
+    # is the literal regional destination route; without-correspondence is
+    # a source status, never a refutation (preserved verbatim below).
+    for dq in declared_queries:
+        for cand in dq['candidates']:
+            comp=(cand or {}).get('tonal_region_comparison') or {}
+            for prow in comp.get('policies') or []:
+                for d in prow.get('destinations') or []:
+                    if d.get('status')!='without_correspondence':continue
+                    head=list(d.get('head_span_ticks') or [])
+                    conflicts.append({'kind':'declared_head_without_literal_regional_correspondence',
+                        'tick':head[0] if head else None,'ticks':head,
+                        'status':'declared_destination_without_correspondence',
+                        'proofs':[
+                            {'role':'declared_head','status':d.get('status'),'reason':d.get('reason'),
+                             'observation_index':dq['observation_index'],'basis':'declared_harmonic_hierarchy',
+                             'policy':prow.get('policy'),'policy_promoted':prow.get('promoted'),
+                             'target':{'pc':d.get('target_pc'),'mode':d.get('mode')},
+                             'head_quality':d.get('head_quality'),'head_span_ticks':head,
+                             'without_correspondence_is_refutation':d.get('without_correspondence_is_refutation')},
+                            {'role':'literal_written_region','status':'no_co_located_destination_same_target_mode_overlapping_both_declarations',
+                             'basis':'written_tonal_installation_comparison',
+                             'region_count':comp.get('region_count'),
+                             'convergence':comp.get('symbol_accompaniment_convergence'),
+                             'accompaniment_status':comp.get('accompaniment_status')}],
+                        'bases':['declared_harmonic_hierarchy','written_tonal_installation_comparison'],
+                        'observation_indices':[dq['observation_index']],
+                        'independence':_independence([head],[dq['observation_index']],
+                            [r.get('support_span_ticks') for r in regions],
+                            [r['observation_index'] for r in regions]),
+                        'elected_center':None,'resolution':'none_elected_or_fused'})
+    # D. Memory destinations whose chronology link is not concordant with
+    # the actual arrival (historical witnesses and retrospective actual
+    # alike; concordant links produce no entry).
+    for link in memory_links:
+        sides=[('historical_witness',w) for w in link['historical_witnesses']]
+        if link.get('retrospective_actual'):sides.append(('retrospective_actual',link['retrospective_actual']))
+        for role,w in sides:
+            if w['link']=='concordant_target_mode':continue
+            conflicts.append({'kind':'memory_target_vs_actual_arrival','tick':w.get('tick'),
+                'ticks':[w.get('tick')],'status':w['link'],'proofs':[
+                    {'role':'memory_destination','basis':'memory_harmonic_destination',
+                     'observation_index':link['observation_index'],'status':link['status'],
+                     'query_tick':link.get('query_tick'),'expected_target_pc':link.get('expected_target_pc'),
+                     'witness_role':role,'destination_tick':w.get('tick'),'destination_keys':w.get('keys'),
+                     'arrival_modes':w.get('arrival_modes'),'link':w['link'],
+                     'scopes':w.get('scopes') if role=='historical_witness' else None},
+                    {'role':'actual_arrival','basis':w.get('bases'),'status':w['link'],
+                     'tick':w.get('tick'),'arrival_index':w.get('arrival_index'),
+                     'region_indices_at_tick':w.get('region_indices_at_tick')}],
+                'bases':['memory_harmonic_destination']+list(w.get('bases') or []),
+                'observation_indices':[link['observation_index']],
+                'independence':('not_established' if w.get('arrival_index') is not None else 'not_assessed'),
+                'elected_center':None,'resolution':'none_elected_or_fused'})
+    conflict_register={'status':'conflicts_observed' if conflicts else 'no_conflict_observed',
+                       'conflict_count':len(conflicts),
+                       'conflict_kind_counts':dict(Counter(c['kind'] for c in conflicts)),
+                       'conflicts':conflicts,
+                       'independence':'not_established_when_source_events_overlap; never established from co-location alone',
+                       'resolution':'none_elected_or_fused'}
     return {'coordinate_system':coordinates,'ticks_per_quarter':ppq,'span_ticks':[0,end_tick],
             'status':'conditional_overview' if dates or formulas or rhythm or blues_windows or memory_links or motif_links else 'no_harmonic_evidence',
             'arrivals':timeline,'formulas':formulas,'region_comparisons':regions,
@@ -394,6 +575,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
             'memory_query_status_counts':memory_status_counts,
             'motif_pair_localizations':motif_links,
             'motif_query_status_counts':motif_status_counts,
+            'harmonic_conflict_register':conflict_register,
             'blues_windows':blues_windows,
             'partition_alternatives':partitions,'rhythm_evidence':rhythm,'navigation_scopes':scopes,
             'first_supported_arrival_tick':first['tick'] if first else None,
@@ -406,6 +588,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
                       'memory destination links are read-only co-locations: historical witnesses and retrospective destinations never create arrivals or votes',
                       'motif pair localisations are temporal co-locations only: crossing a candidate boundary invalidates neither partition nor motif, containment asserts no phrase function, and contrapuntal/arrival candidates are preserved references, never arrivals',
                       'budget-blocked (budget_exceeded) or unavailable (context_unavailable/no_motif_pair) motif contexts abstain explicitly, never as a silent zero',
+                      'harmonic conflict register is navigational only: entries cite co-located disagreements with their proof statuses, elect and fuse nothing, and declare independence not established whenever source events overlap; a without_correspondence declared destination is not a refutation',
                       'unresolved spans remain unassigned; no definitive global key']}
 
 def summarize_overview(r):
@@ -413,6 +596,8 @@ def summarize_overview(r):
     links=r.get('memory_destination_links') or []
     status_counts=dict(r.get('memory_query_status_counts') or Counter(m['status'] for m in links))
     motif_links=r.get('motif_pair_localizations') or []
+    conflict_register=r.get('harmonic_conflict_register') or {}
+    conflict_entries=conflict_register.get('conflicts') or []
     motif_counts=dict(r.get('motif_query_status_counts') or Counter(m['status'] for m in motif_links))
     motif_occs=[o for m in motif_links for o in m.get('occurrences') or []]
     motif_pairs=[p for m in motif_links for p in m.get('pairs') or []]
@@ -458,6 +643,10 @@ def summarize_overview(r):
         'motif_pairs_absent_region_count':pair_count('region_pair_status','absent_from_all_regions'),
         'motif_unavailable_slice_count':sum(o.get('unavailable_slice_count') or 0 for o in motif_occs),
         'motif_pair_examples':motif_pairs[:4],
+        'harmonic_conflict_register_status':conflict_register.get('status','not_reported_in_source_overview'),
+        'harmonic_conflict_count':conflict_register.get('conflict_count',len(conflict_entries)),
+        'harmonic_conflict_kind_counts':conflict_register.get('conflict_kind_counts') or dict(Counter(c['kind'] for c in conflict_entries)),
+        'harmonic_conflict_examples':conflict_entries[:4],
         'partition_count':sum(len(p['alternatives']) for p in r['partition_alternatives']),
         'rhythm_profile_count':len(r['rhythm_evidence']),
         'arrival_examples':[{'tick':a['tick'],'centers':a['center_candidates']} for a in arr[:4]],
