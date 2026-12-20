@@ -23,7 +23,9 @@ from anamu.harmony.augmented_midi import (
     analyze_midi_file,
     analyze_midi_notes,
     bass_view_for_window,
+    direct_witnesses_from_report,
     inventory_midi_arpeggios,
+    inventory_midi_direct_witnesses,
     observed_basses_from_slices,
 )
 
@@ -395,3 +397,54 @@ class TestArpegesAugmentes:
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+class TestTemoinDirectH11c:
+    """H11.c : fenêtre directe sur MIDI réel, ou absence documentée bornée."""
+
+    def test_muth251_toujours_differee_sans_directe(self) -> None:
+        report = analyze_midi_file(MUTH251_MID)
+        assert len(report.windows) == 1
+        assert report.window_onsets == (("0",),)
+        assert direct_witnesses_from_report(report) == []
+        for reading in report.windows[0].readings:
+            assert reading.direct == ()
+        assert sum(len(r.later) for r in report.windows[0].readings) == 1
+        assert json.loads(json.dumps(report.to_dict()))["window_onsets"] == [["0"]]
+
+    def test_inventaire_borne_liste_chaque_fichier_zero_inclus(self) -> None:
+        paths = [
+            MUTH251_MID,
+            REPO_ROOT / "docs" / "courses" / "berklee" / "ET-112" / "exemple.mid",
+        ]
+        inv = inventory_midi_direct_witnesses(paths)
+        assert inv["file_count"] == 2
+        assert inv["files_searched"] == [str(p) for p in paths]
+        assert [f["window_count"] for f in inv["files"]] == [1, 0]
+        assert inv["total_windows"] == 1
+        assert inv["total_direct_arrivals"] == 0
+        assert inv["has_direct_witness"] is False
+        assert inv["h11c_promoted"] is False
+        assert "aucun témoin direct" in inv["result"]
+        assert "H11.c non promue" in inv["result"]
+        json.dumps(inv, ensure_ascii=False)
+
+    def test_temoin_direct_reel_opera_cite_complet(self) -> None:
+        path = REPO_ROOT / "corpus/opera/items/handel-giulio-bddsesto/score.mid"
+        report = analyze_midi_file(path)
+        witnesses = direct_witnesses_from_report(report)
+        assert witnesses
+        w = witnesses[0]
+        assert w["path"] == str(path)
+        assert w["collection"] == [0, 4, 8]
+        assert w["attack_ticks"] == ["62400"]
+        assert w["basis"] == "direct_collection"
+        assert w["offset"] == 1
+        assert w["destination_root"] == 0
+        assert w["destination_mode"] == "major"
+        assert w["observed"] == [0, 4, 7]
+        inv = inventory_midi_direct_witnesses([path])
+        assert inv["has_direct_witness"] is True
+        assert inv["h11c_promoted"] is False
+        assert inv["files"][0]["window_count"] >= 1
+        assert inv["files"][0]["direct_arrival_count"] >= 1
+        json.dumps(inv, ensure_ascii=False)
