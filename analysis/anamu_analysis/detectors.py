@@ -84,7 +84,7 @@ from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
-from .bass_support_relations import persistent_bass_support
+from .bass_support_relations import persistent_bass_support, persistent_interior_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
@@ -680,6 +680,11 @@ def contrapuntal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual bass voice", "pedal harmonic function", "tonal center",
                     "acoustic sustain", "structural hierarchy"]))
+        for relation in persistent_interior_support(segment, notes):
+            result.append(finding("contrapuntal_context", "persistent_interior_support", ["harmony.persistent_bass_support"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["actual inner voice", "pedal harmonic function", "tonal center",
+                    "acoustic sustain or CC64 rendering", "structural hierarchy"]))
     source_lines, excluded = monophonic_source_lines(features)
     note_count = sum(len(ns) for ns in source_lines.values())
     if 2 <= len(source_lines) <= 32 and note_count <= 4096:
