@@ -9,9 +9,11 @@ from anamu.tonal.modulation import (
     ABSENT,
     ALIGNED,
     APPLIED_DOMINANT,
+    ARBITRATED,
     CHROMATIC_JUNCTION,
     COMMON_CHORD,
     CONFIRMED,
+    EPISTEMIC_STATUS,
     EXAMPLE_PROGRESSION,
     IMBRICATION,
     INCONCLUSIVE,
@@ -20,6 +22,7 @@ from anamu.tonal.modulation import (
     MODULATIONS_TYPED,
     MULTI_SCALE,
     NO_DATA,
+    NOT_ARBITRATED,
     PARTIAL,
     PARTIAL_PIVOT,
     PARTIALLY_TYPED,
@@ -35,12 +38,17 @@ from anamu.tonal.modulation import (
     UNMATCHED,
     UNTYPED,
     CenterConfirmation,
+    CenterFrameReading,
+    CenterReading,
     Confirmation,
     FormAlignment,
+    MultiPivotReading,
     align_form_boundaries,
     analyze_junction,
     analyze_modulation,
     analyze_pivot,
+    analyze_pivot_multi,
+    arbitration_label,
     confirm_center,
     example_report,
     junction_kind_label,
@@ -52,6 +60,7 @@ G_MAJOR = (7, "major")
 A_MINOR = (9, "natural_minor")
 C_MINOR = (0, "natural_minor")
 B_FLAT_MAJOR = (10, "major")
+D_MAJOR = (2, "major")
 
 
 def test_double_reading_am7_is_a_common_pivot():
@@ -495,3 +504,226 @@ def test_analyze_modulation_reports_undetermined_junctions():
     assert report.status in (MODULATIONS_TYPED, PARTIALLY_TYPED, UNTYPED, SINGLE_REGION)
     assert report.typed_junctions or report.undetermined_junctions or report.status == SINGLE_REGION
     assert isinstance(report.as_dict()["form_alignment"], dict)
+
+
+# --------------------------------------------------------------------------- #
+# Lectures doubles et imbrication à plus de deux centres (N > 2)
+# --------------------------------------------------------------------------- #
+
+
+def test_multi_pivot_three_centers_shows_observations_and_readings():
+    multi = analyze_pivot_multi("Am7", (C_MAJOR, G_MAJOR, A_MINOR))
+    assert isinstance(multi, MultiPivotReading)
+    assert multi.kind == COMMON_CHORD
+    assert multi.labels == ("vi7", "ii7", "i7")
+    assert multi.observed_in == ("C/major", "G/major", "A/natural_minor")
+    assert multi.n_centers == 3
+    assert multi.is_pivot
+    assert multi.arbitration == ARBITRATED
+    payload = multi.as_dict()
+    assert payload["observed_in"] == ["C/major", "G/major", "A/natural_minor"]
+    assert [c["label"] for c in payload["centers"]] == ["vi7", "ii7", "i7"]
+    assert all(c["observed"] for c in payload["centers"])
+
+
+def test_multi_pivot_preserves_pairwise_comparisons():
+    multi = analyze_pivot_multi("Am7", (C_MAJOR, G_MAJOR, A_MINOR))
+    assert len(multi.pairwise) == 3
+    pair = analyze_pivot("Am7", C_MAJOR, G_MAJOR)
+    assert pair.labels == ("vi7", "ii7")
+    kept = [
+        p
+        for p in multi.pairwise
+        if (p.source_center, p.target_center) == (C_MAJOR, G_MAJOR)
+    ]
+    assert len(kept) == 1
+    assert kept[0].kind == pair.kind and kept[0].labels == pair.labels
+    assert any(p.labels == ("vi7", "ii7") for p in multi.pairwise)
+    assert multi.pairwise[0].as_dict() == pair.as_dict()
+
+
+def test_multi_pivot_two_centers_exactly_matches_pairwise_kind():
+    cases = (
+        ("Am7", C_MAJOR, G_MAJOR, COMMON_CHORD),
+        ("D7", C_MAJOR, G_MAJOR, APPLIED_DOMINANT),
+        ("F", C_MAJOR, G_MAJOR, SOURCE_ONLY),
+        ("Bb", C_MAJOR, G_MAJOR, INDETERMINATE),
+        ("Bb", C_MAJOR, B_FLAT_MAJOR, ABRUPT_ENTRY),
+        ("C", C_MAJOR, C_MINOR, PARTIAL_PIVOT),
+    )
+    for symbol, source, target, expected in cases:
+        pair = analyze_pivot(symbol, source, target)
+        multi = analyze_pivot_multi(symbol, (source, target))
+        assert pair.kind == expected
+        assert multi.kind == pair.kind
+        assert multi.labels == pair.labels
+        assert multi.arbitration is None
+        assert len(multi.pairwise) == 1
+        assert multi.pairwise[0].as_dict() == pair.as_dict()
+
+
+def test_multi_pivot_via_analyze_pivot_extra_centers():
+    pair = analyze_pivot("Am7", C_MAJOR, G_MAJOR)
+    assert isinstance(pair, MultiPivotReading) is False
+    multi = analyze_pivot("Am7", C_MAJOR, G_MAJOR, A_MINOR)
+    assert isinstance(multi, MultiPivotReading)
+    assert multi.kind == COMMON_CHORD
+    assert multi.observed_in == ("C/major", "G/major", "A/natural_minor")
+
+
+def test_multi_pivot_non_arbitrated_when_centers_compete():
+    multi = analyze_pivot_multi("D7", (C_MAJOR, G_MAJOR, D_MAJOR))
+    assert multi.kind == INDETERMINATE
+    assert multi.arbitration == NOT_ARBITRATED
+    assert multi.observed_in == ("G/major",)
+    kinds = {p.kind for p in multi.pairwise}
+    assert APPLIED_DOMINANT in kinds and PARTIAL_PIVOT in kinds
+    assert len(multi.pairwise) == 3
+    assert "non départagé" in arbitration_label(NOT_ARBITRATED)
+    assert multi.as_dict()["arbitration"] == NOT_ARBITRATED
+    assert any("pairwise" in item for item in multi.evidence)
+
+
+def test_multi_pivot_keeps_source_only_when_rivals_are_neutral():
+    # F n'appartient qu'à do : les paires sans lecture exploitable ne
+    # concurrencent pas et ne fabriquent pas un verdict indéterminé.
+    multi = analyze_pivot_multi("F", (C_MAJOR, G_MAJOR, D_MAJOR))
+    assert multi.kind == SOURCE_ONLY
+    assert multi.arbitration == ARBITRATED
+    assert multi.observed_in == ("C/major",)
+
+
+def test_multi_pivot_requires_at_least_two_centers():
+    with pytest.raises(ValueError):
+        analyze_pivot_multi("Am7", (C_MAJOR,))
+
+
+def test_junction_three_centers_lists_candidates_per_center():
+    chords = ["C", "F", "Am7", "D7", "G", "D7", "G"]
+    junction = analyze_junction(
+        chords, 3, C_MAJOR, G_MAJOR, span=4, extra_centers=(A_MINOR,)
+    )
+    assert junction.kind == IMBRICATION
+    assert junction.arbitration == ARBITRATED
+    assert junction.pivot is not None and junction.pivot.labels == ("vi7", "ii7")
+    assert junction.extra_centers == (A_MINOR,)
+    assert junction.concerned_centers == ("C/major", "G/major", "A/natural_minor")
+    by_center = dict(junction.candidates_by_center)
+    assert set(by_center) == {"C/major", "G/major", "A/natural_minor"}
+    assert all(items for items in by_center.values())
+    assert all(
+        isinstance(item, CenterFrameReading) for items in by_center.values() for item in items
+    )
+    payload = junction.as_dict()
+    assert payload["arbitration"] == ARBITRATED
+    assert "concordance" in payload["arbitration_label"]
+    assert len(payload["center_candidates"]) == sum(len(v) for v in by_center.values())
+    assert any(c.labels == ("vi7", "ii7") for c in junction.candidates)
+
+
+def test_junction_three_centers_non_arbitrated_when_priority_insufficient():
+    # D7 en zone : chromatique vers sol pour la paire do/sol, pivot partiel
+    # sol/ré pour la paire sol/ré — concurrence non départagée.
+    junction = analyze_junction(
+        ["C", "D7", "G"], 1, C_MAJOR, G_MAJOR, span=0, extra_centers=(D_MAJOR,)
+    )
+    assert junction.kind == UNDETERMINED_JUNCTION
+    assert junction.arbitration == NOT_ARBITRATED
+    assert junction.pivot is None and junction.junction_frame is None
+    assert any("concurrence non départagée" in item for item in junction.evidence)
+    assert any("jonction chromatique" in item for item in junction.evidence)
+    assert any("imbrication" in item for item in junction.evidence)
+    by_center = dict(junction.candidates_by_center)
+    assert set(by_center) == {"C/major", "G/major", "D/major"}
+    assert any(item.observed for item in by_center["G/major"])
+    payload = junction.as_dict()
+    assert payload["kind"] == UNDETERMINED_JUNCTION
+    assert payload["arbitration"] == NOT_ARBITRATED
+    assert "non départagé" in payload["arbitration_label"]
+
+
+def test_junction_multi_without_any_reading_stays_undetermined():
+    junction = analyze_junction(
+        ["C", "F", "Bb"], 2, C_MAJOR, G_MAJOR, span=0, extra_centers=(D_MAJOR,)
+    )
+    assert junction.kind == UNDETERMINED_JUNCTION
+    assert junction.arbitration is None
+    assert "aucune lecture double" in junction.evidence[0]
+    assert junction.center_candidates
+    assert dict(junction.candidates_by_center).keys() == {
+        "C/major",
+        "G/major",
+        "D/major",
+    }
+
+
+def test_junction_two_centers_unaffected_by_extension():
+    chords = ["C", "F", "Am7", "D7", "G"]
+    plain = analyze_junction(chords, 3, C_MAJOR, G_MAJOR)
+    empty = analyze_junction(chords, 3, C_MAJOR, G_MAJOR, extra_centers=())
+    assert empty.as_dict() == plain.as_dict()
+    assert plain.kind == IMBRICATION
+    assert plain.pivot is not None and plain.pivot.labels == ("vi7", "ii7")
+    assert plain.arbitration is None
+    assert plain.extra_centers == () and plain.center_candidates == ()
+
+
+def test_two_center_cases_keep_statuses_and_labels():
+    pivot = analyze_pivot("Am7", C_MAJOR, G_MAJOR)
+    assert pivot.kind == COMMON_CHORD and pivot.labels == ("vi7", "ii7")
+    assert pivot_kind_label(pivot.kind) == "pivot commun (imbrication)"
+    imbrication = analyze_junction(
+        ["C", "F", "Am7", "D7", "G", "D7", "G"], 3, C_MAJOR, G_MAJOR
+    )
+    assert imbrication.kind == IMBRICATION
+    assert imbrication.label == "imbrication (pivot commun)"
+    chromatic = analyze_junction(["C", "F", "D7", "G", "D7", "G"], 2, C_MAJOR, G_MAJOR)
+    assert chromatic.kind == CHROMATIC_JUNCTION
+    assert chromatic.label == "jonction chromatique"
+    juxtaposition = analyze_junction(
+        ["C", "F", "G", "C", "Bb", "Eb", "Bb"], 4, C_MAJOR, B_FLAT_MAJOR
+    )
+    assert juxtaposition.kind == JUXTAPOSITION
+    assert juxtaposition.label == "juxtaposition"
+
+
+def test_example_report_two_center_statuses_and_labels_unchanged():
+    report = example_report()
+    kinds = [j.kind for j in report.junctions]
+    labels = [j.label for j in report.junctions]
+    assert kinds == [IMBRICATION, CHROMATIC_JUNCTION, IMBRICATION]
+    assert labels == [
+        "imbrication (pivot commun)",
+        "jonction chromatique",
+        "imbrication (pivot commun)",
+    ]
+    assert any(c.labels == ("vi7", "ii7") for c in report.comparisons)
+    assert report.status == MODULATIONS_TYPED
+    for junction in report.junctions:
+        assert junction.extra_centers == ()
+        assert junction.center_candidates == ()
+        assert junction.arbitration is None
+
+
+def test_added_types_carry_explicit_epistemic_status():
+    assert EPISTEMIC_STATUS == "vocabulaire historique, non certifié"
+    assert "non certifié" in EPISTEMIC_STATUS
+    multi = analyze_pivot_multi("Am7", (C_MAJOR, G_MAJOR, A_MINOR))
+    assert multi.epistemic_status == EPISTEMIC_STATUS
+    assert multi.as_dict()["epistemic_status"] == EPISTEMIC_STATUS
+    center = multi.centers[0]
+    assert isinstance(center, CenterReading)
+    assert center.epistemic_status == EPISTEMIC_STATUS
+    assert center.as_dict()["epistemic_status"] == EPISTEMIC_STATUS
+    junction = analyze_junction(
+        ["C", "D7", "G"], 1, C_MAJOR, G_MAJOR, span=0, extra_centers=(D_MAJOR,)
+    )
+    payload = junction.as_dict()
+    assert payload["epistemic_status"] == EPISTEMIC_STATUS
+    assert isinstance(junction.center_candidates[0], CenterFrameReading)
+    assert junction.center_candidates[0].epistemic_status == EPISTEMIC_STATUS
+    for item in payload["center_candidates"]:
+        assert item["epistemic_status"] == EPISTEMIC_STATUS
+    assert "vocabulaire historique, non certifié" in arbitration_label(ARBITRATED)
+    assert "vocabulaire historique, non certifié" in arbitration_label(NOT_ARBITRATED)
+    assert "non certifié" in arbitration_label(NOT_ARBITRATED)
