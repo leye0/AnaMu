@@ -1541,6 +1541,18 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'exact tertian roles and compatible structural slots; substitutions do not replace observed notes',
         'triadic fifth motion requires reference support or chromaticity inside a reference window',
         'local arrivals can overlap and nest; no established center, phrase closure, or complete harmonic reduction']
+    boundary_limits = ['candidate-unit geometry on anchor indices only: shared anchor, nesting, overlap, contiguity or gap',
+        'expanded_start/minimal_dominant_start disagreements and nested arrivals matched against the sibling terminal arrival are confrontations, not resolutions',
+        'all concurrent readings preserved unmerged; pair budget explicit, truncation never a negative result',
+        'no established phrase boundary, global segmentation, center, cadence or harmonic reduction']
+    boundary_report = {'status':units.get('boundary_relation_status','not_computed'),
+        'boundary_relation_count':len(units.get('boundary_relations') or [])}
+    result.append(finding('jazz_voicing_context','candidate_boundary_scope',[],
+        boundary_report,[0,features['end_tick']],limits=boundary_limits))
+    for row in units.get('boundary_relations') or []:
+        result.append(finding('jazz_voicing_context','candidate_boundary_confrontation',
+            ['harmony.functional_unit_candidate'],row,row['span_ticks'],
+            candidates=[row],limits=boundary_limits))
     result.append(finding('jazz_voicing_context','functional_unit_scope',[],
         {k:v for k,v in units.items() if k!='relations'},[0,features['end_tick']],limits=unit_limits))
     for row in units['relations']:
