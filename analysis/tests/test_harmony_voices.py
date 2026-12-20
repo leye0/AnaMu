@@ -18,9 +18,20 @@ from __future__ import annotations
 
 import pytest
 
-from anamu.harmony.chords import parse_roman
+from anamu.harmony.chords import parse_roman, realize
 from anamu.harmony.pitch import Key
-from anamu.harmony.voices import Voicing, check_voice_leading, realize_pair, voicings_for
+from anamu.harmony.voices import (
+    ALTO_RANGE,
+    BASS_RANGE,
+    LOCKABLE_VOICES,
+    SOPRANO_RANGE,
+    TENOR_RANGE,
+    Voicing,
+    check_voice_leading,
+    diagnose_voicings,
+    realize_pair,
+    voicings_for,
+)
 
 KEY_C = Key.parse("C")
 I64_C = parse_roman("I6/4", KEY_C)
@@ -111,3 +122,109 @@ def test_suspension_resolue_dans_plusieurs_tonalites(tonic, mode):
     pairs = realize_pair(key, parse_roman("I6/4", key), parse_roman("V", key), limit=16)
     assert pairs
     assert all(pair.check.ok for pair in pairs)
+
+
+# --------------------------------------------------------------------------- #
+# Diagnostic des blocages : verrou / tessiture / alternatives closes
+# --------------------------------------------------------------------------- #
+
+
+def _assert_in_current_ranges(voicing) -> None:
+    assert SOPRANO_RANGE[0] <= voicing.soprano <= SOPRANO_RANGE[1]
+    assert ALTO_RANGE[0] <= voicing.alto <= ALTO_RANGE[1]
+    assert TENOR_RANGE[0] <= voicing.tenor <= TENOR_RANGE[1]
+    assert BASS_RANGE[0] <= voicing.bass <= BASS_RANGE[1]
+    assert voicing.soprano >= voicing.alto >= voicing.tenor >= voicing.bass
+
+
+def test_diagnostic_verrou_hors_tons_d_accord_nommes():
+    """73 (Do#) sur V en Do majeur : aucun ton de V ; cause nommant le verrou."""
+    roman_v = parse_roman("V", KEY_C)
+    diag = diagnose_voicings(roman_v, KEY_C, soprano=73)
+    assert diag.blocked
+    assert diag.strict == ()
+    assert voicings_for(roman_v, KEY_C, soprano=73) == ()  # contrat historique inchangé
+    assert any(
+        c.kind == "locked_pitch_not_in_chord"
+        and c.voice == "soprano"
+        and c.lock == 73
+        and "verrou soprano=73" in c.detail
+        and "V" in c.detail
+        for c in diag.causes
+    )
+    # alternative : verrou relâché signalé comme tel, jamais présentée comme stricte
+    released = [a for a in diag.alternatives if a.kind == "lock_released"]
+    assert released and all(a.lock_released for a in released)
+    for alt in diag.alternatives:
+        _assert_in_current_ranges(alt.voicing)
+        assert alt.voicing in voicings_for(
+            alt.roman, KEY_C, soprano=alt.voicing.soprano, limit=256
+        )
+        assert set(realize(alt.roman, KEY_C).pcs) <= set(alt.voicing.pcs)
+
+
+def test_diagnostic_tessiture_soprano_nommes():
+    """48 est un ton de I mais hors tessiture soprano 60..79 : cause de registre."""
+    roman_i = parse_roman("I", KEY_C)
+    diag = diagnose_voicings(roman_i, KEY_C, soprano=48)
+    assert diag.blocked
+    assert any(
+        c.kind == "range"
+        and c.voice == "soprano"
+        and "60..79" in c.detail
+        for c in diag.causes
+    )
+    assert diag.alternatives
+    assert all(a.lock_released for a in diag.alternatives)
+
+
+def test_diagnostic_espacement_avec_alternative_meme_verrou():
+    """79 (Sol) sur I : ton d'accord dans la tessiture, bloqué par l'espacement ;
+    I6 au même verrou 79 est une alternative close légitime."""
+    roman_i = parse_roman("I", KEY_C)
+    assert voicings_for(roman_i, KEY_C, soprano=79) == ()
+    diag = diagnose_voicings(roman_i, KEY_C, soprano=79)
+    assert diag.blocked
+    assert any(
+        c.kind == "spacing" and c.voice == "soprano" and c.lock == 79
+        for c in diag.causes
+    )
+    same = [a for a in diag.alternatives if a.kind == "same_lock"]
+    assert same
+    for alt in same:
+        assert not alt.lock_released
+        assert alt.voicing.soprano == 79  # même verrou respecté
+        _assert_in_current_ranges(alt.voicing)
+        assert alt.voicing in voicings_for(alt.roman, KEY_C, soprano=79, limit=256)
+
+
+def test_diagnostic_sans_blocage_sans_cause_ni_alternative():
+    """Demande réalisable : strict non vide, aucune cause ni alternative inventée."""
+    diag = diagnose_voicings(parse_roman("I", KEY_C), KEY_C, soprano=60)
+    assert not diag.blocked
+    assert diag.strict
+    assert diag.causes == ()
+    assert diag.alternatives == ()
+
+
+def test_diagnostic_couverture_ou_espacement_selon_chord_tone():
+    """Chaque ton d'accord verrouillé bloqué reçoit une cause nommée
+    (espacement ou couverture), jamais un silence."""
+    roman_v7 = parse_roman("V7", KEY_C)
+    tones = realize(roman_v7, KEY_C).pcs
+    blocked = [
+        p
+        for p in range(SOPRANO_RANGE[0], SOPRANO_RANGE[1] + 1)
+        if p % 12 in tones and not voicings_for(roman_v7, KEY_C, soprano=p, limit=1)
+    ]
+    assert blocked  # cas réels d'espacement/couverture en Do majeur
+    for pitch in blocked:
+        diag = diagnose_voicings(roman_v7, KEY_C, soprano=pitch)
+        assert diag.blocked
+        assert diag.causes
+        assert all(c.lock == pitch for c in diag.causes)
+        assert all(c.kind in {"spacing", "degree_coverage"} for c in diag.causes)
+
+
+def test_voix_verrouillables_et_registres_actuels():
+    assert LOCKABLE_VOICES == ("soprano", "alto", "tenor", "bass")
