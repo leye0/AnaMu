@@ -1,0 +1,390 @@
+"""Suivi des degrés variables dans les lignes ascendantes et descendantes.
+
+H08 — « suivre les degrés variables dans les lignes ascendantes et descendantes ».
+
+Une ligne mélodique est parcourue note à note ; pour chaque hauteur :
+
+- la **direction** par rapport à la note précédente (ascendante, descendante,
+  répétition) est observée, pas supposée ;
+- si la hauteur est un degré variable (6 ou 7, intervalle 8/9/10/11), son
+  **inflexion** est enregistrée ;
+- la compatibilité avec la convention classique du mineur mélodique est
+  rapportée : montée → sixte et sensible haussées, descente → sous-tonique et
+  sixte basse. Toute divergence est nommée, jamais corrigée.
+
+États distincts : ``follows_classical_convention``, ``diverges_from_classical_convention``,
+``no_variable_degrees``. Une ligne peut être expliquée par plusieurs formes :
+le suivi ne tranche pas, il rapporte les formes par segment et pour l'ensemble.
+
+Direction : avec octave explicite (``A3``, ``F#4``), la hauteur absolue décide ;
+sans octave, l'intervalle le plus court en classes de hauteur est utilisé —
+le triton est rapporté ascendant (limite documentée).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from enum import Enum
+
+from .collections import (
+    FORM_INTERVALS,
+    Inflection,
+    MinorError,
+    MinorForm,
+    Pitch,
+    degree_interval,
+    parse_pitch,
+)
+from .inflections import (
+    DegreeInflection,
+    InflectionObservation,
+    classify_variable_pitch,
+    forms_explaining,
+)
+
+__all__ = [
+    "ConventionState",
+    "Direction",
+    "LineAnalysis",
+    "LineSegment",
+    "LineStep",
+    "follow_variable_degrees",
+    "track_line",
+]
+
+_NOTE_RE = re.compile(r"^([A-Ga-g][#b♯♭xX]*)(-?\d+)?$")
+
+
+class Direction(str, Enum):
+    ASCENDING = "ascending"
+    DESCENDING = "descending"
+    REPEAT = "repeat"
+    ORIGIN = "origin"
+
+
+class ConventionState(str, Enum):
+    FOLLOWS = "follows_classical_convention"
+    DIVERGES = "diverges_from_classical_convention"
+    NO_VARIABLE_DEGREES = "no_variable_degrees"
+
+
+@dataclass(frozen=True, slots=True)
+class LineNote:
+    """Hauteur de ligne avec octave optionnel pour la direction absolue."""
+
+    pitch: Pitch
+    octave: int | None = None
+
+    @property
+    def height(self) -> int | None:
+        if self.octave is None:
+            return None
+        return self.pitch.pc + 12 * self.octave
+
+
+def parse_line_note(text: str) -> LineNote:
+    """``A``, ``F#``, ``Bb3``, ``C#4`` — graphie avec octave optionnel."""
+    raw = text.strip()
+    match = _NOTE_RE.match(raw)
+    if not match:
+        raise MinorError(f"hauteur de ligne illisible: {text!r}")
+    pitch = parse_pitch(match.group(1))
+    octave = int(match.group(2)) if match.group(2) is not None else None
+    return LineNote(pitch, octave)
+
+
+def _coerce_note(value: Pitch | LineNote | str) -> LineNote:
+    if isinstance(value, LineNote):
+        return value
+    if isinstance(value, Pitch):
+        return LineNote(value)
+    return parse_line_note(value)
+
+
+def _direction(source: LineNote, target: LineNote) -> tuple[Direction, int]:
+    """Direction et intervalle signé entre deux notes consécutives."""
+    if source.height is not None and target.height is not None:
+        delta = target.height - source.height
+        if delta > 0:
+            return Direction.ASCENDING, delta
+        if delta < 0:
+            return Direction.DESCENDING, delta
+        return Direction.REPEAT, 0
+    diff = (target.pitch.pc - source.pitch.pc) % 12
+    signed = diff - 12 if diff > 6 else diff
+    if signed > 0:
+        return Direction.ASCENDING, signed
+    if signed < 0:
+        return Direction.DESCENDING, signed
+    return Direction.REPEAT, 0
+
+
+@dataclass(frozen=True, slots=True)
+class LineStep:
+    """Une note de la ligne : direction, degré variable, formes compatibles."""
+
+    index: int
+    note: LineNote
+    direction: Direction
+    interval_from_tonic: int
+    variable: InflectionObservation | None
+    degree_in_form: dict[MinorForm, int | None]
+
+    @property
+    def pitch(self) -> Pitch:
+        return self.note.pitch
+
+    @property
+    def is_variable(self) -> bool:
+        return self.variable is not None
+
+    @property
+    def is_raised_sixth(self) -> bool:
+        return self.variable is not None and self.variable.is_raised_sixth
+
+    @property
+    def is_raised_seventh(self) -> bool:
+        return self.variable is not None and self.variable.is_raised_seventh
+
+
+@dataclass(frozen=True, slots=True)
+class LineSegment:
+    """Segment de direction constante (ascendant, descendant ou répétition)."""
+
+    direction: Direction
+    start: int
+    end: int  # inclus
+    steps: tuple[LineStep, ...]
+
+    @property
+    def variable_events(self) -> tuple[InflectionObservation, ...]:
+        return tuple(s.variable for s in self.steps if s.variable is not None)
+
+    @property
+    def is_ascending_run(self) -> bool:
+        return self.direction is Direction.ASCENDING
+
+    @property
+    def is_descending_run(self) -> bool:
+        return self.direction is Direction.DESCENDING
+
+
+#: Libellés de divergence par rapport à la convention classique du mélodique.
+DIVERGENCE_LABELS: dict[str, str] = {
+    "lowered_sixth_in_ascending_run": "lowered_sixth_in_ascending_run",
+    "lowered_seventh_in_ascending_run": "lowered_seventh_in_ascending_run",
+    "raised_sixth_in_descending_run": "raised_sixth_in_descending_run",
+    "raised_seventh_in_descending_run": "raised_seventh_in_descending_run",
+}
+
+
+def _divergence_for(event: InflectionObservation, direction: Direction) -> str | None:
+    """Nom de la divergence par rapport à la convention mélodique classique."""
+    if direction is Direction.ASCENDING:
+        if event.inflection.degree == 6 and event.inflection.inflection is Inflection.LOWERED:
+            return DIVERGENCE_LABELS["lowered_sixth_in_ascending_run"]
+        if event.inflection.degree == 7 and event.inflection.inflection is Inflection.LOWERED:
+            return DIVERGENCE_LABELS["lowered_seventh_in_ascending_run"]
+    if direction is Direction.DESCENDING:
+        if event.inflection.degree == 6 and event.inflection.inflection is Inflection.RAISED:
+            return DIVERGENCE_LABELS["raised_sixth_in_descending_run"]
+        if event.inflection.degree == 7 and event.inflection.inflection is Inflection.RAISED:
+            return DIVERGENCE_LABELS["raised_seventh_in_descending_run"]
+    return None
+
+
+@dataclass(frozen=True, slots=True)
+class LineAnalysis:
+    """Résultat du suivi note à note d'une ligne mineure."""
+
+    tonic: Pitch
+    steps: tuple[LineStep, ...]
+    segments: tuple[LineSegment, ...]
+    variable_events: tuple[InflectionObservation, ...]
+    divergences: tuple[str, ...]
+    convention: ConventionState
+    whole_line_forms: tuple[MinorForm, ...]
+    segment_forms: tuple[tuple[MinorForm, ...], ...]
+    is_classical_melodic: bool
+
+    @property
+    def raised_sixths(self) -> tuple[InflectionObservation, ...]:
+        return tuple(e for e in self.variable_events if e.is_raised_sixth)
+
+    @property
+    def raised_sevenths(self) -> tuple[InflectionObservation, ...]:
+        return tuple(e for e in self.variable_events if e.is_raised_seventh)
+
+    @property
+    def lowered_sixths(self) -> tuple[InflectionObservation, ...]:
+        return tuple(
+            e for e in self.variable_events if e.inflection == DegreeInflection(6, Inflection.LOWERED)
+        )
+
+    @property
+    def lowered_sevenths(self) -> tuple[InflectionObservation, ...]:
+        return tuple(
+            e for e in self.variable_events if e.inflection == DegreeInflection(7, Inflection.LOWERED)
+        )
+
+    def summary(self) -> dict[str, object]:
+        """Résumé sérialisable pour rapports et preuves."""
+        return {
+            "tonic": self.tonic.name,
+            "step_count": len(self.steps),
+            "variable_event_count": len(self.variable_events),
+            "raised_sixth_count": len(self.raised_sixths),
+            "raised_seventh_count": len(self.raised_sevenths),
+            "lowered_sixth_count": len(self.lowered_sixths),
+            "lowered_seventh_count": len(self.lowered_sevenths),
+            "convention": self.convention.value,
+            "divergences": list(self.divergences),
+            "whole_line_forms": [f.value for f in self.whole_line_forms],
+            "is_classical_melodic": self.is_classical_melodic,
+        }
+
+
+def _degrees_for_all_forms(tonic_pc: int, pc: int) -> dict[MinorForm, int | None]:
+    result: dict[MinorForm, int | None] = {}
+    for form, intervals in FORM_INTERVALS.items():
+        degree = None
+        for index, interval in enumerate(intervals):
+            if (tonic_pc + interval) % 12 == pc % 12:
+                degree = index + 1
+                break
+        result[form] = degree
+    return result
+
+
+def track_line(
+    notes: tuple[Pitch | LineNote | str, ...] | list[Pitch | LineNote | str],
+    tonic: Pitch | str,
+) -> LineAnalysis:
+    """Parcourt la ligne note à note et rapporte les degrés variables.
+
+    ``notes`` accepte des :class:`Pitch`, des :class:`LineNote` ou des graphies
+    (``"F#"``, ``"Bb3"``). La tonique sert de référence d'intervalle ; la forme
+    n'est pas imposée : les degrés sont calculés pour chaque forme candidate.
+    """
+    if not notes:
+        raise MinorError("ligne vide")
+    root = parse_pitch(tonic) if isinstance(tonic, str) else tonic
+    coerced = [_coerce_note(n) for n in notes]
+
+    steps: list[LineStep] = []
+    events: list[InflectionObservation] = []
+    divergences: list[str] = []
+    previous: LineNote | None = None
+    for index, note in enumerate(coerced):
+        if previous is None:
+            direction = Direction.ORIGIN
+        else:
+            direction, _ = _direction(previous, note)
+        interval = degree_interval(root, note.pitch)
+        variable = classify_variable_pitch(root, note.pitch, position=index)
+        if variable is not None:
+            events.append(variable)
+            label = _divergence_for(variable, direction)
+            if label is not None:
+                divergences.append(label)
+        degrees = _degrees_for_all_forms(root.pc, note.pitch.pc)
+        steps.append(
+            LineStep(
+                index=index,
+                note=note,
+                direction=direction,
+                interval_from_tonic=interval,
+                variable=variable,
+                degree_in_form=degrees,
+            )
+        )
+        previous = note
+
+    segments = _segment_steps(steps)
+    whole_forms = _forms_for_all_pitches(root.pc, coerced)
+    segment_forms = tuple(_forms_for_all_pitches(root.pc, [s.note for s in seg.steps]) for seg in segments)
+
+    if not events:
+        convention = ConventionState.NO_VARIABLE_DEGREES
+    elif divergences:
+        convention = ConventionState.DIVERGES
+    else:
+        convention = ConventionState.FOLLOWS
+
+    is_classical = _is_classical_melodic(steps, segments, events)
+
+    return LineAnalysis(
+        tonic=root,
+        steps=tuple(steps),
+        segments=segments,
+        variable_events=tuple(events),
+        divergences=tuple(divergences),
+        convention=convention,
+        whole_line_forms=whole_forms,
+        segment_forms=segment_forms,
+        is_classical_melodic=is_classical,
+    )
+
+
+def follow_variable_degrees(
+    notes: tuple[Pitch | LineNote | str, ...] | list[Pitch | LineNote | str],
+    tonic: Pitch | str,
+) -> tuple[InflectionObservation, ...]:
+    """Ne garde que les inflexions de degrés variables, dans l'ordre de la ligne."""
+    return track_line(notes, tonic).variable_events
+
+
+def _segment_steps(steps: list[LineStep]) -> tuple[LineSegment, ...]:
+    segments: list[LineSegment] = []
+    if not steps:
+        return ()
+    current_dir = steps[0].direction
+    start = 0
+    for index, step in enumerate(steps):
+        if step.direction is not current_dir:
+            segments.append(
+                LineSegment(direction=current_dir, start=start, end=index - 1, steps=tuple(steps[start:index]))
+            )
+            current_dir = step.direction
+            start = index
+    segments.append(
+        LineSegment(direction=current_dir, start=start, end=len(steps) - 1, steps=tuple(steps[start:]))
+    )
+    return tuple(segments)
+
+
+def _forms_for_all_pitches(tonic_pc: int, notes: list[LineNote]) -> tuple[MinorForm, ...]:
+    """Formes dont la collection contient toutes les hauteurs de la liste."""
+    pcs = {n.pitch.pc % 12 for n in notes}
+    matches = []
+    for form, intervals in FORM_INTERVALS.items():
+        scale_pcs = {(tonic_pc + interval) % 12 for interval in intervals}
+        if pcs <= scale_pcs:
+            matches.append(form)
+    return tuple(matches)
+
+
+def _is_classical_melodic(
+    steps: list[LineStep],
+    segments: tuple[LineSegment, ...],
+    events: list[InflectionObservation],
+) -> bool:
+    """La ligne suit-elle le mineur mélodique classique (montée/descente) ?
+
+    Vrai quand les segments ascendants n'utilisent que les inflexions du
+    mélodique ascendant (6 haussé, 7 haussée) et les segments descendants que
+    celles du mélodique descendant / naturel (b7, b6). Une ligne sans degrés
+    variables n'est pas « classique » : l'état est ``no_variable_degrees``.
+    """
+    if not events:
+        return False
+    for segment in segments:
+        for event in segment.variable_events:
+            if segment.is_ascending_run:
+                if event.inflection.inflection is Inflection.LOWERED:
+                    return False
+            elif segment.is_descending_run:
+                if event.inflection.inflection is Inflection.RAISED:
+                    return False
+    return True
