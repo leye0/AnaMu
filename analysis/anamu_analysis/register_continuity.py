@@ -10,6 +10,9 @@ def register_continuity(frames, templates, written_notes=(), horizon=8):
 
     Source-line octave motion, reciprocal exchange and written-rest relay are
     different observations. No structural voice is assigned to a pitch class.
+    An incoming written note attacking strictly before the outgoing note of
+    the same class has released is a distinct overlapping relay candidate;
+    the overlap is cited in ticks and never merged into one held note.
     """
     readings = defaultdict(list)
     for root in range(12):
@@ -19,7 +22,7 @@ def register_continuity(frames, templates, written_notes=(), horizon=8):
     rests = defaultdict(list)
     for n in written_notes:
         if n['kind']=='rest':rests[n['line']].append(n)
-    transfers=[]; exchanges=[]; redistributions=[]; relays=[]; exchange_options={}
+    transfers=[]; exchanges=[]; redistributions=[]; relays=[]; overlapping=[]; exchange_options={}; overlap_options={}
     counts=defaultdict(int)
     def valid(f):
         lines,ids=f.get('lines'),f.get('line_note_ids')
@@ -129,6 +132,61 @@ def register_continuity(frames, templates, written_notes=(), horizon=8):
         row['alternative_context_spans']=[{'span_ticks':x['span_ticks'],'interpretation':x['interpretation'],
             'stationary_background':x['stationary_background']} for x in options[1:]]
         (exchanges if row['interpretation']=='supported_harmonic_exchange_candidate' else redistributions).append(row)
+    if lookup:
+        for i,x in enumerate(frames):
+            if not valid(x):continue
+            for j in range(i+1,min(len(frames),i+horizon+1)):
+                y=frames[j]
+                if not valid(y):continue
+                run=frames[i:j+1];usable=[f for f in run if valid(f)]
+                clean=len(usable)==len(run) and all(p['span'][1]==q['span'][0] for p,q in zip(run,run[1:]))
+                for l in sorted(x['lines'].keys()-y['lines'].keys()):
+                    for m in sorted(y['lines'].keys()-x['lines'].keys()):
+                        a,b=evidence(x,l),evidence(y,m);u,v=lookup.get(a['id']),lookup.get(b['id'])
+                        if not u or not v or a['key']%12!=b['key']%12 or a['id']==b['id'] or not v.get('attack'):continue
+                        ticks=(u.get('onset_tick'),u.get('release_tick'),v.get('onset_tick'),v.get('release_tick'))
+                        if any(t is None for t in ticks):continue
+                        if not (u['onset_tick']<v['onset_tick']<u['release_tick']<=v['release_tick']):continue
+                        lo=max(u['onset_tick'],v['onset_tick']);hi=min(u['release_tick'],v['release_tick'])
+                        if lo>=hi:continue
+                        bad=False
+                        for f in usable:
+                            fs,fe=f['span']
+                            if fs<u['release_tick'] and u['onset_tick']<fe and f['line_note_ids'].get(l)!=a['id']:bad=True;break
+                            if fs<v['release_tick'] and v['onset_tick']<fe and f['line_note_ids'].get(m)!=b['id']:bad=True;break
+                        if bad:continue
+                        bg=background(usable,[l,m]);pc=a['key']%12
+                        unique=all(sum(k%12==pc for k in f['lines'].values())==1 for f in (x,y))
+                        held=any(z['same_event'] or z['same_written_tie_chain'] for z in bg)
+                        spelled=spelling(a,b);ctx=context(run) if clean else None
+                        supported=clean and unique and held and spelled is not False
+                        row={'relation':'written_overlapping_relay_candidate','events':[a,b],
+                            'span_ticks':[x['span'][0],y['span'][1]],
+                            'overlap_span_ticks':[lo,hi],'overlap_ticks':hi-lo,
+                            'incoming_onset_tick':v['onset_tick'],'outgoing_release_tick':u['release_tick'],
+                            'source_rest_after_id':rest_at(l,y),'target_rest_before_id':rest_at(m,x),
+                            'stationary_background':bg,'unique_pitch_class_at_endpoints':unique,'held_background':held,
+                            'run_contiguous_and_valid':clean,'spelled_octave_compatible':spelled,
+                            'different_parts':u['part']!=v['part'] if u.get('part') is not None and v.get('part') is not None else None,
+                            'outer_pitch_classes':[sorted({k%12 for k in f['keys']}) for f in (x,y)],
+                            'outer_readings':[readings.get(frozenset(k%12 for k in f['keys']),[]) for f in (x,y)],
+                            'harmonic_support':'same_exact_collection' if ctx else 'distinct_or_unclassified_collections',
+                            'structural_dependency':'not_established','single_held_note_inferred':False,
+                            'interpretation':'overlapping_relay_with_held_context' if supported else 'ambiguous_overlapping_relay_or_doubling'}
+                        overlap_options.setdefault((a['id'],b['id'],l,m),[]).append(row)
+        for options in overlap_options.values():
+            options.sort(key=lambda r:(r['interpretation']!='overlapping_relay_with_held_context',
+                -sum(z['same_event'] or z['same_written_tie_chain'] for z in r['stationary_background']),
+                r['span_ticks'][1]-r['span_ticks'][0],r['span_ticks']))
+            row=options[0]
+            if len(options)>1:
+                row['alternative_context_spans']=[{'span_ticks':z['span_ticks'],'interpretation':z['interpretation'],
+                    'stationary_background':z['stationary_background']} for z in options[1:]]
+            # Supported overlaps also join the written relay candidates counted
+            # by existing consumers; ambiguous ones stay redistributions.
+            if row['interpretation']=='overlapping_relay_with_held_context':
+                overlapping.append(row);relays.append(row)
+            else:redistributions.append(row)
     return {'register_transfers':transfers,'voice_exchanges':exchanges,'redistributions':redistributions,
-        'written_relay_candidates':relays,'counts':dict(counts),'horizon_frames':horizon,
+        'written_relay_candidates':relays,'written_overlapping_relay_candidates':overlapping,'counts':dict(counts),'horizon_frames':horizon,
         'structural_voice_identity':'not_established'}
