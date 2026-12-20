@@ -322,12 +322,12 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
 
 ## L. Repères de couverture et de décision (composition incrémentale autorisée)
 
-La décision du propriétaire du 14 décembre 2026 ([goal.md](../goal.md)) autorise la composition incrémentale : ces repères ne constituent plus des portes de phase. Aucun quota ni obligation d'expertise externe.
+La décision du propriétaire du 14 décembre 2026 ([goal.md](../goal.md)) autorise la composition incrémentale : ces repères ne constituent plus des portes de phase. L01–L04 restent des objectifs de couverture ouverts et évolutifs ; L05 enregistre une décision déjà prise, pas une case d’autorisation conditionnelle. Aucun quota ni obligation d'expertise externe.
 
-- L01 — Avoir exploité toute la matière musicale disponible et rendre visibles les lacunes de sources.
-- L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
-- L03 — Confronter l'analyse intégrée à des œuvres pertinentes, idéalement aussi à des passages nouveaux, lorsque les supports le permettent.
-- L04 — Expliquer brièvement ce qui est encore incertain, non représenté ou non réalisable et son impact musical.
+- [ ] L01 — Avoir exploité toute la matière musicale disponible et rendre visibles les lacunes de sources.
+- [ ] L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
+- [ ] L03 — Confronter l'analyse intégrée à des œuvres pertinentes, idéalement aussi à des passages nouveaux, lorsque les supports le permettent.
+- [ ] L04 — Expliquer brièvement ce qui est encore incertain, non représenté ou non réalisable et son impact musical.
 - L05 — Décision explicite prise le 14 décembre 2026 dans [goal.md](../goal.md) : autorisation de la composition incrémentale, sans condition de clôture analytique globale.
 
 Ces repères ne bloquent ni le développement des capacités analytiques et primitives communes ni la composition incrémentale. K12 reste une piste d'expertise, pas une porte préalable. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).

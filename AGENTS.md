@@ -1,5 +1,7 @@
 # AnaMu — consignes de travail
 
+AnaMu construit une **base unifiée de connaissances** issues des **programmes universitaires**, mobilisable pour analyser et composer avec les mêmes relations musicales.
+
 ## Base de reprise consolidée — 20 décembre 2026
 
 Lire [AVANCEMENT.md](AVANCEMENT.md) et le [bilan de reprise](analysis/recovery/README.md) avant de choisir une tâche. Les acquis D01–D13 sont dans [analysis/progress/HISTORIQUE.md](analysis/progress/HISTORIQUE.md) ; la collision de casse entre deux suivis racine a été supprimée. Réutiliser le moteur historique, les opérateurs récupérés, les contrats applicatifs et le stockage. Ne pas relancer une architecture générale, reconstruire le projet depuis un répertoire vide ni considérer les chantiers partiels comme inexistants. Les démonstrateurs explicitement marqués placeholders ne prouvent pas une opération musicale réelle.
