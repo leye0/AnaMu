@@ -13,13 +13,17 @@ FIELDS={
     'cadential_arrival':('candidate_tonic_pc','dominant_quality','mode','relation'),
     'tonal_installation':('continuation_evidence','reference_pc','destination_pc','reference_mode','destination_mode'),
     'composite_layer':('basis','kind','single_chord_model_status','has_layer_continuation'),
+    'persistent_support':('support_midi_key','support_type','support_event_count',
+                          'source_track','source_channel','register_role','other_collection_count'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
-       'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer'}
+       'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer',
+       'persistent_bass_support':'persistent_support','persistent_interior_support':'persistent_support'}
 DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context',
           'dominant_chain':'jazz_voicing_context','cadential_arrival':'cadential_context',
-          'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context'}
+          'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context',
+          'persistent_support':'contrapuntal_context'}
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -35,6 +39,35 @@ def _extract(o,index):
         return [dict(x,span_ticks=list(x['span_ticks']),
                      has_layer_continuation=bool(x.get('layer_continuation_candidates')),
                      observation_index=index) for x in o['candidate_interpretations']]
+    if kind=='persistent_support':
+        # One observation per persistent support. The bass and interior
+        # detectors name their key/count differently (bass_midi_key /
+        # bass_event_count vs support_midi_key / support_event_count) but
+        # share support_type and span_ticks; normalise only the fields the
+        # intent predicate may name. A bass support is the unique lowest
+        # key, hence register_role 'bass' by construction; an interior
+        # support keeps its per-phase relative ranks, collapsed to the sole
+        # distinct rank when uniform, else None (mixed). The observed
+        # relation/state and source partition ride along untouched: no
+        # pedal function is certified here either.
+        rows=[]
+        for x in o['candidate_interpretations']:
+            if o['kind']=='persistent_bass_support':
+                key,count,role=x.get('bass_midi_key'),x.get('bass_event_count'),'bass'
+                collections=len({tuple(s.get('upper_pitch_classes') or ())
+                                 for s in x.get('upper_sonorities') or ()
+                                 if s.get('upper_pitch_classes')})
+            else:
+                key,count=x.get('support_midi_key'),x.get('support_event_count')
+                roles={p.get('register_role') for p in x.get('phases') or ()}
+                role=roles.pop() if len(roles)==1 else None
+                collections=x.get('other_collection_count')
+            part=x.get('source_partition') or {}
+            rows.append(dict(x,span_ticks=list(x['span_ticks']),support_midi_key=key,
+                             support_event_count=count,register_role=role,
+                             source_track=part.get('track'),source_channel=part.get('channel'),
+                             other_collection_count=collections,observation_index=index))
+        return rows
     x=o['observed']
     if kind=='associated_ii':
         # Incoming applied preparation is evidence, not part of the ii onset.
@@ -103,6 +136,23 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                 raise ValueError('unknown composite single-chord model status')
             if 'has_layer_continuation' in match and type(match['has_layer_continuation']) is not bool:
                 raise ValueError('composite layer continuation must be boolean')
+        if kind=='persistent_support':
+            if match.get('support_type') not in (None,'one_key_event','contiguous_reattacks'):
+                raise ValueError('unknown persistent support type')
+            if 'support_midi_key' in match and (type(match['support_midi_key'])!=int
+                                                 or not 0<=match['support_midi_key']<=127):
+                raise ValueError('persistent support key must be integer 0-127')
+            if 'support_event_count' in match and (type(match['support_event_count'])!=int
+                                                    or match['support_event_count']<1):
+                raise ValueError('persistent support event count must be at least one')
+            if match.get('register_role') not in (None,'bass','inner','upper','shared_extreme'):
+                raise ValueError('unknown persistent support register role')
+            for key in ('source_track','source_channel'):
+                if key in match and (type(match[key])!=int or match[key]<0):
+                    raise ValueError('persistent support source partition must be non-negative integers')
+            if 'other_collection_count' in match and (type(match['other_collection_count'])!=int
+                                                       or match['other_collection_count']<2):
+                raise ValueError('persistent support other collection count must be at least two')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
