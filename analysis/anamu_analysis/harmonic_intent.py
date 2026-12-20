@@ -17,19 +17,27 @@ FIELDS={
                           'source_track','source_channel','register_role','other_collection_count'),
     'constant_structure':('stacking_regime','registered_shift_semitones','background_status'),
     'dominant_continuation':('root_pc','target_pc','outcome','evidence_status','functional_evidence_status'),
+    'metric_reduction':('support','level','window_index','in_coarsest_supported_partition',
+                        'repeated_registered_attack_pattern','stable_registered_bass',
+                        'pitch_classes','exact_reading','reading_count','lowest_interval',
+                        'collection_basis','collection_reading','collection_root_pc',
+                        'collection_template','irregular_root_pc','irregular_template',
+                        'irregular_mode','irregular_basis','irregular_registered_bass'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
        'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer',
        'persistent_bass_support':'persistent_support','persistent_interior_support':'persistent_support',
        'constant_layer_structure':'constant_structure',
-       'dominant_context_occurrence':'dominant_continuation'}
+       'dominant_context_occurrence':'dominant_continuation',
+       'metric_harmonic_reduction':'metric_reduction'}
 DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context',
           'dominant_chain':'jazz_voicing_context','cadential_arrival':'cadential_context',
           'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context',
           'persistent_support':'contrapuntal_context',
           'constant_structure':'jazz_voicing_context',
-          'dominant_continuation':'jazz_voicing_context'}
+          'dominant_continuation':'jazz_voicing_context',
+          'metric_reduction':'tonal_continuation'}
 _DOMINANT_OUTCOMES=('target_arrival','tritone_substitute_arrival_candidate',
                     'target_dominant_continuation','deceptive_shape_candidate',
                     'parallel_dominant_shape','other_observed_destination',
@@ -44,6 +52,15 @@ _DOMINANT_FUNCTIONAL_KEYS={'function_status','tonal_function_established','evide
                            'excluded_from_contrast_outcome_counts','prior_target_support',
                            'later_target_support','deceptive_mode_support','deferred_outcome',
                            'deferred_arrival_tick','substitute_target_modes','basis'}
+# H26 metric reduction: the detector's own vocabularies only. Support values
+# come from harmonic_reduction.observe(); templates from its CHORD_TEMPLATES.
+_METRIC_SUPPORTS=('literal_invariant_collection','repeated_registered_attack_projection','unresolved')
+_METRIC_TEMPLATES=('major_triad','minor_triad','diminished_triad','augmented_triad',
+                   'major_minor_seventh_pitch_set','major_seventh','minor_seventh',
+                   'half_diminished_seventh','diminished_seventh','major_sixth','minor_sixth')
+_IRREGULAR_MODES=('whole_texture','upper_over_registered_bass')
+_IRREGULAR_BASES=('explicit_stepwise_elaboration','independent_bass_and_upper_collection',
+                   'nonrepeating_accumulation')
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -88,6 +105,56 @@ def _extract(o,index):
                              source_track=part.get('track'),source_channel=part.get('channel'),
                              other_collection_count=collections,observation_index=index))
         return rows
+    if kind=='metric_reduction':
+        # One observation carries the whole window inventory plus, separately,
+        # the irregular candidates and the coarsest supported partition. Each
+        # emitted window becomes one row at its exact span; the collection
+        # readings are named by their fields only (no chord is synthesized).
+        # Irregular candidates keep their own span and basis and are never
+        # merged into the metric partition: they ride as distinct rows whose
+        # collection_basis is 'irregular_candidate', so an intent cannot
+        # promote them to a selected metric window. Caller guarantees
+        # coordinate_system midi_ticks (score rows are filtered there).
+        observed=o['observed']
+        partition=set(observed.get('coarsest_supported_partition') or ())
+        rows=[]
+        for w in observed.get('windows') or ():
+            readings=w.get('exact_collection_readings') or ()
+            rows.append(dict(
+                span_ticks=list(w['span_ticks']),support=w.get('support'),
+                level=w.get('level'),window_index=w.get('window_index'),
+                in_coarsest_supported_partition=w.get('window_index') in partition,
+                repeated_registered_attack_pattern=bool(w.get('repeated_registered_attack_pattern')),
+                stable_registered_bass=bool(w.get('stable_registered_bass')),
+                pitch_classes=list(w.get('pitch_classes') or ()),
+                exact_reading=(readings[0] if readings else None),
+                reading_count=len(readings),
+                lowest_interval=(readings[0].get('lowest_key_interval') if readings else None),
+                collection_basis='metric_window',collection_reading=None,
+                collection_root_pc=None,collection_template=None,
+                irregular_root_pc=None,irregular_template=None,irregular_mode=None,
+                irregular_basis=None,irregular_registered_bass=None,
+                observation_index=index))
+        candidate=(o.get('candidate_interpretations') or [{}])[0] or {}
+        for context in candidate.get('irregular_reduction',{}).get('contexts') or ():
+            for cand in context.get('candidates') or ():
+                rows.append(dict(
+                    span_ticks=list(cand['span_ticks']),support='irregular_candidate',
+                    level=None,window_index=context.get('window_index'),
+                    in_coarsest_supported_partition=False,
+                    repeated_registered_attack_pattern=False,
+                    stable_registered_bass=False,
+                    pitch_classes=list(cand.get('core_pitch_classes') or ()),
+                    exact_reading=None,reading_count=0,lowest_interval=None,
+                    collection_basis='irregular_candidate',collection_reading=None,
+                    collection_root_pc=None,collection_template=None,
+                    irregular_root_pc=cand.get('root_pc'),
+                    irregular_template=cand.get('template'),
+                    irregular_mode=cand.get('mode'),
+                    irregular_basis=cand.get('basis'),
+                    irregular_registered_bass=cand.get('registered_bass'),
+                    observation_index=index))
+        return rows
     if kind=='dominant_continuation':
         # One observation per dominant_context_occurrence. The detector's
         # finding span is [anchor_tick, following_anchor_tick]; an occurrence
@@ -122,7 +189,13 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
     rows={k:[] for k in FIELDS}
     for i,o in enumerate(observations):
         k=KINDS.get(o['kind'])
-        if k and o['detector']==DETECTOR[k]:rows[k].extend(_extract(o,i))
+        if k and o['detector']==DETECTOR[k]:
+            # Score-ticks rows share kind names with the MIDI route but never
+            # carry MIDI coordinates: a metric window emitted on score_ticks
+            # must never be matched against a midi_ticks intent span.
+            if k=='metric_reduction' and (o.get('observed') or {}).get('coordinate_system')!='midi_ticks':
+                continue
+            rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
     scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope',
                  'constant_structure':'layered_harmony_scope','dominant_continuation':'dominant_contrast_scope'}
@@ -223,6 +296,52 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                         raise ValueError('dominant functional target pitch class must be integer 0-11')
                 else:
                     raise ValueError('dominant functional evidence status must be a string or object')
+        if kind=='metric_reduction':
+            # Bounded to the metric detector's own support/level/template
+            # vocabularies and the irregular candidate modes/bases. The
+            # collection fields name only the detector's exact readings at
+            # the span bounds; no chord, function or hierarchy is admitted
+            # here and no geometry is recomputed (fields outside FIELDS are
+            # already rejected above).
+            if match.get('support') not in (None,)+_METRIC_SUPPORTS+('irregular_candidate',):
+                raise ValueError('unknown metric reduction support')
+            if match.get('collection_basis') not in (None,'metric_window','irregular_candidate'):
+                raise ValueError('unknown metric collection basis')
+            if match.get('exact_reading') is not None and not isinstance(match['exact_reading'],dict):
+                raise ValueError('metric exact reading must be an object')
+            if 'level' in match and (type(match['level'])!=int or not 0<=match['level']<=2):
+                raise ValueError('metric level must be integer 0-2')
+            if 'window_index' in match and (type(match['window_index'])!=int or match['window_index']<0):
+                raise ValueError('metric window index must be a non-negative integer')
+            for key in ('in_coarsest_supported_partition','repeated_registered_attack_pattern',
+                        'stable_registered_bass'):
+                if key in match and type(match[key]) is not bool:
+                    raise ValueError('metric reduction flag must be boolean')
+            if 'reading_count' in match and (type(match['reading_count'])!=int or match['reading_count']<0):
+                raise ValueError('metric reading count must be a non-negative integer')
+            if 'pitch_classes' in match:
+                pcs=match['pitch_classes']
+                if (not isinstance(pcs,list) or not pcs
+                        or any(type(p)!=int or not 0<=p<=11 for p in pcs)
+                        or pcs!=sorted(set(pcs))):
+                    raise ValueError('metric pitch classes must be a sorted non-empty list of pitch classes 0-11')
+            if 'lowest_interval' in match and match['lowest_interval'] is not None and type(match['lowest_interval']) is not int:
+                raise ValueError('metric lowest interval must be an integer or null')
+            for key in ('collection_root_pc','irregular_root_pc'):
+                if key in match and (type(match[key])!=int or not 0<=match[key]<=11):
+                    raise ValueError('metric reduction pitch class must be integer 0-11')
+            for key in ('collection_template','irregular_template'):
+                if match.get(key) not in (None,)+_METRIC_TEMPLATES:
+                    raise ValueError('unknown metric collection template')
+            if match.get('collection_reading') is not None and not isinstance(match['collection_reading'],dict):
+                raise ValueError('metric collection reading must be an object')
+            if match.get('irregular_mode') not in (None,)+_IRREGULAR_MODES:
+                raise ValueError('unknown irregular reduction mode')
+            if match.get('irregular_basis') not in (None,)+_IRREGULAR_BASES:
+                raise ValueError('unknown irregular reduction basis')
+            if 'irregular_registered_bass' in match and (type(match['irregular_registered_bass'])!=int
+                                                          or not 0<=match['irregular_registered_bass']<=127):
+                raise ValueError('irregular registered bass must be integer 0-127')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
