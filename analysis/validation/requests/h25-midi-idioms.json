@@ -1,0 +1,57 @@
+{
+  "purpose": "H25 MIDI : alimenter le noyau idiomatique blues/turnarounds depuis les coattaques observées en MIDI (docs/courses/berklee/AR-201, HR-211, HR-212), sans fabriquer de symboles déclarés ; les coquilles sans fondamentale restent des alternatives hypothétiques. Aucune musique nouvelle.",
+  "cases": [
+    {
+      "id": "hr211-exemple",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-211/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observation_counts_by_detector"
+      ]
+    },
+    {
+      "id": "hr211-substitution",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-211/substitution-deux-notes-guides.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observation_counts_by_detector"
+      ]
+    },
+    {
+      "id": "ar201-grille",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observation_counts_by_detector"
+      ]
+    },
+    {
+      "id": "hr212-exemple",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/HR-212/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observation_counts_by_detector"
+      ]
+    }
+  ]
+}
