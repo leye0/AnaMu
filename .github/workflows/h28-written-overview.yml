@@ -2,7 +2,7 @@ name: AnaMu - H28 written harmonic overview
 on:
   push:
     branches:
-      - 'task/fe478895-d99a-442c-b402-997441f8f3e9'
+      - 'task/9efeee43-13e4-407c-8481-e89131bdc657'
     paths:
       - '.github/workflows/h28-written-overview.yml'
       - 'analysis/validation/h28_written_overview.py'
@@ -10,6 +10,7 @@ on:
       - 'analysis/anamu_analysis/harmonic_overview.py'
       - 'analysis/anamu_analysis/detectors.py'
       - 'analysis/anamu_analysis/notation_relations.py'
+      - 'analysis/anamu_analysis/tonal_region_paths.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +27,7 @@ jobs:
           python-version: '3.12'
       - name: Install native analysis
         run: python -m pip install -e './analysis[audio]'
-      - name: Run score_ticks harmonic overview on pinned EWLD jazz sources
+      - name: Run score_ticks harmonic overview on pinned EWLD jazz and Joplin sources
         run: python analysis/validation/h28_written_overview.py
       - name: Preserve observations only
         if: always()

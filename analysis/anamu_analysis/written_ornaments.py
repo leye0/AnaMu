@@ -79,9 +79,9 @@ def written_ornaments(score):
             i=j
     spans.extend({"start":item,"stop":None,"status":"missing_stop"} for item in pending.values())
     return {"grace_groups":groups,"ornament_marks":marks,"ornament_spans":spans,
-        "summary":{"grace_notes":len(score.get("grace_notes",[])),"grace_groups":len(groups),
+        "summary":{"cue_notes":len(score.get("cue_notes",[])),"grace_notes":len(score.get("grace_notes",[])),"grace_groups":len(groups),
                    "single_host_candidates":sum(g["status"]=="candidate" for g in groups),
                    "ambiguous_or_unresolved_groups":sum(g["status"]!="candidate" for g in groups),
                    "mark_counts":dict(Counter(m["kind"] for m in marks)),
                    "declared_spans":sum(s["status"]=="declared_span" for s in spans)},
-        "contract":"Written symbols, order, local host candidates and declared timing constraints; not realized ornaments, MIDI attacks or harmonic appoggiatura classifications."}
+        "contract":"Written symbols, order, local host candidates and declared timing constraints; not realized ornaments, MIDI attacks or harmonic appoggiatura classifications. Cue notes stay in their separate score collection and are never grace hosts or metric attacks; an ambiguous grace chord keeps all host candidates and is never reduced to one by convenience."}
