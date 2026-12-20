@@ -44,11 +44,41 @@ SCALES = {
 }
 
 
+def _adjacent_interval_family(gap):
+    if gap in (1, 2):
+        return 'second'
+    if gap in (3, 4):
+        return 'third'
+    if gap == 5:
+        return 'fourth'
+    if gap == 7:
+        return 'fifth'
+    return 'other'
+
+
+def _stacking_regime(gaps):
+    if len(gaps) < 2:
+        return 'insufficient'
+    if all(g == 5 for g in gaps):
+        return 'pure_fourth'
+    if all(g == 1 for g in gaps):
+        return 'pure_chromatic_cluster'
+    if all(g in (1, 2) for g in gaps):
+        return 'pure_second'
+    if all(g in (3, 4) for g in gaps):
+        return 'pure_third'
+    if all(g == 7 for g in gaps):
+        return 'pure_fifth'
+    return 'mixed'
+
+
 def voicing_geometry(keys):
     keys = list(keys)
     unique = sorted(set(keys))
     gaps = [b-a for a,b in zip(unique,unique[1:])]
     return {'registered_keys':unique, 'adjacent_semitones':gaps,
+            'adjacent_interval_families':[_adjacent_interval_family(g) for g in gaps],
+            'stacking_regime':_stacking_regime(gaps),
             'span_semitones':unique[-1]-unique[0] if unique else 0,
             'pitch_class_multiplicity':sorted(Counter(k%12 for k in keys).items()),
             'quartal_perfect_stack':len(gaps)>=2 and all(g==5 for g in gaps),

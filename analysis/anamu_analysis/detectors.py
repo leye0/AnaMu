@@ -1562,7 +1562,9 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
         'counts distinguish covered target slices (note x frame occurrences, a note may repeat across slices) and covered target notes (distinct notes), abstentioned slices from insufficient background classes or no declared chord reading, and notes without background at attack; multiple_readings_windows counts covered slices with more than one reading',
         'collection coverage (collection_covered/covered_by_collections) and declared-extension availability (declared_extension_available/tension_status) are separate fields: scale membership is not availability, and a declared extension outside every covering collection remains visible as declared_available_not_covered; no scale is elected',
-        'extension/tension notes also carry encoded_metric_position/encoded_metric_status from the declared grid (unknown_no_declared_grid when absent) and next_in_source_line within the same stable window (move_semitones, tick gaps, in_core) or an explicit no-following status: encoded grid position is not perceived accent, and an observed return to the core is not a required resolution or a fault',
+        'extension/tension notes also carry encoded_metric_position/encoded_metric_status from the declared grid (unknown_no_declared_grid when absent) and next_in_source_line within the same slice group (move_semitones, tick gaps, in_core) or an explicit no-following status: encoded grid position is not perceived accent, and an observed return to the core is not a required resolution or a fault',
+        'partition-local context (chantier 18): previous/next_in_source_line_note_id, approach/departure semitone moves, same-window (gate overlaps the background frame) and core-interval flags are the really adjacent notes of the target own monophonic partition, explicit null at partition head/end; on_encoded_beat/on_encoded_measure_start are the encoded grid position or null without a declared signature, never perceived accent',
+        'resolution_within_window is attested only by the next core_member note of the same partition whose gate overlaps the same background frame (resolution_note_id), otherwise explicitly false; passing/neighbor candidates reuse stepwise_ornament_role and additionally require both bounds in that window with core intervals, appoggiatura candidates require a leap approach then an inverse stepwise exit to a core interval in-window: local geometries only, no ornament detection beyond them, style verdict or required resolution',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
         'full scale coverage concerns only the covered target notes of the slice, not the work or a tonal center']
     melodic_role_limits = melodic_limits + [
@@ -1587,11 +1589,14 @@ def jazz_voicing_context(features, ornament_episodes=()):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
             row['span_ticks'],limits=altered_limits))
     reharmonized = reharmonization(features, lines, melodic)
-    reharm_limits = ['same monophonic source partition, exact registered pitches, relative onsets and gates, not inferred theme',
-        'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
+    reharm_limits = ['same monophonic source partition, exact registered intervals with constant chromatic offset (inversion excluded), relative onsets and gates, not inferred theme',
+        'four-attack seeds, nonoverlapping greedy extensions per (delay, offset), no extended-rest crossing within a window',
+        'entire_segment pairs cover exactly both split_at_extended_silences segment bounds (source_span_ticks equals source_segment_span_ticks and response_span_ticks equals response_segment_span_ticks, with segment indexes and attack counts); partial_window pairs are strict sub-windows of their segments, and a pairing covering both whole segments is emitted once as entire_segment, never duplicated as a partial window for the same segment couple; the extended-rest split is a search scope, not an established musical phrase, and short internal rests stay inside the relative onsets',
         'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
-        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict']
+        'pitch-class collection, bass class and registered bass are separate slice axes; a bass-class change alone does not establish a collection, chord or function change',
+        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict',
+        'each paired note keeps the complete source and response melodic_harmony readings (root_pc, quality, relative_pc, role, compatible_scales_at_note) for that note, strictly duplicate readings removed, distinct concurrent readings never merged and no chord, scale or center elected; pair_reading_state is identical_hypotheses, overlapping_hypotheses, disjoint_hypotheses, readings_only_on_source, readings_only_on_response or absent_on_both_sides from those two complete sets, with explicitly empty lists marking absence (including one- or two-class backgrounds); paired_note_* counters cover every paired note']
     result.append(finding('jazz_voicing_context','reharmonization_scope',[],
         {k:v for k,v in reharmonized.items() if k!='relations'},[0,features['end_tick']],limits=reharm_limits))
     for row in reharmonized['relations']:
@@ -1602,7 +1607,9 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'source partition and co-gating do not establish independent musical voices or instrumental roles',
         'registered geometry, triad readings, background register relation and union chord candidates are separate',
         'independent triadic blocks require disjoint source partitions and overlapping gates; no polychord or bitonality verdict',
-        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters']
+        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters',
+        'nontertiary layer against background: co-gated block of at least three distinct keys whose stacking family is not a triad reading, confronted with its active background slices (background keys and bass included); no triad reading is required of the layer, no function or polytonality verdict follows, and union chord readings remain separate candidates',
+        'constant_layer_structure background is the pooled background of each block gate; held means the same registered bass, changed a different one, and absent stays explicit with no invented bass; the total sonority is never declared constant']
     result.append(finding('jazz_voicing_context','layered_harmony_scope',[],
         {k:v for k,v in layered.items() if k!='relations'},[0,features['end_tick']],limits=layer_limits))
     for row in layered['relations']:
