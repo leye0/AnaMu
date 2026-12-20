@@ -19,6 +19,11 @@ refusé et signalé, comme dans ``export_midi_notes``.
 
 from __future__ import annotations
 
+from anamu_analysis.realization.feedback import (
+    FEEDBACK_LIMITATIONS,
+    analyse_rendu,
+    lecture_mesures,
+)
 from anamu_analysis.realization.render import (
     EVENT_LIMITATIONS,
     LIMITATIONS,
@@ -31,10 +36,13 @@ from anamu_analysis.realization.render import (
 
 __all__ = [
     "EVENT_LIMITATIONS",
+    "FEEDBACK_LIMITATIONS",
     "LIMITATIONS",
     "RENDER_LIMITATIONS",
     "RapportRendu",
     "RenduResultat",
+    "analyse_rendu",
+    "lecture_mesures",
     "render_document",
     "render_document_wav",
 ]
