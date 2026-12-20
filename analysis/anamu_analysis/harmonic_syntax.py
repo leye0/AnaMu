@@ -473,6 +473,32 @@ def formula_recurrences(formulas):
             prior=b
 
 
+def _sequence_deviation(model_anchor, model_index, model_shape, model_root,
+                        repro_anchor, repro_index, repro_shape, shift,
+                        position_in_model, block_index):
+    """One non-conforming reproduction position, never silently absorbed.
+
+    The expected relative shape is the model shape transposed by
+    ``shift`` from the model root; the expected root is the model root
+    plus ``shift``. Every disagreement (shape, root or both) is exposed
+    with its expected and observed values.
+    """
+    expected_root=(model_root+shift)%12
+    return {'kind':'internal_deviation','position_in_model':position_in_model,
+            'block_index':block_index,
+            'model_anchor_index':model_index,
+            'reproduction_anchor_index':repro_index,
+            'model_shape':list(model_shape),'expected_shape':list(model_shape),
+            'observed_shape':list(repro_shape),
+            'model_root_pc':model_root,'expected_root_pc':expected_root,
+            'observed_root_pc':repro_anchor['root_pc'],
+            'root_deviation_pc':(repro_anchor['root_pc']-expected_root)%12,
+            'shape_deviates':repro_shape!=model_shape,
+            'root_deviates':repro_anchor['root_pc']!=expected_root,
+            'model_anchor':evidence(model_anchor),
+            'reproduction_anchor':evidence(repro_anchor)}
+
+
 def sequence_candidates(anchors, ppq, max_gap_quarters=4):
     """Adjacent multi-sonority model and reproduction, not one-chord planing.
 
@@ -480,21 +506,81 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
     registered bass, without asserting inferred voice identity or a tonal key.
     Fifth-cycle-only models need temporal symmetry and at least two shapes or
     actual dominant-seventh-to-fifth bass motion inside the model.
+
+    Bounded internal variation (chantier 34): when the exact path fails,
+    a model of at least three sonorities may be reproduced with some
+    interior positions varying, provided the first and last positions
+    reproduce exactly (same relative shape, root displaced by the one
+    reproduction shift) -- d'un demi-ton à l'autre, la tête et la queue
+    ancrent l'identité du modèle et le parallélisme d'une seule
+    sonorité, ou une fin en dominantes parallèles, ne sont jamais
+    promus. Every deviating interior position is enumerated in
+    ``internal_deviations`` with its expected shape/root and observed
+    shape/root; the model identity itself (``blocks`` first block) is
+    never rewritten to absorb a deviation. Exact candidates keep
+    ``internal_deviations == []`` explicitly. The systematic quality
+    variation of a diatonic displacement is a separate candidate
+    (``diatonic_sequence_candidates``) and is not duplicated here: the
+    shift here is one constant chromatic displacement. Extension
+    blocks after the first reproduction follow the same rule pairwise
+    (their own first position measured against the previous block, all
+    deviations enumerated), and a suffix-suppression starting at an
+    earlier start is skipped exactly as on the exact path.
     """
     shapes=[shape(a) for a in anchors]
     roots=[a['root_pc'] for a in anchors]
     ticks=[a['tick'] for a in anchors]
     linked=[0<b-a<=ppq*max_gap_quarters for a,b in zip(ticks,ticks[1:])]
+
+    def is_exact_pair(model_start, repro_start, n, shift):
+        return (all(linked[model_start:repro_start+n])
+                and all(shapes[repro_start+o]==shapes[model_start+o]
+                        for o in range(n))
+                and all((roots[repro_start+o]-roots[model_start+o])%12==shift
+                        for o in range(n)))
+
+    def anchored_variation(model_start, repro_start, n, shift):
+        """Deviations of one block pair, or None if not an anchored variation.
+
+        First and last positions must match exactly (shape and root
+        displacement); interior positions may deviate and are each
+        enumerated. Requires at least one interior deviation (an exact
+        pair is the historical path, not a variation).
+        """
+        if n<3 or not all(linked[model_start:repro_start+n]):
+            return None
+        for o in (0,n-1):
+            if shapes[repro_start+o]!=shapes[model_start+o]:
+                return None
+            if (roots[repro_start+o]-roots[model_start+o])%12!=shift:
+                return None
+        deviations=[]
+        for o in range(1,n-1):
+            if shapes[repro_start+o]!=shapes[model_start+o] \
+                    or (roots[repro_start+o]-roots[model_start+o])%12!=shift:
+                deviations.append(_sequence_deviation(
+                    anchors[model_start+o],model_start+o,shapes[model_start+o],roots[model_start+o],
+                    anchors[repro_start+o],repro_start+o,shapes[repro_start+o],shift,o,
+                    (repro_start-model_start)//n))
+        return deviations or None
+
     for n in range(2,MAX_SEQUENCE_LENGTH+1):
         for i in range(len(anchors)-2*n+1):
             j=i+n; end=j+n
             if not all(linked[i:end-1]) or None in shapes[i:end]:
                 continue
-            if shapes[i:j]!=shapes[j:end] or len(set(roots[i:j]))<2:
+            if len(set(roots[i:j]))<2:
                 continue
             shift=(roots[j]-roots[i])%12
-            if not shift or any((roots[k+n]-roots[k])%12!=shift for k in range(i,j)):
+            if not shift:
                 continue
+            exact=shapes[i:j]==shapes[j:end] and all((roots[k+n]-roots[k])%12==shift for k in range(i,j))
+            deviations=[]
+            if not exact:
+                found=anchored_variation(i,j,n,shift)
+                if found is None:
+                    continue
+                deviations=found
             steps=[(roots[k+1]-roots[k])%12 for k in range(i,j-1)]
             fifth_only=all(s in (5,7) for s in steps)
             timing=[ticks[k]-ticks[i] for k in range(i,j)]==[ticks[k]-ticks[j] for k in range(j,end)]
@@ -503,11 +589,27 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
             if fifth_only and (not timing or (len(set(shapes[i:j]))==1 and not dominant_edges)):
                 continue
             # Do not repeat the same shifted block when it is just the suffix
-            # of a longer equal-shift run of this model length.
+            # of a longer equal-shift run of this model length. The same
+            # suppression applies across the exact/varied boundary: a
+            # varied pair whose start is the suffix of an exact run of
+            # the same shift already yielded the extended span.
             if i>=n and all(linked[i-n:j-1]) and shapes[i-n:i]==shapes[i:j] and all((roots[k+n]-roots[k])%12==shift for k in range(i-n,i)):
                 continue
+            if not exact and i>=n and (is_exact_pair(i-n,i,n,shift) or anchored_variation(i-n,i,n,shift) is not None):
+                continue
             k=end
-            while k+n<=len(anchors) and all(linked[k-1:k+n-1]) and shapes[k:k+n]==shapes[i:j] and all((roots[t]-roots[t-n])%12==shift for t in range(k,k+n)):
+            all_deviations=list(deviations)
+            while k+n<=len(anchors) and all(linked[k-1:k+n-1]) and None not in shapes[k:k+n]:
+                pair_shift=(roots[k]-roots[k-n])%12
+                if not pair_shift or pair_shift!=shift:
+                    break
+                if is_exact_pair(k-n,k,n,pair_shift):
+                    k+=n
+                    continue
+                following=anchored_variation(k-n,k,n,pair_shift)
+                if following is None:
+                    break
+                all_deviations.extend(following)
                 k+=n
             blocks=[anchors[t:t+n] for t in range(i,k,n)]
             bass_moves=[[min(y['keys'])-min(x['keys']) for x,y in zip(a,b)] for a,b in zip(blocks,blocks[1:])]
@@ -517,6 +619,9 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
                    'internal_onset_profiles':[ [a['tick']-block[0]['tick'] for a in block] for block in blocks],
                    'first_reproduction_timing_equal':timing,'registered_bass_displacements':bass_moves,
                    'blocks':[[evidence(a) for a in block] for block in blocks],
+                   'internal_deviations':all_deviations,
+                   'variation_basis':('exact_chromatic_transposition' if not all_deviations
+                                       else 'anchored_internal_variation'),
                    'tonal_sequence_type_and_modulation':'not_established'}
 
 
