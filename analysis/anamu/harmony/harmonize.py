@@ -7,6 +7,15 @@ et la basse sont choisies par `voices.voicings_for`, et chaque mouvement est
 contrôlé par `voices.check_voice_leading`. La suite est en plus analysée par
 `progression.analyze` (préparation de V, cadence, littéral/substitué).
 
+Une hauteur mélodique hors des tons de son accord n'est admise que si elle se
+classe en **appoggiature** (approche par saut ou par pas, résolution
+descendante par pas vers un ton d'accord) ou en **broderie** (pas hors du ton
+d'accord puis retour au même ton) — voir `voices.classify_foreign_tones` ;
+la classification est consignée sur chaque candidat (`foreign_tones`) et la
+résolution est contrôlée (`voices.check_foreign_resolutions`). Toute autre
+hauteur étrangère donne le tuple vide : jamais un résultat partiel présenté
+comme complet.
+
 Aucune adoption automatique : chaque proposition est un candidat examinable,
 avec ses avertissements et la trace de ses contrôles.
 """
@@ -19,7 +28,17 @@ from typing import Sequence
 from anamu.harmony.chords import RomanChord, parse_roman
 from anamu.harmony.pitch import Key
 from anamu.harmony.progression import ProgressionAnalysis, analyze
-from anamu.harmony.voices import VoiceCheck, Voicing, check_voice_leading, voicings_for
+from anamu.harmony.voices import (
+    ForeignTone,
+    ForeignToneKind,
+    VoiceCheck,
+    Voicing,
+    check_foreign_resolutions,
+    check_voice_leading,
+    classify_foreign_tones,
+    foreign_voicings_for,
+    voicings_for,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +56,7 @@ class Harmonization:
     checks: tuple[VoiceCheck, ...]
     analysis: ProgressionAnalysis
     origin: str = ""
+    foreign_tones: tuple[ForeignTone, ...] = ()
 
     @property
     def ok(self) -> bool:
@@ -50,6 +70,7 @@ class Harmonization:
             "checks": [check.to_dict() for check in self.checks],
             "analysis": self.analysis.to_dict(),
             "origin": self.origin,
+            "foreign_tones": [tone.to_dict() for tone in self.foreign_tones],
         }
 
 
@@ -63,11 +84,18 @@ def harmonize_soprano(
 ) -> tuple[Harmonization, ...]:
     """Harmonise `melody` (voix supérieure verrouillée) sur la suite `items`.
 
-    `melody` et `items` ont la même longueur ; chaque hauteur MIDI doit pouvoir
-    figurer à la voix supérieure de l'accord correspondant. Retourne les
-    candidats sans violation dure, ordre stable ; **tuple vide** si aucune
-    réalisation n'existe — jamais un résultat partiel présenté comme complet.
-    `origin` est reporté tel quel sur chaque candidat (provenance déclarée).
+    `melody` et `items` ont la même longueur ; chaque hauteur MIDI en ton
+    d'accord doit pouvoir figurer à la voix supérieure de l'accord
+    correspondant. Une hauteur étrangère n'est admise que classée libre
+    (appoggiature résolue par pas descendant, ou broderie revenant au même
+    ton d'accord — `voices.classify_foreign_tones`, contexte des hauteurs
+    voisines) ; sa résolution est contrôlée par
+    `voices.check_foreign_resolutions`. Retourne les candidats sans violation
+    dure, ordre stable ; **tuple vide** si aucune réalisation n'existe —
+    jamais un résultat partiel présenté comme complet. `origin` est reporté
+    tel quel sur chaque candidat (provenance déclarée). Chaque candidat
+    consigne `foreign_tones` : tons d'accord partout sauf mention explicite
+    d'une note libre classée.
     """
     romans = tuple(item if isinstance(item, RomanChord) else parse_roman(item, key) for item in items)
     pitches = tuple(int(p) for p in melody)
@@ -76,9 +104,16 @@ def harmonize_soprano(
     if not romans:
         raise ValueError("suite vide")
 
+    foreign_tones = classify_foreign_tones(key, pitches, romans)
+    if any(tone.kind is ForeignToneKind.UNCLASSIFIED for tone in foreign_tones):
+        return ()
+
     per_step: list[tuple[Voicing, ...]] = []
-    for pitch, roman in zip(pitches, romans):
-        options = voicings_for(roman, key, soprano=pitch, limit=256)
+    for pitch, roman, tone in zip(pitches, romans, foreign_tones):
+        if tone.kind is ForeignToneKind.CHORD_TONE:
+            options = voicings_for(roman, key, soprano=pitch, limit=256)
+        else:
+            options = foreign_voicings_for(roman, key, soprano=pitch, limit=256)
         if not options:
             return ()
         per_step.append(options)
@@ -97,6 +132,7 @@ def harmonize_soprano(
                     checks=checks,
                     analysis=analyze(key, romans),
                     origin=origin,
+                    foreign_tones=foreign_tones,
                 )
             )
             return
@@ -105,9 +141,24 @@ def harmonize_soprano(
                 extend(index + 1, chain + (voicing,), checks)
                 continue
             check = check_voice_leading(chain[-1], voicing, key, romans[index - 1], romans[index])
-            if not check.ok:
+            resolution = check_foreign_resolutions(
+                chain[-1],
+                voicing,
+                key,
+                romans[index - 1],
+                romans[index],
+                first_tone=foreign_tones[index - 1],
+                previous_pitch=pitches[index - 2] if index >= 2 else None,
+            )
+            violations = check.violations + resolution.violations
+            warnings = check.warnings + resolution.warnings
+            if violations:
                 continue
-            extend(index + 1, chain + (voicing,), checks + (check,))
+            extend(
+                index + 1,
+                chain + (voicing,),
+                checks + (VoiceCheck(violations, warnings),),
+            )
 
     extend(0, (), ())
     return tuple(results)
