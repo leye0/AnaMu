@@ -8,12 +8,12 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Document stable et conversions MIDI | En cours | — | 1.1 — Stabiliser la conversion des événements et coordonnées MIDI | 0/2 tâches acceptées |
+| 01 | Document stable et conversions MIDI | À faire | 50 % | 1.1 — Stabiliser la conversion des événements et coordonnées MIDI | 1/2 tâches acceptées |
 | 02 | Opérations musicales et révision de propositions | Bloqué | — | — | 0/2 tâches acceptées |
-| 03 | Cadences et mélodie verrouillée | Bloqué | — | — | 0/3 tâches acceptées |
-| 04 | Transformation motivique bornée | Bloqué | — | — | 0/2 tâches acceptées |
-| 05 | Répartition instrumentale explicite | Bloqué | — | — | 0/2 tâches acceptées |
-| 06 | Rendu et retour analytique | Bloqué | — | — | 0/2 tâches acceptées |
+| 03 | Cadences et mélodie verrouillée | À faire | — | — | 0/3 tâches acceptées |
+| 04 | Transformation motivique bornée | À faire | — | — | 0/2 tâches acceptées |
+| 05 | Répartition instrumentale explicite | À faire | — | — | 0/2 tâches acceptées |
+| 06 | Rendu et retour analytique | À faire | — | — | 0/2 tâches acceptées |
 | 07 | Mémoire sur corpus autorisé | Bloqué | 50 % | 7.1 — Extraire des observations contextualisées depuis le corpus déjà disponible | 1/2 tâches acceptées |
 | 08 | Façade et adoption atomique | Bloqué | — | — | 0/3 tâches acceptées |
 | 09 | Verticale de cocomposition réelle | Bloqué | — | — | 0/2 tâches acceptées |
