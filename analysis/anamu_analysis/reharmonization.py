@@ -6,7 +6,11 @@ chromatic offset is admitted alongside the exact repetition (offset 0).
 Inversion remains excluded: only the direct sign is compared. A candidate
 pair is emitted only when ``compare_realizations`` confirms time_scale
 [1, 1] with every key duration preserved exactly, so differing durations
-or relative attacks never yield a transposed pair. Gates are compared
+or relative attacks never yield a transposed pair. Whole segments from
+``split_at_extended_silences`` are also compared as entire segments under
+the same gates and labelled ``entire_segment``; strict sub-windows stay
+labelled ``partial_window``, and a pairing covering both whole segments
+exactly is emitted once, as the entire segment. Gates are compared
 against the written stable background, never inferred themes.
 """
 from bisect import bisect_right
@@ -180,6 +184,7 @@ def reharmonization(features,lines,melodic):
                     seeds.append((offsets[si]+i,offsets[sj]+k))
         # Preserve maximal non-overlapping windows inside their respective segments.
         end_by_index={i:offsets[si]+len(seg) for si,seg in enumerate(segments) for i in range(offsets[si],offsets[si]+len(seg))}
+        segment_index_by_position={i:si for si,seg in enumerate(segments) for i in range(offsets[si],offsets[si]+len(seg))}
         by_delay_offset=defaultdict(list)
         for i,j in seeds:
             if i+MIN_ATTACKS<=j:
@@ -200,11 +205,38 @@ def reharmonization(features,lines,melodic):
                 if rel is None or rel['pitch_affine_offset']!=offset or rel['time_scale']!=[1,1] or not rel['all_key_durations_scale']:
                     continue
                 covered_until=i+length
-                pairs.append((line,a,b,rel))
-    if sum(len(a) for _,a,_,_ in pairs)>MAX_PAIRED_NOTES:
+                source_segment_index=segment_index_by_position[i];response_segment_index=segment_index_by_position[j]
+                pairs.append((line,a,b,rel,'partial_window',source_segment_index,response_segment_index,
+                              segments[source_segment_index],segments[response_segment_index]))
+        by_signature=defaultdict(list)
+        for si,segment in enumerate(segments):
+            if len(segment)>=MIN_ATTACKS:
+                signature=_seed_signature(segment)
+                if signature is not None:
+                    by_signature[signature].append(si)
+        entire_keys=set()
+        for segment_indexes in by_signature.values():
+            for x,si in enumerate(segment_indexes):
+                for sj in segment_indexes[x+1:]:
+                    source_segment,response_segment=segments[si],segments[sj]
+                    if len({n['midi_key'] for n in source_segment})<2:
+                        continue
+                    rel=compare_realizations(source_segment,response_segment,1)
+                    if rel is None or rel['pitch_affine_offset']!=response_segment[0]['midi_key']-source_segment[0]['midi_key'] or rel['time_scale']!=[1,1] or not rel['all_key_durations_scale']:
+                        continue
+                    key=(tuple(n['id'] for n in source_segment),tuple(n['id'] for n in response_segment))
+                    if key in entire_keys:
+                        continue
+                    entire_keys.add(key)
+                    pairs.append((line,source_segment,response_segment,rel,'entire_segment',si,sj,
+                                  source_segment,response_segment))
+        if entire_keys:
+            pairs=[pair for pair in pairs if pair[0]!=line or pair[4]!='partial_window' or
+                   (tuple(n['id'] for n in pair[1]),tuple(n['id'] for n in pair[2])) not in entire_keys]
+    if sum(len(pair[1]) for pair in pairs)>MAX_PAIRED_NOTES:
         return {'status':'blocked_paired_note_budget','relations':[]}
     frames_by_line={}; rows=[]; counts=Counter(); slice_count=0
-    for line,a,b,rel in pairs:
+    for line,a,b,rel,coverage,source_segment_index,response_segment_index,source_segment,response_segment in pairs:
         if line not in frames_by_line:
             frames=list(stable_background(n for n in notes if _layer(n)!=line))
             frames_by_line[line]=(frames,[f['span_ticks'][0] for f in frames])
@@ -220,6 +252,7 @@ def reharmonization(features,lines,melodic):
         counts.update('paired_note_'+n['pair_reading_state'] for n in compared)
         counts['paired_notes_with_stable_roles_on_both_sides']+=sum(n['pair_reading_state'] in ('identical_hypotheses','overlapping_hypotheses','disjoint_hypotheses') for n in compared)
         counts['pairs']+=1
+        counts[coverage+'_pairs']+=1
         kind=('changed_pitch_class_or_bass_context' if kinds['pitch_class_or_bass_class_change'] else
               'changed_background_presence' if kinds['background_presence_change'] else
               'registered_change_only' if kinds['registered_background_change_only'] else
@@ -228,6 +261,11 @@ def reharmonization(features,lines,melodic):
         rows.append({'kind':kind,'line':line,'span_ticks':[a[0]['onset_tick'],b[-1]['release_tick']],
                      'source_span_ticks':[a[0]['onset_tick'],a[-1]['release_tick']],
                      'response_span_ticks':[b[0]['onset_tick'],b[-1]['release_tick']],
+                     'coverage':coverage,'entire_segment':coverage=='entire_segment',
+                     'source_segment_index':source_segment_index,'response_segment_index':response_segment_index,
+                     'source_segment_span_ticks':[source_segment[0]['onset_tick'],source_segment[-1]['release_tick']],
+                     'response_segment_span_ticks':[response_segment[0]['onset_tick'],response_segment[-1]['release_tick']],
+                     'source_segment_attack_count':len(source_segment),'response_segment_attack_count':len(response_segment),
                      'delay_ticks':b[0]['onset_tick']-a[0]['onset_tick'],'exact_line_relation':rel,
                      'slice_counts':dict(kinds),'slice_axis_counts':axis_counts,'notes':compared})
     return {'status':'observed','counts':dict(counts),'seed_pairs':work,'melodic_role_status':melodic['status'],'relations':rows}

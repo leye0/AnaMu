@@ -1591,6 +1591,7 @@ def jazz_voicing_context(features, ornament_episodes=()):
     reharmonized = reharmonization(features, lines, melodic)
     reharm_limits = ['same monophonic source partition, exact registered intervals with constant chromatic offset (inversion excluded), relative onsets and gates, not inferred theme',
         'four-attack seeds, nonoverlapping greedy extensions per (delay, offset), no extended-rest crossing within a window',
+        'entire_segment pairs cover exactly both split_at_extended_silences segment bounds (source_span_ticks equals source_segment_span_ticks and response_span_ticks equals response_segment_span_ticks, with segment indexes and attack counts); partial_window pairs are strict sub-windows of their segments, and a pairing covering both whole segments is emitted once as entire_segment, never duplicated as a partial window for the same segment couple; the extended-rest split is a search scope, not an established musical phrase, and short internal rests stay inside the relative onsets',
         'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
         'pitch-class collection, bass class and registered bass are separate slice axes; a bass-class change alone does not establish a collection, chord or function change',
