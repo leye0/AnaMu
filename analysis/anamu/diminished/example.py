@@ -1,8 +1,9 @@
 """Parcours exécutable des septièmes diminuées — chantier 10 (H10).
 
 Démonstration déterministe : symétrie (quatre lectures), graphies réelles,
-note commune (voisinage), fonction de passage, résolutions **différées vers V**
-et réinterprétation enharmonique vers une région éloignée. Rapport sérialisable.
+note commune (voisinage), fonction de passage, résolutions **différées vers V**,
+triples SATB **de passage** et réinterprétation enharmonique vers une région
+éloignée. Rapport sérialisable.
 
 Usage : `python -m anamu.diminished [--json]`.
 """
@@ -19,12 +20,14 @@ from anamu.diminished.core import (
     all_collections,
     common_tones,
     is_diminished7,
+    readings,
     readings_from_keys,
 )
 from anamu.diminished.interpretation import (
     CandidateKind,
     ContextualComparison,
     PassageAnalysis,
+    Role,
     SupportStatus,
     TargetReading,
     compare_contextual_candidates,
@@ -40,9 +43,12 @@ from anamu.diminished.resolution import (
 )
 from anamu.diminished.satb import (
     DeferredResolutionSatb,
+    PassageSatb,
     realize_deferred_resolution,
+    realize_passage,
 )
 from anamu.diminished.spellings import DiminishedSpelling, spelling_candidates
+from anamu.harmony.chords import Quality, RomanChord, recognize
 from anamu.harmony.pitch import Key
 
 #: collection de référence : {C#, E, G, Bb}
@@ -85,6 +91,26 @@ def deferred_satb_cases() -> tuple[tuple[str, DeferredResolutionSatb], ...]:
     return tuple(cases)
 
 
+def passage_satb_cases() -> tuple[tuple[str, PassageSatb], ...]:
+    """Triples SATB des cas contrastés `PASSAGE_CASES` (pcs) en do majeur.
+
+    Les pcs de chaque cas sont traduits en romans par le vocabulaire existant
+    (`harmony.chords.recognize`) : `I`, `ii` — et, pour le cas au ton tenu
+    dont les pcs {2, 5, 7} ne sont aucun accord du vocabulaire, `V7`, dont
+    ils sont exactement les pcs sans la tierce. La lecture de la collection
+    est la première (`readings(dim)[0]`, racine pc1) ; le rôle SATB est celui
+    mesuré par `passage_function`, conservé dans les trois cas.
+    """
+    key = Key(0, "major")
+    cases: list[tuple[str, PassageSatb]] = []
+    for name, prev_pcs, dim_pcs, nxt_pcs in PASSAGE_CASES:
+        reading = readings(dim_pcs)[0]
+        prev_roman = recognize(prev_pcs, key).roman
+        next_roman = recognize(nxt_pcs, key).roman
+        cases.append((name, realize_passage(reading, key, prev_roman, next_roman)))
+    return tuple(cases)
+
+
 def contextual_cases() -> tuple[tuple[str, ContextualComparison], ...]:
     """Cas Ger+6 et cas diminuée exposés dans le --json (candidats et supports)."""
     key = Key(0)
@@ -109,6 +135,7 @@ class WalkthroughReport:
     registered: tuple[RegisteredDiminishedReading, ...]
     contextual: tuple[tuple[str, ContextualComparison], ...] = ()
     deferred_satb: tuple[tuple[str, DeferredResolutionSatb], ...] = ()
+    passage_satb: tuple[tuple[str, PassageSatb], ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -123,6 +150,9 @@ class WalkthroughReport:
             "deferred_satb": {
                 name: satb.to_dict() for name, satb in self.deferred_satb
             },
+            "passage_satb": {
+                name: satb.to_dict() for name, satb in self.passage_satb
+            },
         }
 
     def summary(self) -> dict[str, object]:
@@ -135,6 +165,10 @@ class WalkthroughReport:
             "reinterprets": len(self.reinterprets),
             "registered_readings": len(self.registered),
             "contextual_cases": len(self.contextual),
+            "passage_satb_cases": len(self.passage_satb),
+            "passage_satb_roles": sorted(
+                {satb.role.value for _name, satb in self.passage_satb}
+            ),
         }
 
 
@@ -170,6 +204,7 @@ def walkthrough() -> WalkthroughReport:
         registered=registered,
         contextual=contextual_cases(),
         deferred_satb=deferred_satb_cases(),
+        passage_satb=passage_satb_cases(),
     )
 
 
@@ -214,6 +249,15 @@ def render(report: WalkthroughReport) -> str:
         ok = all(pair.check.ok for pair in satb.pairs)
         lines.append(
             f"  [{name}] {romans} voicings={len(satb.voicings)}"
+            f" sans_violation={ok} pertes={list(satb.losses)}"
+        )
+    lines.append("")
+    lines.append("SATB de passage prev -> diminuée -> next :")
+    for name, satb in report.passage_satb:
+        romans = " -> ".join(satb.to_dict()["romans"])  # type: ignore[arg-type]
+        ok = all(pair.check.ok for pair in satb.pairs)
+        lines.append(
+            f"  [{name}] {romans} rôle={satb.role.value} voicings={len(satb.voicings)}"
             f" sans_violation={ok} pertes={list(satb.losses)}"
         )
     lines.append("")
@@ -273,6 +317,32 @@ def main(argv: list[str] | None = None) -> int:
         assert len(satb.pairs) == 2 and len(satb.voicings) == 3
         assert satb.pairs[0].second == satb.pairs[1].first == satb.voicings[1]
         assert all(pair.check.ok and not pair.check.violations for pair in satb.pairs)
+    # SATB de passage : les trois cas contrastés, rôles conservés, central partagé
+    assert [name for name, _satb in report.passage_satb] == [
+        name for name, _prev, _dim, _nxt in PASSAGE_CASES
+    ]
+    assert [satb.role.value for _name, satb in report.passage_satb] == [
+        "neighbor",
+        "passing",
+        "common_tone",
+    ]
+    for (name, satb), (_cname, prev_pcs, dim_pcs, nxt_pcs) in zip(
+        report.passage_satb, PASSAGE_CASES, strict=True
+    ):
+        assert satb.role is passage_function(prev_pcs, dim_pcs, nxt_pcs).role, name
+        assert satb.realized and len(satb.pairs) == 2 and len(satb.voicings) == 3
+        assert satb.pairs[0].second == satb.pairs[1].first == satb.voicings[1]
+        assert all(pair.check.ok and not pair.check.violations for pair in satb.pairs)
+    # rôle undetermined (IV -> diminuée -> IV, aucun ton commun) : aucune triple
+    undetermined = realize_passage(
+        readings(COLLECTION_PCS)[0],
+        Key(0, "major"),
+        RomanChord(4, quality=Quality.MAJ),
+        RomanChord(4, quality=Quality.MAJ),
+    )
+    assert undetermined.role is Role.UNDETERMINED
+    assert not undetermined.realized and not undetermined.pairs and not undetermined.voicings
+    assert undetermined.losses
     return 0
 
 
