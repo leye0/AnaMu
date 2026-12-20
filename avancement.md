@@ -10,7 +10,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 124 tests unitaires verts ; H01 ; pont `anamu.harmony` (relevé chantier 03 : 80 %, 78 tests unitaires verts). |
+| 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 140 tests unitaires verts ; H01 ; pont `anamu.harmony` (relevé chantier 03 : 80 %, 78 tests unitaires verts). |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 95 tests unitaires verts ; L1–L5 livrés (sens analyse **et** composition) ; branche `chantier/02-...-recovered-a9b7b832`. |
 | 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **90 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` + 448 tests verts localement (dont 35 tour 2) ; brief couvert (ii/IV/N6/6aug/6/4) ; reste H30/contrepoint (dépendances externes). |
 | 04 | Cadences, demi-cadences, arrivées évitées et clôture | en cours | 85% | agent-04 | Domaine `anamu.domains.harmony` livré, 84 tests unitaires verts, ruff clean |
@@ -58,6 +58,7 @@ Exécution locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR
 | L7 | `sonority.sequence` : `analyze_sequence` (mouvements de basse, figures, complétude, pédale, basse indépendante, notes étrangères récurrentes), `inversion_chain`, `bass_line` ; unifie renversements/basses/notes à l'échelle d'une progression | `tests/test_sonority_sequence.py` |
 | L8 | `sonority.voicing` : `voicing_geometry` (étalement, intervalles adjacents, registres, doublures, multiplicité), `register_name`, `spread_ratio`, `register_distribution` ; voicing serré/étalé, croisement de doublure | `tests/test_sonority_voicing.py` |
 | L9 | `sonority.report` : `build_report` (rapport unifié lecture + séquence + géométrie), `SonorityReport` / `UnifiedReport` sérialisables, `python -m anamu.sonority.report_main` ; compteurs de familles (complets, coquilles, sans fondamentale, basses indépendantes, renversements, notes étrangères) | `tests/test_sonority_report.py` |
+| L10 | `sonority.voice_leading` : `voice_leading` (tons communs, mouvements conjoints/disjoints, appariement glouton), `sequence_voice_leading` ; **parallèles de quintes (7) et d'octaves (12)** détectées par intervalle entre voix + direction commune | `tests/test_sonority_voice_leading.py` |
 
 ### Reste
 
