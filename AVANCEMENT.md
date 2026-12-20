@@ -10,7 +10,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 |---|----------|--------|------------|-------|-------|
 | 01 | Document stable et conversions MIDI | Terminé | 100 % | 1.2 — Garantir la stabilité des révisions utilisées par les opérations | 2/2 tâches acceptées |
 | 02 | Opérations musicales et révision de propositions | Bloqué | 50 % | 2.1 — Exposer un évaluateur musical existant sous un port d’opération unique | 1/2 tâches acceptées |
-| 03 | Cadences et mélodie verrouillée | En cours | 66 % | 3.3 — Comparer les variantes avec les évaluateurs communs | 2/3 tâches acceptées |
+| 03 | Cadences et mélodie verrouillée | Terminé | 100 % | 3.3 — Comparer les variantes avec les évaluateurs communs | 3/3 tâches acceptées |
 | 04 | Transformation motivique bornée | Terminé | 100 % | 4.2 — Respecter des frontières déclarées dans un développement motivique | 2/2 tâches acceptées |
 | 05 | Répartition instrumentale explicite | En cours | 50 % | 5.2 — Répartir les rôles en conservant la mélodie verrouillée | 1/2 tâches acceptées |
 | 06 | Rendu et retour analytique | En cours | — | 6.1 — Extraire le rendu utile du prototype vers le document courant | 0/2 tâches acceptées |
