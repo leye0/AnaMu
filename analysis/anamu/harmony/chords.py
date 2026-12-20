@@ -31,6 +31,12 @@ class Quality(str, Enum):
     MIN7 = "min7"
     DIM7 = "dim7"
     HALFDIM7 = "halfdim7"
+    #: dominantes alterees emblematiques du jazz (quatre tons, couvrables
+    #: en quatre voix) : la quinte est omise au profit de la b9 / de la #9 ;
+    #: en 7sus4 la tierce majeure est remplacee par la quarte suspendue.
+    DOM7B9 = "dom7b9"
+    DOM7SHARP9 = "dom7#9"
+    DOM7SUS4 = "dom7sus4"
     #: sixtes augmentees : fondamentale = 6e degre (b6 en majeur, 6 en mineur),
     #: intervalle de 6te aug. (0, 10) resolu en octave sur le 5e degre
     ITA6 = "ita6"
@@ -49,6 +55,11 @@ INTERVALS: dict[Quality, tuple[int, ...]] = {
     Quality.MIN7: (0, 3, 7, 10),
     Quality.DIM7: (0, 3, 6, 9),
     Quality.HALFDIM7: (0, 3, 6, 10),
+    # 1, 3, b7 puis b9 (13) / #9 (15) : la 9 alteree tient lieu de quinte
+    Quality.DOM7B9: (0, 4, 10, 13),
+    Quality.DOM7SHARP9: (0, 4, 10, 15),
+    # 7sus4 : 1, 4 suspendue, 5, b7 (pas de tierce)
+    Quality.DOM7SUS4: (0, 5, 7, 10),
     # b6/1/#4 puis ajouts : It = {0, 4, 10}, Ger = + b3 {0, 4, 7, 10}
     # (enharmonique d'une septieme de dominante), Fra = + 2 {0, 4, 6, 10}
     Quality.ITA6: (0, 4, 10),
@@ -63,7 +74,24 @@ SEVENTHS: tuple[Quality, ...] = (
     Quality.MIN7,
     Quality.DIM7,
     Quality.HALFDIM7,
+    Quality.DOM7B9,
+    Quality.DOM7SHARP9,
+    Quality.DOM7SUS4,
 )
+#: variantes de dominante a alteration emblematique (jazz) : b9, #9, sus4.
+#: Leur lecture fonctionnelle est DOMINANT (cf. `harmony.functions`).
+ALTERED_DOMINANTS: tuple[Quality, ...] = (
+    Quality.DOM7B9,
+    Quality.DOM7SHARP9,
+    Quality.DOM7SUS4,
+)
+
+#: suffixe de chiffrage des dominantes alterees (apres la figure de basse)
+ALTERED_DOMINANT_SUFFIXES: dict[Quality, str] = {
+    Quality.DOM7B9: "b9",
+    Quality.DOM7SHARP9: "#9",
+    Quality.DOM7SUS4: "sus4",
+}
 AUG_SIXTHS: tuple[Quality, ...] = (Quality.ITA6, Quality.GER6, Quality.FRA6)
 
 #: libelle canonique des sixtes augmentees
@@ -80,6 +108,11 @@ _BASE_OF: dict[Quality, Quality] = {
     Quality.MIN7: Quality.MIN,
     Quality.DIM7: Quality.DIM,
     Quality.HALFDIM7: Quality.DIM,
+    # famille dominante : MAJ sert de triade de reference (casse et rang de
+    # vocabulaire) ; 7sus4 n'a pas de tierce, ce n'est pas une triade majeure
+    Quality.DOM7B9: Quality.MAJ,
+    Quality.DOM7SHARP9: Quality.MAJ,
+    Quality.DOM7SUS4: Quality.MAJ,
 }
 
 #: figure de basse par renversement
@@ -237,8 +270,15 @@ class RomanChord:
                 if self.inversion == 0:
                     return "maj7"
                 return "maj" + SEVENTH_FIGURES[min(self.inversion, len(SEVENTH_FIGURES) - 1)]
-            return SEVENTH_FIGURES[min(self.inversion, len(SEVENTH_FIGURES) - 1)]
+            figure = SEVENTH_FIGURES[min(self.inversion, len(SEVENTH_FIGURES) - 1)]
+            suffix = ALTERED_DOMINANT_SUFFIXES.get(self.quality, "")
+            return figure + suffix
         return TRIAD_FIGURES[min(self.inversion, len(TRIAD_FIGURES) - 1)]
+
+    @property
+    def is_altered_dominant(self) -> bool:
+        """Dominante alteree jazz (7b9, 7#9, 7sus4), primaire ou secondaire."""
+        return self.quality in ALTERED_DOMINANTS
 
     @property
     def function_degree(self) -> int:
@@ -270,7 +310,7 @@ class RomanChord:
         return self.quality in AUG_SIXTHS and not self.secondary
 
     def label(self) -> str:
-        """Chiffrage lisible : `bII6`, `V7`, `vii°7`, `V6/5`, `V/V`, `N6`, `Ger+6`."""
+        """Chiffrage lisible : `bII6`, `V7`, `V7b9`, `V7#9`, `V7sus4`, `vii°7`, `V6/5`, `V/V`, `N6`, `Ger+6`."""
         numeral = ROMAN_NUMERALS[self.degree - 1]
         if self.is_neapolitan and not self.secondary and not self.is_seventh:
             return "N" if self.inversion == 0 else "N6"
@@ -412,6 +452,15 @@ _SEVENTH_OF: dict[Quality, Quality] = {
 }
 _SEVENTH_FIGURES = frozenset({"7", "6/5", "4/3", "4/2", "2"})
 
+#: dominantes alterees : suffixe apres la figure (`7b9`, `6/5#9`, `7sus4`...)
+_ALTERED_RE = re.compile(r"^(7|6/5|4/3|4/2|2)?(b9|#9|sus4)$", re.IGNORECASE)
+_ALTERED_KIND: dict[str, Quality] = {
+    "b9": Quality.DOM7B9,
+    "#9": Quality.DOM7SHARP9,
+    "sus4": Quality.DOM7SUS4,
+}
+_ALTERED_FIGURES: dict[str, int] = {"7": 0, "6/5": 1, "4/3": 2, "4/2": 3, "2": 3}
+
 #: sixtes augmentees : `It+6`, `It6`, `Ger+6`, `Fr6`... (prefixe, `+` et `6` optionnels)
 _AUG6_RE = re.compile(r"^(it|ger|fr)\+?6?$", re.IGNORECASE)
 _AUG6_KIND: dict[str, Quality] = {
@@ -422,7 +471,7 @@ _AUG6_KIND: dict[str, Quality] = {
 
 
 def parse_roman(text: str, key: Key) -> RomanChord:
-    """Parse un chiffrage : `'ii6'`, `'bII6'`, `'V6/5'`, `'V7/V'`, `'N6'`, `'vii°7'`.
+    """Parse un chiffrage : `'ii6'`, `'bII6'`, `'V6/5'`, `'V7/V'`, `'V7b9'`, `'V6/5#9/V'`, `'N6'`, `'vii°7'`.
 
     La casse est significative sans marque explicite : **capitale** = tierce
     majeure (`V`, `II`, `bVI`), **minuscule** = tierce mineure (`v`, `ii`) ;
@@ -436,9 +485,10 @@ def parse_roman(text: str, key: Key) -> RomanChord:
 
     secondary = ""
     if "/" in raw:
-        head, tail = raw.split("/", 1)
-        # une figure commence par un chiffre ("6/5") ; une cible est un chiffrage ("V")
-        if tail and not tail[0].isdigit():
+        # derniere barre : une figure ("6/5") finit par un chiffre, une cible
+        # secondaire est un chiffrage ("V7b9/V", "V6/5/V")
+        head, _, tail = raw.rpartition("/")
+        if tail and tail[0].isalpha():
             raw, secondary = head, tail.upper()
             if secondary not in _ROMAN:
                 raise ValueError(f"dominante secondaire illisible: {text!r}")
@@ -468,7 +518,14 @@ def parse_roman(text: str, key: Key) -> RomanChord:
 
     explicit: Quality | None = None
     mark = ""
-    if rest.lower().startswith("maj"):
+    inversion = 0
+    # le suffixe altere prime sur la casse, comme les marques (°/ø/+/maj)
+    altered_match = _ALTERED_RE.match(rest)
+    if altered_match:
+        explicit = _ALTERED_KIND[altered_match.group(2).lower()]
+        inversion = _ALTERED_FIGURES.get(altered_match.group(1) or "7", 0)
+        rest = ""
+    elif rest.lower().startswith("maj"):
         explicit = Quality.MAJ7
         rest = rest[3:]
     elif rest[:1] in ("°", "o"):
@@ -488,7 +545,6 @@ def parse_roman(text: str, key: Key) -> RomanChord:
     else:
         seventh_figure = False
 
-    inversion = 0
     for figure, index in _FIGURES:
         if rest.startswith(figure):
             inversion = index
@@ -617,6 +673,8 @@ def recognize(pitch_classes: object, key: Key, bass_pc: int | None = None) -> Re
 
 
 __all__ = [
+    "ALTERED_DOMINANTS",
+    "ALTERED_DOMINANT_SUFFIXES",
     "CHROMATIC_VOCAB",
     "INTERVALS",
     "Quality",

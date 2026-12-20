@@ -9,14 +9,17 @@ pratique courante ; dures et conventionnelles restent séparées :
   vers la tonique dans V -> I (voix aiguës), croisement de voix, notes
   caractéristiques de la sixte augmentée (b6, #4) non résolues sur 5,
   suspensions 6-5 / 4-3 de l'accord d'attente I6/4 -> V non résolues par pas
-  descendant ;
+  descendant, altérations des dominantes jazz non résolues selon la
+  convention déclarée plus bas (b9 sans descente vers 5, sus4 sans 4→3) ;
 - **avertissements** (conventions) : doublure de la sensible, napolitaine dont
   la tierce n'est pas doublée, résolution de b2 hors du duo classique
   (3e diminuée vers la sensible, ou demi-ton chromatique vers 2), italienne
   dont 1̂ n'est pas la note doublée, quintes/octaves directes entre soprano
   et basse (arrivée par mouvement similaire sur une consonnance parfaite
   nouvelle ; rigueur déclarée pour les voix extrêmes, paires intérieures
-  non signalées, quinte diminuée -> parfaite tolérée non signalée).
+  non signalées, quinte diminuée -> parfaite tolérée non signalée),
+  #9 de dominante altérée ne suivant pas son geste déclaré (descente d'un
+  demi-ton vers la 9 naturelle ; couleur jazz souple, donc avertissement).
 
 Limites déclarées : pas de registre instrumental (C05), pas de rythme,
 énumération bornée (`limit`) et déterministe. Les **notes étrangères libres**
@@ -37,7 +40,7 @@ from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Sequence
 
-from anamu.harmony.chords import Quality, RomanChord, realize
+from anamu.harmony.chords import ALTERED_DOMINANTS, Quality, RomanChord, realize
 from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
@@ -988,6 +991,71 @@ def check_voice_leading(
             doubled = {p for p in a.pcs if a.pcs.count(p) > 1}
             if doubled and third not in doubled:
                 warnings.append("sixte augmentée italienne : 1̂ n'est pas la note doublée")
+
+    # dominantes alterees jazz : resolutions usuelles declarees.
+    # Convention stricte de ce controleur SATB, declenchee quand l'accord
+    # suivant est la cible attendue (tonique fonctionnelle, cible declaree
+    # d'une dominante secondaire) ou la meme dominante revenue a sa tierce
+    # majeure :
+    # - b9 descend d'un demi-ton vers la fondamentale de la dominante
+    #   (degre 5 de la tonalite pour V primaire, 5e de la cible sinon) ;
+    # - sus4 descend d'un demi-ton 4->3, vers la tierce majeure de la
+    #   dominante (la tenue en note commune vers I est donc signalee) ;
+    # - #9 : geste declare = descente d'un demi-ton vers la 9 naturelle ;
+    #   couleur jazz souple, signalee en avertissement seulement.
+    # Toute autre conduite de la voix portant l'alteration est signalee.
+    if roman_a.quality in ALTERED_DOMINANTS:
+        chord_a = realize(roman_a, key)
+        try:
+            chord_b_root = realize(roman_b, key).root
+        except (KeyError, ValueError):
+            chord_b_root = None
+        try:
+            secondary_target = roman_a.function_degree if roman_a.secondary else None
+        except (KeyError, ValueError):
+            secondary_target = None
+        vers_cible = (
+            function_is_tonic(key, roman_b)
+            or (
+                secondary_target is not None
+                and not roman_b.secondary
+                and roman_b.degree == secondary_target
+            )
+            or (
+                chord_b_root is not None
+                and pc(chord_b_root) == pc(chord_a.root)
+                and describes_dominant(roman_b)
+            )
+        )
+        if vers_cible:
+            root = chord_a.root
+            if roman_a.quality is Quality.DOM7B9:
+                alteration = pc(root + 13)
+                cible = pc(root)
+                etiquette = "b9 de la dominante altérée non résolue par descente vers 5"
+            elif roman_a.quality is Quality.DOM7SUS4:
+                alteration = pc(root + 5)
+                cible = pc(root + 4)
+                etiquette = "sus4 de la dominante altérée non résolue 4→3 par pas descendant"
+            else:  # DOM7SHARP9
+                alteration = pc(root + 15)
+                cible = pc(root + 2)
+                etiquette = None
+            for name, va, vb in (
+                ("soprano", a.soprano, b.soprano),
+                ("alto", a.alto, b.alto),
+                ("tenor", a.tenor, b.tenor),
+                ("bass", a.bass, b.bass),
+            ):
+                if pc(va) != alteration or (va - vb == 1 and pc(vb) == cible):
+                    continue
+                if etiquette is not None:
+                    violations.append(f"{etiquette} en {name} ({va}->{vb})")
+                else:
+                    warnings.append(
+                        f"#9 de la dominante altérée non résolue par descente "
+                        f"vers la 9 naturelle en {name} ({va}->{vb})"
+                    )
 
     return VoiceCheck(violations=tuple(violations), warnings=tuple(warnings))
 
