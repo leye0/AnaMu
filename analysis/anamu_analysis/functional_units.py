@@ -9,10 +9,11 @@ candidate disagreement, nested arrival matched against the other unit's
 terminal arrival). All concurrent readings are preserved; neither a phrase
 boundary nor a global segmentation is established.
 """
-from .tonal_relations import dominant_roots
+from .tonal_relations import dominant_roots, collection
 from .tonal_context import diatonic_roles, TONAL_SCALE_VARIANTS
 from .dominant_paths import tonic_shapes, deceptive_modes
 from .predominant_relations import preparation_shapes
+from .tonal_region_paths import chromatic_connection
 
 CYCLE = {1:4, 4:7, 7:3, 3:6, 6:2, 2:5, 5:1}
 # Beaudet pleonastic pairs (interpolation type 3): juxtaposed degrees that can
@@ -64,8 +65,16 @@ def degrees(roles):
     return {r['degree'] for r in roles}
 
 
-def edge_readings(left, right, initial=False):
-    """Order explicit alternatives, never equate skipped degrees with errors."""
+def edge_readings(left, right, initial=False, chromatic_to_dominant=None):
+    """Order explicit alternatives, never equate skipped degrees with errors.
+
+    ``chromatic_to_dominant`` is the observed ``chromatic_connection``
+    evidence (existing primitive, pitch-class level) for a joint chromatic
+    displacement into the right-hand anchor when that anchor is degree 5;
+    it distinguishes Beaudet deviation type 3 from the dry jump type 4.
+    Historical kinds keep their relative rank; the Beaudet preference
+    substitution > interpolation > deviation(1,2,3,4) orders the rest.
+    """
     a,b=degrees(left),degrees(right)
     result=[]
     for x in sorted(a):
@@ -76,15 +85,31 @@ def edge_readings(left, right, initial=False):
                 kind='cycle_neighbor'
             elif x==4 and y==5:
                 kind='iv_for_ii_substitution_candidate'
+                result.append({'from_degree':x,'to_degree':y,'kind':kind})
+                if chromatic_to_dominant:
+                    result.append({'from_degree':x,'to_degree':y,
+                                   'kind':'deviation_type3_chromatic_glide_candidate',
+                                   'chromatic_connection':chromatic_to_dominant})
+                continue
             elif initial and x==1:
                 kind='introductory_tonic_candidate'
             elif y==5:
-                kind='jump_to_dominant_candidate'
+                kind='deviation_type3_chromatic_glide_candidate' if chromatic_to_dominant else 'jump_to_dominant_candidate'
             else:
                 continue
-            result.append({'from_degree':x,'to_degree':y,'kind':kind})
-    order={'same_degree':0,'cycle_neighbor':0,'iv_for_ii_substitution_candidate':1,
-           'introductory_tonic_candidate':1,'jump_to_dominant_candidate':3}
+            reading={'from_degree':x,'to_degree':y,'kind':kind}
+            if kind=='deviation_type3_chromatic_glide_candidate':
+                reading['chromatic_connection']=chromatic_to_dominant
+            result.append(reading)
+    # Historical relative ranks are preserved (same/cycle < iv/intro < jump);
+    # Beaudet deviations slot between interpolation-ranked kinds and the
+    # dry jump: substitution(2) > interpolation(2-3) > deviation 1,2,3,4.
+    order={'same_degree':0,'cycle_neighbor':0,'tonic_substitute_deceptive_candidate':0,
+           'iv_for_ii_substitution_candidate':2,'introductory_tonic_candidate':2,
+           'chromatic_preparation_candidate':2,
+           'deviation_type1_semantic_reinterpretation_candidate':3,
+           'deviation_type2_enharmonic_reinterpretation_candidate':4,
+           'deviation_type3_chromatic_glide_candidate':5,'jump_to_dominant_candidate':6}
     return sorted(result,key=lambda r:order[r['kind']])
 
 
@@ -104,7 +129,17 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
     edges=[]; interventions=[]
     for j,(a,b) in enumerate(zip(rows,rows[1:])):
         i=start+j
-        readings=edge_readings(a['degree_readings'],b['degree_readings'],j==0)
+        # Beaudet type 3 needs an observed joint chromatic displacement
+        # into the dominant anchor (existing chromatic_connection primitive
+        # on pitch classes; no voice correspondence is asserted). Without
+        # it, a jump to V stays the historical jump_to_dominant_candidate.
+        chrom_link=None
+        if i+1==v and 5 in degrees(b['degree_readings']):
+            links=chromatic_connection(anchors[i],anchors[i+1])
+            if links:
+                chrom_link=links[0]
+        readings=edge_readings(a['degree_readings'],b['degree_readings'],j==0,
+                               chromatic_to_dominant=chrom_link)
         if i==v and terminal=='deceptive':
             readings.insert(0,{'kind':'tonic_substitute_deceptive_candidate','from_degree':5,
                                'to_degree':6})
@@ -112,6 +147,71 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
             chrom=[p for p in a['preparation_shapes'] if p['family']!='diatonic_predominant']
             if chrom:
                 readings.append({'kind':'chromatic_preparation_candidate','shapes':chrom})
+        # Beaudet deviation types 1 and 2: one anchor, two concurrent
+        # functional readings. Both readings are carried verbatim and
+        # nothing is elected; the ordinary edge alternatives are kept.
+        for side,row in (('from',a),('to',b)):
+            anchor=anchors[row['anchor_index']]
+            idx=row['anchor_index']
+            pcs={k%12 for k in anchor['keys']}
+            # Type 2 (enharmonic): a German-sixth collection relative to
+            # the unit tonic (pcs == tonic+(0,3,6,8), preparation family
+            # is not emitted for it by preparation_shapes) is
+            # enharmonically a dominant seventh whose expected target
+            # differs from the unit tonic (existing dominant_roots
+            # primitive; augmented_sixth_relations in chromatic_relations
+            # holds the same pair under both names).
+            if clear(anchor) and pcs==collection(target,(0,3,6,8)):
+                for r,q in dominants(anchor):
+                    if q!='seventh' or (r+5)%12==target:
+                        continue
+                    readings.append({'kind':'deviation_type2_enharmonic_reinterpretation_candidate',
+                                     'anchor_index':idx,'side':side,
+                                     'readings':[{'role':'german_sixth_preparation','family':'german_sixth',
+                                                  'unit_tonic_pc':target,
+                                                  'bass_interval_from_root':(min(anchor['keys'])%12-(target+8)%12)%12},
+                                                 {'role':'enharmonic_dominant_seventh','root_pc':r,
+                                                  'quality':q,'expected_target_pc':(r+5)%12,'mode':'major' if mode=='major' else 'minor'}],
+                                     'election':'not_established'})
+            # Type 1 (semantic): the same anchor is a diatonic degree in
+            # the unit tonic and a local dominant of a different degree.
+            # Triadic diatonic major roots are excluded (existing guard):
+            # only seventh dominants qualify. The local dominant must not
+            # merely restate the ordinary edge destination (its expected
+            # target is not the neighbouring anchor's root), otherwise
+            # the ordinary alternatives already carry the reading.
+            if clear(anchor) and row['degree_readings']:
+                for d in row['dominant_candidates']:
+                    exp=d['expected_target_pc']
+                    if exp==target or d['quality']!='seventh':
+                        continue
+                    if side=='from' and exp==anchors[idx+1]['root_pc']:
+                        continue
+                    if side=='to' and idx>start and exp==anchors[idx-1]['root_pc']:
+                        continue
+                    scale=TONAL_SCALE_VARIANTS['major' if mode=='major' else 'natural_minor']
+                    local=None
+                    for k,off in enumerate(scale,1):
+                        if (target+off)%12==exp:
+                            local=k; break
+                    if local is None or local==5:
+                        continue
+                    readings.append({'kind':'deviation_type1_semantic_reinterpretation_candidate',
+                                     'anchor_index':idx,'side':side,
+                                     'readings':[dict(r,role='diatonic_degree_in_unit_tonic') for r in row['degree_readings']],
+                                     'local_dominant':dict(d,role='local_dominant_of_degree',destination_degree=local),
+                                     'unit_tonic_pc':target,'unit_mode':mode,
+                                     'election':'not_established'})
+        # Stable Beaudet preference within an edge: substitution >
+        # interpolation > deviation (1,2,3,4) > dry jump; historical
+        # same/cycle/deceptive kinds keep rank 0, iv/intro/chromatic 2.
+        _order={'same_degree':0,'cycle_neighbor':0,'tonic_substitute_deceptive_candidate':0,
+                'iv_for_ii_substitution_candidate':2,'introductory_tonic_candidate':2,
+                'chromatic_preparation_candidate':2,
+                'deviation_type1_semantic_reinterpretation_candidate':3,
+                'deviation_type2_enharmonic_reinterpretation_candidate':4,
+                'deviation_type3_chromatic_glide_candidate':5,'jump_to_dominant_candidate':6}
+        readings=sorted(readings,key=lambda r:_order.get(r['kind'],6))
         edges.append({'indices':[i,i+1],'alternatives':readings,
                       'preferred':readings[0]['kind'] if readings else 'unresolved',
                       'intervening_attack_groups':anchors[i+1]['attack_group_index']-anchors[i]['attack_group_index']-1})
@@ -395,7 +495,16 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
     #     the target of the immediately following dominant in another center,
     #     or when the preparation anchor is the terminal tonic of an earlier
     #     plagal candidate (no chained reinterpretation in a new center).
-    def plagal_row(start,i,target,mode,t,prep,shape):
+    # (c) Start-degree contents: an observed degree-6 or degree-3 anchor
+    #     (VI-IV-I, III-II-I) before the preparation, one concurrent
+    #     candidate per observed start degree, under the same exclusions
+    #     and sibling suppressions as the isolated pair. The preparation
+    #     may be the neapolitan family only when preparation_shapes emits
+    #     it for that anchor and target; every row consigns the observed
+    #     preparation families/shapes and, absent that family, the explicit
+    #     neapolitan abstention instead of inventing it.
+    def plagal_row(start,i,target,mode,t,prep,shape,start_readings=(),start_degree=None,
+                   prep_shapes=(),neapolitan_shapes=()):
         return {'kind':'plagal_unit_candidate','tonic_pc':target,'target_pc':target,'mode':mode,
             'anchor_shape':shape,'arrival_shape':t['shape'],'tonic_in_bass':True,
             'arrival_bass_pc':min(anchors[i]['active_keys'])%12,
@@ -403,39 +512,113 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
             'arrival_anchor_index':i,'principal_dominant_index':None,
             'span_ticks':[anchors[start]['tick'],anchors[i]['tick']],
             'anchors':[{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')} for a in anchors[start:i+1]],
+            'start_degree':start_degree,
+            'start_degree_readings':list(start_readings),
             'preparation_degree_readings':prep,
             'preparation_degrees':sorted(degrees(prep)&{2,4}),
+            'preparation_shapes':[dict(s) for s in prep_shapes],
+            'preparation_families':sorted({s['family'] for s in prep_shapes}),
+            'neapolitan_preparation':bool(neapolitan_shapes),
+            'neapolitan_preparation_shapes':[dict(s) for s in neapolitan_shapes],
+            'neapolitan_abstention':(None if neapolitan_shapes else
+                'no_neapolitan_family_in_preparation_shapes_for_anchor_and_target'),
             'cadence':'not_established','phrase_boundary':'not_established',
             'closure':'not_established','global_segmentation':'not_established'}
+    def plagal_preparation(idx,target,mode):
+        # Diatonic degree-2/4 readings plus the families preparation_shapes
+        # actually emits for this anchor and target. A neapolitan
+        # preparation is admitted only when that family is really present;
+        # otherwise plagal_row consigns the explicit abstention above.
+        prep=[r for r in degree_readings(anchors[idx],target,mode) if r['degree'] in (2,4)]
+        shapes=list(preparation_shapes(anchors[idx],target)) if clear(anchors[idx]) else []
+        neapolitan=[s for s in shapes if s['family']=='neapolitan']
+        return prep,shapes,neapolitan
     for i in range(2,len(anchors)):
         if not (linked[i-2] and linked[i-1] and clear(anchors[i])): continue
         target=anchors[i]['root_pc']
         for t in tonics(anchors[i],target):
             mode=t['mode']
             if not any(x['mode']==mode for x in tonics(anchors[i-2],target)): continue
-            prep=degree_readings(anchors[i-1],target,mode)
-            if not degrees(prep)&{2,4} or any((r+5)%12==target for r,q in ds[i-1]): continue
-            relations.append(plagal_row(i-2,i,target,mode,t,prep,'surrounding_tonic'))
+            prep_all=degree_readings(anchors[i-1],target,mode)
+            prep,shapes,neapolitan=plagal_preparation(i-1,target,mode)
+            if not prep and not neapolitan: continue
+            if any((r+5)%12==target for r,q in ds[i-1]): continue
+            start_readings=[r for r in degree_readings(anchors[i-2],target,mode) if r['degree']==1]
+            relations.append(plagal_row(i-2,i,target,mode,t,prep_all,'surrounding_tonic',
+                start_readings=start_readings,start_degree=1,
+                prep_shapes=shapes,neapolitan_shapes=neapolitan))
     functional=[r for r in relations if r['kind']=='functional_unit_candidate']
     plagal_ends={(r['end_index'],r['mode']) for r in relations if r['kind']=='plagal_unit_candidate'}
     plagal_end_indices={r['end_index'] for r in relations if r['kind']=='plagal_unit_candidate'}
+    # Chain guard shared across anchorings: surrounding ends first, then the
+    # admissible isolated ends pre-scanned below (without emitting them yet,
+    # so a start-degree candidate cannot chain onto an isolated plagal end
+    # merely because its loop runs first), then start-degree ends as emitted.
+    plagal_chain_ends=set(plagal_end_indices)
+    start_degree_end_indices=set()
+    def plagal_blocked_by_sibling(i,target,mode):
+        # Anti-chaining suppressions shared by the isolated pair and the
+        # VI/III-start contents: no chained plagal->plagal in a new center
+        # (preparation anchor terminating an earlier plagal candidate), no
+        # preparation anchor that is a principal dominant elsewhere, and no
+        # tonic anchor that is the principal dominant of a sibling
+        # functional unit, belongs to a functional unit in another center,
+        # or reads as a predominant toward the next dominant in another
+        # center.
+        if (i-1) in plagal_chain_ends: return True
+        if any(u['principal_dominant_index']==i-1 for u in functional): return True
+        if any(u['principal_dominant_index']==i for u in functional): return True
+        if any(u['start_index']<=i<=u['end_index']
+               and (u['tonic_pc'],u['mode'])!=(target,mode) for u in functional): return True
+        if i+1<len(anchors) and linked[i] and any(
+                (r+5)%12!=target and any(degrees(degree_readings(anchors[i],(r+5)%12,m2))&{2,4}
+                for m2 in ('major','minor')) for r,q in ds[i+1]): return True
+        return False
+    # Pre-scan the isolated-pair candidates under the surrounding ends only;
+    # they are emitted after the start-degree loop (which takes precedence
+    # at a shared end) but their ends already block chaining here.
+    pending_isolated=[]
     for i in range(1,len(anchors)):
         if not (linked[i-1] and clear(anchors[i])): continue
         target=anchors[i]['root_pc']
         for t in tonics(anchors[i],target):
             mode=t['mode']
             if (i,mode) in plagal_ends: continue
-            prep=[r for r in degree_readings(anchors[i-1],target,mode) if r['degree'] in (2,4)]
-            if not prep or any((r+5)%12==target for r,q in ds[i-1]): continue
-            if (i-1) in plagal_end_indices: continue
-            if any(u['principal_dominant_index']==i-1 for u in functional): continue
-            if any(u['start_index']<=i<=u['end_index']
-                   and (u['tonic_pc'],u['mode'])!=(target,mode) for u in functional): continue
-            if i+1<len(anchors) and linked[i] and any(
-                    (r+5)%12!=target and any(degrees(degree_readings(anchors[i],(r+5)%12,m2))&{2,4}
-                    for m2 in ('major','minor')) for r,q in ds[i+1]): continue
-            relations.append(plagal_row(i-1,i,target,mode,t,prep,'isolated_preparation_tonic'))
-            plagal_ends.add((i,mode)); plagal_end_indices.add(i)
+            prep,shapes,neapolitan=plagal_preparation(i-1,target,mode)
+            if not prep and not neapolitan: continue
+            if any((r+5)%12==target for r,q in ds[i-1]): continue
+            if plagal_blocked_by_sibling(i,target,mode): continue
+            pending_isolated.append((i,target,mode,t,prep,shapes,neapolitan))
+            plagal_chain_ends.add(i)
+    # (c) Beaudet start-degree contents: VI-IV-I / III-II-I (any observed
+    #     degree-3/6 start degree followed by an observed degree-2/4 or
+    #     neapolitan preparation and the tonic). One concurrent candidate
+    #     per observed start degree; the same exclusion and sibling
+    #     suppressions as the isolated pair apply.
+    for i in range(2,len(anchors)):
+        if not (linked[i-2] and linked[i-1] and clear(anchors[i])): continue
+        target=anchors[i]['root_pc']
+        for t in tonics(anchors[i],target):
+            mode=t['mode']
+            if (i,mode) in plagal_ends: continue
+            prep,shapes,neapolitan=plagal_preparation(i-1,target,mode)
+            if not prep and not neapolitan: continue
+            if any((r+5)%12==target for r,q in ds[i-1]): continue
+            if plagal_blocked_by_sibling(i,target,mode): continue
+            start_readings=degree_readings(anchors[i-2],target,mode)
+            for sd in sorted(degrees(start_readings)&{3,6}):
+                relations.append(plagal_row(i-2,i,target,mode,t,prep,'start_degree_preparation_tonic',
+                    start_readings=[r for r in start_readings if r['degree']==sd],start_degree=sd,
+                    prep_shapes=shapes,neapolitan_shapes=neapolitan))
+            if degrees(start_readings)&{3,6}:
+                plagal_ends.add((i,mode)); plagal_end_indices.add(i)
+                plagal_chain_ends.add(i); start_degree_end_indices.add(i)
+    for i,target,mode,t,prep,shapes,neapolitan in pending_isolated:
+        if (i,mode) in plagal_ends: continue
+        if (i-1) in start_degree_end_indices: continue
+        relations.append(plagal_row(i-1,i,target,mode,t,prep,'isolated_preparation_tonic',
+            prep_shapes=shapes,neapolitan_shapes=neapolitan))
+        plagal_ends.add((i,mode)); plagal_end_indices.add(i)
     boundaries=boundary_relations(sorted(relations,key=lambda r:(r['end_index'],r['start_index'])),
                                   unlinked_edges=[k for k,ok in enumerate(linked) if not ok])
     return {'status':'observed','anchor_count':len(anchors),'max_edges':MAX_EDGES,

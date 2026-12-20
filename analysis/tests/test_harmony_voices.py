@@ -324,3 +324,132 @@ def test_diagnostic_couverture_ou_espacement_selon_chord_tone():
 
 def test_voix_verrouillables_et_registres_actuels():
     assert LOCKABLE_VOICES == ("soprano", "alto", "tenor", "bass")
+
+
+# --------------------------------------------------------------------------- #
+# Notes étrangères libres : classification et résolutions contrôlées
+# --------------------------------------------------------------------------- #
+#
+# Conventions : appoggiature = approche par saut ou par pas + résolution
+# descendante par pas vers un ton d'accord (non-résolution = violation dure) ;
+# broderie = pas hors du ton d'accord puis retour au même ton (non-retour =
+# avertissement). Les hauteurs étrangères non classées (passage, sans
+# contexte) ne sont jamais admises comme libres.
+
+
+def _foreign_helpers():
+    from anamu.harmony.voices import (
+        ForeignToneKind,
+        check_foreign_resolutions,
+        classify_foreign_tone,
+        classify_foreign_tones,
+        foreign_voicings_for,
+    )
+
+    return (
+        ForeignToneKind,
+        check_foreign_resolutions,
+        classify_foreign_tone,
+        classify_foreign_tones,
+        foreign_voicings_for,
+    )
+
+
+def test_classification_appoggiature_pas_descendant():
+    """Fa65 sur I entre Do72 et Mi64 : appoggiature résolue vers Mi (ancre pc4)."""
+    _, _, classify_one, classify_all, _ = _foreign_helpers()
+    romans = tuple(parse_roman(x, KEY_C) for x in ("I", "I", "I"))
+    tone = classify_one(KEY_C, (72, 65, 64), romans, 1)
+    assert tone.kind.value == "appoggiatura"
+    assert tone.resolved_to == 2
+    assert tone.anchor == 4
+    assert [t.kind.value for t in classify_all(KEY_C, (72, 65, 64), romans)] == [
+        "chord_tone", "appoggiatura", "chord_tone",
+    ]
+
+
+def test_classification_broderie_retour_meme_ton():
+    """Re74 sur I entre Do72 et Do72 : broderie, ancre Do (pc0)."""
+    _, _, classify_one, _, _ = _foreign_helpers()
+    romans = tuple(parse_roman(x, KEY_C) for x in ("I", "I", "I"))
+    tone = classify_one(KEY_C, (72, 74, 72), romans, 1)
+    assert tone.kind.value == "neighbor"
+    assert tone.resolved_to == 2
+    assert tone.anchor == 0
+
+
+def test_classification_non_classee_sans_contexte_ou_en_passage():
+    """Passage (72-74-76), tête (65-64) et queue (72-65) : non classées."""
+    _, _, _, classify_all, _ = _foreign_helpers()
+    iii = tuple(parse_roman(x, KEY_C) for x in ("I", "I", "I"))
+    assert classify_all(KEY_C, (72, 74, 76), iii)[1].kind.value == "unclassified"
+    ii = tuple(parse_roman(x, KEY_C) for x in ("I", "I"))
+    assert classify_all(KEY_C, (65, 64), ii)[0].kind.value == "unclassified"
+    assert classify_all(KEY_C, (72, 65), ii)[1].kind.value == "unclassified"
+    # tons d'accord partout : aucun rôle libre inventé
+    assert all(
+        t.kind.value == "chord_tone"
+        for t in classify_all(KEY_C, (72, 71, 72), tuple(
+            parse_roman(x, KEY_C) for x in ("I", "V", "I")
+        ))
+    )
+
+
+def test_foreign_voicings_couvre_l_accorde_sans_la_soprano_etrangere():
+    """Fa65 sur I : alto/ténor/basse couvrent I ; soprano 72 (ton) -> ()."""
+    _, _, _, _, foreign_voicings_for = _foreign_helpers()
+    I = parse_roman("I", KEY_C)
+    voicings = foreign_voicings_for(I, KEY_C, soprano=65, limit=16)
+    assert voicings
+    for v in voicings:
+        assert v.soprano == 65
+        assert {0, 4, 7} <= {v.alto % 12, v.tenor % 12, v.bass % 12}
+    assert foreign_voicings_for(I, KEY_C, soprano=72) == ()
+
+
+def test_resolution_appoggiature_non_resolue_violation_dure():
+    """Montée au lieu de la descente par pas : violation dure nommée."""
+    _, check_foreign, classify_one, _, _ = _foreign_helpers()
+    I = parse_roman("I", KEY_C)
+    romans = (I, I, I)
+    tone = classify_one(KEY_C, (72, 65, 64), romans, 1)
+    appoggiatura = Voicing(soprano=65, alto=64, tenor=55, bass=48)
+    resolved = check_foreign(
+        appoggiatura, Voicing(soprano=64, alto=55, tenor=48, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert resolved.ok and resolved.violations == ()
+    unresolved = check_foreign(
+        appoggiatura, Voicing(soprano=67, alto=60, tenor=52, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert not unresolved.ok
+    assert "appoggiature non résolue par pas descendant" in unresolved.violations
+
+
+def test_resolution_broderie_non_retour_avertissement_sans_violation():
+    """Broderie qui ne revient pas au ton d'appui : avertissement, pas de dure."""
+    _, check_foreign, classify_one, _, _ = _foreign_helpers()
+    I = parse_roman("I", KEY_C)
+    tone = classify_one(KEY_C, (72, 74, 72), (I, I, I), 1)
+    neighbor = Voicing(soprano=74, alto=64, tenor=55, bass=48)
+    returned = check_foreign(
+        neighbor, Voicing(soprano=72, alto=64, tenor=55, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert returned.ok and returned.violations == () and returned.warnings == ()
+    not_returned = check_foreign(
+        neighbor, Voicing(soprano=64, alto=55, tenor=48, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert not_returned.ok
+    assert not_returned.violations == ()
+    assert any("broderie" in w for w in not_returned.warnings)
+
+
+def test_check_voice_leading_historique_inchange_sans_notes_etrangeres():
+    """check_voice_leading sur tons d'accord : comportement inchangé (V->I)."""
+    a = Voicing(soprano=72, alto=64, tenor=55, bass=48)
+    b = Voicing(soprano=71, alto=62, tenor=55, bass=55)
+    check = check_voice_leading(a, b, KEY_C, I_C, V_C)
+    assert check.ok
