@@ -12,15 +12,26 @@ Principes hérités du module ``tonal`` :
 - les cas indécis gardent un statut explicite (``indeterminate``,
   ``inconclusive``, ``no_data``), jamais un verdict fabriqué.
 
+Lecture multiple (N > 2 centres) : un même accord de frontière peut être lu face
+à N centres (`analyze_pivot_multi`, ou `analyze_pivot` avec ``extra_centers``),
+et une zone de jonction peut être confrontée à plus de deux centres ancrés
+(`analyze_junction` avec ``extra_centers``). Les comparaisons pairwise
+existantes restent visibles ; la priorité de typage reste inchangée pour deux
+centres ; une concurrence non départageable entre plus de deux centres reçoit
+un statut explicite (``indeterminate`` / ``undetermined_junction``) avec
+``arbitration = not_arbitrated`` et les candidats listés — aucun verdict forcé.
+
 Vocabulaire historique (H06, H35) : *imbrication* (pivot commun), *jonction
 chromatique* (dominante appliquée ou altération à la frontière), *juxtaposition*
-(entrée abrupte sans accord commun).
+(entrée abrupte sans accord commun). Les types ajoutés pour la lecture multiple
+portent le statut épistémique `EPISTEMIC_STATUS` : vocabulaire historique, non
+certifié.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import pairwise
+from itertools import combinations, pairwise
 from typing import Any
 
 from .chords import Chord, parse_chord
@@ -32,9 +43,11 @@ __all__ = [
     "ABSENT",
     "ALIGNED",
     "APPLIED_DOMINANT",
+    "ARBITRATED",
     "CHROMATIC_JUNCTION",
     "COMMON_CHORD",
     "CONFIRMED",
+    "EPISTEMIC_STATUS",
     "EXAMPLE_PROGRESSION",
     "IMBRICATION",
     "INCONCLUSIVE",
@@ -42,6 +55,7 @@ __all__ = [
     "JUXTAPOSITION",
     "MODULATIONS_TYPED",
     "MULTI_SCALE",
+    "NOT_ARBITRATED",
     "NO_DATA",
     "PARTIAL",
     "PARTIALLY_TYPED",
@@ -59,15 +73,20 @@ __all__ = [
     "UNMATCHED",
     "UNTYPED",
     "CenterConfirmation",
+    "CenterFrameReading",
+    "CenterReading",
     "Confirmation",
     "FormAlignment",
     "Junction",
     "ModulationReport",
+    "MultiPivotReading",
     "PivotReading",
     "align_form_boundaries",
     "analyze_junction",
     "analyze_modulation",
     "analyze_pivot",
+    "analyze_pivot_multi",
+    "arbitration_label",
     "confirm_center",
     "example_report",
     "junction_kind_label",
@@ -102,6 +121,30 @@ def pivot_kind_label(kind: str) -> str:
     return _KIND_LABELS.get(kind, kind)
 
 
+#: Statut épistémique des types ajoutés pour la lecture multiple : vocabulaire
+#: historique, non certifié — aucune certification historique ou perceptive
+#: n'est revendiquée.
+EPISTEMIC_STATUS = "vocabulaire historique, non certifié"
+
+#: Typage décidé : concordance des lectures entre les centres concernés.
+ARBITRATED = "arbitrated"
+#: Concurrence entre plus de deux centres que la priorité à deux centres ne
+#: départage pas : statut explicite, aucun verdict forcé.
+NOT_ARBITRATED = "not_arbitrated"
+
+_ARBITRATION_LABELS: dict[str, str] = {
+    ARBITRATED: f"typage décidé (concordance des centres) — {EPISTEMIC_STATUS}",
+    NOT_ARBITRATED: (
+        f"non départagé entre plus de deux centres — {EPISTEMIC_STATUS}"
+    ),
+}
+
+
+def arbitration_label(arbitration: str) -> str:
+    """Libellé français d'un résultat d'arbitrage multi-centres."""
+    return _ARBITRATION_LABELS.get(arbitration, arbitration)
+
+
 def _as_chord(item: Chord | str) -> Chord:
     return item if isinstance(item, Chord) else parse_chord(item)
 
@@ -121,6 +164,46 @@ def _is_dominant_of_center(reading: DegreeReading) -> bool:
         and reading.function.value == "DOMINANT"
         and reading.status in (DegreeReading.OBSERVED, DegreeReading.QUALITY_MISMATCH)
     )
+
+
+@dataclass(frozen=True, slots=True)
+class CenterReading:
+    """Lecture d'un même accord dans un centre (vue multi-centres).
+
+    Type ajouté pour la lecture multiple : statut épistémique explicite
+    (`EPISTEMIC_STATUS`), vocabulaire historique, non certifié.
+    """
+
+    center: tuple[int, str]
+    reading: DegreeReading
+    readings: tuple[DegreeReading, ...]
+
+    #: Statut épistémique du type : vocabulaire historique, non certifié.
+    epistemic_status: str = EPISTEMIC_STATUS
+
+    @property
+    def center_name(self) -> str:
+        return center_name(*self.center)
+
+    @property
+    def labels(self) -> tuple[str, ...]:
+        """Toutes les formes chiffrées visibles pour ce centre."""
+        return tuple(r.label for r in self.readings)
+
+    @property
+    def observed(self) -> bool:
+        """Vrai si l'accord est observé exactement dans ce centre."""
+        return any(_is_observed(r) for r in self.readings)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "center": self.center_name,
+            "label": self.reading.label,
+            "labels": list(self.labels),
+            "status": self.reading.status,
+            "observed": self.observed,
+            "epistemic_status": self.epistemic_status,
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,25 +283,12 @@ class PivotReading:
         }
 
 
-def analyze_pivot(
+def _analyze_pivot_pair(
     chord: Chord | str,
     source: tuple[int, str],
     target: tuple[int, str],
 ) -> PivotReading:
-    """Lecture double de ``chord`` entre le centre ``source`` et le centre ``target``.
-
-    Typage déterministe et conservateur :
-
-- ``common_chord`` : observé exactement dans les deux centres (imbrication) ;
-- ``partial_pivot`` : observé d'un côté, degré structurel (1 ou 5) à qualité
-  divergente de l'autre (tierce de Picardie, mélange de modes) ;
-- ``applied_dominant`` : dominante du centre d'arrivée, sans observation côté
-  départ (jonction chromatique, préparée ou non par une dominante appliquée) ;
-- ``abrupt_entry`` : observé seulement dans le centre d'arrivée, sans observation
-  côté départ (juxtaposition) ;
-- ``source_only`` : observé seulement dans le centre de départ ;
-- ``indeterminate`` : aucune lecture exploitable des deux côtés.
-    """
+    """Lecture double de ``chord`` entre deux centres — noyau pairwise inchangé."""
     item = _as_chord(chord)
     source_readings = read_chord_all(item, source[0], source[1])
     target_readings = read_chord_all(item, target[0], target[1])
@@ -255,6 +325,155 @@ def analyze_pivot(
         source_readings=source_readings,
         target_readings=target_readings,
         kind=kind,
+    )
+
+
+def analyze_pivot(
+    chord: Chord | str,
+    source: tuple[int, str],
+    target: tuple[int, str],
+    *extra_centers: tuple[int, str],
+) -> PivotReading | MultiPivotReading:
+    """Lecture double de ``chord`` entre le centre ``source`` et le centre ``target``.
+
+    Typage déterministe et conservateur :
+
+- ``common_chord`` : observé exactement dans les deux centres (imbrication) ;
+- ``partial_pivot`` : observé d'un côté, degré structurel (1 ou 5) à qualité
+  divergente de l'autre (tierce de Picardie, mélange de modes) ;
+- ``applied_dominant`` : dominante du centre d'arrivée, sans observation côté
+  départ (jonction chromatique, préparée ou non par une dominante appliquée) ;
+- ``abrupt_entry`` : observé seulement dans le centre d'arrivée, sans observation
+  côté départ (juxtaposition) ;
+- ``source_only`` : observé seulement dans le centre de départ ;
+- ``indeterminate`` : aucune lecture exploitable des deux côtés.
+
+    Sans ``extra_centers``, retour `PivotReading` exactement comme avant
+    l'extension. Avec un ou plusieurs ``extra_centers`` (N > 2 centres), retour
+    `MultiPivotReading` : lecture multiple face à N centres, centres observés et
+    lectures correspondantes visibles, comparaisons pairwise préservées.
+    """
+    if not extra_centers:
+        return _analyze_pivot_pair(chord, source, target)
+    return analyze_pivot_multi(chord, (source, target) + extra_centers)
+
+
+@dataclass(frozen=True, slots=True)
+class MultiPivotReading:
+    """Lecture multiple d'un même accord face à N centres (N ≥ 2).
+
+    Type ajouté pour la lecture multiple : statut épistémique explicite
+    (`EPISTEMIC_STATUS`), vocabulaire historique, non certifié.
+
+    Les centres où l'accord est observé (`observed_in`) et les lectures
+    correspondantes (`centers`, `labels`) restent visibles sans écraser les
+    comparaisons pairwise (`pairwise`). Pour deux centres, le type est
+    exactement celui de `analyze_pivot`. Au-delà, une concurrence non
+    départageable entre plus de deux centres donne ``kind = indeterminate`` et
+    ``arbitration = not_arbitrated`` — aucun verdict forcé.
+    """
+
+    chord: Chord
+    centers: tuple[CenterReading, ...]
+    pairwise: tuple[PivotReading, ...]
+    kind: str
+    arbitration: str | None = None
+
+    #: Statut épistémique du type : vocabulaire historique, non certifié.
+    epistemic_status: str = EPISTEMIC_STATUS
+
+    @property
+    def n_centers(self) -> int:
+        return len(self.centers)
+
+    @property
+    def labels(self) -> tuple[str, ...]:
+        """Lecture prioritaire dans chaque centre, dans l'ordre des centres."""
+        return tuple(c.reading.label for c in self.centers)
+
+    @property
+    def observed_in(self) -> tuple[str, ...]:
+        """Noms des centres où l'accord est observé exactement."""
+        return tuple(c.center_name for c in self.centers if c.observed)
+
+    @property
+    def is_pivot(self) -> bool:
+        return self.kind in (COMMON_CHORD, PARTIAL_PIVOT)
+
+    @property
+    def evidence(self) -> tuple[str, ...]:
+        items = [
+            f"{c.center_name}: {c.reading.label} ({c.reading.status})"
+            for c in self.centers
+        ]
+        items.extend(
+            f"pairwise {p.source_name}/{p.target_name}: {p.kind}" for p in self.pairwise
+        )
+        return tuple(items)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "chord": str(self.chord),
+            "kind": self.kind,
+            "kind_label": pivot_kind_label(self.kind),
+            "labels": list(self.labels),
+            "observed_in": list(self.observed_in),
+            "centers": [c.as_dict() for c in self.centers],
+            "pairwise": [p.as_dict() for p in self.pairwise],
+            "arbitration": self.arbitration,
+            "arbitration_label": (
+                None if self.arbitration is None else arbitration_label(self.arbitration)
+            ),
+            "epistemic_status": self.epistemic_status,
+            "evidence": list(self.evidence),
+        }
+
+
+def analyze_pivot_multi(
+    chord: Chord | str,
+    centers: tuple[tuple[int, str], ...] | list[tuple[int, str]],
+) -> MultiPivotReading:
+    """Lecture multiple de ``chord`` face à l'ensemble ``centers`` (N ≥ 2).
+
+    Les comparaisons pairwise (`analyze_pivot`) restent attachées à la lecture
+    multiple. Pour N = 2, le type est exactement celui de la lecture double.
+    Pour N > 2, si les types pairwise concordent (les paires sans lecture
+    exploitable ne concurrencent pas), le type est décidé (``arbitrated``) ;
+    sinon la concurrence non départageable donne ``indeterminate`` et
+    ``not_arbitrated``, candidats listés — la priorité de typage à deux centres
+    n'est pas utilisée pour forcer un verdict entre plus de deux centres.
+    """
+    seq = tuple(centers)
+    if len(seq) < 2:
+        raise ValueError("la lecture multiple exige au moins deux centres")
+    item = _as_chord(chord)
+    center_readings: list[CenterReading] = []
+    for center in seq:
+        readings = read_chord_all(item, center[0], center[1])
+        center_readings.append(
+            CenterReading(center=center, reading=readings[0], readings=readings)
+        )
+    pair_items = tuple(
+        _analyze_pivot_pair(item, seq[i], seq[j])
+        for i, j in combinations(range(len(seq)), 2)
+    )
+    if len(seq) == 2:
+        kind: str = pair_items[0].kind
+        arbitration: str | None = None
+    else:
+        contenders = tuple(dict.fromkeys(p.kind for p in pair_items if p.kind != INDETERMINATE))
+        if len(contenders) == 1:
+            kind, arbitration = contenders[0], ARBITRATED
+        elif not contenders:
+            kind, arbitration = INDETERMINATE, None
+        else:
+            kind, arbitration = INDETERMINATE, NOT_ARBITRATED
+    return MultiPivotReading(
+        chord=item,
+        centers=tuple(center_readings),
+        pairwise=pair_items,
+        kind=kind,
+        arbitration=arbitration,
     )
 
 
@@ -307,6 +526,49 @@ def junction_kind_label(kind: str) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class CenterFrameReading:
+    """Candidat de lecture d'une trame de la zone pour un centre concerné.
+
+    Type ajouté pour la lecture multiple : statut épistémique explicite
+    (`EPISTEMIC_STATUS`), vocabulaire historique, non certifié.
+    """
+
+    frame: int
+    center: tuple[int, str]
+    readings: tuple[DegreeReading, ...]
+
+    #: Statut épistémique du type : vocabulaire historique, non certifié.
+    epistemic_status: str = EPISTEMIC_STATUS
+
+    @property
+    def center_name(self) -> str:
+        return center_name(*self.center)
+
+    @property
+    def reading(self) -> DegreeReading:
+        return self.readings[0]
+
+    @property
+    def labels(self) -> tuple[str, ...]:
+        return tuple(r.label for r in self.readings)
+
+    @property
+    def observed(self) -> bool:
+        return any(_is_observed(r) for r in self.readings)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "frame": self.frame,
+            "center": self.center_name,
+            "label": self.reading.label,
+            "labels": list(self.labels),
+            "status": self.reading.status,
+            "observed": self.observed,
+            "epistemic_status": self.epistemic_status,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class Junction:
     """Jonction entre deux centres à une frontière de région.
 
@@ -314,6 +576,13 @@ class Junction:
     frontière et les ``span`` trames précédentes. Parmi les lectures doubles de
     cette zone, la priorité est pivot commun, dominante appliquée, pivot partiel,
     entrée abrupte ; les autres candidats restent listés dans ``candidates``.
+
+    Avec ``extra_centers`` (zone confrontée à plus de deux centres ancrés), les
+    candidats de chaque centre concerné restent listés dans
+    ``center_candidates``. La priorité de typage reste inchangée pour deux
+    centres ; une concurrence non départageable entre plus de deux centres
+    reste ``undetermined_junction`` avec ``arbitration = not_arbitrated`` —
+    aucun verdict forcé.
     """
 
     boundary: int
@@ -325,6 +594,9 @@ class Junction:
     candidates: tuple[PivotReading, ...] = ()
     evidence: tuple[str, ...] = ()
     at_form_boundary: bool = False
+    extra_centers: tuple[tuple[int, str], ...] = ()
+    center_candidates: tuple[CenterFrameReading, ...] = ()
+    arbitration: str | None = None
 
     @property
     def source_name(self) -> str | None:
@@ -338,6 +610,27 @@ class Junction:
     def label(self) -> str:
         return junction_kind_label(self.kind)
 
+    @property
+    def concerned_centers(self) -> tuple[str, ...]:
+        """Noms des centres ancrés confrontés à la zone (source, target, extras)."""
+        names: list[str] = []
+        for center in (self.source_center, self.target_center, *self.extra_centers):
+            if center is not None:
+                names.append(center_name(*center))
+        return tuple(names)
+
+    @property
+    def candidates_by_center(self) -> tuple[tuple[str, tuple[CenterFrameReading, ...]], ...]:
+        """Candidats de la zone groupés pour chaque centre concerné."""
+        grouped: dict[str, list[CenterFrameReading]] = {}
+        order: list[str] = []
+        for item in self.center_candidates:
+            if item.center_name not in grouped:
+                grouped[item.center_name] = []
+                order.append(item.center_name)
+            grouped[item.center_name].append(item)
+        return tuple((name, tuple(grouped[name])) for name in order)
+
     def as_dict(self) -> dict[str, Any]:
         return {
             "boundary": self.boundary,
@@ -350,7 +643,38 @@ class Junction:
             "candidates": [c.as_dict() for c in self.candidates],
             "evidence": list(self.evidence),
             "at_form_boundary": self.at_form_boundary,
+            "extra_centers": [center_name(*c) for c in self.extra_centers],
+            "concerned_centers": list(self.concerned_centers),
+            "center_candidates": [c.as_dict() for c in self.center_candidates],
+            "arbitration": self.arbitration,
+            "arbitration_label": (
+                None if self.arbitration is None else arbitration_label(self.arbitration)
+            ),
+            "epistemic_status": EPISTEMIC_STATUS,
         }
+
+
+def _zone_typing(
+    sequence: list[Chord],
+    boundary: int,
+    start: int,
+    source: tuple[int, str],
+    target: tuple[int, str],
+) -> tuple[str, int | None, PivotReading | None, tuple[PivotReading, ...]]:
+    """Typage d'une zone de jonction pour une paire de centres (priorité inchangée)."""
+    candidates: list[PivotReading] = []
+    for index in range(boundary, start - 1, -1):
+        candidates.append(_analyze_pivot_pair(sequence[index], source, target))
+    by_kind: dict[str, list[tuple[int, PivotReading]]] = {}
+    for offset, reading in enumerate(candidates):
+        by_kind.setdefault(reading.kind, []).append((boundary - offset, reading))
+
+    for kind in _JUNCTION_PRIORITY:
+        bucket = by_kind.get(kind)
+        if bucket:
+            frame_index, pivot = bucket[0]
+            return (_KIND_TO_JUNCTION[pivot.kind], frame_index, pivot, tuple(candidates))
+    return (UNDETERMINED_JUNCTION, None, None, tuple(candidates))
 
 
 def analyze_junction(
@@ -360,6 +684,7 @@ def analyze_junction(
     target: tuple[int, str] | None,
     span: int = 1,
     form_boundaries: tuple[int, ...] | list[int] = (),
+    extra_centers: tuple[tuple[int, str], ...] = (),
 ) -> Junction:
     """Typage de la jonction à la frontière ``boundary`` entre ``source`` et ``target``.
 
@@ -367,6 +692,14 @@ def analyze_junction(
     des régions de `analyze_work`). La zone de jonction couvre ``[boundary - span,
     boundary]``. Sans centre ancré d'un côté, la jonction reste
     ``undetermined_junction`` : aucun typage n'est fabriqué.
+
+    ``extra_centers`` confronte la zone à plus de deux centres ancrés : les
+    candidats de chaque centre concerné sont listés (``center_candidates``) et
+    les comparaisons pairwise restent visibles (``candidates``). La priorité de
+    typage reste inchangée pour deux centres ; pour plus de deux centres, le
+    typage n'est décidé (``arbitrated``) qu'avec concordance des paires ; une
+    concurrence non départageable reste ``undetermined_junction`` avec
+    ``arbitration = not_arbitrated`` — aucun verdict forcé.
     """
     sequence = [_as_chord(item) for item in chords]
     if not 0 <= boundary < len(sequence):
@@ -374,6 +707,7 @@ def analyze_junction(
     if span < 0:
         raise ValueError("l'étendue ne peut pas être négative")
     at_form = boundary in tuple(form_boundaries)
+    extra = tuple(extra_centers)
     if source is None or target is None:
         return Junction(
             boundary=boundary,
@@ -384,24 +718,89 @@ def analyze_junction(
             pivot=None,
             evidence=("centre non ancré d'un côté de la frontière",),
             at_form_boundary=at_form,
+            extra_centers=extra,
         )
 
     start = max(0, boundary - span)
-    candidates: list[PivotReading] = []
-    for index in range(boundary, start - 1, -1):
-        candidates.append(analyze_pivot(sequence[index], source, target))
-    by_kind: dict[str, list[tuple[int, PivotReading]]] = {}
-    for offset, reading in enumerate(candidates):
-        by_kind.setdefault(reading.kind, []).append((boundary - offset, reading))
+    if not extra:
+        kind, frame_index, pivot, candidates = _zone_typing(
+            sequence, boundary, start, source, target
+        )
+        evidence = (
+            ("aucune lecture double dans la zone de jonction",)
+            if pivot is None
+            else pivot.evidence
+        )
+        return Junction(
+            boundary=boundary,
+            source_center=source,
+            target_center=target,
+            kind=kind,
+            junction_frame=frame_index,
+            pivot=pivot,
+            candidates=candidates,
+            evidence=evidence,
+            at_form_boundary=at_form,
+        )
 
-    chosen: tuple[int, PivotReading] | None = None
-    for kind in _JUNCTION_PRIORITY:
-        bucket = by_kind.get(kind)
-        if bucket:
-            chosen = bucket[0]
-            break
+    all_centers = (source, target) + extra
+    center_candidates = tuple(
+        CenterFrameReading(
+            frame=index,
+            center=center,
+            readings=read_chord_all(sequence[index], center[0], center[1]),
+        )
+        for center in all_centers
+        for index in range(boundary, start - 1, -1)
+    )
+    pair_candidates: list[PivotReading] = []
+    pair_results: list[
+        tuple[tuple[tuple[int, str], tuple[int, str]], str, int | None, PivotReading | None]
+    ] = []
+    for left, right in combinations(all_centers, 2):
+        pair_kind, pair_frame, pair_pivot, pair_zone = _zone_typing(
+            sequence, boundary, start, left, right
+        )
+        pair_candidates.extend(pair_zone)
+        pair_results.append(((left, right), pair_kind, pair_frame, pair_pivot))
 
-    if chosen is None:
+    contenders = tuple(
+        dict.fromkeys(k for _, k, _, _ in pair_results if k != UNDETERMINED_JUNCTION)
+    )
+    if len(contenders) == 1:
+        decided = contenders[0]
+        frame_index: int | None = None
+        pivot: PivotReading | None = None
+        for pair, pair_kind, pair_frame, pair_pivot in pair_results:
+            if pair_kind != decided:
+                continue
+            if pair == (source, target):
+                frame_index, pivot = pair_frame, pair_pivot
+                break
+            if pivot is None:
+                frame_index, pivot = pair_frame, pair_pivot
+        return Junction(
+            boundary=boundary,
+            source_center=source,
+            target_center=target,
+            kind=decided,
+            junction_frame=frame_index,
+            pivot=pivot,
+            candidates=tuple(pair_candidates),
+            evidence=(pivot.evidence if pivot is not None else ())
+            + (f"centres concernés : {', '.join(center_name(*c) for c in all_centers)}",),
+            at_form_boundary=at_form,
+            extra_centers=extra,
+            center_candidates=center_candidates,
+            arbitration=ARBITRATED,
+        )
+
+    if contenders:
+        evidence = tuple(
+            f"{center_name(*pair[0])}/{center_name(*pair[1])}: "
+            f"{junction_kind_label(pair_kind)}"
+            for pair, pair_kind, _, _ in pair_results
+        ) + ("concurrence non départagée entre plus de deux centres",)
         return Junction(
             boundary=boundary,
             source_center=source,
@@ -409,22 +808,26 @@ def analyze_junction(
             kind=UNDETERMINED_JUNCTION,
             junction_frame=None,
             pivot=None,
-            candidates=tuple(candidates),
-            evidence=("aucune lecture double dans la zone de jonction",),
+            candidates=tuple(pair_candidates),
+            evidence=evidence,
             at_form_boundary=at_form,
+            extra_centers=extra,
+            center_candidates=center_candidates,
+            arbitration=NOT_ARBITRATED,
         )
 
-    frame_index, pivot = chosen
     return Junction(
         boundary=boundary,
         source_center=source,
         target_center=target,
-        kind=_KIND_TO_JUNCTION[pivot.kind],
-        junction_frame=frame_index,
-        pivot=pivot,
-        candidates=tuple(candidates),
-        evidence=pivot.evidence,
+        kind=UNDETERMINED_JUNCTION,
+        junction_frame=None,
+        pivot=None,
+        candidates=tuple(pair_candidates),
+        evidence=("aucune lecture double dans la zone de jonction",),
         at_form_boundary=at_form,
+        extra_centers=extra,
+        center_candidates=center_candidates,
     )
 
 
