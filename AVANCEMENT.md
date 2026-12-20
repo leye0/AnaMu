@@ -13,10 +13,10 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | 03 | Cadences et mélodie verrouillée | Terminé | 100 % | 3.3 — Comparer les variantes avec les évaluateurs communs | 3/3 tâches acceptées |
 | 04 | Transformation motivique bornée | Terminé | 100 % | 4.2 — Respecter des frontières déclarées dans un développement motivique | 2/2 tâches acceptées |
 | 05 | Répartition instrumentale explicite | Terminé | 100 % | 5.2 — Répartir les rôles en conservant la mélodie verrouillée | 2/2 tâches acceptées |
-| 06 | Rendu et retour analytique | En cours | 50 % | 6.2 — Analyser le rendu et comparer une variante explicite | 1/2 tâches acceptées |
+| 06 | Rendu et retour analytique | Terminé | 100 % | 6.2 — Analyser le rendu et comparer une variante explicite | 2/2 tâches acceptées |
 | 07 | Mémoire sur corpus autorisé | Terminé | 100 % | 7.2 — Retrouver puis réinstancier une solution abstraite | 2/2 tâches acceptées |
 | 08 | Façade et adoption atomique | Terminé | 100 % | 8.3 — Fournir un transport HTTP minimal de la façade validée | 3/3 tâches acceptées |
-| 09 | Verticale de cocomposition réelle | Bloqué | 50 % | 9.1 — Exécuter import, lock, proposition, évaluation et adoption sur un passage | 1/2 tâches acceptées |
+| 09 | Verticale de cocomposition réelle | À faire | 50 % | 9.1 — Exécuter import, lock, proposition, évaluation et adoption sur un passage | 1/2 tâches acceptées |
 
 ## Livraison et coordination
 
