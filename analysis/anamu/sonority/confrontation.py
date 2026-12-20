@@ -1,8 +1,15 @@
 """Confrontation du noyau de lecture aux references historiques — chantier 01.
 
 Rejoue **uniquement** le noyau existant (`lire`, `lire_avec_alternatives`,
-`analyze_sequence`) sur des extraits transcrits et compare la lecture obtenue
-aux **constats attendus**, tels qu'ecrits dans les sources declarees.
+`analyze_sequence`, `four_voice_layout`) sur des extraits transcrits et
+compare la lecture obtenue aux **constats attendus**, tels qu'ecrits dans
+les sources declarees. Les genres de disposition quatre voix, de doublures
+par role et de tessiture SATB declaree sont rejoues par `four_voice_layout`
+sur les memes extraits transcrits, sans nouvel extrait invente. Les genres
+de conduite par roles et de paralleles identite vs glouton sont rejoues par
+`role_voice_leading` sur les sequences des memes extraits ; a defaut de
+repere de source enonçant l'attendu, l'observe est expose sans attendu
+fabrique et un parallele glouton-seul n'est jamais promu parallele reel.
 
 Regles :
 
@@ -26,9 +33,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Sequence
 
+from .four_voice import ROLE_RANGES, FourVoiceLayout, four_voice_layout
 from .models import Sonority
 from .reading import Lecture, lire, lire_avec_alternatives
 from .sequence import SequenceAnalysis, analyze_sequence
+from .voice_leading import RoleLeading, role_voice_leading
 
 # --------------------------------------------------------------------------- #
 # Vocabulaire de confrontation
@@ -47,6 +56,14 @@ GENRE_BASSE = "basse_observee"
 GENRE_FONDAMENTALE = "fondamentale_qualite"
 GENRE_CHAINE = "chaine_renversements"
 GENRE_MOUVEMENT = "mouvement_basse"
+GENRE_DISPOSITION = "disposition_quatre_voix"
+GENRE_DOUBLURES = "doublures_par_role"
+GENRE_TESSITURE = "tessiture_satb_declaree"
+GENRE_CONDUITE = "conduite_par_roles"
+GENRE_PARALLELES = "paralleles_identite_vs_glouton"
+
+#: attendu absent : le genre expose l'observe sans fabriquer d'attendu
+ATTENDU_ABSENT = "absent_oserve_sans_attendu"
 
 _TOLERANCE = 1e-9
 _FIFTH_INTERVALS = frozenset({6, 7, 8})
@@ -166,6 +183,63 @@ EXTRAITS: tuple[Extrait, ...] = (
                 attendu=(7, "dom7"),
                 description="Lecture de référence du rapport : G7 (fondamentale sol, qualité dom7).",
             ),
+            ConstatAttendu(
+                id="g13-disposition-quatre-voix",
+                genre=GENRE_DISPOSITION,
+                attendu=(
+                    "quatre_voix",
+                    (
+                        ("basse", 43, "fondamentale"),
+                        ("tenor", 53, "septieme"),
+                        ("alto", 59, "tierce"),
+                        ("soprano", 64, "extension"),
+                    ),
+                    (),
+                    (),
+                ),
+                description=(
+                    "Source analysis/examples/jazz-voicings-execution.md "
+                    "§ Résultats et contre-exemples : clés actives "
+                    "[43, 53, 59, 64] ; avec l'attribution basse-tenor-alto-"
+                    "soprano du grave vers l'aigu (analysis/anamu/sonority/"
+                    "four_voice.py, ROLE_ORDER), basse 43 fondamentale "
+                    "(sol de la basse, cf. docs/courses/berklee/AR-201.md), "
+                    "tenor 53 septième, alto 59 tierce, soprano 64 extension "
+                    "(treizième), sans rôle manquant ni touche excédentaire."
+                ),
+            ),
+            ConstatAttendu(
+                id="g13-doublures-par-role",
+                genre=GENRE_DOUBLURES,
+                attendu=(),
+                description=(
+                    "Source analysis/examples/jazz-voicings-execution.md "
+                    "§ Résultats et contre-exemples ([43, 53, 59, 64]) et "
+                    "docs/courses/berklee/AR-201.md § Comparateur MIDI "
+                    "(sol 43, couche fa3-si3-mi4 = 53, 59, 64) : quatre "
+                    "classes distinctes sol, fa, si, mi ; aucun membre "
+                    "porté par deux rôles."
+                ),
+            ),
+            ConstatAttendu(
+                id="g13-tessiture-satb-declaree",
+                genre=GENRE_TESSITURE,
+                attendu=(
+                    ("basse", True),
+                    ("tenor", True),
+                    ("alto", True),
+                    ("soprano", True),
+                ),
+                description=(
+                    "Touches transcrites [43, 53, 59, 64] (source "
+                    "analysis/examples/jazz-voicings-execution.md "
+                    "§ Résultats et contre-exemples) confrontées par rôle "
+                    "basse/tenor/alto/soprano aux bornes SATB déclarées de "
+                    "analysis/anamu/harmony/voices.py : basse (40, 57), "
+                    "tenor (48, 62), alto (55, 69), soprano (60, 79) ; "
+                    "chaque touche est dans la borne déclarée de son rôle."
+                ),
+            ),
         ),
     ),
     Extrait(
@@ -209,6 +283,66 @@ EXTRAITS: tuple[Extrait, ...] = (
                     "Le contenu do–mi seul n'exclut pas une lecture augmentée."
                 ),
             ),
+            ConstatAttendu(
+                id="c-disposition-quatre-voix",
+                genre=GENRE_DISPOSITION,
+                attendu=(
+                    "quatre_voix",
+                    (
+                        ("basse", 48, "fondamentale"),
+                        ("tenor", 52, "tierce"),
+                        ("alto", 60, "fondamentale"),
+                        ("soprano", 64, "tierce"),
+                    ),
+                    (),
+                    (),
+                ),
+                description=(
+                    "Source docs/courses/berklee/HR-211.md § Atelier sonore : "
+                    "« La même arrivée C3–E3–C4–E4, sans quinte » ; quatre "
+                    "touches transcrites 48, 52, 60, 64 attribuées "
+                    "basse-tenor-alto-soprano du grave vers l'aigu "
+                    "(analysis/anamu/sonority/four_voice.py, ROLE_ORDER) : "
+                    "basse 48 fondamentale, tenor 52 tierce, alto 60 "
+                    "fondamentale, soprano 64 tierce (arrivée « C » de la "
+                    "source), sans rôle manquant ni touche excédentaire."
+                ),
+            ),
+            ConstatAttendu(
+                id="c-doublures-par-role",
+                genre=GENRE_DOUBLURES,
+                attendu=(
+                    ("fondamentale", 0, ("basse", "alto")),
+                    ("tierce", 4, ("tenor", "soprano")),
+                ),
+                description=(
+                    "Source docs/courses/berklee/HR-211.md § Atelier sonore : "
+                    "C3–E3–C4–E4 — do porté par basse (48) et alto (60), mi "
+                    "porté par tenor (52) et soprano (64), dans "
+                    "l'attribution du grave vers l'aigu du four_voice.py : "
+                    "doublure fondamentale (classe 0, basse et alto) et "
+                    "doublure tierce (classe 4, tenor et soprano)."
+                ),
+            ),
+            ConstatAttendu(
+                id="c-tessiture-satb-declaree",
+                genre=GENRE_TESSITURE,
+                attendu=(
+                    ("basse", True),
+                    ("tenor", True),
+                    ("alto", True),
+                    ("soprano", True),
+                ),
+                description=(
+                    "Touches transcrites [48, 52, 60, 64] (source "
+                    "docs/courses/berklee/HR-211.md § Atelier sonore, "
+                    "arrivée C3–E3–C4–E4) confrontées par rôle "
+                    "basse/tenor/alto/soprano aux bornes SATB déclarées de "
+                    "analysis/anamu/harmony/voices.py : basse (40, 57), "
+                    "tenor (48, 62), alto (55, 69), soprano (60, 79) ; "
+                    "chaque touche est dans la borne déclarée de son rôle."
+                ),
+            ),
         ),
     ),
     Extrait(
@@ -248,6 +382,61 @@ EXTRAITS: tuple[Extrait, ...] = (
                     "La source situe la couche sur G13 (fondamentale sol, "
                     "qualité dom7) ; le triton fa–si est partagé avec d'autres "
                     "lectures, la couche seule ne fixe pas la fondamentale."
+                ),
+            ),
+            ConstatAttendu(
+                id="guides-disposition-voix-manquante",
+                genre=GENRE_DISPOSITION,
+                attendu=(
+                    "voix_manquantes",
+                    (
+                        ("basse", 53, "septieme"),
+                        ("tenor", 59, "tierce"),
+                        ("alto", 64, "extension"),
+                    ),
+                    ("soprano",),
+                    (),
+                ),
+                description=(
+                    "Source docs/courses/berklee/AR-201.md § Comparateur MIDI : "
+                    "« la couche tenue fa3–si3–mi4 représente la septième "
+                    "mineure, la tierce et la treizième » (53, 59, 64) ; trois "
+                    "touches de la couche enregistrée attribuées "
+                    "basse-tenor-alto du grave vers l'aigu "
+                    "(analysis/anamu/sonority/four_voice.py, ROLE_ORDER) : "
+                    "basse 53 septième, tenor 59 tierce, alto 64 extension "
+                    "(treizième), rôle soprano manquant nommé, aucune touche "
+                    "excédentaire. La basse sol indépendante citée par la "
+                    "source n'est pas une touche de cette couche."
+                ),
+            ),
+            ConstatAttendu(
+                id="guides-doublures-par-role",
+                genre=GENRE_DOUBLURES,
+                attendu=(),
+                description=(
+                    "Source docs/courses/berklee/AR-201.md § Comparateur MIDI : "
+                    "fa3 (53), si3 (59), mi4 (64), trois classes distinctes "
+                    "dans la couche transcrite ; aucun membre porté par deux "
+                    "rôles, quelle que soit la lecture ex aequo."
+                ),
+            ),
+            ConstatAttendu(
+                id="guides-tessiture-satb-declaree",
+                genre=GENRE_TESSITURE,
+                attendu=(
+                    ("basse", True),
+                    ("tenor", True),
+                    ("alto", True),
+                ),
+                description=(
+                    "Touches transcrites de la couche [53, 59, 64] (source "
+                    "docs/courses/berklee/AR-201.md § Comparateur MIDI) "
+                    "confrontées par rôle présent basse/tenor/alto aux "
+                    "bornes SATB déclarées de analysis/anamu/harmony/"
+                    "voices.py : basse (40, 57), tenor (48, 62), alto "
+                    "(55, 69) ; le rôle soprano, absent de la couche "
+                    "(rôle manquant), n'est pas évalué."
                 ),
             ),
         ),
@@ -293,6 +482,46 @@ EXTRAITS: tuple[Extrait, ...] = (
                 description=(
                     "Mouvement de basse observé dans la source : do, do, si, do "
                     "(classes 0, 0, 11, 0)."
+                ),
+            ),
+            ConstatAttendu(
+                id="bwv846-conduite-par-roles",
+                genre=GENRE_CONDUITE,
+                attendu=(
+                    (0, 1, "basse", 48, 48, 0),
+                    (2, 3, "basse", 47, 48, 1),
+                ),
+                description=(
+                    "Source docs/courses/berklee/CM-211.md § Cas vérifié sur "
+                    "partition : m.2 « basse maintenue » (do 48 -> do 48 entre "
+                    "m.1 et m.2) et « à m.3–4, la réduction fait entendre ou "
+                    "lire si → do au grave » (basse 47 -> 48 entre m.3 et "
+                    "m.4) ; les roles sont attribues basse-tenor-alto-"
+                    "soprano du grave vers l'aigu (analysis/anamu/sonority/"
+                    "four_voice.py, ROLE_ORDER). Seuls les mouvements par "
+                    "role enonces par la source sont attendus ; la soprano "
+                    "absente aux pas 1 (m.1, 3 touches) et 4 (m.4, 3 touches) "
+                    "est exposee manquante, sans move fabrique. La forme "
+                    "textuelle CM-211 § Q3 (« relever notes communes, "
+                    "mouvements contraire/oblique/parallèle ») ne fournit pas "
+                    "de liste fermee de mouvements attendus pour m.1-4 : tous "
+                    "les moves, tons communs par role, roles manquants et "
+                    "touches excedentaires observes sont exposes en plus de "
+                    "ces deux mouvements attendus."
+                ),
+            ),
+            ConstatAttendu(
+                id="bwv846-paralleles-identite-vs-glouton",
+                genre=GENRE_PARALLELES,
+                attendu=ATTENDU_ABSENT,
+                description=(
+                    "Aucun repere dans docs/courses/berklee/CM-211.md "
+                    "n'enonce de parallele de quintes/octaves attendu pour "
+                    "BWV 846 m.1-4 (ni presence, ni absence) : le genre "
+                    "expose les evenements de paralleles observes "
+                    "(identite vs glouton-seul, par transition) sans "
+                    "fabriquer d'attendu ; un parallele glouton-seul n'est "
+                    "jamais promu parallele reel d'identite."
                 ),
             ),
         ),
@@ -388,6 +617,8 @@ class RapportExtrait:
     candidats_exposes: tuple[dict[str, object], ...]
     sequence_observee: dict[str, object] | None
     etats: tuple[EtatConstat, ...]
+    conduite_observee: tuple[dict[str, object], ...] = ()
+    parallels_observe: tuple[dict[str, object], ...] = ()
 
     @property
     def ambigue(self) -> bool:
@@ -408,6 +639,8 @@ class RapportExtrait:
             "sequence_observee": (
                 dict(self.sequence_observee) if self.sequence_observee is not None else None
             ),
+            "conduite_observee": [dict(item) for item in self.conduite_observee],
+            "parallels_observe": [dict(item) for item in self.parallels_observe],
             "etats": [e.to_dict() for e in self.etats],
         }
 
@@ -440,6 +673,32 @@ class RapportExtrait:
             lines.append(f"    basses: {seq['bass_pcs']}")
             lines.append(f"    mouvement de basse: {seq['bass_motion']}")
             lines.append(f"    pas ambigus: {seq['steps_ambigus']}")
+        if self.conduite_observee:
+            lines.append("  conduite par roles observee (role_voice_leading):")
+            for item in self.conduite_observee:
+                moves = ", ".join(
+                    f"{m['role']} {m['from_key']}->{m['to_key']} ({m['interval']:+d})"
+                    for m in item["moves"]  # type: ignore[union-attr]
+                )
+                lines.append(
+                    f"    - {item['from_index']}->{item['to_index']} : {moves or '(aucun role apparie)'}"
+                )
+                lines.append(
+                    "      tons communs par role:"
+                    f" {item['common_tone_roles']} (touches {item['common_tones']})"
+                    f" manquants depart={item['missing_from_roles']}"
+                    f" arrivee={item['missing_to_roles']}"
+                    f" excedentaires depart={item['extra_from_keys']}"
+                    f" arrivee={item['extra_to_keys']}"
+                )
+        if self.parallels_observe:
+            lines.append("  paralleles observes (identite vs glouton-seul):")
+            for item in self.parallels_observe:
+                lines.append(
+                    "    - "
+                    f"{item['from_index']}->{item['to_index']} "
+                    f"identite={item['parallels']} glouton-seul={item['greedy_only_parallels']}"
+                )
         lines.append("  constats:")
         for etat in self.etats:
             lines.append(etat.line())
@@ -765,6 +1024,532 @@ def _constat_mouvement(
     )
 
 
+def _formes_disposition(layout: FourVoiceLayout) -> tuple[object, ...]:
+    return (
+        layout.state,
+        tuple((v.role, v.key, v.member) for v in layout.voices),
+        tuple(layout.missing_roles),
+        tuple((k.key, k.member) for k in layout.extra_keys),
+    )
+
+
+def _norme_disposition(attendu: Any) -> tuple[object, ...]:
+    state, voices, missing, extra = attendu
+    return (
+        str(state),
+        tuple((str(role), int(key), str(member)) for role, key, member in voices),
+        tuple(str(role) for role in missing),
+        tuple((int(key), str(member)) for key, member in extra),
+    )
+
+
+def _formes_doublures(layout: FourVoiceLayout) -> tuple[object, ...]:
+    return tuple(
+        (d.member, d.pitch_class, tuple(d.roles)) for d in layout.doublings
+    )
+
+
+def _norme_doublures(attendu: Any) -> tuple[object, ...]:
+    return tuple(
+        (str(member), int(pc), tuple(str(role) for role in roles))
+        for member, pc, roles in attendu
+    )
+
+
+def _formes_tessiture(layout: FourVoiceLayout) -> tuple[object, ...]:
+    return tuple((v.role, v.in_declared_range) for v in layout.voices)
+
+
+def _norme_tessiture(attendu: Any) -> tuple[object, ...]:
+    return tuple((str(role), bool(valeur)) for role, valeur in attendu)
+
+
+def _etat_formes(
+    constat: ConstatAttendu,
+    formes: Sequence[tuple[object, ...]],
+    attendu_norme: tuple[object, ...],
+    observe: dict[str, object],
+    accord_detail: str,
+    ecart_detail: str,
+    divergent_detail: str,
+) -> EtatConstat:
+    flags = tuple(forme == attendu_norme for forme in formes)
+    observe = {
+        **observe,
+        "attendu_parmi_ex_aequo": any(flags) if flags else False,
+        "tous_accord": all(flags) if flags else False,
+        "nb_ex_aequo": len(formes),
+    }
+    if not flags:
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            observe, "aucun candidat ex aequo rejoue",
+        )
+    if all(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_ACCORD,
+            observe, accord_detail,
+        )
+    if any(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            observe, divergent_detail,
+        )
+    return EtatConstat(
+        constat.id, constat.genre, constat.attendu, ETAT_ECART,
+        observe, ecart_detail,
+    )
+
+
+def _layouts_ex_aequo(
+    sonority: Sonority, tied: tuple[Lecture, ...]
+) -> tuple[FourVoiceLayout, ...]:
+    return tuple(four_voice_layout(sonority, lecture=lecture) for lecture in tied)
+
+
+# --------------------------------------------------------------------------- #
+# genres de conduite par roles et de paralleles (chantier 19)
+# --------------------------------------------------------------------------- #
+#
+# Replay de `role_voice_leading` sur les sequences des extraits transcrits.
+# Aucun attendu n'est fabrique : un attendu vide/declare absent expose
+# l'observe ; un attendu non vide ne compare que les mouvements/tons
+# communs/paralleles de role qu'il nomme, avec leurs repères de source.
+# Un parallele present seulement sous l'appariement glouton
+# (`greedy_only_parallels`) n'est jamais promu parallele d'identite
+# (`parallels`).
+
+
+def _conduites_ex_aequo(
+    sonorities: Sequence[Sonority],
+    tied_by_step: Sequence[tuple[Lecture, ...]],
+) -> tuple[tuple[RoleLeading, ...], ...]:
+    """Leadings par transition, pour chaque combinaison de candidats ex aequo.
+
+    Le nombre de combinaisons est le produit des tailles ex aequo par pas ;
+    l'ambiguite n'est jamais transee silencieusement. Les tailles
+    d'ex aequo de ce replay restent bornees (au plus deux par pas sur les
+    extraits transcrits) : aucune limite artificielle n'est ajoutee au
+    produit.
+    """
+    if not sonorities or len(sonorities) < 2:
+        return ()
+    per_step = [
+        tuple(
+            four_voice_layout(sonority, lecture=lecture)
+            for lecture in (tied if tied else (lecture_simple,))
+        )
+        for sonority, tied, lecture_simple in zip(
+            sonorities, tied_by_step, (lire(s) for s in sonorities)
+        )
+    ]
+
+    def _combos(index: int, acc: list[FourVoiceLayout]) -> list[tuple[FourVoiceLayout, ...]]:
+        if index == len(per_step):
+            return [tuple(acc)]
+        out: list[tuple[FourVoiceLayout, ...]] = []
+        for layout in per_step[index]:
+            out.extend(_combos(index + 1, acc + [layout]))
+        return out
+
+    return tuple(
+        tuple(
+            role_voice_leading(combo[i], combo[i + 1])
+            for i in range(len(combo) - 1)
+        )
+        for combo in _combos(0, [])
+    )
+
+
+def _formes_conduite(leading: RoleLeading) -> tuple[object, ...]:
+    return (
+        tuple(
+            (m.role, int(m.from_key), int(m.to_key), int(m.interval),
+             bool(m.conjoint), bool(m.common_tone))
+            for m in leading.moves
+        ),
+        tuple(int(t) for t in leading.common_tones),
+        tuple(str(r) for r in leading.common_tone_roles),
+        tuple(str(r) for r in leading.missing_from_roles),
+        tuple(str(r) for r in leading.missing_to_roles),
+        tuple(int(k) for k in leading.extra_from_keys),
+        tuple(int(k) for k in leading.extra_to_keys),
+    )
+
+
+def _norme_conduite(attendu: Any) -> tuple[tuple[int, int, str, int, int], ...]:
+    """Mouvements attendus : (from_index, to_index, role, from_key, to_key, interval).
+
+    La forme fermee comporte l'intervalle signe (to - from) ; seuls les
+    mouvements nommes par la source sont compares. L'intervalle est
+    verifie en plus des touches.
+    """
+    return tuple(
+        (int(a), int(b), str(role), int(depart), int(arrivee), int(interval))
+        for a, b, role, depart, arrivee, interval in attendu
+    )
+
+
+def _transitions_dicts(
+    conduites: tuple[tuple[RoleLeading, ...], ...],
+) -> list[dict[str, object]]:
+    """Transitions canoniques (1re combinaison ex aequo) exposees au niveau rapport.
+
+    Les combinaisons ex aequo divergent eventuellement : chaque variante
+    reste exposee dans l'observe des constats ; aucune n'est choisie.
+    """
+    if not conduites:
+        return []
+    canonical = conduites[0]
+    return [
+        {
+            "from_index": i,
+            "to_index": i + 1,
+            "moves": [m.to_dict() for m in leading.moves],
+            "common_tones": list(leading.common_tones),
+            "common_tone_roles": list(leading.common_tone_roles),
+            "stepwise_count": leading.stepwise_count,
+            "leap_count": leading.leap_count,
+            "missing_from_roles": list(leading.missing_from_roles),
+            "missing_to_roles": list(leading.missing_to_roles),
+            "extra_from_keys": list(leading.extra_from_keys),
+            "extra_to_keys": list(leading.extra_to_keys),
+            "identity_conflicts": [c.to_dict() for c in leading.identity_conflicts],
+            "parallels": [e.to_dict() for e in leading.parallels],
+            "greedy_only_parallels": [e.to_dict() for e in leading.greedy_only_parallels],
+            "greedy_parallels": [e.to_dict() for e in leading.greedy_parallels],
+        }
+        for i, leading in enumerate(canonical)
+    ]
+
+
+def _paralleles_transitions_dicts(
+    conduites: tuple[tuple[RoleLeading, ...], ...],
+) -> list[dict[str, object]]:
+    return [
+        {
+            "from_index": item["from_index"],
+            "to_index": item["to_index"],
+            "parallels": item["parallels"],
+            "greedy_parallels": item["greedy_parallels"],
+            "greedy_only_parallels": item["greedy_only_parallels"],
+            "parallel_fifths_identite": any(
+                e["interval_size"] == 7 for e in item["parallels"]  # type: ignore[union-attr]
+            ),
+            "parallel_octaves_identite": any(
+                e["interval_size"] == 12 for e in item["parallels"]  # type: ignore[union-attr]
+            ),
+            "parallel_fifths_glouton_seul": any(
+                e["interval_size"] == 7 for e in item["greedy_only_parallels"]  # type: ignore[union-attr]
+            ),
+            "parallel_octaves_glouton_seul": any(
+                e["interval_size"] == 12 for e in item["greedy_only_parallels"]  # type: ignore[union-attr]
+            ),
+        }
+        for item in _transitions_dicts(conduites)
+    ]
+
+
+def _norme_paralleles(attendu: Any) -> Any:
+    """Forme fermée d'attendus de paralleles nommés par une source.
+
+    Attendu supporte (tous optionnels) :
+    - ``{"identite": [(transition, taille, roles, from_keys, to_keys), ...],
+      "glouton_seul": [...]}`` : liste fermee d'evenements attendus ;
+    - ``{"aucun_identite": True}`` / ``{"aucun_glouton_seul": True}`` :
+      assertion d'absence explicite dans la source ;
+    - ``(transition, taille, roles, from_keys, to_keys, assignment)`` :
+      un evenement attendu unique.
+    """
+    if attendu == ATTENDU_ABSENT or attendu is None:
+        return None
+    if isinstance(attendu, dict):
+        return {
+            "identite": tuple(
+                (int(t), int(sz), tuple(str(r) for r in roles),
+                 tuple(int(k) for k in fk), tuple(int(k) for k in tk))
+                for t, sz, roles, fk, tk in attendu.get("identite", ())
+            ),
+            "glouton_seul": tuple(
+                (int(t), int(sz), tuple(str(r) for r in roles),
+                 tuple(int(k) for k in fk), tuple(int(k) for k in tk))
+                for t, sz, roles, fk, tk in attendu.get("glouton_seul", ())
+            ),
+            "aucun_identite": bool(attendu.get("aucun_identite", False)),
+            "aucun_glouton_seul": bool(attendu.get("aucun_glouton_seul", False)),
+        }
+    trans, sz, roles, fk, tk, assignment = attendu
+    event = (
+        int(trans), int(sz), tuple(str(r) for r in roles),
+        tuple(int(k) for k in fk), tuple(int(k) for k in tk),
+    )
+    return {
+        "identite": (event,) if str(assignment) == "identite" else (),
+        "glouton_seul": (event,) if str(assignment) == "glouton" else (),
+        "aucun_identite": False,
+        "aucun_glouton_seul": False,
+    }
+
+
+def _evenements_paralleles(
+    leading: RoleLeading, transition: int
+) -> tuple[tuple[int, int, tuple[str, ...], tuple[int, ...], tuple[int, ...]], ...]:
+    return tuple(
+        (transition, int(e.interval_size), tuple(e.roles),
+         tuple(int(k) for k in e.from_keys), tuple(int(k) for k in e.to_keys))
+        for e in leading.parallels
+    )
+
+
+def _evenements_glouton_seul(
+    leading: RoleLeading, transition: int
+) -> tuple[tuple[int, int, tuple[str, ...], tuple[int, ...], tuple[int, ...]], ...]:
+    return tuple(
+        (transition, int(e.interval_size), tuple(e.roles),
+         tuple(int(k) for k in e.from_keys), tuple(int(k) for k in e.to_keys))
+        for e in leading.greedy_only_parallels
+    )
+
+
+def _present_parallele(forme: tuple[object, ...], attendu_event: tuple[object, ...]) -> bool:
+    return attendu_event in forme
+
+
+def _constat_conduite(
+    constat: ConstatAttendu,
+    sonorities: Sequence[Sonority],
+    tied_by_step: Sequence[tuple[Lecture, ...]],
+    conduites: tuple[tuple[RoleLeading, ...], ...],
+) -> EtatConstat:
+    transitions = _transitions_dicts(conduites)
+    observe: dict[str, object] = {
+        "transitions": transitions,
+        "conduites_par_candidat": [
+            [_formes_conduite(leading) for leading in combo] for combo in conduites
+        ],
+        "attendu_present": constat.attendu != ATTENDU_ABSENT,
+        "nb_combinaisons_ex_aequo": len(conduites),
+    }
+    if not conduites:
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            {**observe, "lecture_rejouee": False},
+            "sequence a moins de deux pas : aucune transition de conduite "
+            "par roles a rejouer, aucun move fabrique",
+        )
+    if constat.attendu == ATTENDU_ABSENT:
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            {**observe, "attendu_source": ATTENDU_ABSENT},
+            "aucun repere de source n'enonce de mouvement par role attendu : "
+            "l'observe (moves par role, tons communs par role, roles "
+            "manquants et touches excedentaires exposes) est expose sans "
+            "fabriquer d'attendu",
+        )
+    attendu_norme = _norme_conduite(constat.attendu)
+    # chaque combinaison ex aequo propose une lecture complete ; un
+    # mouvement attendu est accorde seulement s'il est present dans
+    # toutes les lectures ex aequo (l'ambiguite n'est jamais tranchee).
+    def _accords(combo: tuple[RoleLeading, ...]) -> bool:
+        seen = {
+            (i, i + 1, m.role, int(m.from_key), int(m.to_key), int(m.interval))
+            for i, leading in enumerate(combo)
+            for m in leading.moves
+        }
+        return all(entree in seen for entree in attendu_norme)
+
+    flags = tuple(_accords(combo) for combo in conduites)
+    observe = {
+        **observe,
+        "mouvements_attendus": [list(e) for e in attendu_norme],
+        "accord_par_combinaison_ex_aequo": list(flags),
+        "attendu_parmi_ex_aequo": any(flags),
+        "tous_accord": all(flags),
+    }
+    if all(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_ACCORD,
+            observe,
+            "tous les candidats ex aequo donnent les mouvements par role "
+            "attendus enonces par la source (transition, role, touches "
+            "de depart et d'arrivee) ; tons communs par role, roles "
+            "manquants et touches excedentaires exposes sans correspondance "
+            "fabriquee",
+        )
+    if any(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            observe,
+            "candidats ex aequo divergents sur la conduite par roles — "
+            "jamais tranche silencieusement pour faire coincider l'attendu",
+        )
+    return EtatConstat(
+        constat.id, constat.genre, constat.attendu, ETAT_ECART,
+        observe,
+        "aucun candidat ex aequo ne donne les mouvements par role attendus "
+        "enonces par la source",
+    )
+
+
+def _constat_paralleles(
+    constat: ConstatAttendu,
+    sonorities: Sequence[Sonority],
+    tied_by_step: Sequence[tuple[Lecture, ...]],
+    conduites: tuple[tuple[RoleLeading, ...], ...],
+) -> EtatConstat:
+    transitions = _paralleles_transitions_dicts(conduites)
+    observe: dict[str, object] = {
+        "transitions": transitions,
+        "attendu_present": constat.attendu != ATTENDU_ABSENT,
+        "nb_combinaisons_ex_aequo": len(conduites),
+    }
+    if not conduites:
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            {**observe, "lecture_rejouee": False},
+            "sequence a moins de deux pas : aucun parallele rejoue, aucun "
+            "evenement fabrique",
+        )
+    if constat.attendu == ATTENDU_ABSENT:
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            {**observe, "attendu_source": ATTENDU_ABSENT},
+            "aucun repere de source n'enonce de parallele attendu pour cet "
+            "extrait : les evenements observes sont exposes tels quels, "
+            "glouton-seul distingues des paralleles d'identite, sans "
+            "fabriquer d'attendu ni promouvoir un glouton-seul en "
+            "parallele reel",
+        )
+    attendu_norme = _norme_paralleles(constat.attendu)
+    assert isinstance(attendu_norme, dict)  # forme fermee, cf. _norme_paralleles
+
+    def _accords(combo: tuple[RoleLeading, ...]) -> bool:
+        identite = tuple(
+            ev for i, leading in enumerate(combo)
+            for ev in _evenements_paralleles(leading, i)
+        )
+        glouton = tuple(
+            ev for i, leading in enumerate(combo)
+            for ev in _evenements_glouton_seul(leading, i)
+        )
+        if attendu_norme["aucun_identite"] and identite:
+            return False
+        if attendu_norme["aucun_glouton_seul"] and glouton:
+            return False
+        return all(_present_parallele(identite, ev) for ev in attendu_norme["identite"]) and all(
+            _present_parallele(glouton, ev) for ev in attendu_norme["glouton_seul"]
+        )
+
+    flags = tuple(_accords(combo) for combo in conduites)
+    observe = {
+        **observe,
+        "paralleles_identite_attendus": [list(e) for e in attendu_norme["identite"]],
+        "paralleles_glouton_seul_attendus": [list(e) for e in attendu_norme["glouton_seul"]],
+        "accord_par_combinaison_ex_aequo": list(flags),
+        "attendu_parmi_ex_aequo": any(flags),
+        "tous_accord": all(flags),
+    }
+    if all(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_ACCORD,
+            observe,
+            "tous les candidats ex aequo donnent les paralleles de role "
+            "attendus enonces par la source (identite et glouton-seul "
+            "distingues ; aucun glouton-seul promu parallele reel)",
+        )
+    if any(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            observe,
+            "candidats ex aequo divergents sur les paralleles — jamais "
+            "tranche silencieusement pour faire coincider l'attendu",
+        )
+    return EtatConstat(
+        constat.id, constat.genre, constat.attendu, ETAT_ECART,
+        observe,
+        "aucun candidat ex aequo ne donne les paralleles de role attendus "
+        "enonces par la source",
+    )
+
+
+def _constat_disposition(
+    constat: ConstatAttendu, sonority: Sonority, tied: tuple[Lecture, ...]
+) -> EtatConstat:
+    layouts = _layouts_ex_aequo(sonority, tied)
+    formes = tuple(_formes_disposition(layout) for layout in layouts)
+    observe: dict[str, object] = {
+        "layouts_ex_aequo": [layout.to_dict() for layout in layouts],
+        "formes_disposition": [list(forme) for forme in formes],
+    }
+    return _etat_formes(
+        constat,
+        formes,
+        _norme_disposition(constat.attendu),
+        observe,
+        "tous les candidats ex aequo donnent la disposition attendue "
+        "(etat, voix par role/touche/membre, roles manquants nommes, "
+        "touches excedentaires nommees)",
+        "aucun candidat ex aequo ne donne la disposition attendue "
+        "(etat, voix par role/touche/membre, roles manquants, "
+        "touches excedentaires)",
+        "candidats ex aequo divergents sur la disposition — jamais "
+        "tranche silencieusement pour faire coincider l'attendu",
+    )
+
+
+def _constat_doublures(
+    constat: ConstatAttendu, sonority: Sonority, tied: tuple[Lecture, ...]
+) -> EtatConstat:
+    layouts = _layouts_ex_aequo(sonority, tied)
+    formes = tuple(_formes_doublures(layout) for layout in layouts)
+    observe: dict[str, object] = {
+        "layouts_ex_aequo": [layout.to_dict() for layout in layouts],
+        "doublures_par_candidat": [
+            [d.to_dict() for d in layout.doublings] for layout in layouts
+        ],
+        "formes_doublures": [list(forme) for forme in formes],
+    }
+    return _etat_formes(
+        constat,
+        formes,
+        _norme_doublures(constat.attendu),
+        observe,
+        "tous les candidats ex aequo donnent les doublures par role attendues",
+        "aucun candidat ex aequo ne donne les doublures par role attendues",
+        "candidats ex aequo divergents sur les doublures par role — "
+        "jamais tranche silencieusement pour faire coincider l'attendu",
+    )
+
+
+def _constat_tessiture(
+    constat: ConstatAttendu, sonority: Sonority, tied: tuple[Lecture, ...]
+) -> EtatConstat:
+    layouts = _layouts_ex_aequo(sonority, tied)
+    formes = tuple(_formes_tessiture(layout) for layout in layouts)
+    observe: dict[str, object] = {
+        "layouts_ex_aequo": [layout.to_dict() for layout in layouts],
+        "in_declared_range_par_role": [
+            {v.role: v.in_declared_range for v in layout.voices} for layout in layouts
+        ],
+        "bornes_satb_declarees": {
+            role: list(bornes) for role, bornes in ROLE_RANGES.items()
+        },
+        "formes_tessiture": [list(forme) for forme in formes],
+    }
+    return _etat_formes(
+        constat,
+        formes,
+        _norme_tessiture(constat.attendu),
+        observe,
+        "tous les candidats ex aequo placent chaque role present dans "
+        "sa borne SATB declaree, comme attendu",
+        "aucun candidat ex aequo ne place chaque role present dans sa "
+        "borne SATB declaree comme attendu",
+        "candidats ex aequo divergents sur la tessiture SATB declaree — "
+        "jamais tranche silencieusement pour faire coincider l'attendu",
+    )
+
+
 def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
     if not extrait.transcrit or extrait.keys is None:
         # Source inaccessible : aucune lecture fabriquee, aucun extrait substitue.
@@ -811,6 +1596,10 @@ def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
     all_tied = [c for tied in tied_by_step if len(tied) > 1 for c in tied]
     candidats_exposes = tuple(_candidat_dict(lecture) for lecture in all_tied)
 
+    # conduite par roles : rejouee une fois par extrait (jamais par pas seul) ;
+    # un extrait a un seul pas expose des transitions vides, aucun move fabrique.
+    conduites = _conduites_ex_aequo(sonorities, tied_by_step)
+
     etats: list[EtatConstat] = []
     for constat in extrait.constats:
         # chaque constat porte sur la sonorite ou la sequence selon son genre ;
@@ -830,6 +1619,20 @@ def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
             etats.append(_constat_chaine(constat, analysis, tied_by_step, seq_observe))
         elif constat.genre == GENRE_MOUVEMENT:
             etats.append(_constat_mouvement(constat, analysis, seq_observe))
+        elif constat.genre == GENRE_DISPOSITION:
+            etats.append(_constat_disposition(constat, sonority, tied))
+        elif constat.genre == GENRE_DOUBLURES:
+            etats.append(_constat_doublures(constat, sonority, tied))
+        elif constat.genre == GENRE_TESSITURE:
+            etats.append(_constat_tessiture(constat, sonority, tied))
+        elif constat.genre == GENRE_CONDUITE:
+            etats.append(
+                _constat_conduite(constat, sonorities, tied_by_step, conduites)
+            )
+        elif constat.genre == GENRE_PARALLELES:
+            etats.append(
+                _constat_paralleles(constat, sonorities, tied_by_step, conduites)
+            )
         else:
             etats.append(
                 EtatConstat(
@@ -853,14 +1656,21 @@ def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
         candidats_exposes=candidats_exposes,
         sequence_observee=seq_observe,
         etats=tuple(etats),
+        conduite_observee=tuple(_transitions_dicts(conduites)),
+        parallels_observe=tuple(_paralleles_transitions_dicts(conduites)),
     )
 
 
 def confronter(extraits: Sequence[Extrait] | None = None) -> RapportConfrontation:
     """Confronte les extraits transcrits au noyau de lecture.
 
-    Rejoue uniquement `lire`, `lire_avec_alternatives` et `analyze_sequence`.
-    Aucune regle musicale nouvelle, aucun tranchement d'ambiguite silencieux.
+    Rejoue uniquement `lire`, `lire_avec_alternatives`, `analyze_sequence`
+    et, pour les genres de disposition quatre voix, de doublures par role,
+    de tessiture SATB declaree, de conduite par roles et de paralleles
+    identite vs glouton, `four_voice_layout`/`role_voice_leading` sur les
+    memes extraits transcrits et leurs sequences. Aucune regle musicale
+    nouvelle, aucun tranchement d'ambiguite silencieux, aucun attendu
+    fabrique sans repere de source.
     """
     items = tuple(EXTRAITS if extraits is None else extraits)
     return RapportConfrontation(extraits=tuple(_confronter_extrait(e) for e in items))

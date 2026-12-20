@@ -2515,8 +2515,8 @@
     {
       "id": "harmony.persistent_bass_support",
       "name": "Appui grave persistant et mobilité des sonorités supérieures",
-      "definition": "Une même hauteur grave peut rester active à travers plusieurs collections supérieures, sous une tenue ou des réattaques contiguës. La persistance de la hauteur n'établit pas la fonction harmonique de pédale.",
-      "question": "Quel événement grave est réellement tenu ou réattaqué et quelles hauteurs changent au-dessus ?",
+      "definition": "Une même hauteur enregistrée peut rester active à travers plusieurs collections des autres notes, sous une tenue ou des réattaques contiguës. Elle peut être la touche la plus grave unique ou une hauteur non la plus grave portée par une seule partition source; son rang relatif est alors conservé par phase. La persistance de la hauteur n'établit pas la fonction harmonique de pédale.",
+      "question": "Quel événement enregistré est réellement tenu ou réattaqué et quelles hauteurs changent autour de lui ?",
       "requires": [
         "midi"
       ],
@@ -2543,8 +2543,9 @@
         }
       ],
       "limits": [
-        "Touche active la plus grave unique, même hauteur absolue et même partition source. Contiguïté exacte des tranches et des réattaques; ambiguïté du grave ou interruption termine la fenêtre. Deux collections supérieures non vides distinctes nécessaires.",
-        "Les intervalles littéraux de touche sont conservés séparément de leur couverture observée; pas de transfert d'octave, de séparation de voix ni de résonance inférée.",
+        "Touche active la plus grave unique, ou hauteur non la plus grave portée par une seule partition source (même piste, canal et hauteur absolus). Contiguïté exacte des tranches et des réattaques; ambiguïté au grave, chevauchement de même hauteur dans la partition ou silence interrompt la fenêtre. Deux collections distinctes non vides des autres notes nécessaires.",
+        "Le rang relatif de l'appui est classé par phase selon la convention basse/intérieure/supérieure/extrême partagé; il ne désigne ni voix réelle ni fonction.",
+        "Les intervalles littéraux de touche sont conservés séparément de leur couverture observée; pas de transfert d'octave, de séparation de voix, de résonance inférée ni de continuité inventée à travers le silence ou le sustain CC64.",
         "La stabilité de hauteur n'établit ni pédale fonctionnelle ni tonique; même un accord arpégé ou un contrepoint de deuxième espèce peut fournir cet indice."
       ],
       "detectors": [
@@ -5507,7 +5508,7 @@
         }
       ],
       "limits": [
-        "Partition monophonique GM1, répétition exacte des touches, dates relatives et gates, au moins quatre attaques avec variation de hauteur; pas de transposition ou de franchissement de silence étendu dans une occurrence. Indexation de graines et prolongement glouton non chevauchant par délai; les fenêtres peuvent se recouvrir entre délais et partitions et ne sont pas des phrases inférées. Les tranches comparent tout le gate par union des frontières du fond écrit, pas les repos entre notes ni la résonance. Classe de basse, collection et disposition enregistrée distinctes; la note cible peut être au-dessous du fond. Les rôles d'accord sont ceux déjà établis conditionnellement par melodic_harmony, absence explicite par liste vide; fond à une ou deux classes reste un intervalle, pas un accord inventé. Budgets de 4096 notes, 1000000 unités partition-note, 20000 paires de graines, 10000 notes appariées et 50000 tranches; blocage sans résultat tronqué. Aucun changement fonctionnel, centre, intention ou jugement perceptif établi."
+        "Partition monophonique GM1, suite d'intervalles et attaques relatives identiques avec offset chromatique constant éventuel (transposition directe seule, inversion exclue; time_scale [1,1] et durées exactes confirmés par compare_realizations), au moins quatre attaques avec variation de hauteur; les fenêtres ne franchissent pas un silence étendu, et les segments entiers bornés par ces silences sont comparés comme entire_segment sous les mêmes gates, les sous-fenêtres strictes restant partial_window sans déduplication manquante. Indexation de graines et prolongement glouton non chevauchant par (délai, offset); les fenêtres peuvent se recouvrir entre délais et partitions et ne sont pas des phrases inférées. Les tranches comparent tout le gate par union des frontières du fond écrit, pas les repos entre notes ni la résonance. Axes orthogonaux par tranche: collection de classes, classe de basse (bass_pc), basse enregistrée et présence du fond; un revoicing_same_collection_and_bass_class n'est caractérisé que sous collection et basse de classe constantes avec fonds enregistrés différents au-delà d'un simple déplacement d'octave de basse, les autres changements enregistrés seuls restant registered_background_change_only; la note cible peut être au-dessous du fond. Chaque note appariée conserve les lectures melodic_harmony complètes des deux côtés (doublons stricts retirés, lectures distinctes jamais fusionnées, aucune élection d'accord, de gamme ou de centre, pair_reading_state entre identical/overlapping/disjoint/only_source/only_response/absent_on_both_sides), absence explicite par liste vide; fond à une ou deux classes reste un intervalle, pas un accord inventé. Budgets de 4096 notes, 1000000 unités partition-note, 20000 paires de graines, 10000 notes appariées et 50000 tranches; blocage sans résultat tronqué. Aucun changement fonctionnel, centre, intention ou jugement perceptif établi. Parcours natif H20 vérifié: cinq MIDI par empreinte de blob, comptages historiques confirmés (MTE-2316 24 notes appariées, HR-112/HR-213 zéro paire), sonde transposée en mémoire déclarée construite; aucun revoicing ni segment entier attesté sur ces témoins réels, qui restent sans témoin pour ces portées."
       ],
       "detectors": [
         "jazz_voicing_context"
@@ -5567,7 +5568,8 @@
       "definition": "Une triade exactement coarticulée peut être intégrée à une sonorité plus riche; ses lectures, son registre par rapport au reste du fond et ses contributions aux extensions de l'accord total doivent être comparés. Des triades simultanées à preuves de partitions disjointes sont des candidats composites, pas une preuve de deux tonalités.",
       "question": "Quelles triades co-gatées sont attestées, quelles lectures du total restent possibles et quels indices distinguent bloc supérieur, interleavement, enrichissement et couches indépendantes ?",
       "requires": [
-        "midi"
+        "midi",
+        "score"
       ],
       "sources": [
         {
@@ -5587,10 +5589,11 @@
         }
       ],
       "limits": [
-        "Groupes de trois touches distinctes au moins à attaques et gates identiques, au sein d'une partition ou dans l'ensemble. Lectures triadiques exactes par classes (majeur, mineur, augmenté, diminué). Le fond est échantillonné sur tout le gate; registre au-dessus, au-dessous ou interleavé distinct. Les lectures totales réutilisent chord_candidates et exigent une fondamentale présente mais non nécessairement au grave. Une paire de blocs triadiques doit avoir partitions source disjointes et gates en recouvrement; cela ne suffit pas à établir un polyaccord, une autonomie fonctionnelle ou une bitonalité. Aucun arbitrage esthétique. Mêmes budgets que constant_layer_structure. L'étude positive de deux triades indépendantes reste à trouver."
+        "Groupes de trois touches distinctes au moins à attaques et gates identiques (voie co-gatée), ou tranches actives d'au moins six notes comparées par bipartitions de groupes source (au plus huit groupes par tranche) et coupes strictes de registre, en MIDI (partition track/channel hors percussion GM1) comme en partition MusicXML (partie:portée, hauteurs de concert) : une coupe de registre ne certifie pas une répartition de parties. Lectures triadiques exactes par classes (majeur, mineur, augmenté, diminué) ; les lectures tertiaires du total réutilisent chord_candidates avec fondamentale présente et fournissent des enrichissements concurrents explicites — superposition de deux triades, doublure d'une même triade et enrichissement d'un accord unique restent des lectures alternatives conservées, jamais élues. Continuations asymétriques candidates bornées : même bipartition source sur tranches contiguës, composant stable tenu à travers une courte articulation (mêmes identifiants de notes), ou composant stable réarticulé aux mêmes touches enregistrées dans un écart d'au plus une noire ; functional_independence=not_established dans tous les cas, aucune autonomie fonctionnelle, polytonalité ou bitonalité établie. Budgets explicites (4 096 notes ; voie co-gatée : 20 000 tranches et 20 000 vérifications de paires ; voie composite : 8 groupes et 40 000 comparaisons par tranche) avec abstentions nommées (blocked_note_budget, partial_partition_budget, frames_over_partition_budget) qui ne valent pas absence musicale. Balayages du 20 décembre 2026 : aucun passage du répertoire MIDI balayé n'établit une autonomie fonctionnelle de couches (superpositions sans lecture unifiée bornée au modèle courant et continuations candidates restent des alternatives, lectures unifiées conservées quand elles existent), et aucun des 11 MusicXML du dépôt ne fournit de témoin écrit positif de superposition en partition source."
       ],
       "detectors": [
-        "jazz_voicing_context"
+        "jazz_voicing_context",
+        "score_notation_context"
       ],
       "prerequisites": [
         "harmony.registered_voicing",

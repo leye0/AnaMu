@@ -338,7 +338,9 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                 "entiers avec 0 <= debut < fin <= end_tick ; expect "
                 "'require'|'avoid' ; kind dans "
                 "{formula, associated_ii, dominant_chain, cadential_arrival, "
-                "tonal_installation} ; match non vide, cles limitees aux "
+                "tonal_installation, composite_layer, persistent_support, "
+                "constant_structure, dominant_continuation, metric_reduction, "
+                "phrase_hierarchy} ; match non vide, cles limitees aux "
                 "champs du kind (voir champs ci-dessous)."
             ),
             "fields_by_kind": {
@@ -350,13 +352,106 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                     "continuation_evidence", "reference_pc", "destination_pc",
                     "reference_mode", "destination_mode",
                 ],
+                "composite_layer": [
+                    "basis", "kind", "single_chord_model_status",
+                    "has_layer_continuation",
+                ],
+                "persistent_support": [
+                    "support_midi_key", "support_type", "support_event_count",
+                    "source_track", "source_channel", "register_role",
+                    "other_collection_count",
+                ],
+                "constant_structure": [
+                    "stacking_regime", "registered_shift_semitones",
+                    "background_status",
+                ],
+                "dominant_continuation": [
+                    "root_pc", "target_pc", "outcome", "evidence_status",
+                    "functional_evidence_status",
+                ],
+                "metric_reduction": [
+                    "support", "level", "window_index",
+                    "in_coarsest_supported_partition",
+                    "repeated_registered_attack_pattern",
+                    "stable_registered_bass", "pitch_classes", "exact_reading",
+                    "reading_count", "lowest_interval", "collection_basis",
+                    "collection_reading", "collection_root_pc",
+                    "collection_template", "irregular_root_pc",
+                    "irregular_template", "irregular_mode", "irregular_basis",
+                    "irregular_registered_bass",
+                ],
+                "phrase_hierarchy": [
+                    "policy", "policies", "alternative_id", "unit_count",
+                    "internal_cut_ticks", "boundaries_crossed_by_return_count",
+                    "boundaries_crossed_by_return_ticks",
+                    "refines_alternative_ids", "refined_by_alternative_ids",
+                    "nonnested_with_alternative_ids",
+                    "has_different_target_interior_return",
+                    "different_target_interior_return_count",
+                    "returns_with_interior_arrival_count", "references",
+                    "selection",
+                ],
             },
             "notes": (
                 "name (kind=formula) doit identifier un gabarit de "
                 "anamu_analysis.harmonic_syntax.FORMULAS ; *_pc entier 0..11 ; "
                 "dominant_count >= 2 ; mode 'major'|'minor' ; terminal dans "
                 "{tonic_arrival, deceptive, open_dominant} ; "
-                "allow_structural_substitution booleen, formule uniquement."
+                "allow_structural_substitution booleen, formule uniquement ; "
+                "persistent_support : support_type dans "
+                "{one_key_event, contiguous_reattacks}, support_midi_key entier "
+                "0..127, support_event_count >= 1, register_role dans "
+                "{bass, inner, upper, shared_extreme} (rang uniforme seulement), "
+                "source_track/source_channel entiers >= 0, "
+                "other_collection_count >= 2 ; aucune fonction de pedale certifiee ; "
+                "metric_reduction : route midi_ticks uniquement ; les lignes "
+                "score_ticks du meme finding sont filtrees par coordinate_system) ; "
+                "support dans {literal_invariant_collection, "
+                "repeated_registered_attack_projection, unresolved, "
+                "irregular_candidate} ; level entier 0..2 (0=mesure, 1=demi, 2=quart) ; "
+                "window_index entier >= 0 ; in_coarsest_supported_partition / "
+                "repeated_registered_attack_pattern / stable_registered_bass booleens ; "
+                "pitch_classes liste triee non vide de classes 0..11 (lecture de "
+                "collection aux bornes exactes du span) ; reading_count entier >= 0 ; "
+                "lowest_interval entier ou null ; collection_basis dans "
+                "{metric_window, irregular_candidate} ; collection_template / "
+                "irregular_template dans CHORD_TEMPLATES du detecteur ; "
+                "collection_root_pc / irregular_root_pc entier 0..11 ; "
+                "irregular_mode dans {whole_texture, upper_over_registered_bass} ; "
+                "irregular_basis dans {explicit_stepwise_elaboration, "
+                "independent_bass_and_upper_collection, nonrepeating_accumulation} ; "
+                "irregular_registered_bass entier 0..127 ; une candidate irreguliere "
+                "n'est jamais promue en fenetre de partition metrique selectionnee "
+                "(in_coarsest_supported_partition=false, collection_basis="
+                "irregular_candidate) ; fenetre non resolue ou absente : "
+                "not_demonstrated / blocked_input_or_detector, jamais une refutation ; "
+                "phrase_hierarchy : route midi_ticks uniquement ; les lignes "
+                "score_ticks du meme finding (roles formels ecrits) sont filtrees "
+                "par coordinate_system) ; policy/policies dans "
+                "{local_arrival_partition, articulation_supported_partition, "
+                "metric_aligned_arrival_partition, shared_reference_partition, "
+                "formal_role_span_partition, formal_role_unit_partition} "
+                "(vocabulaire du detecteur, aucune politique elue) ; "
+                "alternative_id chaine 'hierarchy:N' emise ; unit_count entier >= 1 ; "
+                "internal_cut_ticks liste triee sans doublon d'entiers >= 0 "
+                "(coupes internes completes de l'alternative emise, pas le resume "
+                "tronque a douze) ; boundaries_crossed_by_return_count entier >= 0 "
+                "et boundaries_crossed_by_return_ticks liste triee correspondante "
+                "(un retour traversant une coupe ne l'annule pas) ; "
+                "refines_alternative_ids / refined_by_alternative_ids / "
+                "nonnested_with_alternative_ids listes d'identifiants 'hierarchy:N' "
+                "des relations partition_refinement / nonnested_competing_partitions "
+                "emises (aucun raffinement n'efface une partition non emboitee : "
+                "elle reste temoin concurrent / other_reading) ; "
+                "has_different_target_interior_return booleen, "
+                "different_target_interior_return_count / "
+                "returns_with_interior_arrival_count entiers >= 0 (arrivee "
+                "interieure a un retour, cible differente ou non) ; references "
+                "liste de {pc entier 0..11, mode major|minor} emise par "
+                "l'alternative ; selection uniquement 'not_established' (aucune "
+                "frontiere certifiee phrase ; global_tonality_and_phrase_hierarchy "
+                "reste not_established) ; finding absent ou detecteur bloque : "
+                "blocked_input_or_detector, jamais lu comme absence de phrase."
             ),
         },
         "harmonic_observations": {
@@ -688,16 +783,279 @@ def _register_harmonic_evaluator(registry: OperationRegistry) -> OperationRegist
     return registry
 
 
+#: comparateur de sixtes augmentees expose par ce port (API publique `anamu.harmony`)
+COMPARE_AUGMENTED_SIXTHS_EVALUATOR = "anamu.harmony.compare_variants"
+COMPARE_AUGMENTED_SIXTHS_OPERATION_ID = "harmony.compare_augmented_sixths"
+COMPARE_AUGMENTED_SIXTHS_LIMITATIONS = (
+    "calcul depuis une tonalité déclarée (params.key) uniquement : aucune graphie observée n'est déduite d'un document",
+    "aucune détection dans un document : aucune sonorité observée n'est relue comme sixte augmentée",
+    "les graphies, résolutions et lectures enharmoniques sont celles de "
+    "anamu.harmony.compare_variants pour la tonalité déclarée ; aucune lecture concurrente n'est tranchée",
+)
+
+#: Schema explicite de l'operation reelle `harmony.compare_augmented_sixths`,
+#: sur le meme modele que `HARMONIC_INTENT_*` : `params` decalque
+#: `compare_augmented_sixths_operation` ; `output` decalque la lecture de
+#: `RunResult` consommee la (`observations[0].data`, evaluations par variante) ;
+#: `errors` liste les refus structurels possibles (bloque musical conserve
+#: tel quel, jamais promu en erreur 500).
+COMPARE_AUGMENTED_SIXTHS_INPUT_SCHEMA: dict[str, Any] = {
+    "operation_id": COMPARE_AUGMENTED_SIXTHS_OPERATION_ID,
+    "version": "1.0.0",
+    "revision": {
+        "required": ["revision_id"],
+        "optional": [],
+        "notes": (
+            "snapshot immuable (Revision) ; le document n'est jamais lu pour "
+            "en deduire une graphie, et jamais mute. La tonalité vient "
+            "uniquement de params.key."
+        ),
+    },
+    "params": {
+        "key": {
+            "required": True,
+            "type": "str, format accepte par anamu.harmony.pitch.Key.parse",
+            "notes": (
+                "tonalité déclarée, par exemple 'C', 'Am', 'Bb' ou 'C majeur' "
+                "(memes tonalités que le parcours anamu.harmony.aug6_example). "
+                "Absente ou illisible : RunResult blocked (missing_inputs "
+                "nommant params.key), sans exception propagee."
+            ),
+        },
+    },
+    "budget": "Budget C08 (max_results tronque les propositions ; "
+              "max_duration_ms depasse -> PARTIAL/TIMEOUT, jamais d'extension silencieuse).",
+    "ignored_params": "toute cle params hors key est ignoree par l'adaptateur.",
+}
+
+COMPARE_AUGMENTED_SIXTHS_OUTPUT_SCHEMA: dict[str, Any] = {
+    "type": "RunResult (anamu.application.model)",
+    "operation_id": COMPARE_AUGMENTED_SIXTHS_OPERATION_ID,
+    "on_success": {
+        "status": "completed",
+        "termination": "objective_satisfied",
+        "observations[0]": "comparison complete de anamu.harmony.compare_variants pour la "
+                           "tonalité déclarée : {evaluator, operation_id, declared_key, parsed_key, "
+                           "input_revision_id, key, shared_roles, shared_spellings, graphies "
+                           "[graphie reliee par '-' de chaque variante], variants[] {label, quality, "
+                           "tones, spellings, graphie}, resolutions[] {label, direct, "
+                           "parallel_fifth_risk, risk_note, via_six_four, enharmonic}}",
+        "evaluations[]": "une par variante, dans l'ordre It+6/Fr+6/Ger+6 : {evaluation_id, status "
+                         "unknown (comparaison descriptive, aucune exigence satisfaite ou violee), "
+                         "level 'augmented_sixth:<label>', summary, measures {variant "
+                         "(graphie comprise), resolution (directe, risque de quintes paralleles, "
+                         "route 6/4, lecture enharmonique), provenance}}",
+        "limits": "COMPARE_AUGMENTED_SIXTHS_LIMITATIONS, toujours presents",
+        "reproducibility": "{engine_version, operation_version "
+                            "'harmony.compare_augmented_sixths@1.0.0'} completees par le registre (seed, connaissance)",
+    },
+    "refs": "operation_id, run_id, base_revision_id (revision d'entree), input_revision_id dans la provenance",
+}
+
+COMPARE_AUGMENTED_SIXTHS_ERRORS: dict[str, Any] = {
+    "blocked_missing_key": (
+        "RunResult status=blocked, termination=missing_evidence, missing_inputs="
+        "('params.key',) quand la tonalité déclarée est absente — resultat valide, "
+        "pas une exception, document de la revision non mute"
+    ),
+    "blocked_invalid_key": (
+        "params.key present mais illisible selon Key.parse : RunResult blocked avec "
+        "missing_inputs=('params.key',) et errors=['tonalité illisible pour params.key: ...']"
+    ),
+    "operation_not_found": (
+        "identifiant hors registre de production (default_registry) : OperationNotFound "
+        "(anamu.application.errors, code operation_not_found) — les placeholders "
+        "anamu.examples.integration_ops ne sont jamais enregistres par defaut"
+    ),
+    "handler_error": (
+        "exception hors contrat dans le handler : RunResult failed/Termination.ERROR "
+        "produit par OperationRegistry.run, errors=['<Type>: <message>']"
+    ),
+}
+
+#: alias courts H12 (mêmes objets que les schemas canoniques ci-dessus)
+AUG6_EVALUATOR = COMPARE_AUGMENTED_SIXTHS_EVALUATOR
+AUG6_OPERATION_ID = COMPARE_AUGMENTED_SIXTHS_OPERATION_ID
+AUG6_LIMITATIONS = COMPARE_AUGMENTED_SIXTHS_LIMITATIONS
+AUG6_INPUT_SCHEMA = COMPARE_AUGMENTED_SIXTHS_INPUT_SCHEMA
+AUG6_OUTPUT_SCHEMA = COMPARE_AUGMENTED_SIXTHS_OUTPUT_SCHEMA
+AUG6_ERRORS = COMPARE_AUGMENTED_SIXTHS_ERRORS
+
+
+def compare_augmented_sixths_operation(context: OperationContext) -> RunResult:
+    """Compare les trois sixtes augmentées dans une tonalité déclarée.
+
+    Adaptateur mince du port unique `integration.ports` vers l'API publique
+    `anamu.harmony.compare_variants` (import paresseux : le comparateur pur
+    ne connait pas ce port). Aucune regle musicale n'est ajoutee : graphies,
+    resolutions (directe, route 6/4 de l'allemande, risque de quintes
+    paralleles) et lectures enharmoniques restent ceux du comparateur.
+
+    Entree : ``params.key``, tonalité au format accepte par
+    ``anamu.harmony.pitch.Key.parse`` (par exemple ``"C"`` ou ``"Am"``,
+    mêmes tonalités que le parcours ``anamu.harmony.aug6_example``), lue
+    depuis le snapshot de revision immuable, jamais depuis le document :
+    il s'agit d'un calcul depuis une tonalité déclarée, pas d'une détection
+    dans un document, et aucune graphie observée n'est deduite. Cle absente
+    ou illisible : RunResult blocked nommant ``params.key``, sans exception
+    propagee et sans mutation du document.
+    """
+    revision = context.revision
+    params = dict(context.params)
+    raw_key = params.get("key")
+
+    def blocked(errors: tuple[str, ...] = ()) -> RunResult:
+        return RunResult(
+            run_id=new_id("run"),
+            base_revision_id=revision.revision_id,
+            status=RunStatus.BLOCKED,
+            termination=Termination.MISSING_EVIDENCE,
+            operation_id=COMPARE_AUGMENTED_SIXTHS_OPERATION_ID,
+            missing_inputs=("params.key",),
+            limits=COMPARE_AUGMENTED_SIXTHS_LIMITATIONS,
+            errors=errors,
+        )
+
+    if not isinstance(raw_key, str) or not raw_key.strip():
+        errors = (
+            (f"tonalité illisible pour params.key: {raw_key!r}",)
+            if raw_key is not None
+            else ()
+        )
+        return blocked(errors)
+
+    from anamu.harmony import Key, compare_variants
+
+    try:
+        comparison = compare_variants(Key.parse(raw_key))
+    except (TypeError, ValueError) as exc:
+        return blocked((f"tonalité illisible pour params.key: {exc}",))
+
+    comparison_data = comparison.to_dict()
+    graphies = ["-".join(variant.spellings) for variant in comparison.variants]
+    enriched_variants = [
+        {**variant_data, "graphie": graphie}
+        for variant_data, graphie in zip(comparison_data["variants"], graphies)
+    ]
+    provenance = {
+        "evaluator": COMPARE_AUGMENTED_SIXTHS_EVALUATOR,
+        "operation_id": COMPARE_AUGMENTED_SIXTHS_OPERATION_ID,
+        "declared_key": raw_key.strip(),
+        "parsed_key": dict(comparison.key),
+        "input_revision_id": revision.revision_id,
+    }
+    observed = Observation(
+        observation_id=new_id("observation"),
+        summary=(
+            f"comparaison des trois sixtes augmentées en {raw_key.strip()} : "
+            + ", ".join(
+                f"{variant.label} {graphie}" for variant, graphie in zip(comparison.variants, graphies)
+            )
+        ),
+        data={
+            **provenance,
+            "key": dict(comparison.key),
+            "shared_roles": list(comparison.shared_roles),
+            "shared_spellings": list(comparison.shared_spellings),
+            "graphies": graphies,
+            "variants": enriched_variants,
+            "resolutions": comparison_data["resolutions"],
+        },
+        algorithm=COMPARE_AUGMENTED_SIXTHS_EVALUATOR,
+        input_revision_id=revision.revision_id,
+        limitations=COMPARE_AUGMENTED_SIXTHS_LIMITATIONS,
+    )
+    evaluations = [
+        Evaluation(
+            evaluation_id=new_id("evaluation"),
+            status=EvaluationStatus.UNKNOWN,
+            level=f"augmented_sixth:{variant.label}",
+            summary=(
+                f"{variant.label} : {graphie} — "
+                f"lecture enharmonique {resolution.enharmonic.label}"
+            ),
+            measures={
+                "variant": variant_data,
+                "resolution": resolution_data,
+                "provenance": provenance,
+            },
+        )
+        for variant, graphie, variant_data, resolution, resolution_data in zip(
+            comparison.variants,
+            graphies,
+            enriched_variants,
+            comparison.resolutions,
+            comparison_data["resolutions"],
+        )
+    ]
+    return RunResult(
+        run_id=new_id("run"),
+        base_revision_id=revision.revision_id,
+        status=RunStatus.COMPLETED,
+        termination=Termination.OBJECTIVE_SATISFIED,
+        operation_id=COMPARE_AUGMENTED_SIXTHS_OPERATION_ID,
+        observations=(observed,),
+        evaluations=tuple(evaluations),
+        limits=COMPARE_AUGMENTED_SIXTHS_LIMITATIONS,
+        reproducibility=Reproducibility(
+            engine_version=ENGINE_VERSION,
+            operation_version=f"{COMPARE_AUGMENTED_SIXTHS_OPERATION_ID}@1.0.0",
+        ),
+    )
+
+
+COMPARE_AUGMENTED_SIXTHS_SPEC = OperationSpec(
+    operation_id=COMPARE_AUGMENTED_SIXTHS_OPERATION_ID,
+    version="1.0.0",
+    objective=(
+        "Comparer les trois sixtes augmentées (italienne, française, allemande) "
+        "d'une tonalité déclarée via anamu.harmony.compare_variants : graphies, "
+        "résolutions et lectures enharmoniques, sans détection dans un document"
+    ),
+    handler=compare_augmented_sixths_operation,
+    domains=("harmony",),
+    capabilities=("compare",),
+    family="evaluate",
+    owner="C03",
+    placeholder=False,
+    limitations=COMPARE_AUGMENTED_SIXTHS_LIMITATIONS,
+)
+
+#: alias court H12 (même objet que la spec canonique ci-dessus)
+AUG6_SPEC = COMPARE_AUGMENTED_SIXTHS_SPEC
+
+
+def _register_augmented_sixths(registry: OperationRegistry) -> OperationRegistry:
+    if not registry.has(COMPARE_AUGMENTED_SIXTHS_SPEC.operation_id):
+        registry.register(COMPARE_AUGMENTED_SIXTHS_SPEC)
+    return registry
+
+
 def default_registry() -> OperationRegistry:
-    """Catalogue de production : uniquement l'evaluateur reel enregistre.
+    """Catalogue de production : uniquement les operations reelles enregistrees.
 
     Aucune operation placeholder n'est proposee par defaut : les adaptateurs
     de demonstration restent explicites (`anamu.examples.integration_ops`).
     """
-    return _register_harmonic_evaluator(OperationRegistry())
+    registry = _register_harmonic_evaluator(OperationRegistry())
+    return _register_augmented_sixths(registry)
 
 
 __all__ = [
+    "AUG6_ERRORS",
+    "AUG6_EVALUATOR",
+    "AUG6_INPUT_SCHEMA",
+    "AUG6_LIMITATIONS",
+    "AUG6_OPERATION_ID",
+    "AUG6_OUTPUT_SCHEMA",
+    "AUG6_SPEC",
+    "COMPARE_AUGMENTED_SIXTHS_ERRORS",
+    "COMPARE_AUGMENTED_SIXTHS_EVALUATOR",
+    "COMPARE_AUGMENTED_SIXTHS_INPUT_SCHEMA",
+    "COMPARE_AUGMENTED_SIXTHS_LIMITATIONS",
+    "COMPARE_AUGMENTED_SIXTHS_OPERATION_ID",
+    "COMPARE_AUGMENTED_SIXTHS_OUTPUT_SCHEMA",
+    "COMPARE_AUGMENTED_SIXTHS_SPEC",
     "ENGINE_VERSION",
     "HARMONIC_INTENT_ERRORS",
     "HARMONIC_INTENT_EVALUATOR",
@@ -710,6 +1068,7 @@ __all__ = [
     "OperationContext",
     "OperationRegistry",
     "OperationSpec",
+    "compare_augmented_sixths_operation",
     "default_registry",
     "evaluate_harmonic_intent_operation",
 ]

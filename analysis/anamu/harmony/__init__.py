@@ -12,9 +12,14 @@ Sous-modules :
 - `functions` : lectures fonctionnelles, pré-dominantes dont napolitaine ;
 - `progression` : analyse de la préparation de V et des cadences ;
 - `voices`    : réalisation à quatre voix et contrôle de la conduite ;
+- `counterpoint`: imitation entre deux lignes (détection et réponse) ;
 - `harmonize` : harmonisation d'une voix verrouillée et propositions de cadence ;
 - `aug6`      : sixtes augmentées (italienne, française, allemande), résolutions
-  et équivalences enharmoniques.
+  et équivalences enharmoniques ;
+- `operations` : publication explicite au registre d'intégration (contrat J1),
+  sans effet de bord à l'import : `register_operations(registry)` uniquement ;
+- `guides`    : notes-guides, triton caractéristique, résolutions et
+  substitution tritonique V7 → subV7 (H13).
 """
 
 from __future__ import annotations
@@ -57,6 +62,14 @@ from anamu.harmony.chords import (
     realize,
     recognize,
 )
+from anamu.harmony.counterpoint import (
+    AnswerKind,
+    ImitationDetection,
+    ImitativeAnswer,
+    JointCheck,
+    build_imitative_answer,
+    detect_imitations,
+)
 from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
@@ -65,6 +78,30 @@ from anamu.harmony.functions import (
     is_cadential_64,
     is_neapolitan,
     predominant_candidates,
+)
+from anamu.harmony.guides import (
+    GuideResolution,
+    GuideSpellingComparison,
+    GuideTones,
+    EnharmonicGuidePair,
+    ResolutionMotion,
+    SpelledGuideMotion,
+    SpelledGuideResolution,
+    SpelledGuideTone,
+    SpelledGuideTones,
+    SpelledTritoneSubstitution,
+    SpellingStatus,
+    TritoneSubstitution,
+    compare_guide_spellings,
+    guide_targets,
+    guide_tones,
+    has_guide_tritone,
+    resolve_guides,
+    spell_guide_resolution,
+    spell_guide_tones,
+    spell_tritone_substitution,
+    tritone_pcs,
+    tritone_substitute,
 )
 from anamu.harmony.harmonize import (
     Harmonization,
@@ -109,6 +146,17 @@ from anamu.harmony.voices import (
     realize_pair,
     voicings_for,
 )
+from anamu.harmony.operations import (
+    ANALYZE_SPEC,
+    CADENCE_AT_SPEC,
+    CADENCE_PROPOSALS_SPEC,
+    HARMONY_OPERATION_SPECS,
+    HARMONY_OPERATIONS_VERSION,
+    HARMONIZE_SOPRANO_SPEC,
+    PREPARE_V_SPEC,
+    REALIZE_PAIR_SPEC,
+    register_operations,
+)
 
 __all__ = [
     "ALTER_SIGN",
@@ -127,9 +175,35 @@ __all__ = [
     "PC_SHARP",
     "SEVENTHS",
     "TRIADS",
+    "ANALYZE_SPEC",
+    "CADENCE_AT_SPEC",
+    "CADENCE_PROPOSALS_SPEC",
+    "HARMONY_OPERATION_SPECS",
+    "HARMONY_OPERATIONS_VERSION",
+    "HARMONIZE_SOPRANO_SPEC",
+    "PREPARE_V_SPEC",
+    "REALIZE_PAIR_SPEC",
     "Cadence",
     "CadenceKind",
     "Chord",
+    "AnswerKind",
+    "GuideResolution",
+    "GuideSpellingComparison",
+    "GuideTones",
+    "EnharmonicGuidePair",
+    "ResolutionMotion",
+    "SpelledGuideMotion",
+    "SpelledGuideResolution",
+    "SpelledGuideTone",
+    "SpelledGuideTones",
+    "SpelledTritoneSubstitution",
+    "SpellingStatus",
+    "TritoneSubstitution",
+    "ImitationDetection",
+    "ImitativeAnswer",
+    "JointCheck",
+    "build_imitative_answer",
+    "detect_imitations",
     "EnharmonicReading",
     "Graphie",
     "Harmonization",
@@ -160,6 +234,7 @@ __all__ = [
     "cadence_proposals",
     "check_voice_leading",
     "classify_motion",
+    "compare_guide_spellings",
     "compare_variants",
     "default_quality",
     "describes_dominant",
@@ -175,6 +250,12 @@ __all__ = [
     "letter_index",
     "function_of",
     "graphie",
+    "guide_targets",
+    "guide_tones",
+    "has_guide_tritone",
+    "spell_guide_resolution",
+    "spell_guide_tones",
+    "spell_tritone_substitution",
     "parse_tonic",
     "parse_roman",
     "pc",
@@ -183,8 +264,12 @@ __all__ = [
     "prepare_v",
     "realize",
     "realize_pair",
+    "register_operations",
     "recognize",
     "resolution_report",
+    "resolve_guides",
     "six_four_route",
+    "tritone_pcs",
+    "tritone_substitute",
     "voicings_for",
 ]

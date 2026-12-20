@@ -19,7 +19,16 @@ from typing import Sequence
 from anamu.harmony.chords import RomanChord, parse_roman
 from anamu.harmony.pitch import Key
 from anamu.harmony.progression import ProgressionAnalysis, analyze
-from anamu.harmony.voices import VoiceCheck, Voicing, check_voice_leading, voicings_for
+from anamu.harmony.voices import (
+    BlockageCause,
+    VoiceCheck,
+    Voicing,
+    VoicingAlternative,
+    VoicingDiagnosis,
+    check_voice_leading,
+    diagnose_voicings,
+    voicings_for,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,9 +122,165 @@ def harmonize_soprano(
     return tuple(results)
 
 
-#: patrons de cadence en trois accords : préparation (ou accord d'attente), V, tonique
+@dataclass(frozen=True, slots=True)
+class HarmonizationDiagnosis:
+    """Diagnostic local d'une harmonisation bloquée (arbitrage local).
+
+    `strict` est le tuple historique de `harmonize_soprano` : vide si la
+    demande est impossible, jamais une harmonisation partielle présentée
+    comme complète. `causes` nomme, par étape fautive, le verrou hors tons
+    d'accord, la tessiture, l'espacement ou la couverture des degrés.
+    `alternatives` ne contient que des réalisations closes variant un seul
+    élément à la fois (autre renversement à même verrou, ou verrou relâché
+    signalé) ; elles ne sont jamais présentées comme la stricte.
+    """
+
+    key: Key
+    romans: tuple[RomanChord, ...]
+    melody: tuple[int, ...]
+    strict: tuple[Harmonization, ...]
+    causes: tuple[BlockageCause, ...]
+    alternatives: tuple[VoicingAlternative, ...]
+    step_diagnoses: tuple[VoicingDiagnosis, ...] = ()
+
+    @property
+    def blocked(self) -> bool:
+        return not self.strict
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "key": self.key.to_dict(),
+            "chords": [r.label() for r in self.romans],
+            "melody": list(self.melody),
+            "strict_count": len(self.strict),
+            "causes": [c.to_dict() for c in self.causes],
+            "alternatives": [a.to_dict() for a in self.alternatives],
+            "steps": [
+                {"index": i, "roman": d.roman.label(), **d.to_dict()}
+                for i, d in enumerate(self.step_diagnoses)
+            ],
+        }
+
+
+def diagnose_harmonization(
+    key: Key,
+    melody: Sequence[int],
+    items: Sequence[RomanChord | str],
+    *,
+    limit: int = 16,
+    alternative_limit: int = 4,
+) -> HarmonizationDiagnosis:
+    """Diagnostique `harmonize_soprano` sans modifier son contrat « tuple vide ».
+
+    Exécute la demande stricte ; si elle aboutit, `causes`/`alternatives`
+    sont vides. Sinon, nomme la première étape bloquée (diagnostic de
+    `voices.diagnose_voicings` : verrou hors tons d'accord, tessiture de la
+    voix verrouillée, espacement, couverture des degrés) puis, si toutes
+    les étapes ont seules des voicings mais qu'aucune chaîne ne passe les
+    contrôles de conduite, nomme ce blocage de chaîne. Les alternatives
+    exposées sont closes (registres actuels, mêmes contrôles de réalisation)
+    et distinguent le renversement à même verrou du verrou relâché signalé.
+    """
+    romans = tuple(item if isinstance(item, RomanChord) else parse_roman(item, key) for item in items)
+    pitches = tuple(int(p) for p in melody)
+    if len(pitches) != len(romans):
+        raise ValueError(f"mélodie ({len(pitches)}) et suite ({len(romans)}) de longueurs différentes")
+    if not romans:
+        raise ValueError("suite vide")
+
+    strict = harmonize_soprano(key, pitches, romans, limit=limit)
+    if strict:
+        return HarmonizationDiagnosis(
+            key=key,
+            romans=romans,
+            melody=pitches,
+            strict=strict,
+            causes=(),
+            alternatives=(),
+        )
+
+    step_diagnoses = tuple(
+        diagnose_voicings(roman, key, soprano=pitch, limit=256, alternative_limit=1)
+        for pitch, roman in zip(pitches, romans)
+    )
+    causes: list[BlockageCause] = []
+    alternatives: list[VoicingAlternative] = []
+
+    # première étape seule bloquée -> ses causes nommées (verrou/tessiture/...)
+    blocked_steps = [i for i, d in enumerate(step_diagnoses) if d.blocked]
+    if blocked_steps:
+        for i in blocked_steps:
+            for cause in step_diagnoses[i].causes:
+                causes.append(
+                    BlockageCause(
+                        kind=cause.kind,
+                        voice=cause.voice,
+                        lock=cause.lock,
+                        chord_label=cause.chord_label,
+                        missing_pcs=cause.missing_pcs,
+                        detail=f"étape {i} ({romans[i].label()}) : {cause.detail}",
+                    )
+                )
+        # alternatives closes de la première étape bloquée uniquement
+        first = blocked_steps[0]
+        full = diagnose_voicings(
+            romans[first], key, soprano=pitches[first], limit=256,
+            alternative_limit=alternative_limit,
+        )
+        alternatives.extend(full.alternatives)
+    else:
+        # chaque étape seule est réalisable, mais aucune chaîne complète
+        # ne passe check_voice_leading : blocage de conduite, nommé comme tel
+        labels = ", ".join(r.label() for r in romans)
+        causes.append(
+            BlockageCause(
+                kind="voice_leading",
+                voice="soprano",
+                lock=pitches[0],
+                chord_label=romans[0].label(),
+                detail=(
+                    "conduite : chaque étape est réalisable seule "
+                    f"({labels}), mais aucune chaîne ne passe les contrôles "
+                    "de conduite (parallèles, suspensions, résolutions) — "
+                    "harmonisation partielle impossible à présenter comme complète"
+                ),
+            )
+        )
+        # alternative close : verrou relâché sur la première étape, signalé
+        for voicing in voicings_for(romans[0], key, limit=1):
+            alt = VoicingAlternative(
+                kind="lock_released",
+                roman=romans[0],
+                voicing=voicing,
+                lock_released=True,
+                detail=(
+                    f"verrou soprano={pitches[0]} relâché à l'étape 0 "
+                    f"({romans[0].label()}) : soprano={voicing.soprano} "
+                    "(chaîne complète non garantie, à ne pas confondre avec la stricte)"
+                ),
+            )
+            if alt not in alternatives:
+                alternatives.append(alt)
+            break
+
+    return HarmonizationDiagnosis(
+        key=key,
+        romans=romans,
+        melody=pitches,
+        strict=(),
+        causes=tuple(causes),
+        alternatives=tuple(alternatives),
+        step_diagnoses=step_diagnoses,
+    )
+
+
+#: patrons de cadence en trois accords : préparation (ou accord d'attente), V, tonique.
+#: Le patron à septième (`ii7` majeur, `iiø7` mineur) s'ajoute aux patrons
+#: triadiques historiques, inchangés ; son analyse reste la lecture littérale
+#: à septième de `progression.analyze`.
 _MAJOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("ii", "V", "I"),
+    ("ii7", "V", "I"),
     ("IV", "V", "I"),
     ("N6", "V", "I"),
     ("I6/4", "V", "I"),
@@ -126,6 +291,7 @@ _MAJOR_CADENCES: tuple[tuple[str, str, str], ...] = (
 _MINOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("ii°", "V", "i"),
     ("ii°6", "V", "i"),
+    ("iiø7", "V", "i"),
     ("iv", "V", "i"),
     ("iv6", "V", "i"),
     ("N6", "V", "i"),
@@ -135,6 +301,17 @@ _MINOR_CADENCES: tuple[tuple[str, str, str], ...] = (
     ("Ger+6", "V", "i"),
 )
 
+#: patrons à préparation associée sur quatre hauteurs : la dominante secondaire
+#: déclarée `V/ii` prépare le `ii` (triadique) de la séquence terminale
+#: `ii–V–I` / `ii°–V–i` ; `progression.analyze` expose alors la préparation
+#: imbriquée, sans inférence au-delà du chiffrage déclaré.
+_MAJOR_ASSOCIATED_CADENCES: tuple[tuple[str, str, str, str], ...] = (
+    ("V/ii", "ii", "V", "I"),
+)
+_MINOR_ASSOCIATED_CADENCES: tuple[tuple[str, str, str, str], ...] = (
+    ("V/ii", "ii°", "V", "i"),
+)
+
 
 def cadence_proposals(
     key: Key,
@@ -142,17 +319,32 @@ def cadence_proposals(
     *,
     limit: int = 16,
 ) -> tuple[Harmonization, ...]:
-    """Propose les cadences (ii/IV/napolitaine/6aug/64 -> V -> tonique) sous `melody`.
+    """Propose les cadences sous `melody` verrouillée, sans adoption automatique.
 
-    `melody` porte trois hauteurs (préparation, dominante, tonique). Chaque
-    patron dont la mélodie est compatible produit ses réalisations (au plus
-    `limit` par patron) ; les patrons incompatibles sont écartés sans erreur.
+    Sur trois hauteurs (préparation, dominante, tonique) : les patrons
+    triadiques historiques (`ii`, `ii°`, `ii°6`, `IV`, `N6`, `I6/4`, sixtes
+    augmentées, `iv`/`iv6` en mineur) et, depuis l'alignement sur les lectures
+    littérales à septième, `ii7–V–I` en majeur et `iiø7–V–i` en mineur.
+    Sur quatre hauteurs : le patron à préparation associée
+    `V/ii–ii–V–I` (majeur) / `V/ii–ii°–V–i` (mineur), dont l'analyse expose
+    la préparation imbriquée portée par `progression.analyze`.
+
+    Chaque patron compatible produit ses réalisations via
+    `harmonize_soprano` (au plus `limit` par patron, soprano inchangée,
+    contrôles de conduite portés par chaque candidat) ; les patrons
+    incompatibles sont écartés sans erreur — tuple vide si la mélodie
+    n'est compatible avec aucun patron de la longueur demandée.
     """
     pitches = tuple(int(p) for p in melody)
-    if len(pitches) != 3:
-        raise ValueError(f"mélodie de cadence attendue sur 3 hauteurs: {len(pitches)}")
+    if len(pitches) == 3:
+        patterns: tuple[tuple[str, ...], ...] = _MINOR_CADENCES if key.mode == "minor" else _MAJOR_CADENCES
+    elif len(pitches) == 4:
+        patterns = _MINOR_ASSOCIATED_CADENCES if key.mode == "minor" else _MAJOR_ASSOCIATED_CADENCES
+    else:
+        raise ValueError(
+            f"mélodie de cadence attendue sur 3 hauteurs (ou 4 avec préparation associée): {len(pitches)}"
+        )
 
-    patterns = _MINOR_CADENCES if key.mode == "minor" else _MAJOR_CADENCES
     results: list[Harmonization] = []
     for pattern in patterns:
         try:
@@ -173,6 +365,8 @@ def cadence_proposals(
 
 __all__ = [
     "Harmonization",
+    "HarmonizationDiagnosis",
     "cadence_proposals",
+    "diagnose_harmonization",
     "harmonize_soprano",
 ]

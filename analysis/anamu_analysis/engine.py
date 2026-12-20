@@ -70,7 +70,16 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
     if harmonic_intent is not None:
         from .harmonic_intent import evaluate_harmonic_intent
         raw=Path(harmonic_intent).read_bytes()
-        intent_report=evaluate_harmonic_intent(observations,execution,json.loads(raw),features["end_tick"],profile)
+        intent_spec=json.loads(raw)
+        # The intent span bound follows the spec's own coordinate system:
+        # a score_ticks spec is scoped against the score end tick when a
+        # score was supplied, never against the MIDI end tick. (The two
+        # systems are not converted; an unpaired score end simply bounds
+        # the written spans.)
+        intent_end=features["end_tick"]
+        if intent_spec.get("coordinate_system")=="score_ticks" and score_notation:
+            intent_end=score_notation["score"]["end_tick"]
+        intent_report=evaluate_harmonic_intent(observations,execution,intent_spec,intent_end,profile)
         intent_report["spec_sha256"]=sha256(raw)
     from .harmonic_overview import harmonic_overview, summarize_overview
     overviews=[harmonic_overview(observations,features["end_tick"],features["ticks_per_quarter"])]
@@ -847,6 +856,18 @@ def markdown_report(report):
                          f"(piste {part['track']}, canal {part['channel']}) ; "
                          f"{c['bass_event_count']} événements de touche ({c['support_type']}) ; "
                          f"collections supérieures {upper}. Fonction de pédale non établie.")
+    for observation in report["observations"]:
+        if observation["kind"] != "persistent_interior_support":
+            continue
+        for c in observation["candidate_interpretations"]:
+            part = c["source_partition"]
+            collections = [p["other_pitch_classes"] for p in c["phases"]]
+            ranks = [p["register_role"] for p in c["phases"]]
+            lines.append(f"- Ticks {c['span_ticks']} : touche intérieure {c['support_midi_key']} "
+                         f"(piste {part['track']}, canal {part['channel']}) ; "
+                         f"{c['support_event_count']} événements de touche ({c['support_type']}) ; "
+                         f"rangs relatifs {ranks} ; collections des autres notes {collections}. "
+                         f"Fonction de pédale non établie.")
     lines += ["", "## Combinaisons de fonctions de phrase", ""]
     for observation in report["observations"]:
         if observation["kind"] != "phrase_role_combination":

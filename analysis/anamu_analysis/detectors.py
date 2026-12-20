@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
-from .modal_bass_context import modal_bass_context
+from .modal_bass_context import modal_bass_context, confront_bass_cadence
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -78,13 +78,13 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
-from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
 from .harmony_symbols import symbol_contexts, summarize_symbols
-from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
-from .bass_support_relations import persistent_bass_support
+from .bass_support_relations import persistent_bass_support, persistent_interior_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
@@ -109,6 +109,7 @@ from .tonal_region_paths import tonal_region_paths
 from .ornamental_harmony import ornamental_harmony_context
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
+from .melodic_ornament_context import attach_contrapuntal_roles
 from .minor_context import minor_context
 from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
@@ -569,7 +570,8 @@ def tonal_context(features):
                     "no formal boundary, juxtaposition verdict, installed key or modulation established"]))
     # Keep modal bass evidence separate from tonal arrivals and collection-only regions.
     notes = {n["id"]:n for n in features["notes"]}
-    for row in modal_bass_context(pitched_segments(features), notes, features["ticks_per_quarter"]):
+    segments = pitched_segments(features)
+    for row in modal_bass_context(segments, notes, features["ticks_per_quarter"]):
         result.append(finding("tonal_context", "modal_bass_context", ["harmony.modal_bass_center"],
             {k:v for k,v in row.items() if k!="candidates"}, row["span_ticks"],
             candidates=row["candidates"],
@@ -579,6 +581,24 @@ def tonal_context(features):
                     "attack counts and clipped note ticks distinct; no acoustic sustain through gaps",
                     "compatible rotation is conditional on bass as center; same collection has other centers",
                     "no established modal center, function, cadence, historical mode or style"]))
+    # Same recurring-bass span: keep the strict cadential shapes and the
+    # adjacent dominant edges concurrent with the bass-conditioned rotations.
+    # Temporal overlap (plus the single arrival frame starting at the span
+    # end) and shared note identities link them; neither reading refutes
+    # the other, and interior supports are not extended to.
+    for row in confront_bass_cadence(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "modal_bass_cadential_confrontation",
+            ["harmony.modal_bass_center", "harmony.cadential_arrival_shape"],
+            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates")},
+            row["span_ticks"],
+            candidates=[{"modal_candidates": row["modal_candidates"],
+                         "cadential_candidates": row["cadential_candidates"],
+                         "dominant_edge_candidates": row["dominant_edge_candidates"]}],
+            limits=["strict cadential shapes reuse cadential_arrivals unchanged; adjacent dominant edges reuse dominant_relation and are not cadence shapes",
+                    "an arrival frame starting exactly at the span end is at_span_end, not closure of the span; interior arrivals are not promoted",
+                    "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
+                    "absence of a cadential candidate does not refute modal compatibility, and vice versa",
+                    "no established modal center, tonal center, function or phrase closure; cadential candidates remain conditional shapes"]))
     return result
 
 
@@ -679,6 +699,11 @@ def contrapuntal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual bass voice", "pedal harmonic function", "tonal center",
                     "acoustic sustain", "structural hierarchy"]))
+        for relation in persistent_interior_support(segment, notes):
+            result.append(finding("contrapuntal_context", "persistent_interior_support", ["harmony.persistent_bass_support"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["actual inner voice", "pedal harmonic function", "tonal center",
+                    "acoustic sustain or CC64 rendering", "structural hierarchy"]))
     source_lines, excluded = monophonic_source_lines(features)
     note_count = sum(len(ns) for ns in source_lines.values())
     if 2 <= len(source_lines) <= 32 and note_count <= 4096:
@@ -1435,7 +1460,7 @@ def pitch_paired_context(features):
     return result
 
 
-def jazz_voicing_context(features):
+def jazz_voicing_context(features, ornament_episodes=()):
     result = []
     for observation in jazz_observations(pitched_segments(features), features):
         kind = observation['kind']
@@ -1456,6 +1481,7 @@ def jazz_voicing_context(features):
     limits = ['coattack anchors with at least three distinct pitch classes; not complete chord segmentation',
               'bass-root candidates restricted to lowest newly attacked key; active and held keys separate',
               'four-quarter onset horizon; intervening smaller attack groups recorded but not interpreted',
+              'deferred_compatible_target_chord: immediate anchor not on the target root, every intervening coattack a dominant7 candidate, every onset gap within the horizon, scan stops at the first inadmissible gap, and the final dominant edge keeps the same target root and relation onto a compatible destination quality; prolongation_edges preserve each step',
               'guide pitch-class destinations are not actual voice resolutions; no key or cadence verdict',
               'rootless voicings, arpeggiated changes and other harmonic functions may be missed']
     result.append(finding('jazz_voicing_context','harmonic_path_scope',[],
@@ -1554,17 +1580,27 @@ def jazz_voicing_context(features):
             row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
     lines, excluded = monophonic_source_lines(features)
     melodic = melodic_harmony(features, lines)
-    melodic_limits = ['stable independent written key activity throughout the entire target note gate',
+    melodic_with_roles = attach_contrapuntal_roles(melodic, ornament_episodes)
+    melodic_limits = ['each target note is compared slice by slice against every stable background frame its gate overlaps after a background-covered attack; a slice span is the note-gate x frame intersection (background_span_ticks keeps the full frame), with no background at attack counted per note without a slice',
         'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
-        'at least three background pitch classes; root-at-bass chord candidates plus all four exact diminished readings',
+        'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
+        'counts distinguish covered target slices (note x frame occurrences, a note may repeat across slices) and covered target notes (distinct notes), abstentioned slices from insufficient background classes or no declared chord reading, and notes without background at attack; multiple_readings_windows counts covered slices with more than one reading',
+        'collection coverage (collection_covered/covered_by_collections) and declared-extension availability (declared_extension_available/tension_status) are separate fields: scale membership is not availability, and a declared extension outside every covering collection remains visible as declared_available_not_covered; no scale is elected',
+        'extension/tension notes also carry encoded_metric_position/encoded_metric_status from the declared grid (unknown_no_declared_grid when absent) and next_in_source_line within the same slice group (move_semitones, tick gaps, in_core) or an explicit no-following status: encoded grid position is not perceived accent, and an observed return to the core is not a required resolution or a fault',
+        'partition-local context (chantier 18): previous/next_in_source_line_note_id, approach/departure semitone moves, same-window (gate overlaps the background frame) and core-interval flags are the really adjacent notes of the target own monophonic partition, explicit null at partition head/end; on_encoded_beat/on_encoded_measure_start are the encoded grid position or null without a declared signature, never perceived accent',
+        'resolution_within_window is attested only by the next core_member note of the same partition whose gate overlaps the same background frame (resolution_note_id), otherwise explicitly false; passing/neighbor candidates reuse stepwise_ornament_role and additionally require both bounds in that window with core intervals, appoggiatura candidates require a leap approach then an inverse stepwise exit to a core interval in-window: local geometries only, no ornament detection beyond them, style verdict or required resolution',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
-        'full scale coverage concerns only the covered target notes, not the work or a tonal center']
+        'full scale coverage concerns only the covered target notes of the slice, not the work or a tonal center']
+    melodic_role_limits = melodic_limits + [
+        'contrapuntal_candidate_roles are joined by patient note_id from pair ornament episodes already produced by contrapuntal_context; candidates are non-exclusive and conditional, with preparation_note_id, resolution_note_id, moves_semitones and partner identifiers preserved',
+        'reported metric accent is the encoded_grid_position from grid_position carried by the episode, labelled non-perceptive; perceived accent is not established',
+        'a note without a matching pair episode keeps contrapuntal_candidate_roles null; no contrapuntal role is invented']
     result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
         {**{k:v for k,v in melodic.items() if k!='relations'},'excluded_source_lines':excluded},
         [0,features['end_tick']],limits=melodic_limits))
-    for row in melodic['relations']:
+    for row in melodic_with_roles['relations']:
         result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
-            row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
+            row['span_ticks'],candidates=row['comparisons'],limits=melodic_role_limits))
     altered = altered_dominant_context(features, paths, melodic, lines)
     altered_limits = ['alterations are relative pitch-class spelling hypotheses, not score notation',
         'coattack bass-root readings and independent stable background readings remain distinct',
@@ -1577,11 +1613,14 @@ def jazz_voicing_context(features):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
             row['span_ticks'],limits=altered_limits))
     reharmonized = reharmonization(features, lines, melodic)
-    reharm_limits = ['same monophonic source partition, exact registered pitches, relative onsets and gates, not inferred theme',
-        'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
-        'background comparisons over complete corresponding target gates, not target rests or acoustic sustain',
+    reharm_limits = ['same monophonic source partition, exact registered intervals with constant chromatic offset (inversion excluded), relative onsets and gates, not inferred theme',
+        'four-attack seeds, nonoverlapping greedy extensions per (delay, offset), no extended-rest crossing within a window',
+        'entire_segment pairs cover exactly both split_at_extended_silences segment bounds (source_span_ticks equals source_segment_span_ticks and response_span_ticks equals response_segment_span_ticks, with segment indexes and attack counts); partial_window pairs are strict sub-windows of their segments, and a pairing covering both whole segments is emitted once as entire_segment, never duplicated as a partial window for the same segment couple; the extended-rest split is a search scope, not an established musical phrase, and short internal rests stay inside the relative onsets',
+        'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
-        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict']
+        'pitch-class collection, bass class and registered bass are separate slice axes; a bass-class change alone does not establish a collection, chord or function change',
+        'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict',
+        'each paired note keeps the complete source and response melodic_harmony readings (root_pc, quality, relative_pc, role, compatible_scales_at_note) for that note, strictly duplicate readings removed, distinct concurrent readings never merged and no chord, scale or center elected; pair_reading_state is identical_hypotheses, overlapping_hypotheses, disjoint_hypotheses, readings_only_on_source, readings_only_on_response or absent_on_both_sides from those two complete sets, with explicitly empty lists marking absence (including one- or two-class backgrounds); paired_note_* counters cover every paired note']
     result.append(finding('jazz_voicing_context','reharmonization_scope',[],
         {k:v for k,v in reharmonized.items() if k!='relations'},[0,features['end_tick']],limits=reharm_limits))
     for row in reharmonized['relations']:
@@ -1592,11 +1631,19 @@ def jazz_voicing_context(features):
         'source partition and co-gating do not establish independent musical voices or instrumental roles',
         'registered geometry, triad readings, background register relation and union chord candidates are separate',
         'independent triadic blocks require disjoint source partitions and overlapping gates; no polychord or bitonality verdict',
-        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters']
+        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters',
+        'nontertiary layer against background: co-gated block of at least three distinct keys whose stacking family is not a triad reading, confronted with its active background slices (background keys and bass included); no triad reading is required of the layer, no function or polytonality verdict follows, and union chord readings remain separate candidates',
+        'constant_layer_structure background is the pooled background of each block gate; held means the same registered bass, changed a different one, and absent stays explicit with no invented bass; the total sonority is never declared constant',
+        'colour/function separation is structured, not prose only: constant_layer_structure and nontertiary_layer_background relations carry geometric_description (preserved stacking_regime/geometry/adjacent intervals), compatible_chord_reading_alternatives (unelected chord_candidates by scope: block, source_block, response_block, block_plus_background or full_sonority_slice), function_status=not_established, tonal_function_established=false and fundamental_elected=false with elected_fundamental_pc=null; a quartal geometry and a compatible chord candidate (for example a minor7 without fifth) coexist in those fields without electing a root or a tonal function, and no artificial contradiction is inferred between them',
+        'existing kinds constant_layer_structure/nontertiary_layer_background/triad_layer_background/independent_triad_overlap and concepts harmony.constant_layer_structure (constant only) / harmony.layered_triad_context (other layered relations) are unchanged; the new fields are additive structured alternatives on the constant and hybrid relations']
     result.append(finding('jazz_voicing_context','layered_harmony_scope',[],
         {k:v for k,v in layered.items() if k!='relations'},[0,features['end_tick']],limits=layer_limits))
     for row in layered['relations']:
-        concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
+        layer_concepts = {'constant_layer_structure':'harmony.constant_layer_structure',
+                          'nontertiary_layer_background':'harmony.layered_triad_context',
+                          'triad_layer_background':'harmony.layered_triad_context',
+                          'independent_triad_overlap':'harmony.layered_triad_context'}
+        concepts = [layer_concepts.get(row['kind'],'harmony.layered_triad_context')]
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
     composite=midi_composite_harmony(features)
     result.append(finding('jazz_voicing_context','composite_harmony_profile',
@@ -1604,18 +1651,30 @@ def jazz_voicing_context(features):
         summarize_composite_harmony(composite),[0,features['end_tick']],candidates=composite['relations'],
         limits=composite.get('limits',['bounded source analysis'])))
     contrasts = dominant_contrasts(features)
-    contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell on coattack anchors, active classes and bass concordant',
+    contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell or admitted altered shell (relative 1, 3, 6, 8) on coattack anchors, active classes and bass concordant with fundamental in the bass',
         'adjacent qualifying anchors with two pitch classes minimum, gap at most four quarters; no complete segmentation',
         'prior/later direct target support bounded by 32 quarters and same gap-delimited segment, not key inference',
         'voice tendency and uniform translation need complete singleton partition correspondence',
-        'deceptive and parallel shapes are competing contextual evidence, not cadence, nonfunctional or stylistic verdicts']
+        'deceptive, parallel and tritone-substitute shapes are competing contextual evidence, not cadence, nonfunctional, stylistic or tension-resolution verdicts',
+        'altered sources expose every spelling hypothesis from ALTERATIONS and competing natural degrees (relative 2, 4, 7, 9) present in the collection; no spelling is elected and coexistence is not a decided replacement',
+        'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified',
+        'deferred prolongation walks an admitted occurrence (exact or altered) through intervening admitted dominant anchors, every onset gap at most four quarters and every step a dominant_edge (ordinary descending fifth or tritone substitute); the walk stops at the first gap beyond the horizon, the first non-dominant intermediate, a changed target with no dominant edge, or the first compatible arrival, and a successful deferred terminal arrival exposes every edge separately from the unchanged immediate outcome',
+        'an interrupted prolongation walk fabricates no arrival and leaves the immediate outcome or observed status unchanged; no modulation, established centre or functional verdict is derived from a prolongation',
+        'uniform-translation dominant sequences aggregate maximal contiguous runs of at least three admitted shells (exact or altered) whose every consecutive step shares the same complete singleton-partition correspondence and one non-zero uniform line shift, every gap at most four quarters, per-step shifts listed; steps claimed by an immediate target, substitute or target-dominant outcome, by a dominant_edge or by a deferred prolongation keep that priority and break the run, so descending-fifth chains are not reported as planing sequences',
+        'a broken singleton correspondence, a zero or non-uniform shift, a non-admitted intermediate or a gap beyond the horizon ends a uniform-translation sequence without fictitious extension; the relation is geometric and observed only, asserting no planing intention, perceived colour, absent function or constant structure beyond the reported steps',
+        'functional-evidence separation is structured, not prose only: every dominant_context_occurrence (exact, altered, substitute, deferred or planing-sequence member) carries function_status=not_established, tonal_function_established=false, a flat evidence_status and a functional_evidence_status object (segment, target_pc, is_abstention, abstention_reason, excluded_from_contrast_outcome_counts, prior/later_target_support, deceptive_mode_support, deferred_outcome/deferred_arrival_tick, substitute_target_modes, basis); evidence_status is supported_by_direct_reference_arrival_in_segment (own immediate or deferred direct target arrival in the segment), deceptive_with_supported_mode (deceptive shape whose mode appears in a segment reference arrival), observed_continuation_without_segment_target_support (observed continuation reaching no own target or deferred target arrival in the segment; prior/later reference arrivals stay retained separately and do not by themselves reclassify it), not_observable_within_horizon_abstention (no next anchor within the horizon or confounded next anchor), or abstention_out_of_contract_not_classified',
+        'abstentions are explicit and distinct from observed continuations without segment target support: not_observable_within_horizon_abstention and abstention_out_of_contract_not_classified carry is_abstention=true with an abstention_reason, are excluded_from_contrast_outcome_counts, and are counted neither as functional failure nor as perceived colour; contrast relations and uniform-translation sequences aggregate functional_evidence_status_counts plus a per-occurrence functional_evidence_by_occurrence list (anchor_tick, source_kind, outcome, evidence_status, is_abstention) and an abstention_count, without losing the distribution, and the scope finding carries the same top-level counts',
+        'no evidence_status or functional_evidence_status field asserts an absent function, a tonal centre, a cadence or a perceived colour, and none describes intention; the fields describe only the evidence available in the segment for that occurrence']
     result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
-        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
+        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences','sequences')},[0,features['end_tick']],limits=contrast_limits))
     for row in contrasts['occurrences']:
         end = (row['following_anchor'] or row['anchor'])['tick']
         result.append(finding('jazz_voicing_context','dominant_context_occurrence',['harmony.dominant_context_contrast'],row,
             [row['anchor']['tick'],end],limits=contrast_limits))
     for row in contrasts['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
+            row['span_ticks'],limits=contrast_limits))
+    for row in contrasts.get('sequences', []):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
             row['span_ticks'],limits=contrast_limits))
     modes = minor_context(features)
@@ -1632,6 +1691,29 @@ def jazz_voicing_context(features):
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
+    idiom_limits = midi_idiom_limits() + [
+        'same kernel as the written route; MIDI rows are observed candidates, never declared symbols',
+        'written route (score_notation_context/declared_jazz_idioms) is unchanged']
+    if paths['status'] == 'observed':
+        idiom_context = midi_idiom_context(features, paths['anchors'])
+    else:
+        idiom_context = {'status': paths['status'], 'source': 'observed_midi_coattack',
+                         'results': [], 'rootless_alternatives': [],
+                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0)}
+    result.append(finding('jazz_voicing_context','observed_midi_idiom_scope',[],
+        {k:v for k,v in idiom_context.items() if k not in ('results','rootless_alternatives')},
+        [0,features['end_tick']],limits=idiom_limits))
+    for row in idiom_context.get('results', []):
+        result.append(finding('jazz_voicing_context','observed_midi_idiom_candidate',
+            ['harmony.formula_variants','harmony.jazz_guide_arrivals'],
+            row,row['span_ticks'],candidates=[row],limits=idiom_limits))
+    if idiom_context.get('rootless_alternatives'):
+        result.append(finding('jazz_voicing_context','rootless_guide_shell_alternatives',[],
+            {'source':'observed_midi_coattack',
+             'alternatives':idiom_context['rootless_alternatives'],
+             'root_certainty':'hypothetical_not_established'},
+            [0,features['end_tick']],candidates=idiom_context['rootless_alternatives'],
+            limits=idiom_limits))
     return result
 
 
@@ -1712,7 +1794,7 @@ def performance_setup_context(features, setup):
     return result
 
 
-def score_notation_context(report):
+def score_notation_context(report, features=None):
     score = report["score"]
     limits = ["global tonal function", "perceptual articulation", "actual performance"]
     result = [finding("score_notation_context", "written_score_inventory",
@@ -1739,6 +1821,24 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=idioms,
             limits=["symbolic backbone is not certified genre, chorus, or harmonic function",
                     "blue degree pitch classes do not establish blue-note intonation"]))
+    if symbols:
+        paired = features is not None and report.get("midi_alignment") is not None
+        confrontation = confront_idiom_symbols_with_midi(
+            score, symbols, features, idiom_rows=idioms, paired=paired)
+        alignment = report.get("midi_alignment") or {}
+        result.append(finding("score_notation_context","declared_symbol_midi_confrontation",
+            ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
+            dict(summarize_symbol_midi_confrontation(confrontation),
+                 coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"],
+                 midi_ticks_per_quarter=(features or {}).get("ticks_per_quarter"),
+                 paired_midi_alignment_summary={
+                     "matched_attack_events": alignment.get("matched_attack_events"),
+                     "score_mapped_attacks": alignment.get("score_mapped_attacks"),
+                     "midi_attacks": alignment.get("midi_attacks"),
+                     "all_attacks_match": alignment.get("all_attacks_match")}),
+            [0,score["end_tick"]],candidates=confrontation["rows"],
+            limits=symbol_midi_confrontation_limits()))
     hierarchies = hierarchy_context(score,symbols)
     declared_resolutions = declared_resolution_context(score,symbols)
     attach_resolution_evidence(hierarchies,declared_resolutions)
@@ -1748,7 +1848,8 @@ def score_notation_context(report):
             dict(summarize_declared_resolutions(declared_resolutions),coordinate_system="score_ticks",
                  ticks_per_quarter=score["ticks_per_quarter"]),[0,score["end_tick"]],
             candidates=declared_resolutions,limits=["singleton written line only; accompaniment and voicing not established",
-                "nonadjacent structural dependencies do not imply voice-leading"]))
+                "nonadjacent structural dependencies do not imply voice-leading",
+                "deferred destinations follow only contiguous singleton frames under the same destination symbol while pitch is retained; intermediate frames and stops are cited, immediate tendencies keep priority"]))
     if hierarchies:
         result.append(finding("score_notation_context","declared_harmonic_hierarchy",
             ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
@@ -1759,6 +1860,27 @@ def score_notation_context(report):
                     "unresolved joins are not harmonic evidence; alternatives are pruned",
                     "declared roots do not establish sounding voicings"]))
     written_harmony = written_harmonic_evidence(report)
+    # Declared-shell confrontation (H27): declared dominant tranches
+    # without a sounding root, joined to the written root-spelling
+    # hypotheses of the same scoped written slice.  Melodic tranches
+    # with insufficient guides are cited as insufficient, never as
+    # certified rootless shells.  No root, MIDI spelling, voicing or
+    # harmonic function is certified on any row.
+    declared_shell_lookup = {n["id"]: n for n in score["notes"]}
+    declared_shell_rows = confront_declared_shells(
+        symbols, declared_shell_lookup, idiom_rows=idioms, hierarchy_rows=hierarchies)
+    if declared_shell_rows:
+        result.append(finding("score_notation_context","declared_rootless_shell_confrontation",
+            ["harmony.written_symbol_context","harmony.notated_dominant_degree"],
+            dict(summarize_declared_shell_confrontation(declared_shell_rows),
+                 coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=declared_shell_rows,
+            limits=["declared symbol is not a certified functional chord",
+                    "hypothetical root spelling is conditional on the written guides; the root never sounds in these tranches",
+                    "insufficient simultaneous written guides are not a certified rootless shell",
+                    "idiom and hierarchy links are co-location witnesses, not proof of function or voicing",
+                    "MIDI spelling not inferred"]))
     if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
@@ -1767,6 +1889,7 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=[written_harmony],
             limits=limits+["written degree is not structural chord membership",
                 "chromatic motion and staff-step motion are separate",
+                "deferred destinations follow only contiguous singleton-line frames while pitch is retained; breaks abstain explicitly and immediate tendencies keep priority",
                 "MIDI groups are coordinate evidence, not spelling or voice identity"]))
     for row in report["spelling_contexts"]:
         concepts = ["harmony.notated_enharmonic_context"]
@@ -2015,6 +2138,7 @@ DETECTORS = {
 
 def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None):
     result, execution = [], []
+    cached_observations, jazz_ornament_episodes = {}, []
     for name, fn in DETECTORS.items():
         if name == "score_motif_context":
             execution.append({"id": name, "status": "blocked", "reason": "Written pitch coordinates require the score-motifs command"})
@@ -2067,18 +2191,28 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
+        if name == "jazz_voicing_context" and "contrapuntal_context" in DETECTORS and "contrapuntal_context" not in cached_observations:
+            contrapuntal_observations = DETECTORS["contrapuntal_context"](features)
+            cached_observations["contrapuntal_context"] = contrapuntal_observations
+            jazz_ornament_episodes = [episode for observation in contrapuntal_observations
+                if observation.get("kind") == "pair_ornament_episodes"
+                for episode in observation.get("observed", {}).get("episodes", [])]
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
             observations = fn(audio_signal)
         elif name == "spectral_voicing_context":
             observations = fn(spectral_voicing)
         elif name == "score_notation_context":
-            observations = fn(score_notation)
+            observations = fn(score_notation, features)
         elif name == "performance_setup_context":
             observations = fn(features,performance_setup)
         elif name == "motif_metric_context":
             strict_observation = next((o for o in result if o["detector"]=="motif_family_context" and
                 o["kind"] in {"autonomous_motif_families","motif_family_scope"}), None)
             observations = fn(features,strict_observation)
+        elif name == "jazz_voicing_context":
+            observations = fn(features, jazz_ornament_episodes)
+        elif name == "contrapuntal_context" and name in cached_observations:
+            observations = cached_observations.pop(name)
         else:
             observations = fn(features)
         for item in observations:

@@ -27,7 +27,8 @@ def _block(notes, basis):
     return {'span_ticks':[notes[0]['onset_tick'],notes[0]['release_tick']],
             'note_ids':sorted(n['id'] for n in notes),'keys':keys,
             'source_layers':sorted({_layer(n) for n in notes}),'basis':basis,
-            'geometry':voicing_geometry(keys),'triad_readings':triad_readings(keys)}
+            'geometry':voicing_geometry(keys),'triad_readings':triad_readings(keys),
+            'chord_candidates':chord_candidates(keys)}
 
 
 def _register(a,b):
@@ -58,6 +59,68 @@ def _slice(frame,block,lookup):
             'background_keys':keys,'background_bass_key':min(keys) if keys else None,
             'register_relation':_register(block['keys'],keys),'full_keys':full,
             'full_root_present_readings':roles}
+
+
+def _background_side(block,lookup):
+    """Pooled background of one constant-geometry block, from its slices.
+
+    Keys are pooled over the whole gate (a slice after slice union to obtain
+    the keys heard during the block). The bass is the lowest pooled key. A
+    block whose slices carry no background key is an explicit absence: the
+    bass and its pitch class stay None, never invented from block notes.
+    """
+    keys=sorted({k for s in block.get('background_slices',[]) for k in s['background_keys']})
+    ids=sorted({i for s in block.get('background_slices',[]) for i in s['background_note_ids']})
+    if not keys:
+        return {'present':False,'bass_key':None,'bass_pitch_class':None,
+                'pitch_classes':[],'keys':[],'note_ids':[],'bass_note_ids':[]}
+    bass=min(keys)
+    bass_ids=sorted(uid for uid in ids if lookup.get(uid,{}).get('midi_key')==bass)
+    return {'present':True,'bass_key':bass,'bass_pitch_class':bass%12,
+            'pitch_classes':sorted({k%12 for k in keys}),'keys':keys,
+            'note_ids':ids,'bass_note_ids':bass_ids}
+
+
+def _background_delta(a,b,lookup):
+    """Background movement between the two blocks of a constant transition.
+
+    Only the pooled backgrounds of the two already-computed block slices are
+    compared; the layer geometry contract is untouched. The classification
+    is explicit: 'absent' when either side has no background, 'held' when
+    both sides share the same registered bass key (the same pitch class at
+    the same octave) and 'changed' otherwise (different bass key or pitch
+    class). The union describes the pooled background pitch classes of the
+    two sides combined; it is reported even when one side is absent.
+    """
+    src=_background_side(a,lookup)
+    rsp=_background_side(b,lookup)
+    if not (src['present'] and rsp['present']):
+        status='absent'
+    elif src['bass_key']==rsp['bass_key']:
+        status='held'
+    else:
+        status='changed'
+    return {'background_status':status,
+            'source_background':src,'response_background':rsp,
+            'union_pitch_classes':sorted(set(src['pitch_classes'])|set(rsp['pitch_classes'])),
+            'union_keys':sorted(set(src['keys'])|set(rsp['keys'])),
+            'source_only_pitch_classes':sorted(set(src['pitch_classes'])-set(rsp['pitch_classes'])),
+            'response_only_pitch_classes':sorted(set(rsp['pitch_classes'])-set(src['pitch_classes'])),
+            'retained_note_ids':sorted(set(src['note_ids'])&set(rsp['note_ids']))}
+
+
+def _colour_function_fields(geometric_description, alternatives):
+    return {'geometric_description':geometric_description,
+            'compatible_chord_reading_alternatives':alternatives,
+            'function_status':'not_established',
+            'tonal_function_established':False,
+            'elected_fundamental_pc':None,
+            'fundamental_elected':False}
+
+
+def _block_alternative(scope, block):
+    return {'scope':scope,'keys':block['keys'],'note_ids':block['note_ids'],
+            'chord_candidates':block.get('chord_candidates', chord_candidates(block['keys']))}
 
 
 def layered_harmony(features):
@@ -94,10 +157,24 @@ def layered_harmony(features):
             i+=1
         block['background_slices']=slices
         counts['cogate_blocks']+=1
-        if block['triad_readings'] and any(s['background_keys'] for s in slices):
+        is_triadic=bool(block['triad_readings'])
+        is_nontertiary=not is_triadic and block['geometry']['stacking_regime']!='insufficient'
+        has_background=any(s['background_keys'] for s in slices)
+        if is_triadic and has_background:
             counts['triad_against_background_blocks']+=1
             counts['strictly_upper_triad_blocks']+=all(s['register_relation']=='above' for s in slices)
             rows.append({'kind':'triad_layer_background','span_ticks':block['span_ticks'],'block':block})
+        elif is_nontertiary and has_background:
+            counts['nontertiary_layer_against_background_blocks']+=1
+            counts[f'nontertiary_against_background:{block["geometry"]["stacking_regime"]}']+=1
+            counts['strictly_upper_nontertiary_blocks']+=all(s['register_relation']=='above' for s in slices)
+            alternatives=[_block_alternative('block',block)]
+            alternatives += [{'scope':'full_sonority_slice','span_ticks':s['span_ticks'],
+                              'full_keys':s['full_keys'],'background_keys':s['background_keys'],
+                              'chord_candidates':[r['reading'] for r in s['full_root_present_readings']]}
+                             for s in block.get('background_slices',[])]
+            rows.append({'kind':'nontertiary_layer_background','span_ticks':block['span_ticks'],'block':block,
+                         **_colour_function_fields(block['geometry'],alternatives)})
     horizon=4*features['ticks_per_quarter']
     for line,seq in sorted(layer_sequences.items()):
         for a,b in zip(seq,seq[1:]):
@@ -111,10 +188,36 @@ def layered_harmony(features):
             if not delta:
                 continue
             # Geometry remains equal, while the surrounding bass and union can change.
-            counts['constant_structure_transitions']+=1
-            counts['quartal_constant_transitions']+=x['quartal_perfect_stack']
-            rows.append({'kind':'constant_layer_structure','span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
-                         'line':line,'registered_shift_semitones':delta,'silence_ticks':gap,'source_block':a,'response_block':b})
+            regime = x['stacking_regime']
+            background = _background_delta(a,b,lookup)
+            counts['constant_structure_transitions'] += 1
+            counts['quartal_constant_transitions'] += x['quartal_perfect_stack']
+            counts[f'constant_transitions:{regime}'] += 1
+            counts[f'constant_background:{background["background_status"]}'] += 1
+            counts[f'constant_background:{regime}:{background["background_status"]}'] += 1
+            alternatives=[_block_alternative('source_block',a),_block_alternative('response_block',b)]
+            for scope,side,blk in (('source_block_plus_background',background['source_background'],a),
+                                   ('response_block_plus_background',background['response_background'],b)):
+                if side['present']:
+                    union_keys=sorted(set(blk['keys'])|set(side['keys']))
+                    alternatives.append({'scope':scope,'keys':union_keys,
+                                         'block_keys':blk['keys'],'background_keys':side['keys'],
+                                         'background':side,'chord_candidates':chord_candidates(union_keys)})
+            geometric_description={'source_geometry':x,'response_geometry':y,
+                                   'common_stacking_regime':regime,
+                                   'common_adjacent_semitones':x['adjacent_semitones'],
+                                   'common_adjacent_interval_families':x['adjacent_interval_families'],
+                                   'quartal_perfect_stack':x['quartal_perfect_stack'],
+                                   'second_stack':x['second_stack'],'third_stack':x['third_stack']}
+            rows.append({'kind': 'constant_layer_structure', 'span_ticks': [a['span_ticks'][0], b['span_ticks'][1]],
+                         'line': line, 'registered_shift_semitones': delta, 'silence_ticks': gap,
+                         'stacking_regime': regime,
+                         'adjacent_interval_families': x['adjacent_interval_families'],
+                         'background_status': background['background_status'],
+                         'background': background,
+                         'total_sonority_constant': False,
+                         'source_block': a, 'response_block': b,
+                         **_colour_function_fields(geometric_description,alternatives)})
     triadic=sorted((b for b in blocks.values() if b['triad_readings']),key=lambda b:b['span_ticks'])
     checked=0
     for i,a in enumerate(triadic):
@@ -284,6 +387,32 @@ def composite_harmony(notes,coordinate_system,ticks_per_quarter):
                                     'basis':'held_component_across_short_intervening_interval'})
                                 counts['asymmetric_layer_continuations']+=1
                                 counts['held_component_intervening_continuations']+=1
+                    # Rearticulated stable component (chantier 22 extension):
+                    # same source partition and same registered keys on the
+                    # stable side, no retained note id, moving classes
+                    # changed, gap bounded by one quarter note after a
+                    # distinct reading. Registered-key equality is required,
+                    # never class equality alone; functional independence
+                    # stays not_established.
+                    if prior and prior['span_ticks'][1]<a and a-prior['span_ticks'][1]<=ticks_per_quarter:
+                        for stable,moving in (('first','second'),('second','first')):
+                            if prior[stable]['keys']!=row[stable]['keys']:
+                                continue
+                            held=sorted(set(prior[stable]['note_ids'])&set(row[stable]['note_ids']))
+                            if held or prior[moving]['pitch_classes']==row[moving]['pitch_classes']:
+                                continue
+                            row.setdefault('layer_continuation_candidates',[]).append({
+                                'previous_span_ticks':prior['span_ticks'],'stable_component':stable,
+                                'moving_component':moving,'retained_note_ids':held,
+                                'rearticulated_note_ids':row[stable]['note_ids'],
+                                'stable_classes':row[stable]['pitch_classes'],
+                                'stable_keys':row[stable]['keys'],
+                                'previous_moving_classes':prior[moving]['pitch_classes'],
+                                'current_moving_classes':row[moving]['pitch_classes'],
+                                'intervening_ticks':[prior['span_ticks'][1],a],
+                                'basis':'rearticulated_stable_component_across_intervening_interval'})
+                            counts['asymmetric_layer_continuations']+=1
+                            counts['rearticulated_stable_continuations']+=1
                     recent_distinct[key]=row
                 current[key]=row
             relations.append(row)
