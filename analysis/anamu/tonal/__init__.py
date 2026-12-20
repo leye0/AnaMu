@@ -12,7 +12,9 @@ Points d'entrée principaux :
 - `analyze_work` : régions, pivots et lectures au fil d'une œuvre complète ;
 - `analyze_journey` / `describe_journey` : parcours narratif trame par trame
   (fonctions concurrentes, cadences fermées, transitions) ;
-- `cadence_credits` : cadences réellement observées, sans chiffrage prématuré.
+- `cadence_credits` : cadences réellement observées, sans chiffrage prématuré ;
+- `analyze_borrowings` / `classify_chord` / `exchange_catalog` : emprunts modaux
+  et échange majeur/mineur (lectures concurrentes, aucun emprunt forcé).
 
 Parcours d'exemple (aucun chiffrage prématuré) : `python -m anamu.tonal`.
 """
@@ -54,6 +56,8 @@ from .degrees import (
     scale_pitches,
 )
 from .borrowing import (
+    EXCHANGE_SOURCES,
+    PARALLEL_MODES,
     BorrowedDegree,
     BorrowingReport,
     ChordPhenomena,
@@ -109,6 +113,8 @@ from .pitch import (
 __all__ = [
     "CHORD_QUALITIES",
     "DEFAULT_MODES",
+    "EXCHANGE_SOURCES",
+    "PARALLEL_MODES",
     "LETTERS",
     "MODES",
     "NATURAL_PC",
