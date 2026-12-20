@@ -10,6 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 
+import json
+
 import pytest
 
 from anamu.minor.collections import Inflection, MinorError, MinorForm, Pitch
@@ -19,6 +21,8 @@ from anamu.minor.lines import (
     Direction,
     LineNote,
     LineUsage,
+    follow_chromatic_inflections,
+    follow_outside_inflections,
     follow_variable_degrees,
     parse_line_note,
     track_line,
@@ -425,3 +429,97 @@ def test_line_usage_values_are_stable_labels():
     assert LineUsage.DORIAN_BORROWING.value == "dorian_borrowing"
     assert LineUsage.BIDIRECTIONAL_JAZZ_MELODIC.value != ConventionState.FOLLOWS.value
     assert LineUsage.DORIAN_BORROWING.value != ConventionState.FOLLOWS.value
+
+
+def test_track_line_bb_is_lowered_second_outside_variable_degrees():
+    """Bb en la mineur : étape externe nommée, sans degré de forme."""
+    analysis = track_line(["A3", "Bb3", "C4"], "A")
+    step = analysis.steps[1]
+    assert step.variable is None
+    assert step.outside_inflection is not None
+    assert step.outside_inflection.name == "lowered_second"
+    assert step.outside is step.outside_inflection
+    assert step.is_outside
+    assert not step.is_variable
+    assert all(degree is None for degree in step.degree_in_form.values())
+    assert [e.name for e in analysis.outside_events] == ["lowered_second"]
+    assert analysis.outside_events[0].position == 1
+    assert analysis.variable_events == ()
+    assert analysis.convention is ConventionState.NO_VARIABLE_DEGREES
+
+
+def test_track_line_a_sharp_and_bb_names_differ():
+    analysis = track_line(["A#3", "Bb3"], "A")
+    names = [s.outside_inflection.name for s in analysis.steps]
+    assert names == ["raised_tonic", "lowered_second"]
+    assert names[0] != names[1]
+
+
+def test_track_line_borrowed_third_and_chromatic_fourth():
+    analysis = track_line(["A3", "C#4", "D#4"], "A")
+    third, fourth = analysis.outside_events
+    assert third.name == "raised_third"
+    assert third.qualifier == "borrowed_from_major"
+    assert third.is_borrowed_from_major
+    assert fourth.name == "raised_fourth"
+    assert fourth.qualifier == "chromatic"
+    assert fourth.is_chromatic
+    assert analysis.borrowed_from_major_events == (third,)
+    assert analysis.variable_events == ()
+
+
+def test_track_line_outside_inflections_separate_from_variable_events():
+    analysis = track_line(["A3", "Bb3", "C#4", "D#4", "E4", "F#4", "G#4"], "A")
+    assert [e.label for e in analysis.variable_events] == ["6", "7"]
+    assert [e.name for e in analysis.outside_events] == [
+        "lowered_second",
+        "raised_third",
+        "raised_fourth",
+    ]
+    assert [e.position for e in analysis.outside_events] == [1, 2, 3]
+    # Les segments exposent aussi les deux familles séparément.
+    assert analysis.segments[1].outside_events == analysis.outside_events
+    assert [e.label for e in analysis.segments[1].variable_events] == ["6", "7"]
+
+
+def test_follow_outside_inflections_excludes_variable_degrees():
+    notes = ["A3", "Bb3", "F#4", "G4"]
+    assert [e.name for e in follow_outside_inflections(notes, "A")] == ["lowered_second"]
+    assert follow_chromatic_inflections(notes, "A") == follow_outside_inflections(notes, "A")
+    assert [e.label for e in follow_variable_degrees(notes, "A")] == ["6", "b7"]
+
+
+def test_outside_inflections_in_serialisable_summary():
+    analysis = track_line(["A3", "Bb3", "C#4", "D#4", "F#4"], "A")
+    summary = analysis.summary()
+    json.dumps(summary)  # sérialisable sans erreur
+    assert summary["outside_inflection_count"] == 3
+    assert summary["chromatic_inflection_count"] == 3
+    assert summary["borrowed_from_major_count"] == 1
+    assert summary["variable_event_count"] == 1
+    outside = summary["outside_inflections"]
+    assert [entry["name"] for entry in outside] == [
+        "lowered_second",
+        "raised_third",
+        "raised_fourth",
+    ]
+    assert [entry["pitch"] for entry in outside] == ["Bb", "C#", "D#"]
+    assert [entry["position"] for entry in outside] == [1, 2, 3]
+    assert outside[1]["qualifier"] == "borrowed_from_major"
+    assert outside[2]["qualifier"] == "chromatic"
+    assert summary["chromatic_inflections"] == outside
+
+
+def test_variable_intervals_8_to_11_keep_their_classification_in_lines():
+    """Intervalles 8-11 : événements variables inchangés, jamais externes."""
+    analysis = track_line(["A3", "F3", "F#3", "G3", "G#3"], "A")
+    assert [e.label for e in analysis.variable_events] == ["b6", "6", "b7", "7"]
+    assert analysis.outside_events == ()
+    assert all(s.outside_inflection is None for s in analysis.steps)
+    summary = analysis.summary()
+    assert summary["outside_inflection_count"] == 0
+    assert summary["outside_inflections"] == []
+    assert summary["raised_sixth_count"] == 1
+    assert summary["lowered_sixth_count"] == 1
+    assert summary["raised_seventh_count"] == 1
+    assert summary["lowered_seventh_count"] == 1
