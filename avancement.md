@@ -3,7 +3,7 @@
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
 | 01 | Implémentation principale | pending | 0% | — |  |
-| 05 | Dominantes secondaires, tonicisation et cibles locales (H05) | En cours | 65 % | agent 05 | `src/anamu/tonicization/` ; L1–L3 livrés (53 tests verts) : romains avec cibles, dominantes appliquées (preuve chromatique, résolution, chaînes), **épisodes** (confirmed/chained/evaded/interrupted, cible inférée par racine, faux positif diatonique jamais revendiqué). Reste : L4 continuations appui/clôture, L5 example. |
+| 05 | Dominantes secondaires, tonicisation et cibles locales (H05) | En cours | 80 % | agent 05 | `src/anamu/tonicization/` ; L1–L4 livrés (61 tests verts) : dominantes appliquées + épisodes + **continuations** (appui ≠ clôture : `appui_isole`, `retour_reference`, `appuis_repetes`, `installation_candidat`, `cloture_candidat_finale` seulement ; `closures_established` toujours 0). Reste : L5 example/CLI + bilan. |
 
 ## Briefs
 
@@ -33,7 +33,7 @@ locale uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR).
 | L1 | `tonicization.pitch` : graphie exacte (lettre + altération), classes, tonalités, collections, degrés orthographiés, sensibles exactes, distance en quintes ; `tonicization.roman` : chiffres romains avec qualité de casse, figures de continuo (dont `4/3`, `6/5` non confondues avec les cibles) et **cibles emboîtées** `V7/V`, `V7/ii`, `V7/V/V` | `tests/test_tonicization_pitch.py` | **Livré** |
 | L2 | `tonicization.secondary` + `tonicization.targets` : dominantes appliquées construites (`V7/ii`, `V7/V`, `vii°7/V`…), libellés, graphies exactes, preuve chromatique (`chromatic_applied` / `ambiguous_diatonic` / abstention), résolution sensible ↑ + 7e ↓, chaînes `applied_chain` vers régions éloignées, profils de cibles (nature cadentielle, éloignement en quintes) | `tests/test_tonicization_secondary.py` (9 tests) | **Livré** |
 | L3 | `tonicization.episodes` : détection dans une suite complète (cible déclarée ou **inférée par la racine** : dominante = quinte, vii° = sensible), épisodes `confirmed_arrival` / `chained` / `evaded` / `interrupted`, qualité candidate bornée à maj/dom7/dim/dim7, faux positif diatonique (`I` lu `V/IV`) exposé mais jamais revendiqué | `tests/test_tonicization_episodes.py` (9 tests) | **Livré** |
-| L4 | `tonicization.continuation` : appui vs **clôture jamais confondue**, retour à la référence, appuis répétés, candidat d'installation (jamais de modulation certifiée) ; rapport sérialisable | `tests/test_tonicization_continuation.py` | À faire |
+| L4 | `tonicization.continuation` : après chaque arrivée — `retour_reference` (tonique observée), `appuis_repetes` (2), `installation_candidat` (3+, **jamais** « modulation »), `cloture_candidat_finale` (arrivée unique finale, seul critère de surface), `appui_isole`, `sans_arrivee` ; `closures_established` toujours 0, rapport `TonicizationReport` (`summary`/`lines`/`as_dict`) | `tests/test_tonicization_continuation.py` (8 tests) | **Livré** |
 | L5 | Propositions de composition (`propose_tonicization`, chaînes), parcours exécutable contrasté (`python -m anamu.tonicization`), exports publics | `tests/test_tonicization_example.py` | À faire |
 
 ### Reste
