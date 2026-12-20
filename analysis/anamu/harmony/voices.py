@@ -18,17 +18,24 @@ pratique courante ; dures et conventionnelles restent séparées :
   nouvelle ; rigueur déclarée pour les voix extrêmes, paires intérieures
   non signalées, quinte diminuée -> parfaite tolérée non signalée).
 
-Limites déclarées : pas de registre instrumental (C05), pas de rythme ni de
-dissonance non harmonique hors la double suspension 6-5/4-3 de l'accord
-d'attente (appoggiatures hors périmètre), énumération bornée (`limit`) et
-déterministe. La suspension est **préparée** par construction : sur I6/4 les
-tons porteurs (sixte et quarte au-dessus de la basse) sont des tons de l'accord
-d'attente ; seule leur résolution descendante par pas est contrôlée ici.
+Limites déclarées : pas de registre instrumental (C05), pas de rythme,
+énumération bornée (`limit`) et déterministe. Les **notes étrangères libres**
+(appoggiature résolue par pas descendant, broderie revenant au même ton
+d'accord) sont admises à la voix supérieure verrouillée sous les conventions
+décrites plus bas (`classify_foreign_tone`, `check_foreign_resolutions`) ;
+les notes de passage non classées restent hors périmètre — faute de rôle
+attesté, elles donnent le tuple vide plutôt qu'une harmonisation fabriquée.
+La **double suspension 6-5/4-3** de l'accord d'attente I6/4 -> V est contrôlée
+dans `check_voice_leading` : elle est **préparée** par construction, les tons
+porteurs (sixte et quarte au-dessus de la basse) étant des tons de l'accord
+d'attente ; seule leur résolution descendante par pas est exigée.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from enum import Enum
+from typing import Sequence
 
 from anamu.harmony.chords import Quality, RomanChord, realize
 from anamu.harmony.functions import (
@@ -90,6 +97,64 @@ class VoiceCheck:
 
     def to_dict(self) -> dict[str, object]:
         return {"ok": self.ok, "violations": list(self.violations), "warnings": list(self.warnings)}
+
+
+class ForeignToneKind(str, Enum):
+    """Rôle d'une hauteur mélodique étrangère à son accord porté.
+
+    - `CHORD_TONE` : la hauteur est un ton d'accord (comportement historique,
+      inchangé) ;
+    - `APPOGGIATURA` : note étrangère nouvellement attaquée — abordée par saut
+      ou par pas — résolue par **pas descendant** vers un ton d'accord ;
+    - `NEIGHBOR` (broderie) : pas hors d'un ton d'accord puis retour par pas
+      au **même** ton d'accord ;
+    - `UNCLASSIFIED` : aucune des deux lectures libres ne s'applique ; la
+      note n'est pas admise comme libre (notes de passage non classées,
+      hauteurs sans contexte ; les suspensions 6-5/4-3 relèvent de
+      `check_voice_leading`, leurs tons porteurs étant des tons de l'accord
+      d'attente).
+    """
+
+    CHORD_TONE = "chord_tone"
+    APPOGGIATURA = "appoggiatura"
+    NEIGHBOR = "neighbor"
+    UNCLASSIFIED = "unclassified"
+
+
+@dataclass(frozen=True, slots=True)
+class ForeignTone:
+    """Classification d'une hauteur mélodique à un pas donné.
+
+    `kind` est le rôle retenu ; `resolved_to` est l'index du pas de résolution
+    (appoggiature) ou de retour (broderie), `anchor` la classe de hauteur du
+    ton d'accord d'appui. Pour un ton d'accord ou une hauteur non classée,
+    `resolved_to`/`anchor` sont vides.
+    """
+
+    index: int
+    pitch: int
+    kind: ForeignToneKind
+    chord_pcs: tuple[int, ...]
+    resolved_to: int | None = None
+    anchor: int | None = None
+
+    @property
+    def is_chord_tone(self) -> bool:
+        return self.kind is ForeignToneKind.CHORD_TONE
+
+    @property
+    def is_free(self) -> bool:
+        return self.kind in (ForeignToneKind.APPOGGIATURA, ForeignToneKind.NEIGHBOR)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "index": self.index,
+            "pitch": self.pitch,
+            "kind": self.kind.value,
+            "chord_pcs": list(self.chord_pcs),
+            "resolved_to": self.resolved_to,
+            "anchor": self.anchor,
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -163,6 +228,239 @@ def voicings_for(
 
     results.sort(key=lambda v: (max(v.parts) - min(v.parts), v.parts))
     return tuple(results[:limit])
+
+
+# --------------------------------------------------------------------------- #
+# Notes étrangères libres : appoggiature et broderie (voix supérieure)
+# --------------------------------------------------------------------------- #
+#
+# Conventions déclarées (mélodie verrouillée, hauteurs MIDI, pas = 1 ou 2
+# demi-tons — un pas est un mouvement conjoint, chromatique ou diatonique) :
+#
+# - **appoggiature** : hauteur hors des tons de son accord, abordée depuis le
+#   pas précédent par saut **ou** par pas (l'approche libre ne classe pas à
+#   elle seule), puis résolution par **pas descendant** vers un ton d'accord
+#   du pas suivant (accord porté au pas de résolution, qui peut différer).
+#   Sans pas précédent, l'appoggiature n'est pas attestée : non classée.
+# - **broderie** : hauteur hors des tons de son accord, abordée par pas depuis
+#   un ton d'accord, puis retour par pas au **même** ton d'accord au pas
+#   suivant (même classe de hauteur).
+#
+# Une hauteur étrangère qui ne satisfait ni l'une ni l'autre — note de passage
+# non classée faute de rôle attesté, hauteur isolée sans contexte — est
+# `UNCLASSIFIED` et n'est jamais admise. Les tons porteurs de suspension
+# 6-5/4-3 sont des tons de l'accord d'attente : ils relèvent de
+# `check_voice_leading`, non de cette classification.
+# Le rythme (accent, durée) n'est pas lu : il n'appartient pas à cette entrée.
+
+#: mouvement conjoint maximal, en demi-tons (pas chromatique ou diatonique)
+MAX_STEP_SEMITONES = 2
+
+
+def classify_foreign_tones(
+    key: Key,
+    melody: Sequence[int],
+    romans: Sequence[RomanChord],
+) -> tuple[ForeignTone, ...]:
+    """Classe chaque hauteur de `melody` contre l'accord porté à son pas.
+
+    Un ton d'accord est `CHORD_TONE`. Une hauteur étrangère est
+    `APPOGGIATURA` si elle est résolue par pas descendant vers un ton
+    d'accord au pas suivant (approche par saut ou par pas exigée) et
+    `NEIGHBOR` (broderie) si elle est abordée par pas depuis un ton d'accord
+    et revient par pas au même ton d'accord. Sinon : `UNCLASSIFIED`.
+    """
+    pitches = tuple(int(p) for p in melody)
+    chords = tuple(realize(roman, key) for roman in romans)
+    if len(pitches) != len(chords):
+        raise ValueError(
+            f"mélodie ({len(pitches)}) et suite ({len(chords)}) de longueurs différentes"
+        )
+    tones: list[ForeignTone] = []
+    for index, (pitch, chord) in enumerate(zip(pitches, chords)):
+        chord_pcs = chord.pcs
+        if pc(pitch) in chord_pcs:
+            tones.append(ForeignTone(index, pitch, ForeignToneKind.CHORD_TONE, chord_pcs))
+            continue
+        previous = pitches[index - 1] if index > 0 else None
+        following = pitches[index + 1] if index + 1 < len(pitches) else None
+        approached_from_chord_tone = (
+            previous is not None
+            and abs(pitch - previous) <= MAX_STEP_SEMITONES
+            and pc(previous) in chords[index - 1].pcs
+        )
+        if (
+            following is not None
+            and approached_from_chord_tone
+            and abs(following - pitch) <= MAX_STEP_SEMITONES
+            and following == previous
+        ):
+            tones.append(
+                ForeignTone(
+                    index,
+                    pitch,
+                    ForeignToneKind.NEIGHBOR,
+                    chord_pcs,
+                    resolved_to=index + 1,
+                    anchor=pc(previous),
+                )
+            )
+            continue
+        if (
+            previous is not None
+            and previous != pitch
+            and following is not None
+            and 0 < pitch - following <= MAX_STEP_SEMITONES
+            and pc(following) in chords[index + 1].pcs
+        ):
+            tones.append(
+                ForeignTone(
+                    index,
+                    pitch,
+                    ForeignToneKind.APPOGGIATURA,
+                    chord_pcs,
+                    resolved_to=index + 1,
+                    anchor=pc(following),
+                )
+            )
+            continue
+        tones.append(ForeignTone(index, pitch, ForeignToneKind.UNCLASSIFIED, chord_pcs))
+    return tuple(tones)
+
+
+def classify_foreign_tone(
+    key: Key,
+    melody: Sequence[int],
+    romans: Sequence[RomanChord],
+    index: int,
+) -> ForeignTone:
+    """Classification d'une seule hauteur (voir `classify_foreign_tones`)."""
+    classification = classify_foreign_tones(key, melody, romans)
+    if not 0 <= index < len(classification):
+        raise IndexError(f"index hors mélodie : {index}")
+    return classification[index]
+
+
+def foreign_voicings_for(
+    roman: RomanChord,
+    key: Key,
+    *,
+    soprano: int,
+    limit: int = 256,
+) -> tuple[Voicing, ...]:
+    """Réalisations portant une soprano **étrangère** classée libre.
+
+    L'accord porté reste intégralement couvert par alto/ténor/basse (la
+    soprano étrangère n'ajoute aucun ton d'accord) ; basse, registres et
+    espacements sont ceux de `voicings_for`. Ordre et borne identiques.
+    """
+    chord = realize(roman, key)
+    if pc(int(soprano)) in chord.pcs:
+        return ()
+    results: list[Voicing] = []
+    hard_cap = 5000
+    for bass in _pitches_in(chord.bass_pc, BASS_RANGE):
+        for tenor_pc in chord.pcs:
+            for alto_pc in chord.pcs:
+                if not _covers(chord.pcs, (alto_pc, tenor_pc, chord.bass_pc)):
+                    continue
+                for tenor in _pitches_in(tenor_pc, TENOR_RANGE):
+                    if tenor < bass:
+                        continue
+                    for alto in _pitches_in(alto_pc, ALTO_RANGE):
+                        if alto < tenor or alto - tenor > MAX_ADJACENT_SPAN:
+                            continue
+                        if int(soprano) < alto or int(soprano) - alto > MAX_ADJACENT_SPAN:
+                            continue
+                        if tenor - bass > MAX_ADJACENT_SPAN + 7:
+                            continue
+                        results.append(Voicing(int(soprano), alto, tenor, bass))
+                        if len(results) >= hard_cap:
+                            break
+    results.sort(key=lambda v: (max(v.parts) - min(v.parts), v.parts))
+    return tuple(results[:limit])
+
+
+def check_foreign_resolutions(
+    first: Voicing,
+    second: Voicing,
+    key: Key,
+    roman_first: RomanChord,
+    roman_second: RomanChord,
+    first_tone: ForeignTone | None = None,
+    previous_pitch: int | None = None,
+) -> VoiceCheck:
+    """Contrôle la résolution soprano d'une note étrangère libre (pas i -> i+1).
+
+    Conventions déclarées :
+    - appoggiature non résolue par pas descendant vers un ton d'accord :
+      **violation dure** ;
+    - broderie qui ne revient pas par pas au même ton d'accord :
+      **avertissement** (convention) — la lecture libre n'est plus acquise,
+      mais la conduite des autres voix reste jugeable.
+
+    Le rôle (appoggiature ou broderie) se lit dans le contexte amont :
+    `first_tone` est la classification du pas `first` (voir
+    `classify_foreign_tones`) et `previous_pitch` la hauteur soprano
+    précédente. Sans contexte (`first_tone=None`), la paire seule est lue :
+    une descente par pas vers un ton d'accord satisfait la résolution
+    qu'attend une appoggiature ; tout autre pas vers un ton d'accord est un
+    avertissement de convention, et l'absence de pas descendant vers un ton
+    d'accord est la violation dure de l'appoggiature. Un pas entre deux tons
+    d'accord est sans objet (retour vide).
+    """
+    chord_first = realize(roman_first, key)
+    if pc(first.soprano) in chord_first.pcs:
+        return VoiceCheck((), ())
+    chord_second = realize(roman_second, key)
+    down_step_to_chord = (
+        0 < first.soprano - second.soprano <= MAX_STEP_SEMITONES
+        and pc(second.soprano) in chord_second.pcs
+    )
+    step_to_chord = (
+        abs(second.soprano - first.soprano) <= MAX_STEP_SEMITONES
+        and second.soprano != first.soprano
+        and pc(second.soprano) in chord_second.pcs
+    )
+    kind = first_tone.kind if first_tone is not None else None
+    if kind is ForeignToneKind.APPOGGIATURA:
+        if down_step_to_chord:
+            return VoiceCheck((), ())
+        return VoiceCheck(("appoggiature non résolue par pas descendant",), ())
+    if kind is ForeignToneKind.NEIGHBOR:
+        returned = (
+            first_tone is not None
+            and first_tone.anchor is not None
+            and pc(second.soprano) == first_tone.anchor
+            and abs(second.soprano - first.soprano) <= MAX_STEP_SEMITONES
+            and second.soprano != first.soprano
+            and pc(second.soprano) in chord_second.pcs
+            and (previous_pitch is None or second.soprano == previous_pitch)
+        )
+        if returned:
+            return VoiceCheck((), ())
+        return VoiceCheck(
+            (),
+            (
+                "broderie ne revenant pas au même ton d'accord "
+                "(convention : lecture libre non acquise)",
+            ),
+        )
+    if kind is ForeignToneKind.CHORD_TONE:
+        return VoiceCheck((), ())
+    if first_tone is not None:
+        return VoiceCheck(("appoggiature non résolue par pas descendant",), ())
+    if down_step_to_chord:
+        return VoiceCheck((), ())
+    if step_to_chord:
+        return VoiceCheck(
+            (),
+            (
+                "note étrangère libre : retour non descendant, lecture broderie "
+                "à confirmer par le pas précédent",
+            ),
+        )
+    return VoiceCheck(("appoggiature non résolue par pas descendant",), ())
 
 
 # --------------------------------------------------------------------------- #
@@ -728,16 +1026,23 @@ __all__ = [
     "BASS_RANGE",
     "LOCKABLE_VOICES",
     "MAX_ADJACENT_SPAN",
+    "MAX_STEP_SEMITONES",
     "SOPRANO_RANGE",
     "TENOR_RANGE",
-    "VOICE_RANGES",
-    "BlockageCause",
+    "ForeignTone",
+    "ForeignToneKind",
     "VoiceCheck",
     "VoiceLeading",
     "Voicing",
+    "check_foreign_resolutions",
+    "check_voice_leading",
+    "classify_foreign_tone",
+    "classify_foreign_tones",
+    "foreign_voicings_for",
+    "VOICE_RANGES",
+    "BlockageCause",
     "VoicingAlternative",
     "VoicingDiagnosis",
-    "check_voice_leading",
     "diagnose_voicings",
     "function_is_tonic",
     "realize_pair",
