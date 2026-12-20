@@ -13,7 +13,10 @@ pratique courante ; dures et conventionnelles restent séparées :
 - **avertissements** (conventions) : doublure de la sensible, napolitaine dont
   la tierce n'est pas doublée, résolution de b2 hors du duo classique
   (3e diminuée vers la sensible, ou demi-ton chromatique vers 2), italienne
-  dont 1̂ n'est pas la note doublée.
+  dont 1̂ n'est pas la note doublée, quintes/octaves directes entre soprano
+  et basse (arrivée par mouvement similaire sur une consonnance parfaite
+  nouvelle ; rigueur déclarée pour les voix extrêmes, paires intérieures
+  non signalées, quinte diminuée -> parfaite tolérée non signalée).
 
 Limites déclarées : pas de registre instrumental (C05), pas de rythme ni de
 dissonance non harmonique hors la double suspension 6-5/4-3 de l'accord
@@ -25,7 +28,7 @@ d'attente ; seule leur résolution descendante par pas est contrôlée ici.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from anamu.harmony.chords import Quality, RomanChord, realize
 from anamu.harmony.functions import (
@@ -163,6 +166,340 @@ def voicings_for(
 
 
 # --------------------------------------------------------------------------- #
+# Diagnostic d'un blocage (arbitrage local): cause nommée + alternatives closes
+# --------------------------------------------------------------------------- #
+#
+# `voicings_for` garde son contrat historique (tuple, vide si impossible).
+# Quand il est vide, `diagnose_voicings` nomme la contrainte fautive —
+# hauteur verrouillée hors des tons d'accord, tessiture, espacement ou
+# couverture des degrés — et propose, le cas échéant, des alternatives
+# **closes** : autres réalisations dans les registres actuels (même verrou,
+# autre renversement) ou verrou relâché **signalé comme tel**. Une alternative
+# n'est jamais présentée comme la réalisation stricte demandée, et aucune
+# harmonisation partielle n'est présentée comme complète.
+
+#: voix verrouillables (`voicings_for` ne verrouille que `soprano` ; les autres
+#: noms existent pour les diagnostics des couches qui les verrouillent)
+LOCKABLE_VOICES: tuple[str, ...] = ("soprano", "alto", "tenor", "bass")
+
+#: registres actuels par voix (aucune tessiture personnalisée, chantier C05 hors périmètre)
+VOICE_RANGES: dict[str, tuple[int, int]] = {
+    "soprano": SOPRANO_RANGE,
+    "alto": ALTO_RANGE,
+    "tenor": TENOR_RANGE,
+    "bass": BASS_RANGE,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class VoicingAlternative:
+    """Alternative close à une demande bloquée, jamais une réalisation stricte.
+
+    `kind` est `"same_lock"` (même verrou, autre renversement/voicing dans les
+    registres actuels) ou `"lock_released"` (verrou relâché, signalé comme tel).
+    `roman`/`voicing` satisfont les mêmes contrôles de réalisation
+    (registres, couverture, espacement, croisement) que `voicings_for`.
+    """
+
+    kind: str
+    roman: RomanChord
+    voicing: Voicing
+    lock_released: bool = False
+    detail: str = ""
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "kind": self.kind,
+            "roman": self.roman.label(),
+            "voicing": self.voicing.to_dict(),
+            "lock_released": self.lock_released,
+            "detail": self.detail,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class BlockageCause:
+    """Cause nommée d'un blocage : contrainte fautive, voix et registre concernés."""
+
+    kind: str
+    voice: str
+    detail: str
+    lock: int | None = None
+    chord_label: str = ""
+    missing_pcs: tuple[int, ...] = ()
+
+    def __str__(self) -> str:
+        return self.detail
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "kind": self.kind,
+            "voice": self.voice,
+            "detail": self.detail,
+            "lock": self.lock,
+            "chord": self.chord_label,
+            "missing_pcs": list(self.missing_pcs),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class VoicingDiagnosis:
+    """Diagnostic local : causes nommées + alternatives closes explicites."""
+
+    roman: RomanChord
+    strict: tuple[Voicing, ...]
+    causes: tuple[BlockageCause, ...]
+    alternatives: tuple[VoicingAlternative, ...]
+
+    @property
+    def blocked(self) -> bool:
+        return not self.strict
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "roman": self.roman.label(),
+            "strict": [v.to_dict() for v in self.strict],
+            "causes": [c.to_dict() for c in self.causes],
+            "alternatives": [a.to_dict() for a in self.alternatives],
+        }
+
+
+def _pitches_in_named(pitch_class: int, voice: str) -> tuple[int, ...]:
+    return _pitches_in(pitch_class, VOICE_RANGES[voice])
+
+
+def _spacing_candidate_exists(
+    roman: RomanChord, key: Key, *, soprano: int | None
+) -> bool:
+    """True si un candidat respecte registres/couverture/croisement sans espacement."""
+    chord = realize(roman, key)
+    tones = chord.pcs
+    for bass in _pitches_in(chord.bass_pc, BASS_RANGE):
+        for tenor_pc in tones:
+            for alto_pc in tones:
+                for sop_pc in tones:
+                    if soprano is not None and pc(sop_pc) != pc(int(soprano)):
+                        continue
+                    if not _covers(tones, (sop_pc, alto_pc, tenor_pc, chord.bass_pc)):
+                        continue
+                    for tenor in _pitches_in(tenor_pc, TENOR_RANGE):
+                        if tenor < bass:
+                            continue
+                        for alto in _pitches_in(alto_pc, ALTO_RANGE):
+                            if alto < tenor:
+                                continue
+                            for sop in _pitches_in(sop_pc, SOPRANO_RANGE):
+                                if soprano is not None and sop != int(soprano):
+                                    continue
+                                if sop < alto:
+                                    continue
+                                return True
+    return False
+
+
+def _missing_tones_cause(
+    roman: RomanChord, key: Key, *, soprano: int | None
+) -> BlockageCause | None:
+    """Couverture : ton(s) d'accord innablable(s) dans les registres actuels."""
+    chord = realize(roman, key)
+    tones = chord.pcs
+    # place par défaut de chaque ton quand le soprano est verrouillé sur l'un d'eux
+    reachable: set[int] = set()
+    for bass_pc in (chord.bass_pc,):
+        reachable.add(bass_pc)
+    for tone in tones:
+        for voice in ("tenor", "alto"):
+            if _pitches_in_named(tone, voice):
+                reachable.add(tone)
+        if soprano is not None and pc(int(soprano)) == tone:
+            reachable.add(tone)
+        elif _pitches_in_named(tone, "soprano"):
+            reachable.add(tone)
+    missing = tuple(t for t in tones if t not in reachable)
+    if missing:
+        return BlockageCause(
+            kind="degree_coverage",
+            voice="soprano",
+            detail=(
+                f"couverture des degrés {roman.label()} : ton(s) de classe "
+                f"{list(missing)} inatteignables dans les registres actuels"
+            ),
+            lock=soprano,
+            chord_label=roman.label(),
+            missing_pcs=missing,
+        )
+    return None
+
+
+def diagnose_voicings(
+    roman: RomanChord,
+    key: Key,
+    *,
+    soprano: int | None = None,
+    limit: int = 64,
+    alternative_limit: int = 4,
+) -> VoicingDiagnosis:
+    """Diagnostique `voicings_for(roman, key, soprano=...)` sans en changer le contrat.
+
+    Si la demande stricte aboutit, `causes` et `alternatives` sont vides.
+    Sinon, nomme la cause fautive (verrou hors tons d'accord, tessiture
+    d'une voix, espacement ou couverture des degrés) et expose des
+    alternatives closes dans les registres actuels : même verrou avec un
+    autre renversement (`kind="same_lock"`), puis verrou relâché signalé
+    (`kind="lock_released"`, `lock_released=True`). Aucune alternative
+    assouplie n'est présentée comme stricte.
+    """
+    strict = voicings_for(roman, key, soprano=soprano, limit=limit)
+    if strict:
+        return VoicingDiagnosis(roman=roman, strict=strict, causes=(), alternatives=())
+
+    chord = realize(roman, key)
+    tones = chord.pcs
+    label = roman.label()
+    causes: list[BlockageCause] = []
+    alternatives: list[VoicingAlternative] = []
+
+    def add_alt(kind: str, alt_roman: RomanChord, voicing: Voicing, **kw: object) -> None:
+        if len(alternatives) >= alternative_limit:
+            return
+        alt = VoicingAlternative(kind=kind, roman=alt_roman, voicing=voicing, **kw)  # type: ignore[arg-type]
+        if alt not in alternatives:
+            alternatives.append(alt)
+
+    if soprano is not None:
+        pitch = int(soprano)
+        sop_range = VOICE_RANGES["soprano"]
+        if pc(pitch) not in tones:
+            causes.append(
+                BlockageCause(
+                    kind="locked_pitch_not_in_chord",
+                    voice="soprano",
+                    lock=pitch,
+                    chord_label=label,
+                    detail=(
+                        f"verrou soprano={pitch} (classe {pc(pitch)}) hors des tons "
+                        f"de l'accord {label} (classes {list(tones)})"
+                    ),
+                )
+            )
+        elif not (sop_range[0] <= pitch <= sop_range[1]):
+            causes.append(
+                BlockageCause(
+                    kind="range",
+                    voice="soprano",
+                    lock=pitch,
+                    chord_label=label,
+                    detail=(
+                        f"verrou soprano={pitch} hors de la tessiture soprano "
+                        f"{sop_range[0]}..{sop_range[1]}"
+                    ),
+                )
+            )
+        else:
+            # ton d'accord dans la tessiture, mais aucune réalisation complète
+            if _spacing_candidate_exists(roman, key, soprano=pitch):
+                causes.append(
+                    BlockageCause(
+                        kind="spacing",
+                        voice="soprano",
+                        lock=pitch,
+                        chord_label=label,
+                        detail=(
+                            f"espacement {label} avec soprano={pitch} : aucun voicing "
+                            f"ne respecte l'espacement maximal {MAX_ADJACENT_SPAN} "
+                            f"(tenor-bass <= {MAX_ADJACENT_SPAN + 7}) dans les registres actuels"
+                        ),
+                    )
+                )
+            cov = _missing_tones_cause(roman, key, soprano=pitch)
+            if cov is not None:
+                causes.append(cov)
+            if not causes:
+                causes.append(
+                    BlockageCause(
+                        kind="degree_coverage",
+                        voice="soprano",
+                        lock=pitch,
+                        chord_label=label,
+                        detail=(
+                            f"couverture des degrés {label} avec soprano={pitch} : "
+                            "aucune répartition des tons ne couvre l'accord "
+                            "dans les registres/espacements actuels"
+                        ),
+                    )
+                )
+    else:
+        if not voicings_for(roman, key, limit=1):
+            if _spacing_candidate_exists(roman, key, soprano=None):
+                causes.append(
+                    BlockageCause(
+                        kind="spacing",
+                        voice="soprano",
+                        chord_label=label,
+                        detail=(
+                            f"espacement {label} : aucun voicing ne respecte "
+                            f"l'espacement maximal {MAX_ADJACENT_SPAN} dans les registres actuels"
+                        ),
+                    )
+                )
+            cov = _missing_tones_cause(roman, key, soprano=None)
+            if cov is not None:
+                causes.append(cov)
+            if not causes:
+                causes.append(
+                    BlockageCause(
+                        kind="degree_coverage",
+                        voice="soprano",
+                        chord_label=label,
+                        detail=(
+                            f"couverture des degrés {label} : aucune réalisation "
+                            "dans les registres/espacements actuels"
+                        ),
+                    )
+                )
+
+    # --- alternatives closes, registres actuels, mêmes contrôles de réalisation ---
+    if soprano is not None and pc(int(soprano)) in tones:
+        # même verrou : autre renversement (même degré/altération/qualité)
+        pitch = int(soprano)
+        for inv in range(len(tones)):
+            if inv == roman.inversion:
+                continue
+            alt_roman = replace(roman, inversion=inv)
+            for voicing in voicings_for(alt_roman, key, soprano=pitch, limit=2):
+                add_alt(
+                    "same_lock",
+                    alt_roman,
+                    voicing,
+                    detail=(
+                        f"même verrou soprano={pitch}, renversement {alt_roman.label()}"
+                    ),
+                )
+                break
+            if len(alternatives) >= alternative_limit:
+                break
+    if soprano is not None:
+        # verrou relâché : signalé comme tel, jamais présenté comme strict
+        for voicing in voicings_for(roman, key, limit=2):
+            add_alt(
+                "lock_released",
+                roman,
+                voicing,
+                lock_released=True,
+                detail=(
+                    f"verrou soprano={int(soprano)} relâché : soprano="
+                    f"{voicing.soprano} (à ne pas confondre avec la réalisation stricte)"
+                ),
+            )
+            break
+
+    return VoicingDiagnosis(
+        roman=roman, strict=(), causes=tuple(causes), alternatives=tuple(alternatives)
+    )
+
+
+
+# --------------------------------------------------------------------------- #
 # Contrôle de conduite
 # --------------------------------------------------------------------------- #
 
@@ -186,6 +523,36 @@ def _parallel_violations(a: Voicing, b: Voicing) -> list[str]:
     return violations
 
 
+def _direct_perfect_warnings(a: Voicing, b: Voicing) -> list[str]:
+    """Quinte/octave directe soprano/basse : avertissement de convention.
+
+    Rigueur déclarée pour le couple de voix extrêmes : les deux voix se
+    meuvent dans le même sens (mouvement similaire, ni contraire ni
+    oblique) depuis une classe d'intervalle différente et arrivent ensemble
+    sur une consonnance parfaite nouvelle (classe 0 : unisson/octave,
+    classe 7 : quinte). Les paires intérieures ne sont pas signalées.
+    Une arrivée déjà parallèle (même classe parfaite au départ) reste la
+    violation dure de `_parallel_violations`, sans double signalement en
+    directe. La quinte diminuée (classe 6) -> parfaite est tolérée selon
+    l'usage déclaré et n'est pas signalée.
+    """
+    move_soprano = b.soprano - a.soprano
+    move_bass = b.bass - a.bass
+    if move_soprano == 0 or move_bass == 0:
+        return []  # mouvement oblique (une voix tenue) : pas de directe
+    if (move_soprano > 0) != (move_bass > 0):
+        return []  # mouvement contraire : pas de directe
+    ic_a = (a.soprano - a.bass) % 12
+    ic_b = (b.soprano - b.bass) % 12
+    if ic_b not in _INTERVAL_NAMES:
+        return []  # arrivée sur tierce/sixte ou autre classe imparfaite
+    if ic_a == ic_b:
+        return []  # parallèle : violation dure déjà signalée, pas de doublon
+    if ic_a == 6 and ic_b == 7:
+        return []  # quinte diminuée -> parfaite : tolérée (usage déclaré)
+    return [f"{_INTERVAL_NAMES[ic_b]} directe soprano/bass (mouvement similaire)"]
+
+
 def _leading_tone_pc(key: Key) -> int:
     """Sensible : degré 7 du mode (relevé en mineur harmonique)."""
     return key.degree_pc(7, 1 if key.mode == "minor" else 0)
@@ -200,7 +567,7 @@ def check_voice_leading(
 ) -> VoiceCheck:
     """Contrôle la conduite a -> b selon la fonction des deux accords."""
     violations = _parallel_violations(a, b)
-    warnings: list[str] = []
+    warnings: list[str] = _direct_perfect_warnings(a, b)
 
     # croisement / égalité entre voix adjacentes aiguës
     for upper, lower, label in (
@@ -359,13 +726,19 @@ def realize_pair(
 __all__ = [
     "ALTO_RANGE",
     "BASS_RANGE",
+    "LOCKABLE_VOICES",
     "MAX_ADJACENT_SPAN",
     "SOPRANO_RANGE",
     "TENOR_RANGE",
+    "VOICE_RANGES",
+    "BlockageCause",
     "VoiceCheck",
     "VoiceLeading",
     "Voicing",
+    "VoicingAlternative",
+    "VoicingDiagnosis",
     "check_voice_leading",
+    "diagnose_voicings",
     "function_is_tonic",
     "realize_pair",
     "voicings_for",
