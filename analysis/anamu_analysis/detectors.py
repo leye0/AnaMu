@@ -1456,6 +1456,7 @@ def jazz_voicing_context(features):
     limits = ['coattack anchors with at least three distinct pitch classes; not complete chord segmentation',
               'bass-root candidates restricted to lowest newly attacked key; active and held keys separate',
               'four-quarter onset horizon; intervening smaller attack groups recorded but not interpreted',
+              'deferred_compatible_target_chord: immediate anchor not on the target root, every intervening coattack a dominant7 candidate, every onset gap within the horizon, scan stops at the first inadmissible gap, and the final dominant edge keeps the same target root and relation onto a compatible destination quality; prolongation_edges preserve each step',
               'guide pitch-class destinations are not actual voice resolutions; no key or cadence verdict',
               'rootless voicings, arpeggiated changes and other harmonic functions may be missed']
     result.append(finding('jazz_voicing_context','harmonic_path_scope',[],
