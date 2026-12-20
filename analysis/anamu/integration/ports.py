@@ -13,6 +13,8 @@ au mecanisme.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -23,10 +25,15 @@ from anamu.application.errors import AnaMuError, OperationNotFound, ValidationFa
 from anamu.application.ids import new_id
 from anamu.application.model import (
     Budget,
+    Evaluation,
+    EvaluationStatus,
+    Observation,
+    Rational,
     Reproducibility,
     Revision,
     RunResult,
     RunStatus,
+    Span,
     Termination,
 )
 
@@ -289,16 +296,287 @@ def _stamp() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + f".{int(time.time() * 1000) % 1000:03d}Z"
 
 
+#: evaluateur musical existant expose par ce port (provenance, jamais reinvente ici)
+HARMONIC_INTENT_EVALUATOR = "anamu_analysis.harmonic_intent.evaluate_harmonic_intent"
+HARMONIC_INTENT_OPERATION_ID = "harmony.evaluate_harmonic_intent"
+HARMONIC_INTENT_LIMITATIONS = (
+    "exact scoped candidate evidence only; absence is not musical impossibility",
+    "no certified function, key, style, or aesthetic score",
+    "coordonnee midi_ticks uniquement (PPQ du document pour les portees projetees)",
+    "les observations sont celles fournies (revue ou contexte params) : aucun detecteur n'est relance ici",
+)
+
+_HARMONIC_EVALUATION_STATUS = {
+    "supported": EvaluationStatus.SATISFIED,
+    "avoidance_conflict": EvaluationStatus.VIOLATED,
+    "not_demonstrated": EvaluationStatus.UNKNOWN,
+    "blocked_input_or_detector": EvaluationStatus.UNKNOWN,
+}
+
+
+def _harmonic_rows(value: Any) -> tuple[tuple[Mapping[str, Any], ...], tuple[str, ...]]:
+    """Lignes (observations, execution) JSON uniquement ; rien n'est fabrique."""
+    if not isinstance(value, Mapping):
+        return ((), ()), ("params.harmonic_observations",)
+    observations = value.get("observations")
+    execution = value.get("execution")
+    missing = []
+    if not isinstance(observations, (list, tuple)):
+        missing.append("params.harmonic_observations.observations")
+        observations = ()
+    if not isinstance(execution, (list, tuple)):
+        missing.append("params.harmonic_observations.execution")
+        execution = ()
+    return (
+        tuple(row for row in observations if isinstance(row, Mapping)),
+        tuple(row for row in execution if isinstance(row, Mapping)),
+    ), tuple(missing)
+
+
+def _declared_end_tick(document_payload: Mapping[str, Any], observations: Any) -> int | None:
+    """Fin declaree preference : end_tick explicite, sinon source_features.
+
+    Jamais la projections des portees observees : une absence au-dela de la
+    derniere observation ne doit pas etre confondue avec une absence prouvee.
+    """
+    for candidate in (document_payload.get("end_tick"), document_payload.get("source_features")):
+        if isinstance(candidate, int) and not isinstance(candidate, bool) and candidate > 0:
+            return candidate
+        if isinstance(candidate, Mapping):
+            value = candidate.get("end_tick")
+            if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                return value
+    return None
+
+
+def evaluate_harmonic_intent_operation(context: OperationContext) -> RunResult:
+    """Evalue les intentions harmoniques explicites d'une revision.
+
+    Adaptateur mince du port unique `integration.ports` vers l'evaluateur
+    historique `anamu_analysis.harmonic_intent.evaluate_harmonic_intent`
+    (import paresseux : ``anamu`` ne depend pas de ``anamu_analysis`` a
+    l'import, et le module historique ne connait pas ce port). Aucune regle
+    musicale n'est ajoutee : les contraintes, les observations de detecteurs
+    et la portee midi_ticks restent ceux de l'evaluateur.
+
+    Entrees (params, snapshot de revision immuable) :
+    - ``harmonic_intent_spec`` : mapping ``{coordinate_system, constraints}``
+      au format de l'evaluateur (requis) ;
+    - ``harmonic_observations`` : ``{observations, execution}`` produits par
+      le moteur historique, ou reutilises depuis le payload du document sous
+      ``harmonic_observations`` quand aucun parametre n'est fourni ;
+    - ``profile`` : profil declare (defaut ``"unknown"``) ;
+    - ``end_tick`` : fin explicite, sinon ``end_tick`` du payload ou de
+      ``source_features``, sinon refuse (voir ``missing_inputs``).
+
+    Observations (provenance moteur) et interpretations (lectures des
+    contraintes) restent separees : chaque evaluation cite les indices
+    d'observations temoins, les lectures substitutives sont conservees a
+    part avec leur base, et un statut ``blocked_input_or_detector`` ou une
+    absence de temoin ne sont jamais promus en refutation.
+    """
+    revision = context.revision
+    params = dict(context.params)
+    payload = dict(revision.document.payload) if revision.document is not None else {}
+
+    missing: list[str] = []
+    spec = params.get("harmonic_intent_spec")
+    if not isinstance(spec, Mapping):
+        missing.append("params.harmonic_intent_spec")
+
+    declared = params.get("harmonic_observations")
+    if declared is None:
+        declared = payload.get("harmonic_observations")
+    (observations, execution), rows_missing = _harmonic_rows(declared)
+    missing.extend(rows_missing)
+
+    profile = str(params.get("profile") or "unknown")
+    end_tick = params.get("end_tick")
+    if not (isinstance(end_tick, int) and not isinstance(end_tick, bool) and end_tick > 0):
+        end_tick = _declared_end_tick(payload, observations)
+    if end_tick is None:
+        missing.append("end_tick")
+
+    if missing:
+        return RunResult(
+            run_id=new_id("run"),
+            base_revision_id=revision.revision_id,
+            status=RunStatus.BLOCKED,
+            termination=Termination.MISSING_EVIDENCE,
+            operation_id=HARMONIC_INTENT_OPERATION_ID,
+            missing_inputs=tuple(missing),
+            limits=HARMONIC_INTENT_LIMITATIONS,
+        )
+
+    from anamu_analysis.harmonic_intent import evaluate_harmonic_intent
+
+    try:
+        report = evaluate_harmonic_intent(list(observations), list(execution), dict(spec), int(end_tick), profile)
+    except (KeyError, TypeError, ValueError) as exc:
+        return RunResult(
+            run_id=new_id("run"),
+            base_revision_id=revision.revision_id,
+            status=RunStatus.BLOCKED,
+            termination=Termination.MISSING_EVIDENCE,
+            operation_id=HARMONIC_INTENT_OPERATION_ID,
+            errors=(f"specification d'intention invalide: {exc}",),
+            limits=HARMONIC_INTENT_LIMITATIONS,
+        )
+
+    spec_sha256 = hashlib.sha256(
+        json.dumps(dict(spec), sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    ).hexdigest()
+    provenance = {
+        "evaluator": HARMONIC_INTENT_EVALUATOR,
+        "operation_id": HARMONIC_INTENT_OPERATION_ID,
+        "spec_sha256": spec_sha256,
+        "profile": profile,
+        "end_tick": int(end_tick),
+        "coordinate_system": "midi_ticks",
+        "observation_count": len(observations),
+        "execution_count": len(execution),
+        "input_revision_id": revision.revision_id,
+    }
+    ppq = payload.get("ticks_per_quarter")
+    ppq = ppq if isinstance(ppq, int) and ppq > 0 else None
+
+    def span_for(span_ticks: Any) -> Span | None:
+        if ppq is None or not isinstance(span_ticks, (list, tuple)) or len(span_ticks) != 2:
+            return None
+        return Span(
+            clock_id="midi_ticks",
+            start=Rational(int(span_ticks[0]), ppq),
+            end=Rational(int(span_ticks[1]), ppq),
+            scope="midi_ticks",
+        )
+
+    evaluations: list[Evaluation] = []
+    conflicts: list[dict[str, Any]] = []
+    for row in report["constraints"]:
+        status = str(row["status"])
+        measures: dict[str, Any] = {
+            "harmonic_intent_status": status,
+            "expect": row["expect"],
+            "match": dict(row["match"]),
+            "matching_witnesses": list(row["matching_witnesses"]),
+            "substitution_only_witnesses": list(row["substitution_only_witnesses"]),
+            "other_readings": list(row["other_readings"]),
+            "provenance": provenance,
+        }
+        evaluation = Evaluation(
+            evaluation_id=new_id("evaluation"),
+            status=_HARMONIC_EVALUATION_STATUS.get(status, EvaluationStatus.UNKNOWN),
+            level=f"harmonic_intent:{row['kind']}",
+            span=span_for(row.get("span_ticks")),
+            summary=f"{row['id']} ({row['kind']}, expect={row['expect']}): {status}",
+            measures=measures,
+            constraint_id=str(row["id"]),
+        )
+        evaluations.append(evaluation)
+        if status == "avoidance_conflict":
+            conflicts.append(
+                {
+                    "constraint_id": str(row["id"]),
+                    "kind": row["kind"],
+                    "expect": row["expect"],
+                    "status": status,
+                    "evaluation_id": evaluation.evaluation_id,
+                    "matching_witnesses": list(row["matching_witnesses"]),
+                    "reason": "avoided relation observed; conditional conflict, not impossibility",
+                }
+            )
+
+    def _counts(rows: Any, key: str) -> dict[str, int]:
+        out: dict[str, int] = {}
+        for row in rows:
+            if isinstance(row, Mapping):
+                name = str(row.get(key) or "")
+                if name:
+                    out[name] = out.get(name, 0) + 1
+        return dict(sorted(out.items()))
+
+    rows_fingerprint = hashlib.sha256(
+        json.dumps([dict(row) for row in observations], default=str, separators=(",", ":")).encode("utf-8")
+        + json.dumps([dict(row) for row in execution], default=str, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    observed_rows = Observation(
+        observation_id=new_id("observation"),
+        summary=f"{len(observations)} observation(s) moteur, {len(execution)} execution(s): provenance de l'evaluateur, interpretations separees en evaluations",
+        data={
+            **provenance,
+            "rows_fingerprint": rows_fingerprint,
+            "observation_kinds": _counts(observations, "kind"),
+            "observation_detectors": _counts(observations, "detector"),
+            "execution_statuses": _counts(execution, "status"),
+            "rows_location": "params.harmonic_observations ou payload.harmonic_observations (lignes moteur citees par indice dans les evaluations ; non recopies ici : cles entieres hors codec C08)",
+            "interpretations_location": "evaluations[].measures (lecture par contrainte, temoins et lectures substitutives separees)",
+        },
+        algorithm=HARMONIC_INTENT_EVALUATOR,
+        input_revision_id=revision.revision_id,
+        limitations=HARMONIC_INTENT_LIMITATIONS,
+    )
+    unknown = any(
+        row["status"] in ("blocked_input_or_detector", "not_demonstrated") for row in report["constraints"]
+    )
+    return RunResult(
+        run_id=new_id("run"),
+        base_revision_id=revision.revision_id,
+        status=RunStatus.PARTIAL if unknown else RunStatus.COMPLETED,
+        termination=Termination.MISSING_EVIDENCE if unknown else Termination.OBJECTIVE_SATISFIED,
+        operation_id=HARMONIC_INTENT_OPERATION_ID,
+        observations=(observed_rows,),
+        evaluations=tuple(evaluations),
+        conflicts=tuple(conflicts),
+        limits=HARMONIC_INTENT_LIMITATIONS,
+        reproducibility=Reproducibility(
+            engine_version=ENGINE_VERSION,
+            operation_version=f"{HARMONIC_INTENT_OPERATION_ID}@1.0.0",
+        ),
+    )
+
+
+HARMONIC_INTENT_SPEC = OperationSpec(
+    operation_id=HARMONIC_INTENT_OPERATION_ID,
+    version="1.0.0",
+    objective=(
+        "Evaluer des intentions harmoniques explicites (require/avoid) sur les "
+        "observations du moteur via evaluate_harmonic_intent ; absence ≠ refutation"
+    ),
+    handler=evaluate_harmonic_intent_operation,
+    domains=("harmony",),
+    capabilities=("evaluate", "interpret"),
+    family="evaluate",
+    owner="C02",
+    placeholder=False,
+    limitations=HARMONIC_INTENT_LIMITATIONS,
+)
+
+
+def _register_harmonic_evaluator(registry: OperationRegistry) -> OperationRegistry:
+    if not registry.has(HARMONIC_INTENT_SPEC.operation_id):
+        registry.register(HARMONIC_INTENT_SPEC)
+    return registry
+
+
 def default_registry() -> OperationRegistry:
-    """Registre vide : les chantiers de domaine enregistrent eux-memes leurs operations."""
-    return OperationRegistry()
+    """Catalogue de production : uniquement l'evaluateur reel enregistre.
+
+    Aucune operation placeholder n'est proposee par defaut : les adaptateurs
+    de demonstration restent explicites (`anamu.examples.integration_ops`).
+    """
+    return _register_harmonic_evaluator(OperationRegistry())
 
 
 __all__ = [
     "ENGINE_VERSION",
+    "HARMONIC_INTENT_EVALUATOR",
+    "HARMONIC_INTENT_LIMITATIONS",
+    "HARMONIC_INTENT_OPERATION_ID",
+    "HARMONIC_INTENT_SPEC",
     "OPERATION_FAMILIES",
     "OperationContext",
     "OperationRegistry",
     "OperationSpec",
     "default_registry",
+    "evaluate_harmonic_intent_operation",
 ]
