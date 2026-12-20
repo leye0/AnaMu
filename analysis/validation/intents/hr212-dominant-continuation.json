@@ -1,0 +1,61 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "require-target-arrival",
+      "kind": "dominant_continuation",
+      "span_ticks": [
+        9600,
+        11520
+      ],
+      "expect": "require",
+      "match": {
+        "root_pc": 7,
+        "target_pc": 0,
+        "outcome": "target_arrival",
+        "evidence_status": "supported_by_direct_reference_arrival_in_segment"
+      }
+    },
+    {
+      "id": "require-target-arrival-shifted",
+      "kind": "dominant_continuation",
+      "span_ticks": [
+        10080,
+        12000
+      ],
+      "expect": "require",
+      "match": {
+        "root_pc": 7,
+        "target_pc": 0,
+        "outcome": "target_arrival"
+      }
+    },
+    {
+      "id": "avoid-target-arrival",
+      "kind": "dominant_continuation",
+      "span_ticks": [
+        9600,
+        11520
+      ],
+      "expect": "avoid",
+      "match": {
+        "root_pc": 7,
+        "target_pc": 0,
+        "outcome": "target_arrival"
+      }
+    },
+    {
+      "id": "require-functional-evidence",
+      "kind": "dominant_continuation",
+      "span_ticks": [
+        9600,
+        11520
+      ],
+      "expect": "require",
+      "match": {
+        "root_pc": 7,
+        "functional_evidence_status": "supported_by_direct_reference_arrival_in_segment"
+      }
+    }
+  ]
+}
