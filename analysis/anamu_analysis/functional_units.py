@@ -359,8 +359,33 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
                 start=prior_tonic(v,target,mode,lo)
                 if start is not None:
                     relations.append(unit_readings(anchors,start,v,end,target,mode,terminal,arrivals))
-    # Only a repeated tonic shape surrounding IV/ii without any principal V;
-    # this intentionally leaves unsupported isolated IV-I unclassified.
+    # Plagal unit candidates only: a bounded preparation-to-tonic pair, never
+    # a cadence, phrase or closure verdict (the cadence classification in
+    # anamu/domains/harmony/cadences.py is a separate contract and is not
+    # duplicated here). Two anchorings, same exclusion: no dominant whose
+    # expected target is the arrival tonic may sit at the preparation anchor.
+    # (a) Surrounding tonic: tonic - IV/ii - tonic.
+    # (b) Isolated pair: IV/ii - tonic with the tonic in the bass, an observed
+    #     degree-2/4 preparation and an explicit target. It is suppressed when
+    #     the tonic anchor already belongs to a functional unit in another
+    #     center (e.g. as its principal dominant, the cadential six-four case),
+    #     when the preparation anchor is a principal dominant elsewhere, when
+    #     the tonic anchor itself reads as a predominant (degree 2/4) toward
+    #     the target of the immediately following dominant in another center,
+    #     or when the preparation anchor is the terminal tonic of an earlier
+    #     plagal candidate (no chained reinterpretation in a new center).
+    def plagal_row(start,i,target,mode,t,prep,shape):
+        return {'kind':'plagal_unit_candidate','tonic_pc':target,'target_pc':target,'mode':mode,
+            'anchor_shape':shape,'arrival_shape':t['shape'],'tonic_in_bass':True,
+            'arrival_bass_pc':min(anchors[i]['active_keys'])%12,
+            'start_index':start,'end_index':i,'preparation_anchor_index':i-1,
+            'arrival_anchor_index':i,'principal_dominant_index':None,
+            'span_ticks':[anchors[start]['tick'],anchors[i]['tick']],
+            'anchors':[{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')} for a in anchors[start:i+1]],
+            'preparation_degree_readings':prep,
+            'preparation_degrees':sorted(degrees(prep)&{2,4}),
+            'cadence':'not_established','phrase_boundary':'not_established',
+            'closure':'not_established','global_segmentation':'not_established'}
     for i in range(2,len(anchors)):
         if not (linked[i-2] and linked[i-1] and clear(anchors[i])): continue
         target=anchors[i]['root_pc']
@@ -369,11 +394,27 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
             if not any(x['mode']==mode for x in tonics(anchors[i-2],target)): continue
             prep=degree_readings(anchors[i-1],target,mode)
             if not degrees(prep)&{2,4} or any((r+5)%12==target for r,q in ds[i-1]): continue
-            relations.append({'kind':'plagal_unit_candidate','tonic_pc':target,'mode':mode,
-                'start_index':i-2,'end_index':i,'principal_dominant_index':None,
-                'span_ticks':[anchors[i-2]['tick'],anchors[i]['tick']],
-                'anchors':[{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')} for a in anchors[i-2:i+1]],
-                'preparation_degree_readings':prep,'phrase_boundary':'not_established'})
+            relations.append(plagal_row(i-2,i,target,mode,t,prep,'surrounding_tonic'))
+    functional=[r for r in relations if r['kind']=='functional_unit_candidate']
+    plagal_ends={(r['end_index'],r['mode']) for r in relations if r['kind']=='plagal_unit_candidate'}
+    plagal_end_indices={r['end_index'] for r in relations if r['kind']=='plagal_unit_candidate'}
+    for i in range(1,len(anchors)):
+        if not (linked[i-1] and clear(anchors[i])): continue
+        target=anchors[i]['root_pc']
+        for t in tonics(anchors[i],target):
+            mode=t['mode']
+            if (i,mode) in plagal_ends: continue
+            prep=[r for r in degree_readings(anchors[i-1],target,mode) if r['degree'] in (2,4)]
+            if not prep or any((r+5)%12==target for r,q in ds[i-1]): continue
+            if (i-1) in plagal_end_indices: continue
+            if any(u['principal_dominant_index']==i-1 for u in functional): continue
+            if any(u['start_index']<=i<=u['end_index']
+                   and (u['tonic_pc'],u['mode'])!=(target,mode) for u in functional): continue
+            if i+1<len(anchors) and linked[i] and any(
+                    (r+5)%12!=target and any(degrees(degree_readings(anchors[i],(r+5)%12,m2))&{2,4}
+                    for m2 in ('major','minor')) for r,q in ds[i+1]): continue
+            relations.append(plagal_row(i-1,i,target,mode,t,prep,'isolated_preparation_tonic'))
+            plagal_ends.add((i,mode)); plagal_end_indices.add(i)
     boundaries=boundary_relations(sorted(relations,key=lambda r:(r['end_index'],r['start_index'])),
                                   unlinked_edges=[k for k,ok in enumerate(linked) if not ok])
     return {'status':'observed','anchor_count':len(anchors),'max_edges':MAX_EDGES,
