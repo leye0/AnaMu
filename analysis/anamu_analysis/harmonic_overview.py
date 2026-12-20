@@ -50,6 +50,7 @@ def harmonic_overview(observations, end_tick, ppq, coordinates='midi_ticks'):
                             'reference_tick':v['reference_arrival']['tick'],
                             'destination_ticks':[a['tick'] for a in v['destination_arrivals']],
                             'support_span_ticks':v['destination_support_span_ticks'],
+                            'third_related_centers':v.get('third_related_centers'),
                             'continuation':v['continuation_evidence']})
         if coordinates=='midi_ticks' and k=='harmonic_phrase_hierarchy' and v.get('coordinate_system')==coordinates:
             for h in o['candidate_interpretations']:
