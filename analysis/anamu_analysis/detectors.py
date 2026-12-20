@@ -80,7 +80,7 @@ from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierar
 from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
-from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
@@ -1688,6 +1688,29 @@ def jazz_voicing_context(features, ornament_episodes=()):
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
+    idiom_limits = midi_idiom_limits() + [
+        'same kernel as the written route; MIDI rows are observed candidates, never declared symbols',
+        'written route (score_notation_context/declared_jazz_idioms) is unchanged']
+    if paths['status'] == 'observed':
+        idiom_context = midi_idiom_context(features, paths['anchors'])
+    else:
+        idiom_context = {'status': paths['status'], 'source': 'observed_midi_coattack',
+                         'results': [], 'rootless_alternatives': [],
+                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0)}
+    result.append(finding('jazz_voicing_context','observed_midi_idiom_scope',[],
+        {k:v for k,v in idiom_context.items() if k not in ('results','rootless_alternatives')},
+        [0,features['end_tick']],limits=idiom_limits))
+    for row in idiom_context.get('results', []):
+        result.append(finding('jazz_voicing_context','observed_midi_idiom_candidate',
+            ['harmony.formula_variants','harmony.jazz_guide_arrivals'],
+            row,row['span_ticks'],candidates=[row],limits=idiom_limits))
+    if idiom_context.get('rootless_alternatives'):
+        result.append(finding('jazz_voicing_context','rootless_guide_shell_alternatives',[],
+            {'source':'observed_midi_coattack',
+             'alternatives':idiom_context['rootless_alternatives'],
+             'root_certainty':'hypothetical_not_established'},
+            [0,features['end_tick']],candidates=idiom_context['rootless_alternatives'],
+            limits=idiom_limits))
     return result
 
 
