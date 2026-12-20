@@ -450,6 +450,231 @@ def export_midi_notes(
     return notes, report
 
 
+#: suffixe court d'un symbole pour chaque qualite de `QUALIFY_INTERVALS` /
+#: `anamu.tonal.chords.QUALITY_INTERVALS` : la graphie de racine vient de
+#: `anamu.tonal.pitch.pc_to_name` (jamais du seul registre), donc le symbole
+#: court est reconstruit deterministiquement depuis le couple
+#: (classe de hauteur de racine, qualite) — voir `document_to_tonal_chords`.
+_QUALITY_SUFFIXES: dict[str, str] = {
+    "maj": "",
+    "min": "m",
+    "dim": "dim",
+    "aug": "aug",
+    "maj7": "maj7",
+    "min7": "m7",
+    "dom7": "7",
+    "dim7": "dim7",
+    "min7b5": "m7b5",
+    "min6": "m6",
+    "maj6": "maj6",
+    "aug7": "aug7",
+    "sus2": "sus2",
+    "sus4": "sus4",
+}
+
+
+def _chord_symbol(root_pc: int, quality: str) -> str:
+    """Symbole court deterministe pour un couple (racine pc, qualite)."""
+    from anamu.tonal.pitch import pc_to_name
+
+    return pc_to_name(root_pc % 12) + _QUALITY_SUFFIXES[quality]
+
+
+def _exact_chord_matches(
+    pitch_classes: frozenset[int],
+) -> tuple[tuple[int, str], ...]:
+    """Tous les couples (racine pc, qualite) dont l'ensemble exact egale `pitch_classes`.
+
+    Correspondence **exacte** contre `QUALIFY_INTERVALS` : aucune
+    correspondance approchee, aucun sous-ensemble. Seules les formes a
+    3 ou 4 classes sont considerees (les tailles des qualites de
+    referencia). L'ordre est deterministe : racine croissante puis
+    qualite alphabetique.
+    """
+    from anamu.tonal.chords import QUALITY_INTERVALS
+
+    matches: list[tuple[int, str]] = []
+    for root_pc in range(12):
+        for quality in sorted(QUALITY_INTERVALS):
+            intervals = QUALITY_INTERVALS[quality]
+            if len(intervals) not in (3, 4):
+                continue
+            built = frozenset((root_pc + interval) % 12 for interval in intervals)
+            if built == pitch_classes:
+                matches.append((root_pc, quality))
+    return tuple(matches)
+
+
+def document_to_tonal_chords(
+    document: MusicalDocument | None,
+    *,
+    horloge_attendue: str = DEFAULT_CLOCK,
+) -> tuple[list[Any], RapportConversion]:
+    """Pont document canonique -> sequence `tonal.Chord` pour `analyze_borrowings`.
+
+    Regroupe les evenements par instant d'attaque (`start` en fraction
+    exacte, tel que produit par `import_legacy`), forme l'ensemble des
+    classes de hauteur de chaque attaque simultanee, puis cherche une
+    correspondance **exacte** contre `anamu.tonal.chords.QUALITY_INTERVALS` :
+    un seul couple (racine, qualite) exact produit un `Chord` construit
+    avec `pc_to_name` pour la graphie de racine (faute de contexte
+    partition) et le symbole court correspondant; la sequence produite est
+    ordonnee par instant d'attaque croissant, donc deterministe.
+
+    Tout onset dont l'ensemble est vide, de taille < 3, sans correspondance
+    exacte ou **ambigu** (plusieurs couples exacts, ex. les quatre racines
+    d'un dim7 symetrique `{0,3,6,9}` ou les trois racines d'une triade
+    augmentee) est declare dans le rapport et saute : jamais force, jamais
+    approche. Les notes non attaquees simultanement ne forment pas un
+    accord ; la graphie de racine sans partition est une perte declaree,
+    pas une inference. Aucun lecteur de fichier n'est ajoute et
+    `harmony.recognize` n'est pas utilise (types `Chord` distincts).
+
+    Retourne `(chords, rapport)` ou `chords` est une `list[tonal.Chord]`
+    directement alimentable a `analyze_borrowings` ; le rapport suit le
+    style `Perte`/`RapportConversion` (`sens="document_to_chords"`), avec
+    `entrees` = nombre d'evenements lus, `produits` = nombre d'accords
+    retenus. Un document sans evenements produit une sequence vide avec
+    une perte declaree ; `analyze_borrowings([])` reste alors en
+    `no_data`.
+    """
+    from anamu.tonal.chords import Chord
+    from anamu.tonal.pitch import pc_to_name, parse_pitch
+
+    pertes: dict[str, Perte] = {}
+    exact = True
+    chords: list[Any] = []
+    if document is None:
+        pertes["document"] = Perte(
+            champ="document",
+            raison="document absent : sequence d'accords vide, aucune inférence",
+            cible="tonal",
+        )
+        return chords, RapportConversion(
+            sens="document_to_chords", source="", entrees=0, produits=0,
+            pertes=tuple(pertes[k] for k in sorted(pertes)), exact=False,
+        )
+
+    raw_events = document.payload.get("events") or ()
+    entries = len(raw_events)
+
+    # Regroupement par instant d'attaque exact (fraction), deterministe.
+    groupes: dict[Fraction, set[int]] = {}
+    ids_par_instant: dict[Fraction, list[str]] = {}
+    for raw in raw_events:
+        if not isinstance(raw, Mapping):
+            pertes[f"evenement:{len(pertes)}"] = Perte(
+                champ="events",
+                raison="evenement non structure : ignore, jamais interprete",
+                cible="tonal",
+            )
+            exact = False
+            continue
+        event_id = str(raw.get("id", ""))
+        pitch = raw.get("pitch")
+        if not isinstance(pitch, int) or isinstance(pitch, bool) or not 0 <= pitch <= 127:
+            pertes[f"hauteur:{event_id}"] = Perte(
+                champ="pitch",
+                raison=f"hauteur invalide a l'instant {raw.get('start')!r} : evenement ignore",
+                cible="tonal",
+                evenements=(event_id,) if event_id else (),
+            )
+            exact = False
+            continue
+        try:
+            start, _ = to_exact(raw.get("start", [0, 1]))
+        except ValidationFailed as exc:
+            pertes[f"temps:{event_id}"] = Perte(
+                champ="start",
+                raison=f"{exc} : evenement ignore",
+                cible="tonal",
+                evenements=(event_id,) if event_id else (),
+            )
+            exact = False
+            continue
+        groupes.setdefault(start, set()).add(pitch % 12)
+        ids_par_instant.setdefault(start, []).append(event_id)
+
+    for start in sorted(groupes):
+        pcs = frozenset(groupes[start])
+        ids = tuple(ids_par_instant[start])
+        instant = f"{start.numerator}/{start.denominator}"
+        if len(pcs) < 3:
+            pertes[f"trop_petit:{instant}"] = Perte(
+                champ="onset",
+                raison=f"attaque a {instant} : ensemble de {len(pcs)} classe(s) "
+                f"{sorted(pcs)} trop petit pour un accord exact (3 ou 4 requises) : sautee",
+                cible="tonal",
+                evenements=ids,
+            )
+            exact = False
+            continue
+        matches = _exact_chord_matches(pcs)
+        if not matches:
+            pertes[f"sans_correspondance:{instant}"] = Perte(
+                champ="onset",
+                raison=f"attaque a {instant} : ensemble {sorted(pcs)} sans correspondance exacte "
+                "dans QUALITY_INTERVALS : sautee, jamais approchee",
+                cible="tonal",
+                evenements=ids,
+            )
+            exact = False
+            continue
+        if len(matches) > 1:
+            detail = ", ".join(
+                f"{_chord_symbol(root_pc, quality)} (racine pc {root_pc}, {quality})"
+                for root_pc, quality in matches
+            )
+            pertes[f"ambigu:{instant}"] = Perte(
+                champ="onset",
+                raison=f"attaque a {instant} : ensemble {sorted(pcs)} ambigu, "
+                f"{len(matches)} correspondances exactes [{detail}] : sautee, racine jamais choisie arbitrairement",
+                cible="tonal",
+                evenements=ids,
+            )
+            exact = False
+            continue
+        root_pc, quality = matches[0]
+        symbol = _chord_symbol(root_pc, quality)
+        chords.append(
+            Chord(
+                root=parse_pitch(pc_to_name(root_pc)),
+                quality=quality,
+                symbol=symbol,
+            )
+        )
+
+    if entries == 0:
+        pertes["vide"] = Perte(
+            champ="events",
+            raison="document sans evenements : sequence vide declaree, analyze_borrowings restera en no_data",
+            cible="tonal",
+        )
+        exact = False
+    elif not any(p.champ == "onset" for p in pertes.values()):
+        # Aucun onset saute : la seule perte residuelle est la graphie de
+        # racine faute de contexte partition, declaree meme en cas de
+        # conversion exacte pour ne jamais la presenter comme une lecture.
+        pertes["graphie_racine"] = Perte(
+            champ="spelling",
+            raison="graphie de racine deterministe via pc_to_name, faute de contexte partition : "
+            "perte declaree, pas une inference d'orthographe",
+            cible="tonal",
+        )
+
+    report = RapportConversion(
+        sens="document_to_chords",
+        source=document.document_id,
+        entrees=entries,
+        produits=len(chords),
+        pertes=tuple(pertes[k] for k in sorted(pertes)),
+        rejets=(),
+        horloge=horloge_attendue,
+        exact=exact,
+    )
+    return chords, report
+
+
 def export_legacy(
     document: MusicalDocument | None,
 ) -> tuple[list[dict[str, Any]], RapportConversion]:
@@ -571,6 +796,7 @@ __all__ = [
     "UNKNOWN_SPELLING",
     "UNKNOWN_VOICE",
     "VOIX_INCONNUE",
+    "document_to_tonal_chords",
     "export_legacy",
     "export_midi_notes",
     "import_legacy",
