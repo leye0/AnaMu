@@ -1,0 +1,38 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "quartal-plus-two-held",
+      "kind": "constant_structure",
+      "span_ticks": [0, 3739],
+      "expect": "require",
+      "match": {
+        "stacking_regime": "pure_fourth",
+        "registered_shift_semitones": 2,
+        "background_status": "held"
+      }
+    },
+    {
+      "id": "quartal-plus-three-held",
+      "kind": "constant_structure",
+      "span_ticks": [0, 3739],
+      "expect": "require",
+      "match": {
+        "stacking_regime": "pure_fourth",
+        "registered_shift_semitones": 3,
+        "background_status": "held"
+      }
+    },
+    {
+      "id": "avoid-quartal-plus-two-held",
+      "kind": "constant_structure",
+      "span_ticks": [0, 3739],
+      "expect": "avoid",
+      "match": {
+        "stacking_regime": "pure_fourth",
+        "registered_shift_semitones": 2,
+        "background_status": "held"
+      }
+    }
+  ]
+}

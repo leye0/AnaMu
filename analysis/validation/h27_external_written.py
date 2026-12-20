@@ -149,4 +149,45 @@ def main():
     (out/'execution.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):
         raise SystemExit('No musical symbol witness available')
+    # Original pedagogical eight-bar realization through the declared-symbol
+    # decoder and the common jazz_idioms core. Declared original: it proves
+    # the contract mechanics only, not a historical chorus. Counter-cases
+    # below must abstain (no candidate), never a blues from a title.
+    from anamu_analysis.jazz_grid_io import jht_grid
+    def grid(chords,measures=None):
+        n=len(chords)
+        entry={'meter':{'numerator':4,'denominator':4},
+               'measures':measures or list(range(1,n+1)),'beats':[1]*n,'chords':chords}
+        score,symbols=jht_grid(entry)
+        return summarize_jazz_idioms(jazz_idiom_context(score,symbols,source='original_pedagogical_grid'))
+    pedagogical=[]
+    cases=[
+      ('original_eight_bar_worried_life_shape',['C','C','F','F','F','C','G7','G7']),
+      ('original_eight_bar_ii_route',['C','C','F','F','F','C','Dm7','G7']),
+      ('original_eight_bar_minor_bvI',['Cm','Cm','Fm','Fm','Fm','Cm','Ab7','G7']),
+      # Counter: bar 7 carries no supported dominant route.
+      ('counter_eight_no_dominant_route',['C','C','F','F','F','C','Am','G7']),
+      # Counter: title-bearing shape without any IV entry.
+      ('counter_eight_no_fourth',['C','C','C','C','C','C','G7','G7']),
+      # Counter: ending tonic in bar 8, no ending dominant.
+      ('counter_eight_no_ending_dominant',['C','C','F','F','F','C','G7','C']),
+    ]
+    for label,chords in cases:
+        try:
+            summary=grid(chords)
+            pedagogical.append({'id':label,'status':'executed',
+              'eight_bar_candidates':summary['kind_counts'].get('eight_bar_blues_backbone_candidate',0),
+              'twelve_bar_candidates':summary['kind_counts'].get('twelve_bar_blues_backbone_candidate',0),
+              'kind_counts':summary['kind_counts'],
+              'examples':[e for e in summary['examples'] if e['kind']=='eight_bar_blues_backbone_candidate']})
+        except Exception as e:
+            pedagogical.append({'id':label,'status':'abstained','reason':type(e).__name__+': '+str(e)})
+    print('ORIGINAL_PEDAGOGICAL '+json.dumps(pedagogical,ensure_ascii=False),flush=True)
+    (out/'original-pedagogical.json').write_text(json.dumps(pedagogical,ensure_ascii=False,indent=2))
+    positives=[p for p in pedagogical if p['id'].startswith('original_')]
+    counters=[p for p in pedagogical if p['id'].startswith('counter_')]
+    if not all(p.get('eight_bar_candidates') for p in positives):
+        raise SystemExit('Original eight-bar witnesses missing')
+    if any(p.get('eight_bar_candidates') for p in counters):
+        raise SystemExit('Eight-bar counter-case produced a candidate')
 if __name__=='__main__':main()
