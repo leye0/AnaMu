@@ -8,15 +8,15 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Document stable et conversions MIDI | Prêt | — | — | Contrats applicatifs, lecteur historique et pont MIDI existent ; 64 événements réels relus dans SQLite. |
-| 02 | Opérations musicales et révision de propositions | En attente | — | — | Catalogue de connaissances historique et deux ports d’opérations récupérés ; leur unification reste à faire. |
-| 03 | Cadences et mélodie verrouillée | En attente | — | — | Sonorités, harmonie, cadences, guides H13 et leurs ponts sont présents ; les représentations restent distinctes. |
-| 04 | Transformation motivique bornée | En attente | — | — | Motifs, transformations, rythmes et formes sont déjà implémentés dans le moteur historique. |
-| 05 | Répartition instrumentale explicite | En attente | — | — | Mécanismes historiques de transposition, texture et instrumentation disponibles ; prosodie et chant ne sont pas livrés. |
-| 06 | Rendu et retour analytique | En attente | — | — | Analyse audio opérationnelle ; le prototype de rendu validé est conservé dans le tag archive/consolidation-20261220. |
-| 07 | Mémoire sur corpus autorisé | Prêt | — | — | Corpus d’opéra et manifestes disponibles ; disponibilité du paquet privé Billboard à distinguer du catalogue. |
-| 08 | Façade et adoption atomique | En attente | — | — | Modèles, SQLite et parcours contractuel existent ; transport HTTP absent, opérations de démonstration non productives. |
-| 09 | Verticale de cocomposition réelle | En attente | — | — | 19 parcours historiques rejoués et ponts récupérés ; le démonstrateur J1 n’est pas une verticale musicale complète. |
+| 01 | Document stable et conversions MIDI | En cours | — | 1.1 — Stabiliser la conversion des événements et coordonnées MIDI | 0/2 tâches acceptées |
+| 02 | Opérations musicales et révision de propositions | Bloqué | — | — | 0/2 tâches acceptées |
+| 03 | Cadences et mélodie verrouillée | Bloqué | — | — | 0/3 tâches acceptées |
+| 04 | Transformation motivique bornée | Bloqué | — | — | 0/2 tâches acceptées |
+| 05 | Répartition instrumentale explicite | Bloqué | — | — | 0/2 tâches acceptées |
+| 06 | Rendu et retour analytique | Bloqué | — | — | 0/2 tâches acceptées |
+| 07 | Mémoire sur corpus autorisé | En cours | — | 7.1 — Extraire des observations contextualisées depuis le corpus déjà disponible | 0/2 tâches acceptées |
+| 08 | Façade et adoption atomique | Bloqué | — | — | 0/3 tâches acceptées |
+| 09 | Verticale de cocomposition réelle | Bloqué | — | — | 0/2 tâches acceptées |
 
 ## Livraison et coordination
 
