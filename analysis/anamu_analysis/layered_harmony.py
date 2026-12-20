@@ -94,10 +94,18 @@ def layered_harmony(features):
             i+=1
         block['background_slices']=slices
         counts['cogate_blocks']+=1
-        if block['triad_readings'] and any(s['background_keys'] for s in slices):
+        is_triadic=bool(block['triad_readings'])
+        is_nontertiary=not is_triadic and block['geometry']['stacking_regime']!='insufficient'
+        has_background=any(s['background_keys'] for s in slices)
+        if is_triadic and has_background:
             counts['triad_against_background_blocks']+=1
             counts['strictly_upper_triad_blocks']+=all(s['register_relation']=='above' for s in slices)
             rows.append({'kind':'triad_layer_background','span_ticks':block['span_ticks'],'block':block})
+        elif is_nontertiary and has_background:
+            counts['nontertiary_layer_against_background_blocks']+=1
+            counts[f'nontertiary_against_background:{block["geometry"]["stacking_regime"]}']+=1
+            counts['strictly_upper_nontertiary_blocks']+=all(s['register_relation']=='above' for s in slices)
+            rows.append({'kind':'nontertiary_layer_background','span_ticks':block['span_ticks'],'block':block})
     horizon=4*features['ticks_per_quarter']
     for line,seq in sorted(layer_sequences.items()):
         for a,b in zip(seq,seq[1:]):
