@@ -81,3 +81,31 @@ class TestLectures:
     def test_tons_communs(self) -> None:
         assert common_tones({1, 4, 7, 10}, {0, 4, 7}) == frozenset({4, 7})
         assert common_tones({1, 4, 7, 10}, {2, 5, 9}) == frozenset()
+
+
+class TestEquivalenceSonority:
+    """Concordance avec `sonority.fundamental.symmetric_readings` (une seule connaissance)."""
+
+    def test_lectures_concordantes(self) -> None:
+        from anamu.sonority.fundamental import symmetric_readings
+        from anamu.sonority.qualities import Quality as SonorityQuality
+
+        for observed in ({1, 4, 7, 10}, {0, 3, 6, 9}, {2, 5, 8, 11}):
+            vertical = {
+                f.root
+                for f in symmetric_readings(observed)
+                if f.quality is SonorityQuality.DIM7
+            }
+            mine = {r.root_pc for r in readings(observed)}
+            assert vertical == mine
+            assert mine == set(observed)
+
+    def test_demi_diminuee_refusee(self) -> None:
+        from anamu.sonority.fundamental import symmetric_readings
+
+        # demi-diminuee non symetrique : `readings` refuse (limite explicite —
+        # septieme diminuee complete uniquement) alors que `sonority` y voit
+        # une demi-diminuee + un renversement 6 mineur de meme collection.
+        half_dim = {0, 3, 6, 10}
+        assert readings(half_dim) == ()
+        assert len(symmetric_readings(half_dim)) >= 1
