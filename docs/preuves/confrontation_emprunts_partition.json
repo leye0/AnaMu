@@ -1,0 +1,835 @@
+{
+  "accords_non_resolus": [
+    {
+      "evenements": [
+        "n12",
+        "n13",
+        "n14",
+        "n15"
+      ],
+      "lecture": "aucune : ensemble sans correspondance exacte dans QUALITY_INTERVALS (G7 incomplet sans quinte : fondamentale doublée, tierce et septième) — aucun emprunt fabriqué",
+      "mesures": [
+        "4"
+      ],
+      "notes_ecrites": [
+        "G2",
+        "G3",
+        "F4",
+        "B4"
+      ],
+      "onset_fraction": "12/1",
+      "pitch_classes": [
+        5,
+        7,
+        11
+      ],
+      "raison": "attaque a 12/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+    },
+    {
+      "evenements": [
+        "n24",
+        "n25",
+        "n26",
+        "n27"
+      ],
+      "lecture": "aucune : ensemble sans correspondance exacte dans QUALITY_INTERVALS (G7 incomplet sans quinte : fondamentale doublée, tierce et septième) — aucun emprunt fabriqué",
+      "mesures": [
+        "7"
+      ],
+      "notes_ecrites": [
+        "G2",
+        "G3",
+        "F4",
+        "B4"
+      ],
+      "onset_fraction": "24/1",
+      "pitch_classes": [
+        5,
+        7,
+        11
+      ],
+      "raison": "attaque a 24/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+    },
+    {
+      "evenements": [
+        "n44",
+        "n45",
+        "n46",
+        "n47"
+      ],
+      "lecture": "aucune : ensemble sans correspondance exacte dans QUALITY_INTERVALS (G7 incomplet sans quinte : fondamentale doublée, tierce et septième) — aucun emprunt fabriqué",
+      "mesures": [
+        "13"
+      ],
+      "notes_ecrites": [
+        "G2",
+        "G3",
+        "F4",
+        "B4"
+      ],
+      "onset_fraction": "48/1",
+      "pitch_classes": [
+        5,
+        7,
+        11
+      ],
+      "raison": "attaque a 48/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+    },
+    {
+      "evenements": [
+        "n56",
+        "n57",
+        "n58",
+        "n59"
+      ],
+      "lecture": "aucune : ensemble sans correspondance exacte dans QUALITY_INTERVALS (G7 incomplet sans quinte : fondamentale doublée, tierce et septième) — aucun emprunt fabriqué",
+      "mesures": [
+        "16"
+      ],
+      "notes_ecrites": [
+        "G2",
+        "G3",
+        "F4",
+        "B4"
+      ],
+      "onset_fraction": "60/1",
+      "pitch_classes": [
+        5,
+        7,
+        11
+      ],
+      "raison": "attaque a 60/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+    }
+  ],
+  "centre": {
+    "home_status": "supported",
+    "justification": "do majeur établi par la fiche HR-211 : les deux variantes sont écrites en do majeur et Fm y est documenté comme emprunt iv au mineur sous-dominant, pas comme installation de do mineur",
+    "mode_declare": "major",
+    "mode_resolu": "ionian",
+    "statut_rapport_sur_extrait": "inconclusive",
+    "tonic_pc": 0
+  },
+  "commande_reproduction": "PYTHONPATH=analysis python3.12 -m pytest analysis/tests/test_tonal_borrowing.py -q -k confrontation_partition (le test rejoue le pipeline ci-dessus et compare l'artefact champ à champ)",
+  "document_id": "confrontation-emprunts-hr211",
+  "effectifs": {
+    "attaques_non_resolues": 4,
+    "emprunts_retenus": [
+      {
+        "chord": "Fm",
+        "index": 10,
+        "label": "iv",
+        "primary": true,
+        "status": "supported"
+      }
+    ],
+    "par_phenomene_primaire": {
+      "borrowing": 1,
+      "diatonic": 11
+    },
+    "total_accords_extraits": 12
+  },
+  "fenetre_attestee": {
+    "attendu_partition": "variante B, mesures 14-17 : C (mesure 14) - Fm (mesure 15) - G7 (mesure 16) - C (mesure 17)",
+    "extraits_exactement": "C onset 52/1, Fm onset 56/1 (classes {0,5,8} ; notes écrites F2, F3, Ab3, C4), C onset 64/1",
+    "lectures_concurrentes_fm": "inflexion IV supported également présente pour Fm — conservée comme lecture concurrente, non imposée",
+    "non_resolu_dans_fenetre": "G7 onset 60/1 (classes {5,7,11}) : voir accords_non_resolus ; dans la séquence extraite, le voisin suivant de Fm est donc le C final — aucune lecture n'est fabriquée pour G7",
+    "phenomene_retrouve": "iv borrowing supported (lecture primaire de Fm, indice extrait 10), identique à la lecture sur symboles C-Fm-G7-C",
+    "portee": "supported « vérifié sur partition » uniquement pour les accords exactement extraits de ce fichier ; les attaques non résolues et toute autre partition restent sans statut promu (UNKNOWN)"
+  },
+  "import_legacy": {
+    "entrees": 64,
+    "exact": true,
+    "horloge": "score-qn",
+    "pertes": [],
+    "pertes_declarees": false,
+    "produits": 64,
+    "rejets": [],
+    "sens": "import",
+    "source": "docs/courses/berklee/HR-211/partition-une-note-change-iv-majeur-mineur.musicxml",
+    "ticks_par_noire": 480
+  },
+  "lectures_par_accord": [
+    {
+      "chord": "C",
+      "index": 0,
+      "primary": {
+        "label": "I",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "I",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "index": 1,
+      "primary": {
+        "label": "vi",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "vi",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "Dm",
+      "index": 2,
+      "primary": {
+        "label": "ii",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "ii",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "index": 3,
+      "primary": {
+        "label": "I",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "I",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "F",
+      "index": 4,
+      "primary": {
+        "label": "IV",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "IV",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "index": 5,
+      "primary": {
+        "label": "I",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "I",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "index": 6,
+      "primary": {
+        "label": "I",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "I",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "index": 7,
+      "primary": {
+        "label": "vi",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "vi",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "Dm",
+      "index": 8,
+      "primary": {
+        "label": "ii",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "ii",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        },
+        {
+          "evidence": [
+            "région étrangère observée (2/natural_minor)",
+            "diatonique de cette région (i)"
+          ],
+          "label": "i",
+          "note": "région confirmée — pas un simple emprunt",
+          "phenomenon": "modulation",
+          "source_modes": [],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "index": 9,
+      "primary": {
+        "label": "I",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "I",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        },
+        {
+          "evidence": [
+            "région étrangère observée (2/natural_minor)",
+            "diatonique de cette région (bVII)"
+          ],
+          "label": "bVII",
+          "note": "région confirmée — pas un simple emprunt",
+          "phenomenon": "modulation",
+          "source_modes": [],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "Fm",
+      "index": 10,
+      "primary": {
+        "label": "iv",
+        "phenomenon": "borrowing",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de aeolian, phrygian",
+            "absent des variantes du centre",
+            "centre soutenu par le contexte",
+            "voisin immédiat de retour au centre"
+          ],
+          "label": "iv",
+          "note": "emprunt major_minor",
+          "phenomenon": "borrowing",
+          "source_modes": [
+            "aeolian",
+            "phrygian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        },
+        {
+          "evidence": [
+            "fondamentale diatonique du centre",
+            "une seule hauteur altérée par rapport à IV (maj)",
+            "encadrée par deux accords du centre"
+          ],
+          "label": "IV",
+          "note": "inflexion chromatique locale",
+          "phenomenon": "inflexion",
+          "source_modes": [],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "index": 11,
+      "primary": {
+        "label": "I",
+        "phenomenon": "diatonic",
+        "status": "supported"
+      },
+      "readings": [
+        {
+          "evidence": [
+            "diatonique de ionian pour le centre déclaré"
+          ],
+          "label": "I",
+          "note": "",
+          "phenomenon": "diatonic",
+          "source_modes": [
+            "ionian"
+          ],
+          "status": "supported",
+          "target_degree": null,
+          "target_pc": null
+        }
+      ]
+    }
+  ],
+  "limites": [
+    "Le pont reconstruit la racine par correspondance exacte des classes de hauteurs contre QUALITY_INTERVALS : la basse écrite et les renversements sont perdus (Dm/F lu Dm).",
+    "Le symbole produit par le pont construit sa graphie de racine via pc_to_name ; la graphie écrite de la partition est transférée à l'import mais n'est pas utilisée par le pont.",
+    "Les attaques sont regroupées par instant exact seulement : des notes tenues non réattaquées ne forment pas d'accord (aucun cas ici, les voix sont réattaquées à chaque mesure).",
+    "La mesure 9 sans notes ne produit aucun onset ni aucune perte : c'est la mesure séparatrice documentée entre les variantes.",
+    "Le statut du rapport sur la séquence extraite est inconclusive (contexte amputé des G7 non résolus) alors que le centre déclaré est supported."
+  ],
+  "pipeline": [
+    "anamu.sixfour.witness_musicxml.load_partition(locator)",
+    "conversion des WitnessNote en événements legacy {id, pitch, start, dur, voice, spelling} : pitch MIDI, start/dur en fractions de noire, voix et graphie (step/alter) de la partition",
+    "anamu.integration.adaptateurs.import_legacy(events, source=locator, document_id=document_id)",
+    "anamu.integration.adaptateurs.document_to_tonal_chords(document)",
+    "anamu.tonal.borrowing.analyze_borrowings(chords, tonic_pc=0, mode='major') — centre déclaré, voir champ centre"
+  ],
+  "pont_document_accords": {
+    "entrees": 64,
+    "exact": false,
+    "horloge": "score-qn",
+    "pertes": [
+      {
+        "champ": "onset",
+        "cible": "tonal",
+        "evenements": [
+          "n12",
+          "n13",
+          "n14",
+          "n15"
+        ],
+        "raison": "attaque a 12/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+      },
+      {
+        "champ": "onset",
+        "cible": "tonal",
+        "evenements": [
+          "n24",
+          "n25",
+          "n26",
+          "n27"
+        ],
+        "raison": "attaque a 24/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+      },
+      {
+        "champ": "onset",
+        "cible": "tonal",
+        "evenements": [
+          "n44",
+          "n45",
+          "n46",
+          "n47"
+        ],
+        "raison": "attaque a 48/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+      },
+      {
+        "champ": "onset",
+        "cible": "tonal",
+        "evenements": [
+          "n56",
+          "n57",
+          "n58",
+          "n59"
+        ],
+        "raison": "attaque a 60/1 : ensemble [5, 7, 11] sans correspondance exacte dans QUALITY_INTERVALS : sautee, jamais approchee"
+      }
+    ],
+    "pertes_declarees": true,
+    "produits": 12,
+    "rejets": [],
+    "sens": "document_to_chords",
+    "source": "confrontation-emprunts-hr211",
+    "ticks_par_noire": 480
+  },
+  "resume": "Partition écrite HR-211 lue par le lecteur consolidé, événements passés par import_legacy puis le pont document-accords : le Fm de la mesure 15, exactement extrait, est retrouvé iv en borrowing supported comme sur les symboles ; les quatre attaques G7 incomplètes restent non résolues, sans emprunt fabriqué.",
+  "schema": "anamu.borrowing.confrontation-partition/1",
+  "sequence_extraite": [
+    {
+      "chord": "C",
+      "index": 0,
+      "mesures": [
+        "1"
+      ],
+      "notes_ecrites": [
+        "C3",
+        "G3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "0/1",
+      "pitch_classes": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "chord": "Am",
+      "index": 1,
+      "mesures": [
+        "2"
+      ],
+      "notes_ecrites": [
+        "A2",
+        "A3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "4/1",
+      "pitch_classes": [
+        0,
+        4,
+        9
+      ],
+      "quality": "min",
+      "root_pc": 9
+    },
+    {
+      "chord": "Dm",
+      "index": 2,
+      "mesures": [
+        "3"
+      ],
+      "notes_ecrites": [
+        "F2",
+        "A3",
+        "D4",
+        "A4"
+      ],
+      "onset_fraction": "8/1",
+      "pitch_classes": [
+        2,
+        5,
+        9
+      ],
+      "quality": "min",
+      "root_pc": 2
+    },
+    {
+      "chord": "C",
+      "index": 3,
+      "mesures": [
+        "5"
+      ],
+      "notes_ecrites": [
+        "C3",
+        "G3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "16/1",
+      "pitch_classes": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "chord": "F",
+      "index": 4,
+      "mesures": [
+        "6"
+      ],
+      "notes_ecrites": [
+        "F2",
+        "F3",
+        "A3",
+        "C4"
+      ],
+      "onset_fraction": "20/1",
+      "pitch_classes": [
+        0,
+        5,
+        9
+      ],
+      "quality": "maj",
+      "root_pc": 5
+    },
+    {
+      "chord": "C",
+      "index": 5,
+      "mesures": [
+        "8"
+      ],
+      "notes_ecrites": [
+        "C3",
+        "G3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "28/1",
+      "pitch_classes": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "chord": "C",
+      "index": 6,
+      "mesures": [
+        "10"
+      ],
+      "notes_ecrites": [
+        "C3",
+        "G3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "36/1",
+      "pitch_classes": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "chord": "Am",
+      "index": 7,
+      "mesures": [
+        "11"
+      ],
+      "notes_ecrites": [
+        "A2",
+        "A3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "40/1",
+      "pitch_classes": [
+        0,
+        4,
+        9
+      ],
+      "quality": "min",
+      "root_pc": 9
+    },
+    {
+      "chord": "Dm",
+      "index": 8,
+      "mesures": [
+        "12"
+      ],
+      "notes_ecrites": [
+        "F2",
+        "A3",
+        "D4",
+        "A4"
+      ],
+      "onset_fraction": "44/1",
+      "pitch_classes": [
+        2,
+        5,
+        9
+      ],
+      "quality": "min",
+      "root_pc": 2
+    },
+    {
+      "chord": "C",
+      "index": 9,
+      "mesures": [
+        "14"
+      ],
+      "notes_ecrites": [
+        "C3",
+        "G3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "52/1",
+      "pitch_classes": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "chord": "Fm",
+      "index": 10,
+      "mesures": [
+        "15"
+      ],
+      "notes_ecrites": [
+        "F2",
+        "F3",
+        "Ab3",
+        "C4"
+      ],
+      "onset_fraction": "56/1",
+      "pitch_classes": [
+        0,
+        5,
+        8
+      ],
+      "quality": "min",
+      "root_pc": 5
+    },
+    {
+      "chord": "C",
+      "index": 11,
+      "mesures": [
+        "17"
+      ],
+      "notes_ecrites": [
+        "C3",
+        "G3",
+        "E4",
+        "C5"
+      ],
+      "onset_fraction": "64/1",
+      "pitch_classes": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "root_pc": 0
+    }
+  ],
+  "source": {
+    "attaques_distinctes": 16,
+    "attestation": "docs/courses/berklee/HR-211.md : variante B « Emprunt au mineur » (mesures 10-17) C ; Am ; Dm/F ; G7 ; C ; Fm ; G7 ; C — Fm (mesure 15) = iv mineur en do majeur, seule la hauteur A3->Ab3 change par rapport au IV de la variante A ; mesure 9 sans notes entre les variantes",
+    "blob_sha": "c8291b6ad726da987331d1c2e1fb1486f2463494",
+    "format": "MusicXML (partition écrite)",
+    "lecteur": "anamu.sixfour.witness_musicxml.load_partition (lecteur consolidé existant, aucun nouveau parseur)",
+    "locator": "docs/courses/berklee/HR-211/partition-une-note-change-iv-majeur-mineur.musicxml",
+    "notes_lues": 64,
+    "sha256": "74864c4e794f69a8e580ba2ae5e957c7049ed9a3ac54514737b427bba9131576"
+  },
+  "tache": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f"
+}

@@ -1,0 +1,45 @@
+name: AnaMu - musical execution
+
+on:
+  push:
+    branches:
+      - 'agent/**'
+    paths:
+      - '.github/workflows/musical-execution.yml'
+      - 'analysis/validation/**'
+  workflow_dispatch:
+    inputs:
+      request:
+        description: 'Request name (without .json); blank selects the branch request or baseline'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the actual analysis package
+        run: python -m pip install -e './analysis[audio]'
+      - name: Execute requested musical passages
+        env:
+          REQUEST_NAME: ${{ inputs.request }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: python analysis/validation/run.py
+      - name: Preserve musical reports and execution metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anamu-musical-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/anamu-musical/
+          if-no-files-found: warn
+          retention-days: 14

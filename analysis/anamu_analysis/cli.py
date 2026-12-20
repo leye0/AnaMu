@@ -1,0 +1,423 @@
+"""Commands for source inventory, inspection and first-piece analysis."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import gzip
+import json
+from pathlib import Path
+
+from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
+
+
+def output_directory(value, repo):
+    path = Path(value).resolve()
+    if path.is_relative_to(repo.resolve()) and not path.is_relative_to(MODULE_ROOT):
+        raise ValueError("Write analysis outputs inside analysis/ or outside the source repository")
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="AnaMu — volet indépendant de connaissances et d'analyse")
+    parser.add_argument("--repo", type=Path, default=REPO_ROOT)
+    commands = parser.add_subparsers(dest="command", required=True)
+    inventory = commands.add_parser("inventory", help="Index all course text, reconcile curated concepts and expose coverage")
+    inventory.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/inventory")
+    inspect = commands.add_parser("inspect", help="Inspect one course and all its source fragments")
+    inspect.add_argument("course_id", help="For example berklee:CM-211")
+    analyse = commands.add_parser("analyse", help="Produce an evidence-bound first analysis of a MIDI piece")
+    analyse.add_argument("midi", type=Path)
+    analyse.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    analyse.add_argument("--harmonic-intent", type=Path, help="Evaluate explicit scoped harmonic constraints in JSON using existing analysis")
+    analyse.add_argument("--spectral-setup", type=Path, help="Explicit conditional spectra and assignments for MIDI voicings")
+    analyse.add_argument("--audio-reference", type=Path, help="Reference for explicit paired audio windows")
+    analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
+    analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
+    analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
+    for modality in ["audio", "score", "lyrics", "context"]:
+        analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
+    posttonal = commands.add_parser("posttonal-study", help="Compare encoded chromatic layers and optional declared mobile clocks")
+    posttonal.add_argument("source", type=Path)
+    posttonal.add_argument("--format", choices=["midi","musicxml"], required=True)
+    posttonal.add_argument("--midi-profile", choices=["gm1"], default="gm1")
+    posttonal.add_argument("--mobile-spec", type=Path)
+    posttonal.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/posttonal-study")
+    intent = commands.add_parser("counterpoint-compare", help="Compare existing declared contrapuntal realizations without generating music")
+    intent.add_argument("spec", type=Path)
+    intent.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/counterpoint-compare")
+    counterpoint = commands.add_parser("score-counterpoint", help="Analyse written counterpoint and suspension trajectories without a selected theme")
+    counterpoint.add_argument("score", type=Path)
+    counterpoint.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-counterpoint")
+    score = commands.add_parser("score-entries", help="Compare explicitly selected notated entries in a restricted kern score")
+    score.add_argument("score", type=Path)
+    score.add_argument("--reference-spine", required=True, help="Explicit spine identifier, e.g. spine:3")
+    score.add_argument("--reference-attacks", type=int, required=True)
+    score.add_argument("--reference-start-attack", type=int, default=0, help="Zero-based attack offset in selected spine")
+    score.add_argument("--min-attacks", type=int, default=3)
+    score.add_argument("--endpoint-variants", action="store_true", help="Allow bounded, non-combined head ornaments or a final octave shift")
+    score.add_argument("--thematic-variants", action="store_true", help="Compare diatonic inversions, long prefixes and one internal interval rewrite separately")
+    score.add_argument("--grouped-attacks", action="store_true", help="Allow matching a uniquely selected member of a simultaneous written attack")
+    score.add_argument("--response-reference", action="append", default=[], metavar="SPINE@ATTACK", help="Additional explicit template of the same length; zero-based written attack position")
+    score.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-entries")
+    motifs = commands.add_parser("score-motifs", help="Discover recurrent written motif families without a reference")
+    motifs.add_argument("score", type=Path)
+    motifs.add_argument("--min-attacks", type=int, default=4)
+    motifs.add_argument("--max-attacks", type=int, default=32)
+    motifs.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-motifs")
+    collections = commands.add_parser("score-collections", help="Compare attack and written-duration collection regions from DCML TSV")
+    collections.add_argument("notes", type=Path)
+    collections.add_argument("measures", type=Path)
+    collections.add_argument("--max-outside", default="1/8", help="Per-measure maximum foreign weight, as a fraction")
+    collections.add_argument("--support-range", action="append", default=[], metavar="FIRST:LAST", help="Additional inclusive DCML measure-count range for support profiles")
+    collections.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-collections")
+    percussion = commands.add_parser("percussion-study", help="Read attack, allocation, gate and controller contrasts; optional declared setup")
+    percussion.add_argument("midi", type=Path)
+    percussion.add_argument("--midi-profile", choices=["gm1"], required=True)
+    percussion.add_argument("--block-measures", type=int, default=4)
+    percussion.add_argument("--setup", type=Path)
+    percussion.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/percussion-study")
+    navigation = commands.add_parser("score-navigation", help="Read declared score navigation and distinct occurrences")
+    navigation.add_argument("source",type=Path)
+    navigation.add_argument("--format",choices=["musicxml","lily-global"],required=True)
+    navigation.add_argument("--midi",type=Path)
+    navigation.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/score-navigation")
+    navproj = commands.add_parser("navigation-projection", help="Audit exact repeat re-encoding of existing score")
+    navproj.add_argument("source",type=Path)
+    navproj.add_argument("midi",type=Path)
+    navproj.add_argument("--start",type=int,required=True)
+    navproj.add_argument("--length",type=int,required=True)
+    navproj.add_argument("--mode",choices=["repeat","endings","ds-coda"],required=True)
+    navproj.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/navigation-projection")
+    ornament = commands.add_parser("written-ornament-study",help="Read selected actual ornament-bearing source passages")
+    ornament.add_argument("source",type=Path)
+    ornament.add_argument("--lines",required=True)
+    ornament.add_argument("--relative")
+    ornament.add_argument("--initial-duration",type=int,default=4)
+    ornament.add_argument("--german",action="store_true")
+    ornament.add_argument("--midi",type=Path)
+    ornament.add_argument("--track",type=int)
+    ornament.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/written-ornament-study")
+    notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
+    notation.add_argument("score", type=Path)
+    notation.add_argument("--midi", type=Path)
+    notation.add_argument("--microtonal", action="store_true", help="Read exact fractional written pitches without 12-TET harmonic inference")
+    notation.add_argument("--pitch-bend-projection", action="store_true", help="Audit a compensated MIDI key/bend representation of existing notes")
+    notation.add_argument("--fractional-notation-projection", action="store_true", help="Re-encode an existing score with fractional written and compensating concert pitches")
+    notation.add_argument("--independent-grids", action="store_true", help="Read part/staff-local written grids without assuming shared bar numbers")
+    notation.add_argument("--grid-projection", choices=["staff","part","unmeasured"], help="Audit a grid-only re-encoding of an existing score")
+    notation.add_argument("--timed-attribute-projection", action="store_true", help="Audit a temporary timed-grid re-encoding of a suitable existing percussion score")
+    notation.add_argument("--midi-profile", choices=["gm1"])
+    notation.add_argument("--attack-tolerance", default="1/16", help="Conditional symmetric attack window in quarter notes (fraction)")
+    notation.add_argument("--attack-offset", default="0", help="Declared constant MIDI minus score shift in quarter notes")
+    notation.add_argument("--offset-radius", default="1/2", help="Radius of candidate exact shifts in quarter notes")
+    notation.add_argument("--alignment-anchor", action="append", metavar="SCORE:MIDI", help="Declared quarter-coordinate anchor; at least two, ordered")
+    notation.add_argument("--discover-reference", help="Reference quarter boundaries separated by colons")
+    notation.add_argument("--discover-target", help="Target search quarter start:end")
+    notation.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
+    notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
+    compare = commands.add_parser("midi-correspondence", help="Compare two declared MIDI windows with the shared attack clock map")
+    compare.add_argument("reference", type=Path)
+    compare.add_argument("target", type=Path)
+    compare.add_argument("--midi-profile", choices=["gm1"], required=True)
+    compare.add_argument("--alignment-anchor", action="append", metavar="REFERENCE:TARGET")
+    compare.add_argument("--discover-reference", help="Reference quarter boundaries separated by colons")
+    compare.add_argument("--discover-target", help="Target search quarter start:end")
+    compare.add_argument("--clock-axis", choices=["quarters","seconds"], default="quarters")
+    compare.add_argument("--attack-tolerance", default="1/16")
+    compare.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
+    compare.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/midi-correspondence")
+    transp = commands.add_parser("transposition-study", help="Compare selected literal LilyPond prefixes to a selected MIDI track")
+    transp.add_argument("declaration", type=Path)
+    transp.add_argument("source", type=Path)
+    transp.add_argument("midi", type=Path)
+    transp.add_argument("--voice-prefix", action="append", required=True, metavar="VARIABLE:COUNT")
+    transp.add_argument("--chromatic-only",action="store_true",help="Controlled information-loss projection; do not claim source omitted spelling")
+    transp.add_argument("--instrument-key",default=None,help="Caller-declared documented register key (c05-ranges); never inferred from label, track or MIDI program")
+    transp.add_argument("--track", type=int, required=True)
+    transp.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/transposition-study")
+    projection = commands.add_parser("transposition-projection", help="Audit MusicXML re-encoding of existing musical source prefixes")
+    projection.add_argument("spec",type=Path)
+    projection.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/transposition-projection")
+    audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
+    audio.add_argument("audio", type=Path)
+    audio.add_argument("--spec", type=Path)
+    audio.add_argument("--reference", type=Path)
+    audio.add_argument("--midi", type=Path)
+    audio.add_argument("--midi-profile", choices=["unknown","gm1"], default="unknown")
+    audio.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/audio-study")
+    spectral = commands.add_parser("spectral-study", help="Evaluate explicitly supplied frequency/amplitude data and conditional transpositions")
+    spectral.add_argument("spec", type=Path)
+    spectral.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-study")
+    voicing = commands.add_parser("spectral-voicing", help="Evaluate written MIDI key-down intervals with explicit conditional spectra")
+    voicing.add_argument("midi", type=Path)
+    voicing.add_argument("--midi-profile", choices=["gm1"], required=True)
+    voicing.add_argument("--setup", type=Path, required=True)
+    voicing.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-voicing")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "inventory":
+            knowledge = compile_knowledge(args.repo)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "coverage.json", {"schema_version": 1,
+                "source_fingerprint": knowledge["source_fingerprint"], "coverage": knowledge["coverage"],
+                "institutions": dict(Counter(c["institution"] for c in knowledge["courses"])),
+                "choice_families": knowledge["choice_families"],
+                "multiple_documents_per_course": {k: v for k, v in knowledge["course_identity_groups"].items() if len(v) > 1},
+                "contract": knowledge["indexing_contract"]})
+            write_coverage(knowledge, out / "courses.csv")
+            data = json.dumps(knowledge, ensure_ascii=False, separators=(",", ":")).encode()
+            (out / "knowledge.json.gz").write_bytes(gzip.compress(data, mtime=0))
+            print(json.dumps(knowledge["coverage"], ensure_ascii=False, indent=2))
+        elif args.command == "inspect":
+            knowledge = compile_knowledge(args.repo)
+            courses = [c for c in knowledge["courses"] if c["course_id"] == args.course_id or c["id"] == args.course_id]
+            if not courses:
+                raise ValueError("Unknown individual course: " + args.course_id)
+            course = courses[0]
+            register = next(s["data"] for s in knowledge["structured_sources"]
+                            if s["path"] == "docs/data/course-material-progress.json")
+            record = register["courses"].get(course["institution"], {}).get(course["code"])
+            paths = {c["path"] for c in courses}
+            concepts = {id for c in courses for id in c["concept_ids"]}
+            print(json.dumps({"course_documents": courses, "fragments": [f for f in knowledge["fragments"] if f["document_path"] in paths],
+                "source_register_record": record,
+                "concepts": [c for c in knowledge["concepts"] if c["id"] in concepts]}, ensure_ascii=False, indent=2))
+        elif args.command == "percussion-study":
+            from .midi_io import read_midi
+            from .percussion_relations import percussion_observations, action_constraints, gate_evidence_available
+            from .knowledge import sha256
+            features = read_midi(args.midi,args.midi_profile)
+            observations = list(percussion_observations(features,args.block_measures))
+            constraints = None
+            setup_sha256 = None
+            if args.setup:
+                raw = args.setup.read_bytes()
+                setup_sha256 = sha256(raw)
+                constraints = action_constraints(features['notes'],json.loads(raw),gate_evidence_available(features))
+            report = {"features":features,"block_measures":args.block_measures,"observations":observations,
+                "setup_sha256":setup_sha256,"constraints":constraints}
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"note_attacks":len(features['notes']),
+                "observations":dict(Counter(r['kind'] for r in observations)),
+                "constraint_observations":dict(Counter(r['kind'] for r in constraints['observations'])) if constraints else {}},indent=2))
+        elif args.command == "spectral-voicing":
+            from .midi_io import read_midi
+            from .spectral_voicing import analyze_spectral_voicing
+            from .knowledge import sha256
+            raw=args.setup.read_bytes()
+            report=analyze_spectral_voicing(read_midi(args.midi,args.midi_profile),json.loads(raw))
+            report["setup_sha256"]=sha256(raw)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"selected_attacks":report["selected_attacks"],
+                "scenarios":[{"id":s["id"],"summaries":s["summaries"]} for s in report["scenarios"]]},indent=2))
+        elif args.command == "spectral-study":
+            from .spectral_pitch import analyze_spectral_data
+            from .knowledge import sha256
+            raw=args.spec.read_bytes()
+            report=analyze_spectral_data(json.loads(raw))
+            report["spec_sha256"]=sha256(raw)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"components":len(report["partial_data"]),
+                "within_weighted_sum":report["interactions"]["within_first"]["weighted_sum"],
+                "sampled_minima":report.get("interval_scan",{}).get("interior_grid_minima",[])},indent=2))
+        elif args.command == "audio-study":
+            from .audio_relations import analyze_audio
+            from .knowledge import sha256
+            raw = args.spec.read_bytes() if args.spec else None
+            from .midi_io import read_midi
+            features = read_midi(args.midi,args.midi_profile) if args.midi else None
+            report = analyze_audio(args.audio,json.loads(raw) if raw is not None else None,args.reference,features)
+            report["spec_sha256"] = sha256(raw) if raw is not None else None
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"audio":report["audio"],"overall_level":report["overall_level"],
+                "window_count":len(report["windows"]),"transition_count":len(report["transitions"]),
+                "comparison_count":len(report["comparisons"]),"paired_window_count":len(report["paired_windows"]),
+                "midi_clock_status":report["midi_clock_projection"]["status"] if report["midi_clock_projection"] else None},indent=2))
+        elif args.command == "transposition-projection":
+            from .transposition_projection import audit_projection
+            out=output_directory(args.out,args.repo)
+            report=audit_projection(args.spec,args.repo,out)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "transposition-study":
+            from .lilypond_pitch_prefix import analyze_transposition_prefix
+            voices=[(v.rsplit(":",1)[0],int(v.rsplit(":",1)[1])) for v in args.voice_prefix]
+            report=analyze_transposition_prefix(args.declaration,args.source,voices,args.midi,args.track,chromatic_only=args.chromatic_only,instrument_key=args.instrument_key)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "navigation-projection":
+            from .navigation_projection import audit_repeat_projection
+            out=output_directory(args.out,args.repo)
+            report=audit_repeat_projection(args.source,args.midi,args.start,args.length,args.mode,out)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["projection_summary"],indent=2))
+        elif args.command == "score-navigation":
+            from .score_navigation import read_xml_navigation,read_lily_global,midi_navigation_evidence
+            report=(read_xml_navigation if args.format=="musicxml" else read_lily_global)(args.source)
+            if args.midi:report=midi_navigation_evidence(report,args.midi)
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({k:report[k] for k in ("written_duration_quarters","playback_duration_quarters","repeat_regions","da_capo","fine")},indent=2))
+        elif args.command == "written-ornament-study":
+            from .ornament_projection import audit_written_ornaments
+            lo,hi=map(int,args.lines.split(":"))
+            out=output_directory(args.out,args.repo)
+            report=audit_written_ornaments(args.source,lo,hi,args.relative,args.initial_duration,args.german,out,args.midi,args.track)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "score-notation" and (args.microtonal or args.fractional_notation_projection or args.pitch_bend_projection):
+            from .microtonal_score import analyze_microtonal_score
+            from .midi_io import read_midi
+            if args.midi and args.midi_profile != "gm1":
+                raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            if args.grid_projection or args.timed_attribute_projection or args.alignment_anchor or args.discover_reference or args.discover_target or args.auto_segments:
+                raise ValueError("Use a separate route for grid/clock projections")
+            out=output_directory(args.out,args.repo)
+            features=read_midi(args.midi,"gm1") if args.midi else None
+            report=analyze_microtonal_score(args.score,out,features,args.fractional_notation_projection)
+            if args.pitch_bend_projection:
+                if features is None:raise ValueError("MIDI input required for bend projection")
+                from .midi_pitch_bends import audit_bend_projection
+                report["midi_bend_projection"]=audit_bend_projection(args.midi,out,features)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "score-notation" and (args.independent_grids or args.grid_projection):
+            from .independent_grids import analyze_independent_grids
+            from .midi_io import read_midi
+            if args.midi and args.midi_profile != "gm1":
+                raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            if args.timed_attribute_projection or args.alignment_anchor or args.discover_reference or args.discover_target or args.auto_segments:
+                raise ValueError("Use the dedicated shared-grid route for these options")
+            out=output_directory(args.out,args.repo)
+            report=analyze_independent_grids(args.score,out,args.grid_projection,read_midi(args.midi,"gm1") if args.midi else None)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],indent=2))
+        elif args.command == "score-notation":
+            from .notation_relations import analyze_score_notation
+            from .midi_io import read_midi
+            if args.midi and args.midi_profile != "gm1":
+                raise ValueError("Explicit --midi-profile gm1 required with --midi")
+            from .anchored_correspondence import parse_anchors
+            if (args.alignment_anchor or args.discover_reference or args.discover_target) and not args.midi:
+                raise ValueError("Alignment anchors require MIDI")
+            if bool(args.discover_reference)!=bool(args.discover_target):
+                raise ValueError("Both discovery windows required")
+            if args.auto_segments and not args.discover_reference:
+                raise ValueError("Automatic segmentation requires discovery windows")
+            discovery=(args.discover_reference.split(":"),args.discover_target.split(":"),args.auto_segments) if args.discover_reference else None
+            report = analyze_score_notation(args.score, read_midi(args.midi,"gm1") if args.midi else None,
+                tolerance=args.attack_tolerance, offset=args.attack_offset, offset_radius=args.offset_radius,
+                anchors=parse_anchors(args.alignment_anchor) if args.alignment_anchor else None,discovery=discovery)
+            out = output_directory(args.out,args.repo)
+            if args.timed_attribute_projection:
+                from .attribute_projection import audit_timed_attributes
+                report["attribute_projection"] = audit_timed_attributes(args.score, report,
+                    read_midi(args.midi,"gm1") if args.midi else None, out)
+            write_json(out / "report.json",report)
+            print(json.dumps({"written_attacks":sum(n["attack"] for n in report["score"]["notes"]),
+                "measures":len(report["score"]["measures"]),"pitched_frames":len(report["pitched_frames"]),
+                "enharmonic_groups":len(report["enharmonic_groups"]),"spelling_contexts":len(report["spelling_contexts"]),
+                "percussion_layouts":len(report["percussion_layouts"]),
+                "matched_midi_attacks":report["midi_alignment"]["matched_attack_events"] if report["midi_alignment"] else None},indent=2))
+        elif args.command == "midi-correspondence":
+            from .midi_io import read_midi
+            from .anchored_correspondence import compare_midi_windows, parse_anchors
+            reference,target=read_midi(args.reference,args.midi_profile),read_midi(args.target,args.midi_profile)
+            if bool(args.discover_reference)!=bool(args.discover_target) or bool(args.alignment_anchor)==bool(args.discover_reference):
+                raise ValueError("Choose declared anchors or both discovery windows")
+            if args.auto_segments and not args.discover_reference:
+                raise ValueError("Automatic segmentation requires discovery windows")
+            if args.discover_reference:
+                from .clock_discovery import discover_midi_maps
+                report={"discovery":discover_midi_maps(reference,target,args.discover_reference.split(":"),args.discover_target.split(":"),args.attack_tolerance,args.clock_axis,auto_segments=args.auto_segments)}
+                summary={k:report["discovery"].get(k) for k in ("status","best_rank","best_path_count")}
+            else:
+                if args.clock_axis!="quarters":raise ValueError("Declared anchor mode uses quarters")
+                report=compare_midi_windows(reference,target,parse_anchors(args.alignment_anchor),args.attack_tolerance)
+                summary=report["alignment"]["by_kind"]
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps(summary,indent=2))
+        elif args.command == "score-collections":
+            from .dcml_collections import analyze_dcml_collections
+            ranges = []
+            for value in args.support_range:
+                first,last = map(int,value.split(":"))
+                ranges.append((first,last))
+            report = analyze_dcml_collections(args.notes, args.measures, args.max_outside, ranges)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps({"note_rows": report["note_rows"], "ordinary_attacks": report["ordinary_attacks"],
+                "measures": len(report["windows"]), "support_profiles": len(report["pitch_support"]),
+                "region_counts": {basis: {t: len(r) for t,r in cases.items()}
+                    for basis,cases in report["regions"].items()}}, ensure_ascii=False, indent=2))
+        elif args.command == "score-motifs":
+            from .score_motifs import analyse_score_motifs
+            report = analyse_score_motifs(args.score, args.min_attacks, args.max_attacks)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        elif args.command == "posttonal-study":
+            from .posttonal_counterpoint import midi_posttonal,musicxml_posttonal
+            from .knowledge import sha256
+            if args.format == "midi":
+                from .midi_io import read_midi
+                features=read_midi(args.source,args.midi_profile)
+                spec=json.loads(args.mobile_spec.read_text()) if args.mobile_spec else None
+                report=midi_posttonal(features,spec)
+            else:
+                from .musicxml_io import read_musicxml
+                if args.mobile_spec:raise ValueError("Mobile clock comparison requires a MIDI realization")
+                score=read_musicxml(args.source)
+                report=musicxml_posttonal(score)
+                report["source_measure_count"]=len(score["measures"])
+                report["source_pitched_attack_count"]=sum(n["kind"]=="pitched" and n["attack"] for n in score["notes"])
+            report["source_sha256"]=sha256(args.source.read_bytes())
+            out=output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps({"status":report["status"],"summary":report.get("summary"),
+                              "micropolyphony_verdict":report.get("micropolyphony_verdict")},indent=2))
+        elif args.command == "counterpoint-compare":
+            from .counterpoint_intent import compare_realizations_under_intent
+            report = compare_realizations_under_intent(json.loads(args.spec.read_text(encoding="utf-8")),args.spec.resolve().parent)
+            out = output_directory(args.out,args.repo)
+            write_json(out / "report.json",report)
+            print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
+        elif args.command == "score-counterpoint":
+            from .score_counterpoint_report import analyse_counterpoint_score
+            report = analyse_counterpoint_score(args.score)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        elif args.command == "score-entries":
+            from .score_entries import analyse_score_entries
+            report = analyse_score_entries(args.score, args.reference_spine, args.reference_attacks,
+                                           args.reference_start_attack, args.min_attacks, args.grouped_attacks,
+                                           args.response_reference, args.endpoint_variants, args.thematic_variants)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        else:
+            from .engine import analyse as run, markdown_report
+            report = run(args.midi, args.midi_profile, args.repo,
+                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent)
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            (out / "report.md").write_text(markdown_report(report), encoding="utf-8")
+            print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+    except (ValueError, OSError, EOFError, KeyError) as exc:
+        parser.exit(2, "Analysis stopped: " + str(exc) + "\n")
+
+
+if __name__ == "__main__":
+    main()

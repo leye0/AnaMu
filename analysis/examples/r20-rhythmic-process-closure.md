@@ -1,0 +1,31 @@
+# R20 — Clôture des processus rythmiques et ostinatos
+
+Sources : [OCOMP-485](../../docs/courses/berklee-online/OCOMP-485.md), leçons 6–7 et cas rotation/dérive ; [OCMUS-105](../../docs/courses/berklee-online/OCMUS-105.md), phases et cycles concurrents ; [OPERC-160](../../docs/courses/berklee-online/OPERC-160.md), trois batteurs et subdivisions ; [CM-221](../../docs/courses/berklee/CM-221.md), variation motivique ; [COND-217](../../docs/courses/berklee/COND-217.md), déplacement local de voix. Les études MIDI AnaMu ne sont ni des compositions de Reich ni des travaux universitaires authentifiés. La prise humaine GMD est celle identifiée dans le rapport R02.e.
+
+Exécutions natives [première](https://github.com/leye0/AnaMu/actions/runs/48225459610) et [finale](https://github.com/leye0/AnaMu/actions/runs/48225587973), toutes deux réussies. Checkout final `d8fe07b2f132b8c8861910b0908a10093ec7c713`, code fusionné `aae072ef1795404dc13fcf7260e9e611bc80c05a`. Commandes : `python analysis/validation/r20_native.py` puis `python -m anamu_analysis analyse docs/courses/berklee-online/OCOMP-485/exemple.mid --midi-profile gm1 --out /tmp/r20`. Le rendu Markdown produit a été examiné dans les journaux. Huit entrées existantes, 784 attaques, sans modification des corpus.
+
+| Entrée | Attaques | Répétitions d'attaque | Processus relatifs | Changements de période | Trajectoires locales |
+|---|---:|---:|---:|---:|---:|
+| OCOMP-485/exemple.mid | 144 | 9 | 1 | 0 | 0 |
+| OCMUS-105/contre-rythme-3-2-trois-phases.mid | 60 | 4 | 1 | 0 | 0 |
+| OCMUS-105/quatre-quarts-contre-cycle-trois-temps.mid | 68 | 2 | 0 | 0 | 0 |
+| OPERC-160/shuffle-droit-inegal-demi-temps.mid | 144 | 5 | 2 | 0 | 0 |
+| OPERC-160/gmd-groove2-drummer7.mid | 254 | 0 | 0 | 0 | 1 |
+| CM-221/exemple.mid | 14 | 1 | 0 | 1 | 0 |
+| MUCO-242/exemple.mid | 46 | 2 | 0 | 1 | 0 |
+| COND-217/rubato-tempo-voix.mid | 54 | 3 | 1 | 0 | 0 |
+| Total | 784 | 26 | 5 | 2 | 1 |
+
+## Interprétations musicales
+
+- OCOMP-485 : GM77 reste [0,240,960] durant 24 cycles de 1680 ticks. GM76 réalise huit états de trois cycles, sept pas de -240 ticks et un retour exact à la géométrie conjointe initiale. Les coïncidences par état passent par 3,1,0,2,2,0,1,3, malgré trois attaques constantes par couche. Le mécanisme distingue le retour de relation entre couches de la conservation de chaque inventaire. Le dernier état est censuré à droite ; aucune conclusion sur une phase future.
+- OCMUS-105 3:2 : les trois phases de GM77 restent des ensembles de solutions modulo la symétrie, trois solutions par état ; aucun pas unique n'est imposé. La coïncidence disparaît au troisième état sans diminution d'attaques. Dans le témoin 4/4, le cycle de 1440 ticks de GM75 traverse les mesures de 1920 ticks, avec retour commun à 5760 ticks et deux rencontres observées (R15). Le nombre d'attaques variable par mesure ne contredit pas cette périodicité transmesure.
+- OPERC-160 shuffle : les deux processus relatifs signalent une rupture de compatibilité de rotation, et non une rotation graduelle ; le kick reste fixe alors que le profil du charleston change et le backbeat passe au demi-temps. COND-217 : un seul cycle du dessus est déplacé de 58 ticks, puis la géométrie initiale revient. Les symétries empêchent de choisir une phase unique, mais pas de constater le retour du profil conjoint. Ce déplacement ponctuel ne prouve pas un processus graduel.
+- CM-221 : changement de période d'attaque 240 → 480 ticks à 2400, second run traversant la barre. MUCO-242 : 480 → 240 ticks à 5760, les deux runs traversent des barres. Ces changements sont discrets, exprimables aussi en fractions exactes de noire ; une accélération du débit de notes ne prouve pas un changement de tempo. Les intervalles et continuations motiviques sont examinés séparément par les relations de motif déjà intégrées.
+- GMD drummer7 : sans déclarer un profil GM, la touche brute 38 fournit un profil de deux attaques de référence et 15 mesures comparables sans exclusion. Les deux trajectoires de 15 observations présentent chacune quatre segments directionnels, avec inversions ; par exemple premier appui -22,-15,+6 ticks (puis -18), second appui +53,+43,+33 (segment affine de -10 ticks par occurrence). L'opérateur existant sur grille de doubles-croches retrouve également 16 trajectoires contenant des segments directionnels. Les mouvements observés ne sont pas assimilés à un déphasage minimaliste intentionnel. Il n'y a pas de témoin contrôlé de dérive continue de l'ensemble d'un motif face à une seconde couche fixe dans ce parcours ; les trajectoires observées entre attaques, les conditions de correspondance et les contre-cas sont démontrés.
+
+## Mécanismes et clôture
+
+Le noyau commun `rhythmic_process.py` réutilise les relations de rotation, de flux et de trajectoire de phase. La comparaison conjointe exige une référence fixe observée et des mesures contiguës complètes ; elle conserve les solutions symétriques, incompatibilités et retours de géométrie. Les petites variations sont évaluées par correspondance injective et exclusive aux attaques d'un profil de référence, à distance au plus égale au quart de son plus petit intervalle cyclique ; ce seuil technique n'est pas perceptif. Les cycles incomplets ou ambigus interrompent les trajectoires. Les changements de périodes exigent deux runs exacts partageant une attaque réelle. Une période d'attaque est distincte d'une période de motif. Les motifs en hauteurs et la fonction formelle ne sont pas déduits de la seule géométrie rythmique ; les relations de motif, de forme et de tempo existantes complètent ces observations.
+
+R20 est clos selon la Definition of Done dans le périmètre de répétition/rotation, phase relative, variation progressive mesurée conditionnellement, changements de période et transformation de géométrie conjointe. La dérive intentionnelle d'un motif entier (par exemple Piano Phase), la reconstruction de frontières libres de motifs et l'interpolation du mouvement entre frappes restent des extensions ou questions de contexte, pas des faits déduits de ce corpus. Les opérateurs évaluent des réalisations proposées avec les mêmes relations, sans générateur séparé. Aucune suite de tests, aucune CI existante ni corpus modifié.
