@@ -39,7 +39,20 @@ fondamental DOM7 précis (gabarit ``SPECS[Quality.DOM7]`` de
 extensions déclarées) — tension altérée constitutive, membre du noyau,
 extension naturelle ou note étrangère — en citant les touches MIDI
 porteuses. Plusieurs candidats compatibles conservent chacun leur lecture :
-aucune lecture unique n'est promue. En recherche automatique depuis une
+aucune lecture unique n'est promue.
+
+Lecture mélodique sur fond stable : ``melodic_reading`` consomme un fond
+DOM7 fourni explicitement comme ``Lecture`` et une ligne ordonnée
+d'``Attack`` de même couche (``anamu.sonority.models``). Une note de la
+ligne est retenue comme tension mélodique si sa classe relative appartient
+à ``{1, 3, 6, 8}`` et si elle est une extension modélisée du gabarit DOM7 ;
+sa transition ne vise que la note suivante de la même couche dans la même
+fenêtre (celle du fond, ou ``window=`` explicite) — absente, hors fenêtre
+ou d'une autre couche, elle est ``None`` avec un statut explicite. Une
+tension déjà présente dans les classes du fond est marquée
+``already_in_background`` et ne devient pas une seconde tension mélodique.
+
+En recherche automatique depuis une
 ``Sonority``, un candidat DOM7 est compatible lorsque sa coquille est
 complète (fondamentale, tierce majeure et septième mineure présentes) et
 que seul le membre omissible du noyau — la quinte naturelle — peut manquer ;
@@ -56,9 +69,9 @@ from enum import Enum
 
 from anamu.harmony.pitch import pc
 from anamu.sonority.fundamental import Fundamental, fundamental_candidates
-from anamu.sonority.models import Sonority
+from anamu.sonority.models import Attack, Sonority
 from anamu.sonority.qualities import SPECS, Quality
-from anamu.sonority.reading import Lecture
+from anamu.sonority.reading import Lecture, lire
 
 #: Correspondances historiques (repris de ``anamu_analysis.altered_dominant``) :
 #: classe relative (mod 12) -> hypothèses de graphie enharmoniques.
@@ -703,6 +716,329 @@ def voicing_report(
     return readings_from_sonority(sonority, root=root)
 
 
+class MelodicTensionStatus(str, Enum):
+    """Issue d'une note de ligne retenue face au fond DOM7 stable."""
+
+    MELODIC = "melodic"
+    """Tension portée par la ligne, absente des classes du fond."""
+
+    ALREADY_IN_BACKGROUND = "already_in_background"
+    """Classe déjà présente dans le fond : pas une seconde tension mélodique."""
+
+
+class MelodicTransitionStatus(str, Enum):
+    """Pourquoi la transition d'une tension mélodique est observée ou ``None``."""
+
+    OBSERVED = "observed"
+    ABSENT = "absent"
+    OUTSIDE_WINDOW = "outside_window"
+    DIFFERENT_LAYER = "different_layer"
+
+
+@dataclass(frozen=True, slots=True)
+class MelodicBackground:
+    """Instantané localisé du fond DOM7 stable fourni à ``melodic_reading``."""
+
+    root: int
+    quality: Quality
+    keys: tuple[int, ...]
+    pitch_classes: tuple[int, ...]
+    relative_pcs: tuple[int, ...]
+    onset: int
+    span: int
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "root": self.root,
+            "quality": self.quality.value,
+            "keys": list(self.keys),
+            "pitch_classes": list(self.pitch_classes),
+            "relative_pcs": list(self.relative_pcs),
+            "onset": self.onset,
+            "span": self.span,
+        }
+
+
+def _window_dict(window: tuple[int, int]) -> dict[str, object]:
+    return {"start": window[0], "end": window[1]}
+
+
+def _attack_dict(attack: Attack, index: int) -> dict[str, object]:
+    return {
+        "index": index,
+        "key": attack.key,
+        "pitch_class": pc(attack.key),
+        "onset": attack.onset,
+        "duration": attack.duration,
+        "offset": attack.offset,
+        "layer": attack.layer,
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class MelodicTransition:
+    """Mouvement réel vers la note suivante de la même ligne et fenêtre."""
+
+    next_attack: Attack
+    next_index: int
+    movement_semitones: int
+    onset_gap_ticks: int
+    gap_after_carrier_ticks: int
+    next_relative_pc: int
+    next_pitch_class: int
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "next_attack": _attack_dict(self.next_attack, self.next_index),
+            "next_key": self.next_attack.key,
+            "next_onset": self.next_attack.onset,
+            "next_layer": self.next_attack.layer,
+            "next_relative_pc": self.next_relative_pc,
+            "next_pitch_class": self.next_pitch_class,
+            "movement_semitones": self.movement_semitones,
+            "onset_gap_ticks": self.onset_gap_ticks,
+            "gap_after_carrier_ticks": self.gap_after_carrier_ticks,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class MelodicTension:
+    """Une note porteuse retenue, son fond, sa fenêtre et sa transition.
+
+    ``transition`` est ``MelodicTransition`` seulement si la note
+    immédiatement suivante de la ligne ordonnée a la même couche que la
+    porteuse et attaque dans la même fenêtre ; sinon il est ``None`` et
+    ``transition_status`` dit pourquoi (absente, hors fenêtre, autre
+    couche) — jamais une note plus lointaine substituée en silence.
+    """
+
+    background: MelodicBackground
+    window: tuple[int, int]
+    carrier: Attack
+    carrier_index: int
+    relative_pc: int
+    pitch_class: int
+    status: MelodicTensionStatus
+    labels: tuple[str, ...]
+    spelling_hypotheses: tuple[str, ...]
+    description: AlterationDescription
+    transition_status: MelodicTransitionStatus
+    transition: MelodicTransition | None = None
+
+    @property
+    def already_in_background(self) -> bool:
+        return self.status is MelodicTensionStatus.ALREADY_IN_BACKGROUND
+
+    @property
+    def is_melodic(self) -> bool:
+        return self.status is MelodicTensionStatus.MELODIC
+
+    @property
+    def next_attack(self) -> Attack | None:
+        return self.transition.next_attack if self.transition is not None else None
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "status": self.status.value,
+            "already_in_background": self.already_in_background,
+            "is_melodic": self.is_melodic,
+            "relative_pc": self.relative_pc,
+            "pitch_class": self.pitch_class,
+            "labels": list(self.labels),
+            "spelling_hypotheses": list(self.spelling_hypotheses),
+            "description": self.description.to_dict(),
+            "background": self.background.to_dict(),
+            "window": _window_dict(self.window),
+            "line": {
+                "layer": self.carrier.layer,
+                "carrier_index": self.carrier_index,
+            },
+            "carrier": _attack_dict(self.carrier, self.carrier_index),
+            "carrier_key": self.carrier.key,
+            "carrier_onset": self.carrier.onset,
+            "transition_status": self.transition_status.value,
+            "transition": (
+                self.transition.to_dict() if self.transition is not None else None
+            ),
+            "next_attack": (
+                _attack_dict(self.transition.next_attack, self.transition.next_index)
+                if self.transition is not None
+                else None
+            ),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class MelodicDominantReading:
+    """Tensions mélodiques d'une ligne face à un fond DOM7 stable explicite.
+
+    ``candidates`` conserve toutes les notes retenues (y compris celles déjà
+    dans le fond, marquées ``already_in_background``) ; ``tensions`` ne
+    contient que les tensions mélodiques distinctes du fond.
+    """
+
+    background: MelodicBackground
+    window: tuple[int, int]
+    line: tuple[Attack, ...]
+    candidates: tuple[MelodicTension, ...] = ()
+
+    @property
+    def tensions(self) -> tuple[MelodicTension, ...]:
+        return tuple(c for c in self.candidates if c.is_melodic)
+
+    @property
+    def already_in_background_tensions(self) -> tuple[MelodicTension, ...]:
+        return tuple(c for c in self.candidates if c.already_in_background)
+
+    @property
+    def has_melodic_tension(self) -> bool:
+        return bool(self.tensions)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "background": self.background.to_dict(),
+            "window": _window_dict(self.window),
+            "line": [
+                _attack_dict(attack, index)
+                for index, attack in enumerate(self.line)
+            ],
+            "candidate_count": len(self.candidates),
+            "candidates": [c.to_dict() for c in self.candidates],
+            "tensions": [t.to_dict() for t in self.tensions],
+            "already_in_background": [
+                t.to_dict() for t in self.already_in_background_tensions
+            ],
+            "has_melodic_tension": self.has_melodic_tension,
+        }
+
+
+def melodic_reading(
+    background: Lecture,
+    line: Iterable[Attack],
+    *,
+    window: tuple[int, int] | None = None,
+) -> MelodicDominantReading:
+    """Lit les tensions altérées portées par une ligne sur un fond DOM7 stable.
+
+    Le fond est la ``Lecture`` DOM7 explicite fournie : sa fondamentale fixe
+    les classes relatives, ses classes le statut ``already_in_background``,
+    et sa sonorité (``onset``/``span``) la fenêtre par défaut
+    ``[onset, onset + span)`` — ``window=(start, end)`` permet de l'imposer
+    (fenêtre ponctuelle ``start == end`` : seule une attaque à ``start``
+    est dedans). Une ``Lecture`` d'une autre qualité est refusée.
+
+    La ligne est ordonnée par ``(onset, key)`` de façon stable ; les index
+    cités sont ceux de cet ordre. Une attaque n'est retenue que si son
+    onset est dans la fenêtre, sa classe relative appartient à
+    ``{1, 3, 6, 8}`` et elle est une extension modélisée du gabarit DOM7
+    (``SPECS[Quality.DOM7].all_intervals``) ; toute autre note ne produit
+    aucune tension mélodique. La transition vise uniquement l'attaque
+    immédiatement suivante de la ligne ordonnée : même couche et onset
+    dans la fenêtre donnent le mouvement réel (demi-tons signés, écart
+    d'onsets et silence après la porteuse) ; absente, hors fenêtre ou
+    d'une autre couche, elle reste ``None`` avec son statut explicite —
+    aucune note plus lointaine n'est substituée.
+    """
+    if background.quality is not Quality.DOM7:
+        raise ValueError(
+            "fond stable requis : Lecture DOM7 explicite, "
+            f"pas {background.quality.value}"
+        )
+    root = pc(background.root)
+    sonority = background.sonority
+    if window is None:
+        win = (int(sonority.onset), int(sonority.onset) + int(sonority.span))
+    else:
+        win = (int(window[0]), int(window[1]))
+    if win[1] < win[0]:
+        raise ValueError(f"fenêtre invalide : {win}")
+
+    def in_window(onset: int) -> bool:
+        if win[1] > win[0]:
+            return win[0] <= onset < win[1]
+        return onset == win[0]
+
+    background_relative = tuple(
+        sorted({pc(p - root) for p in sonority.pitch_classes})
+    )
+    snapshot = MelodicBackground(
+        root=root,
+        quality=Quality.DOM7,
+        keys=tuple(sonority.keys),
+        pitch_classes=tuple(sonority.pitch_classes),
+        relative_pcs=background_relative,
+        onset=int(sonority.onset),
+        span=int(sonority.span),
+    )
+    allowed = set(SPECS[Quality.DOM7].all_intervals)
+    ordered = tuple(sorted(line, key=lambda a: (a.onset, a.key)))
+    candidates: list[MelodicTension] = []
+    for index, attack in enumerate(ordered):
+        if not in_window(attack.onset):
+            continue
+        relative = pc(attack.key - root)
+        if relative not in ALTERATIONS or relative not in allowed:
+            continue
+        transition: MelodicTransition | None = None
+        transition_status = MelodicTransitionStatus.ABSENT
+        if index + 1 < len(ordered):
+            following = ordered[index + 1]
+            if following.layer != attack.layer:
+                transition_status = MelodicTransitionStatus.DIFFERENT_LAYER
+            elif not in_window(following.onset):
+                transition_status = MelodicTransitionStatus.OUTSIDE_WINDOW
+            else:
+                transition_status = MelodicTransitionStatus.OBSERVED
+                transition = MelodicTransition(
+                    next_attack=following,
+                    next_index=index + 1,
+                    movement_semitones=following.key - attack.key,
+                    onset_gap_ticks=following.onset - attack.onset,
+                    gap_after_carrier_ticks=following.onset - attack.offset,
+                    next_relative_pc=pc(following.key - root),
+                    next_pitch_class=pc(following.key),
+                )
+        status = (
+            MelodicTensionStatus.ALREADY_IN_BACKGROUND
+            if relative in background_relative
+            else MelodicTensionStatus.MELODIC
+        )
+        candidates.append(
+            MelodicTension(
+                background=snapshot,
+                window=win,
+                carrier=attack,
+                carrier_index=index,
+                relative_pc=relative,
+                pitch_class=pc(attack.key),
+                status=status,
+                labels=ALTERATION_LABELS[relative],
+                spelling_hypotheses=ALTERATIONS[relative],
+                description=alteration_description(
+                    root, relative, sonority.pitch_classes
+                ),
+                transition_status=transition_status,
+                transition=transition,
+            )
+        )
+    return MelodicDominantReading(
+        background=snapshot,
+        window=win,
+        line=ordered,
+        candidates=tuple(candidates),
+    )
+
+
+def melodic_tensions(
+    background: Lecture,
+    line: Iterable[Attack],
+    *,
+    window: tuple[int, int] | None = None,
+) -> tuple[MelodicTension, ...]:
+    """Tensions mélodiques distinctes du fond (sans les ``already_in_background``)."""
+    return melodic_reading(background, line, window=window).tensions
+
+
 def _voicing_example_cases() -> list[dict[str, object]]:
     """Cas verticaux de démonstration, touches porteuses à l'appui.
 
@@ -734,6 +1070,93 @@ def _voicing_example_cases() -> list[dict[str, object]]:
     ]
 
 
+def _melodic_example_cases() -> list[dict[str, object]]:
+    """Cas mélodiques de démonstration sur fond DOM7 stable explicite.
+
+    - ``hr114_transcribed`` : fenêtre transcrite de HR-114
+      (``analysis/examples/altered-dominant-execution.md``) : fond la7
+      [45, 57, 61, 64, 67] stable 3840–5664, ligne ``track:0:channel:2``
+      69@3840, 70@4320 (♭9 mélodique), 69@4800 (suivante, −1 demi-ton,
+      silence de 67 ticks après la porteuse), 65@5280 ;
+    - les autres cas sont des gabarits construits sur une racine C pour
+      isoler le statut ``already_in_background`` et les transitions nulles
+      (absente, hors fenêtre, autre couche) ainsi que la note hors
+      ``{1, 3, 6, 8}`` sans tension.
+    """
+
+    def _background(
+        keys: tuple[int, ...], onset: int, span: int, root: int
+    ) -> Lecture:
+        return lire(
+            Sonority.from_keys(keys, onset=onset, span=span),
+            root=root,
+            quality=Quality.DOM7,
+        )
+
+    layer = "track:0:channel:2"
+    melody = "melody"
+    cases: list[tuple[str, Lecture, tuple[Attack, ...]]] = [
+        (
+            "hr114_transcribed",
+            _background((45, 57, 61, 64, 67), 3840, 1824, 9),
+            (
+                Attack(69, 3840, 413, layer=layer),
+                Attack(70, 4320, 413, layer=layer),
+                Attack(69, 4800, 413, layer=layer),
+                Attack(65, 5280, 413, layer=layer),
+            ),
+        ),
+        (
+            "already_in_background_constructed_root0",
+            _background((48, 49, 52, 58), 0, 960, 0),
+            (
+                Attack(49, 0, 480, layer=melody),
+                Attack(48, 480, 480, layer=melody),
+            ),
+        ),
+        (
+            "no_next_note_constructed_root0",
+            _background((48, 52, 55, 58), 0, 960, 0),
+            (
+                Attack(48, 0, 480, layer=melody),
+                Attack(49, 480, 480, layer=melody),
+            ),
+        ),
+        (
+            "outside_window_next_constructed_root0",
+            _background((48, 52, 55, 58), 0, 960, 0),
+            (
+                Attack(49, 480, 480, layer=melody),
+                Attack(48, 960, 480, layer=melody),
+            ),
+        ),
+        (
+            "different_layer_next_constructed_root0",
+            _background((48, 52, 55, 58), 0, 1920, 0),
+            (
+                Attack(49, 0, 480, layer=melody),
+                Attack(48, 480, 480, layer="other"),
+                Attack(47, 960, 480, layer=melody),
+            ),
+        ),
+        (
+            "non_altered_note_constructed_root0",
+            _background((48, 52, 55, 58), 0, 960, 0),
+            (
+                Attack(59, 0, 480, layer=melody),
+                Attack(48, 480, 480, layer=melody),
+            ),
+        ),
+    ]
+    return [
+        {
+            "name": name,
+            "reading": melodic_reading(background, line).to_dict(),
+        }
+        for name, background, line in cases
+    ]
+
+
 def example_report() -> dict[str, object]:
     """Rapport de démonstration : les quatre altérations et un conflit.
 
@@ -748,7 +1171,10 @@ def example_report() -> dict[str, object]:
 
     S'y ajoutent les cas verticaux ``voicing_cases`` (voir
     ``_voicing_example_cases``) : lectures DOM7 depuis des ``Sonority``,
-    touches MIDI porteuses citées, candidats compatibles conservés.
+    touches MIDI porteuses citées, candidats compatibles conservés, et les
+    cas mélodiques ``melodic_cases`` (voir ``_melodic_example_cases``) :
+    tensions portées par une ligne sur fond DOM7 stable explicite, avec
+    leur transition réelle ou ``None`` motivée.
     """
     cases = [
         ("flat_ninth", 0, (0, 1)),
@@ -764,6 +1190,7 @@ def example_report() -> dict[str, object]:
         ],
         "unknown_description": alteration_description(0, 2, (0, 2)).to_dict(),
         "voicing_cases": _voicing_example_cases(),
+        "melodic_cases": _melodic_example_cases(),
     }
 
 
@@ -788,11 +1215,19 @@ __all__ = [
     "AlteredCollectionReport",
     "DominantVoicingReading",
     "DominantVoicingReport",
+    "MelodicBackground",
+    "MelodicDominantReading",
+    "MelodicTension",
+    "MelodicTensionStatus",
+    "MelodicTransition",
+    "MelodicTransitionStatus",
     "VoicingTone",
     "VoicingToneKind",
     "alteration_description",
     "describe_collection",
     "example_report",
+    "melodic_reading",
+    "melodic_tensions",
     "reading_from_lecture",
     "readings_from_lectures",
     "readings_from_sonority",
