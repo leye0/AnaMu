@@ -1557,7 +1557,7 @@ def jazz_voicing_context(features):
     melodic = melodic_harmony(features, lines)
     melodic_limits = ['stable independent written key activity throughout the entire target note gate',
         'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
-        'at least three background pitch classes; root-at-bass chord candidates plus all four exact diminished readings',
+        'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
         'full scale coverage concerns only the covered target notes, not the work or a tonal center']
     result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
