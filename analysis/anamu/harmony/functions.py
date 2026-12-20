@@ -84,6 +84,33 @@ def describes_dominant(roman: RomanChord) -> bool:
     return False
 
 
+def is_secondary_dominant_to(roman: RomanChord, degree: int) -> bool:
+    """Dominante secondaire **déclarée** visant `degree` (ex. `V/ii` vise 2).
+
+    La marque secondaire doit être écrite dans le chiffrage (`secondary`) :
+    aucun accord ordinaire n'est promu dominant secondaire par inférence.
+    """
+    if not roman.secondary or not describes_dominant(roman):
+        return False
+    try:
+        return roman.function_degree == degree
+    except (KeyError, ValueError):
+        return roman.secondary.upper() == {1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI", 7: "VII"}.get(degree, "")
+
+
+def is_applied_dominant(roman: RomanChord) -> bool:
+    """V (ou V7) secondaire déclarée : degré 5 majeur/dominante, sans altération.
+
+    `vii°/x` reste une sensible secondaire, pas la `V/x` exigée ici.
+    """
+    return (
+        bool(roman.secondary)
+        and roman.degree == 5
+        and roman.alter == 0
+        and base_quality(roman.quality) is Quality.MAJ
+    )
+
+
 def is_neapolitan(roman: RomanChord) -> bool:
     return roman.is_neapolitan
 
@@ -130,6 +157,8 @@ __all__ = [
     "function_of",
     "is_augmented_sixth",
     "is_cadential_64",
+    "is_applied_dominant",
     "is_neapolitan",
+    "is_secondary_dominant_to",
     "predominant_candidates",
 ]
