@@ -14,7 +14,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | 04 | Transformation motivique bornée | Terminé | 100 % | 4.2 — Respecter des frontières déclarées dans un développement motivique | 2/2 tâches acceptées |
 | 05 | Répartition instrumentale explicite | Terminé | 100 % | 5.2 — Répartir les rôles en conservant la mélodie verrouillée | 2/2 tâches acceptées |
 | 06 | Rendu et retour analytique | Bloqué | — | 6.1 — Extraire le rendu utile du prototype vers le document courant | 0/2 tâches acceptées |
-| 07 | Mémoire sur corpus autorisé | En cours | 50 % | 7.2 — Retrouver puis réinstancier une solution abstraite | 1/2 tâches acceptées |
+| 07 | Mémoire sur corpus autorisé | Terminé | 100 % | 7.2 — Retrouver puis réinstancier une solution abstraite | 2/2 tâches acceptées |
 | 08 | Façade et adoption atomique | En cours | — | 8.1 — Exposer la façade Python sur les opérations réelles | 0/3 tâches acceptées |
 | 09 | Verticale de cocomposition réelle | Bloqué | — | — | 0/2 tâches acceptées |
 
