@@ -1,0 +1,25 @@
+name: AnaMu - M15 fragment axes
+on:
+  push:
+    branches: ['agent/motifs-fragment-axes']
+    paths: ['.github/workflows/m15-fragment-axes.yml','analysis/validation/m15_fragment_axes.py','analysis/anamu_analysis/fragment_lineage.py','analysis/anamu_analysis/fragment_rewrite_cores.py','analysis/anamu_analysis/score_entries.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    name: BWV ${{ matrix.piece }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        piece: ['846','851','855']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/m15_fragment_axes.py "${{ matrix.piece }}"
