@@ -574,27 +574,140 @@ def dominant_chain_candidates(rows):
                'positions':[p,a,b],'function':'candidate_not_certified'}
 
 
-def compare_blues_windows(a,b):
-    """Compare homologous written bars, not an asserted common composition."""
-    changed=[]
-    for i,(x,y) in enumerate(zip(a['bars'],b['bars'])):
-        def profile(bar):
-            start,end=bar['span_ticks']
-            return [{'relative_pc':r['relative_pc'],'quality':r['quality'],
-                     'degrees':r['degree_coordinates'],
-                     'relative_span':[(max(start,r['span_ticks'][0])-start)/(end-start),
-                                      (min(end,r['span_ticks'][1])-start)/(end-start)],
-                     'direction_indices':r['direction_indices']} for r in bar['chords']]
-        left,right=profile(x),profile(y)
-        signature=lambda rr:[(r['relative_pc'],r['quality'],r['degrees'],r['relative_span']) for r in rr]
-        if signature(left)!=signature(right):
-            changed.append({'bar':i+1,'first':left,'second':right})
-    return {'kind':'blues_grid_variant_comparison','target_pc':b['tonic_pc'],
-            'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
-            'first_measure_indices':a['measure_indices'],'second_measure_indices':b['measure_indices'],
-            'tonic_displacement_pc':(b['tonic_pc']-a['tonic_pc'])%12,
-            'changed_bars':changed,'unchanged_bar_count':12-len(changed),
-            'same_compositional_intent':'not_established'}
+def _pairing_declaration(pairing, declared):
+    """Effective pairing status, stated instead of assumed.
+
+    ``pairing`` is a caller declaration distinguishing an adjacent
+    same-work recurrence (``adjacent_same_work``), two independently
+    sourced versions of one grid explicitly paired by the caller
+    (``independent_paired_versions`` with a ``pairing_id``/``basis``),
+    or an exact per-mode window pairing supplied directly
+    (``declared_pairing``).  Anything else abstains explicitly:
+    windows are never matched by title, transpose, or the engine.
+    """
+    if isinstance(pairing, dict):
+        mode = pairing.get('pairing_mode')
+    elif pairing is None:
+        mode = None
+    else:
+        mode = pairing
+    if mode in ('adjacent_same_work', 'independent_paired_versions', 'declared_pairing'):
+        return {'status': 'declared_pairing', 'pairing_mode': mode,
+                'pairing_id': (pairing.get('pairing_id') if isinstance(pairing, dict) else None),
+                'basis': (pairing.get('basis') if isinstance(pairing, dict) else None)}
+    if declared:
+        return {'status': 'declared_pairing', 'pairing_mode': 'declared_pairing',
+                'pairing_id': (pairing.get('pairing_id') if isinstance(pairing, dict) else None),
+                'basis': (pairing.get('basis') if isinstance(pairing, dict) else None)}
+    return {'status': 'not_declared', 'pairing_mode': mode,
+            'identity_basis': 'not_established'}
+
+
+def _bar_profile(bar):
+    start, end = bar['span_ticks']
+    return [{'relative_pc': r['relative_pc'], 'quality': r['quality'],
+             'degrees': r['degree_coordinates'],
+             'relative_span': [(max(start, r['span_ticks'][0]) - start) / (end - start),
+                               (min(end, r['span_ticks'][1]) - start) / (end - start)],
+             'direction_indices': r['direction_indices']} for r in bar['chords']]
+
+
+def _bar_signature(profile):
+    return [(r['relative_pc'], r['quality'], r['degrees'], r['relative_span'])
+            for r in profile]
+
+
+def _classify_bar_pair(left, right):
+    """Classify one homologous bar pair; the three contracts stay separate."""
+    same_rhythm = _bar_signature(left) == _bar_signature(right)
+    anchor = [(r['relative_pc'], r['quality'], r['degrees']) for r in left]
+    anchor_r = [(r['relative_pc'], r['quality'], r['degrees']) for r in right]
+    if same_rhythm and anchor == anchor_r:
+        return ('unchanged', 'identical_relative_pc_quality_degrees_and_relative_spans')
+    if anchor == anchor_r:
+        return ('transformed_harmonic_rhythm_only',
+                'same_relative_pc_quality_degrees_different_relative_spans')
+    if len(left) == len(right) and all(
+            a['relative_span'] == b['relative_span'] for a, b in zip(left, right)) \
+            and any(a['relative_pc'] != b['relative_pc'] or a['quality'] != b['quality']
+                    for a, b in zip(left, right)):
+        return ('transformed_root_or_quality',
+                'same_relative_spans_different_relative_pc_or_quality')
+    return ('transformed_root_or_quality',
+            'different_relative_pc_quality_or_degree_structure')
+
+
+def compare_blues_windows(a, b, pairing=None, transpose_mode=None, declared_pairing=None):
+    """Compare homologous written bars, not an asserted common composition.
+
+    Adjacent same-work calls keep the historical ``span_ticks``/counts
+    contract.  The pairing is a declared, revisable input: two
+    independent versions explicitly paired by the caller, with an
+    explicit relative transposition (``transpose_mode='relative_to_first``
+    by default, or ``None`` for absolute pitch-space comparison), are
+    compared mode by mode -- 12-bar with 12-bar, 8-bar with 8-bar --
+    while the common compositional intent stays ``not_established``.
+    A missing bar on either side yields a named partial comparison
+    (``partial_missing_bar``) rather than an assumed identity.
+    """
+    a_bars, b_bars = a['bars'], b['bars']
+    a_mode, b_mode = a.get('kind'), b.get('kind')
+    if transpose_mode is None:
+        transpose_mode = 'relative_to_first'
+    n_a, n_b = len(a_bars), len(b_bars)
+    n = max(n_a, n_b)
+    pairing_state = _pairing_declaration(pairing, declared_pairing is not None)
+    missing = []
+    classifications = []
+    changed = []
+    for i in range(n):
+        left = _bar_profile(a_bars[i]) if i < n_a else None
+        right = _bar_profile(b_bars[i]) if i < n_b else None
+        row = {'bar': i + 1, 'first_present': left is not None,
+               'second_present': right is not None, 'first': left, 'second': right}
+        if left is None or right is None:
+            if left is None:
+                missing.append({'bar': i + 1, 'missing_side': 'first',
+                                'missing_measure_index': (a['measure_indices'][i]
+                                    if i < len(a.get('measure_indices', [])) else None)})
+            if right is None:
+                missing.append({'bar': i + 1, 'missing_side': 'second',
+                                'missing_measure_index': (b['measure_indices'][i]
+                                    if i < len(b.get('measure_indices', [])) else None)})
+            row['classification'] = 'partial_missing_bar'
+            row['classification_basis'] = 'missing_bar_on_one_side'
+            classifications.append(row)
+            changed.append(row)
+            continue
+        cls, basis = _classify_bar_pair(left, right)
+        row['classification'] = cls
+        row['classification_basis'] = basis
+        classifications.append(row)
+        if _bar_signature(left) != _bar_signature(right):
+            changed.append(row)
+    by_mode = {}
+    for mode in ('twelve_bar_blues_backbone_candidate',
+                 'eight_bar_blues_backbone_candidate'):
+        by_mode[mode] = (mode == a_mode and mode == b_mode)
+    unchanged = sum(1 for c in classifications if c['classification'] == 'unchanged')
+    return {'kind': 'blues_grid_variant_comparison', 'target_pc': b['tonic_pc'],
+            'span_ticks': [a['span_ticks'][0], b['span_ticks'][1]],
+            'first_measure_indices': a['measure_indices'],
+            'second_measure_indices': b['measure_indices'],
+            'tonic_displacement_pc': (b['tonic_pc'] - a['tonic_pc']) % 12,
+            'changed_bars': changed, 'unchanged_bar_count': unchanged,
+            'first_window_kind': a_mode, 'second_window_kind': b_mode,
+            'paired_windows': bool(by_mode.get(a_mode) and by_mode.get(b_mode)),
+            'window_modes': dict(by_mode),
+            'bar_classifications': classifications,
+            'counts': dict(Counter(c['classification'] for c in classifications)),
+            'missing_bars': missing,
+            'comparison_scope': ('partial_missing_bar' if missing else 'complete'),
+            'comparison_complete': not missing,
+            'expanded_measure_count': n,
+            'transpose_mode': transpose_mode,
+            'pairing': pairing_state,
+            'same_compositional_intent': 'not_established'}
 
 
 def _boundary_tick(value):
@@ -687,7 +800,7 @@ def formal_boundary_alignment(span_ticks, boundaries):
             'at_end': at_end, 'inside_ticks': inside}
 
 
-def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=()):
+def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=(),paired_windows=None):
     result=[]
     boundaries=declared_formal_boundaries(score,formal_boundaries)
     lookup={s['direction_index']:s for s in symbols}
@@ -832,8 +945,42 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_bo
     for a in blues:
         for b in blues:
             if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
-                result.append(dict(compare_blues_windows(a,b),part=a['part'],staff=a['staff'],
-                                   source=source))
+                result.append(dict(compare_blues_windows(
+                    a,b,pairing={'pairing_mode':'adjacent_same_work'}),
+                    part=a['part'],staff=a['staff'],source=source))
+    # Independent sources never enter a same-work context: their pairing is
+    # a declared, revisable caller input (``paired_windows``), never a
+    # title, transpose or engine match.  Each pair is consumed once; a
+    # missing bar on either side yields a named partial comparison.
+    if paired_windows:
+        seen_pairs=set()
+        for pair in paired_windows:
+            if not isinstance(pair,dict):continue
+            key=(pair.get('pairing_id'),pair.get('first'),pair.get('second'))
+            if key in seen_pairs:continue
+            seen_pairs.add(key)
+            wa=next((r for r in result if r['kind']==pair.get('first') and
+                     r.get('measure_indices')==pair.get('first_measure_indices')),None)
+            wb=next((r for r in result if r['kind']==pair.get('second') and
+                     r.get('measure_indices')==pair.get('second_measure_indices')),None)
+            if wa is None or wb is None:
+                result.append({'kind':'independent_paired_version_comparison',
+                    'pairing':_pairing_declaration(pair,True),
+                    'pairing_id':pair.get('pairing_id'),
+                    'basis':pair.get('basis'),
+                    'first_window':pair.get('first'),
+                    'second_window':pair.get('second'),
+                    'status':'abstained_window_not_found',
+                    'comparison_scope':'partial_missing_bar',
+                    'comparison_complete':False,
+                    'expanded_measure_count':None,
+                    'same_compositional_intent':'not_established',
+                    'part':None,'staff':None,'source':source})
+                continue
+            result.append(dict(compare_blues_windows(
+                wa,wb,pairing=pair,transpose_mode=pair.get('transpose_mode')),
+                pairing_id=pair.get('pairing_id'),basis=pair.get('basis'),
+                part=None,staff=None,source=source))
     return result
 
 
@@ -909,7 +1056,16 @@ def summarize_jazz_idioms(rows):
                            'blue_note_intonation_verdict':'not_established'})}
         if r['kind']=='blues_grid_variant_comparison':
             return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
-                    'second_measure_indices','unchanged_bar_count','changed_bars')}
+                    'second_measure_indices','unchanged_bar_count','changed_bars')} | {
+                    'tonic_displacement_pc':r.get('tonic_displacement_pc'),
+                    'bar_classifications':r.get('bar_classifications',[]),
+                    'counts':r.get('counts',{}),
+                    'missing_bars':r.get('missing_bars',[]),
+                    'comparison_scope':r.get('comparison_scope','complete'),
+                    'comparison_complete':r.get('comparison_complete',True),
+                    'pairing':r.get('pairing',{'status':'not_declared','pairing_mode':None,
+                        'identity_basis':'not_established'}),
+                    'same_compositional_intent':r.get('same_compositional_intent','not_established')}
         witnesses=r.get('route_witnesses') or []
         return {k:r[k] for k in ('kind','target_pc','dominant_route','span_ticks')} | {
             'dominant_route_name':r.get('dominant_route_name'),
