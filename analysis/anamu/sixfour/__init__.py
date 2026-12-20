@@ -30,9 +30,11 @@ from .events import FigureGroup, NoteEvent, SliceRecord, build_slices, group_fig
 from .example import CaseReport, WalkthroughReport, main, render, walkthrough
 from .figures import (
     BassGroup,
+    FigureJudge,
     FigureVerdict,
     SixFourFigure,
     Slice,
+    SpellingStatus,
     TriadFacts,
     TriadQuality,
     exact_six_four,
@@ -75,6 +77,7 @@ __all__ = [
     "BassTrace",
     "CaseReport",
     "FigureGroup",
+    "FigureJudge",
     "FigureKind",
     "FigureReading",
     "FigureVerdict",
@@ -89,7 +92,7 @@ __all__ = [
     "ResolutionReport",
     "SixFourFigure",
     "Slice",
-    "SliceRecord",
+    "SpellingStatus",    "SliceRecord",
     "SpellingConvention",
     "TriadFacts",
     "TriadQuality",

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Iterable, Sequence
 
-from .figures import SixFourFigure, Slice, exact_six_four
+from .figures import FigureJudge, SixFourFigure, Slice, exact_six_four
 from .pitch import Pitch
 
 __all__ = [
@@ -66,7 +66,12 @@ def note_event(
 
 @dataclass(frozen=True, slots=True)
 class SliceRecord:
-    """Tranche datée : actives, réattaques, tenues, position de grille."""
+    """Tranche datée : actives, réattaques, tenues, position de grille.
+
+    ``judge`` dit comment ``figure`` juge la tranche (``sounding`` pour les
+    témoins MIDI à graphie convention, ``written`` historique sinon) ; le
+    statut de graphie est porté par la ``Slice`` embarquée.
+    """
 
     onset: Fraction
     pitches: tuple[Pitch, ...]
@@ -76,10 +81,11 @@ class SliceRecord:
     grid: Fraction
     event_ids: tuple[str, ...]
     slice: Slice
+    judge: FigureJudge = "written"
 
     @property
     def figure(self) -> SixFourFigure | None:
-        verdict = exact_six_four(self.slice)
+        verdict = exact_six_four(self.slice, judge=self.judge)
         return verdict.figure if verdict.is_exact else None
 
     def as_dict(self) -> dict:
