@@ -56,7 +56,12 @@ from anamu.diminished.resolution import (
     reinterpret_path,
     resolve_leading_tone,
 )
-from anamu.diminished.satb import ResolutionSatb, realize_resolution
+from anamu.diminished.satb import (
+    DeferredResolutionSatb,
+    ResolutionSatb,
+    realize_deferred_resolution,
+    realize_resolution,
+)
 from anamu.diminished.spellings import (
     DiminishedSpelling,
     SpelledNote,
@@ -76,6 +81,7 @@ __all__ = [
     "CommonToneReport",
     "ContextualCandidate",
     "ContextualComparison",
+    "DeferredResolutionSatb",
     "DiminishedCollection",
     "DiminishedReading",
     "DiminishedSpelling",
@@ -111,6 +117,7 @@ __all__ = [
     "passing_paths",
     "readings",
     "readings_from_keys",
+    "realize_deferred_resolution",
     "realize_resolution",
     "reinterpret_path",
     "reinterpretation_routes",
