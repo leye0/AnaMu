@@ -36,6 +36,10 @@ def run_jht():
             'target_pc':row.get('target_pc',row.get('tonic_pc')),
             'measure_indices':row.get('measure_indices'),
             'ninth_routes':row.get('ninth_bar_routes'),
+            'dominant_bar_routes':row.get('dominant_bar_routes'),
+            'dominant_bar_route_witnesses':row.get('dominant_bar_route_witnesses'),
+            'ending_dominant_route':row.get('ending_dominant_route'),
+            'ending_dominant_route_witness':row.get('ending_dominant_route_witness'),
             'repeat_target_pc':(row.get('conditional_repeat_target') or {}).get('root_pc'),
             'annotated_turnaround':e.get('turnaround'),'tail_length':row.get('tail_length')}
     for e in data:
