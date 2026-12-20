@@ -28,9 +28,11 @@ from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
     function_of,
+    is_applied_dominant,
     is_augmented_sixth,
     is_cadential_64,
     is_neapolitan,
+    is_secondary_dominant_to,
 )
 from anamu.harmony.pitch import Key
 
@@ -74,6 +76,10 @@ NOTE_AUG6_RESOLUTION = "sixte augmentée : résolution caractéristique b6→5 e
 NOTE_CADENTIAL_64 = "accord d'attente : 6/4 cadentiel résolvant 6→5 et 4→3 sur V"
 NOTE_HALF_OPEN = "demi-cadence : suite ouverte sur V"
 NOTE_MELODY_TO_CHECK = "qualité de la cadence selon la voix supérieure : voir voices"
+NOTE_NESTED_MINOR = (
+    "préparation imbriquée mineure : V/ii déclaré vise le ii°/iiø du mineur ; "
+    "lecture littérale ii°/iiø–V–i conservée, conduite et présence de la sensible non jugées ici"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +125,39 @@ class Cadence:
 
 
 @dataclass(frozen=True, slots=True)
+class NestedPreparation:
+    """Préparation imbriquée : dominante secondaire déclarée `V/ii` → `ii` → …
+
+    Exposée uniquement lorsque la suite terminale est déjà classée
+    `ii–V–I` (littérale ou substituée) et que l'accord qui la précède
+    immédiatement est écrit `V/<cible>` visant ce `ii`. Aucune inférence :
+    sans marque secondaire dans le chiffrage, `nested_preparation` reste
+    `None` dans l'analyse.
+    """
+
+    applied: RomanChord
+    target_ii: RomanChord
+    applied_index: int
+    target_index: int
+    label: str
+    inner_sequence: SequenceKind
+    inner_sequence_label: str
+    notes: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "applied": self.applied.label(),
+            "target": self.target_ii.label(),
+            "applied_index": self.applied_index,
+            "target_index": self.target_index,
+            "label": self.label,
+            "inner_sequence": self.inner_sequence.value,
+            "inner_sequence_label": self.inner_sequence_label,
+            "notes": list(self.notes),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class ProgressionAnalysis:
     key: Key
     chords: tuple[RomanChord, ...]
@@ -127,6 +166,7 @@ class ProgressionAnalysis:
     sequence: SequenceKind
     sequence_label: str
     notes: tuple[str, ...]
+    nested_preparation: NestedPreparation | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -137,6 +177,9 @@ class ProgressionAnalysis:
             "sequence": self.sequence.value,
             "sequence_label": self.sequence_label,
             "notes": list(self.notes),
+            "nested_preparation": (
+                self.nested_preparation.to_dict() if self.nested_preparation is not None else None
+            ),
         }
 
 
@@ -371,6 +414,39 @@ def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str,
     return SequenceKind.SUBSTITUTED, label, tuple(notes)
 
 
+def _nested_preparation(
+    chords: Sequence[RomanChord], sequence: SequenceKind, sequence_label: str
+) -> NestedPreparation | None:
+    """`V/ii -> ii` immédiatement avant la séquence terminale `ii–V–I`.
+
+    Réutilise **telle quelle** la classification de `_terminal_sequence`
+    (littérale `ii7`/`iiø7` incluse, substitutions comprises) : aucune
+    règle parallèle. L'accord appliqué doit être écrit `V/ii` (ou `V7/ii`)
+    dans le chiffrage ; un `vii°/ii` ou un `V` ordinaire n'est jamais promu.
+    """
+    if sequence is SequenceKind.NONE or len(chords) < 4:
+        return None
+    ii_index = len(chords) - 3
+    applied_index = ii_index - 1
+    applied, ii = chords[applied_index], chords[ii_index]
+    if ii.degree != 2 or not is_applied_dominant(applied) or not is_secondary_dominant_to(applied, 2):
+        return None
+    label = f"{applied.label()}-{ii.label()}"
+    notes: list[str] = [
+        f"préparation imbriquée : {label} (dominante secondaire déclarée, non inférée)"
+    ]
+    return NestedPreparation(
+        applied=applied,
+        target_ii=ii,
+        applied_index=applied_index,
+        target_index=ii_index,
+        label=label,
+        inner_sequence=sequence,
+        inner_sequence_label=sequence_label,
+        notes=tuple(notes),
+    )
+
+
 def analyze(key: Key, items: Iterable[RomanChord | str]) -> ProgressionAnalysis:
     """Analyse fonctionnelle d'une suite de chiffrages dans une tonalité."""
     chords = tuple(_as_roman(item, key) for item in items)
@@ -384,6 +460,11 @@ def analyze(key: Key, items: Iterable[RomanChord | str]) -> ProgressionAnalysis:
         cadence for index in range(1, len(chords)) if (cadence := cadence_at(chords, index)) is not None
     )
     sequence, sequence_label, notes = _terminal_sequence(chords)
+    nested = _nested_preparation(chords, sequence, sequence_label)
+    if nested is not None:
+        notes = notes + nested.notes
+        if key.mode == "minor":
+            notes = notes + (NOTE_NESTED_MINOR,)
 
     # signalement global : dominante(s) non préparée(s)
     unprepared = [m.label for m in motions if m.kind is MotionKind.TONIC_TO_DOMINANT]
@@ -398,6 +479,7 @@ def analyze(key: Key, items: Iterable[RomanChord | str]) -> ProgressionAnalysis:
         sequence=sequence,
         sequence_label=sequence_label,
         notes=notes,
+        nested_preparation=nested,
     )
 
 
@@ -509,9 +591,12 @@ __all__ = [
     "CadenceKind",
     "Motion",
     "MotionKind",
+    "NestedPreparation",
     "NOTE_AUG6_RESOLUTION",
     "NOTE_CADENTIAL_64",
+    "NOTE_HALF_OPEN",
     "NOTE_MELODY_TO_CHECK",
+    "NOTE_NESTED_MINOR",
     "NOTE_NEAPOLITAN_DOUBLING",
     "NOTE_SUBSTITUTION",
     "NOTE_UNPREPARED_V",
