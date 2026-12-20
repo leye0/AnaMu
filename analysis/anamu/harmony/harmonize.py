@@ -24,13 +24,19 @@ from anamu.harmony.voices import VoiceCheck, Voicing, check_voice_leading, voici
 
 @dataclass(frozen=True, slots=True)
 class Harmonization:
-    """Candidat d'harmonisation : chiffrages + réalisations SATB + contrôles."""
+    """Candidat d'harmonisation : chiffrages + réalisations SATB + contrôles.
+
+    `origin` déclare le producteur de la proposition (par défaut vide pour
+    les constructions anciennes) ; il ne change ni les voicings ni les
+    contrôles, il rend la provenance lisible par les couches documentaires.
+    """
 
     key: Key
     romans: tuple[RomanChord, ...]
     voicings: tuple[Voicing, ...]
     checks: tuple[VoiceCheck, ...]
     analysis: ProgressionAnalysis
+    origin: str = ""
 
     @property
     def ok(self) -> bool:
@@ -43,6 +49,7 @@ class Harmonization:
             "voicings": [voicing.to_dict() for voicing in self.voicings],
             "checks": [check.to_dict() for check in self.checks],
             "analysis": self.analysis.to_dict(),
+            "origin": self.origin,
         }
 
 
@@ -52,6 +59,7 @@ def harmonize_soprano(
     items: Sequence[RomanChord | str],
     *,
     limit: int = 16,
+    origin: str = "",
 ) -> tuple[Harmonization, ...]:
     """Harmonise `melody` (voix supérieure verrouillée) sur la suite `items`.
 
@@ -59,6 +67,7 @@ def harmonize_soprano(
     figurer à la voix supérieure de l'accord correspondant. Retourne les
     candidats sans violation dure, ordre stable ; **tuple vide** si aucune
     réalisation n'existe — jamais un résultat partiel présenté comme complet.
+    `origin` est reporté tel quel sur chaque candidat (provenance déclarée).
     """
     romans = tuple(item if isinstance(item, RomanChord) else parse_roman(item, key) for item in items)
     pitches = tuple(int(p) for p in melody)
@@ -87,6 +96,7 @@ def harmonize_soprano(
                     voicings=chain,
                     checks=checks,
                     analysis=analyze(key, romans),
+                    origin=origin,
                 )
             )
             return
@@ -149,7 +159,15 @@ def cadence_proposals(
             romans: list[RomanChord] = [parse_roman(text, key) for text in pattern]
         except ValueError:  # pragma: no cover - patrons toujours valides
             continue
-        results.extend(harmonize_soprano(key, pitches, romans, limit=limit))
+        results.extend(
+            harmonize_soprano(
+                key,
+                pitches,
+                romans,
+                limit=limit,
+                origin=f"cadence_proposals:{'-'.join(pattern)}",
+            )
+        )
     return tuple(results)
 
 
