@@ -382,3 +382,9 @@ __all__ = [
     "outcome_to_run_result",
     "register_reference_operations",
 ]
+
+
+def demo_registry() -> OperationRegistry:
+    registry = OperationRegistry()
+    register_reference_operations(registry)
+    return registry

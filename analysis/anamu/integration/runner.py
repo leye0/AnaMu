@@ -35,7 +35,7 @@ from anamu.application.model import (
 )
 from anamu.application.store import InMemoryStore, Store
 from anamu.integration.adaptateurs import import_legacy
-from anamu.integration.operations import register_reference_operations
+from anamu.examples.integration_ops import register_reference_operations
 from anamu.integration.parcours import ParcoursVertical
 from anamu.integration.ports import OperationRegistry
 from anamu.integration.preuves import (

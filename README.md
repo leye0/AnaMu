@@ -4,7 +4,7 @@
 
 Le moteur historique et les apports utiles des branches sont réunis dans cette base. Le [suivi courant](AVANCEMENT.md) décrit les neuf chantiers et leurs lacunes ; le [suivi historique](analysis/progress/HISTORIQUE.md) conserve les acquis par domaine. Le [bilan de reprise](analysis/recovery/README.md) donne les composants récupérés et les parcours réellement exécutés.
 
-Installation : créer un environnement avec `python -m venv .venv`, puis installer avec `.venv/bin/python -m pip install -e "./analysis[audio]"`. La CLI principale reste `anamu-analyze`. Le prototype alternatif est accessible par `anamu-prototype` ; il ne remplace pas le moteur historique. Les contrats applicatifs sont importables en Python ; aucun serveur HTTP complet n’est annoncé.
+Installation : créer un environnement avec `python -m venv .venv`, puis installer avec `.venv/bin/python -m pip install -e "./analysis[audio]"`. La CLI principale reste `anamu-analyze`. Le prototype alternatif est conservé dans le tag `archive/consolidation-20261220` ; il n’est plus installé dans le produit actif. Les contrats applicatifs sont importables en Python ; aucun serveur HTTP complet n’est annoncé.
 
 
 AnaMu rassemble les connaissances de programmes universitaires de composition pour développer des compétences d'analyse musicale et comprendre comment employer ces connaissances en composition. Les programmes et cours servent de sources; leurs crédits ne sont pas un parcours étudiant à reproduire.

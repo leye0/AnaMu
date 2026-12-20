@@ -7,6 +7,12 @@ AnaMu construit une **base unifiée de connaissances** issues des **programmes u
 Lire [AVANCEMENT.md](AVANCEMENT.md) et le [bilan de reprise](analysis/recovery/README.md) avant de choisir une tâche. Les acquis D01–D13 sont dans [analysis/progress/HISTORIQUE.md](analysis/progress/HISTORIQUE.md) ; la collision de casse entre deux suivis racine a été supprimée. Réutiliser le moteur historique, les opérateurs récupérés, les contrats applicatifs et le stockage. Ne pas relancer une architecture générale, reconstruire le projet depuis un répertoire vide ni considérer les chantiers partiels comme inexistants. Les démonstrateurs explicitement marqués placeholders ne prouvent pas une opération musicale réelle.
 
 
+## Branches et PR : livraison rapide vers main
+
+Une tâche correspond à un changement cohérent et court. L’agent commit dans son worktree dédié ; l’orchestrateur ouvre la PR et demande sa fusion immédiatement après les contrôles requis. La tâche n’est acceptée qu’après vérification du commit livré dans `origin/main`. Les PR en attente de contrôle restent suivies et sont retentées ; aucune branche longue ou PR oubliée. Aucun push forcé, contournement de protection ou marqueur de saut de CI.
+
+Le plan courant est `analysis/planning/WORK_PLAN.json`. Il définit une itération, pas la clôture de tous les objectifs musicaux. Les tâches dépendantes attendent une livraison intégrée et acceptée. Les archives et les démonstrateurs ne sont ni des nouvelles consignes ni des capacités de production.
+
 ## Mission et organisation
 
 Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune, bidirectionnelle, capable d'analyser, composer, critiquer, corriger et transformer la musique. Les cours obligatoires, optionnels et voisins pertinents restent dans le périmètre. La décision du 14 décembre 2026 est fixée dans [goal.md](goal.md) ; [architecture.md](architecture.md) et [AVANCEMENT.md](AVANCEMENT.md) guident les livraisons parallèles.

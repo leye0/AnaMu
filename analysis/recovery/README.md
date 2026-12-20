@@ -12,7 +12,7 @@ Le suivi courant est [AVANCEMENT.md](../../AVANCEMENT.md). Les acquis historique
 | A07 et A08 | Fusion de `agent/architecture-a08-microtonal`, incluant les deux branches A07. Attributs datés, transpositions, grilles locales, notation non mesurée, coordonnées microtonales, pitch bends et parcours intégrés. Le conflit du lecteur MusicXML a été résolu en conservant les dates de clefs de main. | Les parcours microtonaux sur projections ne prouvent pas une performance microtonale native. Le parcours audio direct initialement bloqué a également été exécuté sur le MP3 pédagogique existant, avec FFmpeg/FFprobe. |
 | Agrégat `architecte/architecture`, 98 modules | Opérateurs purs, objets applicatifs et stockage récupérés sous `analysis/anamu/`, dans le package installable existant. Pas de remplacement du moteur historique. | Plusieurs représentations `Pitch`, `Key` et `Chord` restent distinctes ; faire converger les contrats sans supprimer leurs différences sémantiques. Aucun serveur HTTP complet. |
 | H13, commit `590c36ca` | Notes-guides et résolutions récupérées dans `anamu.harmony.guides`. | Classes de hauteur et cibles déclarées ; pas de graphie ou de fonction tonale certifiée à partir des seules notes. |
-| Prototype `chantier/01-impl-mentation-principale` | Les 42 modules sont conservés, ainsi que le travail d’identité/provenance retrouvé dans le stash sous `analysis/anamu_pipeline/`. Le namespace et la CLI `anamu-prototype` les isolent du moteur et des contrats récents. Les pyc ne sont pas repris. | Prototype alternatif : son analyse MIR, sa génération et ses modèles ne deviennent pas automatiquement les conventions communes du projet. |
+| Prototype `chantier/01-impl-mentation-principale` | Les sources et le travail d’identité/provenance du stash sont conservés dans le tag d’archive, hors du package actif. Les composants utiles seront extraits explicitement par C06, sans restaurer le pipeline parallèle. | Prototype alternatif : son analyse MIR, sa génération et ses modèles ne deviennent pas automatiquement les conventions communes du projet. |
 | Opérations non committées et confrontation tonale | `anamu.application.operations`, `reference_ops` et `anamu.tonal.confrontation` récupérés avec provenance. | Les opérations de référence restent des démonstrateurs mécaniques, pas une intelligence musicale générale. |
 | Pont d’intégration | `anamu_analysis.application_bridge` réutilise le lecteur et l’analyseur historiques pour alimenter les documents applicatifs, SQLite et les lectures de sonorités récupérées. | Aucune voix n’est inférée du canal ; durées inconnues exclues explicitement ; pas de réanalyse automatique d’un document modifié. |
 
@@ -23,10 +23,9 @@ Installation depuis la racine :
 ```bash
 python -m pip install -e './analysis[audio]'
 anamu-analyze --help
-anamu-prototype --help
 ```
 
-L’extra `prototype` ajoute les dépendances facultatives du pipeline alternatif. Ses parcours MIDI, synthèse simple et WAV ont été exécutés avec l’extra audio. Les corpus restent des entrées en lecture seule. Les sorties des parcours doivent aller dans une destination choisie ou `analysis/.cache/`, jamais écraser une entrée.
+Les parcours du prototype ont été exécutés avant son archivage ; il n’est plus installé par défaut. Les corpus restent des entrées en lecture seule. Les sorties des parcours doivent aller dans une destination choisie ou `analysis/.cache/`, jamais écraser une entrée.
 
 ## Vérifications effectivement exécutées
 
@@ -45,19 +44,16 @@ Les traces détaillées sont dans [VALIDATION.json](VALIDATION.json). Les parcou
 
 Les modules récupérés ont été analysés syntaxiquement et importés sans erreur, puis réinspectés après les corrections d’intégration. Une importation réussie ne prouve pas la justesse de tous les algorithmes.
 
-## Ce qui est conservé sans être réactivé
+## Archives hors du parcours actif
 
-- Les anciens modules contrapuntiques, rythmiques et motiviques déjà intégrés ne sont pas remplacés par leurs versions de branches plus anciennes. La comparaison a retrouvé les contenus de code de 36 anciennes branches dans l’historique de main, et les raccordements de sept autres dans le code actuel. Les huit variantes de registre de concepts inspectées ne contiennent aucun ID absent du registre actuel.
-- Les variantes de planning et d’architecture sont conservées en [patchs compressés](documentary-variants/README.md), avec leurs commits d’origine. Elles ne constituent pas de nouvelles consignes à suivre ni une invitation à recréer les neuf chantiers.
-- Les anciens bilans récupérés sous [previous-deliveries/](previous-deliveries/) sont des archives datées. Leurs pourcentages, tests revendiqués et anciens chemins ne font pas foi pour le suivi courant.
-- L’expérience PIAST du 8 novembre est conservée dans `retired-piast.patch.gz` et son historique. Elle concluait à ne pas promouvoir le modèle testé ; le volet émotion avait été retiré du périmètre. Elle n’est pas réintroduite comme dépendance du moteur.
-- La modification non committée de `RevisionCommand` et `PatchOp` qui rendait mutables leurs structures gelées est préservée dans `preserved-model-change.patch.gz`, sans être appliquée. Les objets immuables et leurs sérialisations existantes sont conservés.
-- Les suites de tests originales, les historiques des prototypes et les anciens fichiers de pilotage restent récupérables dans Git et dans la sauvegarde autonome faite avant nettoyage. Aucun corpus, cours ni support pédagogique n’a été remplacé par la consolidation.
+Les anciens plans, patchs documentaires, recherches retirées, inventaires de récupération et prototype parallèle ne sont plus dans l’arbre courant ni dans le package installé. Ils restent dans le tag Git `archive/consolidation-20261220`, dans les historiques sources et dans les sauvegardes locales ; aucun travail n’est perdu.
 
-Après le portage contrôlé, les références sources sont reliées à l’historique de main par une fusion de préservation utilisant l’arbre consolidé. Cette opération conserve tous leurs commits sans recopier en racine les anciens arbres ni rétablir leurs fichiers obsolètes. Elle ne doit pas être interprétée comme une validation automatique de tous les comportements présents dans ces anciens commits.
+Pour consulter un fichier archivé : `git show archive/consolidation-20261220:chemin/du/fichier`. Le chantier C06 vise une extraction ciblée du rendu utile ; il ne doit pas réinstaller l’ancien pipeline, son modèle Score, son MIR ou sa génération Markov.
 
-## Reprise du développement
+Les opérations de démonstration sont dans `anamu.examples` et doivent être enregistrées explicitement pour un exemple. Les deux fabriques de registre de production sont vides par défaut : aucune opération factice n’est présentée comme une capacité réelle.
 
-Les neuf chantiers ont des apports existants et des compléments réels ; aucun n’est déclaré globalement terminé par le seul succès des exemples. Le suivi courant énumère les lacunes : convergence des représentations, raisonnement coopératif réellement musical, façade et transport applicatif, usages compositionnels intégrés, prosodie et orchestration, production sonore et empirique.
+## Plan et reprise
 
-L’utilisateur peut employer « Recommencer la prise en charge » lorsque cette base est publiée et installée. La commande vérifie le checkout et l’historique de main, archive l’ancien état des agents/tâches, puis réimporte les statuts, les notes et les briefs courants. Elle ne supprime pas les worktrees historiques. Elle ne doit pas être confondue avec « Continuer », qui reprendrait les anciennes tâches.
+Le [plan exécutable](../planning/WORK_PLAN.json) décrit la première itération, ses 20 tâches bornées, leurs dépendances entre chantiers et leurs critères. Le [suivi courant](../../AVANCEMENT.md) reflète leur exécution ; leur achèvement n’est pas celui de tout AnaMu.
+
+« Recommencer la prise en charge » archive l’état précédent, vérifie main et charge ce plan relu, sans refaire une architecture générale ni un nouvel inventaire de l’existant. L’utilisateur décide du lancement ; aucun agent n’est lancé pendant la préparation.

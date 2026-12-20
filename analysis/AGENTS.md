@@ -2,7 +2,7 @@
 
 ## Reprise après consolidation — 20 décembre 2026
 
-Le [bilan de reprise](recovery/README.md) et [AVANCEMENT.md](../AVANCEMENT.md) recensent les capacités déjà présentes. `anamu_analysis` reste le moteur historique, `anamu` conserve les opérateurs et contrats récupérés, `anamu_pipeline` est un prototype séparé. Étendre les relations, lecteurs et évaluateurs existants ; ne pas réimplémenter une théorie déjà disponible. Les types concurrents restent à faire converger selon leurs contrats réels, sans les confondre par leur seul nom. Les anciennes variantes de planning sont archivées, pas actives.
+Le [bilan de reprise](recovery/README.md) et [AVANCEMENT.md](../AVANCEMENT.md) recensent les capacités déjà présentes. `anamu_analysis` reste le moteur historique, `anamu` conserve les opérateurs et contrats récupérés, le prototype parallèle est archivé et absent du package actif. Étendre les relations, lecteurs et évaluateurs existants ; ne pas réimplémenter une théorie déjà disponible. Les types concurrents restent à faire converger selon leurs contrats réels, sans les confondre par leur seul nom. Les anciennes variantes de planning sont archivées, pas actives.
 
 
 Décision explicite de Léon du 21 novembre 2026 : mettre en commun **tous les cours disponibles** et commencer ici un système d'analyse de morceau tenant compte de leurs connaissances. Le développement de ce volet est autorisé; les limitations documentaires des autres dossiers ne doivent pas être interprétées comme l'interdiction de ce chantier. La décision explicite du 14 décembre 2026 ([goal.md](../goal.md)) ouvre également la composition, par verticales bidirectionnelles.

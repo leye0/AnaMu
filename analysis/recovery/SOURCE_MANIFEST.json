@@ -265,7 +265,8 @@
       "source_path": "src/anamu/integration/operations.py",
       "source_sha256": "eac3e884a0c05eb9438350fe103bde606ccef59b1d432b53aff048ac1b3f7a19",
       "path": "analysis/anamu/integration/operations.py",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active_path": "analysis/anamu/examples/integration_ops.py"
     },
     {
       "source_ref": "88681e898bf9118b6b9ae0c11bc02737085140c4",
@@ -692,294 +693,378 @@
       "source_path": "src/anamu/__init__.py",
       "source_sha256": "6dea84b8078be3c1ce793066c224cebe8197b24cf1888ca3e0711d13c6f94e47",
       "path": "analysis/anamu_pipeline/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/__init__.py",
       "source_sha256": "ee4b6e43a02eab71f27ea298d083472c340cb9b3a487331f5ebb5eecc96fe72f",
       "path": "analysis/anamu_pipeline/analysis/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/beats.py",
       "source_sha256": "23ad139033edffea10cc504c3b2019c598a63f15647bad6b676f71c1a14b6bcd",
       "path": "analysis/anamu_pipeline/analysis/beats.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/chain.py",
       "source_sha256": "eb5ea951dd9575e7008bcfa5f1e3d60d8f0733173d8cf3751c310d4739bcb6b2",
       "path": "analysis/anamu_pipeline/analysis/chain.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/chords.py",
       "source_sha256": "c5f3f528cf98910dc9e8d0199473533afd7122b514829fc1c7d064c3cb0be0b8",
       "path": "analysis/anamu_pipeline/analysis/chords.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/dsp.py",
       "source_sha256": "fec9faf0c7de74ec15d4745674e21a446e7e7a1e60b1ceb223044578639cfce5",
       "path": "analysis/anamu_pipeline/analysis/dsp.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/features.py",
       "source_sha256": "446efbd6ff45b66eb18ba15f9814eabc41268d76bbbc9d3a9523c1044583c02e",
       "path": "analysis/anamu_pipeline/analysis/features.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/key.py",
       "source_sha256": "14250f3ee7e774ebbc02e76a9d83fc749d95c9502b1061ec9c9fb3f337197cba",
       "path": "analysis/anamu_pipeline/analysis/key.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/segment.py",
       "source_sha256": "a95a2c01a5f093676b8d7ba0bf4fdd44a9d56f0c91c46a4df18f735b23aed598",
       "path": "analysis/anamu_pipeline/analysis/segment.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/analysis/tempo.py",
       "source_sha256": "df7324ebad68b3f7f397f0a39fbaf2f9859cfb6c50d53896752083cc05634be6",
       "path": "analysis/anamu_pipeline/analysis/tempo.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/cli/__init__.py",
       "source_sha256": "6fa525a3db3880fb5bda33f69ceafb571b6d56e50b8179224c040e7922615cee",
       "path": "analysis/anamu_pipeline/cli/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/cli/main.py",
       "source_sha256": "f2ca6c89ba691b497299c6c03399b90bfb21a3309a18ab9a6ed68c5a05def82b",
       "path": "analysis/anamu_pipeline/cli/main.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/contracts/__init__.py",
       "source_sha256": "e13e55ee2845658e23bdd494e6030244901fbea2ca89a908914ac85bc19964ef",
       "path": "analysis/anamu_pipeline/contracts/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/contracts/ports.py",
       "source_sha256": "c0f6d836cb42c8acb64dc4ba862017c666f24d5dc7579cdbb00b2287b9a0bf96",
       "path": "analysis/anamu_pipeline/contracts/ports.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/contracts/registry.py",
       "source_sha256": "0db917fc118c38cad7d46f4aa03e76c8c8a9f4a5d150a13831890c616265065e",
       "path": "analysis/anamu_pipeline/contracts/registry.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/__init__.py",
       "source_sha256": "fa282551bbe93bfe7c684cd8358de6d8bfa27a6db3eeb130bee477f3c29ebf58",
       "path": "analysis/anamu_pipeline/core/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/analysis.py",
       "source_sha256": "b28eb858a621cdeddf68cf3e25c2d3d2a557e12b2e95ae7b31d2514f699c8db8",
       "path": "analysis/anamu_pipeline/core/analysis.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/audio.py",
       "source_sha256": "206c38fa1b770230f069cfaffabe4c983262a53cf6d3f1e5abee4f9da7f4e509",
       "path": "analysis/anamu_pipeline/core/audio.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/events.py",
       "source_sha256": "75e573f0465b1c46ecb990b23356ff207ca16cebd92bbd16e1f5934651bcea2a",
       "path": "analysis/anamu_pipeline/core/events.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/score.py",
       "source_sha256": "83e90eb9b2c081cd5ad427b1776a23ffb359be76507924e11bd4bca2c727289c",
       "path": "analysis/anamu_pipeline/core/score.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/spec.py",
       "source_sha256": "023ec615f6df8701afa083a89de132532d05d95d1baa89d7534f8e1bc9acab47",
       "path": "analysis/anamu_pipeline/core/spec.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/core/timemap.py",
       "source_sha256": "13110bc6b0aea1b72999e5eee4841a2650607b0d1a57cf1a9b1f80aaf26c68ae",
       "path": "analysis/anamu_pipeline/core/timemap.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/generation/__init__.py",
       "source_sha256": "62248b82f317df26e51a688fa16a543c3e81ace4b48f72975e2e1c21287fccc3",
       "path": "analysis/anamu_pipeline/generation/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/generation/composer.py",
       "source_sha256": "112959edfa330698a08f0d8dba428ace29949a4c4c6aeff75d195e3133830f98",
       "path": "analysis/anamu_pipeline/generation/composer.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/generation/harmony.py",
       "source_sha256": "0d5e60c16b11ae6fbdce4bf0e66b86f880f742ce7426b535e58e214f9f3b75d5",
       "path": "analysis/anamu_pipeline/generation/harmony.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/generation/markov.py",
       "source_sha256": "0fc21e31eba99f07d55611e308c06572e0a33bda4db97cff07ad4f69a3c0d6cf",
       "path": "analysis/anamu_pipeline/generation/markov.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/generation/rhythm.py",
       "source_sha256": "c4857339646f73e09fea7a42f89961cc665a2d375f8ab8949d8602c1b5dd7d81",
       "path": "analysis/anamu_pipeline/generation/rhythm.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/generation/rules.py",
       "source_sha256": "fc91e107a9db32ff9ef9816436ad75f8406d80e377e92121115cf3910fc9bc60",
       "path": "analysis/anamu_pipeline/generation/rules.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/io/__init__.py",
       "source_sha256": "8cdc53d6b73e76a54c7626df0990a95a78412d2ffab4820eef28956a005f782f",
       "path": "analysis/anamu_pipeline/io/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/io/jsonio.py",
       "source_sha256": "5f6249849b209d8045387e3f554175447740f98e7160ca96df9935f9c8d3d42f",
       "path": "analysis/anamu_pipeline/io/jsonio.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/io/midi.py",
       "source_sha256": "002946a885f0f6357fbd1221c34d33de8dc928bdd532c0c73a89a1ce112e8368",
       "path": "analysis/anamu_pipeline/io/midi.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/io/sniff.py",
       "source_sha256": "8e18e69251966e95a1d28b1c55dc5754f89dda700b06c0239d17b2ab24c5e606",
       "path": "analysis/anamu_pipeline/io/sniff.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/io/wav.py",
       "source_sha256": "e53f699ac70651edab5952cbfb22e2a7b434f0246b7f00d0de283515d4d8785e",
       "path": "analysis/anamu_pipeline/io/wav.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/pipeline/__init__.py",
       "source_sha256": "06dcfe6dbd41cd39bc4f8ab8bb7a9ae49bae59cfa1fd85b5e354f3f6593a52be",
       "path": "analysis/anamu_pipeline/pipeline/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/pipeline/cache.py",
       "source_sha256": "a6947ae4961c9f2c3aa1bb3528bc1ab040390bf90ee8ca4b6dacc31ecc989793",
       "path": "analysis/anamu_pipeline/pipeline/cache.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/pipeline/runner.py",
       "source_sha256": "274c19b9e757016e602044dd1ce746998895899957df620818bb560e9bfa4300",
       "path": "analysis/anamu_pipeline/pipeline/runner.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/pipeline/steps.py",
       "source_sha256": "1072f31e62bcc34f8677fee3846c94566866b8b465199a75e2d30cdafc32c09a",
       "path": "analysis/anamu_pipeline/pipeline/steps.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/pipeline/store.py",
       "source_sha256": "a74186c574132757099d51165f9f7f3744ec54b064583a329186d0323d42f812",
       "path": "analysis/anamu_pipeline/pipeline/store.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/render/__init__.py",
       "source_sha256": "bdcbb0b9f07393458fa4bdcb445f290963d6ba248b596099a8e506b8d7b8e396",
       "path": "analysis/anamu_pipeline/render/__init__.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/render/mixer.py",
       "source_sha256": "05f610be70966ad593bab2e2296780e3ba593ab67ccf18c64d5be0f8d0a71dae",
       "path": "analysis/anamu_pipeline/render/mixer.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/render/score_renderer.py",
       "source_sha256": "5ae6bf5cac0e7b4f6263c304ba0d96034e372c4d42cdbf5ed399cedeba82b0c2",
       "path": "analysis/anamu_pipeline/render/score_renderer.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "6d13b3ff",
       "source_path": "src/anamu/render/synth.py",
       "source_sha256": "d3b35ef894c8d4d5c7f0976c1311be56f407f0befbf1d8743aafd2d634e3d1ba",
       "path": "analysis/anamu_pipeline/render/synth.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "590c36ca",
@@ -998,7 +1083,8 @@
       "source_worktree": "data/worktrees/p_pso0zum515/8",
       "source_path": "src/anamu/application/reference_ops.py",
       "source_sha256": "8c50a463e35554a7fb1c89b09aae9121a36dab415b7e143123b5fc4767f43641",
-      "path": "analysis/anamu/application/reference_ops.py"
+      "path": "analysis/anamu/application/reference_ops.py",
+      "active_path": "analysis/anamu/examples/reference_ops.py"
     },
     {
       "source_worktree": "data/worktrees/p_pso0zum515/tasks/t_eba3bbed-782c-402a-b2f9-285d71a50d07",
@@ -1011,56 +1097,72 @@
       "source_path": "docs/MAPPING_D_C.md",
       "source_sha256": "d0cb4bc76725bd99ffa770b085bd2111ce143468780b8006c7670c7035a34329",
       "path": "analysis/recovery/previous-deliveries/MAPPING_D_C.md",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "88681e89",
       "source_path": "docs/preuves/c09_parcours_j1.json",
       "source_sha256": "f98393d5795ad9ac17903314081ac83d287a878211e9777908fa4a094ecd0377",
       "path": "analysis/recovery/previous-deliveries/preuves/c09_parcours_j1.json",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "88681e89",
       "source_path": "docs/preuves/chantier_01_bilan_consolidation.md",
       "source_sha256": "579688e28176ea198c7f3d9ab4a0836dc5f985c667ba00b224d11a00100aee20",
       "path": "analysis/recovery/previous-deliveries/preuves/chantier_01_bilan_consolidation.md",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "88681e89",
       "source_path": "docs/preuves/chantier_04_bilan_consolidation.md",
       "source_sha256": "9f71592e43ee6d08a8e7b97fc66588936606924f6e0e10570f654eab96f7b7f2",
       "path": "analysis/recovery/previous-deliveries/preuves/chantier_04_bilan_consolidation.md",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "88681e89",
       "source_path": "docs/preuves/chantier_05_bilan_consolidation.md",
       "source_sha256": "a9b35d723432ea24b5331f3e8e7da8c6c1bf7bb9d2717e8682a27c5604aaf540",
       "path": "analysis/recovery/previous-deliveries/preuves/chantier_05_bilan_consolidation.md",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "88681e89",
       "source_path": "docs/preuves/chantier_06_bilan_consolidation.md",
       "source_sha256": "885de0782323b24343ff075775bffab71a3fe79eea2ba884ab37444f4bec51dd",
       "path": "analysis/recovery/previous-deliveries/preuves/chantier_06_bilan_consolidation.md",
-      "namespace_rewritten": false
+      "namespace_rewritten": false,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "952372f1ddd0bc11b490846fa3f7e06acd05cb1a",
       "source_path": "src/anamu/core/events.py",
       "source_sha256": "4d45ce4126eff2d2d3d480316d324eb81bae22f976f6db1c720b5e90a2ab5c5a",
       "path": "analysis/anamu_pipeline/core/events.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     },
     {
       "source_ref": "a003b30b4a362964460d3efbcdde4a9a5a73f250",
       "source_path": "src/anamu/core/identity.py",
       "source_sha256": "2c8740bb32b6d3a38d650eaa7af20af50b8235a79bd8d3480800af71a2beb63b",
       "path": "analysis/anamu_pipeline/core/identity.py",
-      "namespace_rewritten": true
+      "namespace_rewritten": true,
+      "active": false,
+      "archive_tag": "archive/consolidation-20261220"
     }
   ],
   "decisions": {
@@ -1068,5 +1170,6 @@
     "prototype_namespace": "anamu_pipeline: keeps the alternative pipeline executable without replacing the richer historical engine or conflicting with the recovered application package.",
     "old_tests": "Retained in original Git history and verified bundle; no musical test suites copied or executed.",
     "prototype_stash": "Recovered stable event identities and provenance from the saved work and its untracked parent; generated bytecode not activated."
-  }
+  },
+  "active_tree_policy": "Only production libraries and clearly named demonstrations remain; old prototypes, research patches and audit snapshots are preserved by the archive tag and source histories."
 }

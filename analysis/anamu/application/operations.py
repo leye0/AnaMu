@@ -175,11 +175,8 @@ class OperationRegistry:
 
 
 def default_registry() -> OperationRegistry:
-    from anamu.application.reference_ops import register_reference_operations
-
-    registry = OperationRegistry()
-    register_reference_operations(registry)
-    return registry
+    """Registre de production vide : enregistrer explicitement les opérations réelles."""
+    return OperationRegistry()
 
 
 __all__ = [
