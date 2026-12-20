@@ -175,7 +175,14 @@ class OperationRegistry:
 
 
 def default_registry() -> OperationRegistry:
-    """Registre de production vide : enregistrer explicitement les opérations réelles."""
+    """Catalogue de production vide : enregistrer explicitement les opérations réelles.
+
+    Le port unique consommé par la façade verticale est
+    `anamu.integration.ports` (voir `ParcoursVertical`) ; son catalogue par
+    défaut n'expose que l'évaluateur réel enregistré là, jamais de
+    placeholder. Ce registre applicatif reste vide par construction : aucun
+    adaptateur de démonstration ne s'y enregistre implicitement.
+    """
     return OperationRegistry()
 
 

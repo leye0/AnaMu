@@ -15,10 +15,15 @@ from anamu.integration.adaptateurs import (
 )
 from anamu.integration.parcours import Etape, ParcoursVertical, verifier_verrous
 from anamu.integration.ports import (
+    HARMONIC_INTENT_EVALUATOR,
+    HARMONIC_INTENT_LIMITATIONS,
+    HARMONIC_INTENT_OPERATION_ID,
+    HARMONIC_INTENT_SPEC,
     OperationContext,
     OperationRegistry,
     OperationSpec,
     default_registry,
+    evaluate_harmonic_intent_operation,
 )
 from anamu.integration.preuves import (
     COUVERTURE_GOAL,
@@ -34,6 +39,10 @@ __all__ = [
     "COUVERTURE_GOAL",
     "ContreCas",
     "Etape",
+    "HARMONIC_INTENT_EVALUATOR",
+    "HARMONIC_INTENT_LIMITATIONS",
+    "HARMONIC_INTENT_OPERATION_ID",
+    "HARMONIC_INTENT_SPEC",
     "OperationContext",
     "OperationRegistry",
     "OperationSpec",
@@ -47,6 +56,7 @@ __all__ = [
     "Verification",
     "couverture_goal",
     "default_registry",
+    "evaluate_harmonic_intent_operation",
     "export_legacy",
     "export_midi_notes",
     "import_legacy",
