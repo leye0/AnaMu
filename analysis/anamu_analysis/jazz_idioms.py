@@ -3,9 +3,17 @@
 Root movement, quality, written measure location and melody evidence are
 separate. These operators accept normalized declarations, not MIDI guesses,
 and can also evaluate proposed harmonic plans without generating music.
+Declared formal boundaries (rehearsals, section markers, navigation sound
+commands, repeat barlines, or caller-supplied ticks) are matched exactly to
+blues-window endpoints; absent such a boundary the evidence stays explicitly
+limited and no boundary or chorus is fabricated.
 Academic scope: HR-112, HR-211 Q1/Q3, HR-213 Q2, ISKB-211, MUJZ 225/226.
 """
 from collections import Counter, defaultdict
+from fractions import Fraction
+
+NAVIGATION_SOUND_KEYS = ('dacapo', 'dalsegno', 'tocoda', 'fine', 'segno', 'coda')
+DECLARED_BAR_STYLES = {'heavy', 'heavy-light', 'light-heavy', 'heavy-heavy'}
 
 TONIC_KINDS = {'major', 'major-sixth', 'major-seventh', 'major-ninth',
                'major-11th', 'major-13th', 'minor', 'minor-sixth',
@@ -281,8 +289,99 @@ def compare_blues_windows(a,b):
             'same_compositional_intent':'not_established'}
 
 
-def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
+def _boundary_tick(value):
+    if isinstance(value, Fraction) and value.denominator == 1:
+        return int(value)
+    return value
+
+
+def declared_formal_boundaries(score, formal_boundaries=()):
+    """Explicit formal boundaries only; container ends are never promoted.
+
+    Sources: caller-supplied ticks/markers, score section markers, rehearsal
+    marks and navigation sound commands in directions, sound declarations,
+    and explicit heavy/repeat barlines when the grid contract carries them.
+    Free-text words without a sound command are not boundaries, matching the
+    navigation reader's refusal to promote visual symbols alone.
+    """
+    rows = []
+
+    def add(tick, kind, source, label=None):
+        if tick is None:
+            return
+        rows.append({'tick': _boundary_tick(tick), 'kind': kind,
+                     'source': source, 'label': label})
+
+    for item in formal_boundaries or ():
+        if isinstance(item, dict):
+            add(item.get('tick'), item.get('kind') or 'caller_declared',
+                item.get('source') or 'formal_boundaries_argument',
+                item.get('label'))
+        else:
+            add(item, 'caller_declared', 'formal_boundaries_argument')
+    for row in (score or {}).get('section_markers') or []:
+        if isinstance(row, dict):
+            add(row.get('tick'), 'section_marker', 'score.section_markers',
+                row.get('label'))
+    for direction in (score or {}).get('directions') or []:
+        for label in direction.get('rehearsals') or []:
+            add(direction.get('tick'), 'rehearsal_mark',
+                'score.directions.rehearsals', label)
+        for command in direction.get('sound_commands') or []:
+            if not isinstance(command, dict):
+                continue
+            for key in NAVIGATION_SOUND_KEYS:
+                if key in command:
+                    add(direction.get('tick'), 'navigation_sound_' + key,
+                        'score.directions.sound_commands', command.get(key))
+    for declaration in (score or {}).get('sound_declarations') or []:
+        attributes = declaration.get('attributes') or {}
+        for key in NAVIGATION_SOUND_KEYS:
+            if key in attributes:
+                add(declaration.get('tick'), 'navigation_sound_' + key,
+                    'score.sound_declarations', attributes.get(key))
+    for barline in (score or {}).get('explicit_barlines') or []:
+        style = barline.get('bar_style')
+        xml = barline.get('xml') or ''
+        if style in DECLARED_BAR_STYLES or '<repeat' in xml:
+            kind = 'repeat_barline' if '<repeat' in xml else 'declared_barline'
+            add(barline.get('tick'), kind, 'score.explicit_barlines', style)
+    seen = set()
+    unique = []
+    for row in rows:
+        key = (row['tick'], row['kind'], row['source'], row['label'])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(row)
+    def sort_key(row):
+        tick = row['tick']
+        numeric = tick if isinstance(tick, (int, Fraction)) else None
+        return (0, numeric, row['kind'], row['source']) if numeric is not None else (1, str(tick), row['kind'], row['source'])
+    return sorted(unique, key=sort_key)
+
+
+def formal_boundary_alignment(span_ticks, boundaries):
+    """Exact endpoint coincidence with declared boundaries; insides stay listed."""
+    start, end = span_ticks
+    at_start = [b for b in boundaries if b['tick'] == start]
+    at_end = [b for b in boundaries if b['tick'] == end]
+    inside = [b['tick'] for b in boundaries if start < b['tick'] < end]
+    if at_start and at_end:
+        classification = 'declared_both_ends'
+    elif at_start:
+        classification = 'declared_start'
+    elif at_end:
+        classification = 'declared_end'
+    else:
+        classification = 'none'
+    return {'classification': classification, 'at_start': at_start,
+            'at_end': at_end, 'inside_ticks': inside}
+
+
+def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_boundaries=()):
     result=[]
+    boundaries=declared_formal_boundaries(score,formal_boundaries)
     lookup={s['direction_index']:s for s in symbols}
     measures=score['measures']
     for (part,staff),rows in normalized_scopes(symbols,score['end_tick']):
@@ -313,8 +412,14 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
                                 seen[key]={'note_id':n['note_id'],'direction_index':j,
                                     'relative_pc':pc,'written_pitch':n['written_pitch'],
                                     'symbol_membership':n['status'],'span_ticks':f['span_ticks']}
+            alignment=formal_boundary_alignment(b['span_ticks'],boundaries)
             result.append(dict(b,**scope,chromatic_blue_degree_observations=list(seen.values()),
-                               blue_note_expression='not_established'))
+                               blue_note_expression='not_established',
+                               formal_boundary_alignment=alignment,
+                               declared_boundary_at_start=bool(alignment['at_start']),
+                               declared_boundary_at_end=bool(alignment['at_end']),
+                               declared_boundary_ticks_inside=alignment['inside_ticks'],
+                               declared_formal_boundaries_considered=len(boundaries)))
     # A 12-measure recurring grid is stronger evidence than an isolated
     # sliding match. Preserve overlaps and all phase alternatives.
     blues=[r for r in result if r['kind']=='twelve_bar_blues_backbone_candidate']
@@ -326,6 +431,34 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
                                                   if abs(q['measure_indices'][0]-start)==12]
         r['overlapping_candidate_starts']=[q['measure_indices'][0] for q in peers
             if max(q['span_ticks'][0],r['span_ticks'][0])<min(q['span_ticks'][1],r['span_ticks'][1])]
+        has_adjacent=bool(r['adjacent_twelve_measure_candidates'])
+        has_overlap=bool(r['overlapping_candidate_starts'])
+        at_start=r.get('declared_boundary_at_start',False)
+        at_end=r.get('declared_boundary_at_end',False)
+        if at_start and has_adjacent:
+            support='declared_boundary_and_adjacent_recurrence'
+        elif at_start:
+            support='declared_boundary_aligned'
+        elif at_end and has_adjacent:
+            support='adjacent_recurrence_with_declared_end'
+        elif has_adjacent:
+            support='adjacent_recurrence_only'
+        elif has_overlap:
+            support='overlapping_sliding_only'
+        else:
+            support='isolated_sliding_window'
+        if not boundaries:
+            evidence_status='limited_no_declared_formal_boundary_in_input'
+        elif at_start:
+            evidence_status='declared_boundary_support'
+        elif at_end:
+            evidence_status='limited_declared_end_only'
+        else:
+            evidence_status='limited_window_not_on_declared_boundary'
+        r['formal_boundary_support']=support
+        r['formal_evidence_status']=evidence_status
+        # Alignment and recurrence describe phase evidence; neither elects a chorus.
+        r['chorus_boundary_certified']=False
     for a in blues:
         for b in blues:
             if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
@@ -340,6 +473,14 @@ def summarize_jazz_idioms(rows):
             return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','quick_IV',
                       'ninth_bar_route','ninth_bar_routes','tonic_quality_family','IV_in_bar_ten','V_in_bar_ten','alignment_support',
                       'adjacent_twelve_measure_candidates','overlapping_candidate_starts')} | {
+                      'formal_boundary_support':r.get('formal_boundary_support','not_reported_in_source_candidate'),
+                      'formal_evidence_status':r.get('formal_evidence_status','not_reported_in_source_candidate'),
+                      'formal_boundary_classification':(r.get('formal_boundary_alignment') or {}).get('classification','not_reported_in_source_candidate'),
+                      'declared_boundary_at_start':r.get('declared_boundary_at_start'),
+                      'declared_boundary_at_end':r.get('declared_boundary_at_end'),
+                      'declared_boundary_ticks_inside':r.get('declared_boundary_ticks_inside',[]),
+                      'declared_formal_boundaries_considered':r.get('declared_formal_boundaries_considered'),
+                      'chorus_boundary_certified':r.get('chorus_boundary_certified',False),
                       'dominant_quality_slots':dict(Counter(x['contextual_slot'] for x in r['dominant_quality_contexts'])),
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
@@ -354,5 +495,11 @@ def summarize_jazz_idioms(rows):
             'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality'),
             'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
+            'blues_formal_support_counts':dict(Counter(
+                r.get('formal_boundary_support','not_reported_in_source_candidate')
+                for r in rows if r['kind']=='twelve_bar_blues_backbone_candidate')),
+            'blues_formal_evidence_counts':dict(Counter(
+                r.get('formal_evidence_status','not_reported_in_source_candidate')
+                for r in rows if r['kind']=='twelve_bar_blues_backbone_candidate')),
             'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival','cyclic_terminal_tail_candidate')
                         for r in [x for x in rows if x['kind']==kind][:5]]}
