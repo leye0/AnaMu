@@ -584,6 +584,7 @@ _HARMONIC_EVIDENCE_KINDS = frozenset({
     'constant_layer_structure',
     'dominant_context_occurrence',
     'metric_harmonic_reduction',
+    'harmonic_phrase_hierarchy',
     'harmonic_syntax_scope',
     'harmonic_path_scope',
     'layered_harmony_scope',

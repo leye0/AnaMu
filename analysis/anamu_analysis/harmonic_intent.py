@@ -23,6 +23,12 @@ FIELDS={
                         'collection_basis','collection_reading','collection_root_pc',
                         'collection_template','irregular_root_pc','irregular_template',
                         'irregular_mode','irregular_basis','irregular_registered_bass'),
+    'phrase_hierarchy':('policy','policies','alternative_id','unit_count','internal_cut_ticks',
+                        'boundaries_crossed_by_return_count','boundaries_crossed_by_return_ticks',
+                        'refines_alternative_ids','refined_by_alternative_ids',
+                        'nonnested_with_alternative_ids','has_different_target_interior_return',
+                        'different_target_interior_return_count',
+                        'returns_with_interior_arrival_count','references','selection'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
@@ -30,14 +36,16 @@ KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_i
        'persistent_bass_support':'persistent_support','persistent_interior_support':'persistent_support',
        'constant_layer_structure':'constant_structure',
        'dominant_context_occurrence':'dominant_continuation',
-       'metric_harmonic_reduction':'metric_reduction'}
+       'metric_harmonic_reduction':'metric_reduction',
+       'harmonic_phrase_hierarchy':'phrase_hierarchy'}
 DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context',
           'dominant_chain':'jazz_voicing_context','cadential_arrival':'cadential_context',
           'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context',
           'persistent_support':'contrapuntal_context',
           'constant_structure':'jazz_voicing_context',
           'dominant_continuation':'jazz_voicing_context',
-          'metric_reduction':'tonal_continuation'}
+          'metric_reduction':'tonal_continuation',
+          'phrase_hierarchy':'tonal_continuation'}
 _DOMINANT_OUTCOMES=('target_arrival','tritone_substitute_arrival_candidate',
                     'target_dominant_continuation','deceptive_shape_candidate',
                     'parallel_dominant_shape','other_observed_destination',
@@ -61,6 +69,12 @@ _METRIC_TEMPLATES=('major_triad','minor_triad','diminished_triad','augmented_tri
 _IRREGULAR_MODES=('whole_texture','upper_over_registered_bass')
 _IRREGULAR_BASES=('explicit_stepwise_elaboration','independent_bass_and_upper_collection',
                    'nonrepeating_accumulation')
+# H26 phrase hierarchy: policy names emitted by harmonic_phrase_hierarchy
+# (specs there); the two formal-role policies occur on the MIDI route as
+# grouped/emitted alternatives, the written-route rows are filtered below.
+_PHRASE_POLICIES=('local_arrival_partition','articulation_supported_partition',
+                  'metric_aligned_arrival_partition','shared_reference_partition',
+                  'formal_role_span_partition','formal_role_unit_partition')
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -155,6 +169,59 @@ def _extract(o,index):
                     irregular_registered_bass=cand.get('registered_bass'),
                     observation_index=index))
         return rows
+    if kind=='phrase_hierarchy':
+        # One observation carries every emitted alternative partition over
+        # the same span, the refinement/nonnested relations between them
+        # and returns containing interior arrivals. Each emitted
+        # (alternative, policy) pair becomes one row at the alternative's
+        # exact span: equal partitions grouped under several policies keep
+        # the full policies list, a refinement never discards a nonnested
+        # competitor (it stays a scoped row, reported as other_reading when
+        # unmatched), and a return crossing an internal cut is counted on
+        # that row without cancelling the cut. No policy is elected
+        # (selection stays 'not_established') and no cut is certified a
+        # phrase boundary. Internal cuts are the complete emitted list,
+        # not the observed summary's cuts truncated at twelve. Caller
+        # guarantees coordinate_system midi_ticks (score rows filtered).
+        candidate=(o.get('candidate_interpretations') or [{}])[0] or {}
+        returns=candidate.get('returns_with_interior_arrivals') or ()
+        different=sum(1 for n in returns if n.get('different_target_arrival_ids'))
+        refines={};refined_by={};nonnested={}
+        for rel in candidate.get('partition_relations') or ():
+            if rel.get('relation')=='partition_refinement':
+                refines.setdefault(rel.get('fine_id'),[]).append(rel.get('coarse_id'))
+                refined_by.setdefault(rel.get('coarse_id'),[]).append(rel.get('fine_id'))
+            elif rel.get('relation')=='nonnested_competing_partitions':
+                ids=rel.get('alternative_ids') or ()
+                if len(ids)==2:
+                    nonnested.setdefault(ids[0],[]).append(ids[1])
+                    nonnested.setdefault(ids[1],[]).append(ids[0])
+        rows=[]
+        for alt in candidate.get('alternatives') or ():
+            boundaries=alt.get('internal_boundaries') or ()
+            cuts=[b['tick'] for b in boundaries]
+            crossed=[b['tick'] for b in boundaries if b.get('crossing_return_ids')]
+            policies=list(alt.get('policies') or ())
+            for policy in policies or [None]:
+                rows.append(dict(
+                    span_ticks=list(alt.get('span_ticks') or o.get('span_ticks')
+                                    or candidate.get('span_ticks')),
+                    policy=policy,policies=list(policies),
+                    alternative_id=alt.get('id'),
+                    unit_count=len(alt.get('units') or ()),
+                    internal_cut_ticks=list(cuts),
+                    boundaries_crossed_by_return_count=len(crossed),
+                    boundaries_crossed_by_return_ticks=list(crossed),
+                    refines_alternative_ids=list(refines.get(alt.get('id'),())),
+                    refined_by_alternative_ids=list(refined_by.get(alt.get('id'),())),
+                    nonnested_with_alternative_ids=list(nonnested.get(alt.get('id'),())),
+                    has_different_target_interior_return=bool(different),
+                    different_target_interior_return_count=different,
+                    returns_with_interior_arrival_count=len(returns),
+                    references=[dict(r) for r in alt.get('references') or ()],
+                    selection=alt.get('selection'),
+                    observation_index=index))
+        return rows
     if kind=='dominant_continuation':
         # One observation per dominant_context_occurrence. The detector's
         # finding span is [anchor_tick, following_anchor_tick]; an occurrence
@@ -191,9 +258,10 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         k=KINDS.get(o['kind'])
         if k and o['detector']==DETECTOR[k]:
             # Score-ticks rows share kind names with the MIDI route but never
-            # carry MIDI coordinates: a metric window emitted on score_ticks
-            # must never be matched against a midi_ticks intent span.
-            if k=='metric_reduction' and (o.get('observed') or {}).get('coordinate_system')!='midi_ticks':
+            # carry MIDI coordinates: a metric window or phrase-hierarchy row
+            # emitted on score_ticks must never be matched against a
+            # midi_ticks intent span.
+            if k in ('metric_reduction','phrase_hierarchy') and (o.get('observed') or {}).get('coordinate_system')!='midi_ticks':
                 continue
             rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
@@ -209,6 +277,15 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                                and o['observed'].get('status')=='partial_partition_budget')
                           for o in observations)
     if composite_blocked:scope_blocked.add('composite_layer')
+    # A hierarchy finding that never materialised is a blocked detector, not
+    # a proof that the span has no phrase partition: absence of the finding
+    # blocks phrase_hierarchy constraints, it is never read as absence of
+    # phrase. A finding emitted at another span still yields not_demonstrated.
+    if not any(o.get('kind')=='harmonic_phrase_hierarchy'
+               and o.get('detector')==DETECTOR['phrase_hierarchy']
+               and (o.get('observed') or {}).get('coordinate_system')=='midi_ticks'
+               for o in observations):
+        scope_blocked.add('phrase_hierarchy')
     result=[];ids=set()
     for c in constraints:
         cid=c['id'];kind=c['kind'];span=c['span_ticks'];expect=c['expect']
@@ -342,6 +419,55 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
             if 'irregular_registered_bass' in match and (type(match['irregular_registered_bass'])!=int
                                                           or not 0<=match['irregular_registered_bass']<=127):
                 raise ValueError('irregular registered bass must be integer 0-127')
+        if kind=='phrase_hierarchy':
+            # Bounded to the hierarchy detector's own policy vocabulary and
+            # the fields it emits per alternative. No cut is certified a
+            # phrase boundary here: selection is admitted only as the
+            # emitted 'not_established', references name only emitted
+            # {pc, mode} pairs, and no global tonality field is admitted
+            # (fields outside FIELDS are already rejected above).
+            if match.get('policy') not in (None,)+_PHRASE_POLICIES:
+                raise ValueError('unknown phrase hierarchy policy')
+            if 'policies' in match:
+                pols=match['policies']
+                if (not isinstance(pols,list) or not pols
+                        or any(p not in _PHRASE_POLICIES for p in pols)):
+                    raise ValueError('phrase hierarchy policies must be a non-empty list of emitted policies')
+            if 'alternative_id' in match and (type(match['alternative_id'])!=str
+                                                or not match['alternative_id'].startswith('hierarchy:')):
+                raise ValueError('phrase hierarchy alternative id must be an emitted hierarchy identifier')
+            if 'unit_count' in match and (type(match['unit_count'])!=int or match['unit_count']<1):
+                raise ValueError('phrase hierarchy unit count must be at least one')
+            for key in ('internal_cut_ticks','boundaries_crossed_by_return_ticks'):
+                if key in match:
+                    ticks=match[key]
+                    if (not isinstance(ticks,list)
+                            or any(type(t)!=int or t<0 for t in ticks)
+                            or ticks!=sorted(set(ticks))):
+                        raise ValueError('phrase hierarchy cut ticks must be a sorted duplicate-free list of non-negative integers')
+            for key in ('boundaries_crossed_by_return_count',
+                        'different_target_interior_return_count',
+                        'returns_with_interior_arrival_count'):
+                if key in match and (type(match[key])!=int or match[key]<0):
+                    raise ValueError('phrase hierarchy return count must be a non-negative integer')
+            for key in ('refines_alternative_ids','refined_by_alternative_ids',
+                        'nonnested_with_alternative_ids'):
+                if key in match:
+                    alt_ids=match[key]
+                    if (not isinstance(alt_ids,list)
+                            or any(type(x)!=str or not x.startswith('hierarchy:') for x in alt_ids)):
+                        raise ValueError('phrase hierarchy alternative ids must be emitted hierarchy identifiers')
+            if 'has_different_target_interior_return' in match and type(match['has_different_target_interior_return']) is not bool:
+                raise ValueError('phrase hierarchy different-target flag must be boolean')
+            if 'references' in match:
+                refs=match['references']
+                if (not isinstance(refs,list) or any(
+                        not isinstance(r,dict) or set(r)!={'pc','mode'}
+                        or type(r.get('pc'))!=int or not 0<=r['pc']<=11
+                        or r.get('mode') not in ('major','minor') for r in refs)):
+                    raise ValueError('phrase hierarchy references must be emitted pc/mode pairs')
+            if match.get('selection') not in (None,'not_established'):
+                raise ValueError('phrase hierarchy selection is not established by the detector')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
