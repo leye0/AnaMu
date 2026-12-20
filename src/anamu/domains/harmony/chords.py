@@ -304,5 +304,14 @@ def format_roman(chord: TonalChord) -> str:
 
     text = f"{prefix}{body}"
     if chord.applied_to is not None:
-        text = f"{text}/{chord.applied_to}"
+        target = chord.applied_to
+        target_prefix = ""
+        if target.alteration > 0:
+            target_prefix = "#" * target.alteration
+        elif target.alteration < 0:
+            target_prefix = "b" * (-target.alteration)
+        target_roman = ("I", "II", "III", "IV", "V", "VI", "VII")[target.number - 1]
+        if target.number in (2, 3, 6, 7):
+            target_roman = target_roman.lower()
+        text = f"{text}/{target_prefix}{target_roman}"
     return text
