@@ -51,6 +51,8 @@ FIELDS={
                         'nonnested_with_alternative_ids','has_different_target_interior_return',
                         'different_target_interior_return_count',
                         'returns_with_interior_arrival_count','references','selection'),
+    'plagal_unit':('target_pc','mode','start_degree','preparation_degrees',
+                  'preparation_families','neapolitan_preparation','anchor_shape'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
@@ -59,7 +61,8 @@ KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_i
        'constant_layer_structure':'constant_structure',
        'dominant_context_occurrence':'dominant_continuation',
        'metric_harmonic_reduction':'metric_reduction',
-       'harmonic_phrase_hierarchy':'phrase_hierarchy'}
+       'harmonic_phrase_hierarchy':'phrase_hierarchy',
+       'plagal_unit_candidate':'plagal_unit'}
 DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context',
           'dominant_chain':'jazz_voicing_context','cadential_arrival':'cadential_context',
           'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context',
@@ -67,7 +70,8 @@ DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context
           'constant_structure':'jazz_voicing_context',
           'dominant_continuation':'jazz_voicing_context',
           'metric_reduction':'tonal_continuation',
-          'phrase_hierarchy':'tonal_continuation'}
+          'phrase_hierarchy':'tonal_continuation',
+          'plagal_unit':'jazz_voicing_context'}
 _DOMINANT_OUTCOMES=('target_arrival','tritone_substitute_arrival_candidate',
                     'target_dominant_continuation','deceptive_shape_candidate',
                     'parallel_dominant_shape','other_observed_destination',
@@ -97,6 +101,13 @@ _IRREGULAR_BASES=('explicit_stepwise_elaboration','independent_bass_and_upper_co
 _PHRASE_POLICIES=('local_arrival_partition','articulation_supported_partition',
                   'metric_aligned_arrival_partition','shared_reference_partition',
                   'formal_role_span_partition','formal_role_unit_partition')
+# Plagal unit: anchor shapes and preparation families emitted by the
+# functional-unit sweep (functional_units.plagal_row / plagal_preparation).
+# MIDI route only: the kind is absent from the score_ticks admission list
+# above, whose detector never emits plagal candidates.
+_PLAGAL_ANCHOR_SHAPES=('surrounding_tonic','isolated_preparation_tonic',
+                       'start_degree_preparation_tonic')
+_PLAGAL_FAMILIES=('diatonic_predominant','french_sixth','italian_sixth','neapolitan')
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -244,6 +255,15 @@ def _extract(o,index):
                     selection=alt.get('selection'),
                     observation_index=index))
         return rows
+    if kind=='plagal_unit':
+        # One observation per plagal_unit_candidate emitted by the
+        # jazz_voicing_context functional sweep. The row's own span_ticks
+        # scopes the match; observed start/preparation degrees, the
+        # preparation families and the neapolitan abstention ride along
+        # untouched: cadence, phrase boundary and closure stay
+        # not_established in the row and are never predicates here.
+        x=o['observed']
+        return [dict(x,span_ticks=list(x['span_ticks']),observation_index=index)]
     if kind=='dominant_continuation':
         # One observation per dominant_context_occurrence. The detector's
         # finding span is [anchor_tick, following_anchor_tick]; an occurrence
@@ -308,7 +328,8 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
     scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope',
-                 'constant_structure':'layered_harmony_scope','dominant_continuation':'dominant_contrast_scope'}
+                 'constant_structure':'layered_harmony_scope','dominant_continuation':'dominant_contrast_scope',
+                 'plagal_unit':'functional_unit_scope'}
     scope_blocked={k for k,v in scope_kinds.items() if any(o['kind']==v and o['observed'].get('status')!='observed' for o in observations)}
     # A composite profile that stopped on its partition budget is partial
     # evidence: the affected constraints are blocked, never not_demonstrated.
@@ -517,6 +538,34 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                     raise ValueError('phrase hierarchy references must be emitted pc/mode pairs')
             if match.get('selection') not in (None,'not_established'):
                 raise ValueError('phrase hierarchy selection is not established by the detector')
+        if kind=='plagal_unit':
+            # Bounded to the plagal detector's own observed fields: mode and
+            # target_pc are already validated above; start_degree is the
+            # observed start reading (1 surrounding tonic, 3/6 start-degree
+            # contents, or null for the isolated pair), preparation degrees
+            # the observed degree-2/4 subset, preparation families the exact
+            # preparation_shapes families for the anchor, and the neapolitan
+            # flag only that family's presence. No cadence, phrase-boundary
+            # or closure predicate is admitted (fields outside FIELDS are
+            # already rejected above).
+            if match.get('start_degree') not in (None,1,3,6):
+                raise ValueError('unknown plagal start degree')
+            if 'preparation_degrees' in match:
+                degs=match['preparation_degrees']
+                if (not isinstance(degs,list)
+                        or any(type(d)!=int or d not in (2,4) for d in degs)
+                        or degs!=sorted(set(degs))):
+                    raise ValueError('plagal preparation degrees must be a sorted duplicate-free subset of 2 and 4')
+            if 'preparation_families' in match:
+                fams=match['preparation_families']
+                if (not isinstance(fams,list) or not fams
+                        or any(f not in _PLAGAL_FAMILIES for f in fams)
+                        or fams!=sorted(set(fams))):
+                    raise ValueError('plagal preparation families must be a sorted duplicate-free list of emitted families')
+            if 'neapolitan_preparation' in match and type(match['neapolitan_preparation']) is not bool:
+                raise ValueError('plagal neapolitan flag must be boolean')
+            if match.get('anchor_shape') not in (None,)+_PLAGAL_ANCHOR_SHAPES:
+                raise ValueError('unknown plagal anchor shape')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
