@@ -14,9 +14,12 @@ from dataclasses import dataclass
 
 from anamu.diminished.core import (
     DiminishedCollection,
+    RegisteredDiminishedCollection,
+    RegisteredDiminishedReading,
     all_collections,
     common_tones,
     is_diminished7,
+    readings_from_keys,
 )
 from anamu.diminished.interpretation import (
     PassageAnalysis,
@@ -43,6 +46,9 @@ PASSAGE_CASES: tuple[tuple[str, tuple[int, ...], tuple[int, ...], tuple[int, ...
     ("passage avec un ton tenu", (0, 4, 7), (1, 4, 7, 10), (2, 5, 7)),
 )
 
+#: cas de registre réel : touches MIDI enregistrées {C, Eb, F#, A} en gras
+REGISTERED_KEYS: tuple[int, ...] = (48, 54, 57, 63)
+
 
 @dataclass(frozen=True, slots=True)
 class WalkthroughReport:
@@ -54,6 +60,7 @@ class WalkthroughReport:
     passage: tuple[dict[str, object], ...]
     deferred_v: tuple[ResolutionPath, ...]
     reinterprets: tuple[dict[str, object], ...]
+    registered: tuple[RegisteredDiminishedReading, ...]
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -63,6 +70,7 @@ class WalkthroughReport:
             "passage": list(self.passage),
             "deferred_v": [p.to_dict() for p in self.deferred_v],
             "reinterprets": list(self.reinterprets),
+            "register": [r.to_dict() for r in self.registered],
         }
 
     def summary(self) -> dict[str, object]:
@@ -73,6 +81,7 @@ class WalkthroughReport:
             "passage_roles": sorted({row["role"] for row in self.passage}),
             "deferred_paths": len(self.deferred_v),
             "reinterprets": len(self.reinterprets),
+            "registered_readings": len(self.registered),
         }
 
 
@@ -97,6 +106,7 @@ def walkthrough() -> WalkthroughReport:
         reinterprets.append(entry)
     direct = direct_resolution(targets[0])
     del direct  # démontré via les chemins différés et les guides des cibles
+    registered = readings_from_keys(REGISTERED_KEYS)
     return WalkthroughReport(
         collections=collections,
         spellings=spellings,
@@ -104,6 +114,7 @@ def walkthrough() -> WalkthroughReport:
         passage=tuple(passage_rows),
         deferred_v=deferred,
         reinterprets=tuple(reinterprets),
+        registered=registered,
     )
 
 
@@ -134,6 +145,13 @@ def render(report: WalkthroughReport) -> str:
     for entry in report.reinterprets:
         pairs = ", ".join(f"{a}->{b}" for a, b in entry["respelled"])
         lines.append(f"  {entry['from']} => {entry['to']} ({pairs})")
+    lines.append("")
+    lines.append(f"Registre réel (touches {list(REGISTERED_KEYS)}) : {len(report.registered)} lectures")
+    for reading in report.registered:
+        lines.append(
+            f"  root_pc={reading.root_pc} root_key={reading.root_key} bass_key={reading.bass_key}"
+            f" pcs={sorted(reading.pcs)} keys={list(reading.keys)}"
+        )
     return "\n".join(lines)
 
 
@@ -151,6 +169,13 @@ def main(argv: list[str] | None = None) -> int:
     assert len(report.spellings) == 4
     assert len(report.targets) == 8
     assert DiminishedCollection.from_root(1).rotate(1).pcs == DiminishedCollection.from_root(1).pcs
+    # registre réel : touches, pcs, fondamentale et basse rattachées aux touches
+    assert len(report.registered) == 4
+    for reading in report.registered:
+        assert reading.pcs == frozenset({0, 3, 6, 9})
+        assert reading.root_key in REGISTERED_KEYS
+        assert reading.bass_key == 48
+        assert isinstance(reading.collection, RegisteredDiminishedCollection)
     return 0
 
 
