@@ -181,6 +181,122 @@ def apply_motif_transformation(source_notes, relation, *, destination_start=None
             'invariants_satisfied': all(invariants.values())}
 
 
+def evaluate_derived_realization(source_notes, derived_notes, relation, *, zone_ticks=None):
+    """Evaluate a derived realization against its declared affine relation.
+
+    ``source_notes`` is the template cell the derived notes claim to realize
+    and ``relation`` a measured affine map (``pitch_affine_sign``/
+    ``pitch_affine_offset`` plus ``uniform_time_scale`` or ``time_scale``).
+    Invariants are recomputed from the two note lists, never copied from a
+    materialization report: intervals up to sign, attack ratios against the
+    declared scale, scaled key durations, monophonic order and source-event
+    linkage. Unknown durations or gaps yield explicit ``None`` invariants
+    instead of a fabricated pass. ``proximity`` describes the literal
+    distance between derived and source notes (exact pitch and pitch-class
+    matches, mean absolute pitch distance, shared pitches, identical
+    relative onsets); it is a descriptive comparison to the template, not a
+    perceptual similarity score. With ``zone_ticks`` the same declared-
+    boundary objections as bounded proposals apply and
+    ``boundaries_respected`` is False when derived material leaves the zone.
+    """
+    if not isinstance(relation, dict) or relation.get('pitch_affine_sign') not in (1, -1) \
+            or not isinstance(relation.get('pitch_affine_offset'), int):
+        return {'status': 'refused', 'reason': 'invalid_relation'}
+    sign = relation['pitch_affine_sign']
+    offset = relation['pitch_affine_offset']
+    raw_scale = relation.get('uniform_time_scale') or relation.get('time_scale') or [1, 1]
+    try:
+        scale = Fraction(*raw_scale)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return {'status': 'refused', 'reason': 'invalid_time_scale'}
+    if scale <= 0:
+        return {'status': 'refused', 'reason': 'invalid_time_scale'}
+    if zone_ticks is not None and not (isinstance(zone_ticks, (list, tuple)) and len(zone_ticks) == 2
+                                       and all(isinstance(x, int) and not isinstance(x, bool) for x in zone_ticks)
+                                       and 0 <= zone_ticks[0] < zone_ticks[1]):
+        return {'status': 'refused', 'reason': 'invalid_zone_ticks'}
+    source = [dict(n) for n in source_notes]
+    derived = [dict(n) for n in derived_notes]
+    paired = len(source) == len(derived) and bool(source)
+    def fraction_pair(value):
+        return [value.numerator, value.denominator] if isinstance(value, Fraction) else None
+    invariants = {'paired_attack_count': paired}
+    proximity = {'attack_count': len(derived), 'source_attack_count': len(source)}
+    if paired:
+        source_intervals = [b['midi_key'] - a['midi_key'] for a, b in zip(source, source[1:])]
+        derived_intervals = [b['midi_key'] - a['midi_key'] for a, b in zip(derived, derived[1:])]
+        invariants['pitch_intervals_preserved_up_to_sign'] = derived_intervals == [sign * v for v in source_intervals]
+        invariants['pitches_follow_declared_map'] = all(
+            d['midi_key'] == sign * s['midi_key'] + offset for s, d in zip(source, derived))
+        source_gaps = [b['onset_tick'] - a['onset_tick'] for a, b in zip(source, source[1:])]
+        derived_gaps = [b['onset_tick'] - a['onset_tick'] for a, b in zip(derived, derived[1:])]
+        if all(g > 0 for g in source_gaps):
+            invariants['attack_ratios_preserved'] = all(
+                Fraction(g, s) == scale for g, s in zip(derived_gaps, source_gaps))
+        else:
+            invariants['attack_ratios_preserved'] = None
+        def duration(note):
+            if note.get('release_tick') is None or note.get('onset_tick') is None:
+                return None
+            return note['release_tick'] - note['onset_tick']
+        source_durations = [duration(n) for n in source]
+        derived_durations = [duration(n) for n in derived]
+        if all(v is not None for v in (*source_durations, *derived_durations)):
+            invariants['key_durations_scaled'] = all(
+                d == scale * s for s, d in zip(source_durations, derived_durations))
+        else:
+            invariants['key_durations_scaled'] = None
+        invariants['monophonic_order_preserved'] = all(
+            b['onset_tick'] >= a['release_tick'] for a, b in zip(derived, derived[1:])
+            if a.get('release_tick') is not None) if len(derived) > 1 else True
+        if any(n.get('release_tick') is None for n in derived):
+            invariants['monophonic_order_preserved'] = None
+        invariants['source_events_linked'] = [d.get('derived_from') for d in derived] == [n.get('id') for n in source]
+        exact = sum(d['midi_key'] == s['midi_key'] for s, d in zip(source, derived))
+        pitch_class = sum(d['midi_key'] % 12 == s['midi_key'] % 12 for s, d in zip(source, derived))
+        shared = sum((Counter(d['midi_key'] for d in derived) & Counter(s['midi_key'] for s in source)).values())
+        distance = Fraction(sum(abs(d['midi_key'] - s['midi_key']) for s, d in zip(source, derived)), len(source))
+        relative_onsets = lambda seq: [n['onset_tick'] - seq[0]['onset_tick'] for n in seq]
+        proximity.update({
+            'exact_pitch_matches': exact,
+            'exact_pitch_match_fraction': fraction_pair(Fraction(exact, len(source))),
+            'pitch_class_exact_matches': pitch_class,
+            'pitch_class_exact_match_fraction': fraction_pair(Fraction(pitch_class, len(source))),
+            'shared_pitch_count': shared,
+            'mean_absolute_pitch_distance_semitones': fraction_pair(distance),
+            'interval_sequence_preserved_up_to_sign': invariants['pitch_intervals_preserved_up_to_sign'],
+            'relative_onset_pattern_identical': relative_onsets(derived) == relative_onsets(source),
+            'literal_identity': all(d['midi_key'] == s['midi_key'] for s, d in zip(source, derived))
+                                and relative_onsets(derived) == relative_onsets(source),
+            'is_literal_transform': sign == 1 and offset == 0 and scale == 1})
+    else:
+        for name in ('pitch_intervals_preserved_up_to_sign', 'pitches_follow_declared_map',
+                     'attack_ratios_preserved', 'key_durations_scaled',
+                     'monophonic_order_preserved', 'source_events_linked'):
+            invariants[name] = None
+        proximity.update({'exact_pitch_matches': None, 'exact_pitch_match_fraction': None,
+                          'pitch_class_exact_matches': None, 'pitch_class_exact_match_fraction': None,
+                          'shared_pitch_count': None, 'mean_absolute_pitch_distance_semitones': None,
+                          'interval_sequence_preserved_up_to_sign': None,
+                          'relative_onset_pattern_identical': None, 'literal_identity': None,
+                          'is_literal_transform': sign == 1 and offset == 0 and scale == 1})
+    objections = _zone_objections({'derived': derived}, zone_ticks) if zone_ticks is not None else []
+    known = [v for v in invariants.values() if v is not None]
+    satisfied = None
+    if known and len(known) == len(invariants):
+        satisfied = all(known) and not objections
+    return {'status': 'evaluated', 'pitch_affine_sign': sign, 'pitch_affine_offset': offset,
+            'uniform_time_scale': fraction_pair(scale), 'invariants': invariants,
+            'invariants_satisfied': satisfied, 'satisfied': satisfied,
+            'proximity': proximity,
+            'zone_ticks': list(zone_ticks) if zone_ticks is not None else None,
+            'zone_objections': objections,
+            'boundaries_respected': (not objections) if zone_ticks is not None else None,
+            'limits': ['invariants are recomputed from the supplied notes; unknown durations stay None, not passes',
+                       'proximity compares derived notes literally with the template cell; it is not a perceptual score',
+                       'zone_ticks is a declared boundary only; without it no boundary is inferred']}
+
+
 def _document_event_ticks(event, ticks_per_quarter):
     """Exact integer ticks for one canonical document event; None if unrepresentable."""
     def ticks(value):
