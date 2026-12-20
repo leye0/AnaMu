@@ -20,7 +20,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
 | 09 | Intégration verticale et clôture | En cours | **90 %** | agent C09 | Voir détail ci-dessous. |
-| 10 | Septièmes diminuées, symétrie, note commune et réinterprétation (brief hérité **H10**) | Terminé | **75 %** | agent 10 | Voir détail ci-dessous ; `src/anamu/diminished/` + 63 tests unitaires verts (suite complète 615 verts), `ruff` propre, `python -m anamu.diminished [--json]` ; L1–L5 livrés : quatre lectures symétriques, graphies réelles, note commune/passage, **résolutions différées vers V**, réinterprétation enharmonique. Reste : confrontation sur MIDI/parts du répertoire (corpus absent de ce worktree), pont SATB avec `harmony.voices`, ambiguïté Ger+6 enharmonique. |
+| 10 | Septièmes diminuées, symétrie, note commune et réinterprétation (brief hérité **H10**) | Terminé | **80 %** | agent 10 | Voir détail ci-dessous ; `src/anamu/diminished/` + 73 tests unitaires verts (suite complète 625 verts), `ruff` propre, `python -m anamu.diminished [--json]` ; L1–L7 livrés : quatre lectures symétriques, graphies réelles, note commune/passage, **résolutions différées vers V**, réinterprétation enharmonique, **réalisation SATB** `vii°7→I/i` via `harmony.voices` sans violation dure, équivalence `sonority.symmetric_readings` vérifiée. Reste : confrontation sur MIDI/parts du répertoire (corpus absent de ce worktree), ambiguïté Ger+6 enharmonique, changements de registre. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
 > par le planificateur a disparu de l'arbre de travail de `main` pendant ce tour
@@ -319,8 +319,8 @@ n'est traité ici.
 **Zone :** `src/anamu/diminished/` — module pur (aucun I/O, stdlib seule),
 consommable par l'analyse et la composition (« une seule connaissance, deux
 usages »). Tests : `tests/test_diminished_{core,spellings,interpretation,
-resolution,example}.py` — **63 tests unitaires verts** localement (suite
-complète du dépôt : 615 verts), `ruff check` propre. Exécution locale
+resolution,example,satb}.py` — **73 tests unitaires verts** localement (suite
+complète du dépôt : 625 verts), `ruff check` propre. Exécution locale
 uniquement : `python3.12 -m pytest` (aucun workflow, aucune PR). Parcours
 exécutable : `python -m anamu.diminished [--json]`.
 
@@ -334,6 +334,7 @@ exécutable : `python -m anamu.diminished [--json]`.
 | L4 | `diminished.resolution` : `resolve_leading_tone` (conduite mesurée vers la triade cible, égalités exposées en `alternatives` — B°7→do : ↑1, ↓1, ↓1, ↓2 avec 2̂→mi ou ut), `direct_resolution` (vii°7→I/i), **`deferred_toward_v`** (suite prioritaire H10 : vii°7/V → V, et chemins **différés** avec accord intermédiaire — V6/4, ii6, IV6 — `deferred` calculé sur les étapes), `passing_paths`, `reinterpret_path` (lecture + graphie qui résolvent vers une tonique voulue) | `tests/test_diminished_resolution.py` |
 | L5 | `diminished.example` + `python -m anamu.diminished [--json]` : parcours déterministe (3 collections, 4 graphies, 8 cibles, 3 fonctions de passage contrastées, 4 chemins vers V dont 3 différés, 3 réinterprétations), `WalkthroughReport.to_dict()/summary()`, rendu texte stable | `tests/test_diminished_example.py` |
 | L6 | `diminished.bridge` : `roman_for_reading` (même critère que `harmony.label` : altération nulle d'abord — `vii°7` pour la sensible, `#i°7` pour le chromatisme), `chord_from_spelling`, `harmony_bridge` avec **pertes déclarées** (secondaires `vii°7/x` non réalisables par `harmony.realize` — réservées aux dominantes ; renversement non porté) | `tests/test_diminished_example.py` (classe `TestPont`) |
+| L7 | `diminished.satb` : `realize_resolution(reading, key)` — **réalisation SATB** `vii°7 → I/i` par `harmony.voices.realize_pair` (violations dures exclues, mêmes évaluateurs que C03), guides conservés à côté des paires, pertes déclarées (secondaire non réalisable, cible hors degrés, aucune paire) ; perte `vs` niveau théorique et niveau musical confrontés dans le même objet `ResolutionSatb` | `tests/test_diminished_satb.py` (8 tests) |
 
 ### Reste
 
@@ -342,10 +343,11 @@ exécutable : `python -m anamu.diminished [--json]`.
   enrichies) qui n'est **pas présent dans ce worktree** (`analysis/` absent —
   voir architecture.md §état réel). Exécuter le module sur MIDI/partitions
   natives reste à faire dès l'import du corpus ; c'est ce qui sépare le palier
-  75 % du 80 %.
-- **Pont SATB** : les guides de conduite sont au niveau des classes de hauteur ;
-  une réalisation SATB par `harmony.voices.voicings_for` / `realize_pair` avec
-  contrôle des parallèles reste ouverte (lien C03, coordonner).
+  80 % d'une clôture complète sur preuve répertoire.
+- **Pont SATB — livré (L7)** : `satb.realize_resolution` réalise les paires
+  `vii°7 → I/i` par `harmony.voices.realize_pair` (violations dures exclues) ;
+  reste l'extension aux fonctions de passage et aux résolutions différées à
+  quatre voix (ii6, IV6 comme étapes intermédiaires).
 - **Ambiguïté Ger+6** : une septième diminuée enharmonique d'une sixte
   allemande ; la coïncidence est connue (`harmony.chords` la documente) mais la
   désambiguïsation contextuelle n'est pas traitée ici (H12/C03).
@@ -362,8 +364,8 @@ exécutable : `python -m anamu.diminished [--json]`.
   C03 l'ouvre (perte déclarée en l'état).
 - **C01 (sonorities)** : `sonority.fundamental.symmetric_readings` expose déjà
   les quatre fondamentales au niveau vertical ; `diminished` porte l'approfondi
-  sémantique (fonctions, conduite, réinterprétation) — les deux restent
-  concordants (même ensemble de lectures), à relier par test d'équivalence si
-  le pont est formalisé.
+  sémantique (fonctions, conduite, réinterprétation) — concordance vérifiée
+  par `TestEquivalenceSonority` (mêmes quatre fondamentales sur les trois
+  collections).
 - **C09** : `readings`, `passage_function`, `deferred_toward_v` sont purs et
   sérialisables (`to_dict`) — enregistrables tels quels dans `OperationRegistry`.
