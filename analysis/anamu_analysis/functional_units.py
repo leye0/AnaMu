@@ -495,7 +495,16 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
     #     the target of the immediately following dominant in another center,
     #     or when the preparation anchor is the terminal tonic of an earlier
     #     plagal candidate (no chained reinterpretation in a new center).
-    def plagal_row(start,i,target,mode,t,prep,shape):
+    # (c) Start-degree contents: an observed degree-6 or degree-3 anchor
+    #     (VI-IV-I, III-II-I) before the preparation, one concurrent
+    #     candidate per observed start degree, under the same exclusions
+    #     and sibling suppressions as the isolated pair. The preparation
+    #     may be the neapolitan family only when preparation_shapes emits
+    #     it for that anchor and target; every row consigns the observed
+    #     preparation families/shapes and, absent that family, the explicit
+    #     neapolitan abstention instead of inventing it.
+    def plagal_row(start,i,target,mode,t,prep,shape,start_readings=(),start_degree=None,
+                   prep_shapes=(),neapolitan_shapes=()):
         return {'kind':'plagal_unit_candidate','tonic_pc':target,'target_pc':target,'mode':mode,
             'anchor_shape':shape,'arrival_shape':t['shape'],'tonic_in_bass':True,
             'arrival_bass_pc':min(anchors[i]['active_keys'])%12,
@@ -503,39 +512,113 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
             'arrival_anchor_index':i,'principal_dominant_index':None,
             'span_ticks':[anchors[start]['tick'],anchors[i]['tick']],
             'anchors':[{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')} for a in anchors[start:i+1]],
+            'start_degree':start_degree,
+            'start_degree_readings':list(start_readings),
             'preparation_degree_readings':prep,
             'preparation_degrees':sorted(degrees(prep)&{2,4}),
+            'preparation_shapes':[dict(s) for s in prep_shapes],
+            'preparation_families':sorted({s['family'] for s in prep_shapes}),
+            'neapolitan_preparation':bool(neapolitan_shapes),
+            'neapolitan_preparation_shapes':[dict(s) for s in neapolitan_shapes],
+            'neapolitan_abstention':(None if neapolitan_shapes else
+                'no_neapolitan_family_in_preparation_shapes_for_anchor_and_target'),
             'cadence':'not_established','phrase_boundary':'not_established',
             'closure':'not_established','global_segmentation':'not_established'}
+    def plagal_preparation(idx,target,mode):
+        # Diatonic degree-2/4 readings plus the families preparation_shapes
+        # actually emits for this anchor and target. A neapolitan
+        # preparation is admitted only when that family is really present;
+        # otherwise plagal_row consigns the explicit abstention above.
+        prep=[r for r in degree_readings(anchors[idx],target,mode) if r['degree'] in (2,4)]
+        shapes=list(preparation_shapes(anchors[idx],target)) if clear(anchors[idx]) else []
+        neapolitan=[s for s in shapes if s['family']=='neapolitan']
+        return prep,shapes,neapolitan
     for i in range(2,len(anchors)):
         if not (linked[i-2] and linked[i-1] and clear(anchors[i])): continue
         target=anchors[i]['root_pc']
         for t in tonics(anchors[i],target):
             mode=t['mode']
             if not any(x['mode']==mode for x in tonics(anchors[i-2],target)): continue
-            prep=degree_readings(anchors[i-1],target,mode)
-            if not degrees(prep)&{2,4} or any((r+5)%12==target for r,q in ds[i-1]): continue
-            relations.append(plagal_row(i-2,i,target,mode,t,prep,'surrounding_tonic'))
+            prep_all=degree_readings(anchors[i-1],target,mode)
+            prep,shapes,neapolitan=plagal_preparation(i-1,target,mode)
+            if not prep and not neapolitan: continue
+            if any((r+5)%12==target for r,q in ds[i-1]): continue
+            start_readings=[r for r in degree_readings(anchors[i-2],target,mode) if r['degree']==1]
+            relations.append(plagal_row(i-2,i,target,mode,t,prep_all,'surrounding_tonic',
+                start_readings=start_readings,start_degree=1,
+                prep_shapes=shapes,neapolitan_shapes=neapolitan))
     functional=[r for r in relations if r['kind']=='functional_unit_candidate']
     plagal_ends={(r['end_index'],r['mode']) for r in relations if r['kind']=='plagal_unit_candidate'}
     plagal_end_indices={r['end_index'] for r in relations if r['kind']=='plagal_unit_candidate'}
+    # Chain guard shared across anchorings: surrounding ends first, then the
+    # admissible isolated ends pre-scanned below (without emitting them yet,
+    # so a start-degree candidate cannot chain onto an isolated plagal end
+    # merely because its loop runs first), then start-degree ends as emitted.
+    plagal_chain_ends=set(plagal_end_indices)
+    start_degree_end_indices=set()
+    def plagal_blocked_by_sibling(i,target,mode):
+        # Anti-chaining suppressions shared by the isolated pair and the
+        # VI/III-start contents: no chained plagal->plagal in a new center
+        # (preparation anchor terminating an earlier plagal candidate), no
+        # preparation anchor that is a principal dominant elsewhere, and no
+        # tonic anchor that is the principal dominant of a sibling
+        # functional unit, belongs to a functional unit in another center,
+        # or reads as a predominant toward the next dominant in another
+        # center.
+        if (i-1) in plagal_chain_ends: return True
+        if any(u['principal_dominant_index']==i-1 for u in functional): return True
+        if any(u['principal_dominant_index']==i for u in functional): return True
+        if any(u['start_index']<=i<=u['end_index']
+               and (u['tonic_pc'],u['mode'])!=(target,mode) for u in functional): return True
+        if i+1<len(anchors) and linked[i] and any(
+                (r+5)%12!=target and any(degrees(degree_readings(anchors[i],(r+5)%12,m2))&{2,4}
+                for m2 in ('major','minor')) for r,q in ds[i+1]): return True
+        return False
+    # Pre-scan the isolated-pair candidates under the surrounding ends only;
+    # they are emitted after the start-degree loop (which takes precedence
+    # at a shared end) but their ends already block chaining here.
+    pending_isolated=[]
     for i in range(1,len(anchors)):
         if not (linked[i-1] and clear(anchors[i])): continue
         target=anchors[i]['root_pc']
         for t in tonics(anchors[i],target):
             mode=t['mode']
             if (i,mode) in plagal_ends: continue
-            prep=[r for r in degree_readings(anchors[i-1],target,mode) if r['degree'] in (2,4)]
-            if not prep or any((r+5)%12==target for r,q in ds[i-1]): continue
-            if (i-1) in plagal_end_indices: continue
-            if any(u['principal_dominant_index']==i-1 for u in functional): continue
-            if any(u['start_index']<=i<=u['end_index']
-                   and (u['tonic_pc'],u['mode'])!=(target,mode) for u in functional): continue
-            if i+1<len(anchors) and linked[i] and any(
-                    (r+5)%12!=target and any(degrees(degree_readings(anchors[i],(r+5)%12,m2))&{2,4}
-                    for m2 in ('major','minor')) for r,q in ds[i+1]): continue
-            relations.append(plagal_row(i-1,i,target,mode,t,prep,'isolated_preparation_tonic'))
-            plagal_ends.add((i,mode)); plagal_end_indices.add(i)
+            prep,shapes,neapolitan=plagal_preparation(i-1,target,mode)
+            if not prep and not neapolitan: continue
+            if any((r+5)%12==target for r,q in ds[i-1]): continue
+            if plagal_blocked_by_sibling(i,target,mode): continue
+            pending_isolated.append((i,target,mode,t,prep,shapes,neapolitan))
+            plagal_chain_ends.add(i)
+    # (c) Beaudet start-degree contents: VI-IV-I / III-II-I (any observed
+    #     degree-3/6 start degree followed by an observed degree-2/4 or
+    #     neapolitan preparation and the tonic). One concurrent candidate
+    #     per observed start degree; the same exclusion and sibling
+    #     suppressions as the isolated pair apply.
+    for i in range(2,len(anchors)):
+        if not (linked[i-2] and linked[i-1] and clear(anchors[i])): continue
+        target=anchors[i]['root_pc']
+        for t in tonics(anchors[i],target):
+            mode=t['mode']
+            if (i,mode) in plagal_ends: continue
+            prep,shapes,neapolitan=plagal_preparation(i-1,target,mode)
+            if not prep and not neapolitan: continue
+            if any((r+5)%12==target for r,q in ds[i-1]): continue
+            if plagal_blocked_by_sibling(i,target,mode): continue
+            start_readings=degree_readings(anchors[i-2],target,mode)
+            for sd in sorted(degrees(start_readings)&{3,6}):
+                relations.append(plagal_row(i-2,i,target,mode,t,prep,'start_degree_preparation_tonic',
+                    start_readings=[r for r in start_readings if r['degree']==sd],start_degree=sd,
+                    prep_shapes=shapes,neapolitan_shapes=neapolitan))
+            if degrees(start_readings)&{3,6}:
+                plagal_ends.add((i,mode)); plagal_end_indices.add(i)
+                plagal_chain_ends.add(i); start_degree_end_indices.add(i)
+    for i,target,mode,t,prep,shapes,neapolitan in pending_isolated:
+        if (i,mode) in plagal_ends: continue
+        if (i-1) in start_degree_end_indices: continue
+        relations.append(plagal_row(i-1,i,target,mode,t,prep,'isolated_preparation_tonic',
+            prep_shapes=shapes,neapolitan_shapes=neapolitan))
+        plagal_ends.add((i,mode)); plagal_end_indices.add(i)
     boundaries=boundary_relations(sorted(relations,key=lambda r:(r['end_index'],r['start_index'])),
                                   unlinked_edges=[k for k,ok in enumerate(linked) if not ok])
     return {'status':'observed','anchor_count':len(anchors),'max_edges':MAX_EDGES,
