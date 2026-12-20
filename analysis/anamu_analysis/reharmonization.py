@@ -36,6 +36,7 @@ def _background_at(frame,key):
     return {'keys':keys,'pitch_classes':sorted({k%12 for k in keys}),
             'note_ids':frame['note_ids'] if frame else [],
             'bass_key':min(keys) if keys else None,
+            'bass_pc':min(keys)%12 if keys else None,
             'target_minus_background_bass':key-min(keys) if keys else None,
             'target_minus_background_bass_pc':(key-min(keys))%12 if keys else None,
             'target_below_background':key<min(keys) if keys else None}
@@ -57,15 +58,27 @@ def _compare_note(a,b,frames,starts,roles):
     for u,v in zip(cuts,cuts[1:]):
         left=_background_at(_frame_at(frames,starts,a['onset_tick']+u),a['midi_key'])
         right=_background_at(_frame_at(frames,starts,b['onset_tick']+u),b['midi_key'])
-        if not left['keys'] or not right['keys']:
-            kind='background_presence_change' if bool(left['keys'])!=bool(right['keys']) else 'both_silent'
-        elif left['pitch_classes']!=right['pitch_classes'] or left['target_minus_background_bass_pc']!=right['target_minus_background_bass_pc']:
+        both_present=bool(left['keys'] and right['keys'])
+        presence_changed=bool(left['keys'])!=bool(right['keys'])
+        collection_changed=both_present and left['pitch_classes']!=right['pitch_classes']
+        bass_class_changed=both_present and left['bass_pc']!=right['bass_pc']
+        registered_bass_changed=both_present and left['bass_key']!=right['bass_key']
+        if presence_changed:
+            kind='background_presence_change'
+        elif not both_present:
+            kind='both_silent'
+        elif collection_changed or bass_class_changed:
             kind='pitch_class_or_bass_class_change'
         elif left['keys']!=right['keys']:
             kind='registered_background_change_only'
         else:
             kind='same_registered_background'
-        slices.append({'relative_gate_span':[u,v],'kind':kind,'source':left,'response':right})
+        slices.append({'relative_gate_span':[u,v],'kind':kind,
+            'pitch_class_collection_changed':collection_changed,
+            'bass_class_changed':bass_class_changed,
+            'registered_bass_changed':registered_bass_changed,
+            'background_presence_changed':presence_changed,
+            'source':left,'response':right})
     return {'source_note_id':a['id'],'response_note_id':b['id'],'key':a['midi_key'],
             'source_tick':a['onset_tick'],'response_tick':b['onset_tick'],
             'duration_ticks':a['release_tick']-a['onset_tick'],'background_slices':slices,
@@ -135,10 +148,12 @@ def reharmonization(features,lines,melodic):
         frames,starts=frames_by_line[line]
         compared=[_compare_note(x,y,frames,starts,roles) for x,y in zip(a,b)]
         kinds=Counter(s['kind'] for n in compared for s in n['background_slices'])
+        axis_names=('pitch_class_collection_changed','bass_class_changed','registered_bass_changed','background_presence_changed')
+        axis_counts={name:sum(bool(s[name]) for n in compared for s in n['background_slices']) for name in axis_names}
         slice_count+=sum(kinds.values())
         if slice_count>MAX_BACKGROUND_SLICES:
             return {'status':'blocked_background_slice_budget','relations':[]}
-        counts.update(kinds); counts['paired_notes']+=len(a)
+        counts.update(kinds); counts.update(axis_counts); counts['paired_notes']+=len(a)
         counts['paired_notes_with_stable_roles_on_both_sides']+=sum(bool(n['source_stable_chord_roles'] and n['response_stable_chord_roles']) for n in compared)
         counts['pairs']+=1
         kind=('changed_pitch_class_or_bass_context' if kinds['pitch_class_or_bass_class_change'] else
@@ -150,5 +165,5 @@ def reharmonization(features,lines,melodic):
                      'source_span_ticks':[a[0]['onset_tick'],a[-1]['release_tick']],
                      'response_span_ticks':[b[0]['onset_tick'],b[-1]['release_tick']],
                      'delay_ticks':b[0]['onset_tick']-a[0]['onset_tick'],'exact_line_relation':rel,
-                     'slice_counts':dict(kinds),'notes':compared})
+                     'slice_counts':dict(kinds),'slice_axis_counts':axis_counts,'notes':compared})
     return {'status':'observed','counts':dict(counts),'seed_pairs':work,'melodic_role_status':melodic['status'],'relations':rows}
