@@ -12,6 +12,7 @@ Sous-modules :
 - `functions` : lectures fonctionnelles, pré-dominantes dont napolitaine ;
 - `progression` : analyse de la préparation de V et des cadences ;
 - `voices`    : réalisation à quatre voix et contrôle de la conduite ;
+- `counterpoint`: imitation entre deux lignes (détection et réponse) ;
 - `harmonize` : harmonisation d'une voix verrouillée et propositions de cadence ;
 - `aug6`      : sixtes augmentées (italienne, française, allemande), résolutions
   et équivalences enharmoniques.
@@ -56,6 +57,14 @@ from anamu.harmony.chords import (
     parse_roman,
     realize,
     recognize,
+)
+from anamu.harmony.counterpoint import (
+    AnswerKind,
+    ImitationDetection,
+    ImitativeAnswer,
+    JointCheck,
+    build_imitative_answer,
+    detect_imitations,
 )
 from anamu.harmony.functions import (
     HarmonyFunction,
@@ -130,6 +139,12 @@ __all__ = [
     "Cadence",
     "CadenceKind",
     "Chord",
+    "AnswerKind",
+    "ImitationDetection",
+    "ImitativeAnswer",
+    "JointCheck",
+    "build_imitative_answer",
+    "detect_imitations",
     "EnharmonicReading",
     "Graphie",
     "Harmonization",
