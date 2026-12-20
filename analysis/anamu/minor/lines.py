@@ -8,6 +8,10 @@ Une ligne mélodique est parcourue note à note ; pour chaque hauteur :
   répétition) est observée, pas supposée ;
 - si la hauteur est un degré variable (6 ou 7, intervalle 8/9/10/11), son
   **inflexion** est enregistrée ;
+- si la hauteur est hors de l'union des formes et hors des intervalles
+  variables, son **inflexion externe** est nommée séparément (lettre +
+  altération, ``borrowed_from_major`` ou ``chromatic``) sans degré de forme
+  fabriqué et sans changer la convention ni les formes des autres notes ;
 - la compatibilité avec la convention classique du mineur mélodique est
   rapportée : montée → sixte et sensible haussées, descente → sous-tonique et
   sixte basse. Toute divergence est nommée, jamais corrigée.
@@ -44,6 +48,8 @@ from .collections import (
 from .inflections import (
     DegreeInflection,
     InflectionObservation,
+    OutsideInflectionObservation,
+    classify_outside_pitch,
     classify_variable_pitch,
     forms_explaining,
 )
@@ -54,6 +60,8 @@ __all__ = [
     "LineAnalysis",
     "LineSegment",
     "LineStep",
+    "follow_chromatic_inflections",
+    "follow_outside_inflections",
     "follow_variable_degrees",
     "track_line",
 ]
@@ -139,7 +147,12 @@ def _direction(source: LineNote, target: LineNote) -> tuple[Direction, int]:
 
 @dataclass(frozen=True, slots=True)
 class LineStep:
-    """Une note de la ligne : direction, degré variable, formes compatibles."""
+    """Une note de la ligne : direction, degré variable, formes compatibles.
+
+    ``outside_inflection`` porte l'inflexion externe éventuelle (hors union
+    des formes, hors degrés variables), séparément de ``variable`` ; pour
+    ces hauteurs ``degree_in_form`` reste ``None`` dans toutes les formes.
+    """
 
     index: int
     note: LineNote
@@ -147,6 +160,7 @@ class LineStep:
     interval_from_tonic: int
     variable: InflectionObservation | None
     degree_in_form: dict[MinorForm, int | None]
+    outside_inflection: OutsideInflectionObservation | None = None
 
     @property
     def pitch(self) -> Pitch:
@@ -163,6 +177,30 @@ class LineStep:
     @property
     def is_raised_seventh(self) -> bool:
         return self.variable is not None and self.variable.is_raised_seventh
+
+    @property
+    def outside(self) -> OutsideInflectionObservation | None:
+        return self.outside_inflection
+
+    @property
+    def chromatic_inflection(self) -> OutsideInflectionObservation | None:
+        return self.outside_inflection
+
+    @property
+    def chromatic(self) -> OutsideInflectionObservation | None:
+        return self.outside_inflection
+
+    @property
+    def is_outside(self) -> bool:
+        return self.outside_inflection is not None
+
+    @property
+    def is_chromatic(self) -> bool:
+        return self.outside_inflection is not None
+
+    @property
+    def is_borrowed_from_major(self) -> bool:
+        return self.outside_inflection is not None and self.outside_inflection.is_borrowed_from_major
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,6 +219,18 @@ class LineSegment:
     @property
     def variable_events(self) -> tuple[InflectionObservation, ...]:
         return tuple(s.variable for s in self.steps if s.variable is not None)
+
+    @property
+    def outside_events(self) -> tuple[OutsideInflectionObservation, ...]:
+        return tuple(s.outside_inflection for s in self.steps if s.outside_inflection is not None)
+
+    @property
+    def chromatic_events(self) -> tuple[OutsideInflectionObservation, ...]:
+        return self.outside_events
+
+    @property
+    def outside_inflections(self) -> tuple[OutsideInflectionObservation, ...]:
+        return self.outside_events
 
     @property
     def is_ascending_run(self) -> bool:
@@ -221,7 +271,12 @@ def _divergence_for(event: InflectionObservation, direction: Direction) -> str |
 
 @dataclass(frozen=True, slots=True)
 class LineAnalysis:
-    """Résultat du suivi note à note d'une ligne mineure."""
+    """Résultat du suivi note à note d'une ligne mineure.
+
+    ``outside_events`` liste les inflexions externes (hors union, hors
+    degrés variables) séparément de ``variable_events`` : elles ne
+    comptent ni comme degrés variables ni comme divergences de convention.
+    """
 
     tonic: Pitch
     steps: tuple[LineStep, ...]
@@ -232,6 +287,23 @@ class LineAnalysis:
     whole_line_forms: tuple[MinorForm, ...]
     segment_forms: tuple[tuple[MinorForm, ...], ...]
     is_classical_melodic: bool
+    outside_events: tuple[OutsideInflectionObservation, ...] = ()
+
+    @property
+    def chromatic_events(self) -> tuple[OutsideInflectionObservation, ...]:
+        return self.outside_events
+
+    @property
+    def outside_inflections(self) -> tuple[OutsideInflectionObservation, ...]:
+        return self.outside_events
+
+    @property
+    def chromatic_inflections(self) -> tuple[OutsideInflectionObservation, ...]:
+        return self.outside_events
+
+    @property
+    def borrowed_from_major_events(self) -> tuple[OutsideInflectionObservation, ...]:
+        return tuple(e for e in self.outside_events if e.is_borrowed_from_major)
 
     @property
     def ambiguous_steps(self) -> tuple[LineStep, ...]:
@@ -259,6 +331,7 @@ class LineAnalysis:
 
     def summary(self) -> dict[str, object]:
         """Résumé sérialisable pour rapports et preuves."""
+        outside_summaries = [e.summary() for e in self.outside_events]
         return {
             "tonic": self.tonic.name,
             "step_count": len(self.steps),
@@ -267,6 +340,14 @@ class LineAnalysis:
             "raised_seventh_count": len(self.raised_sevenths),
             "lowered_sixth_count": len(self.lowered_sixths),
             "lowered_seventh_count": len(self.lowered_sevenths),
+            "outside_inflection_count": len(self.outside_events),
+            "outside_inflections": list(outside_summaries),
+            "chromatic_inflection_count": len(self.outside_events),
+            "chromatic_inflections": list(outside_summaries),
+            "borrowed_from_major_count": len(self.borrowed_from_major_events),
+            "borrowed_from_major_inflections": [
+                e.summary() for e in self.borrowed_from_major_events
+            ],
             "convention": self.convention.value,
             "divergences": list(self.divergences),
             "ambiguous_step_count": len(self.ambiguous_steps),
@@ -305,6 +386,7 @@ def track_line(
 
     steps: list[LineStep] = []
     events: list[InflectionObservation] = []
+    outside_events: list[OutsideInflectionObservation] = []
     divergences: list[str] = []
     previous: LineNote | None = None
     for index, note in enumerate(coerced):
@@ -314,11 +396,16 @@ def track_line(
             direction, _ = _direction(previous, note)
         interval = degree_interval(root, note.pitch)
         variable = classify_variable_pitch(root, note.pitch, position=index)
+        outside: OutsideInflectionObservation | None = None
         if variable is not None:
             events.append(variable)
             label = _divergence_for(variable, direction)
             if label is not None:
                 divergences.append(label)
+        else:
+            outside = classify_outside_pitch(root, note.pitch, position=index)
+            if outside is not None:
+                outside_events.append(outside)
         degrees = _degrees_for_all_forms(root.pc, note.pitch.pc)
         steps.append(
             LineStep(
@@ -328,6 +415,7 @@ def track_line(
                 interval_from_tonic=interval,
                 variable=variable,
                 degree_in_form=degrees,
+                outside_inflection=outside,
             )
         )
         previous = note
@@ -355,6 +443,7 @@ def track_line(
         whole_line_forms=whole_forms,
         segment_forms=segment_forms,
         is_classical_melodic=is_classical,
+        outside_events=tuple(outside_events),
     )
 
 
@@ -364,6 +453,22 @@ def follow_variable_degrees(
 ) -> tuple[InflectionObservation, ...]:
     """Ne garde que les inflexions de degrés variables, dans l'ordre de la ligne."""
     return track_line(notes, tonic).variable_events
+
+
+def follow_outside_inflections(
+    notes: tuple[Pitch | LineNote | str, ...] | list[Pitch | LineNote | str],
+    tonic: Pitch | str,
+) -> tuple[OutsideInflectionObservation, ...]:
+    """Ne garde que les inflexions externes, dans l'ordre de la ligne."""
+    return track_line(notes, tonic).outside_events
+
+
+def follow_chromatic_inflections(
+    notes: tuple[Pitch | LineNote | str, ...] | list[Pitch | LineNote | str],
+    tonic: Pitch | str,
+) -> tuple[OutsideInflectionObservation, ...]:
+    """Alias de :func:`follow_outside_inflections`."""
+    return track_line(notes, tonic).outside_events
 
 
 def _segment_steps(steps: list[LineStep]) -> tuple[LineSegment, ...]:
