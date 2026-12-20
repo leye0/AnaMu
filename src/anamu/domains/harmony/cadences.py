@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-from anamu.domains.harmony.chords import ChordQuality, TonalChord
+from anamu.domains.harmony.chords import ChordQuality, TonalChord, format_roman
 from anamu.domains.harmony.tonal import Key, Mode
 
 
@@ -268,6 +268,7 @@ def classify_cadence(
     - IAC : fonction dominante -> tonique sans critère de perfection ;
     - HC : le final porte la fonction dominante ;
     - HC phrygienne : iv6 -> V en mineur ;
+    - HC appliquée : dominante appliquée résolue sur son objectif (ex. V/V → V) ;
     - rompue : fonction dominante -> degré non tonique (vi classique) ;
     - plagale : IV/iv -> tonique ;
     - évitée : fonction dominante -> ni tonique ni cible de substitution
@@ -316,6 +317,32 @@ def classify_cadence(
                 )
             return verdict
 
+        if (
+            prev.applied_to is not None
+            and final.degree.number == prev.applied_to.number
+        ):
+            if final_dom:
+                return CadenceVerdict(
+                    kind=CadenceKind.HALF,
+                    subtype=CadenceSubtype.NOT_APPLICABLE,
+                    strength=_KIND_TO_STRENGTH[CadenceKind.HALF],
+                    reason=f"dominante appliquée résolue sur son objectif (degré {final.degree.number})",
+                    expected_degree=5,
+                    resolved_degree=final.degree.number,
+                    used_cadential_six_four=used_64,
+                )
+            return CadenceVerdict(
+                kind=CadenceKind.AVOIDED,
+                subtype=CadenceSubtype.UNRESOLVED_DOMINANT,
+                strength=_KIND_TO_STRENGTH[CadenceKind.AVOIDED],
+                reason=(
+                    f"appliqué résolu localement sur {format_roman(final)} "
+                    "sans clôture tonale"
+                ),
+                expected_degree=1,
+                resolved_degree=final.degree.number,
+            )
+
         if final.applied_to is not None:
             return CadenceVerdict(
                 kind=CadenceKind.AVOIDED,
@@ -330,14 +357,14 @@ def classify_cadence(
         if resolved in _deceptive_targets():
             subtype = (
                 CadenceSubtype.DECEPTIVE_TO_VI
-                if resolved == 6
+                if resolved == 6 and final.degree.alteration == 0
                 else CadenceSubtype.DECEPTIVE_TO_OTHER
             )
             return CadenceVerdict(
                 kind=CadenceKind.DECEPTIVE,
                 subtype=subtype,
                 strength=_KIND_TO_STRENGTH[CadenceKind.DECEPTIVE],
-                reason=f"dominante résolue sur le degre {resolved} au lieu de la tonique",
+                reason=f"dominante résolue sur {format_roman(final)} au lieu de la tonique",
                 expected_degree=1,
                 resolved_degree=resolved,
             )

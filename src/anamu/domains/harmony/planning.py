@@ -159,6 +159,7 @@ def _templates_for(plan: CadencePlan) -> list[tuple[tuple[str, ...], tuple[Degre
         templates.append((("V", f"{tonic}6"), (None, five), "tonique renversee"))
     elif plan.kind is CadenceKind.HALF:
         templates.append((("I", "V"), (None, None), "demi-cadence basique"))
+        templates.append((("V/V", "V"), (None, None), "demi-cadence avec dominante appliquée"))
     elif plan.kind is CadenceKind.PHRYGIAN_HALF:
         if plan.key.mode is Mode.MINOR:
             templates.append((("iv6", "V"), (None, None), "demi-cadence phrygienne"))

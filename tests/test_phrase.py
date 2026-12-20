@@ -36,6 +36,10 @@ def test_events_from_symbols_and_weights():
     assert elided[1].elided
     assert elided[0].chord.applied_to is None
 
+    with_soprano = events_from_symbols(["V", "I"], C, sopranos=[2, 1])
+    assert with_soprano[0].chord.soprano == Degree(2)
+    assert with_soprano[1].chord.soprano == Degree(1)
+
 
 def test_harmonic_event_dict_roundtrip():
     event = HarmonicEvent(

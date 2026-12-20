@@ -234,11 +234,35 @@ def test_dominant_resolutions_and_avoided():
     kinds = [r.verdict.kind for r in resolutions]
     assert kinds[0] is CadenceKind.PERFECT_AUTHENTIC
     assert kinds[1] is CadenceKind.AVOIDED
-    assert kinds[2] is CadenceKind.AVOIDED
+    assert kinds[2] is CadenceKind.HALF
     assert kinds[3] is CadenceKind.DECEPTIVE
 
     avoided = find_avoided_resolutions(prog, C)
-    assert [a.index for a in avoided] == [3, 4]
+    assert [a.index for a in avoided] == [3]
+
+
+def test_applied_resolution_rules():
+    resolved = classify_cadence(sym("V/V"), sym("V"), C)
+    assert resolved.kind is CadenceKind.HALF
+    assert resolved.resolved_degree == 5
+
+    local = classify_cadence(sym("V/ii"), sym("ii"), C)
+    assert local.kind is CadenceKind.AVOIDED
+    assert "sans clôture tonale" in local.reason
+
+    unresolved_applied = classify_cadence(sym("V"), sym("V/V"), C)
+    assert unresolved_applied.kind is CadenceKind.AVOIDED
+
+    deceptive_applied = classify_cadence(sym("V/V"), sym("vi"), C)
+    assert deceptive_applied.kind is CadenceKind.DECEPTIVE
+
+
+def test_deceptive_borrowed_vi_subtype():
+    bvi = classify_cadence(sym("V"), sym("bVI"), C)
+    assert bvi.kind is CadenceKind.DECEPTIVE
+    assert bvi.subtype is CadenceSubtype.DECEPTIVE_TO_OTHER
+    plain_vi = classify_cadence(sym("V"), sym("vi"), C)
+    assert plain_vi.subtype is CadenceSubtype.DECEPTIVE_TO_VI
 
 
 def test_dominant_resolutions_empty_on_short():

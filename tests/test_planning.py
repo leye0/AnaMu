@@ -128,3 +128,10 @@ def test_realization_dict():
     data = real.to_dict()
     assert data["verdict"]["kind"] == "deceptive"
     assert format_roman(real.chords[-1]) == "vi"
+
+
+def test_half_applied_template_resolves():
+    half = propose_realizations(CadencePlan(kind=CadenceKind.HALF, key=C))
+    symbols = [r.symbols() for r in half]
+    assert ("V/V", "V") in symbols
+    assert all(r.verdict.kind is CadenceKind.HALF for r in half)
