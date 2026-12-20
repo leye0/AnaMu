@@ -14,7 +14,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | 04 | Transformation motivique bornée | Bloqué | — | — | 0/2 tâches acceptées |
 | 05 | Répartition instrumentale explicite | Bloqué | — | — | 0/2 tâches acceptées |
 | 06 | Rendu et retour analytique | Bloqué | — | — | 0/2 tâches acceptées |
-| 07 | Mémoire sur corpus autorisé | En cours | — | 7.1 — Extraire des observations contextualisées depuis le corpus déjà disponible | 0/2 tâches acceptées |
+| 07 | Mémoire sur corpus autorisé | Bloqué | 50 % | 7.1 — Extraire des observations contextualisées depuis le corpus déjà disponible | 1/2 tâches acceptées |
 | 08 | Façade et adoption atomique | Bloqué | — | — | 0/3 tâches acceptées |
 | 09 | Verticale de cocomposition réelle | Bloqué | — | — | 0/2 tâches acceptées |
 
