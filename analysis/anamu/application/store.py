@@ -16,11 +16,33 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Protocol, runtime_checkable
 
 from anamu.application.errors import IdempotencyConflict, NotFound
-from anamu.application.model import Artifact, Project, Revision, RunRecord
+from anamu.application.model import Artifact, Project, Revision, RunRecord, _freeze_mapping
 
 
 def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + f".{int(time.time() * 1000) % 1000:03d}Z"
+
+
+def _snapshot_revision(revision: Revision) -> Revision:
+    """Copie profonde independante (aller-retour to_dict/from_dict).
+
+    Le store ne conserve ni ne rend jamais l'objet fourni par l'appelant :
+    muter l'original apres append, ou muter l'objet rendu par get, ne peut
+    pas modifier la revision persistee — et inversement.
+    """
+    return Revision.from_dict(revision.to_dict())
+
+
+def _snapshot_project(project: Project) -> Project:
+    return Project.from_dict(project.to_dict())
+
+
+def _snapshot_run(run: RunRecord) -> RunRecord:
+    return RunRecord.from_dict(run.to_dict())
+
+
+def _snapshot_artifact(artifact: Artifact) -> Artifact:
+    return Artifact.from_dict(artifact.to_dict())
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +52,18 @@ class IdempotencyRecord:
     resource: str
     request_hash: str
     result: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "result", _freeze_mapping(self.result))
+
+    def _snapshot(self) -> IdempotencyRecord:
+        return IdempotencyRecord(
+            key=self.key,
+            principal=self.principal,
+            resource=self.resource,
+            request_hash=self.request_hash,
+            result=self.result,
+        )
 
 
 @runtime_checkable
@@ -68,19 +102,22 @@ class InMemoryStore:
         with self._lock:
             if project.project_id in self._projects:
                 raise ValueError(f"projet existant: {project.project_id}")
-            self._projects[project.project_id] = project
-            return project
+            stored = _snapshot_project(project)
+            self._projects[project.project_id] = stored
+            return _snapshot_project(stored)
 
     def get_project(self, project_id: str) -> Project:
         with self._lock:
             try:
-                return self._projects[project_id]
+                stored = self._projects[project_id]
             except KeyError:
                 raise NotFound(f"projet absent: {project_id}", details={"project_id": project_id}) from None
+            return _snapshot_project(stored)
 
     def list_projects(self) -> list[Project]:
         with self._lock:
-            return sorted(self._projects.values(), key=lambda p: (p.created_at or "", p.project_id))
+            items = sorted(self._projects.values(), key=lambda p: (p.created_at or "", p.project_id))
+            return [_snapshot_project(p) for p in items]
 
     def compare_and_set_head(self, project_id: str, expected_head: str, new_head: str) -> bool:
         with self._lock:
@@ -104,55 +141,69 @@ class InMemoryStore:
         with self._lock:
             if revision.revision_id in self._revisions:
                 raise ValueError(f"revision existante: {revision.revision_id}")
-            self._revisions[revision.revision_id] = revision
-            self._revision_order.append(revision.revision_id)
-            return revision
+            stored = _snapshot_revision(revision)
+            self._revisions[stored.revision_id] = stored
+            self._revision_order.append(stored.revision_id)
+            return _snapshot_revision(stored)
 
     def get_revision(self, revision_id: str) -> Revision:
         with self._lock:
             try:
-                return self._revisions[revision_id]
+                stored = self._revisions[revision_id]
             except KeyError:
                 raise NotFound(
                     f"revision absente: {revision_id}", details={"revision_id": revision_id}
                 ) from None
+            return _snapshot_revision(stored)
 
     def list_revisions(self, project_id: str) -> list[Revision]:
         with self._lock:
-            return [self._revisions[rid] for rid in self._revision_order if self._revisions[rid].project_id == project_id]
+            return [
+                _snapshot_revision(self._revisions[rid])
+                for rid in self._revision_order
+                if self._revisions[rid].project_id == project_id
+            ]
 
     def save_run(self, run: RunRecord) -> RunRecord:
         with self._lock:
-            if run.run_id not in self._runs:
-                self._run_order.append(run.run_id)
-            self._runs[run.run_id] = run
-            return run
+            stored = _snapshot_run(run)
+            if stored.run_id not in self._runs:
+                self._run_order.append(stored.run_id)
+            self._runs[stored.run_id] = stored
+            return _snapshot_run(stored)
 
     def get_run(self, run_id: str) -> RunRecord:
         with self._lock:
             try:
-                return self._runs[run_id]
+                stored = self._runs[run_id]
             except KeyError:
                 raise NotFound(f"run absent: {run_id}", details={"run_id": run_id}) from None
+            return _snapshot_run(stored)
 
     def list_runs(self, project_id: str | None = None) -> list[RunRecord]:
         with self._lock:
             items = [self._runs[rid] for rid in self._run_order]
-            return [r for r in items if project_id is None or r.project_id == project_id]
+            return [
+                _snapshot_run(r)
+                for r in items
+                if project_id is None or r.project_id == project_id
+            ]
 
     def save_artifact_meta(self, artifact: Artifact) -> Artifact:
         with self._lock:
-            self._artifacts[artifact.artifact_id] = artifact
-            return artifact
+            stored = _snapshot_artifact(artifact)
+            self._artifacts[stored.artifact_id] = stored
+            return _snapshot_artifact(stored)
 
     def get_artifact_meta(self, artifact_id: str) -> Artifact:
         with self._lock:
             try:
-                return self._artifacts[artifact_id]
+                stored = self._artifacts[artifact_id]
             except KeyError:
                 raise NotFound(
                     f"artefact absent: {artifact_id}", details={"artifact_id": artifact_id}
                 ) from None
+            return _snapshot_artifact(stored)
 
     def put_idempotent(self, record: IdempotencyRecord) -> IdempotencyRecord:
         with self._lock:
@@ -163,13 +214,15 @@ class InMemoryStore:
                         "cle d'idempotence reutilisee avec un payload different",
                         details={"key": record.key, "resource": existing.resource},
                     )
-                return existing
-            self._idem[record.key] = record
-            return record
+                return existing._snapshot()
+            stored = record._snapshot()
+            self._idem[stored.key] = stored
+            return stored._snapshot()
 
     def get_idempotent(self, key: str) -> IdempotencyRecord | None:
         with self._lock:
-            return self._idem.get(key)
+            existing = self._idem.get(key)
+            return existing._snapshot() if existing is not None else None
 
     def close(self) -> None:
         return None
@@ -245,7 +298,7 @@ class SQLiteStore:
             except sqlite3.IntegrityError:
                 raise ValueError(f"projet existant: {project.project_id}") from None
             self._conn.commit()
-            return project
+            return _snapshot_project(project)
 
     def get_project(self, project_id: str) -> Project:
         with self._lock:
@@ -294,7 +347,7 @@ class SQLiteStore:
             except sqlite3.IntegrityError:
                 raise ValueError(f"revision existante: {revision.revision_id}") from None
             self._conn.commit()
-            return revision
+            return _snapshot_revision(revision)
 
     def get_revision(self, revision_id: str) -> Revision:
         with self._lock:
@@ -328,7 +381,7 @@ class SQLiteStore:
                 ),
             )
             self._conn.commit()
-            return run
+            return _snapshot_run(run)
 
     def get_run(self, run_id: str) -> RunRecord:
         with self._lock:
@@ -356,7 +409,7 @@ class SQLiteStore:
                 (artifact.artifact_id, artifact.name, artifact.sha256, json.dumps(artifact.to_dict(), sort_keys=True)),
             )
             self._conn.commit()
-            return artifact
+            return _snapshot_artifact(artifact)
 
     def get_artifact_meta(self, artifact_id: str) -> Artifact:
         with self._lock:
@@ -396,7 +449,7 @@ class SQLiteStore:
                 ),
             )
             self._conn.commit()
-            return record
+            return record._snapshot()
 
     def get_idempotent(self, key: str) -> IdempotencyRecord | None:
         with self._lock:

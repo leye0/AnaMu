@@ -9,6 +9,7 @@ operations C01-C07 interpretent via leurs ports.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from fractions import Fraction
@@ -209,7 +210,7 @@ class MusicalDocument:
     schema_version: int = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "payload", dict(_thaw_json(_freeze_json(self.payload))))
+        object.__setattr__(self, "payload", _freeze_mapping(self.payload))
         if self.schema_version != SCHEMA_VERSION:
             raise ValueError(f"schema_version non supporte: {self.schema_version}")
         size = _json_size(self.to_dict())
@@ -225,7 +226,7 @@ class MusicalDocument:
         return {
             "schema_version": self.schema_version,
             "document_id": self.document_id,
-            "payload": dict(_thaw_json(_freeze_json(self.payload))),
+            "payload": _thaw_json(self.payload),
         }
 
     @classmethod
@@ -244,20 +245,122 @@ class MusicalDocument:
         return json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
 
 
-def _freeze_json(value: Any) -> Any:
+class _FrozenMapping(dict):
+    """dict JSON immuable : sous-classe de dict, mutations refusees.
+
+    L'heritage de dict conserve les usages existants (.get, dict(x),
+    json.dumps, egalite avec un dict ordinaire) ; toute tentative de
+    mutation levee TypeError protege le snapshot contre les mutations
+    imbriquees. Le degel produit un dict ordinaire neuf.
+    """
+
+    def _bloque(self, *args: Any, **kwargs: Any) -> Any:
+        raise TypeError("structure JSON gelee : mutation interdite")
+
+    __setitem__ = _bloque
+    __delitem__ = _bloque
+    __ior__ = _bloque
+    clear = _bloque
+    pop = _bloque
+    popitem = _bloque
+    setdefault = _bloque
+    update = _bloque
+
+
+class _FrozenList(list):
+    """list JSON immuable : sous-classe de list, mutations refusees."""
+
+    def _bloque(self, *args: Any, **kwargs: Any) -> Any:
+        raise TypeError("structure JSON gelee : mutation interdite")
+
+    __setitem__ = _bloque
+    __delitem__ = _bloque
+    __iadd__ = _bloque
+    __imul__ = _bloque
+    append = _bloque
+    clear = _bloque
+    extend = _bloque
+    insert = _bloque
+    pop = _bloque
+    remove = _bloque
+    reverse = _bloque
+    sort = _bloque
+
+
+def _freeze_json(value: Any, _depth: int = 0) -> Any:
+    """Copie profonde immuable d'une valeur JSON autorisee.
+
+    Types autorises : mapping a cles textuelles, liste/tuple (normalise en
+    liste gelee), str, int, float fini, bool, None. Dictionnaire vide et
+    liste vide restent distincts ; une liste de paires (par exemple des
+    temps rationnels [num, den]) n'est jamais relue comme dictionnaire :
+    les deux genres vivent dans des classes differentes (_FrozenMapping /
+    _FrozenList), sans aucune heuristique de forme. Tout autre type
+    (set, bytes, Rational, Fraction, cle non textuelle, float non fini,
+    structure trop profonde) est refuse par ValueError plutot que perdu
+    ou converti silencieusement plus tard.
+    """
+    if _depth > MAX_JSON_DEPTH:
+        raise ValueError("document trop profond")
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return str(value)
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(f"nombre JSON non fini: {value!r}")
+        return float(value)
     if isinstance(value, Mapping):
-        return tuple(sorted((str(k), _freeze_json(v)) for k, v in value.items()))
+        pairs: list[tuple[str, Any]] = []
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"cle JSON non textuelle: {key!r}")
+            pairs.append((str(key), _freeze_json(item, _depth + 1)))
+        return _FrozenMapping(pairs)
     if isinstance(value, (list, tuple)):
-        return tuple(_freeze_json(v) for v in value)
-    return value
+        return _FrozenList(_freeze_json(item, _depth + 1) for item in value)
+    raise ValueError(f"type JSON non autorise: {type(value).__name__}")
 
 
 def _thaw_json(value: Any) -> Any:
-    if isinstance(value, tuple):
-        if value and isinstance(value[0], tuple) and len(value[0]) == 2:
-            return {k: _thaw_json(v) for k, v in value}
-        return [_thaw_json(v) for v in value]
-    return value
+    """Copie profonde ordinaire (dict/list) d'une valeur JSON autorisee.
+
+    Un _FrozenMapping ou un mapping ordinaire redevient dict, une liste
+    gelee ou ordinaire redevient list : les genres sont lus sur les
+    classes, jamais devines d'apres la forme (un evenement a deux cles et
+    une liste de deux paires ne sont plus confondus). Les feuilles
+    passent par _freeze_json, donc les types non autorises sont refuses
+    ici aussi.
+    """
+    if isinstance(value, Mapping):
+        sortie: dict[str, Any] = {}
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"cle JSON non textuelle: {key!r}")
+            sortie[str(key)] = _thaw_json(item)
+        return sortie
+    if isinstance(value, (list, tuple)):
+        return [_thaw_json(item) for item in value]
+    return _freeze_json(value)
+
+
+def _copy_json(value: Any) -> Any:
+    """Copie profonde ordinaire validee d'une valeur JSON autorisee."""
+    return _thaw_json(_freeze_json(value))
+
+
+def _freeze_mapping(value: Any) -> _FrozenMapping:
+    """Gele un mapping JSON (None vaut {}), en copie profonde immuable."""
+    if value is None:
+        return _FrozenMapping()
+    if not isinstance(value, Mapping):
+        raise ValueError(f"mapping JSON attendu, recu: {type(value).__name__}")
+    frozen = _freeze_json(value)
+    if not isinstance(frozen, _FrozenMapping):  # pragma: no cover - garde interne
+        raise ValueError("mapping JSON attendu")
+    return frozen
 
 
 # --------------------------------------------------------------------------- #
@@ -275,6 +378,9 @@ class Intent:
     priority: int = 50
     params: Mapping[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "params", _freeze_mapping(self.params))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "intent_id": self.intent_id,
@@ -283,7 +389,7 @@ class Intent:
             "authority": self.authority.value,
             "status": self.status.value,
             "priority": self.priority,
-            "params": dict(self.params),
+            "params": _thaw_json(self.params),
         }
 
     @classmethod
@@ -310,13 +416,16 @@ class Constraint:
     priority: int = 50
     on_unknown: str = "unknown"
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "params", _freeze_mapping(self.params))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "constraint_id": self.constraint_id,
             "kind": self.kind.value,
             "predicate": self.predicate,
             "span": self.span.to_dict() if self.span else None,
-            "params": dict(self.params),
+            "params": _thaw_json(self.params),
             "priority": self.priority,
             "on_unknown": self.on_unknown,
         }
@@ -403,7 +512,7 @@ class RevisionCommand:
     def __post_init__(self) -> None:
         if self.op not in COMMAND_TYPES:
             raise ValueError(f"commande de revision inconnue: {self.op!r}")
-        object.__setattr__(self, "data", _freeze_json(dict(self.data)))
+        object.__setattr__(self, "data", _freeze_mapping(self.data))
 
     def to_dict(self) -> dict[str, Any]:
         return {"op": self.op, "data": _thaw_json(self.data)}
@@ -425,7 +534,7 @@ class PatchOp:
     def __post_init__(self) -> None:
         if self.action not in ("create", "update", "delete", "move"):
             raise ValueError(f"action de patch inconnue: {self.action!r}")
-        object.__setattr__(self, "fields", _freeze_json(dict(self.fields)))
+        object.__setattr__(self, "fields", _freeze_mapping(self.fields))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -454,6 +563,9 @@ class Patch:
     expected_effects: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "ops", tuple(self.ops))
+        object.__setattr__(self, "preconditions", tuple(self.preconditions))
+        object.__setattr__(self, "expected_effects", tuple(self.expected_effects))
         if len(self.ops) > MAX_PATCH_OPS:
             raise ValueError(f"patch trop grand: {len(self.ops)} operations")
 
@@ -494,12 +606,16 @@ class Observation:
     limitations: tuple[str, ...] = ()
     input_revision_id: str = ""
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "data", _freeze_mapping(self.data))
+        object.__setattr__(self, "limitations", tuple(self.limitations))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "observation_id": self.observation_id,
             "span": self.span.to_dict() if self.span else None,
             "summary": self.summary,
-            "data": dict(self.data),
+            "data": _thaw_json(self.data),
             "algorithm": self.algorithm,
             "algorithm_version": self.algorithm_version,
             "quality": self.quality,
@@ -534,6 +650,9 @@ class Evaluation:
     subject_id: str = ""
     constraint_id: str = ""
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "measures", _freeze_mapping(self.measures))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "evaluation_id": self.evaluation_id,
@@ -541,7 +660,7 @@ class Evaluation:
             "level": self.level,
             "span": self.span.to_dict() if self.span else None,
             "summary": self.summary,
-            "measures": dict(self.measures),
+            "measures": _thaw_json(self.measures),
             "subject_id": self.subject_id,
             "constraint_id": self.constraint_id,
         }
@@ -574,6 +693,12 @@ class Proposal:
     limits: tuple[str, ...] = ()
     parameters: Mapping[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "parameters", _freeze_mapping(self.parameters))
+        object.__setattr__(self, "evaluation_ids", tuple(self.evaluation_ids))
+        object.__setattr__(self, "observation_ids", tuple(self.observation_ids))
+        object.__setattr__(self, "limits", tuple(self.limits))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "proposal_id": self.proposal_id,
@@ -586,7 +711,7 @@ class Proposal:
             "observation_ids": list(self.observation_ids),
             "explanation_id": self.explanation_id,
             "limits": list(self.limits),
-            "parameters": dict(self.parameters),
+            "parameters": _thaw_json(self.parameters),
         }
 
     @classmethod
@@ -729,6 +854,11 @@ class RunResult:
     created_at: str = ""
     updated_at: str = ""
 
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "conflicts", tuple(_freeze_mapping(c) for c in self.conflicts)
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema_version": self.schema_version,
@@ -740,7 +870,7 @@ class RunResult:
             "proposals": [p.to_dict() for p in self.proposals],
             "observations": [o.to_dict() for o in self.observations],
             "evaluations": [e.to_dict() for e in self.evaluations],
-            "conflicts": [dict(c) for c in self.conflicts],
+            "conflicts": [_thaw_json(c) for c in self.conflicts],
             "missing_inputs": list(self.missing_inputs),
             "limits": list(self.limits),
             "errors": list(self.errors),
@@ -791,6 +921,10 @@ class RunRecord:
     cancel_requested: bool = False
     idempotency_key: str = ""
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "request", _freeze_mapping(self.request))
+        object.__setattr__(self, "progress", _freeze_mapping(self.progress))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "run_id": self.run_id,
@@ -801,9 +935,9 @@ class RunRecord:
             "termination": self.termination.value,
             "mode": self.mode,
             "domain": self.domain,
-            "request": dict(self.request),
+            "request": _thaw_json(self.request),
             "result": self.result.to_dict() if self.result else None,
-            "progress": dict(self.progress),
+            "progress": _thaw_json(self.progress),
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "cancel_requested": self.cancel_requested,
@@ -852,6 +986,12 @@ class Revision:
     patch: Patch | None = None
     meta: Mapping[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "meta", _freeze_mapping(self.meta))
+        object.__setattr__(self, "intents", tuple(self.intents))
+        object.__setattr__(self, "constraints", tuple(self.constraints))
+        object.__setattr__(self, "locks", tuple(self.locks))
+
     def intent(self, intent_id: str) -> Intent | None:
         for item in self.intents:
             if item.intent_id == intent_id:
@@ -877,7 +1017,7 @@ class Revision:
             "constraints": [c.to_dict() for c in self.constraints],
             "locks": [lk.to_dict() for lk in self.locks],
             "patch": self.patch.to_dict() if self.patch else None,
-            "meta": dict(self.meta),
+            "meta": _thaw_json(self.meta),
         }
 
     @classmethod
@@ -910,6 +1050,9 @@ class Project:
     knowledge_fingerprint: str = ""
     meta: Mapping[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "meta", _freeze_mapping(self.meta))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "project_id": self.project_id,
@@ -918,7 +1061,7 @@ class Project:
             "name": self.name,
             "engine_version": self.engine_version,
             "knowledge_fingerprint": self.knowledge_fingerprint,
-            "meta": dict(self.meta),
+            "meta": _thaw_json(self.meta),
         }
 
     @classmethod
@@ -954,25 +1097,37 @@ def apply_patch_to_payload(
     Renvoie (nouveau_payload, violations). Les violations decrivent des
     cibles verrouillees ou absentes ; aucune mutation n'est effectuee en cas
     de violation (atomicite).
+
+    Isolation : le payload d'entree est copie en profondeur avant toute
+    edition, et les champs de chaque operation sont degeles en copies
+    fraiches. Ni le payload source (y compris ses structures imbriquees
+    non touchees par le patch, horloges, metadonnees...), ni retour de
+    violation (une copie, jamais le payload source lui-meme) ne partagent
+    de reference mutable avec le resultat : muter le resultat ne peut pas
+    modifier la revision source.
     """
-    events = _thaw_json(payload.get("events") or ())
-    if isinstance(events, list):
-        event_list: list[Any] = list(events)
+    source = _copy_json(payload)
+    if not isinstance(source, dict):
+        raise ValueError("payload de document invalide: mapping attendu")
+    raw_events = source.get("events") or ()
+    if isinstance(raw_events, (list, tuple)):
+        event_list: list[Any] = list(raw_events)
     else:
         event_list = []
-    by_id = {str(e.get("id")): e for e in event_list if isinstance(e, Mapping) and e.get("id")}
+
     violations: list[dict[str, Any]] = []
 
     staged: list[Any] = list(event_list)
     staged_index = {str(e.get("id")): i for i, e in enumerate(staged) if isinstance(e, Mapping) and e.get("id")}
 
     for op in patch.ops:
+        fields = _thaw_json(op.fields)
         if op.action == "create":
             if op.target_id in staged_index:
                 violations.append({"action": op.action, "target_id": op.target_id, "reason": "already_exists"})
                 continue
             created = {"id": op.target_id}
-            created.update(_thaw_json(op.fields))
+            created.update(fields)
             staged.append(created)
             staged_index[op.target_id] = len(staged) - 1
         elif op.action == "update":
@@ -981,7 +1136,7 @@ def apply_patch_to_payload(
                 violations.append({"action": op.action, "target_id": op.target_id, "reason": "missing_target"})
                 continue
             merged = dict(staged[idx])
-            merged.update(_thaw_json(op.fields))
+            merged.update(fields)
             staged[idx] = merged
         elif op.action == "delete":
             idx = staged_index.get(op.target_id)
@@ -995,19 +1150,15 @@ def apply_patch_to_payload(
                 violations.append({"action": op.action, "target_id": op.target_id, "reason": "missing_target"})
                 continue
             merged = dict(staged[idx])
-            merged.update(_thaw_json(op.fields))
+            merged.update(fields)
             merged["derived_from"] = op.derived_from or str(merged.get("derived_from", ""))
             staged[idx] = merged
 
     if violations:
-        return payload, violations
+        return source, violations
 
-    new_events = [e for e in staged if e is not None]
-    new_payload = _thaw_json(payload)
-    if not isinstance(new_payload, dict):
-        new_payload = {}
-    new_payload = dict(new_payload)
-    new_payload["events"] = new_events
+    new_payload = dict(source)
+    new_payload["events"] = [e for e in staged if e is not None]
     return new_payload, []
 
 
