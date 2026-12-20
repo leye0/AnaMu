@@ -11,6 +11,13 @@ est exprimée en secondaire ; les résolutions **différées vers V** chaînent
 au contraire deux paires sur la secondaire `vii°7/V` (désormais réalisable
 par `harmony.realize`) avec un voicing intermédiaire partagé — et, en cas
 d'impossibilité, aucune paire n'est fabriquée et `losses` le dit.
+
+Les **fonctions de passage** (voisinage, passage, ton tenu) réalisent de
+même un triple `prev → diminuée → next` : le rôle est celui mesuré par
+`interpretation.passage_function` sur les pcs des trois romans, le voicing
+central (la diminuée) est partagé entre les deux paires adjacentes, et un
+rôle `undetermined` ou une absence de chaînage ne fabrique aucune triple —
+`losses` décrit la cause.
 """
 
 from __future__ import annotations
@@ -19,9 +26,11 @@ from dataclasses import dataclass
 
 from anamu.diminished.bridge import roman_for_reading
 from anamu.diminished.core import DiminishedReading
+from anamu.diminished.interpretation import PassageAnalysis, Role, passage_function
 from anamu.diminished.resolution import (
     ResolutionPath,
     VoiceLeadingGuide,
+    _nearest,
     resolve_leading_tone,
 )
 from anamu.harmony.chords import Quality, RomanChord, realize
@@ -301,9 +310,185 @@ def realize_deferred_resolution(
     )
 
 
+# --------------------------------------------------------------------------- #
+# Fonctions de passage : prev -> diminuée -> next (voisinage / passage / ton tenu)
+# --------------------------------------------------------------------------- #
+
+#: rôles de passage réalisables en triple SATB ; tout autre rôle (dont
+#: `undetermined`) ne fabrique aucune triple.
+PASSAGE_ROLES: tuple[Role, ...] = (Role.NEIGHBOR, Role.PASSING, Role.COMMON_TONE)
+
+
+@dataclass(frozen=True, slots=True)
+class PassageSatb:
+    """Triple SATB de passage `prev → diminuée → next` (trois voicings).
+
+    `pairs` chaînent les deux mouvements adjacents : la seconde réalisation
+    de la première paire est identiquement la première de la suivante — le
+    voicing central, celui de la diminuée, est partagé, jamais dupliqué en
+    deux accords concurrents. `role` est celui mesuré par
+    `interpretation.passage_function` sur les pcs réalisés des trois romans ;
+    `guides` sont les conduites de la diminuée vers `next` (ton le plus
+    proche de chaque son, alternatives à égalité exposées). Quand aucune
+    triple n'est réalisée, `pairs`/`voicings` sont vides et `losses` dit la
+    cause (rôle non déterminé, roman non traduisible, absence de chaînage).
+    """
+
+    romans: tuple[RomanChord, RomanChord, RomanChord]
+    voicings: tuple[Voicing, ...]
+    pairs: tuple[VoiceLeading, ...]
+    role: Role
+    analysis: PassageAnalysis
+    guides: tuple[VoiceLeadingGuide, ...] = ()
+    losses: tuple[str, ...] = ()
+
+    @property
+    def realized(self) -> bool:
+        return bool(self.pairs)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "romans": [r.label() for r in self.romans],
+            "role": self.role.value,
+            "realized": self.realized,
+            "pair_count": len(self.pairs),
+            "voicings": [v.to_dict() for v in self.voicings],
+            "pairs": [p.to_dict() for p in self.pairs],
+            "guides": _guide_dicts(self.guides),
+            "passage": self.analysis.to_dict(),
+            "losses": list(self.losses),
+        }
+
+
+def _passage_guides(
+    reading: DiminishedReading, next_pcs: tuple[int, ...]
+) -> tuple[VoiceLeadingGuide, ...]:
+    """Conduites mesurées de chaque son de la diminuée vers `next`."""
+    guides: list[VoiceLeadingGuide] = []
+    for note_pc in reading.notes:
+        to_pc, motion, alternatives = _nearest(note_pc, next_pcs)
+        guides.append(
+            VoiceLeadingGuide(
+                from_pc=note_pc,
+                to_pc=to_pc,
+                motion_semitones=motion,
+                alternatives=alternatives,
+            )
+        )
+    return tuple(guides)
+
+
+def realize_passage(
+    reading: DiminishedReading,
+    key: Key,
+    prev_roman: RomanChord,
+    next_roman: RomanChord,
+    *,
+    limit: int = 8,
+) -> PassageSatb:
+    """Réalise SATB un triple de passage `prev → diminuée → next`.
+
+    La diminuée vient de `reading` via `roman_for_reading` (vérifiée contre
+    `harmony.realize` : ses pcs doivent être exactement la collection de la
+    lecture) ; `prev_roman`/`next_roman` sont ceux de l'appelant dans `key`.
+    Le rôle est repris tel quel de `interpretation.passage_function`
+    appliquée aux pcs réalisés des trois romans — jamais imposé. Le
+    chaînage réutilise `_chain_pair` (celui des résolutions différées) sur
+    le voicing central partagé, sans modifier les évaluateurs
+    `harmony.voices`.
+
+    Aucune triple n'est fabriquée quand le rôle est `undetermined` (ou hors
+    des trois fonctions de passage), quand un roman ne se réalise pas dans
+    `key`, ou quand aucun voicing central partagé sans violation dure
+    n'existe : `losses` décrit alors la cause, `pairs` reste vide.
+    """
+    dim_roman = roman_for_reading(reading, key)
+    romans = (prev_roman, dim_roman, next_roman)
+    try:
+        prev_pcs = realize(prev_roman, key).pcs
+        dim_pcs = realize(dim_roman, key).pcs
+        next_pcs = realize(next_roman, key).pcs
+    except (KeyError, ValueError, IndexError) as exc:
+        # Roman non traduisible dans key : pcs indisponibles, donc rôle non
+        # mesurable — `passage_function` sur des voisins vides rend les
+        # rapports à zéro et `undetermined`, sans en inventer un autre.
+        empty = passage_function((), reading.collection.pcs, ())
+        analysis = PassageAnalysis(
+            role=Role.UNDETERMINED,
+            common_prev=empty.common_prev,
+            common_next=empty.common_next,
+            prev_equals_next=False,
+            notes=empty.notes,
+            detail="romans non réalisables dans key : pcs indisponibles",
+        )
+        return PassageSatb(
+            romans=romans,
+            voicings=(),
+            pairs=(),
+            role=Role.UNDETERMINED,
+            analysis=analysis,
+            losses=(
+                f"roman non réalisable dans key ({exc}) : "
+                f"{prev_roman.label()} -> {dim_roman.label()} -> {next_roman.label()}",
+            ),
+        )
+    analysis = passage_function(prev_pcs, reading.collection.pcs, next_pcs)
+    guides = _passage_guides(reading, next_pcs)
+    losses: list[str] = []
+    if frozenset(dim_pcs) != reading.collection.pcs:
+        losses.append(
+            f"roman de la lecture {dim_roman.label()} @ pcs {sorted(dim_pcs)} "
+            f"≠ collection de la lecture {sorted(reading.collection.pcs)} : "
+            "lecture non réalisée telle quelle"
+        )
+    if analysis.role not in PASSAGE_ROLES:
+        losses.append(
+            f"rôle {analysis.role.value} non réalisable en triple de passage : "
+            f"{analysis.detail}"
+        )
+    if losses:
+        return PassageSatb(
+            romans=romans,
+            voicings=(),
+            pairs=(),
+            role=analysis.role,
+            analysis=analysis,
+            guides=guides,
+            losses=tuple(losses),
+        )
+    chained = _chain_pair(key, prev_roman, dim_roman, next_roman, limit=limit)
+    if chained is None:
+        losses.append(
+            "aucun voicing central partagé sans violation dure "
+            f"entre {prev_roman.label()} -> {dim_roman.label()} -> {next_roman.label()}"
+        )
+        return PassageSatb(
+            romans=romans,
+            voicings=(),
+            pairs=(),
+            role=analysis.role,
+            analysis=analysis,
+            guides=guides,
+            losses=tuple(losses),
+        )
+    first_pair, second_pair = chained
+    return PassageSatb(
+        romans=romans,
+        voicings=(first_pair.first, first_pair.second, second_pair.second),
+        pairs=(first_pair, second_pair),
+        role=analysis.role,
+        analysis=analysis,
+        guides=guides,
+        losses=tuple(losses),
+    )
+
+
 __all__ = [
     "DeferredResolutionSatb",
+    "PASSAGE_ROLES",
+    "PassageSatb",
     "ResolutionSatb",
     "realize_deferred_resolution",
+    "realize_passage",
     "realize_resolution",
 ]
