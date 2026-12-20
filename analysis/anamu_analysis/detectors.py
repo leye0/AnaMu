@@ -1593,16 +1593,18 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'recurrences pair consecutive compatible templates and may share one boundary anchor',
         'sequence models of two to six bass-anchored collections of at least three classes; promoted dyads remain boundaries',
         'fifth-only models require initial rhythmic symmetry and contrasting shapes or a dominant-seventh fifth edge',
+        'diatonic sequence candidates reuse the shared degree_readings primitive under each declared candidate tonic and single collection (major, natural/harmonic/melodic minor): immediate reproduction at one palier (plus or minus one scale degree, constant), model of at least two sonorities, quality of every sonority and its per-position change exposed; concurrent tonic/collection candidates are kept without electing a centre, the chromatic-exact path is unchanged, and no modulation, tonal sequence type or voice identity is deduced from the diatonic displacement',
         'no inferred voice identity, complete chord segmentation, tonal sequence type, modulation or phrase verdict']
     beaudet_limits = syntax_limits + [
         'eleven named catalogue templates (motifs 1, 2, 3, 6, 7, 8, 11, 12, 13, 16) encoded beside the nine generic templates, which are unchanged and keep catalogue_identity not_established',
         'a beaudet reading leaves not_established only with its named motif and verified source record; motifs needing a secondary dominant, Neapolitan, inversion, optional chord or two-stave counterpoint stay explicitly unencoded',
         'beaudet kernels are read only on realised tonic arrivals; unwitnessed motifs abstain explicitly (beaudet_motif_report), never a fabricated reading',
-        'combinations (melange) and the twelve marche types are verified at the source but not encoded here']
+        'combinations (melange) and the twelve marche types as named Beaudet types are verified at the source but not established here; generic diatonic candidates carry their own basis without any Beaudet type name']
     result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],
         {k:v for k,v in syntax.items() if k!='relations'},[0,features['end_tick']],limits=syntax_limits))
     for row in syntax['relations']:
         cid = {'multi_sonority_sequence_candidate':'harmony.multi_sonority_sequence',
+               'diatonic_sequence_candidate':'harmony.multi_sonority_sequence',
                'interpolated_sequence_candidate':'harmony.interpolated_sequence',
                'beaudet_formula_candidate':'harmony.beaudet_catalogue_motifs'}.get(
                    row['kind'],'harmony.formula_variants')
