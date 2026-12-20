@@ -17,7 +17,9 @@ from collections import Counter
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
 from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, compare_blues_windows
-from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
+from anamu_analysis.written_harmony_evidence import (written_harmonic_evidence, summarize_written_harmony,
+    confront_declared_shells, summarize_declared_shell_confrontation,
+    written_alteration_witnesses, summarize_alteration_witnesses)
 from anamu_analysis.harmonic_hierarchy import hierarchy_context, summarize_hierarchies
 from anamu_analysis.detectors import score_notation_context
 
@@ -38,6 +40,12 @@ SOURCES=[
     # P2 notes into P1 declared tranches.  It is a scope counter-case,
     # never a witness of a simultaneous shell in the declared part.
     ('chord-realization-exercise','demos/chord_realization_exercise.mxl','b86db450e217b00b7d582970ff9d979abd2d3537'),
+    # Music21 chord-symbol demo at the same pinned revision: a wider raw
+    # scan of this corpus found subtract only here, in degrees omitting the
+    # required degree-alter (off the bounded grammar), and the reader
+    # abstains on its MIDI declaration. Pinned as an abstention/literal
+    # witness, never as repertoire evidence of a written subtract.
+    ('comprehensive-chord-symbols-test','demos/ComprehensiveChordSymbolsTestFile.mxl','57f8e5c4f4953cc8a91732bdc6a18f9b730f92cb'),
 ]
 EWLD_REV='ec03cbd809ca5296ee708591b970d0423dcbe31c'
 EWLD=[
@@ -57,6 +65,14 @@ EWLD=[
     ("nobody-knows","dataset/Jimmie_Cox/Nobody_Knows_You_When_You're_down_and_Out/Nobody_Knows_You_When_You're_down_and_Out.mxl","5bfa2879e88620fb7a912c01a1a1691d5b6aedd9"),
     ("fascinating-rhythm","dataset/George_Gershwin-Ira_Gershwin/Fascinating_Rhythm/Fascinating_Rhythm.mxl","7ab3a11da07606d70cafff6a0fb40f99d6b98864"),
     ("black-and-blue","dataset/Andy_Razaf-Fats_Waller-Harry_Brooks/(What_Did_I_Do_to_Be_So)_Black_and_Blue?/(What_Did_I_Do_to_Be_So)_Black_and_Blue?.mxl","14a70f4adb91ecedf97de8b7fec0c07282f489c0"),
+]
+# Added for written flat-fifth tensions: the sources above produce no
+# complete (4,6) witness on a simultaneous compatible written core
+# (see written-harmony-evidence-execution.md). MIT-licensed dataset
+# collected from MuseScore; pinned revision and blob are checked by load().
+CHOPIN_REV='e9aae6e57c3aca110d3e5f4eaeae6d4a307821ad'
+CHOPIN=[
+    ('chopin-etude-op10-4','scores_xml/Chopin_Etude_op_10_4.musicxml','36d936c14139130839cad17dffa68fd7942e16e8'),
 ]
 from urllib.parse import quote
 def load(path,blob,repo,revision):
@@ -91,6 +107,7 @@ def main():
     results=[]
     sources=[(label,'music21/corpus/'+path,blob,'cuthbertLab/music21',REV) for label,path,blob in SOURCES]
     sources += [(label,path,blob,'00sapo/OpenEWLD',EWLD_REV) for label,path,blob in EWLD]
+    sources += [(label,path,blob,'mac-marg-pianist/chopin_piano_score_dataset',CHOPIN_REV) for label,path,blob in CHOPIN]
     for label,path,blob,repo,revision in sources:
         row={'id':label,'source_blob':blob,'source_revision':revision,'source_path':path,'source_repository':repo}
         try:
@@ -162,6 +179,18 @@ def main():
                           'root':d['root_concert_pitch'],'note':n['concert_pitch'],'role':n['role'],
                           'motion':n['next_contiguous_line_motion']['concert_interval'] if n['next_contiguous_line_motion'] else None})
                 row['compatible_core_alteration_counts']=dict(Counter(d['role'] or 'unrecognized' for d in ds))
+                # Written altered tensions on a simultaneous compatible
+                # written core, any bass position. (4,6) flat_fifth and
+                # (3,6) sharp_eleventh are separate roles and coordinates;
+                # a witness is complete only with its following interval.
+                wsummary=summarize_alteration_witnesses(written_alteration_witnesses(report))
+                row['written_alteration_witnesses']=wsummary
+                for key,prefix in [('flat_fifth_written','flat_fifth'),('sharp_eleventh_written','sharp_eleventh')]:
+                    row[key]={'evidence_status':'executed',
+                      'count':wsummary[prefix+'_written_count'],
+                      'complete_count':wsummary[prefix+'_complete_count'],
+                      'witnesses':wsummary[prefix+'_witnesses'],
+                      'complete_witnesses':wsummary[prefix+'_complete_witnesses']}
                 # Keep a concrete witness for each distinct observed spelling role.
                 by_role={}
                 for d in ds:by_role.setdefault(d['role'],d)
@@ -177,6 +206,18 @@ def main():
                 row['status']='executed'
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
+            # Explicit zero per source, without claiming an established
+            # absence: no witness could be read from an abstained source.
+            for key in ('flat_fifth_written','sharp_eleventh_written'):
+                row[key]={'evidence_status':'abstained_no_witness_established','count':0,
+                  'complete_count':0,'witnesses':[],'complete_witnesses':[]}
+            row['written_alteration_witnesses']={'witness_count':0,
+              'role_coordinate_counts':{'flat_fifth@(4,6)':0,'sharp_eleventh@(3,6)':0},
+              'flat_fifth_written_count':0,'flat_fifth_complete_count':0,
+              'flat_fifth_witnesses':[],'flat_fifth_complete_witnesses':[],
+              'sharp_eleventh_written_count':0,'sharp_eleventh_complete_count':0,
+              'sharp_eleventh_witnesses':[],'sharp_eleventh_complete_witnesses':[],
+              'complete_voicing_without_simultaneous_written_core':0}
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
     # Re-examine written and annotated-grid routes with independent metric policy.
     from jht_repertoire import run_jht
@@ -187,6 +228,27 @@ def main():
     except Exception as e:
         print('JHT_ABSTENTION '+type(e).__name__+': '+str(e),flush=True)
     (out/'execution.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+    # Cross-source degree-operation attestation: add/alter/subtract kept
+    # distinct, with the pinned fingerprints named. An empty operation
+    # type is published as an explicit absence, never filled from a
+    # declaration alone; unsupported symbols stay literal with reasons.
+    executed=[r for r in results if r['status']=='executed']
+    attestation={'pinned_sources':[{'id':r['id'],'status':r['status'],'source_blob':r['source_blob'],
+        'source_revision':r['source_revision'],'source_path':r['source_path'],'source_repository':r['source_repository']}
+        for r in results],
+      'pinned_source_count':len(results),'executed_source_count':len(executed),
+      'abstained_source_ids':[r['id'] for r in results if r['status']!='executed'],
+      'declaration_status_totals':dict(Counter(s for r in executed
+        for s,c in r['symbols']['declaration_status_counts'].items() for _ in range(c))),
+      'degree_operation_counts':{t:sum(r['symbols']['degree_operation_counts'].get(t,0) for r in executed)
+        for t in ('add','alter','subtract')},
+      'operation_example_source_ids_by_type':{t:[r['id'] for r in executed
+        if r['symbols']['operation_examples_by_type'].get(t)] for t in ('add','alter','subtract')},
+      'unsupported_reason_totals':dict(Counter(reason for r in executed
+        for reason,c in r['symbols']['unsupported_reason_counts'].items() for _ in range(c))),
+      'pitch_deduced_from_declaration_only':False,'midi_spelling_inferred':False}
+    print('DEGREE_OPERATION_ATTESTATION '+json.dumps(attestation,ensure_ascii=False),flush=True)
+    (out/'degree-operation-attestation.json').write_text(json.dumps(attestation,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):
         raise SystemExit('No musical symbol witness available')
     # Original pedagogical eight-bar realization through the declared-symbol

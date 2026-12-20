@@ -77,20 +77,27 @@ def decode_harmony(xml):
         bass=_declared_pitch(x.find('bass'),'bass') if x.find('bass') is not None else None
         degrees=set(KINDS[kind.text]);operations=[]
         for d in x.findall('degree'):
+            if d.findtext('degree-value') is None:raise ValueError('missing_degree_value')
+            if d.findtext('degree-alter') is None:raise ValueError('missing_degree_alter')
             value=_integer(d.findtext('degree-value'));alter=_integer(d.findtext('degree-alter'))
             op=d.findtext('degree-type')
             if value<1 or value>13 or op not in ('add','alter','subtract'):
                 raise ValueError('unmodeled_degree')
             prior=sorted(t for t in degrees if t[0]==value)
+            resulting=None
             if op=='subtract':
                 if len(prior)!=1 or alter!=0:raise ValueError('nonzero_or_ambiguous_subtraction')
                 degrees.remove(prior[0])
             elif op=='alter':
                 if len(prior)!=1:raise ValueError('alter_without_unique_existing_degree')
+                resulting=(value,prior[0][1]+alter)
                 degrees.difference_update(prior)
-                degrees.add((value,prior[0][1]+alter))
-            else:degrees.add((value,alter-(1 if (value-1)%7==6 else 0)))
-            operations.append({'degree':value,'alteration':alter,'type':op,'prior_degrees':prior})
+                degrees.add(resulting)
+            else:
+                resulting=(value,alter-(1 if (value-1)%7==6 else 0))
+                degrees.add(resulting)
+            operations.append({'degree':value,'alteration':alter,'type':op,'prior_degrees':prior,
+                'resulting_degree':resulting})
     except (TypeError,ValueError,AttributeError,ZeroDivisionError) as e:
         return dict(row,reason=str(e))
     if not degrees:return dict(row,reason='empty_degree_collection')
@@ -149,6 +156,8 @@ def compare_symbol(declaration,notes):
                     'insufficient_simultaneous_guides'),
                 'voicing_or_function_certified':False}
     return {'notes':rows,'observed_relative_pcs':sorted(observed),
+        'written_core_coordinates_present':sorted([list(c) for c in exact & {(0,0),(2,4),(6,10)}]),
+        'simultaneous_written_core_present':{(0,0),(2,4),(6,10)}<=exact,
         'declared_dominant_shell_evidence':shell,
         'unobserved_declared_relative_pcs':sorted(expected_pcs-observed),
         'unobserved_written_degrees':[d for c,ds in deg.items() if c not in exact for d in ds],
@@ -212,13 +221,31 @@ def summarize_symbols(rows):
     operations=[]
     alterations=[]
     rootless=[]
+    unsupported=[]
     for r in rows:
         d=r['declaration']
-        if d['status']!='interpreted_declared_symbol':continue
+        if d['status']!='interpreted_declared_symbol':
+            unsupported.append({'direction_index':r['direction_index'],'part':r['part'],'staff':r['staff'],
+                'span_ticks':r['span_ticks'],'scope_status':r['scope_status'],'status':d['status'],
+                'kind':d.get('kind'),'printed_kind':d.get('printed_kind'),'reason':d.get('reason'),
+                'literal_xml':d.get('literal_xml')})
+            continue
         if d['degree_operations']:
-            operations.append({'direction_index':r['direction_index'],'root':d['root'],
-                'kind':d['kind'],'span_ticks':r['span_ticks'],'operations':d['degree_operations'],
-                'resulting_degrees':d['degrees']})
+            confronted=[{'frame_index':f['frame_index'],'span_ticks':f['span_ticks'],
+                'declared_root_sounding':f['declared_root_sounding'],
+                'unobserved_written_degrees':f['unobserved_written_degrees'],
+                'notes':[{'note_id':n['note_id'],'written_pitch':n['written_pitch'],'status':n['status'],
+                    'declared_degree_matches':n['declared_degree_matches']} for n in f['notes']]}
+                for f in r['frame_comparisons'][:6]]
+            operations.append({'direction_index':r['direction_index'],'part':r['part'],'staff':r['staff'],
+                'root':d['root'],'kind':d['kind'],'printed_kind':d.get('printed_kind'),
+                'span_ticks':r['span_ticks'],'operation_types':sorted({o['type'] for o in d['degree_operations']}),
+                'operations':d['degree_operations'],
+                'degrees_before':[{'degree':dd,'alteration':aa,'relative_coordinates':list(_coords(dd,aa))}
+                    for dd,aa in KINDS[d['kind']]] if d['kind'] in KINDS else [],
+                'resulting_degrees':d['degrees'],'confronted_frame_count':len(r['frame_comparisons']),
+                'confronted_frames':confronted,
+                'pitch_source':'written_notes_in_declared_part_and_staff_only'})
         for f in r['frame_comparisons']:
             for n in f['notes']:
                 role=(n['dominant_relative_role'] or {}).get('role')
@@ -226,6 +253,8 @@ def summarize_symbols(rows):
                             'sharp_eleventh','sharp_fifth','flat_thirteenth'):
                     alterations.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
                         'root':d['root'],'kind':d['kind'],'note':n['written_pitch'],'role':role,
+                        'relative_coordinates':(n['dominant_relative_role'] or {}).get('relative_coordinates'),
+                        'simultaneous_written_core_present':bool(f.get('simultaneous_written_core_present')),
                         'status':n['status'],'declared_degree_matches':n['declared_degree_matches']})
             if not f['declared_root_sounding'] and f['independent_voicing_candidates']:
                 rootless.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
@@ -236,18 +265,33 @@ def summarize_symbols(rows):
     for a in alterations:distinct.setdefault((a['role'],a['status']),a)
     shells=[f['declared_dominant_shell_evidence'] for f in frames
             if f.get('declared_dominant_shell_evidence') is not None]
+    pc6_roles=Counter(a['role'] for a in alterations if a['role'] in ('flat_fifth','sharp_eleventh'))
+    flat_members=[a for a in alterations if a['role']=='flat_fifth' and a['status']=='written_member']
+    operation_counts=Counter(o['type'] for r in rows
+        for o in r['declaration'].get('degree_operations',[]))
     return {'declaration_count':len(rows),
         'declared_dominant_shell_status_counts':dict(Counter(s['status'] for s in shells)),
         'declared_rootless_simultaneous_written_guide_count':sum(
             s['written_guides_present'] and not s['root_present'] for s in shells),
         'operation_examples':operations[:6],
+        'operation_examples_by_type':{t:[o for o in operations if t in o['operation_types']][:3]
+            for t in ('add','alter','subtract')},
+        'unsupported_symbol_count':len(unsupported),
+        'unsupported_reason_counts':dict(Counter(u['reason'] or 'unspecified' for u in unsupported)),
+        'unsupported_symbol_examples':unsupported[:3],
+        'pitch_deduced_from_declaration_only':False,
         'dominant_alteration_role_counts':dict(Counter(a['role'] for a in alterations)),
+        'dominant_relative_pc6_role_counts':{'flat_fifth@(4,6)':pc6_roles.get('flat_fifth',0),'sharp_eleventh@(3,6)':pc6_roles.get('sharp_eleventh',0)},
+        'dominant_flat_fifth_written_member_count':len(flat_members),
+        'dominant_flat_fifth_written_member_simultaneous_core_count':sum(
+            bool(a['simultaneous_written_core_present']) for a in flat_members),
+        'dominant_flat_fifth_written_member_examples':flat_members[:6],
         'declared_alteration_matches':dict(Counter(a['role'] for a in alterations if a['status']=='written_member')),
         'alteration_examples':list(distinct.values())[:12],
         'rootless_independent_shell_count':len(rootless),
         'rootless_independent_shell_examples':rootless[:3],'declaration_status_counts':dict(Counter(r['declaration']['status'] for r in rows)),
         'kind_counts':dict(Counter(r['declaration']['kind'] or 'unspecified' for r in rows)),
-        'degree_operation_counts':dict(Counter(d['type'] for r in rows for d in r['declaration'].get('degree_operations',[]))),
+        'degree_operation_counts':{t:operation_counts.get(t,0) for t in ('add','alter','subtract')},
         'compared_frame_count':len(frames),'note_status_counts':dict(Counter(n['status'] for n in notes)),
         'frames_without_sounding_declared_root':sum(not f['declared_root_sounding'] for f in frames),
         'examples':examples[:5],'midi_spelling_inferred':False}

@@ -51,3 +51,60 @@ Huit entrées (cinq pièces/fichiers intégraux, trois extraits). 674 attaques �
 ## Clôture bornée et limites
 
 H26.h est clos pour les déplacements d'octave sous collection exacte, les permutations réciproques de classes à chemins bornés avec doublures et contre-cas, et les relais écrits contigus de même classe, y compris entre parties vocales distinctes. Les variantes à permutation exacte de registre et les chemins à plusieurs notes sont décrits par le même mécanisme; ici aucun échange exact enregistré étayé ni échange conjoint à plusieurs notes étayé n'a été obtenu (plusieurs permutations à chemins conjoints ont été explicitement classées ambiguës). Les relais avec chevauchement, transferts mélodiques de classes différentes, transferts orchestraux non encodés, choix structurel et perceptif, et hiérarchie formelle restent des extensions. Le lecteur kern intégral, le lecteur MusicXML natif et la CLI globale n'ont pas été exécutés dans cette passe : terminal sans DNS GitHub, exécution des opérations ciblées et des adaptateurs indiqués. Aucun test automatisé, changement CI ou nouveau morceau. Les parties restent explicitement distinctes; la théorie du contrepoint et les lectures alternatives de D02 sont préservées. H26.i reste ouvert.
+
+## Balayage borné de témoins exacts/conjoints — 2026-12-20
+
+Passe dédiée `analysis/validation/h26_register_witness_search.py` (commande : `python analysis/validation/h26_register_witness_search.py`, sortie JSON sur stdout énumérant chaque échange cible avec ses motifs), réutilisant `register_continuity.py` tel quel au commit d'exécution, blob Git `e3efe6962a2194692ce88e16c31eec5484223b6b` — postérieur à l'empreinte H26.h ci-dessus par l'extension des relais écrits chevauchants, sans changement observé des classements d'échange sur les mêmes entrées (voir la reproduction des comptes plus bas). Horizon 8 tranches ; budget : aucun plafond de tranches par fichier, 447 entrées énumérées et lues (6 écrites, 2 MIDI pédagogiques, 439 `corpus/opera/items/*/score.mid`), 133 786 tranches examinées, aucun échec de lecture ni de récupération. Les `vocal.mid` et les parties déballées de `corpus/opera/sources/` sont exclus comme sous-ensembles des scores complets du catalogue. Chaque entrée MIDI du rapport JSON porte son blob Git ; les 439 scores totalisent 343 564 notes lues.
+
+Sources écrites : mêmes cinq fichiers pinnés ci-dessus, récupérés par leur blob Git exact via l'API `git/blobs` (l'en-tête `master` des chorals a depuis bougé ; l'empreinte revérifiée est celle publiée : `8a0a90b1…`, `9c295553…`, `3b4fa800…`, `97b5e7b3…`, `089bcf65…`), lus par `read_kern` natif (PPQ 480, liaisons fusionnées) puis découpés aux fenêtres documentées. Les deux MIDI pédagogiques vérifient leurs blobs publiés (`8f41d6c7…`, `903eba91…`). Sur les six entrées écrites, ce parcours reproduit exactement le tableau H26.h : mêmes nombres de tranches (80, 79, 61, 8, 5, 7), d'attaques et de silences écrits en fenêtre, 1 transfert étayé (BWV 269), 1 échange étayé non cible (BWV 269, 14400–15360, permutation ajustée directe), 2 relais écrits étayés (BWV 849 m. 98, Josquin m. 15), 0 barrière d'accord en fenêtre. Cibles de la passe : échanges `exact_registered_swap` (« exact enregistré ») et échanges à au moins un chemin de plus de deux événements (« conjoint »), classés `supported` ou `ambiguous` par le noyau avec motifs (fond stationnaire, doublures extérieures aux extrémités, graphies croisées).
+
+| Périmètre | Tranches | Témoins cibles `supported` | Échanges cibles `ambiguous` | Autres échanges `supported` / `ambiguous` |
+|---|---:|---:|---:|---:|
+| Écrit kern (6 entrées) | 240 | 0 | 8 | 1 / 3 |
+| MIDI pédagogiques (2) | 43 | 0 | 0 | 0 / 0 |
+| MIDI opéra (439 scores) | 133 503 | 65 | 1 650 | 21 / 624 |
+
+**Écrit et pédagogique : absence bornée datée.** Aucun échange exact ni conjoint étayé sur ce périmètre à horizon 8 le 2026-12-20 — absence bornée à ce balayage, jamais inexistence générale ni réfutation du mécanisme. Les 8 échanges conjoints ambigus écrits sont ceux déjà documentés en H26.h, tous à graphies compatibles mais sans promotion : BWV 269 à 10560–11760, 15600–17040, 21360–22560 (fond absent, doublure extérieure), BWV 347 à 4320–5760, 12000–13200, 16560–17520 (fond absent, doublures), BWV 86/6 à 4320–5040 (doublure malgré un fond présent) et 12000–12960 (fond absent, doublures). Les deux MIDI pédagogiques ne produisent aucun échange réciproque.
+
+**Opéra : 65 témoins positifs nouveaux** (périmètre non balayé en H26.h), classés `supported` par le noyau : 40 exacts enregistrés, 34 conjoints, 9 à la fois, répartis sur 34 scores. Tous portent un fond stationnaire (1 à 5 lignes ; dans 45 cas au moins une ligne tenue ou liée, dans 20 cas des lignes réattaquées à hauteur constante), aucune doublure extérieure des classes échangées aux extrémités, et une graphie croisée absente (`None`, le MIDI ne porte pas de graphie — absence déclarée, non une compatibilité écrite). Relecture des courses des 65 témoins : aucune ligne extérieure ne porte les classes échangées aux tranches intermédiaires ; un seul témoin (« FairestIsle », 13056–13824) conserve un contexte alternatif ambigu, préservé par le noyau. Aucun défaut précis n'est démontré sur ces témoins ; `register_continuity.py` n'est pas modifié dans cette passe.
+
+Exemples relus : exact direct à DavidEtJonathas-26, 190080–190656, `track:6:channel:6` 66→69 contre `track:8:channel:8` 69→66 ; exact conjoint à HippolyteEtAricie-75, 16320–16896, 81·80·78 contre 78·80·81 ; conjoint à octave ajustée à DavidEtJonathas-26, 298752–299328, 79·77·76 contre 64·65·67. Le fichier « Voglio che sia l'indegno » concentre 17 exacts directs par oscillation adjacente des deux lignes `track:1:channel:1` / `track:2:channel:2` (par exemple 67·72 contre 72·67 répété de 49152 à 50304), toujours sous fond stationnaire de 2 à 3 lignes : candidats du mécanisme sur lignes `track:channel`, non une identité de voix structurelle. Les 1658 échanges cibles ambigus (1650 d'opéra, 8 écrits) se répartissent par motifs : doublures extérieures aux extrémités 1637, fond stationnaire présent 900 (avec doublures ou graphie absente), fond absent 758, sans doublure extérieure 21, graphie absente (MIDI) 1650, graphies compatibles 8 (écrit).
+
+Liste des 65 témoins (ticks du fichier, hauteurs MIDI des deux chemins, nombre de lignes du fond stationnaire ; « tenu » = au moins une ligne du fond tenue ou liée) ; la sortie JSON du script énumère chaque échange, ambigu ou étayé, avec ses motifs complets :
+
+- **handel-giulio-bhacornelia** (1) : 39360–39552 oct.-aj.+conjoint [72·74·75 / 51·48] fond×1(tenu)
+- **handel-giulio-bibcesare** (1) : 6624–6816 exact [60·65 / 65·60] fond×3
+- **handel-giulio-dcbcleopatra** (2) : 31392–31584 exact [61·54 / 54·61] fond×1(tenu) ; 34080–34272 exact [61·51 / 51·61] fond×2(tenu)
+- **handel-giulio-dgccleopatra** (2) : 61632–62016 oct.-aj.+conjoint [78·80·81 / 57·54] fond×1 ; 63168–63456 oct.-aj.+conjoint [78·80·81 / 57·54] fond×1
+- **mutopia-1206-Greci_tu_offendi** (1) : 80640–80928 oct.-aj.+conjoint [77·75·74 / 50·53] fond×1(tenu)
+- **mutopia-1308-main** (1) : 77184–77568 exact [66·69 / 69·66] fond×3(tenu)
+- **mutopia-1363-HippolyteEtAricie-17** (1) : 4032–4416 exact [76·79 / 79·76] fond×2(tenu)
+- **mutopia-1363-HippolyteEtAricie-34** (2) : 44928–45216 oct.-aj.+conjoint [48·51 / 63·62·60] fond×2(tenu) ; 45120–45408 oct.-aj.+conjoint [51·48 / 60·62·63] fond×2(tenu)
+- **mutopia-1363-HippolyteEtAricie-37** (2) : 18048–18336 oct.-aj.+conjoint [43·40 / 64·65·67] fond×1(tenu) ; 41088–41376 oct.-aj.+conjoint [43·40 / 64·65·67] fond×1(tenu)
+- **mutopia-1363-HippolyteEtAricie-54** (1) : 9792–10368 oct.-aj.+conjoint [78·79·81 / 57·55·54] fond×2
+- **mutopia-1363-HippolyteEtAricie-67** (1) : 25728–26112 exact+conjoint [65·62 / 62·64·65] fond×3(tenu)
+- **mutopia-1363-HippolyteEtAricie-69** (1) : 27264–29952 oct.-aj.+conjoint [62·64·65 / 53·52·50] fond×1(tenu)
+- **mutopia-1363-HippolyteEtAricie-72** (1) : 49536–49920 exact [75·78 / 78·75] fond×1(tenu)
+- **mutopia-1363-HippolyteEtAricie-75** (2) : 16320–16896 exact+conjoint [81·80·78 / 78·80·81] fond×1 ; 25536–26304 oct.-aj.+conjoint [83·81·79·78 / 66·68·70·71] fond×1
+- **mutopia-1363-HippolyteEtAricie-83** (1) : 6912–8064 oct.-aj.+conjoint [78·79·81 / 69·67·66] fond×1
+- **mutopia-1363-HippolyteEtAricie-88** (1) : 10368–11040 oct.-aj.+conjoint [80·81·83 / 71·69·68] fond×2(tenu)
+- **mutopia-1393-Voglio_che_sia_l_indegno** (17) : 45696–46080 exact [67·64 / 64·67] fond×3(tenu) ; 49152–49536 exact [67·72 / 72·67] fond×3(tenu) ; 49536–49920 exact [72·67 / 67·72] fond×3(tenu) ; 49920–50304 exact [67·72 / 72·67] fond×2(tenu) ; 105984–106368 exact [74·69 / 69·74] fond×3(tenu) ; 106368–106752 exact [69·74 / 74·69] fond×3(tenu) ; 106752–107136 exact [74·69 / 69·74] fond×3(tenu) ; 107136–107520 exact [69·74 / 74·69] fond×3(tenu) ; 109056–109440 exact [72·67 / 67·72] fond×3(tenu) ; 109440–109824 exact [67·72 / 72·67] fond×3(tenu) ; 109824–110208 exact [72·67 / 67·72] fond×3(tenu) ; 110208–110592 exact [67·72 / 72·67] fond×3(tenu) ; 114048–114432 exact [69·72 / 72·69] fond×3(tenu) ; 114432–114816 exact [72·69 / 69·72] fond×3(tenu) ; 114816–115200 exact [69·72 / 72·69] fond×3(tenu) ; 190464–190848 exact [67·72 / 72·67] fond×2(tenu) ; 190848–191232 exact [72·67 / 67·72] fond×2(tenu)
+- **mutopia-1651-DavidEtJonathas-26** (2) : 190080–190656 exact [66·69 / 69·66] fond×1 ; 298752–299328 oct.-aj.+conjoint [79·77·76 / 64·65·67] fond×1
+- **mutopia-1651-DavidEtJonathas-29** (1) : 105984–106752 exact [70·67 / 67·70] fond×2(tenu)
+- **mutopia-1651-DavidEtJonathas-30** (2) : 39552–40704 oct.-aj.+conjoint [77·79·81 / 69·67·65] fond×2(tenu) ; 49152–49920 oct.-aj.+conjoint [81·79·78 / 66·67·69] fond×2
+- **mutopia-1651-DavidEtJonathas-36** (2) : 53760–54912 exact+conjoint [76·77·79 / 79·77·76] fond×1(tenu) ; 218112–219264 exact+conjoint [76·77·79 / 79·77·76] fond×1(tenu)
+- **mutopia-1651-DavidEtJonathas-44** (1) : 140544–141312 exact [79·76 / 76·79] fond×1(tenu)
+- **mutopia-1652-LWV61Phaeton-47** (2) : 40704–41472 exact [74·77 / 77·74] fond×2 ; 44544–45696 exact+conjoint [72·70·69 / 69·70·72] fond×1(tenu)
+- **mutopia-1652-LWV61Phaeton-5** (3) : 76416–76992 oct.-aj.+conjoint [76·74·72 / 48·50·52] fond×1 ; 106752–107328 exact [68·71 / 71·68] fond×2(tenu) ; 137856–138432 exact+conjoint [71·72·74 / 74·72·71] fond×2(tenu)
+- **mutopia-1652-LWV61Phaeton-68** (2) : 23616–24096 oct.-aj.+conjoint [75·76·78 / 66·63] fond×5(tenu) ; 24192–24480 oct.-aj.+conjoint [79·78·76 / 64·66·67] fond×5(tenu)
+- **mutopia-268-FairestIsle** (2) : 13056–13824 oct.-aj.+conjoint [77·74 / 62·63·65] fond×1 ; 25344–26112 oct.-aj.+conjoint [72·74·75 / 63·60] fond×2(tenu)
+- **mutopia-532-Armide** (1) : 89088–89664 oct.-aj.+conjoint [69·70·72 / 60·58·57] fond×2
+- **mutopia-809-LWV56Psyche-12** (2) : 135168–135936 exact [67·70 / 70·67] fond×2 ; 139776–141312 exact [66·69 / 69·66] fond×2
+- **mutopia-809-LWV56Psyche-14** (1) : 188928–190080 exact+conjoint [75·77·79 / 79·77·75] fond×4(tenu)
+- **mutopia-809-LWV56Psyche-86** (2) : 36288–37056 exact+conjoint [74·76·77 / 77·76·74] fond×2(tenu) ; 45504–46080 exact [76·79 / 79·76] fond×2(tenu)
+- **mutopia-935-lwv71-39** (1) : 89088–89664 oct.-aj.+conjoint [69·70·72 / 60·58·57] fond×2
+- **mutopia-935-lwv71-54** (1) : 8832–9216 oct.-aj.+conjoint [81·79·77·76 / 52·53·55·57] fond×3
+- **mutopia-935-lwv71-75** (1) : 79104–79872 exact+conjoint [76·77·79 / 79·77·76] fond×2
+- **mutopia-935-lwv71-76** (1) : 31488–32256 oct.-aj.+conjoint [60·57 / 45·47·48] fond×1
+
+Ces témoins MIDI établissent que le mécanisme produit des candidats exacts et conjoints étayés dans le corpus d'opéra présent au commit d'exécution ; ils ne généralisent ni au répertoire ni à une lecture structurelle ou perceptive, et les lignes restent des correspondances `track:channel`. Aucune source nouvelle acquise, aucun verdict structurel ou perceptif, aucune généralisation au répertoire dans cette passe.

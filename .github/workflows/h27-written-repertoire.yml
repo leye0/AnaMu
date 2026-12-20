@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - 'agent/harmonie-h27-symboles'
+      - 'task/35877656-374c-477d-afff-d5704fe31159'
       - 'task/29419a9b-f59b-46e8-aacc-441007adc662'
     paths:
       - '.github/workflows/h27-written-repertoire.yml'
