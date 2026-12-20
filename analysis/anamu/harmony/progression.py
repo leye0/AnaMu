@@ -307,8 +307,32 @@ def _as_roman(item: RomanChord | str, key: Key) -> RomanChord:
     return item if isinstance(item, RomanChord) else parse_roman(item, key)
 
 
+def _is_literal_ii(a: RomanChord) -> bool:
+    """`ii` littéral : triade ou septième diatonique de degré 2, hors napolitaine.
+
+    En majeur : `ii` (mineure), `ii7` (mineure-septième) et leurs renversements.
+    En mineur : `ii°` (diminuée), `iiø7` (demi-diminuée) et leurs renversements.
+    La septième est admise (`ii7`, `iiø7`) ; un renversement à septième
+    (`ii6/5`, `iiø6/5`, ...) reste littéral mais est nommé dans la note de
+    suite (jamais silencieux).
+    """
+    return (
+        a.degree == 2
+        and a.alter == 0
+        and not a.secondary
+        and not is_neapolitan(a)
+        and base_quality(a.quality) in (Quality.MIN, Quality.DIM)
+    )
+
+
 def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str, tuple[str, ...]]:
-    """Lecture de la fin de suite pré-dominante (ou 6/4 cadentiel) -> V -> tonique."""
+    """Lecture de la fin de suite pré-dominante (ou 6/4 cadentiel) -> V -> tonique.
+
+    Fenêtre terminale de trois accords conservée. Le `ii` littéral admet la
+    septième (`ii7` majeur, `iiø7` mineur) ; un renversement à septième
+    (`ii6/5`) garde la même lecture littérale mais l'explicite dans les notes.
+    Les substitutions IV, N6, I6/4 et sixtes augmentées restent `SUBSTITUTED`.
+    """
     if len(chords) < 3:
         return SequenceKind.NONE, "", ()
     a, b, c = chords[-3], chords[-2], chords[-1]
@@ -318,18 +342,20 @@ def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str,
 
     label = f"{a.label()}-{b.label()}-{c.label()}"
     if (
-        a.degree == 2
-        and a.alter == 0
-        and not a.secondary
-        and not is_neapolitan(a)
-        and not a.is_seventh
-        and base_quality(a.quality) in (Quality.MIN, Quality.DIM)
+        _is_literal_ii(a)
         and b.degree == 5
         and not b.secondary
         and c.degree == 1
         and not c.secondary
     ):
-        return SequenceKind.LITERAL_II_V_I, label, ("ii-V-I littéral",)
+        notes: list[str] = ["ii-V-I littéral"]
+        if a.is_seventh:
+            notes.append(f"ii à septième littéral ({a.label()}-V-I)")
+        if a.inversion > 0:
+            notes.append(
+                f"ii renversé littéral ({a.label()}-V-I) : renversement explicite"
+            )
+        return SequenceKind.LITERAL_II_V_I, label, tuple(notes)
 
     notes = [NOTE_SUBSTITUTION]
     if is_cadential_64(a):
@@ -340,6 +366,8 @@ def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str,
         notes.append(f"préparation par sixte augmentée ({a.label()}-V-I)")
     elif a.degree == 4:
         notes.append("préparation par IV (IV-V-I)")
+    elif a.degree == 2 and a.alter == -1 and not is_neapolitan(a):
+        notes.append(f"préparation par bII non napolitain ({a.label()}-V-I)")
     return SequenceKind.SUBSTITUTED, label, tuple(notes)
 
 

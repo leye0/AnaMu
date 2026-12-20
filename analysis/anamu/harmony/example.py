@@ -20,6 +20,8 @@ from anamu.harmony.progression import ProgressionAnalysis, analyze, prepare_v
 #: progressions contrastées de préparation de V, en do majeur
 PROGRESSIONS: tuple[tuple[str, ...], ...] = (
     ("ii", "V", "I"),
+    ("ii7", "V", "I"),
+    ("ii6/5", "V", "I"),
     ("IV", "V", "I"),
     ("N6", "V", "I"),
     ("I6/4", "V", "I"),
