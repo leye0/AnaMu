@@ -3,7 +3,8 @@
 Sujet hérité **H10** (AVANCEMENT.md) : mécanismes de la septième diminuée —
 symétrie (quatre lectures d'une même collection), graphies réelles, tons
 communs et fonctions de passage, réinterprétation enharmonique, résolutions
-directes et **différées vers V**. Une seule connaissance, deux usages : les
+directes, **différées vers V** et triples SATB **de passage** (`realize_passage`).
+Une seule connaissance, deux usages : les
 lectures servent à l'analyse (`interpretation`, `resolution`) comme à la
 composition (`reinterpret_path`, `deferred_toward_v`, `passing_paths`).
 """
@@ -57,9 +58,12 @@ from anamu.diminished.resolution import (
     resolve_leading_tone,
 )
 from anamu.diminished.satb import (
+    PASSAGE_ROLES,
     DeferredResolutionSatb,
+    PassageSatb,
     ResolutionSatb,
     realize_deferred_resolution,
+    realize_passage,
     realize_resolution,
 )
 from anamu.diminished.spellings import (
@@ -76,6 +80,7 @@ from anamu.diminished.spellings import (
 
 __all__ = [
     "DIM7_INTERVALS",
+    "PASSAGE_ROLES",
     "BridgeNote",
     "CandidateKind",
     "CommonToneReport",
@@ -86,6 +91,7 @@ __all__ = [
     "DiminishedReading",
     "DiminishedSpelling",
     "PassageAnalysis",
+    "PassageSatb",
     "RegisteredDiminishedCollection",
     "RegisteredDiminishedReading",
     "ReinterpretationRoute",
@@ -118,6 +124,7 @@ __all__ = [
     "readings",
     "readings_from_keys",
     "realize_deferred_resolution",
+    "realize_passage",
     "realize_resolution",
     "reinterpret_path",
     "reinterpretation_routes",
