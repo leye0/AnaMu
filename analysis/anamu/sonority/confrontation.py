@@ -1,8 +1,11 @@
 """Confrontation du noyau de lecture aux references historiques — chantier 01.
 
 Rejoue **uniquement** le noyau existant (`lire`, `lire_avec_alternatives`,
-`analyze_sequence`) sur des extraits transcrits et compare la lecture obtenue
-aux **constats attendus**, tels qu'ecrits dans les sources declarees.
+`analyze_sequence`, `four_voice_layout`) sur des extraits transcrits et
+compare la lecture obtenue aux **constats attendus**, tels qu'ecrits dans
+les sources declarees. Les genres de disposition quatre voix, de doublures
+par role et de tessiture SATB declaree sont rejoues par `four_voice_layout`
+sur les memes extraits transcrits, sans nouvel extrait invente.
 
 Regles :
 
@@ -26,6 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Sequence
 
+from .four_voice import ROLE_RANGES, FourVoiceLayout, four_voice_layout
 from .models import Sonority
 from .reading import Lecture, lire, lire_avec_alternatives
 from .sequence import SequenceAnalysis, analyze_sequence
@@ -47,6 +51,9 @@ GENRE_BASSE = "basse_observee"
 GENRE_FONDAMENTALE = "fondamentale_qualite"
 GENRE_CHAINE = "chaine_renversements"
 GENRE_MOUVEMENT = "mouvement_basse"
+GENRE_DISPOSITION = "disposition_quatre_voix"
+GENRE_DOUBLURES = "doublures_par_role"
+GENRE_TESSITURE = "tessiture_satb_declaree"
 
 _TOLERANCE = 1e-9
 _FIFTH_INTERVALS = frozenset({6, 7, 8})
@@ -166,6 +173,63 @@ EXTRAITS: tuple[Extrait, ...] = (
                 attendu=(7, "dom7"),
                 description="Lecture de référence du rapport : G7 (fondamentale sol, qualité dom7).",
             ),
+            ConstatAttendu(
+                id="g13-disposition-quatre-voix",
+                genre=GENRE_DISPOSITION,
+                attendu=(
+                    "quatre_voix",
+                    (
+                        ("basse", 43, "fondamentale"),
+                        ("tenor", 53, "septieme"),
+                        ("alto", 59, "tierce"),
+                        ("soprano", 64, "extension"),
+                    ),
+                    (),
+                    (),
+                ),
+                description=(
+                    "Source analysis/examples/jazz-voicings-execution.md "
+                    "§ Résultats et contre-exemples : clés actives "
+                    "[43, 53, 59, 64] ; avec l'attribution basse-tenor-alto-"
+                    "soprano du grave vers l'aigu (analysis/anamu/sonority/"
+                    "four_voice.py, ROLE_ORDER), basse 43 fondamentale "
+                    "(sol de la basse, cf. docs/courses/berklee/AR-201.md), "
+                    "tenor 53 septième, alto 59 tierce, soprano 64 extension "
+                    "(treizième), sans rôle manquant ni touche excédentaire."
+                ),
+            ),
+            ConstatAttendu(
+                id="g13-doublures-par-role",
+                genre=GENRE_DOUBLURES,
+                attendu=(),
+                description=(
+                    "Source analysis/examples/jazz-voicings-execution.md "
+                    "§ Résultats et contre-exemples ([43, 53, 59, 64]) et "
+                    "docs/courses/berklee/AR-201.md § Comparateur MIDI "
+                    "(sol 43, couche fa3-si3-mi4 = 53, 59, 64) : quatre "
+                    "classes distinctes sol, fa, si, mi ; aucun membre "
+                    "porté par deux rôles."
+                ),
+            ),
+            ConstatAttendu(
+                id="g13-tessiture-satb-declaree",
+                genre=GENRE_TESSITURE,
+                attendu=(
+                    ("basse", True),
+                    ("tenor", True),
+                    ("alto", True),
+                    ("soprano", True),
+                ),
+                description=(
+                    "Touches transcrites [43, 53, 59, 64] (source "
+                    "analysis/examples/jazz-voicings-execution.md "
+                    "§ Résultats et contre-exemples) confrontées par rôle "
+                    "basse/tenor/alto/soprano aux bornes SATB déclarées de "
+                    "analysis/anamu/harmony/voices.py : basse (40, 57), "
+                    "tenor (48, 62), alto (55, 69), soprano (60, 79) ; "
+                    "chaque touche est dans la borne déclarée de son rôle."
+                ),
+            ),
         ),
     ),
     Extrait(
@@ -209,6 +273,66 @@ EXTRAITS: tuple[Extrait, ...] = (
                     "Le contenu do–mi seul n'exclut pas une lecture augmentée."
                 ),
             ),
+            ConstatAttendu(
+                id="c-disposition-quatre-voix",
+                genre=GENRE_DISPOSITION,
+                attendu=(
+                    "quatre_voix",
+                    (
+                        ("basse", 48, "fondamentale"),
+                        ("tenor", 52, "tierce"),
+                        ("alto", 60, "fondamentale"),
+                        ("soprano", 64, "tierce"),
+                    ),
+                    (),
+                    (),
+                ),
+                description=(
+                    "Source docs/courses/berklee/HR-211.md § Atelier sonore : "
+                    "« La même arrivée C3–E3–C4–E4, sans quinte » ; quatre "
+                    "touches transcrites 48, 52, 60, 64 attribuées "
+                    "basse-tenor-alto-soprano du grave vers l'aigu "
+                    "(analysis/anamu/sonority/four_voice.py, ROLE_ORDER) : "
+                    "basse 48 fondamentale, tenor 52 tierce, alto 60 "
+                    "fondamentale, soprano 64 tierce (arrivée « C » de la "
+                    "source), sans rôle manquant ni touche excédentaire."
+                ),
+            ),
+            ConstatAttendu(
+                id="c-doublures-par-role",
+                genre=GENRE_DOUBLURES,
+                attendu=(
+                    ("fondamentale", 0, ("basse", "alto")),
+                    ("tierce", 4, ("tenor", "soprano")),
+                ),
+                description=(
+                    "Source docs/courses/berklee/HR-211.md § Atelier sonore : "
+                    "C3–E3–C4–E4 — do porté par basse (48) et alto (60), mi "
+                    "porté par tenor (52) et soprano (64), dans "
+                    "l'attribution du grave vers l'aigu du four_voice.py : "
+                    "doublure fondamentale (classe 0, basse et alto) et "
+                    "doublure tierce (classe 4, tenor et soprano)."
+                ),
+            ),
+            ConstatAttendu(
+                id="c-tessiture-satb-declaree",
+                genre=GENRE_TESSITURE,
+                attendu=(
+                    ("basse", True),
+                    ("tenor", True),
+                    ("alto", True),
+                    ("soprano", True),
+                ),
+                description=(
+                    "Touches transcrites [48, 52, 60, 64] (source "
+                    "docs/courses/berklee/HR-211.md § Atelier sonore, "
+                    "arrivée C3–E3–C4–E4) confrontées par rôle "
+                    "basse/tenor/alto/soprano aux bornes SATB déclarées de "
+                    "analysis/anamu/harmony/voices.py : basse (40, 57), "
+                    "tenor (48, 62), alto (55, 69), soprano (60, 79) ; "
+                    "chaque touche est dans la borne déclarée de son rôle."
+                ),
+            ),
         ),
     ),
     Extrait(
@@ -248,6 +372,61 @@ EXTRAITS: tuple[Extrait, ...] = (
                     "La source situe la couche sur G13 (fondamentale sol, "
                     "qualité dom7) ; le triton fa–si est partagé avec d'autres "
                     "lectures, la couche seule ne fixe pas la fondamentale."
+                ),
+            ),
+            ConstatAttendu(
+                id="guides-disposition-voix-manquante",
+                genre=GENRE_DISPOSITION,
+                attendu=(
+                    "voix_manquantes",
+                    (
+                        ("basse", 53, "septieme"),
+                        ("tenor", 59, "tierce"),
+                        ("alto", 64, "extension"),
+                    ),
+                    ("soprano",),
+                    (),
+                ),
+                description=(
+                    "Source docs/courses/berklee/AR-201.md § Comparateur MIDI : "
+                    "« la couche tenue fa3–si3–mi4 représente la septième "
+                    "mineure, la tierce et la treizième » (53, 59, 64) ; trois "
+                    "touches de la couche enregistrée attribuées "
+                    "basse-tenor-alto du grave vers l'aigu "
+                    "(analysis/anamu/sonority/four_voice.py, ROLE_ORDER) : "
+                    "basse 53 septième, tenor 59 tierce, alto 64 extension "
+                    "(treizième), rôle soprano manquant nommé, aucune touche "
+                    "excédentaire. La basse sol indépendante citée par la "
+                    "source n'est pas une touche de cette couche."
+                ),
+            ),
+            ConstatAttendu(
+                id="guides-doublures-par-role",
+                genre=GENRE_DOUBLURES,
+                attendu=(),
+                description=(
+                    "Source docs/courses/berklee/AR-201.md § Comparateur MIDI : "
+                    "fa3 (53), si3 (59), mi4 (64), trois classes distinctes "
+                    "dans la couche transcrite ; aucun membre porté par deux "
+                    "rôles, quelle que soit la lecture ex aequo."
+                ),
+            ),
+            ConstatAttendu(
+                id="guides-tessiture-satb-declaree",
+                genre=GENRE_TESSITURE,
+                attendu=(
+                    ("basse", True),
+                    ("tenor", True),
+                    ("alto", True),
+                ),
+                description=(
+                    "Touches transcrites de la couche [53, 59, 64] (source "
+                    "docs/courses/berklee/AR-201.md § Comparateur MIDI) "
+                    "confrontées par rôle présent basse/tenor/alto aux "
+                    "bornes SATB déclarées de analysis/anamu/harmony/"
+                    "voices.py : basse (40, 57), tenor (48, 62), alto "
+                    "(55, 69) ; le rôle soprano, absent de la couche "
+                    "(rôle manquant), n'est pas évalué."
                 ),
             ),
         ),
@@ -765,6 +944,167 @@ def _constat_mouvement(
     )
 
 
+def _formes_disposition(layout: FourVoiceLayout) -> tuple[object, ...]:
+    return (
+        layout.state,
+        tuple((v.role, v.key, v.member) for v in layout.voices),
+        tuple(layout.missing_roles),
+        tuple((k.key, k.member) for k in layout.extra_keys),
+    )
+
+
+def _norme_disposition(attendu: Any) -> tuple[object, ...]:
+    state, voices, missing, extra = attendu
+    return (
+        str(state),
+        tuple((str(role), int(key), str(member)) for role, key, member in voices),
+        tuple(str(role) for role in missing),
+        tuple((int(key), str(member)) for key, member in extra),
+    )
+
+
+def _formes_doublures(layout: FourVoiceLayout) -> tuple[object, ...]:
+    return tuple(
+        (d.member, d.pitch_class, tuple(d.roles)) for d in layout.doublings
+    )
+
+
+def _norme_doublures(attendu: Any) -> tuple[object, ...]:
+    return tuple(
+        (str(member), int(pc), tuple(str(role) for role in roles))
+        for member, pc, roles in attendu
+    )
+
+
+def _formes_tessiture(layout: FourVoiceLayout) -> tuple[object, ...]:
+    return tuple((v.role, v.in_declared_range) for v in layout.voices)
+
+
+def _norme_tessiture(attendu: Any) -> tuple[object, ...]:
+    return tuple((str(role), bool(valeur)) for role, valeur in attendu)
+
+
+def _etat_formes(
+    constat: ConstatAttendu,
+    formes: Sequence[tuple[object, ...]],
+    attendu_norme: tuple[object, ...],
+    observe: dict[str, object],
+    accord_detail: str,
+    ecart_detail: str,
+    divergent_detail: str,
+) -> EtatConstat:
+    flags = tuple(forme == attendu_norme for forme in formes)
+    observe = {
+        **observe,
+        "attendu_parmi_ex_aequo": any(flags) if flags else False,
+        "tous_accord": all(flags) if flags else False,
+        "nb_ex_aequo": len(formes),
+    }
+    if not flags:
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            observe, "aucun candidat ex aequo rejoue",
+        )
+    if all(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_ACCORD,
+            observe, accord_detail,
+        )
+    if any(flags):
+        return EtatConstat(
+            constat.id, constat.genre, constat.attendu, ETAT_INDETERMINE,
+            observe, divergent_detail,
+        )
+    return EtatConstat(
+        constat.id, constat.genre, constat.attendu, ETAT_ECART,
+        observe, ecart_detail,
+    )
+
+
+def _layouts_ex_aequo(
+    sonority: Sonority, tied: tuple[Lecture, ...]
+) -> tuple[FourVoiceLayout, ...]:
+    return tuple(four_voice_layout(sonority, lecture=lecture) for lecture in tied)
+
+
+def _constat_disposition(
+    constat: ConstatAttendu, sonority: Sonority, tied: tuple[Lecture, ...]
+) -> EtatConstat:
+    layouts = _layouts_ex_aequo(sonority, tied)
+    formes = tuple(_formes_disposition(layout) for layout in layouts)
+    observe: dict[str, object] = {
+        "layouts_ex_aequo": [layout.to_dict() for layout in layouts],
+        "formes_disposition": [list(forme) for forme in formes],
+    }
+    return _etat_formes(
+        constat,
+        formes,
+        _norme_disposition(constat.attendu),
+        observe,
+        "tous les candidats ex aequo donnent la disposition attendue "
+        "(etat, voix par role/touche/membre, roles manquants nommes, "
+        "touches excedentaires nommees)",
+        "aucun candidat ex aequo ne donne la disposition attendue "
+        "(etat, voix par role/touche/membre, roles manquants, "
+        "touches excedentaires)",
+        "candidats ex aequo divergents sur la disposition — jamais "
+        "tranche silencieusement pour faire coincider l'attendu",
+    )
+
+
+def _constat_doublures(
+    constat: ConstatAttendu, sonority: Sonority, tied: tuple[Lecture, ...]
+) -> EtatConstat:
+    layouts = _layouts_ex_aequo(sonority, tied)
+    formes = tuple(_formes_doublures(layout) for layout in layouts)
+    observe: dict[str, object] = {
+        "layouts_ex_aequo": [layout.to_dict() for layout in layouts],
+        "doublures_par_candidat": [
+            [d.to_dict() for d in layout.doublings] for layout in layouts
+        ],
+        "formes_doublures": [list(forme) for forme in formes],
+    }
+    return _etat_formes(
+        constat,
+        formes,
+        _norme_doublures(constat.attendu),
+        observe,
+        "tous les candidats ex aequo donnent les doublures par role attendues",
+        "aucun candidat ex aequo ne donne les doublures par role attendues",
+        "candidats ex aequo divergents sur les doublures par role — "
+        "jamais tranche silencieusement pour faire coincider l'attendu",
+    )
+
+
+def _constat_tessiture(
+    constat: ConstatAttendu, sonority: Sonority, tied: tuple[Lecture, ...]
+) -> EtatConstat:
+    layouts = _layouts_ex_aequo(sonority, tied)
+    formes = tuple(_formes_tessiture(layout) for layout in layouts)
+    observe: dict[str, object] = {
+        "layouts_ex_aequo": [layout.to_dict() for layout in layouts],
+        "in_declared_range_par_role": [
+            {v.role: v.in_declared_range for v in layout.voices} for layout in layouts
+        ],
+        "bornes_satb_declarees": {
+            role: list(bornes) for role, bornes in ROLE_RANGES.items()
+        },
+        "formes_tessiture": [list(forme) for forme in formes],
+    }
+    return _etat_formes(
+        constat,
+        formes,
+        _norme_tessiture(constat.attendu),
+        observe,
+        "tous les candidats ex aequo placent chaque role present dans "
+        "sa borne SATB declaree, comme attendu",
+        "aucun candidat ex aequo ne place chaque role present dans sa "
+        "borne SATB declaree comme attendu",
+        "candidats ex aequo divergents sur la tessiture SATB declaree — "
+        "jamais tranche silencieusement pour faire coincider l'attendu",
+    )
+
+
 def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
     if not extrait.transcrit or extrait.keys is None:
         # Source inaccessible : aucune lecture fabriquee, aucun extrait substitue.
@@ -830,6 +1170,12 @@ def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
             etats.append(_constat_chaine(constat, analysis, tied_by_step, seq_observe))
         elif constat.genre == GENRE_MOUVEMENT:
             etats.append(_constat_mouvement(constat, analysis, seq_observe))
+        elif constat.genre == GENRE_DISPOSITION:
+            etats.append(_constat_disposition(constat, sonority, tied))
+        elif constat.genre == GENRE_DOUBLURES:
+            etats.append(_constat_doublures(constat, sonority, tied))
+        elif constat.genre == GENRE_TESSITURE:
+            etats.append(_constat_tessiture(constat, sonority, tied))
         else:
             etats.append(
                 EtatConstat(
@@ -859,8 +1205,11 @@ def _confronter_extrait(extrait: Extrait) -> RapportExtrait:
 def confronter(extraits: Sequence[Extrait] | None = None) -> RapportConfrontation:
     """Confronte les extraits transcrits au noyau de lecture.
 
-    Rejoue uniquement `lire`, `lire_avec_alternatives` et `analyze_sequence`.
-    Aucune regle musicale nouvelle, aucun tranchement d'ambiguite silencieux.
+    Rejoue uniquement `lire`, `lire_avec_alternatives`, `analyze_sequence`
+    et, pour les genres de disposition quatre voix, de doublures par role
+    et de tessiture SATB declaree, `four_voice_layout` sur les memes
+    extraits transcrits. Aucune regle musicale nouvelle, aucun tranchement
+    d'ambiguite silencieux.
     """
     items = tuple(EXTRAITS if extraits is None else extraits)
     return RapportConfrontation(extraits=tuple(_confronter_extrait(e) for e in items))
