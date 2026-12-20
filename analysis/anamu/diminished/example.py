@@ -22,8 +22,12 @@ from anamu.diminished.core import (
     readings_from_keys,
 )
 from anamu.diminished.interpretation import (
+    CandidateKind,
+    ContextualComparison,
     PassageAnalysis,
+    SupportStatus,
     TargetReading,
+    compare_contextual_candidates,
     leading_tone_targets,
     passage_function,
     reinterpretation_routes,
@@ -35,6 +39,7 @@ from anamu.diminished.resolution import (
     reinterpret_path,
 )
 from anamu.diminished.spellings import DiminishedSpelling, spelling_candidates
+from anamu.harmony.pitch import Key
 
 #: collection de référence : {C#, E, G, Bb}
 COLLECTION_PCS: tuple[int, ...] = (1, 4, 7, 10)
@@ -49,6 +54,24 @@ PASSAGE_CASES: tuple[tuple[str, tuple[int, ...], tuple[int, ...], tuple[int, ...
 #: cas de registre réel : touches MIDI enregistrées {C, Eb, F#, A} en gras
 REGISTERED_KEYS: tuple[int, ...] = (48, 54, 57, 63)
 
+#: cas contextuels Ger+6 / V7 / diminuée (chantier 10, tâche dépendante) :
+#: touches réelles — Ger Ab-C-Eb-F#, V suivante (G-B-D), Db suivante, F#°7 -> V
+GER_KEYS: tuple[int, ...] = (56, 60, 63, 54)
+GER_NEXT_V: tuple[int, ...] = (55, 59, 62)
+GER_NEXT_DB: tuple[int, ...] = (61, 53, 56)
+DIM_KEYS: tuple[int, ...] = (54, 57, 60, 63)
+
+
+def contextual_cases() -> tuple[tuple[str, ContextualComparison], ...]:
+    """Cas Ger+6 et cas diminuée exposés dans le --json (candidats et supports)."""
+    key = Key(0)
+    return (
+        ("ger6_vers_V", compare_contextual_candidates(GER_KEYS, key, GER_NEXT_V)),
+        ("ger6_vers_Db", compare_contextual_candidates(GER_KEYS, key, GER_NEXT_DB)),
+        ("diminuee_vers_V", compare_contextual_candidates(DIM_KEYS, key, GER_NEXT_V)),
+        ("ger6_sans_suivant", compare_contextual_candidates(GER_KEYS, key)),
+    )
+
 
 @dataclass(frozen=True, slots=True)
 class WalkthroughReport:
@@ -61,6 +84,7 @@ class WalkthroughReport:
     deferred_v: tuple[ResolutionPath, ...]
     reinterprets: tuple[dict[str, object], ...]
     registered: tuple[RegisteredDiminishedReading, ...]
+    contextual: tuple[tuple[str, ContextualComparison], ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -71,6 +95,7 @@ class WalkthroughReport:
             "deferred_v": [p.to_dict() for p in self.deferred_v],
             "reinterprets": list(self.reinterprets),
             "register": [r.to_dict() for r in self.registered],
+            "contextual": {name: cmp.to_dict() for name, cmp in self.contextual},
         }
 
     def summary(self) -> dict[str, object]:
@@ -82,6 +107,7 @@ class WalkthroughReport:
             "deferred_paths": len(self.deferred_v),
             "reinterprets": len(self.reinterprets),
             "registered_readings": len(self.registered),
+            "contextual_cases": len(self.contextual),
         }
 
 
@@ -115,6 +141,7 @@ def walkthrough() -> WalkthroughReport:
         deferred_v=deferred,
         reinterprets=tuple(reinterprets),
         registered=registered,
+        contextual=contextual_cases(),
     )
 
 
@@ -152,6 +179,15 @@ def render(report: WalkthroughReport) -> str:
             f"  root_pc={reading.root_pc} root_key={reading.root_key} bass_key={reading.bass_key}"
             f" pcs={sorted(reading.pcs)} keys={list(reading.keys)}"
         )
+    lines.append("")
+    lines.append("Candidats contextuels Ger+6 / V7 / diminuée :")
+    for name, cmp_ in report.contextual:
+        for cand in cmp_.candidates:
+            sup = cand.support.value
+            lines.append(
+                f"  [{name}] {cand.kind.value} {cand.label} support={sup}"
+                f" lignes={[(m.from_pc, m.to_pc) for m in cand.motions]} pertes={list(cand.losses)}"
+            )
     return "\n".join(lines)
 
 
@@ -176,6 +212,24 @@ def main(argv: list[str] | None = None) -> int:
         assert reading.root_key in REGISTERED_KEYS
         assert reading.bass_key == 48
         assert isinstance(reading.collection, RegisteredDiminishedCollection)
+    # candidats contextuels : Ger+6/V7 simultanés, diminuée sans Ger+6, pertes déclarées
+    by_name = dict(report.contextual)
+    ger_v = by_name["ger6_vers_V"]
+    assert len(ger_v.of_kind(CandidateKind.GER6)) == 1
+    assert len(ger_v.of_kind(CandidateKind.DOM7_ENHARMONIC)) == 1
+    ger_cand = ger_v.of_kind(CandidateKind.GER6)[0]
+    assert ger_cand.support is SupportStatus.SUPPORTED
+    assert {(m.from_pc, m.to_pc) for m in ger_cand.motions} == {(8, 7), (6, 7)}
+    ger_db = by_name["ger6_vers_Db"]
+    assert ger_db.of_kind(CandidateKind.DOM7_ENHARMONIC)[0].support is SupportStatus.SUPPORTED
+    assert ger_db.of_kind(CandidateKind.GER6)[0].support is not SupportStatus.SUPPORTED
+    dim_v = by_name["diminuee_vers_V"]
+    assert not dim_v.of_kind(CandidateKind.GER6)
+    vii = [c for c in dim_v.candidates if c.label == "vii°7/V"]
+    assert vii and vii[0].support is SupportStatus.SUPPORTED
+    assert any(m.from_pc == 6 and m.to_pc == 7 for m in vii[0].motions)
+    no_next = by_name["ger6_sans_suivant"]
+    assert all(c.support is SupportStatus.UNESTABLISHED and c.losses for c in no_next.candidates)
     return 0
 
 
