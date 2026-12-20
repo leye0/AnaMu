@@ -2,7 +2,10 @@
 
 No corpus is committed or exported. Prefer native reader. If it rejects
 playback navigation, use a literal written pass (strip navigation only,
-preserve every pitch, duration, tie and harmony). Unsupported scores abstain.
+preserve every pitch, duration, tie and harmony). Cue and grace notes are
+kept in separate non-metric collections with distinct counts and are never
+pitched-frame members; an unverifiable chord anchor abstains. Unsupported
+scores abstain.
 """
 import hashlib
 import io
@@ -87,6 +90,16 @@ CHOPIN_REV='e9aae6e57c3aca110d3e5f4eaeae6d4a307821ad'
 CHOPIN=[
     ('chopin-etude-op10-4','scores_xml/Chopin_Etude_op_10_4.musicxml','36d936c14139130839cad17dffa68fd7942e16e8'),
 ]
+# Pinned validity refusals named explicitly in the report. The native
+# error stays in 'reason'; a code is attached only when that preserved
+# error matches the refusal it names. Classification never repairs a
+# channel, program or tag, and never accepts the source as read.
+PINNED_VALIDITY_REASON_CODES={
+    'sweet-georgia-brown':'invalid_midi_declaration',
+    'i-got-rhythm':'invalid_midi_declaration',
+    'after-youve-gone':'malformed_musicxml',
+    'misbehavin':'malformed_musicxml',
+}
 from urllib.parse import quote
 def load(path,blob,repo,revision):
     url=f'https://raw.githubusercontent.com/{repo}/{revision}/{quote(path)}'
@@ -94,9 +107,13 @@ def load(path,blob,repo,revision):
     if len(raw)>3_000_000:raise ValueError('archive exceeds budget')
     if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=blob:
         raise ValueError('source blob mismatch')
+    archive_sha256=hashlib.sha256(raw).hexdigest()
     if not path.endswith('.mxl'):return raw,url
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        manifest=ET.fromstring(z.read('META-INF/container.xml'))
+        try:
+            manifest=ET.fromstring(z.read('META-INF/container.xml'))
+        except ET.ParseError as e:
+            e.source_archive_sha256=archive_sha256;e.source_url=url;raise
         name=manifest.find('.//rootfile').get('full-path')
         if z.getinfo(name).file_size>12_000_000:raise ValueError('score exceeds budget')
         xml=z.read(name)
@@ -114,6 +131,83 @@ def written_pass(raw):
                 if attr in parent.attrib:del parent.attrib[attr];removed['sound:'+attr]+=1
     return ET.tostring(root,encoding='utf-8'),dict(removed)
 
+TARGETED_GRID_CASES={'mozart545','beach-prayer','schumann-dichterliebe2'}
+
+def refusal_family(reason):
+    text=str(reason)
+    rules=[
+        ('Open tie before reattack','inconsistent_tie_chain'),
+        ('Missing or noncontiguous tie predecessor','inconsistent_tie_chain'),
+        ('Unclosed sound ties','inconsistent_tie_chain'),
+        ('Unpitched ties are unsupported','inconsistent_tie_chain'),
+        ('Nonaligned measure','non_aligned_measure_extent'),
+        ('Invalid explicit extent','invalid_explicit_extent'),
+        ('Explicit meter required','explicit_meter_required'),
+        ('Explicit divisions required','divisions_declaration_order'),
+        ('Duration read before applicable divisions','divisions_declaration_order'),
+        ('Backup/forward crosses divisions change','divisions_declaration_order'),
+        ('Independent staff meter requires','independent_staff_meter_requires_separate_contract'),
+        ('Parts must have identical explicit measure grids','divergent_part_measure_grids'),
+        ('Unsupported chord anchor','unsupported_chord_anchor'),
+        ('unsupported chord anchor','unsupported_chord_anchor'),
+        ('Unsupported grace chord anchor','unsupported_grace_chord_anchor'),
+        ('unsupported grace chord anchor','unsupported_grace_chord_anchor'),
+        ('unsupported cue chord anchor','unsupported_chord_anchor'),
+        ('Cue notes unsupported','unsupported_cue_notes'),
+        ('cue: combined cue and grace','unsupported_cue_notes'),
+        ('cue: cue note without declared written duration','unsupported_cue_notes'),
+        ('Invalid MusicXML MIDI declaration','invalid_midi_declaration'),
+        ('Malformed MusicXML','malformed_musicxml'),
+        ('not well-formed','malformed_musicxml'),
+        ('Nonlinear playback navigation','nonlinear_playback_navigation'),
+        ('XML entities are unsupported','xml_entities_unsupported'),
+        ('Only uncompressed score-partwise','unsupported_musicxml_document'),
+    ]
+    for needle,family in rules:
+        if needle in text:return family
+    return 'reader_abstention_other'
+
+def measure_grid_summary(score):
+    measures=score.get('measures') or []
+    span_by_index={m['measure_index']:m['span_ticks'] for m in measures}
+    def intra(declarations):
+        found=[]
+        for d in declarations:
+            span=span_by_index.get(d.get('measure_index'))
+            if span is None or not span[0] < d['tick'] < span[1]:continue
+            entry={'part':d['part'],'measure_index':d['measure_index'],'tick':d['tick']}
+            for key in ('staff','sign','line','signature','groups'):
+                if key in d:entry[key]=d[key]
+            if 'xml' in d:entry['xml_truncated']=d['xml'][:240]
+            found.append(entry)
+        return found
+    attributes=intra(score.get('attribute_changes',[]))
+    times=intra(score.get('time_declarations',[]))
+    clefs=intra(score.get('clef_declarations',[]))
+    nonaligned=[]
+    for m in measures:
+        if m.get('meter_extent_status')!='explicit_extent_non_aligned_nominal':continue
+        nonaligned.append({'measure_index':m['measure_index'],'measure_label':m['measure_label'],
+            'span_ticks':m['span_ticks'],'explicit_extent_ticks':m['span_ticks'][1]-m['span_ticks'][0],
+            'nominal_extent_ticks':m.get('nominal_extent_ticks'),'signature':m['signature'],
+            'implicit':m['implicit'],'meter_extent_status':m['meter_extent_status']})
+    return {
+        'measure_count':len(measures),
+        'meter_extent_status_counts':dict(Counter(
+            m.get('meter_extent_status') or 'no_explicit_extent_status' for m in measures)),
+        'explicit_nonaligned_measures':nonaligned,
+        'implicit_measure_indices':[m['measure_index'] for m in measures if m.get('implicit')],
+        'meter_region_measure_count':sum(1 for m in measures if m.get('meter_regions')),
+        'staff_meter_region_measure_count':sum(1 for m in measures if m.get('staff_meter_regions')),
+        'intra_measure_attribute_change_count':len(attributes),
+        'intra_measure_attribute_changes':attributes[:5],
+        'intra_measure_time_declaration_count':len(times),
+        'intra_measure_time_declarations':times[:5],
+        'intra_measure_clef_declaration_count':len(clefs),
+        'intra_measure_clef_declarations':clefs[:5],
+        'cue_note_count':len(score.get('cue_notes',[])),
+    }
+
 def main():
     out=Path(os.environ['RUNNER_TEMP'])/'h27-external'
     out.mkdir(parents=True,exist_ok=True)
@@ -123,6 +217,7 @@ def main():
     sources += [(label,path,blob,'mac-marg-pianist/chopin_piano_score_dataset',CHOPIN_REV) for label,path,blob in CHOPIN]
     for label,path,blob,repo,revision in sources:
         row={'id':label,'source_blob':blob,'source_revision':revision,'source_path':path,'source_repository':repo}
+        raw=None
         try:
             raw,url=load(path,blob,repo,revision)
             row['source_url']=url;row['xml_sha256']=hashlib.sha256(raw).hexdigest()
@@ -144,7 +239,27 @@ def main():
                 written=written_harmonic_evidence(report)
                 row['score_ticks_per_quarter']=report['score']['ticks_per_quarter']
                 row['written_attacks']=sum(n['attack'] for n in report['score']['notes'])
+                row['measure_grid']=measure_grid_summary(report['score'])
+                if label in TARGETED_GRID_CASES:row['targeted_measure_grid_case']=True
                 row['frames']=len(report['pitched_frames'])
+                # Cue and grace notes live in separate non-metric collections:
+                # distinct counts, ids/spellings kept there, never a pitched
+                # frame member and never an invented performed onset/release.
+                _cue=report['score'].get('cue_notes',[]);_grace=report['score'].get('grace_notes',[])
+                row['cue_notes']=len(_cue);row['grace_notes']=len(_grace)
+                row['non_metric_counts']={'cue':len(_cue),'grace':len(_grace)}
+                _root=ET.fromstring(raw)
+                row['raw_cue_elements']=len(_root.findall('.//cue'));row['raw_grace_elements']=len(_root.findall('.//grace'))
+                _frame_ids={nid for f in report['pitched_frames'] for nid in f['note_ids']}
+                row['frame_non_metric_overlap']=len(_frame_ids & {n['id'] for n in _cue+_grace})
+                row['non_metric_performance_onsets_invented']=sum(
+                    n.get('performance_onset_tick') is not None for n in _cue+_grace)
+                row['non_metric_release_ticks_present']=sum(n.get('release_tick') is not None for n in _cue+_grace)
+                row['written_ornaments_summary']=report['written_ornaments']['summary']
+                if row['frame_non_metric_overlap'] or row['non_metric_performance_onsets_invented'] or row['non_metric_release_ticks_present']:
+                    raise SystemExit(f"Non-metric cue/grace leak in {label}: "
+                        f"frames={row['frame_non_metric_overlap']} invented_performance="
+                        f"{row['non_metric_performance_onsets_invented']} releases={row['non_metric_release_ticks_present']}")
                 row['symbols']=summarize_symbols(symbols)
                 row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
                 # Preserve written phase and turnaround alternatives in the existing musical run.
@@ -161,6 +276,26 @@ def main():
                       written['adjacent_respelling_summary']['same_registered_multiset_count'],
                   'examples':written['adjacent_respelling_summary']['examples'],
                   'functional_reinterpretation':'not_established'}
+                # Chromatic candidates followed in writing (H27 follow-up):
+                # german/enharmonic coexistence on the same keys and the
+                # common-tone diminished neighbor three-frame evidence.
+                # Enharmonic equivalence never certifies a spelling or a
+                # function; unavailable neighbor legs stay explicit.
+                wsum=row['written_harmony']
+                row['german_enharmonic_coexistence']={
+                  'evidence_status':'executed',
+                  'count':wsum.get('german_enharmonic_coexistence_count',0),
+                  'examples':wsum.get('german_enharmonic_coexistence_examples',[]),
+                  'written_spelling_certified':False,
+                  'harmonic_function':'not_established'}
+                row['common_tone_diminished_neighbor']={
+                  'evidence_status':'executed',
+                  'count':wsum.get('common_tone_diminished_neighbor_count',0),
+                  'line_leg_status_counts':
+                      wsum.get('common_tone_diminished_neighbor_line_leg_status_counts',{}),
+                  'examples':wsum.get('common_tone_diminished_neighbor_examples',[]),
+                  'written_spelling_certified':False,
+                  'harmonic_function':'not_established'}
                 deferred_rootless=[]
                 for rd in written['rootless_dominant_readings']:
                     for g in rd['guide_motion']:
@@ -230,7 +365,34 @@ def main():
                       ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms','declared_harmonic_hierarchy','declared_resolution_evidence','declared_rootless_shell_confrontation')]
                 row['status']='executed'
         except Exception as e:
-            row.update(status='abstained',reason=type(e).__name__+': '+str(e))
+            row.update(status='abstained',reason=type(e).__name__+': '+str(e),refusal_family=refusal_family(e))
+            if label in TARGETED_GRID_CASES:row['targeted_measure_grid_case']=True
+            _reason=str(e)
+            row['abstention_motif']=('chord_anchor' if 'chord_anchor' in _reason else
+                'cue' if 'cue' in _reason.lower() else 'other')
+            row['cue_notes']=None;row['grace_notes']=None
+            row['non_metric_counts']={'cue':None,'grace':None,'status':'not_read_abstained'}
+            if raw is not None:
+                try:
+                    _root=ET.fromstring(raw)
+                    row['raw_cue_elements']=len(_root.findall('.//cue'));row['raw_grace_elements']=len(_root.findall('.//grace'))
+                except Exception:
+                    row['raw_cue_elements']=None;row['raw_grace_elements']=None
+            else:
+                row['raw_cue_elements']=None;row['raw_grace_elements']=None
+            validity_code=PINNED_VALIDITY_REASON_CODES.get(label)
+            if validity_code=='invalid_midi_declaration' and 'Invalid MusicXML MIDI declaration' not in str(e):
+                validity_code=None
+            if validity_code=='malformed_musicxml' and not isinstance(e,ET.ParseError):
+                validity_code=None
+            if validity_code:
+                row['reason_code']=validity_code
+                row.setdefault('source_url',getattr(e,'source_url',
+                    f'https://raw.githubusercontent.com/{repo}/{revision}/{quote(path)}'))
+                if getattr(e,'source_archive_sha256',None):
+                    row['source_archive_sha256']=e.source_archive_sha256
+                for key in ('raw_symbol_count','symbols','written_attacks'):
+                    row.pop(key,None)
             # Explicit zero per source, without claiming an established
             # absence: no witness could be read from an abstained source.
             for key in ('flat_fifth_written','sharp_eleventh_written'):
@@ -248,6 +410,15 @@ def main():
             row['adjacent_respelling']={'evidence_status':'abstained_no_witness_established',
               'count':0,'same_registered_multiset_count':0,'examples':[],
               'functional_reinterpretation':'not_established'}
+            row['german_enharmonic_coexistence']={
+              'evidence_status':'abstained_no_witness_established','count':0,
+              'examples':[],'written_spelling_certified':False,
+              'harmonic_function':'not_established'}
+            row['common_tone_diminished_neighbor']={
+              'evidence_status':'abstained_no_witness_established','count':0,
+              'line_leg_status_counts':{},'examples':[],
+              'written_spelling_certified':False,
+              'harmonic_function':'not_established'}
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
     # Re-examine written and annotated-grid routes with independent metric policy.
     from jht_repertoire import run_jht
@@ -264,7 +435,8 @@ def main():
     # declaration alone; unsupported symbols stay literal with reasons.
     executed=[r for r in results if r['status']=='executed']
     attestation={'pinned_sources':[{'id':r['id'],'status':r['status'],'source_blob':r['source_blob'],
-        'source_revision':r['source_revision'],'source_path':r['source_path'],'source_repository':r['source_repository']}
+        'source_revision':r['source_revision'],'source_path':r['source_path'],'source_repository':r['source_repository'],
+        **({'reason_code':r['reason_code']} if r.get('reason_code') else {})}
         for r in results],
       'pinned_source_count':len(results),'executed_source_count':len(executed),
       'abstained_source_ids':[r['id'] for r in results if r['status']!='executed'],
@@ -276,7 +448,31 @@ def main():
         if r['symbols']['operation_examples_by_type'].get(t)] for t in ('add','alter','subtract')},
       'unsupported_reason_totals':dict(Counter(reason for r in executed
         for reason,c in r['symbols']['unsupported_reason_counts'].items() for _ in range(c))),
-      'pitch_deduced_from_declaration_only':False,'midi_spelling_inferred':False}
+      'cue_note_count_executed':sum(r.get('cue_notes') or 0 for r in executed),
+      'grace_note_count_executed':sum(r.get('grace_notes') or 0 for r in executed),
+      'frame_non_metric_overlap_total':sum(r.get('frame_non_metric_overlap') or 0 for r in executed),
+      'non_metric_performance_onsets_invented_total':sum(r.get('non_metric_performance_onsets_invented') or 0 for r in executed),
+      'abstention_motif_counts':dict(Counter(r.get('abstention_motif','other') for r in results if r['status']!='executed')),
+      'abstained_by_motif':{m:[r['id'] for r in results if r['status']!='executed' and r.get('abstention_motif')==m]
+        for m in ('cue','chord_anchor','other')},
+      'cue_grace_chord_anchor_sources':[{'id':r['id'],'status':r['status'],
+        'abstention_motif':r.get('abstention_motif'),'reason':r.get('reason'),
+        'cue_notes':r.get('cue_notes'),'grace_notes':r.get('grace_notes'),
+        'raw_cue_elements':r.get('raw_cue_elements'),'raw_grace_elements':r.get('raw_grace_elements'),
+        'frames':r.get('frames'),'frame_non_metric_overlap':r.get('frame_non_metric_overlap')}
+        for r in results if r['id'] in ('beethoven18-2','mozart458-2','schubert-lindenbaum')],
+      'pitch_deduced_from_declaration_only':False,'midi_spelling_inferred':False,
+      'refusal_family_counts':dict(Counter(r.get('refusal_family') for r in results if r['status']!='executed')),
+      'measure_grid_cases':[{'id':r['id'],'status':r['status'],'refusal_family':r.get('refusal_family'),
+          'reason':r.get('reason'),
+          'measure_count':(r.get('measure_grid') or {}).get('measure_count'),
+          'meter_extent_status_counts':(r.get('measure_grid') or {}).get('meter_extent_status_counts'),
+          'explicit_nonaligned_measures':(r.get('measure_grid') or {}).get('explicit_nonaligned_measures'),
+          'intra_measure_attribute_change_count':(r.get('measure_grid') or {}).get('intra_measure_attribute_change_count'),
+          'intra_measure_clef_declaration_count':(r.get('measure_grid') or {}).get('intra_measure_clef_declaration_count'),
+          'intra_measure_time_declaration_count':(r.get('measure_grid') or {}).get('intra_measure_time_declaration_count'),
+          'cue_note_count':(r.get('measure_grid') or {}).get('cue_note_count')}
+        for r in results if r['id'] in TARGETED_GRID_CASES]}
     print('DEGREE_OPERATION_ATTESTATION '+json.dumps(attestation,ensure_ascii=False),flush=True)
     (out/'degree-operation-attestation.json').write_text(json.dumps(attestation,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):

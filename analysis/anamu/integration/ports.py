@@ -302,7 +302,10 @@ HARMONIC_INTENT_OPERATION_ID = "harmony.evaluate_harmonic_intent"
 HARMONIC_INTENT_LIMITATIONS = (
     "exact scoped candidate evidence only; absence is not musical impossibility",
     "no certified function, key, style, or aesthetic score",
-    "coordonnee midi_ticks uniquement (PPQ du document pour les portees projetees)",
+    "coordonnee du rapport conservee sans conversion : midi_ticks "
+    "(PPQ du document pour les portees projetees) ou score_ticks "
+    "(PPQ score declare pour les portees projetees, sinon portee None) ; "
+    "midi_ticks et score_ticks ne sont jamais apparies entre eux",
     "les observations sont celles fournies (revue ou contexte params) : aucun detecteur n'est relance ici",
 )
 
@@ -316,7 +319,7 @@ HARMONIC_INTENT_LIMITATIONS = (
 HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
     "operation_id": HARMONIC_INTENT_OPERATION_ID,
     "version": "1.0.0",
-    "coordinate_system": "midi_ticks",
+    "coordinate_system": ["midi_ticks", "score_ticks"],
     "revision": {
         "required": ["revision_id"],
         "optional": ["document.payload"],
@@ -331,7 +334,7 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
     "params": {
         "harmonic_intent_spec": {
             "required": True,
-            "type": "mapping {coordinate_system: 'midi_ticks', constraints: [...] }",
+            "type": "mapping {coordinate_system: 'midi_ticks'|'score_ticks', constraints: [...] }",
             "constraints": (
                 "1..64 objets {id, kind, span_ticks, expect, match[, "
                 "allow_structural_substitution]} ; span_ticks [debut, fin) "
@@ -404,8 +407,12 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                 "{bass, inner, upper, shared_extreme} (rang uniforme seulement), "
                 "source_track/source_channel entiers >= 0, "
                 "other_collection_count >= 2 ; aucune fonction de pedale certifiee ; "
-                "metric_reduction : route midi_ticks uniquement ; les lignes "
-                "score_ticks du meme finding sont filtrees par coordinate_system) ; "
+                "metric_reduction : admis sur les routes midi_ticks et "
+                "score_ticks (score_notation_context) ; les lignes de "
+                "l'autre systeme du meme finding sont filtrees par "
+                "coordinate_system ; sur la route score_ticks, seuls "
+                "metric_reduction, phrase_hierarchy et composite_layer "
+                "sont admis, tout autre kind est refuse par l'evaluateur ; "
                 "support dans {literal_invariant_collection, "
                 "repeated_registered_attack_projection, unresolved, "
                 "irregular_candidate} ; level entier 0..2 (0=mesure, 1=demi, 2=quart) ; "
@@ -425,9 +432,10 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                 "(in_coarsest_supported_partition=false, collection_basis="
                 "irregular_candidate) ; fenetre non resolue ou absente : "
                 "not_demonstrated / blocked_input_or_detector, jamais une refutation ; "
-                "phrase_hierarchy : route midi_ticks uniquement ; les lignes "
-                "score_ticks du meme finding (roles formels ecrits) sont filtrees "
-                "par coordinate_system) ; policy/policies dans "
+                "phrase_hierarchy : admis sur les routes midi_ticks et "
+                "score_ticks (score_notation_context) ; les lignes de "
+                "l'autre systeme du meme finding (roles formels ecrits "
+                "compris) sont filtrees par coordinate_system ; policy/policies dans "
                 "{local_arrival_partition, articulation_supported_partition, "
                 "metric_aligned_arrival_partition, shared_reference_partition, "
                 "formal_role_span_partition, formal_role_unit_partition} "
@@ -468,7 +476,10 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
         "profile": {
             "required": False,
             "type": "str, defaut 'unknown'",
-            "notes": "seul 'gm1' debloque les statuts observes ; tout autre profil donne blocked_input_or_detector.",
+            "notes": "seul 'gm1' debloque les statuts observes midi_ticks ; "
+                     "tout autre profil donne blocked_input_or_detector sur "
+                     "cette route. La route score_ticks est gatee par le "
+                     "statut propre du detecteur score, pas par profile.",
         },
         "end_tick": {
             "required": False,
@@ -495,10 +506,14 @@ HARMONIC_INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
                            "elles-memes ne sont pas recopies (cle d'indice dans les evaluations)",
         "evaluations[]": "une par contrainte, dans l'ordre declare : {evaluation_id, status "
                          "(satisfied|violated|unknown), level 'harmonic_intent:<kind>', span "
-                         "(midi_ticks projete via ticks_per_quarter du document, sinon None), "
+                         "(systeme du rapport projete via le PPQ declare de ce systeme : "
+                         "ticks_per_quarter du document pour midi_ticks, "
+                         "ticks_per_quarter_score du document pour score_ticks ; "
+                         "sinon None, jamais converti entre systemes), "
                          "summary, constraint_id, measures {harmonic_intent_status, expect, match, "
                          "matching_witnesses, substitution_only_witnesses, other_readings, "
                          "provenance {evaluator, operation_id, spec_sha256, profile, end_tick, "
+                         "coordinate_system (systeme du rapport), "
                          "input_revision_id}}} ; substitution_only et avoidance_unresolved restent "
                          "unknown (jamais promus en satisfied/violated)",
         "conflicts[]": "uniquement les avoidance_conflict (expect='avoid') : {constraint_id, kind, "
@@ -582,7 +597,8 @@ def evaluate_harmonic_intent_operation(context: OperationContext) -> RunResult:
     (import paresseux : ``anamu`` ne depend pas de ``anamu_analysis`` a
     l'import, et le module historique ne connait pas ce port). Aucune regle
     musicale n'est ajoutee : les contraintes, les observations de detecteurs
-    et la portee midi_ticks restent ceux de l'evaluateur.
+    et la portee dans le systeme du rapport (``midi_ticks`` ou
+    ``score_ticks``) restent ceux de l'evaluateur.
 
     Entrees (params, snapshot de revision immuable) :
     - ``harmonic_intent_spec`` : mapping ``{coordinate_system, constraints}``
@@ -651,28 +667,34 @@ def evaluate_harmonic_intent_operation(context: OperationContext) -> RunResult:
     spec_sha256 = hashlib.sha256(
         json.dumps(dict(spec), sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
     ).hexdigest()
+    coordinate_system = str(report["coordinate_system"])
     provenance = {
         "evaluator": HARMONIC_INTENT_EVALUATOR,
         "operation_id": HARMONIC_INTENT_OPERATION_ID,
         "spec_sha256": spec_sha256,
         "profile": profile,
         "end_tick": int(end_tick),
-        "coordinate_system": "midi_ticks",
+        "coordinate_system": coordinate_system,
         "observation_count": len(observations),
         "execution_count": len(execution),
         "input_revision_id": revision.revision_id,
     }
-    ppq = payload.get("ticks_per_quarter")
-    ppq = ppq if isinstance(ppq, int) and ppq > 0 else None
+    if coordinate_system == "score_ticks":
+        ppq = payload.get("ticks_per_quarter_score")
+    elif coordinate_system == "midi_ticks":
+        ppq = payload.get("ticks_per_quarter")
+    else:
+        ppq = None
+    ppq = ppq if isinstance(ppq, int) and not isinstance(ppq, bool) and ppq > 0 else None
 
     def span_for(span_ticks: Any) -> Span | None:
         if ppq is None or not isinstance(span_ticks, (list, tuple)) or len(span_ticks) != 2:
             return None
         return Span(
-            clock_id="midi_ticks",
+            clock_id=coordinate_system,
             start=Rational(int(span_ticks[0]), ppq),
             end=Rational(int(span_ticks[1]), ppq),
-            scope="midi_ticks",
+            scope=coordinate_system,
         )
 
     evaluations: list[Evaluation] = []
