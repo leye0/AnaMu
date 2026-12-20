@@ -16,17 +16,34 @@ FIELDS={
     'persistent_support':('support_midi_key','support_type','support_event_count',
                           'source_track','source_channel','register_role','other_collection_count'),
     'constant_structure':('stacking_regime','registered_shift_semitones','background_status'),
+    'dominant_continuation':('root_pc','target_pc','outcome','evidence_status','functional_evidence_status'),
 }
 KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
        'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer',
        'persistent_bass_support':'persistent_support','persistent_interior_support':'persistent_support',
-       'constant_layer_structure':'constant_structure'}
+       'constant_layer_structure':'constant_structure',
+       'dominant_context_occurrence':'dominant_continuation'}
 DETECTOR={'formula':'jazz_voicing_context','associated_ii':'jazz_voicing_context',
           'dominant_chain':'jazz_voicing_context','cadential_arrival':'cadential_context',
           'tonal_installation':'tonal_context','composite_layer':'jazz_voicing_context',
           'persistent_support':'contrapuntal_context',
-          'constant_structure':'jazz_voicing_context'}
+          'constant_structure':'jazz_voicing_context',
+          'dominant_continuation':'jazz_voicing_context'}
+_DOMINANT_OUTCOMES=('target_arrival','tritone_substitute_arrival_candidate',
+                    'target_dominant_continuation','deceptive_shape_candidate',
+                    'parallel_dominant_shape','other_observed_destination',
+                    'no_next_anchor_within_horizon','confounded_next_anchor','out_of_contract')
+_DOMINANT_EVIDENCE_STATUSES=('supported_by_direct_reference_arrival_in_segment',
+                             'deceptive_with_supported_mode',
+                             'observed_continuation_without_segment_target_support',
+                             'not_observable_within_horizon_abstention',
+                             'abstention_out_of_contract_not_classified')
+_DOMINANT_FUNCTIONAL_KEYS={'function_status','tonal_function_established','evidence_status',
+                           'segment','target_pc','is_abstention','abstention_reason',
+                           'excluded_from_contrast_outcome_counts','prior_target_support',
+                           'later_target_support','deceptive_mode_support','deferred_outcome',
+                           'deferred_arrival_tick','substitute_target_modes','basis'}
 
 def _extract(o,index):
     kind=KINDS.get(o['kind'])
@@ -71,6 +88,18 @@ def _extract(o,index):
                              source_track=part.get('track'),source_channel=part.get('channel'),
                              other_collection_count=collections,observation_index=index))
         return rows
+    if kind=='dominant_continuation':
+        # One observation per dominant_context_occurrence. The detector's
+        # finding span is [anchor_tick, following_anchor_tick]; an occurrence
+        # without a following anchor keeps that degenerate detector span and
+        # therefore never matches a valid intent span. root_pc, target_pc,
+        # outcome, the flat evidence_status and the structured
+        # functional_evidence_status ride along untouched: no function,
+        # centre or cadence is elected here.
+        x=o['observed']
+        span=(list(o['span_ticks']) if o.get('span_ticks')
+              else [x['anchor']['tick'],(x.get('following_anchor') or x['anchor'])['tick']])
+        return [dict(x,span_ticks=span,observation_index=index)]
     x=o['observed']
     if kind=='associated_ii':
         # Incoming applied preparation is evidence, not part of the ii onset.
@@ -96,7 +125,7 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         if k and o['detector']==DETECTOR[k]:rows[k].extend(_extract(o,i))
     statuses={x['id']:x['status'] for x in execution}
     scope_kinds={'formula':'harmonic_syntax_scope','associated_ii':'harmonic_path_scope','dominant_chain':'harmonic_path_scope',
-                 'constant_structure':'layered_harmony_scope'}
+                 'constant_structure':'layered_harmony_scope','dominant_continuation':'dominant_contrast_scope'}
     scope_blocked={k for k,v in scope_kinds.items() if any(o['kind']==v and o['observed'].get('status')!='observed' for o in observations)}
     # A composite profile that stopped on its partition budget is partial
     # evidence: the affected constraints are blocked, never not_demonstrated.
@@ -169,6 +198,31 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
                 raise ValueError('unknown constant background status')
             if 'registered_shift_semitones' in match and type(match['registered_shift_semitones']) is not int:
                 raise ValueError('constant registered shift must be an integer number of semitones')
+        if kind=='dominant_continuation':
+            # Bounded to the dominant_contrasts outcome/evidence vocabularies;
+            # root_pc/target_pc are already validated as pitch classes above.
+            # The structured status may be named by its flat evidence_status
+            # string or by a subset dict of the structured object; no functional
+            # predicate beyond those observed fields is admitted.
+            if match.get('outcome') not in (None,)+_DOMINANT_OUTCOMES:
+                raise ValueError('unknown dominant continuation outcome')
+            if match.get('evidence_status') not in (None,)+_DOMINANT_EVIDENCE_STATUSES:
+                raise ValueError('unknown dominant continuation evidence status')
+            fes=match.get('functional_evidence_status')
+            if fes is not None:
+                if isinstance(fes,str):
+                    if fes not in _DOMINANT_EVIDENCE_STATUSES:
+                        raise ValueError('unknown dominant functional evidence status')
+                elif isinstance(fes,dict):
+                    if not fes or set(fes)-_DOMINANT_FUNCTIONAL_KEYS:
+                        raise ValueError('unknown dominant functional evidence fields')
+                    if fes.get('evidence_status') not in (None,)+_DOMINANT_EVIDENCE_STATUSES:
+                        raise ValueError('unknown dominant functional evidence status')
+                    if 'target_pc' in fes and (type(fes['target_pc'])!=int
+                                                or not 0<=fes['target_pc']<=11):
+                        raise ValueError('dominant functional target pitch class must be integer 0-11')
+                else:
+                    raise ValueError('dominant functional evidence status must be a string or object')
         allow_sub=c.get('allow_structural_substitution',False)
         if type(allow_sub)!=bool or (allow_sub and kind!='formula'):
             raise ValueError('structural substitution flag applies to formula only')
@@ -179,7 +233,14 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         def witness(x):
             return {'observation_index':x['observation_index'],'span_ticks':x['span_ticks'],
                     'reading':{k:x.get(k) for k in FIELDS[kind]},'basis':basis(x)}
-        matching=[x for x in scoped if all(x.get(k)==v for k,v in match.items())]
+        def _value_matches(x,k,v):
+            if kind=='dominant_continuation' and k=='functional_evidence_status':
+                if isinstance(v,str):return x.get('evidence_status')==v
+                if isinstance(v,dict):
+                    nested=x.get('functional_evidence_status') or {}
+                    return all((nested.get(nk)==nv) for nk,nv in v.items())
+            return x.get(k)==v
+        matching=[x for x in scoped if all(_value_matches(x,k,v) for k,v in match.items())]
         accepted=[x for x in matching if allow_sub or basis(x)!='structural_substitution']
         if profile!='gm1' or statuses.get(DETECTOR[kind]) in (None,'blocked') or kind in scope_blocked:
             status='blocked_input_or_detector'
