@@ -306,6 +306,136 @@ HARMONIC_INTENT_LIMITATIONS = (
     "les observations sont celles fournies (revue ou contexte params) : aucun detecteur n'est relance ici",
 )
 
+#: Schema explicite de l'operation reelle `harmony.evaluate_harmonic_intent`.
+#: C'est le contrat lu par la facade Python (`anamu.application.facade`) : un
+#: client n'a ni a connaitre les modules internes, ni a deviner les cles.
+#: `params` decalque `evaluate_harmonic_intent_operation` ; `output` decalque
+#: la lecture de`RunResult` consommee la (`evaluations[].measures`,
+#: `observations[0].data`) ; `errors` liste les refus structurels possibles
+#: (bloque musical conserve tel quel, jamais promu en erreur 500).
+HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
+    "operation_id": HARMONIC_INTENT_OPERATION_ID,
+    "version": "1.0.0",
+    "coordinate_system": "midi_ticks",
+    "revision": {
+        "required": ["revision_id"],
+        "optional": ["document.payload"],
+        "notes": (
+            "snapshot immuable (Revision) ; le document n'est jamais mute. "
+            "payload.harmonic_observations {observations, execution} est "
+            "reutilise quand params.harmonic_observations est absent ; "
+            "payload.end_tick ou payload.source_features.end_tick fournit "
+            "la fin declaree quand params.end_tick est absent."
+        ),
+    },
+    "params": {
+        "harmonic_intent_spec": {
+            "required": True,
+            "type": "mapping {coordinate_system: 'midi_ticks', constraints: [...] }",
+            "constraints": (
+                "1..64 objets {id, kind, span_ticks, expect, match[, "
+                "allow_structural_substitution]} ; span_ticks [debut, fin) "
+                "entiers avec 0 <= debut < fin <= end_tick ; expect "
+                "'require'|'avoid' ; kind dans "
+                "{formula, associated_ii, dominant_chain, cadential_arrival, "
+                "tonal_installation} ; match non vide, cles limitees aux "
+                "champs du kind (voir champs ci-dessous)."
+            ),
+            "fields_by_kind": {
+                "formula": ["name", "tonic_pc", "mode", "terminal"],
+                "associated_ii": ["target_pc", "dominant_relation", "destination_status"],
+                "dominant_chain": ["target_pc", "dominant_count"],
+                "cadential_arrival": ["candidate_tonic_pc", "dominant_quality", "mode", "relation"],
+                "tonal_installation": [
+                    "continuation_evidence", "reference_pc", "destination_pc",
+                    "reference_mode", "destination_mode",
+                ],
+            },
+            "notes": (
+                "name (kind=formula) doit identifier un gabarit de "
+                "anamu_analysis.harmonic_syntax.FORMULAS ; *_pc entier 0..11 ; "
+                "dominant_count >= 2 ; mode 'major'|'minor' ; terminal dans "
+                "{tonic_arrival, deceptive, open_dominant} ; "
+                "allow_structural_substitution booleen, formule uniquement."
+            ),
+        },
+        "harmonic_observations": {
+            "required": False,
+            "type": "mapping {observations: [...], execution: [...]}",
+            "notes": (
+                "produit par le moteur historique (ou extrait par "
+                "anamu_analysis.application_bridge.harmonic_evidence) ; "
+                "a defaut de params, lu dans "
+                "revision.document.payload['harmonic_observations']. "
+                "Sans l'un ni l'autre : RunResult blocked (missing_inputs)."
+            ),
+        },
+        "profile": {
+            "required": False,
+            "type": "str, defaut 'unknown'",
+            "notes": "seul 'gm1' debloque les statuts observes ; tout autre profil donne blocked_input_or_detector.",
+        },
+        "end_tick": {
+            "required": False,
+            "type": "int > 0",
+            "notes": (
+                "fin declaree explicite ; sinon payload end_tick / "
+                "source_features.end_tick ; jamais deduite de la derniere "
+                "portee observee. Absente partout : RunResult blocked."
+            ),
+        },
+    },
+    "budget": "Budget C08 (max_results tronque les evaluations en PARTIAL apres coup ; "
+              "max_duration_ms depasse -> PARTIAL/TIMEOUT, jamais d'extension silencieuse).",
+    "ignored_params": "toute cle params hors harmonic_intent_spec/harmonic_observations/profile/end_tick est ignoree par l'adaptateur.",
+}
+
+HARMONIC_INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
+    "type": "RunResult (anamu.application.model)",
+    "operation_id": HARMONIC_INTENT_OPERATION_ID,
+    "on_success": {
+        "status": "completed | partial (partial quand au moins une contrainte est blocked_input_or_detector ou not_demonstrated)",
+        "termination": "objective_satisfied | missing_evidence (si partial)",
+        "observations[0]": "compte et empreinte des lignes moteur fournies (provenance) ; les lignes "
+                           "elles-memes ne sont pas recopies (cle d'indice dans les evaluations)",
+        "evaluations[]": "une par contrainte, dans l'ordre declare : {evaluation_id, status "
+                         "(satisfied|violated|unknown), level 'harmonic_intent:<kind>', span "
+                         "(midi_ticks projete via ticks_per_quarter du document, sinon None), "
+                         "summary, constraint_id, measures {harmonic_intent_status, expect, match, "
+                         "matching_witnesses, substitution_only_witnesses, other_readings, "
+                         "provenance {evaluator, operation_id, spec_sha256, profile, end_tick, "
+                         "input_revision_id}}} ; substitution_only et avoidance_unresolved restent "
+                         "unknown (jamais promus en satisfied/violated)",
+        "conflicts[]": "uniquement les avoidance_conflict (expect='avoid') : {constraint_id, kind, "
+                       "expect, status, evaluation_id, matching_witnesses, reason} — conflit "
+                       "conditionnel sur temoin exact, pas une impossibilite",
+        "limits": "HARMONIC_INTENT_LIMITATIONS, toujours presents",
+        "reproducibility": "{engine_version, operation_version 'harmony.evaluate_harmonic_intent@1.0.0'} completees par le registre (seed, connaissance)",
+    },
+    "refs": "operation_id, run_id, base_revision_id (revision d'entree), evaluation_id/constraint_id par contrainte, input_revision_id dans la provenance",
+}
+
+HARMONIC_INTENT_ERRORS: dict[str, Any] = {
+    "blocked_musical": (
+        "RunResult status=blocked, termination=missing_evidence, missing_inputs nommant "
+        "params.harmonic_intent_spec / params.harmonic_observations(.observations|.execution) / "
+        "end_tick — resultat valide, pas une exception"
+    ),
+    "invalid_spec": (
+        "spec present mais invalide selon l'evaluateur historique (contraintes, portee, predicat) : "
+        "RunResult blocked avec errors=['specification d'intention invalide: ...']"
+    ),
+    "operation_not_found": (
+        "identifiant hors registre de production (default_registry) : OperationNotFound "
+        "(anamu.application.errors, code operation_not_found) — les placeholders "
+        "anamu.examples.integration_ops ne sont jamais enregistres par defaut"
+    ),
+    "handler_error": (
+        "exception hors contrat dans le handler : RunResult failed/Termination.ERROR "
+        "produit par OperationRegistry.run, errors=['<Type>: <message>']"
+    ),
+}
+
 _HARMONIC_EVALUATION_STATUS = {
     "supported": EvaluationStatus.SATISFIED,
     "avoidance_conflict": EvaluationStatus.VIOLATED,
@@ -569,9 +699,12 @@ def default_registry() -> OperationRegistry:
 
 __all__ = [
     "ENGINE_VERSION",
+    "HARMONIC_INTENT_ERRORS",
     "HARMONIC_INTENT_EVALUATOR",
+    "HARMONIC_INTENT_INPUT_SCHEMA",
     "HARMONIC_INTENT_LIMITATIONS",
     "HARMONIC_INTENT_OPERATION_ID",
+    "HARMONIC_INTENT_OUTPUT_SCHEMA",
     "HARMONIC_INTENT_SPEC",
     "OPERATION_FAMILIES",
     "OperationContext",
