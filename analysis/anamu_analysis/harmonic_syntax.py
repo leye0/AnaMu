@@ -1,6 +1,21 @@
 """Functional formula candidates and multi-chord transposition relations.
 
-The small operational vocabulary is not a transcription of Beaudet's catalogue.
+The nine generic templates of ``FORMULAS`` (consumed by harmonic_intent)
+are an operational small vocabulary, not a transcription of Beaudet's
+catalogue. ``BEAUDET_MOTIFS`` additionally encodes, under their Beaudet
+numbers, only the catalogue motifs whose schematic figure renames without
+invention into a plain degree pattern (each position a single degree of
+the unit's tonic, no "V de X", no N, no inversion, no optional or
+two-stave position): the figure and its motif illustration label are
+verified at the source (catalogue page and per-motif illustration pages of
+Luce Beaudet's ``L'oeil qui entend, l'oreille qui voit``, see
+``analysis/examples/h34-catalogue-motifs-execution.md`` for the dated
+source inspection, image hashes and the per-motif non-encoded list).
+Motifs that need a secondary dominant, a Neapolitan, an inversion, an
+optional chord or a two-stave counterpoint are NOT encoded; nothing is
+invented for them. A Beaudet reading is emitted only with the motif's
+named identity and source; the generic templates keep
+``catalogue_identity == 'not_established'``.
 Observation and structural substitution evidence remain separate.
 """
 from collections import defaultdict
@@ -22,6 +37,169 @@ MAX_ANCHORS = 4096
 MAX_OCCURRENCES = 4096
 MAX_SEQUENCE_LENGTH = 6
 
+# Beaudet catalogue motifs encoded as operational templates, beside (never
+# merged into, renamed or replacing) the nine generic FORMULAS above.
+# Each entry carries its verified source and the motif's own figure
+# degrees; these are the Beaudet catalogue/illustration figures read at
+# the source, not degree patterns invented here. Patterns longer than
+# MAX_FORMULA_LENGTH are not matched by the suffix matcher (they stay
+# documented, explicitly unencoded, in the h34 execution note).
+MAX_FORMULA_LENGTH = 6
+_CATALOGUE_PAGE = 'https://bw.musique.umontreal.ca/nm/catalogue.htm'
+_CATALOGUE_IMAGE = 'https://bw.musique.umontreal.ca/graph/petitcatalogue.jpg'
+_DEFINITION_PAGE = 'https://bw.musique.umontreal.ca/nm/2categorie.htm'
+_INSTRUCTION_PAGE = 'https://bw.musique.umontreal.ca/nm/instruction.htm'
+_ILLUSTRATION_PAGE = 'https://bw.musique.umontreal.ca/nm/illustration.htm'
+BEAUDET_MOTIFS = {
+    'beaudet_01': {
+        'motif': 1, 'pattern': (4, 5, 1), 'figure_degrees': 'IV V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': _ILLUSTRATION_PAGE,
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette01.jpg',
+        'illustration_label_degrees': 'IV V I'},
+    'beaudet_02_ii': {
+        'motif': 2, 'pattern': (2, 5, 1), 'figure_degrees': 'II V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot02.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette02.jpg',
+        'illustration_label_degrees': 'II V I'},
+    'beaudet_02_ii_open': {
+        'motif': 2, 'pattern': (2, 5), 'figure_degrees': 'II V (cadence a la dominante)',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot02.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette02.jpg',
+        'illustration_label_degrees': 'II V I',
+        'note': 'the catalogue figure states that every formula may end on '
+                'V (I omitted); the motif-2 illustration header retains '
+                'II V I, so the open tail is read here only through the '
+                'general instruction, flagged in the source record'},
+    'beaudet_03_iv': {
+        'motif': 3, 'pattern': (4, 2, 5, 1), 'figure_degrees': 'I IV II V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot03.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette03.jpg',
+        'illustration_label_degrees': 'I IV II V I',
+        'note': 'the figure head I is itself the previous arrival (the '
+                'illustration label writes I IV II V I); the suffix '
+                'matcher reads the IV II V I kernel, so the leading I of '
+                'the figure is not a second anchor here'},
+    'beaudet_06': {
+        'motif': 6, 'pattern': (6, 5, 1), 'figure_degrees': 'VI V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot06a.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette06.jpg',
+        'illustration_label_degrees': 'VI V I'},
+    'beaudet_07': {
+        'motif': 7, 'pattern': (6, 5, 1), 'figure_degrees': 'VI V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot07.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette07.jpg',
+        'illustration_label_degrees': 'IV V I',
+        'note': 'catalogue figure reads VI V I (IV and V de V are the '
+                'stacked alternatives of the same first position); the '
+                'illustration label keeps the IV V I variant only'},
+    'beaudet_08_iii': {
+        'motif': 8, 'pattern': (3, 4, 5, 1), 'figure_degrees': 'III IV V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot08.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette08.jpg',
+        'illustration_label_degrees': 'III IV V I'},
+    'beaudet_11': {
+        'motif': 11, 'pattern': (5, 1), 'figure_degrees': 'VII V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot11.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette11.jpg',
+        'illustration_label_degrees': 'VII V I',
+        'note': 'VII is not a plain degree of this unit (no degree 7 is '
+                'observed or substituted anywhere in the functional-unit '
+                'projection), so only the V I kernel shared by the figure '
+                'and the label is encoded; the VII head stays unencoded'},
+    'beaudet_12': {
+        'motif': 12, 'pattern': (1, 6, 4, 2, 5, 1),
+        'figure_degrees': 'I VI IV II V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot12.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette12.jpg',
+        'illustration_label_degrees': 'III IV V I',
+        'note': 'figure and illustration label disagree beyond the shared '
+                'terminal IV V I kernel; that kernel is not encoded here '
+                '(motif 8 already carries III IV V I) and the full figure '
+                'pattern is the one encoded, with the disagreement '
+                'consigned in this record'},
+    'beaudet_13': {
+        'motif': 13, 'pattern': (6, 4, 5, 1), 'figure_degrees': 'VI IV V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot13.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette13.jpg',
+        'illustration_label_degrees': 'III II V I',
+        'note': 'catalogue figure reads VI IV V I (V IV II N stacked '
+                'alternatives stay unencoded); the illustration label '
+                'keeps the III II V I variant only, consigned here'},
+    'beaudet_16': {
+        'motif': 16, 'pattern': (4, 5, 1), 'figure_degrees': 'IVdeIV IV V I',
+        'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE,
+        'illustration_page': 'https://bw.musique.umontreal.ca/nm/mot16.htm',
+        'illustration_label_image': 'https://bw.musique.umontreal.ca/graph/etiquette16.jpg',
+        'illustration_label_degrees': 'II I V I',
+        'note': 'figure head IVdeIV is a secondary dominant (not a plain '
+                'degree) and stays unencoded; only the IV V I kernel '
+                'shared by figure and label is encoded, the II I V I '
+                'label variant is consigned here'},
+}
+# Catalogue motifs verified at the source but deliberately NOT encoded
+# as named templates (full motif or named variant):
+# 3 (VdeV V I, secondary-dominant head), 4 (I6/III/IV2 heads),
+# 5 (I6 head / V de V position), 6a (V de IV / V de II / N alternatives),
+# 6b (held-degree dashes), 9 (V de V / V de II positions),
+# 10 (V de IV / V de II heads, two-stave exchange arrows),
+# 14 (I V I IV I V I with V de IV head), 15 (IVdeIII head),
+# 17 (IV6 phrygian half cadence), 18 (open V tail with V de IV / V de V
+# heads), 19 (V de IV / V de II / N / V heads), 20a-20g (two-stave
+# reversible counterpoint motifs). Only the plain-degree kernels shared
+# by figure and illustration label are encoded above (motifs 1, 2, 3,
+# 6, 7, 8, 11, 12, 13, 16); every other position of those figures stays
+# unencoded. See the h34 execution note.
+BEAUDET_MOTIFS_NOT_ENCODED = {
+    3: 'figure head is V de V (secondary dominant), not a plain degree; '
+       'only the IV II V I kernel of the illustration is encoded as '
+       'beaudet_03_iv',
+    4: 'heads are I6 / III / IV2 / V de V (inversion or secondary dominant)',
+    5: 'second position is I6 or V de V (inversion or secondary dominant)',
+    '6a': 'alternatives V de IV / V de II / N are not plain degrees',
+    '6b': 'held-degree dashes I -- V -- I are not three anchors',
+    9: 'positions V de V and V de II are secondary dominants',
+    10: 'heads V de IV / V de II and two-stave exchange arrows',
+    14: 'figure head V de IV is a secondary dominant',
+    15: 'figure head IVdeIII is a secondary dominant',
+    17: 'boxed IV6 phrygian half cadence (inversion, open terminal)',
+    18: 'heads V de IV / V de V and open V tail with held degrees',
+    19: 'heads V de IV / V de II / N / V are not plain degrees',
+    20: 'two-stave reversible counterpoint (20a-20g), not degree patterns',
+}
+BEAUDET_COMBINATIONS_NOT_ENCODED = (
+    'melange.htm (motif combinations) and classification-marche.htm '
+    '(12 marche types) verified at the source but not encoded here: '
+    'combinations are illustrated on scores, not schematic degree '
+    'figures, and marche types need classified model/reproduction '
+    'geometry beyond the existing multi-sonority sequence candidates')
+
+
+def _beaudet_source_record(name):
+    entry = BEAUDET_MOTIFS[name]
+    record = {'motif': entry['motif'], 'name': name,
+              'pattern': list(entry['pattern']),
+              'figure_degrees': entry['figure_degrees'],
+              'source_page': entry['source_page'],
+              'source_image': entry['source_image'],
+              'definition_page': _DEFINITION_PAGE,
+              'instruction_page': _INSTRUCTION_PAGE,
+              'illustration_page': entry['illustration_page'],
+              'illustration_label_image': entry['illustration_label_image'],
+              'illustration_label_degrees': entry['illustration_label_degrees']}
+    if entry.get('note'):
+        record['source_note'] = entry['note']
+    return record
+
 
 def shape(anchor):
     if not clear(anchor) or len({k%12 for k in anchor['keys']}) < 3:
@@ -35,7 +213,11 @@ def evidence(anchor):
                                    'active_keys','note_ids','held_note_ids')}
 
 
-def formula_match(unit, name, pattern):
+MAX_JUMP_ELISIONS=1
+MAX_JUMP_SEPARATING_ANCHORS=1
+
+
+def formula_match(unit, name, pattern, beaudet=None, allow_jump=False):
     """Match a terminal-aligned suffix, with explicit per-position evidence.
 
     The contiguous suffix is tried first, so historical readings are
@@ -48,29 +230,75 @@ def formula_match(unit, name, pattern):
     at the same gap or otherwise, stay out of scope. No other skipped
     events, inferred chords, or cross-unit key choice are allowed. An open
     V is a truncated template, not an invented tonic event.
+    ``beaudet`` carries the verified source record of a named catalogue
+    motif; the reading then leaves ``not_established`` only for that
+    motif. Generic templates (``beaudet is None``) keep
+    ``catalogue_identity == 'not_established'`` unchanged. Beaudet kernels
+    are read on the contiguous suffix only, with no interpolated event
+    between their positions.
+
+    With ``allow_jump`` (the explicit jump of chantier 34), and only after
+    the contiguous and flagged-interpolation attempts fail, at most
+    ``MAX_JUMP_ELISIONS`` interior template position may be elided: the
+    reading jumps from the matched position before it to the matched
+    position after it. The elided position is never the first position,
+    the principal-dominant position, or (except for an open dominant,
+    where the dominant closes the truncated template) the final position,
+    so the terminal stays aligned on the principal dominant and open or
+    deceptive destinations stay distinct from a tonic arrival. A jump is
+    produced only when a real anchor separates the two matched positions:
+    exactly one separating anchor, which neither observes nor substitutes
+    the elided degree, must sit between them in the suffix window; without
+    such an anchor no jump reading is produced at all. Every jump reading
+    exposes the elided template position in ``jumped_positions`` with its
+    expected degree, its template index, and the separating anchor index
+    (also in ``jumped_anchor_indices``); no jump is silent, and the
+    separating anchor never counts as a realized template position.
     """
     terminal = unit.get('terminal')
     if terminal not in ('tonic_arrival','deceptive','open_dominant'):
         return None
     expected = pattern[:-1] if terminal=='open_dominant' else pattern
-    if len(expected)<3:
+    if beaudet is None and len(expected)<3:
+        return None
+    if beaudet is not None and terminal!='tonic_arrival':
+        # The encoded Beaudet kernels are read only on a realised tonic
+        # arrival (the catalogue figures end on I); an open or deceptive
+        # termination is a different reading and stays unencoded here.
+        return None
+    if len(expected)>MAX_FORMULA_LENGTH:
         return None
     dominant_row=-1 if terminal=='open_dominant' else -2
-    attempts=[(None,len(expected))]
+    attempts=[('contiguous',None,len(expected))]
     extended=len(expected)+1
-    if len(unit['structural_slot_options'])>=extended and len(unit['rows'])>=extended:
-        attempts.extend((skip,extended) for skip in range(1,len(expected)))
-    for skip,width in attempts:
+    if beaudet is None and len(unit['structural_slot_options'])>=extended and len(unit['rows'])>=extended:
+        attempts.extend(('interpolation',skip,extended) for skip in range(1,len(expected)))
+    if allow_jump and beaudet is None and len(expected)>3:
+        dominant_position=len(expected)-1 if terminal=='open_dominant' else len(expected)-2
+        excluded={0,dominant_position}
+        if terminal!='open_dominant':
+            excluded.add(len(expected)-1)
+        if len(unit['structural_slot_options'])>=len(expected)+MAX_JUMP_SEPARATING_ANCHORS-1 and len(unit['rows'])>=len(expected):
+            attempts.extend(('jump',k,len(expected)) for k in range(1,len(expected)) if k not in excluded)
+    for mode,skip,width in attempts:
         slots=unit['structural_slot_options'][-width:]
         rows=unit['rows'][-width:]
         if len(slots)!=width or rows[dominant_row]['anchor_index']!=unit['principal_dominant_index']:
             continue
-        if skip is not None and not slots[skip].get('interpolation_candidate'):
+        if mode=='interpolation' and not slots[skip].get('interpolation_candidate'):
             continue
+        if mode=='jump':
+            separating_slot,separating_row=slots[skip],rows[skip]
+            separating_anchor=separating_row.get('anchor') or {}
+            if not separating_anchor.get('keys'):
+                continue
+            if expected[skip] in separating_slot['observed_degree_options'] or expected[skip] in separating_slot['substitution_slot_options']:
+                continue
         template_slots=slots if skip is None else slots[:skip]+slots[skip+1:]
         template_rows=rows if skip is None else rows[:skip]+rows[skip+1:]
+        template_expected=expected if mode!='jump' else expected[:skip]+expected[skip+1:]
         matched=[]
-        for slot,row,d in zip(template_slots,template_rows,expected):
+        for slot,row,d in zip(template_slots,template_rows,template_expected):
             if d in slot['observed_degree_options']:
                 basis='observed_degree'
             elif d in slot['substitution_slot_options']:
@@ -83,17 +311,18 @@ def formula_match(unit, name, pattern):
                             'substitution_options':slot['substitution_slot_options'],
                             'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
                             'degree_readings':row['degree_readings'],'anchor':a})
-        if len(matched)!=len(expected):
+        if len(matched)!=len(template_expected):
             continue
         if terminal=='deceptive' and matched[-1]['basis']!='structural_substitution':
             continue
         result={'kind':'harmonic_formula_candidate','name':name,'template_degrees':list(pattern),
-                'realized_degrees':list(expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
+                'realized_degrees':list(template_expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
                 'terminal':terminal,'span_ticks':[matched[0]['anchor']['tick'],matched[-1]['anchor']['tick']],
                 'positions':matched,'unit_indices':[unit['start_index'],unit['end_index']],
                 'nested_arrivals':unit['nested_local_arrivals'],
-                'interventions':unit['interventions'], 'catalogue_identity':'not_established'}
-        if skip is not None:
+                'interventions':unit['interventions'],
+                'catalogue_identity':(('beaudet_motif_%s' % beaudet['motif']) if beaudet is not None else 'not_established')}
+        if mode=='interpolation':
             slot,row=slots[skip],rows[skip]
             a=row['anchor']
             result['interpolated_positions']=[{'kind':'interpolated_position',
@@ -106,21 +335,98 @@ def formula_match(unit, name, pattern):
                 'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
                 'degree_readings':row['degree_readings'],'anchor':a}]
             result['interpolated_anchor_indices']=[row['anchor_index']]
+        if mode=='jump':
+            slot,row=slots[skip],rows[skip]
+            a=row['anchor']
+            result['jumped_positions']=[{'kind':'jumped_position',
+                'template_position_index':skip,'expected_degree':expected[skip],
+                'anchor_index':row['anchor_index'],'separating_anchor_index':row['anchor_index'],
+                'basis':'explicit_jump_elision','explicit_jump':True,
+                'observed_degrees':slot['observed_degree_options'],
+                'substitution_options':slot['substitution_slot_options'],
+                'between_template_degrees':[expected[skip-1],expected[skip+1]],
+                'between_template_position_indices':[skip-1,skip+1],
+                'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
+                'degree_readings':row['degree_readings'],'anchor':a}]
+            result['jumped_anchor_indices']=[row['anchor_index']]
+            result['separating_anchor_indices']=[row['anchor_index']]
+        if beaudet is not None:
+            result['beaudet_motif']=beaudet['motif']
+            result['beaudet_source']=beaudet
         return result
     return None
 
 
-def formula_candidates(units):
+def beaudet_motif_report(units, beaudet_readings):
+    """Explicit per-motif abstentions, never a fabricated reading.
+
+    One row per encoded motif (and per motif number), in registry order:
+    ``witnessed`` when at least one reading of that motif was matched on
+    the supplied units, ``no_witness_in_batch`` otherwise. The not-encoded
+    catalogue motifs and the combinations/marches are consigned here as
+    explicitly not encoded, so an absence in a batch is never read as a
+    negative claim about a motif that was never encoded.
+    """
+    by_name = {}
+    for r in beaudet_readings:
+        by_name.setdefault(r['name'], []).append(r)
+    rows = []
+    for name, entry in BEAUDET_MOTIFS.items():
+        witnesses = by_name.get(name, [])
+        rows.append({
+            'name': name,
+            'motif': entry['motif'],
+            'pattern': list(entry['pattern']),
+            'status': 'witnessed' if witnesses else 'no_witness_in_batch',
+            'witness_count': len(witnesses),
+            'witness_spans': [list(w['span_ticks']) for w in witnesses],
+            'abstention': (None if witnesses else
+                'no tonic-arrival suffix of the %s pattern on the supplied '
+                'units; no reading fabricated for this motif' % name),
+            'source': _beaudet_source_record(name)})
+    # The registry accounts for every catalogue number 1..20 either as an
+    # encoded template (BEAUDET_MOTIFS) or as a not-encoded entry; motif
+    # 3 appears in both only because its secondary-dominant figure head
+    # is not encoded while its plain-degree illustration kernel is.
+    not_encoded_keys = [str(k) for k in BEAUDET_MOTIFS_NOT_ENCODED]
+    return {
+        'kind': 'beaudet_motif_report', 'status': 'observed',
+        'motifs': rows,
+        'motif_numbers_encoded': sorted({entry['motif'] for entry in BEAUDET_MOTIFS.values()}),
+        'motifs_not_encoded_keys': not_encoded_keys,
+        'motifs_not_encoded': [
+            {'motif': motif, 'reason': reason,
+             'source_page': _CATALOGUE_PAGE, 'source_image': _CATALOGUE_IMAGE}
+            for motif, reason in BEAUDET_MOTIFS_NOT_ENCODED.items()],
+        'combinations_not_encoded': BEAUDET_COMBINATIONS_NOT_ENCODED,
+        'reading_count': len(beaudet_readings),
+        'catalogue_identity_rule': (
+            'catalogue_identity leaves not_established only on a reading '
+            'carrying beaudet_motif and beaudet_source; generic FORMULAS '
+            'readings keep not_established')}
+
+
+def formula_candidates(units, include_beaudet=False, allow_jump=False):
     found={}
     for u in units['relations']:
         for name,pattern in FORMULAS.items():
-            r=formula_match(u,name,pattern)
+            r=formula_match(u,name,pattern,allow_jump=allow_jump)
             if r:
                 key=(name,r['tonic_pc'],r['mode'],r['terminal'],tuple(p['anchor_index'] for p in r['positions']))
                 if key not in found:
                     found[key]=r
                 else:
                     found[key].setdefault('alternative_unit_indices',[]).append(r['unit_indices'])
+        if include_beaudet:
+            for name in BEAUDET_MOTIFS:
+                r=formula_match(u, name, BEAUDET_MOTIFS[name]['pattern'],
+                                beaudet=_beaudet_source_record(name))
+                if r:
+                    key=(name,r['tonic_pc'],r['mode'],r['terminal'],tuple(p['anchor_index'] for p in r['positions']))
+                    if key not in found:
+                        found[key]=r
+                    else:
+                        found[key].setdefault('alternative_unit_indices',[]).append(r['unit_indices'])
     return list(found.values())
 
 
@@ -268,17 +574,20 @@ def interpolated_sequence_relations(units, sequences):
                    'catalogue_identity':'not_established'}
 
 
-def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4):
+def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False, allow_jump=False):
     if ppq<=0 or max_gap_quarters<=0:
         raise ValueError('Positive PPQ and horizon required')
     if len(anchors)>MAX_ANCHORS or units['status']!='observed':
         return {'status':'blocked_input_scope','anchor_count':len(anchors),'relations':[]}
-    formulas=formula_candidates(units)
+    formulas=formula_candidates(units, include_beaudet=include_beaudet, allow_jump=allow_jump)
     if len(formulas)>MAX_OCCURRENCES:
         return {'status':'blocked_formula_budget','anchor_count':len(anchors),'relations':[]}
-    relations=list(formulas)
+    beaudet_readings=[dict(f, kind='beaudet_formula_candidate')
+                      for f in formulas if f['name'] in BEAUDET_MOTIFS]
+    generic_formulas=[f for f in formulas if f['name'] in FORMULAS]
+    relations=list(generic_formulas)
     sequences=[]
-    for group in (formula_recurrences(formulas),sequence_candidates(anchors,ppq,max_gap_quarters)):
+    for group in (formula_recurrences(generic_formulas),sequence_candidates(anchors,ppq,max_gap_quarters)):
         for r in group:
             relations.append(r)
             if r['kind']=='multi_sonority_sequence_candidate':
@@ -289,5 +598,12 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4):
         relations.append(r)
         if len(relations)>MAX_OCCURRENCES:
             return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
-    return {'status':'observed','anchor_count':len(anchors),'formula_count':len(formulas),
-            'max_gap_quarters':max_gap_quarters,'relations':relations}
+    report = beaudet_motif_report(units, beaudet_readings) if include_beaudet else None
+    for r in beaudet_readings:
+        relations.append(r)
+        if len(relations)>MAX_OCCURRENCES:
+            return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
+    return {'status':'observed','anchor_count':len(anchors),'formula_count':len(generic_formulas),
+            'beaudet_motif_count':len(beaudet_readings) if include_beaudet else 0,
+            'beaudet_motif_report':report,
+            'allow_jump':allow_jump,'max_gap_quarters':max_gap_quarters,'relations':relations}
