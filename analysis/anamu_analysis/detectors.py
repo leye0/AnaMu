@@ -1606,7 +1606,8 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'source partition and co-gating do not establish independent musical voices or instrumental roles',
         'registered geometry, triad readings, background register relation and union chord candidates are separate',
         'independent triadic blocks require disjoint source partitions and overlapping gates; no polychord or bitonality verdict',
-        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters']
+        'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters',
+        'nontertiary layer against background: co-gated block of at least three distinct keys whose stacking family is not a triad reading, confronted with its active background slices (background keys and bass included); no triad reading is required of the layer, no function or polytonality verdict follows, and union chord readings remain separate candidates']
     result.append(finding('jazz_voicing_context','layered_harmony_scope',[],
         {k:v for k,v in layered.items() if k!='relations'},[0,features['end_tick']],limits=layer_limits))
     for row in layered['relations']:
