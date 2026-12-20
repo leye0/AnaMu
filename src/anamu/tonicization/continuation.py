@@ -25,8 +25,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .episodes import EpisodeStatus, TonicizationEpisode, detect_episodes
-from .pitch import Key, parse_pitch
+from .episodes import TonicizationEpisode, detect_episodes
+from .pitch import Key
 from .roman import Roman, parse_roman
 from .secondary import root_pitch
 
@@ -118,7 +118,7 @@ def _return_observed(key: Key, romans: list[Roman], arrival_index: int) -> bool:
 
 def analyze_tonicizations(
     key: Key, sequence: list[Roman | str]
-) -> "TonicizationReport":
+) -> TonicizationReport:
     """Analyse complète : épisodes + continuations + rapport sérialisable."""
     romans = [_as_roman(e) for e in sequence]
     episodes = detect_episodes(key, sequence)

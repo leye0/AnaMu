@@ -104,7 +104,7 @@ _MARKERS = {
     "min7": "7",
 }
 
-_SHORT_FIGURE = {"dim7": "°", "aug7": "+", "min7b5": "ø", "dim": "°", "aug": "+", "min7b5": "ø"}
+_SHORT_FIGURE = {"dim7": "°", "aug7": "+", "min7b5": "ø", "dim": "°", "aug": "+"}
 
 
 def _accidental_count(text: str) -> int:

@@ -7,8 +7,6 @@ from anamu.tonicization.pitch import (
     Pitch,
     TonicizationError,
     degree_alteration,
-    degree_pitch,
-    diatonic_quality,
     fifths_distance,
     leading_tone_pitch,
     parse_pitch,
