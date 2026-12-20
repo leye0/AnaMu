@@ -1,0 +1,332 @@
+"""Basses doublées, tenues, trajectoires interrompues et arpégiation — H07.e / H07.g.
+
+La ligne de grave est observée telle qu'elle sonne : les **doublures** sont
+plusieurs registres actifs de la même classe à un instant, les **tenues**
+couvrent plusieurs tranches sans réattaque, les **interruptions** sont des
+coupures réelles de la ligne de grave (un silence sépare deux événements) —
+jamais une fin supposée.
+
+L'**arpégiation** regroupe les tranches consécutives qui partagent la même
+triade exacte avec la basse sur ses membres ; la figure 6/4 y est repérée
+sans imposer de lecture cadentielle. Deux **lignes correspondantes** (même
+motif de classes, registres distincts) sont appariées sans fusionner leurs
+identités.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Sequence
+
+from .events import NoteEvent, SliceRecord
+from .figures import TriadFacts, exact_six_four, triad_readings
+from .pitch import Pitch
+
+__all__ = [
+    "ArpeggioSegment",
+    "BassEvent",
+    "BassTrace",
+    "Doubling",
+    "HeldSpan",
+    "Interruption",
+    "LineCorrespondence",
+    "analyze_bass",
+    "arpeggio_segments",
+    "bass_events_from",
+    "corresponding_lines",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class BassEvent:
+    """Événement de la ligne de grave : attaque, tenue, réattaque observée."""
+
+    pitch: Pitch
+    onset: Fraction
+    duration: Fraction
+    event_id: str
+    reattack: bool
+
+    @property
+    def offset(self) -> Fraction:
+        return self.onset + self.duration
+
+
+@dataclass(frozen=True, slots=True)
+class Doubling:
+    """Classe grave en doublure : plusieurs registres actifs au même instant."""
+
+    pc: int
+    onset: Fraction
+    registers: tuple[str, ...]
+
+    def as_dict(self) -> dict:
+        return {
+            "pc": self.pc,
+            "onset": str(self.onset),
+            "registers": list(self.registers),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class HeldSpan:
+    """Événement tenu sans réattaque sur plusieurs tranches."""
+
+    pitch: Pitch
+    onset: Fraction
+    end: Fraction
+    covered_slices: int
+
+    def as_dict(self) -> dict:
+        return {
+            "pitch": self.pitch.full_name,
+            "onset": str(self.onset),
+            "end": str(self.end),
+            "covered_slices": self.covered_slices,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Interruption:
+    """Coupure observée : la ligne de grave ne sonne pas entre deux événements."""
+
+    after: Fraction
+    next_onset: Fraction
+    gap: Fraction
+
+    def as_dict(self) -> dict:
+        return {
+            "after": str(self.after),
+            "next_onset": str(self.next_onset),
+            "gap": str(self.gap),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class BassTrace:
+    """Constat complet sur la ligne de grave."""
+
+    events: tuple[BassEvent, ...]
+    doublings: tuple[Doubling, ...]
+    held: tuple[HeldSpan, ...]
+    interruptions: tuple[Interruption, ...]
+
+    @property
+    def notes(self) -> tuple[str, ...]:
+        out = []
+        if self.doublings:
+            out.append(f"{len(self.doublings)} doublure(s) grave")
+        if self.held:
+            out.append(f"{len(self.held)} tenue(s) sur plusieurs tranches")
+        if self.interruptions:
+            out.append(f"{len(self.interruptions)} interruption(s) de la ligne")
+        if not out:
+            out.append("ligne continue sans doublure, tenue ni interruption")
+        return tuple(out)
+
+    def as_dict(self) -> dict:
+        return {
+            "events": [
+                {
+                    "pitch": e.pitch.full_name,
+                    "onset": str(e.onset),
+                    "duration": str(e.duration),
+                    "reattack": e.reattack,
+                    "event_id": e.event_id,
+                }
+                for e in self.events
+            ],
+            "doublings": [d.as_dict() for d in self.doublings],
+            "held": [h.as_dict() for h in self.held],
+            "interruptions": [i.as_dict() for i in self.interruptions],
+            "notes": list(self.notes),
+        }
+
+
+def bass_events_from(events: Sequence[NoteEvent], bass: Pitch | None = None) -> tuple[BassEvent, ...]:
+    """Ligne de grave à partir des événements (basse = plus grave observée).
+
+    Seuls les événements au plus une octave au-dessus de la basse entrent dans
+    la ligne ; la réattaque est observée sur les attaques précédentes de la
+    même hauteur enregistrée.
+    """
+    if not events:
+        return ()
+    if bass is None:
+        bass = min((e.pitch for e in events), key=lambda p: (p.midi, p.letter, p.alter))
+    selected = [e for e in events if e.pitch.midi <= bass.midi + 12]
+    seen: set[int] = set()
+    result = []
+    for e in sorted(selected, key=lambda e: (e.onset, e.pitch.midi)):
+        reattack = e.pitch.midi in seen
+        result.append(BassEvent(e.pitch, e.onset, e.duration, e.event_id, reattack))
+        seen.add(e.pitch.midi)
+    return tuple(result)
+
+
+def analyze_bass(
+    events: Sequence[NoteEvent],
+    slice_onsets: Sequence[Fraction] = (),
+) -> BassTrace:
+    """Doublures, tenues et interruptions observées sur la ligne de grave."""
+    trace_events = bass_events_from(events)
+    onsets = sorted(set(slice_onsets) | {e.onset for e in trace_events})
+
+    doublings: list[Doubling] = []
+    by_onset: dict[Fraction, list[BassEvent]] = {}
+    for e in trace_events:
+        by_onset.setdefault(e.onset, []).append(e)
+    for onset in sorted(by_onset):
+        pcs: dict[int, set[str]] = {}
+        for e in by_onset[onset]:
+            pcs.setdefault(e.pitch.pc, set()).add(e.pitch.full_name)
+        for pc, registers in sorted(pcs.items()):
+            if len(registers) > 1:
+                doublings.append(Doubling(pc, onset, tuple(sorted(registers))))
+
+    held: list[HeldSpan] = []
+    for e in sorted(trace_events, key=lambda x: (x.onset, x.pitch.midi)):
+        crossed = [o for o in onsets if e.onset <= o < e.offset]
+        reattacked = any(
+            p.onset != e.onset
+            and p.onset in crossed
+            and p.pitch.midi == e.pitch.midi
+            for p in trace_events
+        )
+        if len(crossed) >= 2 and not reattacked:
+            held.append(HeldSpan(e.pitch, e.onset, e.offset, len(crossed)))
+
+    interruptions: list[Interruption] = []
+    ordered = sorted(trace_events, key=lambda x: (x.onset, x.pitch.midi))
+    for prev, cur in zip(ordered, ordered[1:]):
+        if cur.onset > prev.offset:
+            interruptions.append(Interruption(prev.offset, cur.onset, cur.onset - prev.offset))
+
+    return BassTrace(tuple(ordered), tuple(doublings), tuple(held), tuple(interruptions))
+
+
+@dataclass(frozen=True, slots=True)
+class ArpeggioSegment:
+    """Segment de basse arpégeant les membres d'une même triade exacte."""
+
+    triad: TriadFacts
+    bass_pitches: tuple[Pitch, ...]
+    onsets: tuple[Fraction, ...]
+    six_four_onsets: tuple[Fraction, ...]
+
+    @property
+    def count(self) -> int:
+        return len(self.bass_pitches)
+
+    @property
+    def has_six_four(self) -> bool:
+        return bool(self.six_four_onsets)
+
+    @property
+    def pc_pattern(self) -> tuple[int, ...]:
+        return tuple(p.pc for p in self.bass_pitches)
+
+    def as_dict(self) -> dict:
+        return {
+            "triad": self.triad.as_dict(),
+            "bass_line": [p.full_name for p in self.bass_pitches],
+            "onsets": [str(o) for o in self.onsets],
+            "six_four_onsets": [str(o) for o in self.six_four_onsets],
+        }
+
+
+def arpeggio_segments(records: Sequence[SliceRecord]) -> tuple[ArpeggioSegment, ...]:
+    """Segments consécutifs : même triade exacte, basse sur les membres, ≥2 membres."""
+    segments: list[ArpeggioSegment] = []
+    current: list[SliceRecord] = []
+    current_root: int | None = None
+
+    def flush() -> None:
+        nonlocal current, current_root
+        if current and current_root is not None:
+            basses = tuple(r.bass for r in current)
+            distinct_members = {p.pc for p in basses}
+            if len(distinct_members) >= 2:
+                readings = triad_readings(frozenset(current[0].slice.pcs))
+                triad = next((r for r in readings if r.root_pc == current_root), None)
+                if triad is not None:
+                    six_four = tuple(
+                        r.onset
+                        for r in current
+                        if exact_six_four(r.slice).is_exact
+                    )
+                    segments.append(
+                        ArpeggioSegment(
+                            triad=triad,
+                            bass_pitches=basses,
+                            onsets=tuple(r.onset for r in current),
+                            six_four_onsets=six_four,
+                        )
+                    )
+        current = []
+        current_root = None
+
+    for rec in records:
+        readings = triad_readings(rec.slice.pcs)
+        if not readings:
+            flush()
+            continue
+        bass_pc = rec.bass.pc
+        on_member = any(
+            bass_pc in r.member_pcs for r in readings
+        )
+        if not on_member:
+            flush()
+            continue
+        primary = readings[0].root_pc
+        if current_root is None:
+            current = [rec]
+            current_root = primary
+        elif primary == current_root and frozenset(rec.slice.pcs) == frozenset(
+            current[0].slice.pcs
+        ):
+            current.append(rec)
+        else:
+            flush()
+            current = [rec]
+            current_root = primary
+    flush()
+    return tuple(segments)
+
+
+@dataclass(frozen=True, slots=True)
+class LineCorrespondence:
+    """Deux segments de grave à motif identique, registres distincts."""
+
+    first: ArpeggioSegment
+    second: ArpeggioSegment
+    same_pattern: bool
+    octave_related: bool
+
+    def as_dict(self) -> dict:
+        return {
+            "first": self.first.as_dict(),
+            "second": self.second.as_dict(),
+            "same_pattern": self.same_pattern,
+            "octave_related": self.octave_related,
+        }
+
+
+def corresponding_lines(records: Sequence[SliceRecord]) -> tuple[LineCorrespondence, ...]:
+    """Paires de segments de même triade et même motif de classes."""
+    segments = arpeggio_segments(records)
+    pairs: list[LineCorrespondence] = []
+    for i, first in enumerate(segments):
+        for second in segments[i + 1:]:
+            if first.triad.root_pc != second.triad.root_pc:
+                continue
+            same = first.pc_pattern == second.pc_pattern
+            reversed_same = first.pc_pattern == tuple(reversed(second.pc_pattern))
+            if same or reversed_same:
+                octave = all(
+                    abs(a.midi - b.midi) % 12 == 0
+                    for a, b in zip(first.bass_pitches, second.bass_pitches)
+                ) and len(first.bass_pitches) == len(second.bass_pitches)
+                pairs.append(LineCorrespondence(first, second, True, octave))
+    return tuple(pairs)
