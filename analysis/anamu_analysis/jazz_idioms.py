@@ -59,6 +59,30 @@ def relative(row,tonic):
     return (row['root_pc']-tonic)%12
 
 
+def position_witness(row,tonic_pc):
+    """Declared-symbol witness: declaration indices and actually decoded degrees."""
+    return {'direction_indices':list(row['direction_indices']),
+            'degree_coordinates':[list(d) for d in row['degree_coordinates']],
+            'relative_pc':relative(row,tonic_pc),'root_pc':row['root_pc'],
+            'quality':row['quality'],'kind':row['kind'],'span_ticks':list(row['span_ticks'])}
+
+
+def submediant_label(row,tonic_pc):
+    """Degree-frame label of a turnaround submediant slot (relative pc + decoded quality)."""
+    rel=relative(row,tonic_pc)
+    if rel==9 and row['quality']=='dominant_quality':return 'VI7'
+    if rel==3 and row['quality']=='dominant_quality':return 'bIII7'
+    if rel==9:return 'vi'
+    return None
+
+
+def route_witness(route,rows_subset,tonic_pc,role,
+                  basis='declared_symbol_degrees_in_formula',attestation='attested_declared'):
+    """Explicit witness for one route reading; root-motion-only readings stay unattested."""
+    return {'route':route,'role':role,'basis':basis,'attestation':attestation,
+            'positions':[position_witness(r,tonic_pc) for r in rows_subset]}
+
+
 def compress(rows):
     """Merge reiterated identical harmonic claims, keeping every source index."""
     out=[]
@@ -85,8 +109,15 @@ def turnaround_candidates(rows):
             continue
         if relative(a,tonic)!=2 or relative(b,tonic) not in (7,1):
             continue
-        base={'target_pc':tonic,'dominant_route':'ordinary' if relative(b,tonic)==7 else 'tritone_substitute',
-              'target_quality':c['quality'],'preparation_quality':a['quality'],'function':'candidate_not_certified'}
+        dominant_rel=relative(b,tonic)
+        dominant_label='ordinary' if dominant_rel==7 else 'tritone_substitute'
+        dominant_route_name='V' if dominant_rel==7 else 'subV'
+        base={'target_pc':tonic,'dominant_route':dominant_label,'dominant_route_name':dominant_route_name,
+              'target_quality':c['quality'],'preparation_quality':a['quality'],'function':'candidate_not_certified',
+              'route_witnesses':[route_witness(dominant_route_name,[a,b,c],tonic,'ii_dominant_arrival',
+                basis=('declared_ii_and_dominant_degrees' if dominant_rel==7 else
+                       'declared_ii_and_tritone_displaced_dominant_degrees'))],
+              'route_attestation_status':'attested_declared' if dominant_rel in (7,1) else 'not_attested'}
         yield dict(base,kind='ii_V_arrival',span_ticks=[a['span_ticks'][0],c['span_ticks'][1]],positions=[a,b,c])
         if i<1:continue
         prev=rows[i-1]
@@ -102,10 +133,19 @@ def turnaround_candidates(rows):
         elif relative(start,tonic)==4 and start['quality']=='minor_quality':
             label='iii_vi_ii_V_I'
         else:continue
+        sub_label=submediant_label(prev,tonic)
+        sub_route='tritone_substitute' if relative(prev,tonic)==3 else prev['quality']
+        turnaround_witnesses=list(base['route_witnesses'])
+        if sub_label:
+            turnaround_witnesses.append(route_witness(sub_label,[start,prev,a,b,c],tonic,
+                'turnaround_submediant',
+                basis='declared_formula_positions_I_or_iii_vi_or_VI7_or_bIII7_ii_dominant_I'))
         yield dict(base,kind='turnaround_candidate',formula=label,
-                   submediant_route='tritone_substitute' if relative(prev,tonic)==3 else prev['quality'],
-                   span_ticks=[start['span_ticks'][0],c['span_ticks'][1]],
-                   positions=[start,prev,a,b,c])
+                   submediant_route=sub_route,submediant_label=sub_label,
+                   route_witnesses=turnaround_witnesses,
+                   route_attestation_status='attested_declared',
+                    span_ticks=[start['span_ticks'][0],c['span_ticks'][1]],
+                    positions=[start,prev,a,b,c])
 
 
 def blues_window(bars,rows):
@@ -131,18 +171,35 @@ def blues_window(bars,rows):
     def has(index,degree,qualities=None):
         return any(relative(r,tonic)==degree and (qualities is None or r['quality'] in qualities)
                    for r in by_bar[index])
+    def matching(index,degree,qualities):
+        return [r for r in by_bar[index] if relative(r,tonic)==degree and r['quality'] in qualities]
     family={'major_quality','dominant_quality'} if first['quality'] in ('major_quality','dominant_quality') else {'minor_quality'}
     if first['quality'] not in family:return None
     if not all(has(i,0,family) for i in (0,6,10)) or not has(4,5,{'minor_quality','major_quality','dominant_quality'}):return None
     ninth_routes=[]
-    if has(8,7,{'dominant_quality'}):ninth_routes.append('V')
-    if has(8,2,{'minor_quality','half_diminished_quality'}):ninth_routes.append('ii')
-    if has(8,1,{'dominant_quality'}):ninth_routes.append('subV')
+    ninth_witnesses=[]
+    if has(8,7,{'dominant_quality'}):
+        ninth_routes.append('V')
+        ninth_witnesses.append(route_witness('V',matching(8,7,{'dominant_quality'}),tonic,'ninth_bar'))
+    if has(8,2,{'minor_quality','half_diminished_quality'}):
+        ninth_routes.append('ii')
+        ninth_witnesses.append(route_witness('ii',matching(8,2,{'minor_quality','half_diminished_quality'}),tonic,'ninth_bar'))
+    if has(8,1,{'dominant_quality'}):
+        ninth_routes.append('subV')
+        ninth_witnesses.append(route_witness('subV',matching(8,1,{'dominant_quality'}),tonic,'ninth_bar',
+            basis='declared_bar9_tritone_displaced_dominant_degrees'))
     # Minor blues may approach V from bVI; require actual dominant in bar ten.
-    if first['quality']=='minor_quality' and has(8,8,{'major_quality','dominant_quality'}) and has(9,7,{'dominant_quality'}):
+    bvi_rows=matching(8,8,{'major_quality','dominant_quality'}) if first['quality']=='minor_quality' else []
+    v_rows=matching(9,7,{'dominant_quality'}) if bvi_rows else []
+    if bvi_rows and v_rows:
         ninth_routes.append('bVI_to_V')
+        ninth_witnesses.append(route_witness('bVI_to_V',bvi_rows+v_rows,tonic,'ninth_to_tenth_bar',
+            basis='declared_bar9_bVI_and_bar10_dominant_degrees'))
     if not ninth_routes:return None
-    ninth_route=ninth_routes[0]
+    # No silent election: every compatible ninth-bar route keeps its own witness.
+    ninth_route_status='competing_routes_preserved' if len(ninth_routes)>1 else 'single_route_attested'
+    ninth_attestation={r:('attested_declared' if r in ninth_routes else 'not_attested')
+                       for r in ('V','ii','subV','bVI_to_V')}
     # Require a departure from tonic and evidence of a return; IV in bar 10
     # or V in bar 9/10 is compatible, not mandatory in all blues traditions.
     anchor_support = {'bar_5_begins_on_IV':relative(by_bar[4][0],tonic)==5,
@@ -158,14 +215,19 @@ def blues_window(bars,rows):
         for r in rr:
             degree=relative(r,tonic)
             if r['quality']=='dominant_quality' and degree in (0,5,7):
+                slot={0:'I7',5:'IV7',7:'V7'}[degree]
                 seventh_contexts.append({'bar':i+1,'relative_pc':degree,
-                    'contextual_slot':{0:'I7',5:'IV7',7:'V7'}[degree],
+                    'contextual_slot':slot,
+                    'route_witness':route_witness(slot,[r],tonic,'dominant_quality_context',
+                        basis='declared_dominant_degrees_in_blues_window'),
                     'direction_indices':r['direction_indices']})
     return {'kind':'twelve_bar_blues_backbone_candidate','tonic_pc':tonic,
             'alignment_support':anchor_support,'dominant_quality_contexts':seventh_contexts,
             'tonic_quality_family':'major_or_dominant' if 'major_quality' in family else 'minor',
             'span_ticks':[start,end],'measure_indices':[m['measure_index'] for m in bars],
-            'quick_IV':has(1,5),'ninth_bar_route':ninth_route,'ninth_bar_routes':ninth_routes,'IV_in_bar_ten':has(9,5),
+            'quick_IV':has(1,5),'ninth_bar_routes':ninth_routes,
+            'ninth_bar_route_witnesses':ninth_witnesses,'ninth_bar_route_status':ninth_route_status,
+            'ninth_bar_attestation':ninth_attestation,'IV_in_bar_ten':has(9,5),
             'V_in_bar_ten':has(9,7,{'dominant_quality'}),
             'bars':[{'measure_index':m['measure_index'],'measure_label':m['measure_label'],
                      'span_ticks':m['span_ticks'],
@@ -223,7 +285,12 @@ def cyclic_terminal_tail_candidates(rows):
                            (relative(tail[0],tonic)==3 and tail[0]['quality']=='dominant_quality')):continue
         yield {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
                'target_quality':family,'dominant_route':route,
-               'tail_length':size,'positions':[start]+tail,
+               'dominant_route_name':('V' if route=='ordinary' else 'subV'),'tail_length':size,
+               'route_witnesses':[route_witness('V' if route=='ordinary' else 'subV',[start]+tail,tonic,
+                   'cyclic_terminal_tail',
+                   basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
+                          'declared_written_tonic_tail_tritone_displaced_dominant_degrees'))],
+               'route_attestation_status':'attested_declared','positions':[start]+tail,
                'span_ticks':[start['span_ticks'][0],final['span_ticks'][1]],
                'conditional_repeat_target':target,'repeat_performed':'not_established',
                'function':'candidate_not_certified'}
@@ -242,8 +309,13 @@ def dominant_chain_candidates(rows):
         a,b=rows[i:i+2]
         route=dominant_destination_route(a,b)
         if not route:continue
+        route_name='ordinary' if route=='ordinary' else 'subV'
         yield {'kind':'declared_dominant_destination','target_pc':b['root_pc'],
-               'target_quality':b['quality'],'dominant_route':route,
+               'target_quality':b['quality'],'dominant_route':route,'dominant_route_name':route_name,
+               'route_witnesses':[route_witness(route_name,[a,b],b['root_pc'],'dominant_destination',
+                   basis=('declared_dominant_and_destination_degrees' if route=='ordinary' else
+                          'declared_dominant_and_tritone_displaced_destination_degrees'))],
+               'route_attestation_status':'attested_declared',
                'span_ticks':[a['span_ticks'][0],b['span_ticks'][1]],
                'positions':[a,b],'guide_pc_classes':sorted((a['root_pc']+x)%12 for x in (4,10)),
                'function':'candidate_not_certified'}
@@ -253,7 +325,18 @@ def dominant_chain_candidates(rows):
         if not preceding_route:continue
         yield {'kind':'declared_dominant_chain','target_pc':b['root_pc'],
                'target_quality':b['quality'],'dominant_route':route,
+               'dominant_route_name':('ordinary' if route=='ordinary' else 'subV'),
                'preceding_route':preceding_route,
+               'preceding_route_name':('ordinary' if preceding_route=='ordinary' else 'subV'),
+               'route_witnesses':[route_witness('ordinary' if route=='ordinary' else 'subV',[p,a,b],b['root_pc'],
+                   'declared_dominant_chain',
+                   basis='declared_adjacent_dominant_degrees_root_motion_only_not_intentional_substitution',
+                   attestation='compatible_only_not_attested'),
+                   route_witness('ordinary' if preceding_route=='ordinary' else 'subV',[p,a],a['root_pc'],
+                   'preceding_dominant_destination_in_chain',
+                   basis='declared_adjacent_dominant_degrees_root_motion_only_not_intentional_substitution',
+                   attestation='compatible_only_not_attested')],
+               'route_attestation_status':'compatible_only_not_attested',
                'span_ticks':[p['span_ticks'][0],b['span_ticks'][1]],
                'positions':[p,a,b],'function':'candidate_not_certified'}
 
@@ -334,25 +417,63 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
     return result
 
 
+def route_witness_inventory(rows):
+    """Per-route attestation inventory for the four targeted blues/turnaround routes."""
+    targeted=('subV','bVI_to_V','VI7','bIII7')
+    out={r:{'status':'not_attested','witness_count':0,'examples':[]} for r in targeted}
+    for r in rows:
+        witnesses=[]
+        if r['kind']=='twelve_bar_blues_backbone_candidate':
+            witnesses=r.get('ninth_bar_route_witnesses',[])
+        else:
+            witnesses=r.get('route_witnesses',[]) or []
+        for w in witnesses:
+            route=w.get('route')
+            if route not in out:continue
+            if w.get('attestation')!='attested_declared':continue
+            slot=out[route];slot['status']='attested_declared';slot['witness_count']+=1
+            if len(slot['examples'])<3:
+                ex=dict(w)
+                ex['kind']=r['kind']
+                if r['kind']=='twelve_bar_blues_backbone_candidate':
+                    ex['tonic_pc']=r.get('tonic_pc');ex['measure_indices']=r.get('measure_indices')
+                else:
+                    ex['target_pc']=r.get('target_pc')
+                slot['examples'].append(ex)
+    return out
+
+
 def summarize_jazz_idioms(rows):
     def short(r):
         if r['kind']=='twelve_bar_blues_backbone_candidate':
             return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','quick_IV',
-                      'ninth_bar_route','ninth_bar_routes','tonic_quality_family','IV_in_bar_ten','V_in_bar_ten','alignment_support',
+                      'ninth_bar_routes','ninth_bar_route_witnesses','ninth_bar_route_status',
+                      'ninth_bar_attestation','tonic_quality_family','IV_in_bar_ten','V_in_bar_ten','alignment_support',
                       'adjacent_twelve_measure_candidates','overlapping_candidate_starts')} | {
                       'dominant_quality_slots':dict(Counter(x['contextual_slot'] for x in r['dominant_quality_contexts'])),
+                      'dominant_quality_contexts':r['dominant_quality_contexts'],
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
                       'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations']))}
         if r['kind']=='blues_grid_variant_comparison':
             return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
                     'second_measure_indices','unchanged_bar_count','changed_bars')}
+        witnesses=r.get('route_witnesses') or []
         return {k:r[k] for k in ('kind','target_pc','dominant_route','span_ticks')} | {
+            'dominant_route_name':r.get('dominant_route_name'),
+            'route_witnesses':witnesses,
+            'route_attestation_status':r.get('route_attestation_status','not_attested'),
+            'positions_direction_indices':[p.get('direction_indices') for p in r.get('positions',[])],
+            'positions_degree_coordinates':[[list(d) for d in p.get('degree_coordinates',[])] for p in r.get('positions',[])],
             'roots':[p['root_pc'] for p in r['positions']],
             'qualities':[p['quality'] for p in r['positions']],
             'formula':r.get('formula'),'submediant_route':r.get('submediant_route'),
-            'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality'),
+            'submediant_label':r.get('submediant_label'),
+            'preceding_route':r.get('preceding_route'),'preceding_route_name':r.get('preceding_route_name'),
+            'preparation_quality':r.get('preparation_quality'),
             'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
+            'route_witness_inventory':route_witness_inventory(rows),
+            'route_witness_inventory_status':'explicit_witnesses_only_root_motion_compatible_routes_not_promoted',
             'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival','cyclic_terminal_tail_candidate')
                         for r in [x for x in rows if x['kind']==kind][:5]]}
