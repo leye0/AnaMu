@@ -339,7 +339,8 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                 "'require'|'avoid' ; kind dans "
                 "{formula, associated_ii, dominant_chain, cadential_arrival, "
                 "tonal_installation, composite_layer, persistent_support, "
-                "constant_structure, dominant_continuation, metric_reduction} ; match non vide, cles limitees aux "
+                "constant_structure, dominant_continuation, metric_reduction, "
+                "phrase_hierarchy} ; match non vide, cles limitees aux "
                 "champs du kind (voir champs ci-dessous)."
             ),
             "fields_by_kind": {
@@ -379,6 +380,17 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                     "irregular_template", "irregular_mode", "irregular_basis",
                     "irregular_registered_bass",
                 ],
+                "phrase_hierarchy": [
+                    "policy", "policies", "alternative_id", "unit_count",
+                    "internal_cut_ticks", "boundaries_crossed_by_return_count",
+                    "boundaries_crossed_by_return_ticks",
+                    "refines_alternative_ids", "refined_by_alternative_ids",
+                    "nonnested_with_alternative_ids",
+                    "has_different_target_interior_return",
+                    "different_target_interior_return_count",
+                    "returns_with_interior_arrival_count", "references",
+                    "selection",
+                ],
             },
             "notes": (
                 "name (kind=formula) doit identifier un gabarit de "
@@ -412,7 +424,34 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                 "n'est jamais promue en fenetre de partition metrique selectionnee "
                 "(in_coarsest_supported_partition=false, collection_basis="
                 "irregular_candidate) ; fenetre non resolue ou absente : "
-                "not_demonstrated / blocked_input_or_detector, jamais une refutation."
+                "not_demonstrated / blocked_input_or_detector, jamais une refutation ; "
+                "phrase_hierarchy : route midi_ticks uniquement ; les lignes "
+                "score_ticks du meme finding (roles formels ecrits) sont filtrees "
+                "par coordinate_system) ; policy/policies dans "
+                "{local_arrival_partition, articulation_supported_partition, "
+                "metric_aligned_arrival_partition, shared_reference_partition, "
+                "formal_role_span_partition, formal_role_unit_partition} "
+                "(vocabulaire du detecteur, aucune politique elue) ; "
+                "alternative_id chaine 'hierarchy:N' emise ; unit_count entier >= 1 ; "
+                "internal_cut_ticks liste triee sans doublon d'entiers >= 0 "
+                "(coupes internes completes de l'alternative emise, pas le resume "
+                "tronque a douze) ; boundaries_crossed_by_return_count entier >= 0 "
+                "et boundaries_crossed_by_return_ticks liste triee correspondante "
+                "(un retour traversant une coupe ne l'annule pas) ; "
+                "refines_alternative_ids / refined_by_alternative_ids / "
+                "nonnested_with_alternative_ids listes d'identifiants 'hierarchy:N' "
+                "des relations partition_refinement / nonnested_competing_partitions "
+                "emises (aucun raffinement n'efface une partition non emboitee : "
+                "elle reste temoin concurrent / other_reading) ; "
+                "has_different_target_interior_return booleen, "
+                "different_target_interior_return_count / "
+                "returns_with_interior_arrival_count entiers >= 0 (arrivee "
+                "interieure a un retour, cible differente ou non) ; references "
+                "liste de {pc entier 0..11, mode major|minor} emise par "
+                "l'alternative ; selection uniquement 'not_established' (aucune "
+                "frontiere certifiee phrase ; global_tonality_and_phrase_hierarchy "
+                "reste not_established) ; finding absent ou detecteur bloque : "
+                "blocked_input_or_detector, jamais lu comme absence de phrase."
             ),
         },
         "harmonic_observations": {
