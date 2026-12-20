@@ -112,6 +112,211 @@ def cyclic_process(profiles, period):
             'last_state_right_censored':True}
 
 
+def apply_motif_transformation(source_notes, relation, *, destination_start=None,
+                               derived_prefix='motif-derived'):
+    """Apply one declared prefix relation to an explicitly selected cell.
+
+    The transformation is the affine map measured by :func:`compare_prefixes`
+    (``pitch_affine_sign``/``pitch_affine_offset`` and, when present, its
+    ``uniform_time_scale``; a measured non-uniform gap sequence is refused,
+    never approximated). It materializes a new realization as note dicts
+    linked by ``derived_from`` to the selected source events; the source is
+    copied, never mutated. Pitches outside 0..127, non-monophonic or
+    unsorted cells, unknown durations and unknown destination starts refuse
+    the materialization with an explicit reason. No motif inventory is built:
+    the cell and the relation are caller-declared.
+    """
+    if not isinstance(relation, dict) or relation.get('pitch_affine_sign') not in (1, -1) \
+            or not isinstance(relation.get('pitch_affine_offset'), int):
+        return {'status': 'refused', 'reason': 'invalid_relation'}
+    if relation.get('uniform_time_scale') is None and relation.get('gap_ratios') \
+            and len({tuple(r) for r in relation['gap_ratios']}) > 1:
+        return {'status': 'refused', 'reason': 'non_uniform_time_scale_not_materialized'}
+    sign = relation['pitch_affine_sign']
+    offset = relation['pitch_affine_offset']
+    scale = Fraction(*relation['uniform_time_scale']) if relation.get('uniform_time_scale') else Fraction(1)
+    if scale <= 0:
+        return {'status': 'refused', 'reason': 'invalid_time_scale'}
+    notes = [dict(n) for n in source_notes]
+    if len(notes) < 3 or len({n.get('midi_key') for n in notes}) < 2:
+        return {'status': 'refused', 'reason': 'invalid_cell'}
+    if any(n.get('release_tick') is None or n.get('onset_tick') is None
+           or n.get('release_tick', 0) <= n.get('onset_tick', 0) for n in notes) \
+            or any(b['onset_tick'] < a['release_tick'] for a, b in zip(notes, notes[1:])):
+        return {'status': 'refused', 'reason': 'non_monophonic_or_unknown_duration_cell'}
+    origin = notes[0]['onset_tick'] if destination_start is None else destination_start
+    if not isinstance(origin, int):
+        return {'status': 'refused', 'reason': 'invalid_destination_start'}
+    derived = []
+    for n in notes:
+        pitch = sign * n['midi_key'] + offset
+        if not 0 <= pitch <= 127:
+            return {'status': 'refused', 'reason': 'pitch_out_of_range', 'source_id': n['id']}
+        onset = origin + scale * (n['onset_tick'] - notes[0]['onset_tick'])
+        release = origin + scale * (n['release_tick'] - notes[0]['onset_tick'])
+        if onset.denominator != 1 or release.denominator != 1:
+            return {'status': 'refused', 'reason': 'non_integer_tick_result', 'source_id': n['id']}
+        derived.append(dict(n, id=f"{derived_prefix}:{n['id']}", midi_key=pitch,
+                            onset_tick=int(onset), release_tick=int(release),
+                            key_duration_ticks=int(release - onset),
+                            derived_from=n['id']))
+    intervals = [b['midi_key'] - a['midi_key'] for a, b in zip(derived, derived[1:])]
+    expected = [sign * (b['midi_key'] - a['midi_key']) for a, b in zip(notes, notes[1:])]
+    gaps = [b['onset_tick'] - a['onset_tick'] for a, b in zip(derived, derived[1:])]
+    source_gaps = [b['onset_tick'] - a['onset_tick'] for a, b in zip(notes, notes[1:])]
+    invariants = {
+        'pitch_intervals_preserved_up_to_sign': intervals == expected,
+        'attack_ratios_preserved': all(Fraction(g, s) == scale for g, s in zip(gaps, source_gaps)),
+        'key_durations_scaled': all(d['key_duration_ticks'] == scale * (s['key_duration_ticks'] if 'key_duration_ticks' in s else s['release_tick'] - s['onset_tick']) for d, s in zip(derived, notes)),
+        'monophonic_order_preserved': all(b['onset_tick'] >= a['release_tick'] for a, b in zip(derived, derived[1:])),
+        'source_events_linked': [d['derived_from'] for d in derived] == [n['id'] for n in notes],
+    }
+    return {'status': 'materialized', 'pitch_affine_sign': sign, 'pitch_affine_offset': offset,
+            'uniform_time_scale': [scale.numerator, scale.denominator],
+            'source_note_ids': [n['id'] for n in notes],
+            'source_span_ticks': [notes[0]['onset_tick'], notes[-1]['release_tick']],
+            'derived': derived, 'invariants': invariants,
+            'invariants_satisfied': all(invariants.values())}
+
+
+def _document_event_ticks(event, ticks_per_quarter):
+    """Exact integer ticks for one canonical document event; None if unrepresentable."""
+    def ticks(value):
+        if isinstance(value, (list, tuple)) and len(value) == 2:
+            try:
+                fraction = Fraction(int(value[0]), int(value[1]))
+            except (TypeError, ValueError, ZeroDivisionError):
+                return None
+        elif isinstance(value, Fraction):
+            fraction = value
+        elif isinstance(value, int) and not isinstance(value, bool):
+            fraction = Fraction(value)
+        else:
+            return None
+        scaled = fraction * ticks_per_quarter
+        return scaled.numerator if scaled.denominator == 1 else None
+    start = ticks(event.get('start', [0, 1]))
+    duration = event.get('duration')
+    length = ticks(duration) if duration is not None else None
+    if start is None or length is None and duration is not None:
+        return None
+    return start, length
+
+
+def propose_motif_transformation(document, cell_event_ids, relation, *, locks=(),
+                                 destination_start=None, derived_prefix='motif-derived',
+                                 run_id='', base_revision_id='', proposal_id=None,
+                                 clock_id='score-qn'):
+    """Propose, never adopt, a bounded motif transformation on a selected cell.
+
+    ``document`` is a canonical C08 ``MusicalDocument`` (payload ``events``
+    with ``pitch``/``start``/``duration`` rationals, as produced by the
+    bounded MIDI conversion). ``cell_event_ids`` selects the cell explicitly
+    by document event identity; no motif is inventoried or searched.
+    Selected events must be representable as one monophonic tick cell
+    (known duration, integer ticks, ordered, non-overlapping,
+    ``key_duration_ticks`` derived when absent).
+
+    The result is an explicit ``Proposal`` whose patch only ``create``s the
+    derived events, each carrying ``derived_from`` = its source event id.
+    Locked material is left intact: a selected source event covered by a
+    ``modify``/``move``/``delete`` (or parent structure) lock, an insert-
+    locked derived id, or a non-uniform measured relation refuses the
+    proposal with declared reasons; no partial patch is emitted. The source
+    document is never mutated. This module does not adopt the proposal.
+    """
+    from anamu.application.ids import new_id
+    from anamu.application.model import Feasibility, Patch, PatchOp, Proposal
+
+    events = [dict(e) for e in document.payload.get('events') or () if isinstance(e, dict)]
+    by_id = {str(e.get('id')): e for e in events if e.get('id')}
+    ids = [str(x) for x in cell_event_ids]
+    refused = []
+    if len(set(ids)) != len(ids) or any(i not in by_id for i in ids):
+        return {'status': 'refused', 'reasons': ['cell_event_not_found']}
+    ticks_per_quarter = document.payload.get('ticks_per_quarter')
+    if not isinstance(ticks_per_quarter, int) or ticks_per_quarter <= 0:
+        return {'status': 'refused', 'reasons': ['invalid_ticks_per_quarter']}
+    cell = []
+    for event_id in ids:
+        event = by_id[event_id]
+        span = _document_event_ticks(event, ticks_per_quarter)
+        if span is None:
+            refused.append(f"event_not_representable:{event_id}")
+            continue
+        start, length = span
+        cell.append({'id': event_id, 'midi_key': event.get('pitch'),
+                     'onset_tick': start, 'release_tick': start + length,
+                     'key_duration_ticks': length})
+    if refused:
+        return {'status': 'refused', 'reasons': refused}
+    cell.sort(key=lambda n: (n['onset_tick'], n['id']))
+    lock_hits = []
+    for lock in locks:
+        lock_id = str(lock.get('lock_id', ''))
+        targets = {str(x) for x in lock.get('target_ids') or ()}
+        effects = set(lock.get('effects') or ('modify', 'delete'))
+        for event_id in ids:
+            if event_id in targets and effects & {'modify', 'move', 'delete'}:
+                lock_hits.append({'event_id': event_id, 'lock_id': lock_id,
+                                  'effects': sorted(effects & {'modify', 'move', 'delete'})})
+    materialized = apply_motif_transformation(cell, relation,
+                                              destination_start=destination_start,
+                                              derived_prefix=derived_prefix)
+    if materialized['status'] != 'materialized':
+        return {'status': 'refused', 'reasons': [materialized['reason']],
+                'source_id': materialized.get('source_id')}
+    derived_ids = [d['id'] for d in materialized['derived']]
+    for lock in locks:
+        targets = {str(x) for x in lock.get('target_ids') or ()}
+        if 'insert' in (lock.get('effects') or ()) and targets & set(derived_ids):
+            lock_hits.append({'event_id': sorted(targets & set(derived_ids))[0],
+                              'lock_id': str(lock.get('lock_id', '')), 'effects': ['insert']})
+    if lock_hits:
+        return {'status': 'refused', 'reasons': ['locked_material'], 'lock_hits': lock_hits}
+    if any(i in by_id for i in derived_ids):
+        return {'status': 'refused', 'reasons': ['derived_id_collision']}
+    ops = []
+    for source, derived in zip(cell, materialized['derived']):
+        source_event = by_id[source['id']]
+        fields = {'pitch': derived['midi_key'],
+                  'start': [Fraction(derived['onset_tick'], ticks_per_quarter).numerator,
+                            Fraction(derived['onset_tick'], ticks_per_quarter).denominator],
+                  'duration': [Fraction(derived['key_duration_ticks'], ticks_per_quarter).numerator,
+                               Fraction(derived['key_duration_ticks'], ticks_per_quarter).denominator],
+                  'voice': source_event.get('voice', 'unattributed'),
+                  'spelling': source_event.get('spelling', 'unknown'),
+                  'clock_id': source_event.get('clock_id', clock_id),
+                  'derived_from': derived['derived_from']}
+        if isinstance(source_event.get('velocity'), int):
+            fields['velocity'] = source_event['velocity']
+        if isinstance(source_event.get('source_channel'), int):
+            fields['source_channel'] = source_event['source_channel']
+        ops.append(PatchOp(action='create', target_id=derived['id'], fields=fields,
+                           derived_from=derived['derived_from']))
+    patch = Patch(patch_id=new_id('patch'), base_revision_id=base_revision_id, ops=tuple(ops),
+                  preconditions=(f"cell:{','.join(ids)}",
+                                 f"sign:{materialized['pitch_affine_sign']}",
+                                 f"offset:{materialized['pitch_affine_offset']}",
+                                 f"time_scale:{materialized['uniform_time_scale']}"),
+                  expected_effects=('motif_transformation', 'derived_events_create_only',
+                                    'source_events_intact'))
+    proposal = Proposal(proposal_id=proposal_id or new_id('proposal'),
+                        run_id=run_id or new_id('run'),
+                        base_revision_id=base_revision_id, feasibility=Feasibility.SATISFIED,
+                        patch=patch,
+                        limits=('bounded explicit proposal: no adoption, no search over motifs',
+                                'measured non-uniform gap ratios are refused, not approximated'),
+                        parameters={'pitch_affine_sign': materialized['pitch_affine_sign'],
+                                    'pitch_affine_offset': materialized['pitch_affine_offset'],
+                                    'uniform_time_scale': materialized['uniform_time_scale'],
+                                    'source_event_ids': list(ids),
+                                    'derived_event_ids': derived_ids,
+                                    'invariants': materialized['invariants']})
+    return {'status': 'proposed', 'proposal': proposal, 'patch': patch,
+            'materialized': materialized, 'source_event_ids': list(ids)}
+
+
 def cycle_observations(rows):
     """Use existing rhythmic grid observations, including GM percussion layers."""
     groups = defaultdict(list)
