@@ -387,6 +387,32 @@ def composite_harmony(notes,coordinate_system,ticks_per_quarter):
                                     'basis':'held_component_across_short_intervening_interval'})
                                 counts['asymmetric_layer_continuations']+=1
                                 counts['held_component_intervening_continuations']+=1
+                    # Rearticulated stable component (chantier 22 extension):
+                    # same source partition and same registered keys on the
+                    # stable side, no retained note id, moving classes
+                    # changed, gap bounded by one quarter note after a
+                    # distinct reading. Registered-key equality is required,
+                    # never class equality alone; functional independence
+                    # stays not_established.
+                    if prior and prior['span_ticks'][1]<a and a-prior['span_ticks'][1]<=ticks_per_quarter:
+                        for stable,moving in (('first','second'),('second','first')):
+                            if prior[stable]['keys']!=row[stable]['keys']:
+                                continue
+                            held=sorted(set(prior[stable]['note_ids'])&set(row[stable]['note_ids']))
+                            if held or prior[moving]['pitch_classes']==row[moving]['pitch_classes']:
+                                continue
+                            row.setdefault('layer_continuation_candidates',[]).append({
+                                'previous_span_ticks':prior['span_ticks'],'stable_component':stable,
+                                'moving_component':moving,'retained_note_ids':held,
+                                'rearticulated_note_ids':row[stable]['note_ids'],
+                                'stable_classes':row[stable]['pitch_classes'],
+                                'stable_keys':row[stable]['keys'],
+                                'previous_moving_classes':prior[moving]['pitch_classes'],
+                                'current_moving_classes':row[moving]['pitch_classes'],
+                                'intervening_ticks':[prior['span_ticks'][1],a],
+                                'basis':'rearticulated_stable_component_across_intervening_interval'})
+                            counts['asymmetric_layer_continuations']+=1
+                            counts['rearticulated_stable_continuations']+=1
                     recent_distinct[key]=row
                 current[key]=row
             relations.append(row)

@@ -4,6 +4,7 @@ from collections import Counter
 from .tonal_relations import collection, dominant_roots
 from .cadential_relations import cadential_arrivals
 from .melodic_relations import occurrence
+from .exact_recurrence import maximal_recurrences
 
 
 def _line_runs(events):
@@ -195,8 +196,178 @@ def _context(line, notes, frames, starts, ends, lookup, arrivals):
             'arrival_candidates':local,'function':'not_established'}
 
 
-def voice_support_context(spines, frames, *, max_cell_attacks=12, section_ticks=()):
-    """Compare stationary/ostinato spans and independent harmonic witnesses."""
+def _cell_pattern(notes, allow_transposition):
+    keys=tuple(n['midi_key'] for n in notes)
+    offsets=tuple(n['onset_tick']-notes[0]['onset_tick'] for n in notes)
+    if allow_transposition:
+        return (tuple(k-keys[0] for k in keys), offsets)
+    return (keys, offsets)
+
+
+def _nonadjacent_ostinato_groups(line, run_index, run, frames, starts, ends, lookup,
+                                 arrivals, section_ticks, *, min_attacks,
+                                 max_cell_attacks, allow_transposition,
+                                 max_pair_checks, max_pairs):
+    """Disjoint nonadjacent exact cells from maximal pairs, with per-occurrence context.
+
+    Attack equality defines the cell (literal recorded pitches by default, or a
+    constant transposition only when explicitly allowed); gate durations are
+    reported separately. Only maximal pairs seed candidates, so subwindows of a
+    maximal pair are never separate occurrences. Overlapping candidates are
+    excluded greedily by earliest start in the run, and back-to-back adjacent
+    occurrences collapse to their first member (adjacent repetition is already
+    covered by ``repeated_cells``). A single recorded pitch reattacked is
+    stationary support, never a multi-pitch cell here.
+    """
+    if len(run)<2*min_attacks:
+        return [],None
+    report=maximal_recurrences(run,allow_transposition=allow_transposition,
+                               min_groups=min_attacks,max_pair_checks=max_pair_checks,
+                               max_pairs=max_pairs)
+    if report.get('status')!='observed':
+        return [],{'line':line,'run_index':run_index,'status':report.get('status'),
+                   'reason':report.get('reason')}
+    tick_groups=report['groups']
+    by_id={n['id']:n for n in run}
+    position={n['id']:i for i,n in enumerate(run)}
+
+    def window(group_start,group_count):
+        groups=tick_groups[group_start:group_start+group_count]
+        if len(groups)!=group_count or any(len(g['note_ids'])!=1 for g in groups):
+            return None
+        notes=[by_id[g['note_ids'][0]] for g in groups]
+        positions=[position[n['id']] for n in notes]
+        if positions!=list(range(positions[0],positions[0]+group_count)):
+            return None
+        return notes
+
+    candidates={}
+    for pair in report['pairs']:
+        if pair['basis']!='attacks' or not pair['event_disjoint']:
+            continue
+        size=pair['group_count']
+        if size<min_attacks or size>max_cell_attacks:
+            continue
+        windows=[window(pair['reference_start'],size),window(pair['response_start'],size)]
+        if any(w is None for w in windows):
+            continue
+        patterns=[_cell_pattern(w,allow_transposition) for w in windows]
+        if patterns[0]!=patterns[1]:
+            continue
+        if len({n['midi_key'] for n in windows[0]})<2:
+            continue
+        entry=candidates.setdefault(patterns[0],{'size':size,'starts':set(),'pairs':[]})
+        entry['starts'].update(position[w[0]['id']] for w in windows)
+        entry['pairs'].append({'reference_start':pair['reference_start'],
+                               'response_start':pair['response_start'],
+                               'group_count':size,
+                               'pitch_offset_semitones':pair['pitch_offset_semitones'],
+                               'event_disjoint':True})
+    grouped=[]
+    for entry in candidates.values():
+        size=entry['size']
+        selected,overlapping=[],[]
+        last_end=-1
+        for start in sorted(entry['starts']):
+            if start>=last_end:
+                selected.append(start)
+                last_end=start+size
+            else:
+                overlapping.append(start)
+        kept,collapsed=[],[]
+        previous=None
+        for start in selected:
+            notes=run[start:start+size]
+            if previous is not None:
+                prev_notes=run[previous:previous+size]
+                if (start==previous+size and
+                        notes[0]['onset_tick']==prev_notes[-1]['release_tick']):
+                    collapsed.append(start)
+                    previous=start
+                    continue
+            kept.append(start)
+            previous=start
+        if len(kept)<2:
+            continue
+        occurrences=[]
+        first_keys=first_gates=None
+        for index,start in enumerate(kept):
+            notes=run[start:start+size]
+            if first_keys is None:
+                first_keys=[n['midi_key'] for n in notes]
+            gates=[n['release_tick']-n['onset_tick'] for n in notes]
+            if first_gates is None:
+                first_gates=gates
+            context=_context(line,notes,frames,starts,ends,lookup,arrivals)
+            collections=[]
+            for phase in (context or {}).get('phases',[]):
+                coll=phase['other_pitch_classes']
+                if coll not in collections:
+                    collections.append(coll)
+            gap=None
+            if index:
+                prev_notes=run[kept[index-1]:kept[index-1]+size]
+                intervening=run[kept[index-1]+size:start]
+                gap_ticks=notes[0]['onset_tick']-prev_notes[-1]['release_tick']
+                gap={'from_occurrence_index':index-1,'to_occurrence_index':index,
+                     'gap_ticks':gap_ticks,'intervening_note_count':len(intervening),
+                     'intervening_note_ids':[n['id'] for n in intervening],
+                     'adjacent':not intervening and gap_ticks==0}
+            record=occurrence(line,notes)
+            record.update({'run_start_index':start,'run_end_index_exclusive':start+size,
+                           'pitch_offset_semitones':notes[0]['midi_key']-first_keys[0],
+                           'attack_offsets_ticks':[n['onset_tick']-notes[0]['onset_tick'] for n in notes],
+                           'gate_durations_ticks':gates,
+                           'durations_equal_to_first':gates==first_gates,
+                           'gap_to_previous':gap,
+                           'other_pitch_class_collections':collections,
+                           'other_collection_count':context['other_collection_count'] if context else 0,
+                           'coexisting_context':context,
+                           'coexisting_context_status':'observed' if context else 'absent_no_coactive_other_parts',
+                           'section_boundaries_inside':[t for t in section_ticks
+                                                        if notes[0]['onset_tick']<t<notes[-1]['release_tick']],
+                           'function':'not_established'})
+            occurrences.append(record)
+        union_collections=[]
+        for record in occurrences:
+            for coll in record['other_pitch_class_collections']:
+                if coll not in union_collections:
+                    union_collections.append(coll)
+        grouped.append({'line':line,'run_index':run_index,'cell_attacks':size,
+                        'cell_keys':first_keys,
+                        'cell_intervals_semitones':[k-first_keys[0] for k in first_keys],
+                        'attack_offsets_ticks':occurrences[0]['attack_offsets_ticks'],
+                        'equality':'constant_transposition_attacks' if allow_transposition else 'literal_attacks',
+                        'pitch_offsets_semitones':[o['pitch_offset_semitones'] for o in occurrences],
+                        'durations_equal':all(o['durations_equal_to_first'] for o in occurrences),
+                        'durations_equal_by_attack':[all(o['gate_durations_ticks'][p]==occurrences[0]['gate_durations_ticks'][p]
+                                                          for o in occurrences) for p in range(size)],
+                        'occurrences':occurrences,'occurrence_count':len(occurrences),
+                        'gaps_between_occurrences':[o['gap_to_previous'] for o in occurrences[1:]],
+                        'span_ticks':[occurrences[0]['span_ticks'][0],occurrences[-1]['span_ticks'][1]],
+                        'other_pitch_class_collections':union_collections,
+                        'distinct_other_collection_count':len(union_collections),
+                        'overlapping_candidate_starts_excluded':overlapping,
+                        'adjacent_candidate_starts_collapsed':collapsed,
+                        'seed_maximal_pair_count':len(entry['pairs']),
+                        'seed_maximal_pairs':entry['pairs'],
+                        'function':'not_established','formal_function':'not_established'})
+    grouped.sort(key=lambda g:(g['span_ticks'][0],-g['cell_attacks'],g['span_ticks'][1]))
+    return grouped,None
+
+
+def voice_support_context(spines, frames, *, max_cell_attacks=12, section_ticks=(),
+                          nonadjacent_min_attacks=2, nonadjacent_allow_transposition=False,
+                          nonadjacent_max_pair_checks=2_000_000, nonadjacent_max_pairs=20_000):
+    """Compare stationary/ostinato spans and independent harmonic witnesses.
+
+    Adjacent exact cells (``repeated_supports``) are complemented by grouped
+    disjoint nonadjacent occurrences of the same cell
+    (``nonadjacent_repeated_supports``), each carrying its coexisting-other-parts
+    context from the same frames. Repetition establishes no formal function.
+    """
+    if nonadjacent_min_attacks<2 or nonadjacent_min_attacks>max_cell_attacks:
+        raise ValueError('Invalid nonadjacent repetition bounds')
     lookup={n['id']:n for ns in spines.values() for n in ns}
     starts=[f['span'][0] for f in frames]
     ends=[f['span'][1] for f in frames]
@@ -204,9 +375,9 @@ def voice_support_context(spines, frames, *, max_cell_attacks=12, section_ticks=
                'target_pc':a['candidate_tonic_pc'],'modes':a['tonic_modes'],
                'relation':a['relation'],'note_ids':frames[a['arrival_index']]['ids']}
               for a in cadential_arrivals(frames)]
-    fixed=[]; repeated=[]
+    fixed=[]; repeated=[]; grouped=[]; blocked=[]
     for line,events in sorted(spines.items()):
-        for run in _line_runs(events):
+        for run_index,run in enumerate(_line_runs(events)):
             for ns in stationary_runs(run):
                 x=_context(line,ns,frames,starts,ends,lookup,arrivals)
                 if not x or x['other_collection_count']<2:
@@ -228,5 +399,25 @@ def voice_support_context(spines, frames, *, max_cell_attacks=12, section_ticks=
                 x['occurrences']=[occurrence(line,ns[i:i+cell['cell_attacks']]) for i in range(0,len(ns),cell['cell_attacks'])]
                 x['section_boundaries_inside']=[t for t in section_ticks if x['span_ticks'][0]<t<x['span_ticks'][1]]
                 repeated.append(x)
+            groups,block=_nonadjacent_ostinato_groups(
+                line,run_index,run,frames,starts,ends,lookup,arrivals,section_ticks,
+                min_attacks=nonadjacent_min_attacks,max_cell_attacks=max_cell_attacks,
+                allow_transposition=nonadjacent_allow_transposition,
+                max_pair_checks=nonadjacent_max_pair_checks,max_pairs=nonadjacent_max_pairs)
+            grouped.extend(groups)
+            if block:
+                blocked.append(block)
+    grouped.sort(key=lambda g:(g['line'],g['span_ticks'][0],-g['cell_attacks'],g['span_ticks'][1]))
     return {'stationary_supports':fixed,'repeated_supports':repeated,
+            'nonadjacent_repeated_supports':grouped,
+            'nonadjacent_recurrence_scope':{
+                'min_attacks':nonadjacent_min_attacks,'max_cell_attacks':max_cell_attacks,
+                'allow_transposition':nonadjacent_allow_transposition,
+                'max_pair_checks':nonadjacent_max_pair_checks,'max_pairs':nonadjacent_max_pairs,
+                'blocked_runs':blocked,
+                'semantics':['maximal pairs only; subwindows of a maximal pair are not separate occurrences',
+                             'occurrences are pairwise disjoint in the run; consecutive occurrences are nonadjacent',
+                             'attack equality defines the cell (literal recorded pitches by default); gate durations compared separately',
+                             'single-pitch reattacks remain stationary supports, not multi-pitch ostinato cells',
+                             'repetition carries no formal function']},
             'max_cell_attacks':max_cell_attacks,'structural_priority':'not_established'}

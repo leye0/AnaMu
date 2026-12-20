@@ -191,7 +191,9 @@ def patient_network(episodes):
             'multi_partner_patient_groups':groups,'resolution_to_next_patient_edges':edges}
 
 
-def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None, section_ticks=(), end_tick=None):
+def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None, section_ticks=(), end_tick=None,
+                               nonadjacent_min_attacks=2, nonadjacent_allow_transposition=False,
+                               nonadjacent_max_pair_checks=2_000_000, nonadjacent_max_pairs=20_000):
     """Relate written pair states to existing recognized entries and arrivals.
 
     A fourth above another bass remains undecided; it cannot silently become
@@ -260,7 +262,11 @@ def score_counterpoint_context(spines, entries, arrivals=(), *, metric_at=None, 
     perfects.sort(key=lambda x:(x['arrival_tick'],x['lines']))
     modal_cadences=modal_cadence_context(spines,frames,perfects,metric_at=metric_at,section_ticks=section_ticks,end_tick=end_tick)
     tonal_frames=written_frames(spines)
-    supports=voice_support_context(spines,tonal_frames,section_ticks=section_ticks)
+    supports=voice_support_context(spines,tonal_frames,section_ticks=section_ticks,
+        nonadjacent_min_attacks=nonadjacent_min_attacks,
+        nonadjacent_allow_transposition=nonadjacent_allow_transposition,
+        nonadjacent_max_pair_checks=nonadjacent_max_pair_checks,
+        nonadjacent_max_pairs=nonadjacent_max_pairs)
     hierarchy=contrapuntal_hierarchy(spines,tonal_frames,episodes,metric_at=metric_at,
         section_ticks=section_ticks,entries=entries,voice_support=supports,modal_context=modal_cadences)
     return {'relation':'written_counterpoint_in_entry_context','frame_count':len(frames),
