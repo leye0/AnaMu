@@ -40,6 +40,19 @@ SOURCES=[
     # P2 notes into P1 declared tranches.  It is a scope counter-case,
     # never a witness of a simultaneous shell in the declared part.
     ('chord-realization-exercise','demos/chord_realization_exercise.mxl','b86db450e217b00b7d582970ff9d979abd2d3537'),
+    # Polyphonic pinned sources under declared symbols (5-6 parts,
+    # symbols scoped to P1): readable subset only.  Symbols here are
+    # major/minor and the declared P1 slices stay monophonic, so the
+    # scoped confrontation must stay empty instead of borrowing the
+    # other voices.  Most Monteverdi files abstain in the native
+    # reader (unaligned measures / open ties); only the readable
+    # six are pinned here, the rest are not repaired.
+    ('monteverdi-3-1','monteverdi/madrigal.3.1.mxl','cbfeafedc7f9a54c4b1e883729aa5fb41d4b9dd7'),
+    ('monteverdi-3-5','monteverdi/madrigal.3.5.mxl','a539662339620d5bb694539f876622bcb50e5388'),
+    ('monteverdi-3-7','monteverdi/madrigal.3.7.mxl','21ead57896834e899166cbf2d1d8ddefbeba1778'),
+    ('monteverdi-3-8','monteverdi/madrigal.3.8.mxl','b5a1881f580b9de43c3cf85de9e83c1f4a6c0630'),
+    ('monteverdi-3-15','monteverdi/madrigal.3.15.mxl','ce1be72565b75550fae4dbe132173a78f09d8406'),
+    ('monteverdi-3-16','monteverdi/madrigal.3.16.mxl','753ba4ca7233eaa15f995e49f172155e145859f8'),
     # Music21 chord-symbol demo at the same pinned revision: a wider raw
     # scan of this corpus found subtract only here, in degrees omitting the
     # required degree-alter (off the bounded grammar), and the reader
