@@ -27,7 +27,8 @@ def _block(notes, basis):
     return {'span_ticks':[notes[0]['onset_tick'],notes[0]['release_tick']],
             'note_ids':sorted(n['id'] for n in notes),'keys':keys,
             'source_layers':sorted({_layer(n) for n in notes}),'basis':basis,
-            'geometry':voicing_geometry(keys),'triad_readings':triad_readings(keys)}
+            'geometry':voicing_geometry(keys),'triad_readings':triad_readings(keys),
+            'chord_candidates':chord_candidates(keys)}
 
 
 def _register(a,b):
@@ -108,6 +109,20 @@ def _background_delta(a,b,lookup):
             'retained_note_ids':sorted(set(src['note_ids'])&set(rsp['note_ids']))}
 
 
+def _colour_function_fields(geometric_description, alternatives):
+    return {'geometric_description':geometric_description,
+            'compatible_chord_reading_alternatives':alternatives,
+            'function_status':'not_established',
+            'tonal_function_established':False,
+            'elected_fundamental_pc':None,
+            'fundamental_elected':False}
+
+
+def _block_alternative(scope, block):
+    return {'scope':scope,'keys':block['keys'],'note_ids':block['note_ids'],
+            'chord_candidates':block.get('chord_candidates', chord_candidates(block['keys']))}
+
+
 def layered_harmony(features):
     notes=[n for n in features['notes'] if n['channel']!=9 and n['release_tick'] is not None and n['release_tick']>n['onset_tick']]
     if len(notes)>MAX_NOTES:
@@ -153,7 +168,13 @@ def layered_harmony(features):
             counts['nontertiary_layer_against_background_blocks']+=1
             counts[f'nontertiary_against_background:{block["geometry"]["stacking_regime"]}']+=1
             counts['strictly_upper_nontertiary_blocks']+=all(s['register_relation']=='above' for s in slices)
-            rows.append({'kind':'nontertiary_layer_background','span_ticks':block['span_ticks'],'block':block})
+            alternatives=[_block_alternative('block',block)]
+            alternatives += [{'scope':'full_sonority_slice','span_ticks':s['span_ticks'],
+                              'full_keys':s['full_keys'],'background_keys':s['background_keys'],
+                              'chord_candidates':[r['reading'] for r in s['full_root_present_readings']]}
+                             for s in block.get('background_slices',[])]
+            rows.append({'kind':'nontertiary_layer_background','span_ticks':block['span_ticks'],'block':block,
+                         **_colour_function_fields(block['geometry'],alternatives)})
     horizon=4*features['ticks_per_quarter']
     for line,seq in sorted(layer_sequences.items()):
         for a,b in zip(seq,seq[1:]):
@@ -174,6 +195,20 @@ def layered_harmony(features):
             counts[f'constant_transitions:{regime}'] += 1
             counts[f'constant_background:{background["background_status"]}'] += 1
             counts[f'constant_background:{regime}:{background["background_status"]}'] += 1
+            alternatives=[_block_alternative('source_block',a),_block_alternative('response_block',b)]
+            for scope,side,blk in (('source_block_plus_background',background['source_background'],a),
+                                   ('response_block_plus_background',background['response_background'],b)):
+                if side['present']:
+                    union_keys=sorted(set(blk['keys'])|set(side['keys']))
+                    alternatives.append({'scope':scope,'keys':union_keys,
+                                         'block_keys':blk['keys'],'background_keys':side['keys'],
+                                         'background':side,'chord_candidates':chord_candidates(union_keys)})
+            geometric_description={'source_geometry':x,'response_geometry':y,
+                                   'common_stacking_regime':regime,
+                                   'common_adjacent_semitones':x['adjacent_semitones'],
+                                   'common_adjacent_interval_families':x['adjacent_interval_families'],
+                                   'quartal_perfect_stack':x['quartal_perfect_stack'],
+                                   'second_stack':x['second_stack'],'third_stack':x['third_stack']}
             rows.append({'kind': 'constant_layer_structure', 'span_ticks': [a['span_ticks'][0], b['span_ticks'][1]],
                          'line': line, 'registered_shift_semitones': delta, 'silence_ticks': gap,
                          'stacking_regime': regime,
@@ -181,7 +216,8 @@ def layered_harmony(features):
                          'background_status': background['background_status'],
                          'background': background,
                          'total_sonority_constant': False,
-                         'source_block': a, 'response_block': b})
+                         'source_block': a, 'response_block': b,
+                         **_colour_function_fields(geometric_description,alternatives)})
     triadic=sorted((b for b in blocks.values() if b['triad_readings']),key=lambda b:b['span_ticks'])
     checked=0
     for i,a in enumerate(triadic):

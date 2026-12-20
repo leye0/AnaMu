@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
-from .modal_bass_context import modal_bass_context
+from .modal_bass_context import modal_bass_context, confront_bass_cadence
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -84,7 +84,7 @@ from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
-from .bass_support_relations import persistent_bass_support
+from .bass_support_relations import persistent_bass_support, persistent_interior_support
 from .phrase_relations import phrase_windows
 from .cell_sequences import sequence_observations
 from .motif_sequence_paths import sequence_context, summarize_sequences
@@ -570,7 +570,8 @@ def tonal_context(features):
                     "no formal boundary, juxtaposition verdict, installed key or modulation established"]))
     # Keep modal bass evidence separate from tonal arrivals and collection-only regions.
     notes = {n["id"]:n for n in features["notes"]}
-    for row in modal_bass_context(pitched_segments(features), notes, features["ticks_per_quarter"]):
+    segments = pitched_segments(features)
+    for row in modal_bass_context(segments, notes, features["ticks_per_quarter"]):
         result.append(finding("tonal_context", "modal_bass_context", ["harmony.modal_bass_center"],
             {k:v for k,v in row.items() if k!="candidates"}, row["span_ticks"],
             candidates=row["candidates"],
@@ -580,6 +581,24 @@ def tonal_context(features):
                     "attack counts and clipped note ticks distinct; no acoustic sustain through gaps",
                     "compatible rotation is conditional on bass as center; same collection has other centers",
                     "no established modal center, function, cadence, historical mode or style"]))
+    # Same recurring-bass span: keep the strict cadential shapes and the
+    # adjacent dominant edges concurrent with the bass-conditioned rotations.
+    # Temporal overlap (plus the single arrival frame starting at the span
+    # end) and shared note identities link them; neither reading refutes
+    # the other, and interior supports are not extended to.
+    for row in confront_bass_cadence(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "modal_bass_cadential_confrontation",
+            ["harmony.modal_bass_center", "harmony.cadential_arrival_shape"],
+            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates")},
+            row["span_ticks"],
+            candidates=[{"modal_candidates": row["modal_candidates"],
+                         "cadential_candidates": row["cadential_candidates"],
+                         "dominant_edge_candidates": row["dominant_edge_candidates"]}],
+            limits=["strict cadential shapes reuse cadential_arrivals unchanged; adjacent dominant edges reuse dominant_relation and are not cadence shapes",
+                    "an arrival frame starting exactly at the span end is at_span_end, not closure of the span; interior arrivals are not promoted",
+                    "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
+                    "absence of a cadential candidate does not refute modal compatibility, and vice versa",
+                    "no established modal center, tonal center, function or phrase closure; cadential candidates remain conditional shapes"]))
     return result
 
 
@@ -680,6 +699,11 @@ def contrapuntal_context(features):
                 relation, relation["span_ticks"], candidates=[relation],
                 limits=["actual bass voice", "pedal harmonic function", "tonal center",
                     "acoustic sustain", "structural hierarchy"]))
+        for relation in persistent_interior_support(segment, notes):
+            result.append(finding("contrapuntal_context", "persistent_interior_support", ["harmony.persistent_bass_support"],
+                relation, relation["span_ticks"], candidates=[relation],
+                limits=["actual inner voice", "pedal harmonic function", "tonal center",
+                    "acoustic sustain or CC64 rendering", "structural hierarchy"]))
     source_lines, excluded = monophonic_source_lines(features)
     note_count = sum(len(ns) for ns in source_lines.values())
     if 2 <= len(source_lines) <= 32 and note_count <= 4096:
@@ -1609,11 +1633,17 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'independent triadic blocks require disjoint source partitions and overlapping gates; no polychord or bitonality verdict',
         'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters',
         'nontertiary layer against background: co-gated block of at least three distinct keys whose stacking family is not a triad reading, confronted with its active background slices (background keys and bass included); no triad reading is required of the layer, no function or polytonality verdict follows, and union chord readings remain separate candidates',
-        'constant_layer_structure background is the pooled background of each block gate; held means the same registered bass, changed a different one, and absent stays explicit with no invented bass; the total sonority is never declared constant']
+        'constant_layer_structure background is the pooled background of each block gate; held means the same registered bass, changed a different one, and absent stays explicit with no invented bass; the total sonority is never declared constant',
+        'colour/function separation is structured, not prose only: constant_layer_structure and nontertiary_layer_background relations carry geometric_description (preserved stacking_regime/geometry/adjacent intervals), compatible_chord_reading_alternatives (unelected chord_candidates by scope: block, source_block, response_block, block_plus_background or full_sonority_slice), function_status=not_established, tonal_function_established=false and fundamental_elected=false with elected_fundamental_pc=null; a quartal geometry and a compatible chord candidate (for example a minor7 without fifth) coexist in those fields without electing a root or a tonal function, and no artificial contradiction is inferred between them',
+        'existing kinds constant_layer_structure/nontertiary_layer_background/triad_layer_background/independent_triad_overlap and concepts harmony.constant_layer_structure (constant only) / harmony.layered_triad_context (other layered relations) are unchanged; the new fields are additive structured alternatives on the constant and hybrid relations']
     result.append(finding('jazz_voicing_context','layered_harmony_scope',[],
         {k:v for k,v in layered.items() if k!='relations'},[0,features['end_tick']],limits=layer_limits))
     for row in layered['relations']:
-        concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
+        layer_concepts = {'constant_layer_structure':'harmony.constant_layer_structure',
+                          'nontertiary_layer_background':'harmony.layered_triad_context',
+                          'triad_layer_background':'harmony.layered_triad_context',
+                          'independent_triad_overlap':'harmony.layered_triad_context'}
+        concepts = [layer_concepts.get(row['kind'],'harmony.layered_triad_context')]
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
     composite=midi_composite_harmony(features)
     result.append(finding('jazz_voicing_context','composite_harmony_profile',

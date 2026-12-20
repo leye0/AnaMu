@@ -84,6 +84,63 @@ def repeated_cells(notes, min_attacks=2, max_attacks=12):
                                          for k,n in enumerate(notes[i:j]))}
 
 
+def _phase_summary(index, phase):
+    return {'phase_index': index, 'span_ticks': phase['span_ticks'],
+            'support_note_id': phase['support_note_id'], 'support_pc': phase.get('support_pc'),
+            'harmonic_classification': phase.get('harmonic_classification'),
+            'support_pc_member': phase.get('support_pc_member'),
+            'other_note_ids': phase['other_note_ids'],
+            'other_pitch_classes': phase['other_pitch_classes'],
+            'other_harmonic_readings': phase['other_harmonic_readings'],
+            'interval_classes_from_support': phase['interval_classes_from_support']}
+
+
+def _harmonic_transitions(phases):
+    """Ordered adjacent-phase changes; unclassified is a state, not a reading."""
+    transitions = []
+    for index in range(1, len(phases)):
+        before, after = phases[index - 1], phases[index]
+        tick = after['span_ticks'][0]
+        collection_changed = before['other_pitch_classes'] != after['other_pitch_classes']
+
+        def reading_key(phase):
+            return tuple(sorted((h['root_pc'], h['quality'], h['support_pc_member'])
+                                for h in phase['other_harmonic_readings']))
+
+        reading_changed = reading_key(before) != reading_key(after)
+        covering = after.get('arrival_candidates_covering_phase') or []
+        at_tick = [a for a in covering if a['tick'] == tick]
+        if collection_changed:
+            kind = 'collection_change'
+        elif reading_changed:
+            kind = 'reading_change_at_constant_collection'
+        elif (before['support_note_id'] != after['support_note_id'] or
+              before['interval_classes_from_support'] != after['interval_classes_from_support']):
+            kind = 'support_or_interval_change_at_constant_collection'
+        else:
+            kind = 'unchanged_harmonic_reading'
+        kinds = [kind]
+        if at_tick:
+            kinds.append('arrival_candidate_at_tick')
+        elif covering:
+            kinds.append('arrival_candidate_covering_phase')
+        transitions.append({'tick': tick, 'from_phase_index': index - 1, 'to_phase_index': index,
+                            'kind': kind, 'kinds': kinds,
+                            'collection_changed': collection_changed, 'reading_changed': reading_changed,
+                            'harmonic_classification_changed':
+                                before.get('harmonic_classification') != after.get('harmonic_classification'),
+                            'support_pc_member_changed':
+                                before.get('support_pc_member') != after.get('support_pc_member'),
+                            'support_note_changed': before['support_note_id'] != after['support_note_id'],
+                            'interval_classes_changed':
+                                before['interval_classes_from_support'] != after['interval_classes_from_support'],
+                            'arrival_candidates_at_tick': at_tick,
+                            'arrival_candidates_covering_phase': covering,
+                            'before': _phase_summary(index - 1, before),
+                            'after': _phase_summary(index, after)})
+    return transitions
+
+
 def _context(line, notes, frames, starts, ends, lookup, arrivals):
     lo,hi=notes[0]['onset_tick'],notes[-1]['release_tick']
     ids={n['id'] for n in notes}
@@ -110,8 +167,14 @@ def _context(line, notes, frames, starts, ends, lookup, arrivals):
             if quality=='seventh':
                 other_readings.append({'root_pc':root,'quality':'dominant_seventh',
                                        'support_pc_member':key%12 in pcs})
+        member_states = sorted({h['support_pc_member'] for h in other_readings})
         phases.append({'span_ticks':[max(lo,f['span'][0]),min(hi,f['span'][1])],
-                       'support_note_id':n['id'],'register_role':rank,
+                       'phase_index':len(phases),
+                       'support_note_id':n['id'],'support_pc':key%12,
+                       'register_role':rank,
+                       'harmonic_classification':'classified' if other_readings else 'unclassified',
+                       'support_pc_member':member_states[0] if len(member_states)==1 else None,
+                       'support_pc_member_states':member_states,
                        'other_note_ids':[uid for uid in f['ids'] if uid!=n['id']],
                        'other_pitch_classes':sorted(pcs),'other_harmonic_readings':other_readings,
                        'interval_classes_from_support':sorted({(k-key)%12 for k in others})})
@@ -121,10 +184,15 @@ def _context(line, notes, frames, starts, ends, lookup, arrivals):
     for p in phases:
         role_ticks[p['register_role']]+=p['span_ticks'][1]-p['span_ticks'][0]
     local=[a for a in arrivals if lo<=a['tick']<hi]
+    for phase in phases:
+        phase['arrival_candidates_covering_phase']=[a for a in local
+            if phase['span_ticks'][0]<=a['tick']<phase['span_ticks'][1]]
+    transitions=_harmonic_transitions(phases)
     return {'span_ticks':[lo,hi],'line':line,'note_ids':[n['id'] for n in notes],
             'register_role_ticks':dict(role_ticks),'coactive_ticks':sum(role_ticks.values()),
             'other_collection_count':len({tuple(p['other_pitch_classes']) for p in phases}),
-            'phases':phases,'arrival_candidates':local,'function':'not_established'}
+            'phases':phases,'harmonic_transitions':transitions,
+            'arrival_candidates':local,'function':'not_established'}
 
 
 def voice_support_context(spines, frames, *, max_cell_attacks=12, section_ticks=()):

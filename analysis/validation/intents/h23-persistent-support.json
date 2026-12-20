@@ -1,0 +1,66 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "hr214-bass-key38-span0",
+      "kind": "persistent_support",
+      "span_ticks": [0, 1838],
+      "expect": "require",
+      "match": {
+        "support_midi_key": 38,
+        "support_type": "one_key_event",
+        "register_role": "bass"
+      }
+    },
+    {
+      "id": "hr214-interior-key62-span0",
+      "kind": "persistent_support",
+      "span_ticks": [0, 1819],
+      "expect": "require",
+      "match": {
+        "support_midi_key": 62,
+        "support_type": "one_key_event",
+        "register_role": "inner",
+        "source_track": 0,
+        "source_channel": 0
+      }
+    },
+    {
+      "id": "hr214-discordant-key-span0",
+      "kind": "persistent_support",
+      "span_ticks": [0, 1838],
+      "expect": "require",
+      "match": {
+        "support_midi_key": 39
+      }
+    },
+    {
+      "id": "hr214-discordant-type-span0",
+      "kind": "persistent_support",
+      "span_ticks": [0, 1838],
+      "expect": "require",
+      "match": {
+        "support_midi_key": 38,
+        "support_type": "contiguous_reattacks"
+      }
+    },
+    {
+      "id": "hr214-avoid-interior72-span0",
+      "kind": "persistent_support",
+      "span_ticks": [0, 1819],
+      "expect": "avoid",
+      "match": {
+        "support_midi_key": 72
+      }
+    },
+    {
+      "id": "hr214-avoid-absent-key-span0",
+      "kind": "persistent_support",
+      "span_ticks": [0, 1819],
+      "expect": "avoid",
+      "match": {
+        "support_midi_key": 99
+      }
+    }
+  ]
+}
