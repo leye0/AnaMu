@@ -14,8 +14,8 @@ from anamu.sonority.qualities import SPECS, Quality
 # remain possible, and historical triad shells include it. For diminished
 # sevenths the diminished fifth (the SPECS fifth) belongs to the required
 # historical shell, as in half_diminished7, so the bare SPECS shell without
-# interval 6 is not read as dim7 here. The SPECS diminished triad (dim) has
-# no historical entry yet; it is not added by this alignment step.
+# interval 6 is not read as dim7 here. The diminished triad entry below
+# matches the SPECS dim shell/fifth directly.
 _dim7_spec = SPECS[Quality.DIM7]
 _augmented_spec = SPECS[Quality.AUG]
 QUALITIES = {
@@ -30,6 +30,7 @@ QUALITIES = {
     'minor_triad': ((0,3),7,()),
     'dim7': (tuple(sorted((set(_dim7_spec.shell)-{0})|{_dim7_spec.fifth})),_dim7_spec.fifth,_dim7_spec.extensions),
     'augmented_triad': (_augmented_spec.shell,_augmented_spec.fifth,_augmented_spec.extensions),
+    'diminished_triad': ((0,3),6,()),
 }
 SCALES = {
     'ionian': TONAL_SCALE_VARIANTS['major'], 'dorian': (0,2,3,5,7,9,10),

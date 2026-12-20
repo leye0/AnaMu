@@ -5,7 +5,7 @@ Coattack candidates are not chord segmentation or harmonic-function verdicts.
 from collections import defaultdict
 from .jazz_voicings import chord_candidates
 
-PREPARATIONS = {'minor7', 'half_diminished7'}
+PREPARATIONS = {'minor7', 'half_diminished7', 'minor_triad', 'diminished_triad'}
 DESTINATIONS = {'major_triad', 'minor_triad', 'major7', 'minor7',
                 'major6', 'minor6', 'minor_major7'}
 MAX_ANCHORS = 4096
