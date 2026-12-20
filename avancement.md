@@ -22,7 +22,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 07 | Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) | En cours | **80 %** | agent 07 | Brief hérité **H07** ; `src/anamu/sixfour/` + 53 tests unitaires verts localement ; parcours `python -m anamu.sixfour` (10 cas). Voir détail ci-dessous. Blocage : corpus/moteur historique absents du workspace. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif (brief livré : **mineur naturel, harmonique, mélodique et inflexions de degrés**) | En cours | **80 %** | agent 08 | Socle C08 API livré sur `main` (précédent) ; **H08** livré ce tour : `src/anamu/minor/` + 64 tests verts — voir détail ci-dessous. |
-| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`analysis/anamu/tonal/borrowing.py`, 35 tests) + surface publique `anamu.tonal` complétée (`EXCHANGE_SOURCES`, `PARALLEL_MODES`, docstring d'emprunt) + parcours d'exemple `--borrowings` livré (`analysis/anamu/tonal/example.py`, 13 tests dont mode emprunts) ; reste confrontation partition. |
+| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`analysis/anamu/tonal/borrowing.py`, 35 tests) + surface publique `anamu.tonal` complétée (`EXCHANGE_SOURCES`, `PARALLEL_MODES`, docstring d'emprunt) + parcours d'exemple `--borrowings` livré (`analysis/anamu/tonal/example.py`, 13 tests dont mode emprunts) ; confrontation partition exécutée sur HR-211 (voir détail : `iv` retrouvé sur le Fm exactement extrait, 4 G7 incomplets non résolus) — artefact `docs/preuves/confrontation_emprunts_partition.json`. |
 | 10 | Septièmes diminuées, symétrie, note commune et réinterprétation (brief hérité **H10**) | Terminé | **80 %** | agent 10 | Voir détail ci-dessous ; `src/anamu/diminished/` + 73 tests unitaires verts (suite complète 625 verts), `ruff` propre, `python -m anamu.diminished [--json]` ; L1–L7 livrés : quatre lectures symétriques, graphies réelles, note commune/passage, **résolutions différées vers V**, réinterprétation enharmonique, **réalisation SATB** `vii°7→I/i` via `harmony.voices` sans violation dure, équivalence `sonority.symmetric_readings` vérifiée. Reste : confrontation sur MIDI/parts du répertoire (corpus absent de ce worktree), ambiguïté Ger+6 enharmonique, changements de registre. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
@@ -572,8 +572,17 @@ sans doublon ; docstring d'entrée listant `analyze_borrowings`,
   et export complet dans la surface publique — export complété (`EXCHANGE_SOURCES`,
   `PARALLEL_MODES` dans `tonal.__all__`, docstring d'emprunt) ; parcours d'exemple
   livré (voir détail ci-dessous).
-- Confrontation « avec partition » : bloquée sur l'absence du moteur historique
-  (voir limite déclarée ci-dessous).
+- Confrontation « avec partition » exécutée (bornée) : partition MusicXML
+  HR-211 (`partition-une-note-change-iv-majeur-mineur.musicxml`) lue par le
+  lecteur consolidé `witness_musicxml`, événements passés par `import_legacy`
+  puis le pont `document_to_tonal_chords`, centre do majeur déclaré :
+  12 accords extraits exactement, `Fm` de la mesure 15 retrouvé `iv`
+  borrowing `supported` comme sur les symboles ; les 4 attaques `G7`
+  incomplètes ({5,7,11}, sans correspondance exacte) restent non résolues
+  dans l'artefact, sans emprunt fabriqué. Artefact versionné :
+  `docs/preuves/confrontation_emprunts_partition.json`, rejeu vérifié par
+  le test de cohérence `test_confrontation_partition_emprunts_artefact_coherent`
+  (`analysis/tests/test_tonal_borrowing.py`).
 - Parcours d'exemple exécutable livré : `python -m anamu.tonal --borrowings`
   (`analysis/anamu/tonal/example.py`, mode bâti sur `BorrowingReport.lines()/
   summary()/as_dict()` sans classification ajoutée ; parcours par défaut
@@ -587,12 +596,14 @@ sans doublon ; docstring d'entrée listant `analyze_borrowings`,
 
 ### Limites déclarées (H09)
 
-- **« avec partition »** : non exécuté dans ce tour — le module travaille sur
-  données symboliques (symboles d'accords / chiffres romains) ; la confrontation
-  aux partitions notées (lecteur MIDI/MusicXML du moteur historique) reste à
-  faire dès que le moteur est importé (blocage documenté C09 : moteur absent du
-  dépôt). Les statuts `supported` signifient « soutenu par le contexte
-  symbolique », pas « vérifié sur partition ».
+- **« avec partition »** : exécutée de façon bornée sur la seule partition
+  HR-211 ci-dessus (artefact `docs/preuves/confrontation_emprunts_partition.json`) :
+  le statut « vérifié sur partition » ne vaut que pour les accords
+  effectivement extraits exactement de ce fichier (12 sur 16 attaques ;
+  les 4 `G7` incomplets {5,7,11} sont non résolus, sans lecture fabriquée).
+  Hors ce fichier, les statuts `supported` restent « soutenus par le
+  contexte symbolique » et les partitions non confrontées restent
+  `UNKNOWN`.
 - Frontière H08/H09 : un accord expliqué par une variante du mineur (ex. `IV`
   majeur par le mineur mélodique) est traité comme **diatonique d'une variante**,
   pas comme emprunt ; les deux lectures restent conciliables par la note de
