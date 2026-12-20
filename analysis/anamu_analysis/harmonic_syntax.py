@@ -4,7 +4,7 @@ The small operational vocabulary is not a transcription of Beaudet's catalogue.
 Observation and structural substitution evidence remain separate.
 """
 from collections import defaultdict
-from .functional_units import clear
+from .functional_units import CYCLE, clear
 from .tonal_relations import dominant_roots
 
 FORMULAS = {
@@ -169,6 +169,70 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
                    'tonal_sequence_type_and_modulation':'not_established'}
 
 
+def interpolated_sequence_relations(units, sequences):
+    """Cross functional units with sequence candidates, preserving both verbatim.
+
+    A relation is emitted only when the whole sequence lies strictly inside
+    one functional-unit candidate and the anchors immediately framing it
+    inside that unit carry observed degrees that are neighbours in the
+    fifth cycle. No sequence type or modulation is established.
+    """
+    for unit in units['relations']:
+        if unit.get('kind')!='functional_unit_candidate':
+            continue
+        rows=unit.get('rows') or []
+        slots=unit.get('structural_slot_options') or []
+        if len(rows)!=len(slots) or not rows:
+            continue
+        positions={}
+        for pos,row in enumerate(rows):
+            a=row['anchor']
+            positions.setdefault((a.get('tick'),a.get('attack_group_index')),pos)
+        unit_span=unit.get('span_ticks') or [rows[0]['anchor'].get('tick'),rows[-1]['anchor'].get('tick')]
+        for seq in sequences:
+            span=seq.get('span_ticks') or []
+            if len(span)!=2 or span[0]<unit_span[0] or span[1]>unit_span[1]:
+                continue
+            flat=[ev for block in seq.get('blocks') or [] for ev in block]
+            if len(flat)<4:
+                continue
+            first=flat[0]
+            pos=positions.get((first.get('tick'),first.get('attack_group_index')))
+            if pos is None or pos+len(flat)>=len(rows):
+                continue
+            if any((rows[pos+k]['anchor'].get('tick'),rows[pos+k]['anchor'].get('attack_group_index'))
+                   !=(ev.get('tick'),ev.get('attack_group_index')) for k,ev in enumerate(flat)):
+                continue
+            seq_start=rows[pos]['anchor_index']
+            seq_end=rows[pos+len(flat)-1]['anchor_index']
+            if not (unit['start_index']<seq_start and seq_end<unit['end_index']):
+                continue
+            left_degrees=list(slots[pos-1]['observed_degree_options'])
+            right_degrees=list(slots[pos+len(flat)]['observed_degree_options'])
+            pairs=[[a,b] for a in left_degrees for b in right_degrees if CYCLE.get(a)==b]
+            if not pairs:
+                continue
+            principal=unit.get('principal_dominant_index')
+            yield {'kind':'interpolated_sequence_candidate','beaudet_interpolation_type':2,
+                   'unit_indices':[unit['start_index'],unit['end_index']],
+                   'unit_tonic_pc':unit.get('tonic_pc'),'unit_mode':unit.get('mode'),
+                   'unit_terminal':unit.get('terminal'),
+                   'span_ticks':list(span),'sequence_anchor_indices':[seq_start,seq_end],
+                   'framing_anchors':{
+                       'left_anchor_index':rows[pos-1]['anchor_index'],
+                       'left_observed_degrees':left_degrees,
+                       'left_anchor':rows[pos-1]['anchor'],
+                       'right_anchor_index':rows[pos+len(flat)]['anchor_index'],
+                       'right_observed_degrees':right_degrees,
+                       'right_anchor':rows[pos+len(flat)]['anchor'],
+                       'cycle_neighbor_pairs':pairs},
+                   'principal_dominant_index':principal,
+                   'includes_principal_dominant':principal is not None and seq_start<=principal<=seq_end,
+                   'sequence':seq,
+                   'tonal_sequence_type_and_modulation':'not_established',
+                   'catalogue_identity':'not_established'}
+
+
 def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4):
     if ppq<=0 or max_gap_quarters<=0:
         raise ValueError('Positive PPQ and horizon required')
@@ -178,10 +242,17 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4):
     if len(formulas)>MAX_OCCURRENCES:
         return {'status':'blocked_formula_budget','anchor_count':len(anchors),'relations':[]}
     relations=list(formulas)
+    sequences=[]
     for group in (formula_recurrences(formulas),sequence_candidates(anchors,ppq,max_gap_quarters)):
         for r in group:
             relations.append(r)
+            if r['kind']=='multi_sonority_sequence_candidate':
+                sequences.append(r)
             if len(relations)>MAX_OCCURRENCES:
                 return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
+    for r in interpolated_sequence_relations(units,sequences):
+        relations.append(r)
+        if len(relations)>MAX_OCCURRENCES:
+            return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
     return {'status':'observed','anchor_count':len(anchors),'formula_count':len(formulas),
             'max_gap_quarters':max_gap_quarters,'relations':relations}
