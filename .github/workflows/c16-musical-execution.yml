@@ -1,0 +1,20 @@
+name: AnaMu - C16 imitative voice musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c16-*']
+    paths: ['.github/workflows/c16-musical-execution.yml','analysis/validation/c16_native.py','analysis/anamu_analysis/imitative_voice_context.py','analysis/anamu_analysis/score_entries.py','analysis/anamu_analysis/score_motifs.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c16_native.py

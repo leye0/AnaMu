@@ -1,0 +1,20 @@
+name: AnaMu - C19 companion musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c19-*']
+    paths: ['.github/workflows/c19-musical-execution.yml','analysis/validation/c19_native.py','analysis/anamu_analysis/companion_extent.py','analysis/anamu_analysis/score_entries.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c19_native.py
