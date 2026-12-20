@@ -7,15 +7,20 @@ pratique courante ; dures et conventionnelles restent séparées :
 
 - **violations** (dures) : quintes/octaves parallèles, sensible non résolue
   vers la tonique dans V -> I (voix aiguës), croisement de voix, notes
-  caractéristiques de la sixte augmentée (b6, #4) non résolues sur 5 ;
+  caractéristiques de la sixte augmentée (b6, #4) non résolues sur 5,
+  suspensions 6-5 / 4-3 de l'accord d'attente I6/4 -> V non résolues par pas
+  descendant ;
 - **avertissements** (conventions) : doublure de la sensible, napolitaine dont
   la tierce n'est pas doublée, résolution de b2 hors du duo classique
   (3e diminuée vers la sensible, ou demi-ton chromatique vers 2), italienne
   dont 1̂ n'est pas la note doublée.
 
 Limites déclarées : pas de registre instrumental (C05), pas de rythme ni de
-dissonance non harmonique (appoggiatures hors périmètre), énumération bornée
-(`limit`) et déterministe.
+dissonance non harmonique hors la double suspension 6-5/4-3 de l'accord
+d'attente (appoggiatures hors périmètre), énumération bornée (`limit`) et
+déterministe. La suspension est **préparée** par construction : sur I6/4 les
+tons porteurs (sixte et quarte au-dessus de la basse) sont des tons de l'accord
+d'attente ; seule leur résolution descendante par pas est contrôlée ici.
 """
 
 from __future__ import annotations
@@ -267,6 +272,33 @@ def check_voice_leading(
                 continue
             if pc(vb) not in (leading, second_degree):
                 warnings.append(f"b2 napolitaine résolue hors sensible/2e en {name}")
+
+    # accord d'attente -> dominante : double suspension 6-5 / 4-3.
+    # Sur I6/4, la sixte (tierce de l'accord d'attente) et la quarte (sa
+    # fondamentale) sont des notes etrangeres a la dominante, au-dessus de la
+    # basse 5 : elles doivent descendre par pas (1 ou 2 demi-tons) vers la
+    # quinte (degre 2) ou la tierce (sensible) de V. La basse (5e degre,
+    # commune tenue) est exclue. Toute autre conduite de ces voix est une
+    # suspension non resolue : violation dure.
+    if is_cadential_64(roman_a) and describes_dominant(roman_b):
+        chord_a = realize(roman_a, key)
+        sixte = chord_a.pcs[1]  # tierce de I6/4 : 6 au-dessus de la basse 5
+        quarte = chord_a.pcs[0]  # fondamentale de I6/4 : 4 au-dessus de la basse 5
+        cible_sixte = key.degree_pc(2)
+        cible_quarte = _leading_tone_pc(key)
+        for name, va, vb in (
+            ("soprano", a.soprano, b.soprano),
+            ("alto", a.alto, b.alto),
+            ("tenor", a.tenor, b.tenor),
+        ):
+            if pc(va) == sixte and not (0 < va - vb <= 2 and pc(vb) == cible_sixte):
+                violations.append(
+                    f"suspension 6-5 non résolue par pas descendant en {name} ({va}->{vb})"
+                )
+            if pc(va) == quarte and not (0 < va - vb <= 2 and pc(vb) == cible_quarte):
+                violations.append(
+                    f"suspension 4-3 non résolue par pas descendant en {name} ({va}->{vb})"
+                )
 
     # sixte augmentee : resolution caracteristique b6 -> 5 et #4 -> 5 (octave)
     if roman_a.is_augmented_sixth and (
