@@ -2,7 +2,8 @@
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from .jazz_voicings import QUALITIES, SCALES, chord_candidates, tension_classification
-from .contrapuntal_relations import grid_position
+from .contrapuntal_relations import grid_position, stepwise_ornament_role
+from .voice_leading import step
 
 MAX_NOTES = 4096
 MAX_PARTITION_WORK = 1000000
@@ -60,9 +61,33 @@ def _readings(keys):
     return out
 
 
-def _describe(reading, keys, melody, metric_grid=None):
+def _describe(reading, keys, melody, metric_grid=None, source_line=None, window_span_ticks=None):
     root = reading['root_pc']
     pcs = {k%12 for k in keys}
+    # Full source-line partition (chantier 18): prev/next are the really
+    # adjacent notes of the target's own partition, which may lie outside
+    # the slice group `melody`.  Callers that pass only a window (no
+    # source_line/window span) keep that window as their partition: the
+    # defaults preserve the historical behaviour for such callers.
+    source = list(source_line) if source_line is not None else list(melody)
+    source_index = {n['id']: i for i, n in enumerate(source)}
+    window_ids = {n['id'] for n in melody}
+
+    def in_same_window(m):
+        if window_span_ticks is None:
+            return m['id'] in window_ids
+        release = m.get('release_tick')
+        return m['onset_tick'] < window_span_ticks[1] and (release is None or release > window_span_ticks[0])
+
+    def bound_role(m):
+        m_rel = (m['midi_key']-root)%12
+        if m_rel not in reading['core_intervals']:
+            return 'non_core', False
+        return ('core_member' if (m['midi_key']%12) in pcs else 'completes_missing_core'), True
+
+    core_member_positions = [i for i, m in enumerate(source)
+                             if in_same_window(m) and bound_role(m)[0] == 'core_member']
+
     roles = []
     for idx, n in enumerate(melody):
         pc = n['midi_key']%12
@@ -79,14 +104,57 @@ def _describe(reading, keys, melody, metric_grid=None):
             # keeps its historical vocabulary for core/extension/outside.
             tension = tension_classification(rel, reading['quality'], reading['compatible_scales'])
             role = 'modeled_extension' if tension['declared_extension_available'] else 'outside_declared_chord_model'
+        # Local source-line context (chantier 18): prev/next are the notes
+        # really adjacent to this target in its own partition (`source`),
+        # explicit None at the head/end of that partition; approach and
+        # departure are their semitone moves.  A bound is in the same
+        # window when its gate overlaps the background frame span (or, for
+        # window-only callers, when it belongs to the passed window), and
+        # in the core when its relative pc is a core interval of this
+        # reading (core_member or completes_missing_core).  Encoded metric
+        # position comes only from grid_position on the declared
+        # time_signature_events: on_encoded_* are null without a signature,
+        # never a perceived accent.  Resolution is attested only by the
+        # next core_member note in the same window, scanned forward in the
+        # partition; otherwise resolution_within_window is explicitly
+        # False.  Candidate roles reuse stepwise_ornament_role for
+        # passing/neighbor (both bounds in-window core intervals of this
+        # reading) and add only the leap-then-inverse-step geometry as an
+        # appoggiatura candidate; no style verdict is stated.
+        src_pos = source_index.get(n['id'])
+        prev_src = source[src_pos-1] if src_pos else None
+        next_src = source[src_pos+1] if src_pos is not None and src_pos+1 < len(source) else None
+        approach = n['midi_key']-prev_src['midi_key'] if prev_src is not None else None
+        departure = next_src['midi_key']-n['midi_key'] if next_src is not None else None
+        prev_in_window = in_same_window(prev_src) if prev_src is not None else None
+        next_in_window = in_same_window(next_src) if next_src is not None else None
+        prev_in_core = bound_role(prev_src)[1] if prev_src is not None else None
+        next_in_core = bound_role(next_src)[1] if next_src is not None else None
+        stepwise_role = (stepwise_ornament_role(approach, departure,
+                                                prev_src['midi_key'] == next_src['midi_key'])
+                         if prev_src is not None and next_src is not None else None)
+        local_encoded = grid_position(n['onset_tick'], *metric_grid) if metric_grid is not None else None
+        resolution_note_id = None
+        candidate_role = None
+        if tension is not None:
+            if src_pos is not None:
+                j = bisect_right(core_member_positions, src_pos)
+                if j < len(core_member_positions):
+                    resolution_note_id = source[core_member_positions[j]]['id']
+            if prev_src is not None and next_src is not None:
+                if stepwise_role in ('passing', 'neighbor') and prev_in_window and next_in_window \
+                        and prev_in_core and next_in_core:
+                    candidate_role = stepwise_role
+                elif abs(approach) > 2 and step(departure) and approach*departure < 0 \
+                        and next_in_window and next_in_core:
+                    candidate_role = 'appoggiatura'
         # Encoded context for extension/tension targets (chantier 16):
         # metric_position is the declared-grid position only; unknown stays
         # explicit when the grid is absent.  next_in_source_line is the
-        # following note of the same source line (melody order), with its
-        # motion in semitones, tick gap from this note's release, and its
-        # membership to this reading's core.  Absence of a following note
-        # in the line/window stays explicit.  Neither field states a
-        # perceived accent nor a required resolution.
+        # following note within the passed slice/window group (historical
+        # chantier-16 semantics, preserved), distinct from the partition
+        # adjacency above.  Neither field states a perceived accent nor a
+        # required resolution.
         row = {'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
                       'release_tick':n['release_tick'],'relative_pc':rel,'role':role,'pitch_class_in_background':pc in pcs,
                       'bass_relation':('below_background' if n['midi_key']<min(keys) else
@@ -100,11 +168,23 @@ def _describe(reading, keys, melody, metric_grid=None):
                       'encoded_metric_position':None,
                       'encoded_metric_status':None,
                       'next_in_source_line':None,
-                      'observed_context_status':None}
+                      'observed_context_status':None,
+                      'previous_in_source_line_note_id':prev_src['id'] if prev_src is not None else None,
+                      'next_in_source_line_note_id':next_src['id'] if next_src is not None else None,
+                      'approach_move_semitones':approach,
+                      'departure_move_semitones':departure,
+                      'previous_in_same_window':prev_in_window,
+                      'next_in_same_window':next_in_window,
+                      'previous_in_core_intervals':prev_in_core,
+                      'next_in_core_intervals':next_in_core,
+                      'on_encoded_beat':local_encoded['on_encoded_beat'] if local_encoded is not None else None,
+                      'on_encoded_measure_start':local_encoded['on_encoded_measure_start'] if local_encoded is not None else None,
+                      'resolution_within_window':resolution_note_id is not None,
+                      'resolution_note_id':resolution_note_id,
+                      'local_candidate_role':candidate_role,
+                      'stepwise_ornament_role':stepwise_role}
         if tension is not None:
-            if metric_grid is not None:
-                ticks_per_quarter, signatures = metric_grid
-                row['encoded_metric_position'] = grid_position(n['onset_tick'], ticks_per_quarter, signatures)
+            row['encoded_metric_position'] = local_encoded
             row['encoded_metric_status'] = ('observed' if row['encoded_metric_position'] is not None
                                             else 'unknown_no_declared_grid')
             nxt = melody[idx+1] if idx+1 < len(melody) else None
@@ -140,7 +220,11 @@ def _describe(reading, keys, melody, metric_grid=None):
             'no_following_note_note_ids':[r['note_id'] for r in non_core if (r['observed_context_status'] or '').endswith('no_following_note_in_window')],
             'available_tensions':[r['note_id'] for r in non_core if r['declared_extension_available']],
             'covered_not_available_note_ids':[r['note_id'] for r in non_core
-                                              if r['collection_covered'] and not r['declared_extension_available']]}
+                                              if r['collection_covered'] and not r['declared_extension_available']],
+            'passing_candidate_note_ids':[r['note_id'] for r in non_core if r['local_candidate_role']=='passing'],
+            'neighbor_candidate_note_ids':[r['note_id'] for r in non_core if r['local_candidate_role']=='neighbor'],
+            'appoggiatura_candidate_note_ids':[r['note_id'] for r in non_core if r['local_candidate_role']=='appoggiatura'],
+            'resolution_within_window_note_ids':[r['note_id'] for r in non_core if r['resolution_within_window']]}
 
 
 def melodic_harmony(features, lines):
@@ -186,7 +270,8 @@ def melodic_harmony(features, lines):
             counts['stable_background_windows'] += 1
             counts['multiple_readings_windows'] += len(readings)>1
             metric_grid = (features['ticks_per_quarter'], features.get('time_signature_events') or [])
-            comparisons = [_describe(c,frame['keys'],group,metric_grid) for c in readings]
+            comparisons = [_describe(c,frame['keys'],group,metric_grid,source_line=melody,
+                                     window_span_ticks=frame['span_ticks']) for c in readings]
             counts['reading_note_comparisons'] += len(readings)*len(group)
             counts['scale_hypotheses_without_full_coverage'] += sum(bool(s['outside_note_ids']) for c in comparisons for s in c['scale_comparison'])
             rows.append({'line':line,'span_ticks':[lo,hi], 'background_span_ticks':frame['span_ticks'],
