@@ -32,6 +32,130 @@ def root_relative_role(root_pitch, note_pitch):
         'status':'recognized_written_role' if coord in DOMINANT_DEGREES else 'other_spelling'}
 
 
+def _attack_evidence(groups, n):
+    uid=n.get('tie_chain_id') or n['id']
+    g=groups.get(uid)
+    return {'score_note_id':n['id'],'score_attack_id':uid,
+        'concert_pitch':n['concert_pitch'],'written_pitch':n['written_pitch'],
+        'line':n['line'],'attack':n['attack'],
+        'midi_coordinate_group':None if g is None else {
+            'quarter_onset':g['quarter_onset'],'key':g['key'],
+            'status':g['coordinate_status'],'score_attack_ids':g['score_attack_ids'],
+            'midi_attack_ids':g['midi_attack_ids'],'max_attack_pairs':g['max_attack_pairs'],
+            'duration_evidence':g['duration_evidence']}}
+
+
+def _note_groups(lookup, f):
+    lines=defaultdict(list)
+    for uid in f['note_ids']:
+        n=lookup[uid];lines[n['line']].append(n)
+    return lines
+
+
+def _following_motion(lookup, frames, groups, n, i):
+    """Immediate contiguous singleton correspondence, no fabricated voice."""
+    x=frames[i]
+    if i+1>=len(frames) or x['span'][1]!=frames[i+1]['span'][0]:
+        return None
+    y=frames[i+1];a,b=_note_groups(lookup,x),_note_groups(lookup,y)
+    line=n['line']
+    if len(a[line])!=1 or len(b[line])!=1:return None
+    dest=b[line][0]
+    return {'source':_attack_evidence(groups,n),'destination':_attack_evidence(groups,dest),
+        'destination_frame_index':i+1,
+        'same_event':n['id']==dest['id'],
+        'same_tie_chain':n.get('tie_chain_id') is not None and n['tie_chain_id']==dest.get('tie_chain_id'),
+        'written_interval':spelled_interval(n['written_pitch'],dest['written_pitch']),
+        'concert_interval':spelled_interval(n['concert_pitch'],dest['concert_pitch'])}
+
+
+def written_alteration_witnesses(report):
+    """Written altered tensions on a simultaneous compatible written core.
+
+    A row is emitted only when the same frame carries written root,
+    major third and minor seventh at the exact relative coordinates
+    (0,0), (2,4) and (6,10) against one witnessed root spelling, with
+    no contradicted or unknown core spelling. Bass position is not
+    required and is recorded separately; harmonic function is never
+    established here. The chromatic hypotheses of
+    ``alteration_description`` (for relative classes 1, 3, 6 and 8)
+    are kept apart from the exact written role: tempered class 6 at
+    (4,6) is ``flat_fifth`` and at (3,6) is ``sharp_eleventh``.
+    """
+    score=report['score']
+    frames=report['pitched_frames']
+    lookup={n['id']:n for n in score['notes']}
+    alignment=report.get('midi_alignment') or {}
+    groups={uid:g for g in alignment.get('attack_groups',[]) for uid in g['score_attack_ids']}
+    expected={0:'root',4:'major_third',10:'minor_seventh'}
+    rows=[]
+    for i,f in enumerate(frames):
+        notes=[lookup[uid] for uid in f['note_ids']]
+        for c in chord_candidates(f['keys']):
+            if c['quality']!='dominant7' or not c['root_present']:
+                continue
+            root=c['root_pc']
+            roots=[n for n in notes if n['concert_pitch']['key']%12==root]
+            by_spelling=defaultdict(list)
+            for n in roots:
+                p=n['concert_pitch'];d=p['diatonic']
+                by_spelling[None if d is None else d%7].append(n)
+            for _,root_notes in sorted(by_spelling.items(),key=lambda x:str(x[0])):
+                rp=root_notes[0]['concert_pitch']
+                roles=[root_relative_role(rp,n['concert_pitch']) for n in notes]
+                matched=set();contradictions=[];unknown=[]
+                for n,role in zip(notes,roles):
+                    pc=(n['concert_pitch']['key']-root)%12
+                    if pc in expected:
+                        if role['status']=='unknown_spelling':unknown.append(n['id'])
+                        elif role['role']==expected[pc]:matched.add(pc)
+                        else:contradictions.append(n['id'])
+                if contradictions or unknown or matched!={0,4,10}:
+                    continue
+                for n,role in zip(notes,roles):
+                    pc=(n['concert_pitch']['key']-root)%12
+                    if pc not in (1,3,6,8):
+                        continue
+                    rows.append({'frame_index':i,'span_ticks':f['span'],
+                        'written_core_status':'compatible_written_core',
+                        'root_note_ids':[x['id'] for x in root_notes],
+                        'root_concert_pitch':rp,'root_pc':root,
+                        'bass_is_root':c['bass_is_root'],
+                        'note_id':n['id'],'note_concert_pitch':n['concert_pitch'],
+                        'note_written_pitch':n['written_pitch'],'line':n['line'],
+                        'relative_pc':pc,
+                        'relative_coordinates':role.get('relative_coordinates'),
+                        'role':role['role'],'role_status':role['status'],
+                        'alteration_description':alteration_description(root,pc,f['keys']),
+                        'next_contiguous_line_motion':_following_motion(lookup,frames,groups,n,i),
+                        'harmonic_function':'not_established'})
+    return rows
+
+
+def summarize_alteration_witnesses(rows):
+    def picked(role,coords):
+        return [r for r in rows if r['role']==role and r['relative_coordinates']==coords]
+    flat=picked('flat_fifth',[4,6]);sharp=picked('sharp_eleventh',[3,6])
+    counts=Counter()
+    for r in rows:
+        coords=r['relative_coordinates']
+        label='(%d,%d)'%tuple(coords) if coords else 'unknown_spelling'
+        counts['%s@%s'%(r['role'] or 'unrecognized',label)]+=1
+    complete=lambda picked_rows:[r for r in picked_rows if r['next_contiguous_line_motion'] is not None]
+    both={'flat_fifth@(4,6)':len(flat),'sharp_eleventh@(3,6)':len(sharp)}
+    for key,value in counts.items():both.setdefault(key,value)
+    both.update({k:counts.get(k,0) for k in ('flat_fifth@(4,6)','sharp_eleventh@(3,6)')})
+    return {'witness_count':len(rows),'role_coordinate_counts':both,
+        'flat_fifth_written_count':len(flat),
+        'flat_fifth_complete_count':len(complete(flat)),
+        'flat_fifth_witnesses':flat,'flat_fifth_complete_witnesses':complete(flat),
+        'sharp_eleventh_written_count':len(sharp),
+        'sharp_eleventh_complete_count':len(complete(sharp)),
+        'sharp_eleventh_witnesses':sharp,
+        'sharp_eleventh_complete_witnesses':complete(sharp),
+        'complete_voicing_without_simultaneous_written_core':0}
+
+
 def rootless_dominant_spellings(pitches, candidate):
     """Conditional root spellings from written third/seventh, never root notes.
 
@@ -317,21 +441,9 @@ def written_harmonic_evidence(report):
     alignment=report.get('midi_alignment') or {}
     groups={uid:g for g in alignment.get('attack_groups',[]) for uid in g['score_attack_ids']}
     def attack_evidence(n):
-        uid=n.get('tie_chain_id') or n['id']
-        g=groups.get(uid)
-        return {'score_note_id':n['id'],'score_attack_id':uid,
-            'concert_pitch':n['concert_pitch'],'written_pitch':n['written_pitch'],
-            'line':n['line'],'attack':n['attack'],
-            'midi_coordinate_group':None if g is None else {
-                'quarter_onset':g['quarter_onset'],'key':g['key'],
-                'status':g['coordinate_status'],'score_attack_ids':g['score_attack_ids'],
-                'midi_attack_ids':g['midi_attack_ids'],'max_attack_pairs':g['max_attack_pairs'],
-                'duration_evidence':g['duration_evidence']}}
+        return _attack_evidence(groups,n)
     def note_groups(f):
-        lines=defaultdict(list)
-        for uid in f['note_ids']:
-            n=lookup[uid];lines[n['line']].append(n)
-        return lines
+        return _note_groups(lookup,f)
     def _singleton_note(frame_index,line):
         rows=note_groups(frames[frame_index]).get(line,[])
         return rows[0] if len(rows)==1 else None
@@ -400,20 +512,10 @@ def written_harmonic_evidence(report):
         'deferred_motion'; when no immediate motion exists, callers obtain
         the explicit deferred abstention from deferred_motion directly.
         """
-        x=frames[i]
-        if i+1>=len(frames) or x['span'][1]!=frames[i+1]['span'][0]:
-            return None
-        y=frames[i+1];a,b=note_groups(x),note_groups(y)
-        line=n['line']
-        if len(a[line])!=1 or len(b[line])!=1:return None
-        dest=b[line][0]
-        return {'source':attack_evidence(n),'destination':attack_evidence(dest),
-            'destination_frame_index':i+1,
-            'same_event':n['id']==dest['id'],
-            'same_tie_chain':n.get('tie_chain_id') is not None and n['tie_chain_id']==dest.get('tie_chain_id'),
-            'written_interval':spelled_interval(n['written_pitch'],dest['written_pitch']),
-            'concert_interval':spelled_interval(n['concert_pitch'],dest['concert_pitch']),
-            'deferred_motion':deferred_motion(n,i,expected_moves)}
+        motion=_following_motion(lookup,frames,groups,n,i)
+        if motion is not None:
+            motion['deferred_motion']=deferred_motion(n,i,expected_moves)
+        return motion
     dominants=[];guide_paths=[];respellings=[];rootless=[]
     for i,f in enumerate(frames):
         notes=[lookup[uid] for uid in f['note_ids']]
@@ -572,6 +674,9 @@ def summarize_written_harmony(row):
                     'destination':pitch_label(g['motion']['destination']['concert_pitch']),
                     'interval':g['motion']['concert_interval']})
     rootless=row.get('rootless_dominant_readings',[])
+    pc6_all=Counter(n['role'] for n in notes if n.get('relative_pc')==6)
+    pc6_core=Counter(n['role'] for d in ds if d['written_core_status']=='compatible_written_core'
+        for n in d['notes'] if 'alteration_hypotheses' in n and n.get('relative_pc')==6)
     shell_examples=[]
     for r in rootless:
         for h in r['root_spelling_hypotheses']:
@@ -615,6 +720,8 @@ def summarize_written_harmony(row):
         'chromatic_other_spelling_examples':alternate[:4],
         'core_status_counts':dict(Counter(d['written_core_status'] for d in ds)),
         'written_alteration_role_counts':dict(Counter(n['role'] or n['status'] for n in notes)),
+        'written_pc6_role_counts':{'flat_fifth@(4,6)':pc6_all.get('flat_fifth',0),'sharp_eleventh@(3,6)':pc6_all.get('sharp_eleventh',0)},
+        'written_pc6_compatible_core_role_counts':{'flat_fifth@(4,6)':pc6_core.get('flat_fifth',0),'sharp_eleventh@(3,6)':pc6_core.get('sharp_eleventh',0)},
         'guide_path_counts':dict(Counter(p['candidate']['relation'] for p in paths)),
         'guide_evidence_counts':dict(Counter(g['status'] for g in guides)),
         'adjacent_respelling_count':len(row['adjacent_written_respelling']),

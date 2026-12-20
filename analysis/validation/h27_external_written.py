@@ -17,7 +17,9 @@ from collections import Counter
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
 from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, compare_blues_windows
-from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
+from anamu_analysis.written_harmony_evidence import (written_harmonic_evidence, summarize_written_harmony,
+    confront_declared_shells, summarize_declared_shell_confrontation,
+    written_alteration_witnesses, summarize_alteration_witnesses)
 from anamu_analysis.harmonic_hierarchy import hierarchy_context, summarize_hierarchies
 from anamu_analysis.detectors import score_notation_context
 
@@ -58,6 +60,14 @@ EWLD=[
     ("fascinating-rhythm","dataset/George_Gershwin-Ira_Gershwin/Fascinating_Rhythm/Fascinating_Rhythm.mxl","7ab3a11da07606d70cafff6a0fb40f99d6b98864"),
     ("black-and-blue","dataset/Andy_Razaf-Fats_Waller-Harry_Brooks/(What_Did_I_Do_to_Be_So)_Black_and_Blue?/(What_Did_I_Do_to_Be_So)_Black_and_Blue?.mxl","14a70f4adb91ecedf97de8b7fec0c07282f489c0"),
 ]
+# Added for written flat-fifth tensions: the sources above produce no
+# complete (4,6) witness on a simultaneous compatible written core
+# (see written-harmony-evidence-execution.md). MIT-licensed dataset
+# collected from MuseScore; pinned revision and blob are checked by load().
+CHOPIN_REV='e9aae6e57c3aca110d3e5f4eaeae6d4a307821ad'
+CHOPIN=[
+    ('chopin-etude-op10-4','scores_xml/Chopin_Etude_op_10_4.musicxml','36d936c14139130839cad17dffa68fd7942e16e8'),
+]
 from urllib.parse import quote
 def load(path,blob,repo,revision):
     url=f'https://raw.githubusercontent.com/{repo}/{revision}/{quote(path)}'
@@ -91,6 +101,7 @@ def main():
     results=[]
     sources=[(label,'music21/corpus/'+path,blob,'cuthbertLab/music21',REV) for label,path,blob in SOURCES]
     sources += [(label,path,blob,'00sapo/OpenEWLD',EWLD_REV) for label,path,blob in EWLD]
+    sources += [(label,path,blob,'mac-marg-pianist/chopin_piano_score_dataset',CHOPIN_REV) for label,path,blob in CHOPIN]
     for label,path,blob,repo,revision in sources:
         row={'id':label,'source_blob':blob,'source_revision':revision,'source_path':path,'source_repository':repo}
         try:
@@ -162,6 +173,18 @@ def main():
                           'root':d['root_concert_pitch'],'note':n['concert_pitch'],'role':n['role'],
                           'motion':n['next_contiguous_line_motion']['concert_interval'] if n['next_contiguous_line_motion'] else None})
                 row['compatible_core_alteration_counts']=dict(Counter(d['role'] or 'unrecognized' for d in ds))
+                # Written altered tensions on a simultaneous compatible
+                # written core, any bass position. (4,6) flat_fifth and
+                # (3,6) sharp_eleventh are separate roles and coordinates;
+                # a witness is complete only with its following interval.
+                wsummary=summarize_alteration_witnesses(written_alteration_witnesses(report))
+                row['written_alteration_witnesses']=wsummary
+                for key,prefix in [('flat_fifth_written','flat_fifth'),('sharp_eleventh_written','sharp_eleventh')]:
+                    row[key]={'evidence_status':'executed',
+                      'count':wsummary[prefix+'_written_count'],
+                      'complete_count':wsummary[prefix+'_complete_count'],
+                      'witnesses':wsummary[prefix+'_witnesses'],
+                      'complete_witnesses':wsummary[prefix+'_complete_witnesses']}
                 # Keep a concrete witness for each distinct observed spelling role.
                 by_role={}
                 for d in ds:by_role.setdefault(d['role'],d)
@@ -177,6 +200,18 @@ def main():
                 row['status']='executed'
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
+            # Explicit zero per source, without claiming an established
+            # absence: no witness could be read from an abstained source.
+            for key in ('flat_fifth_written','sharp_eleventh_written'):
+                row[key]={'evidence_status':'abstained_no_witness_established','count':0,
+                  'complete_count':0,'witnesses':[],'complete_witnesses':[]}
+            row['written_alteration_witnesses']={'witness_count':0,
+              'role_coordinate_counts':{'flat_fifth@(4,6)':0,'sharp_eleventh@(3,6)':0},
+              'flat_fifth_written_count':0,'flat_fifth_complete_count':0,
+              'flat_fifth_witnesses':[],'flat_fifth_complete_witnesses':[],
+              'sharp_eleventh_written_count':0,'sharp_eleventh_complete_count':0,
+              'sharp_eleventh_witnesses':[],'sharp_eleventh_complete_witnesses':[],
+              'complete_voicing_without_simultaneous_written_core':0}
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
     # Re-examine written and annotated-grid routes with independent metric policy.
     from jht_repertoire import run_jht
