@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
-from .modal_bass_context import modal_bass_context
+from .modal_bass_context import modal_bass_context, confront_bass_cadence
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -570,7 +570,8 @@ def tonal_context(features):
                     "no formal boundary, juxtaposition verdict, installed key or modulation established"]))
     # Keep modal bass evidence separate from tonal arrivals and collection-only regions.
     notes = {n["id"]:n for n in features["notes"]}
-    for row in modal_bass_context(pitched_segments(features), notes, features["ticks_per_quarter"]):
+    segments = pitched_segments(features)
+    for row in modal_bass_context(segments, notes, features["ticks_per_quarter"]):
         result.append(finding("tonal_context", "modal_bass_context", ["harmony.modal_bass_center"],
             {k:v for k,v in row.items() if k!="candidates"}, row["span_ticks"],
             candidates=row["candidates"],
@@ -580,6 +581,24 @@ def tonal_context(features):
                     "attack counts and clipped note ticks distinct; no acoustic sustain through gaps",
                     "compatible rotation is conditional on bass as center; same collection has other centers",
                     "no established modal center, function, cadence, historical mode or style"]))
+    # Same recurring-bass span: keep the strict cadential shapes and the
+    # adjacent dominant edges concurrent with the bass-conditioned rotations.
+    # Temporal overlap (plus the single arrival frame starting at the span
+    # end) and shared note identities link them; neither reading refutes
+    # the other, and interior supports are not extended to.
+    for row in confront_bass_cadence(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "modal_bass_cadential_confrontation",
+            ["harmony.modal_bass_center", "harmony.cadential_arrival_shape"],
+            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates")},
+            row["span_ticks"],
+            candidates=[{"modal_candidates": row["modal_candidates"],
+                         "cadential_candidates": row["cadential_candidates"],
+                         "dominant_edge_candidates": row["dominant_edge_candidates"]}],
+            limits=["strict cadential shapes reuse cadential_arrivals unchanged; adjacent dominant edges reuse dominant_relation and are not cadence shapes",
+                    "an arrival frame starting exactly at the span end is at_span_end, not closure of the span; interior arrivals are not promoted",
+                    "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
+                    "absence of a cadential candidate does not refute modal compatibility, and vice versa",
+                    "no established modal center, tonal center, function or phrase closure; cadential candidates remain conditional shapes"]))
     return result
 
 
