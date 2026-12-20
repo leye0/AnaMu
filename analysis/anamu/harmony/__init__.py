@@ -12,11 +12,31 @@ Sous-modules :
 - `functions` : lectures fonctionnelles, pré-dominantes dont napolitaine ;
 - `progression` : analyse de la préparation de V et des cadences ;
 - `voices`    : réalisation à quatre voix et contrôle de la conduite ;
-- `harmonize` : harmonisation d'une voix verrouillée et propositions de cadence.
+- `harmonize` : harmonisation d'une voix verrouillée et propositions de cadence ;
+- `aug6`      : sixtes augmentées (italienne, française, allemande), résolutions
+  et équivalences enharmoniques.
 """
 
 from __future__ import annotations
 
+from anamu.harmony.aug6 import (
+    AUG6_VARIANTS,
+    AUG6_VARIANT_LABELS,
+    EnharmonicReading,
+    Graphie,
+    ResolutionReport,
+    SixFourRoute,
+    Tone,
+    VariantComparison,
+    aug6_pcs,
+    aug6_tones,
+    compare_variants,
+    direct_resolution,
+    enharmonic_reading,
+    graphie,
+    resolution_report,
+    six_four_route,
+)
 from anamu.harmony.chords import (
     AUG6_LABELS,
     AUG_SIXTHS,
@@ -93,6 +113,8 @@ from anamu.harmony.voices import (
 __all__ = [
     "ALTER_SIGN",
     "AUG6_LABELS",
+    "AUG6_VARIANTS",
+    "AUG6_VARIANT_LABELS",
     "AUG_SIXTHS",
     "CHROMATIC_VOCAB",
     "HARMONIC_MINOR_STEPS",
@@ -108,6 +130,8 @@ __all__ = [
     "Cadence",
     "CadenceKind",
     "Chord",
+    "EnharmonicReading",
+    "Graphie",
     "Harmonization",
     "HarmonyFunction",
     "Key",
@@ -118,20 +142,29 @@ __all__ = [
     "ProgressionAnalysis",
     "Quality",
     "Recognition",
+    "ResolutionReport",
     "RomanChord",
     "SequenceKind",
+    "SixFourRoute",
+    "Tone",
+    "VariantComparison",
     "VoiceCheck",
     "VoiceLeading",
     "Voicing",
     "accidental",
     "analyze",
+    "aug6_pcs",
+    "aug6_tones",
     "base_quality",
     "cadence_at",
     "cadence_proposals",
     "check_voice_leading",
     "classify_motion",
+    "compare_variants",
     "default_quality",
     "describes_dominant",
+    "direct_resolution",
+    "enharmonic_reading",
     "harmonic_alter",
     "harmonize_soprano",
     "is_augmented_sixth",
@@ -141,6 +174,7 @@ __all__ = [
     "label",
     "letter_index",
     "function_of",
+    "graphie",
     "parse_tonic",
     "parse_roman",
     "pc",
@@ -150,5 +184,7 @@ __all__ = [
     "realize",
     "realize_pair",
     "recognize",
+    "resolution_report",
+    "six_four_route",
     "voicings_for",
 ]
