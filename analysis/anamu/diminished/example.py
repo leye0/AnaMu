@@ -38,6 +38,10 @@ from anamu.diminished.resolution import (
     direct_resolution,
     reinterpret_path,
 )
+from anamu.diminished.satb import (
+    DeferredResolutionSatb,
+    realize_deferred_resolution,
+)
 from anamu.diminished.spellings import DiminishedSpelling, spelling_candidates
 from anamu.harmony.pitch import Key
 
@@ -60,6 +64,25 @@ GER_KEYS: tuple[int, ...] = (56, 60, 63, 54)
 GER_NEXT_V: tuple[int, ...] = (55, 59, 62)
 GER_NEXT_DB: tuple[int, ...] = (61, 53, 56)
 DIM_KEYS: tuple[int, ...] = (54, 57, 60, 63)
+
+
+def deferred_satb_cases() -> tuple[tuple[str, DeferredResolutionSatb], ...]:
+    """Cas SATB différés : chaque intermédiaire de do majeur, iv6 en la mineur."""
+    cases: list[tuple[str, DeferredResolutionSatb]] = []
+    c_major = Key(0, "major")
+    for path in deferred_toward_v(0, quality="major"):
+        if not path.deferred:
+            continue
+        cases.append(
+            (path.steps[1], realize_deferred_resolution(path, c_major, quality="major"))
+        )
+    a_minor = Key(9, "minor")
+    for path in deferred_toward_v(9, quality="minor"):
+        if path.steps[1].startswith("iv6"):
+            cases.append(
+                (path.steps[1], realize_deferred_resolution(path, a_minor, quality="minor"))
+            )
+    return tuple(cases)
 
 
 def contextual_cases() -> tuple[tuple[str, ContextualComparison], ...]:
@@ -85,6 +108,7 @@ class WalkthroughReport:
     reinterprets: tuple[dict[str, object], ...]
     registered: tuple[RegisteredDiminishedReading, ...]
     contextual: tuple[tuple[str, ContextualComparison], ...] = ()
+    deferred_satb: tuple[tuple[str, DeferredResolutionSatb], ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -96,6 +120,9 @@ class WalkthroughReport:
             "reinterprets": list(self.reinterprets),
             "register": [r.to_dict() for r in self.registered],
             "contextual": {name: cmp.to_dict() for name, cmp in self.contextual},
+            "deferred_satb": {
+                name: satb.to_dict() for name, satb in self.deferred_satb
+            },
         }
 
     def summary(self) -> dict[str, object]:
@@ -142,6 +169,7 @@ def walkthrough() -> WalkthroughReport:
         reinterprets=tuple(reinterprets),
         registered=registered,
         contextual=contextual_cases(),
+        deferred_satb=deferred_satb_cases(),
     )
 
 
@@ -178,6 +206,15 @@ def render(report: WalkthroughReport) -> str:
         lines.append(
             f"  root_pc={reading.root_pc} root_key={reading.root_key} bass_key={reading.bass_key}"
             f" pcs={sorted(reading.pcs)} keys={list(reading.keys)}"
+        )
+    lines.append("")
+    lines.append("SATB différé vii°7/V -> intermédiaire -> V :")
+    for name, satb in report.deferred_satb:
+        romans = " -> ".join(satb.to_dict()["romans"])  # type: ignore[arg-type]
+        ok = all(pair.check.ok for pair in satb.pairs)
+        lines.append(
+            f"  [{name}] {romans} voicings={len(satb.voicings)}"
+            f" sans_violation={ok} pertes={list(satb.losses)}"
         )
     lines.append("")
     lines.append("Candidats contextuels Ger+6 / V7 / diminuée :")
@@ -230,6 +267,12 @@ def main(argv: list[str] | None = None) -> int:
     assert any(m.from_pc == 6 and m.to_pc == 7 for m in vii[0].motions)
     no_next = by_name["ger6_sans_suivant"]
     assert all(c.support is SupportStatus.UNESTABLISHED and c.losses for c in no_next.candidates)
+    # SATB différé : 3 voicings chaînés, intermédiaire partagé, aucune violation dure
+    assert len(report.deferred_satb) == 4
+    for _name, satb in report.deferred_satb:
+        assert len(satb.pairs) == 2 and len(satb.voicings) == 3
+        assert satb.pairs[0].second == satb.pairs[1].first == satb.voicings[1]
+        assert all(pair.check.ok and not pair.check.violations for pair in satb.pairs)
     return 0
 
 
