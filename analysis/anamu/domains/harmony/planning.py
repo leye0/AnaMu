@@ -354,6 +354,43 @@ def propose_realizations(plan: CadencePlan) -> tuple[CadenceRealization, ...]:
     return tuple(out)
 
 
+def with_locked_soprano(
+    plan: CadencePlan,
+    realization: CadenceRealization,
+    locked_degrees: Sequence[Degree],
+) -> CadenceRealization:
+    """Reclasse une réalisation sous degrés de soprano verrouillés explicites.
+
+    Les degrés verrouillés remplacent les sopranos de gabarit accord par
+    accord (même longueur exigée), puis le verdict est **recalculé** par
+    `classify_cadence` — le même opérateur que `propose_realizations` et
+    `evaluate_realization`, aucune seconde règle de cadence. L'élision suit
+    le type du plan et la quarte-et-sixte cadentielle précédant le couple
+    final est redétectée sur les accords verrouillés, comme dans
+    `propose_realizations`. Les notes de gabarit sont conservées.
+    """
+    if len(locked_degrees) != len(realization.chords):
+        raise ValueError(
+            f"sopranos verrouillées ({len(locked_degrees)}) et accords "
+            f"({len(realization.chords)}) de longueurs différentes"
+        )
+    if len(realization.chords) < 2:
+        raise ValueError("il faut au moins deux accords pour juger une cadence")
+    chords = tuple(
+        chord.with_soprano(degree)
+        for chord, degree in zip(realization.chords, locked_degrees)
+    )
+    preceded_64 = len(chords) >= 3 and is_cadential_six_four(chords[-3])
+    verdict = classify_cadence(
+        chords[-2],
+        chords[-1],
+        plan.key,
+        elided=plan.kind is CadenceKind.ELIDED,
+        preceded_by_cadential_six_four=preceded_64,
+    )
+    return CadenceRealization(chords=chords, verdict=verdict, notes=realization.notes)
+
+
 def evaluate_realization(
     plan: CadencePlan, chords: Sequence[TonalChord]
 ) -> tuple[CadenceIssue, ...]:
