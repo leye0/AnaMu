@@ -1,0 +1,29 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "require-vi-start-plagal",
+      "kind": "plagal_unit",
+      "span_ticks": [7200, 10080],
+      "expect": "require",
+      "match": {
+        "target_pc": 0,
+        "mode": "major",
+        "start_degree": 6,
+        "preparation_degrees": [4],
+        "preparation_families": ["diatonic_predominant"],
+        "neapolitan_preparation": false,
+        "anchor_shape": "start_degree_preparation_tonic"
+      }
+    },
+    {
+      "id": "avoid-neapolitan-on-witness",
+      "kind": "plagal_unit",
+      "span_ticks": [7200, 10080],
+      "expect": "avoid",
+      "match": {
+        "neapolitan_preparation": true
+      }
+    }
+  ]
+}
