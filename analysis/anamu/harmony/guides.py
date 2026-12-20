@@ -22,11 +22,13 @@ __all__ = [
     "GuideTones",
     "ResolutionMotion",
     "GuideResolution",
+    "TritoneSubstitution",
     "guide_tones",
     "has_guide_tritone",
     "tritone_pcs",
     "resolve_guides",
     "guide_targets",
+    "tritone_substitute",
 ]
 
 #: intervalles guide (tierce, septième) dans les accords à septième
@@ -278,3 +280,150 @@ def guide_targets(
         (mediant, mediant_quality),
     )
     return tuple(resolve_guides(source, root, quality) for root, quality in candidates)
+
+
+@dataclass(frozen=True, slots=True)
+class TritoneSubstitution:
+    """Substitution tritonique d'une dominante à septième (V7 ↔ subV7).
+
+    Le substitut est la dominante à septième dont la fondamentale est à un
+    triton de celle de l'accord source. Tierce et septième sont permutées :
+    la tierce de la source devient la septième du substitut et réciproquement,
+    de sorte que le couple de guides (les classes de hauteur) est exactement
+    partagé. La fondamentale et la quinte sont au contraire différentes.
+    Aucune graphie n'est tranchée ici (tâche spelling séparée) : seules les
+    classes de hauteur, la permutation et le mouvement de basse sont énoncés.
+    """
+
+    source_root_pc: int
+    source_quality: Quality
+    substitute_root_pc: int
+    substitute_quality: Quality
+    source_guides: GuideTones
+    substitute_guides: GuideTones
+    #: (tierce source, septième du substitut) — même classe de hauteur
+    third_becomes_seventh_pc: int
+    #: (septième source, tierce du substitut) — même classe de hauteur
+    seventh_becomes_third_pc: int
+    #: fondamentale de la tonique cible usuelle de la source
+    #: (quinte sous la source, demi-ton sous le substitut)
+    target_root_pc: int
+    #: descente chromatique de la basse du substitut vers la cible (-1)
+    bass_step_to_target: int
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "source_root_pc", pc(self.source_root_pc))
+        object.__setattr__(self, "substitute_root_pc", pc(self.substitute_root_pc))
+        object.__setattr__(self, "target_root_pc", pc(self.target_root_pc))
+
+    @property
+    def shared_guide_pcs(self) -> frozenset[int]:
+        """Classes de hauteur des guides, identiques des deux côtés."""
+        return self.source_guides.pcs
+
+    @property
+    def shared_root_pc(self) -> int:
+        return self.source_root_pc
+
+    @property
+    def changed_root_pc(self) -> int:
+        return self.substitute_root_pc
+
+    @property
+    def source_fifth_pc(self) -> int:
+        return pc(self.source_root_pc + 7)
+
+    @property
+    def substitute_fifth_pc(self) -> int:
+        return pc(self.substitute_root_pc + 7)
+
+    @property
+    def changed_pcs(self) -> frozenset[int]:
+        """Classes qui changent : fondamentale et quinte des deux accords."""
+        return frozenset(
+            {
+                self.source_root_pc,
+                self.substitute_root_pc,
+                self.source_fifth_pc,
+                self.substitute_fifth_pc,
+            }
+        )
+
+    @property
+    def permutation(self) -> tuple[tuple[int, int], tuple[int, int]]:
+        """((tierce source -> septième substitut), (septième -> tierce))."""
+        return (
+            (self.source_guides.third_pc, self.substitute_guides.seventh_pc),
+            (self.source_guides.seventh_pc, self.substitute_guides.third_pc),
+        )
+
+    @property
+    def bass_descends_semitone_to_target(self) -> bool:
+        return (
+            pc(self.substitute_root_pc + self.bass_step_to_target) == self.target_root_pc
+            and self.bass_step_to_target == -1
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "source_root_pc": self.source_root_pc,
+            "source_quality": self.source_quality.value,
+            "substitute_root_pc": self.substitute_root_pc,
+            "substitute_quality": self.substitute_quality.value,
+            "source_guides": self.source_guides.to_dict(),
+            "substitute_guides": self.substitute_guides.to_dict(),
+            "shared_guide_pcs": sorted(self.shared_guide_pcs),
+            "permutation": [list(pair) for pair in self.permutation],
+            "changed_pcs": sorted(self.changed_pcs),
+            "source_fifth_pc": self.source_fifth_pc,
+            "substitute_fifth_pc": self.substitute_fifth_pc,
+            "target_root_pc": self.target_root_pc,
+            "bass_step_to_target": self.bass_step_to_target,
+            "bass_descends_semitone_to_target": self.bass_descends_semitone_to_target,
+        }
+
+
+def tritone_substitute(
+    root_pc: int, quality: Quality
+) -> TritoneSubstitution | None:
+    """Substitut tritonique d'une dominante à septième, ou `None`.
+
+    Seules les qualités DOM7 à triton de guides produisent un substitut
+    explicite. Les MAJ7, MIN7, HALFDIM7, DIM7 (guides sans triton de
+    dominante — le triton de la diminuée relève d'un autre mécanisme),
+    les triades et les sixtes augmentées ne produisent aucun substitut.
+
+    Le substitut est un DOM7 dont la fondamentale est à un triton (+6) de
+    celle de la source ; appliquer deux fois l'opération redonne la source.
+    La cible usuelle d'une source V7 est une quinte sous sa fondamentale
+    (G7 -> C), soit un demi-ton sous la fondamentale du substitut
+    (Db -> C) : la basse du substitut descend donc d'un demi-ton vers cette
+    cible (bass_step_to_target = -1).
+    """
+    if quality is not Quality.DOM7:
+        return None
+    source_guides = guide_tones(root_pc, Quality.DOM7)
+    if source_guides is None or not source_guides.is_tritone:
+        return None
+    source_root = pc(root_pc)
+    substitute_root = pc(source_root + 6)
+    substitute_guides = guide_tones(substitute_root, Quality.DOM7)
+    assert substitute_guides is not None  # DOM7 a toujours ses guides
+    # permutation : tierce source = septième du substitut, et réciproquement
+    # (vérifié par construction : (root+6)+10 == root+4 mod 12, etc.)
+    assert substitute_guides.seventh_pc == source_guides.third_pc
+    assert substitute_guides.third_pc == source_guides.seventh_pc
+    assert substitute_guides.pcs == source_guides.pcs
+    target_root = pc(source_root - 7)
+    return TritoneSubstitution(
+        source_root_pc=source_root,
+        source_quality=Quality.DOM7,
+        substitute_root_pc=substitute_root,
+        substitute_quality=Quality.DOM7,
+        source_guides=source_guides,
+        substitute_guides=substitute_guides,
+        third_becomes_seventh_pc=source_guides.third_pc,
+        seventh_becomes_third_pc=source_guides.seventh_pc,
+        target_root_pc=target_root,
+        bass_step_to_target=-1,
+    )

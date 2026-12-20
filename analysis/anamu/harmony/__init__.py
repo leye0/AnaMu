@@ -17,7 +17,9 @@ Sous-modules :
 - `aug6`      : sixtes augmentées (italienne, française, allemande), résolutions
   et équivalences enharmoniques ;
 - `operations` : publication explicite au registre d'intégration (contrat J1),
-  sans effet de bord à l'import : `register_operations(registry)` uniquement.
+  sans effet de bord à l'import : `register_operations(registry)` uniquement ;
+- `guides`    : notes-guides, triton caractéristique, résolutions et
+  substitution tritonique V7 → subV7 (H13).
 """
 
 from __future__ import annotations
@@ -76,6 +78,18 @@ from anamu.harmony.functions import (
     is_cadential_64,
     is_neapolitan,
     predominant_candidates,
+)
+from anamu.harmony.guides import (
+    GuideResolution,
+    GuideTones,
+    ResolutionMotion,
+    TritoneSubstitution,
+    guide_targets,
+    guide_tones,
+    has_guide_tritone,
+    resolve_guides,
+    tritone_pcs,
+    tritone_substitute,
 )
 from anamu.harmony.harmonize import (
     Harmonization,
@@ -161,6 +175,10 @@ __all__ = [
     "CadenceKind",
     "Chord",
     "AnswerKind",
+    "GuideResolution",
+    "GuideTones",
+    "ResolutionMotion",
+    "TritoneSubstitution",
     "ImitationDetection",
     "ImitativeAnswer",
     "JointCheck",
@@ -211,6 +229,9 @@ __all__ = [
     "letter_index",
     "function_of",
     "graphie",
+    "guide_targets",
+    "guide_tones",
+    "has_guide_tritone",
     "parse_tonic",
     "parse_roman",
     "pc",
@@ -222,6 +243,9 @@ __all__ = [
     "register_operations",
     "recognize",
     "resolution_report",
+    "resolve_guides",
     "six_four_route",
+    "tritone_pcs",
+    "tritone_substitute",
     "voicings_for",
 ]
