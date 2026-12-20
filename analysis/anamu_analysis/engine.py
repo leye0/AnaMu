@@ -133,7 +133,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "composite_harmony_profiles": [o["observed"] for o in observations if o["kind"]=="composite_harmony_profile"],
             "harmonic_intent_status": intent_report["status_counts"] if intent_report else None,
             "literal_third_relations": [o["observed"] for o in observations if o["kind"]=="literal_third_relations"],
-            "third_related_centers": [{"reference":o["observed"]["reference_center"],"destination":o["observed"]["destination_center"],"relation":o["observed"]["third_related_centers"],"continuation":o["observed"]["continuation_evidence"],"span_ticks":o["span_ticks"]} for o in observations if o["kind"]=="tonal_installation_comparison" and o["observed"].get("third_related_centers")],
+            "third_related_centers": [{"reference":o["observed"]["reference_center"],"destination":o["observed"]["destination_center"],"relation":o["observed"].get("third_related_centers"),"continuation":o["observed"]["continuation_evidence"],"span_ticks":o["span_ticks"],"coordinate_system":("score_ticks" if o["kind"]=="written_tonal_installation_comparison" else "midi_ticks")} for o in observations if o["kind"] in ("tonal_installation_comparison","written_tonal_installation_comparison")],
             "harmonic_phrase_hierarchies": [o["observed"] for o in observations if o["kind"]=="harmonic_phrase_hierarchy"],
             "harmonic_rhythm_profiles": [o["observed"] for o in observations if o["kind"]=="harmonic_rhythm_profile"],
             "observation_counts_by_detector": dict(sorted(Counter(o["detector"] for o in observations).items())),
