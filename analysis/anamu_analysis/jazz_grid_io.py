@@ -10,6 +10,15 @@ denominator (beats are 1-indexed denominator units), scaled so ticks stay
 integral; a grid is admitted only when measure contiguity, a downbeat in
 every measure, and strict tick monotonicity are all verifiable. Source
 annotation indices remain stable.
+
+The public CLI route reads only a local document in this simplified
+format (``jazz_grid_entries`` below): one grid entry object, or a list
+of entry objects, each carrying ``meter``/``chords``/``measures``/
+``beats``. Structural type errors abort with an explicit reason;
+semantic adapter rejections (``jht_grid`` reasons such as
+``invalid_measure_or_beat``) stay per-entry rejections. A declared
+source is required (CLI label or an identical ``source`` on every
+entry); nothing is downloaded and no third-party corpus is embedded.
 """
 import re
 import xml.etree.ElementTree as ET
@@ -87,3 +96,69 @@ def jht_grid(entry):
               'declaration':decode_jht_symbol(chord),'frame_comparisons':[]}
              for i,(a,b,chord) in enumerate(zip(ticks,ticks[1:]+[end],chords))]
     return {'measures':bars,'end_tick':end,'ticks_per_quarter':ticks_per_quarter},symbols
+
+
+# Bounds of the local-file CLI route. The adapter itself keeps its own
+# semantic limits (measure span, meter); these bound the document read.
+MAX_GRID_DOCUMENT_BYTES=2_000_000
+MAX_GRID_ENTRIES=256
+MAX_GRID_CHORDS=10_000
+
+def jazz_grid_entries(document):
+    """List of grid entries of a local simplified-format document.
+
+    Accepts one entry object or a non-empty list of entry objects.
+    Only structural types are checked here (objects, integer meter and
+    measure/beat lists, string chord symbols), so that ``jht_grid``
+    never iterates a string as chords or compares mixed types; its
+    semantic reasons remain per-entry rejections for the caller.
+    """
+    if isinstance(document,dict):
+        entries=[document]
+    elif isinstance(document,list):
+        entries=document
+    else:
+        raise ValueError('jazz_grid_document_must_be_object_or_list_of_objects')
+    if not entries:
+        raise ValueError('jazz_grid_document_empty')
+    if len(entries)>MAX_GRID_ENTRIES:
+        raise ValueError('jazz_grid_document_too_many_entries')
+    for i,entry in enumerate(entries):
+        where=f'grid_entry_{i}'
+        if not isinstance(entry,dict):
+            raise ValueError(where+'_must_be_object')
+        meter=entry.get('meter')
+        if not isinstance(meter,dict) or type(meter.get('numerator'))!=int \
+                or type(meter.get('denominator'))!=int:
+            raise ValueError(where+'_missing_or_invalid_meter')
+        chords=entry.get('chords')
+        if not isinstance(chords,list) or not chords:
+            raise ValueError(where+'_missing_chords')
+        if len(chords)>MAX_GRID_CHORDS:
+            raise ValueError(where+'_too_many_chords')
+        for j,chord in enumerate(chords):
+            if not isinstance(chord,str) or not chord.strip():
+                raise ValueError(f'{where}_invalid_chord_symbol_at_{j}')
+        for key in ('measures','beats'):
+            values=entry.get(key)
+            if not isinstance(values,list) or any(type(v)!=int for v in values):
+                raise ValueError(f'{where}_missing_or_invalid_{key}')
+        source=entry.get('source')
+        if source is not None and not ((isinstance(source,str) and source.strip())
+                                       or (isinstance(source,dict) and source)):
+            raise ValueError(where+'_invalid_declared_source')
+    return entries
+
+def declared_grid_source(entries,label=None):
+    """Declared source of a grid document: CLI label, else identical entry source."""
+    if isinstance(label,str) and label.strip():
+        return label.strip()
+    if label is not None and not (isinstance(label,str) and not label.strip()):
+        raise ValueError('invalid_declared_source_label')
+    sources=[entry.get('source') for entry in entries]
+    if sources and all(s==sources[0] for s in sources) \
+            and ((isinstance(sources[0],str) and sources[0].strip())
+                 or (isinstance(sources[0],dict) and sources[0])):
+        return sources[0]
+    raise ValueError('undeclared_grid_source: pass --source-label or set an '
+                     'identical source on every grid entry')
