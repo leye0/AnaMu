@@ -4,6 +4,12 @@ Même vocabulaire pour l'analyse et la création (G01) : `classify_cadence`
 juge un couple penultième/final, `detect_phrase_cadences` parcourt une
 progression, `assess_closure` mesure la force de clôture, et les plans du
 module `planning` produisent les mêmes types.
+
+Les gestes cadentiels empruntés aux modes voisins (mixture) sont
+différenciés par sous-type : plagale iv en majeur, phrygienne iv6 empruntée
+et variante napolitaine bII6, cadence mixolydienne sur sous-tonique bVII
+(force de clôture au plus égale à la plagale) et cadence éolienne v→i sans
+sensible (toujours imparfaite, jamais parfaite).
 """
 
 from __future__ import annotations
@@ -39,6 +45,11 @@ class CadenceSubtype(str, Enum):
     DECEPTIVE_TO_VI = "deceptive_to_vi"
     DECEPTIVE_TO_OTHER = "deceptive_to_other"
     PHRYGIAN_IV6 = "phrygian_iv6"
+    MIXTURE_PLAGAL_IV = "mixture_plagal_iv"
+    MIXTURE_PHRYGIAN_IV6 = "mixture_phrygian_iv6"
+    NAPOLITAN_BII6 = "napolitan_bii6"
+    MIXOLYDIAN_BVII = "mixolydian_bvii"
+    AEOLIAN_V = "aeolian_v"
     ELIDED_ARRIVAL = "elided_arrival"
     UNRESOLVED_DOMINANT = "unresolved_dominant"
     ABANDONED_PRE_CADENCE = "abandoned_pre_cadence"
@@ -106,12 +117,57 @@ def is_subdominant_function(chord: TonalChord, key: Key | None = None) -> bool:
 
 
 def is_phrygian_six(chord: TonalChord, key: Key) -> bool:
-    """iv6 en mode mineur (basse degré 6) : mouvement phrygien vers V."""
+    """iv6 en mode mineur (basse de degré 6) : mouvement phrygien vers V."""
     return (
         key.mode is Mode.MINOR
         and chord.applied_to is None
         and chord.degree.number == 4
         and int(chord.inversion) == 1
+    )
+
+
+def is_borrowed_subdominant(chord: TonalChord, key: Key) -> bool:
+    """iv emprunté en majeur (mixture) : sous-dominante mineure hors du mode."""
+    return (
+        key.mode is Mode.MAJOR
+        and chord.applied_to is None
+        and chord.degree.number == 4
+        and chord.quality in (ChordQuality.MINOR, ChordQuality.MINOR_SEVENTH)
+    )
+
+
+def is_borrowed_phrygian_six(chord: TonalChord, key: Key) -> bool:
+    """iv6 emprunté en majeur (mixture) : mouvement phrygien vers V."""
+    return is_borrowed_subdominant(chord, key) and int(chord.inversion) == 1
+
+
+def is_neapolitan_six(chord: TonalChord) -> bool:
+    """bII6 : triade majeure sur bII en première inversion, pré-dominante."""
+    return (
+        chord.applied_to is None
+        and chord.degree.number == 2
+        and chord.degree.alteration == -1
+        and int(chord.inversion) == 1
+        and chord.quality is ChordQuality.MAJOR
+    )
+
+
+def is_mixolydian_subtonic(chord: TonalChord) -> bool:
+    """bVII majeur : sous-tonique mixolydienne, non appliquée."""
+    return (
+        chord.applied_to is None
+        and chord.degree.number == 7
+        and chord.degree.alteration == -1
+        and chord.quality is ChordQuality.MAJOR
+    )
+
+
+def is_aeolian_dominant(chord: TonalChord) -> bool:
+    """v sans sensible : dominante mineure du mode éolien."""
+    return (
+        chord.applied_to is None
+        and chord.degree.number == 5
+        and chord.quality in (ChordQuality.MINOR, ChordQuality.MINOR_SEVENTH)
     )
 
 
@@ -267,14 +323,17 @@ def classify_cadence(
     - PAC : fonction dominante -> tonique fondamentale, soprano 1 ;
     - IAC : fonction dominante -> tonique sans critère de perfection ;
     - HC : le final porte la fonction dominante ;
-    - HC phrygienne : iv6 -> V en mineur ;
+    - HC phrygienne : iv6 -> V en mineur ; variante empruntée iv6 -> V en
+      majeur (mixture) ; variante napolitaine bII6 -> V ;
     - HC appliquée : dominante appliquée résolue sur son objectif immédiat
-      (V/V → V ; V/V/V → V/V, chaîne raccourcie d'un niveau) — les deux cas
-      sont symétriques ;
+      (ex. V/V → V ; V/V/V → V/V, chaîne raccourcie d'un niveau) — les deux
+      cas sont symétriques ;
     - saut d'objectif : jamais authentique — V/V → I et V/V/V → I sont des
       arrivées évitées citant l'objectif attendu, jamais PAC ni IAC ;
     - rompue : fonction dominante -> degré non tonique (vi classique) ;
-    - plagale : IV/iv -> tonique ;
+    - plagale : IV/iv -> tonique ; iv emprunté (mixture) en majeur et bVII
+      mixolydien en position de clôture, sous-types distincts ;
+    - éolienne : v sans sensible -> tonique, toujours imparfaite ;
     - évitée : fonction dominante -> ni tonique ni cible de substitution
       attendue (continuation, appliqué, objectif franchi, ou pré-cadence
       abandonnée) ;
@@ -440,6 +499,26 @@ def classify_cadence(
                 resolved_degree=5,
                 used_cadential_six_four=used_64,
             )
+        if key is not None and is_borrowed_phrygian_six(prev, key):
+            return CadenceVerdict(
+                kind=CadenceKind.PHRYGIAN_HALF,
+                subtype=CadenceSubtype.MIXTURE_PHRYGIAN_IV6,
+                strength=_KIND_TO_STRENGTH[CadenceKind.PHRYGIAN_HALF],
+                reason=f"{format_roman(prev)} vers V : demi-cadence phrygienne empruntée (mixture)",
+                expected_degree=5,
+                resolved_degree=5,
+                used_cadential_six_four=used_64,
+            )
+        if is_neapolitan_six(prev):
+            return CadenceVerdict(
+                kind=CadenceKind.PHRYGIAN_HALF,
+                subtype=CadenceSubtype.NAPOLITAN_BII6,
+                strength=_KIND_TO_STRENGTH[CadenceKind.PHRYGIAN_HALF],
+                reason=f"{format_roman(prev)} vers V : demi-cadence phrygienne napolitaine",
+                expected_degree=5,
+                resolved_degree=5,
+                used_cadential_six_four=used_64,
+            )
         return CadenceVerdict(
             kind=CadenceKind.HALF,
             subtype=CadenceSubtype.NOT_APPLICABLE,
@@ -451,11 +530,49 @@ def classify_cadence(
         )
 
     if is_subdominant_function(prev, key) and final_tonic:
+        if key is not None and is_borrowed_subdominant(prev, key):
+            return CadenceVerdict(
+                kind=CadenceKind.PLAGAL,
+                subtype=CadenceSubtype.MIXTURE_PLAGAL_IV,
+                strength=_KIND_TO_STRENGTH[CadenceKind.PLAGAL],
+                reason=f"{format_roman(prev)} vers tonique : cadence plagale empruntée (mixture)",
+                expected_degree=1,
+                resolved_degree=1,
+                used_cadential_six_four=used_64,
+            )
         return CadenceVerdict(
             kind=CadenceKind.PLAGAL,
             subtype=CadenceSubtype.NOT_APPLICABLE,
             strength=_KIND_TO_STRENGTH[CadenceKind.PLAGAL],
             reason="IV vers tonique : cadence plagale",
+            expected_degree=1,
+            resolved_degree=1,
+            used_cadential_six_four=used_64,
+        )
+
+    if is_mixolydian_subtonic(prev) and final_tonic:
+        return CadenceVerdict(
+            kind=CadenceKind.PLAGAL,
+            subtype=CadenceSubtype.MIXOLYDIAN_BVII,
+            strength=_KIND_TO_STRENGTH[CadenceKind.PLAGAL],
+            reason=(
+                f"{format_roman(prev)} vers tonique : cadence mixolydienne "
+                "(force de clôture au plus égale à la plagale)"
+            ),
+            expected_degree=1,
+            resolved_degree=1,
+            used_cadential_six_four=used_64,
+        )
+
+    if is_aeolian_dominant(prev) and final_tonic:
+        return CadenceVerdict(
+            kind=CadenceKind.IMPERFECT_AUTHENTIC,
+            subtype=CadenceSubtype.AEOLIAN_V,
+            strength=_KIND_TO_STRENGTH[CadenceKind.IMPERFECT_AUTHENTIC],
+            reason=(
+                f"{format_roman(prev)} vers tonique : cadence éolienne "
+                "sans sensible (jamais parfaite)"
+            ),
             expected_degree=1,
             resolved_degree=1,
             used_cadential_six_four=used_64,

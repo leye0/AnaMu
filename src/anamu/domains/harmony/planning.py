@@ -13,6 +13,7 @@ from typing import Any
 
 from anamu.domains.harmony.cadences import (
     CadenceKind,
+    CadenceSubtype,
     CadenceVerdict,
     classify_cadence,
     is_cadential_six_four,
@@ -28,13 +29,18 @@ from anamu.domains.harmony.tonal import Degree, Key, Mode
 
 @dataclass(frozen=True, slots=True)
 class CadencePlan:
-    """Intention de cadence : type voulu, tonalité, contraintes locales."""
+    """Intention de cadence : type voulu, tonalité, contraintes locales.
+
+    `subtype` sélectionne un geste précis (emprunté, napolitain, mixolydien,
+    éolien...) quand plusieurs gestes partagent le même `kind`.
+    """
 
     kind: CadenceKind
     key: Key
     soprano_at_arrival: Degree | None = None
     strict: bool = False
     allow_cadential_six_four: bool = True
+    subtype: CadenceSubtype | None = None
     label: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -47,17 +53,21 @@ class CadencePlan:
         }
         if self.soprano_at_arrival is not None:
             data["soprano_at_arrival"] = self.soprano_at_arrival.to_dict()
+        if self.subtype is not None:
+            data["subtype"] = self.subtype.value
         return data
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> CadencePlan:
         soprano = data.get("soprano_at_arrival")
+        subtype = data.get("subtype")
         return cls(
             kind=CadenceKind(str(data["kind"])),
             key=Key.from_dict(data["key"]),
             soprano_at_arrival=Degree.from_dict(soprano) if soprano else None,
             strict=bool(data.get("strict", False)),
             allow_cadential_six_four=bool(data.get("allow_cadential_six_four", True)),
+            subtype=CadenceSubtype(str(subtype)) if subtype else None,
             label=str(data.get("label", "")),
         )
 
@@ -136,55 +146,188 @@ def _subdominant_symbol(key: Key) -> str:
     return "iv" if key.mode is Mode.MINOR else "IV"
 
 
-def _templates_for(plan: CadencePlan) -> list[tuple[tuple[str, ...], tuple[Degree | None, ...], str]]:
-    """Gabarits (symboles, sopranos, note) selon le type de cadence voulu."""
+def _templates_for(
+    plan: CadencePlan,
+) -> list[tuple[tuple[str, ...], tuple[Degree | None, ...], str, CadenceSubtype]]:
+    """Gabarits (symboles, sopranos, note, sous-type) selon le geste voulu.
+
+    Les gestes empruntés (plagale mixture, phrygienne mixture, napolitaine,
+    mixolydienne, éolienne) sont proposés dans les modes qui les accueillent ;
+    `plan.subtype` peut restreindre la sélection à un geste précis.
+    """
     tonic = _tonic_quality(plan.key)
     subdom = _subdominant_symbol(plan.key)
     one = _deg(1)
     three = _deg(3)
     five = _deg(5)
-    templates: list[tuple[tuple[str, ...], tuple[Degree | None, ...], str]] = []
+    wanted = plan.subtype
+    templates: list[
+        tuple[tuple[str, ...], tuple[Degree | None, ...], str, CadenceSubtype]
+    ] = []
+
+    def keep(gesture: CadenceSubtype) -> bool:
+        return wanted is None or wanted is gesture
 
     if plan.kind is CadenceKind.PERFECT_AUTHENTIC:
-        base = (("V", tonic), (None, one))
-        templates.append((*base, "authentique parfaite basique"))
-        if plan.allow_cadential_six_four:
+        if keep(CadenceSubtype.ROOT_SOPRANO_ONE):
             templates.append(
-                (("I64", "V", tonic), (None, None, one), "quarte-et-sixte cadentielle")
+                (("V", tonic), (None, one), "authentique parfaite basique", CadenceSubtype.ROOT_SOPRANO_ONE)
             )
-        templates.append((("V7", tonic), (None, one), "septieme de dominante"))
+            templates.append(
+                (("V7", tonic), (None, one), "septieme de dominante", CadenceSubtype.ROOT_SOPRANO_ONE)
+            )
+        if plan.allow_cadential_six_four and keep(CadenceSubtype.CADENTIAL_SIX_FOUR):
+            templates.append(
+                (
+                    ("I64", "V", tonic),
+                    (None, None, one),
+                    "quarte-et-sixte cadentielle",
+                    CadenceSubtype.CADENTIAL_SIX_FOUR,
+                )
+            )
     elif plan.kind is CadenceKind.IMPERFECT_AUTHENTIC:
-        templates.append((("V", tonic), (None, three), "soprano sur tierce"))
-        templates.append((("V", tonic), (None, five), "soprano sur quinte"))
-        templates.append((("V", f"{tonic}6"), (None, five), "tonique renversee"))
+        if keep(CadenceSubtype.SOPRANO_THIRD):
+            templates.append(
+                (("V", tonic), (None, three), "soprano sur tierce", CadenceSubtype.SOPRANO_THIRD)
+            )
+        if keep(CadenceSubtype.SOPRANO_FIFTH):
+            templates.append(
+                (("V", tonic), (None, five), "soprano sur quinte", CadenceSubtype.SOPRANO_FIFTH)
+            )
+        if keep(CadenceSubtype.INVERTED_TONIC):
+            templates.append(
+                (
+                    ("V", f"{tonic}6"),
+                    (None, five),
+                    "tonique renversee",
+                    CadenceSubtype.INVERTED_TONIC,
+                )
+            )
+        if plan.key.mode is Mode.MINOR and keep(CadenceSubtype.AEOLIAN_V):
+            templates.append(
+                (
+                    ("v", tonic),
+                    (None, None),
+                    "cadence éolienne (dominante mineure sans sensible)",
+                    CadenceSubtype.AEOLIAN_V,
+                )
+            )
     elif plan.kind is CadenceKind.HALF:
-        templates.append((("I", "V"), (None, None), "demi-cadence basique"))
-        templates.append((("V/V", "V"), (None, None), "demi-cadence avec dominante appliquée"))
-        templates.append((("V/V/V", "V/V"), (None, None), "demi-cadence appliquée en chaîne"))
+        if keep(CadenceSubtype.NOT_APPLICABLE):
+            templates.append((("I", "V"), (None, None), "demi-cadence basique", CadenceSubtype.NOT_APPLICABLE))
+            templates.append(
+                (
+                    ("V/V", "V"),
+                    (None, None),
+                    "demi-cadence avec dominante appliquée",
+                    CadenceSubtype.NOT_APPLICABLE,
+                )
+            )
+            templates.append(
+                (
+                    ("V/V/V", "V/V"),
+                    (None, None),
+                    "demi-cadence appliquée en chaîne",
+                    CadenceSubtype.NOT_APPLICABLE,
+                )
+            )
     elif plan.kind is CadenceKind.PHRYGIAN_HALF:
-        if plan.key.mode is Mode.MINOR:
-            templates.append((("iv6", "V"), (None, None), "demi-cadence phrygienne"))
+        if plan.key.mode is Mode.MINOR and keep(CadenceSubtype.PHRYGIAN_IV6):
+            templates.append(
+                (("iv6", "V"), (None, None), "demi-cadence phrygienne", CadenceSubtype.PHRYGIAN_IV6)
+            )
+        if plan.key.mode is Mode.MAJOR and keep(CadenceSubtype.MIXTURE_PHRYGIAN_IV6):
+            templates.append(
+                (
+                    ("iv6", "V"),
+                    (None, None),
+                    "demi-cadence phrygienne empruntée (mixture)",
+                    CadenceSubtype.MIXTURE_PHRYGIAN_IV6,
+                )
+            )
+        if keep(CadenceSubtype.NAPOLITAN_BII6):
+            templates.append(
+                (
+                    ("bII6", "V"),
+                    (None, None),
+                    "phrygienne napolitaine (bII6)",
+                    CadenceSubtype.NAPOLITAN_BII6,
+                )
+            )
     elif plan.kind is CadenceKind.DECEPTIVE:
-        templates.append((("V", "vi"), (None, None), "rompue vers vi"))
-        templates.append((("V7", "vi"), (None, None), "rompue avec septieme"))
+        if keep(CadenceSubtype.DECEPTIVE_TO_VI):
+            templates.append((("V", "vi"), (None, None), "rompue vers vi", CadenceSubtype.DECEPTIVE_TO_VI))
+            templates.append(
+                (("V7", "vi"), (None, None), "rompue avec septieme", CadenceSubtype.DECEPTIVE_TO_VI)
+            )
     elif plan.kind is CadenceKind.PLAGAL:
-        templates.append(((subdom, tonic), (None, None), "plagale directe"))
+        if keep(CadenceSubtype.NOT_APPLICABLE):
+            templates.append(
+                ((subdom, tonic), (None, None), "plagale directe", CadenceSubtype.NOT_APPLICABLE)
+            )
+        if plan.key.mode is Mode.MAJOR and keep(CadenceSubtype.MIXTURE_PLAGAL_IV):
+            templates.append(
+                (
+                    ("iv", tonic),
+                    (None, None),
+                    "plagale empruntée (mixture)",
+                    CadenceSubtype.MIXTURE_PLAGAL_IV,
+                )
+            )
+        if keep(CadenceSubtype.MIXOLYDIAN_BVII):
+            templates.append(
+                (
+                    ("bVII", tonic),
+                    (None, None),
+                    "cadence mixolydienne sur sous-tonique",
+                    CadenceSubtype.MIXOLYDIAN_BVII,
+                )
+            )
     elif plan.kind is CadenceKind.AVOIDED:
-        templates.append((("V", "V/V"), (None, None), "dominante prolongee par applique"))
-        templates.append((("V", "ii"), (None, None), "retour vers la sous-dominante"))
+        if keep(CadenceSubtype.UNRESOLVED_DOMINANT):
+            templates.append(
+                (
+                    ("V", "V/V"),
+                    (None, None),
+                    "dominante prolongee par applique",
+                    CadenceSubtype.UNRESOLVED_DOMINANT,
+                )
+            )
+            templates.append(
+                (
+                    ("V", "ii"),
+                    (None, None),
+                    "retour vers la sous-dominante",
+                    CadenceSubtype.UNRESOLVED_DOMINANT,
+                )
+            )
+            templates.append(
+                (
+                    ("V/V", "V/V/V"),
+                    (None, None),
+                    "prolongation par dominante appliquée en chaîne",
+                    CadenceSubtype.UNRESOLVED_DOMINANT,
+                )
+            )
+            templates.append(
+                (
+                    ("V/V/V", "V"),
+                    (None, None),
+                    "évasion par saut d'objectif en chaîne",
+                    CadenceSubtype.UNRESOLVED_DOMINANT,
+                )
+            )
+    elif plan.kind is CadenceKind.ELIDED and keep(CadenceSubtype.ELIDED_ARRIVAL):
         templates.append(
-            (("V/V", "V/V/V"), (None, None), "prolongation par dominante appliquée en chaîne")
+            (("V", tonic), (None, one), "tonique elidee", CadenceSubtype.ELIDED_ARRIVAL)
         )
-        templates.append((("V/V/V", "V"), (None, None), "évasion par saut d'objectif en chaîne"))
-    elif plan.kind is CadenceKind.ELIDED:
-        templates.append((("V", tonic), (None, one), "tonique elidee"))
     return templates
 
 
 def propose_realizations(plan: CadencePlan) -> tuple[CadenceRealization, ...]:
     """Propose des réalisations paramétrées du plan, évaluées par la règle d'analyse."""
     out: list[CadenceRealization] = []
-    for symbols, sopranos, note in _templates_for(plan):
+    for symbols, sopranos, note, _gesture in _templates_for(plan):
         try:
             chords = _chorus(plan.key, *symbols, soprano=sopranos)
         except ValueError:
@@ -202,8 +345,11 @@ def propose_realizations(plan: CadencePlan) -> tuple[CadenceRealization, ...]:
             elided=elided,
             preceded_by_cadential_six_four=preceded_64,
         )
-        if verdict.kind is not plan.kind and plan.strict:
-            continue
+        if plan.strict:
+            if verdict.kind is not plan.kind:
+                continue
+            if plan.subtype is not None and verdict.subtype is not plan.subtype:
+                continue
         out.append(CadenceRealization(chords=chords, verdict=verdict, notes=(note,)))
     return tuple(out)
 
@@ -241,6 +387,18 @@ def evaluate_realization(
                 message=(
                     f"cadence obtenue {verdict.kind.value}, "
                     f"plan {plan.kind.value} ({verdict.reason})"
+                ),
+            )
+        )
+    if plan.subtype is not None and verdict.subtype is not plan.subtype:
+        severity = "error" if plan.strict else "warning"
+        issues.append(
+            CadenceIssue(
+                code="subtype_mismatch",
+                severity=severity,
+                message=(
+                    f"sous-type obtenu {verdict.subtype.value}, "
+                    f"plan {plan.subtype.value} ({verdict.reason})"
                 ),
             )
         )
