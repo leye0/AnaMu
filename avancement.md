@@ -18,6 +18,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 05 | Dominantes secondaires, tonicisation et cibles locales (H05) | En cours | **80 %** | agent 05 | **L1–L5 livrés** : `src/anamu/tonicization/` (7 modules purs) + **71 tests unitaires verts** + parcours CLI `python -m anamu.tonicization [--json]` sur 7 cas contrastés. Appui ≠ clôture : `closures_established` toujours 0 ; faux positif diatonique jamais revendiqué ; jamais de « modulation » (seulement `installation_candidat`). Reste : confrontation sur œuvres complètes (corpus C07), ponts `harmony`/`tonal` par contrat. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
+| 06 | Modulation, pivots et confirmations multi-échelles | En cours | **80 %** | agent 06 | H06 ; `src/anamu/tonal/modulation.py` + 46 tests unitaires verts (L1–L4) ; reste confrontation répertoire réel. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
 | 09 | Intégration verticale et clôture | En cours | **90 %** | agent C09 | Voir détail ci-dessous. |
@@ -394,4 +395,30 @@ reste sur `chantier/05-dominantes-secondaires-tonicisat` pour l'orchestrateur.
 - **C03 (harmony)** : `harmony.functions` classe les dominantes secondaires en
   fonction de dominante ; ce module ajoute l'**inférence de cible par racine**
   et la résolution guidée. Aucun chevauchement de zone.
-- **C09** : rapports sérialisables (`as_dict`) pour `OperationRegistry`. 
+- **C09** : rapports sérialisables (`as_dict`) pour `OperationRegistry`.
+
+## Briefs
+
+### 01 - Implémentation principale
+
+Continuer le projet, qui est avancé. On veut couvrir les chantiers bien définis
+
+
+### 06 - Modulation, pivots et confirmations multi-échelles
+
+Brief livré : sujet hérité **H06** (`AVANCEMENT.md`, D01). Branche `chantier/06`,
+lots L1–L4 committés avec `[skip ci]`, exécution locale uniquement
+(`python3 -m pytest`, 162 tests verts au total).
+
+- **L1** `analyze_pivot` : lectures doubles à la jonction (Am7 = vi7/ii7),
+  typage `common_chord` / `partial_pivot` / `applied_dominant` / `abrupt_entry`.
+- **L2** `analyze_junction` : imbrication, jonction chromatique, juxtaposition
+  aux frontières de régions ; `align_form_boundaries` sur forme déclarée.
+- **L3** `confirm_center` : confirmations multi-échelles (trame, fenêtre à
+  appuis répétés, cadence, région, œuvre) — cas sol/ré♭ couvert.
+- **L4** `analyze_modulation` + `example_report` : rapport intégré (3 jonctions
+  typées, 15 comparaisons de centres, confirmations C/G/Db/Ab).
+
+**Reste (H06.f, 0 %)** : confrontation à la partition et au répertoire réel —
+aucun corpus disponible dans le repo ; coordonnées possibles avec H35
+(classement des trois types d'installation) et H12 (jonctions enharmoniques).
