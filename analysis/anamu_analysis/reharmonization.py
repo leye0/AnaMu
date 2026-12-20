@@ -42,6 +42,38 @@ def _background_at(frame,key):
             'target_below_background':key<min(keys) if keys else None}
 
 
+def _pitch_class_multiplicity(keys):
+    return sorted(Counter(k%12 for k in keys).items())
+
+
+def _without_one(keys,value):
+    rest=list(keys);rest.remove(value);return sorted(rest)
+
+
+def _revoicing(left,right):
+    source_keys=left['keys'];response_keys=right['keys']
+    if (not source_keys or not response_keys or source_keys==response_keys
+            or left['pitch_classes']!=right['pitch_classes']
+            or left['bass_pc']!=right['bass_pc']):
+        return None
+    if (len(source_keys)==len(response_keys) and left['bass_key']!=right['bass_key']
+            and (right['bass_key']-left['bass_key'])%12==0
+            and _without_one(source_keys,left['bass_key'])==_without_one(response_keys,right['bass_key'])):
+        return None
+    source_counts=dict(_pitch_class_multiplicity(source_keys))
+    response_counts=dict(_pitch_class_multiplicity(response_keys))
+    return {'source_pitch_class_multiplicity':sorted(source_counts.items()),
+            'response_pitch_class_multiplicity':sorted(response_counts.items()),
+            'pitch_class_multiplicity_delta':[[pc,response_counts.get(pc,0)-source_counts.get(pc,0)]
+                for pc in sorted(set(source_counts)|set(response_counts))],
+            'source_key_count':len(source_keys),'response_key_count':len(response_keys),
+            'registered_bass_delta_semitones':right['bass_key']-left['bass_key'],
+            'source_extent_keys':[min(source_keys),max(source_keys)],
+            'response_extent_keys':[min(response_keys),max(response_keys)],
+            'source_extent_semitones':max(source_keys)-min(source_keys),
+            'response_extent_semitones':max(response_keys)-min(response_keys)}
+
+
 def _gate_boundaries(frames,starts,n):
     a,b=n['onset_tick'],n['release_tick']
     i=max(0,bisect_right(starts,a)-1)
@@ -63,6 +95,7 @@ def _compare_note(a,b,frames,starts,roles):
         collection_changed=both_present and left['pitch_classes']!=right['pitch_classes']
         bass_class_changed=both_present and left['bass_pc']!=right['bass_pc']
         registered_bass_changed=both_present and left['bass_key']!=right['bass_key']
+        revoicing=None
         if presence_changed:
             kind='background_presence_change'
         elif not both_present:
@@ -70,15 +103,19 @@ def _compare_note(a,b,frames,starts,roles):
         elif collection_changed or bass_class_changed:
             kind='pitch_class_or_bass_class_change'
         elif left['keys']!=right['keys']:
-            kind='registered_background_change_only'
+            revoicing=_revoicing(left,right)
+            kind='revoicing_same_collection_and_bass_class' if revoicing is not None else 'registered_background_change_only'
         else:
             kind='same_registered_background'
-        slices.append({'relative_gate_span':[u,v],'kind':kind,
+        background_slice={'relative_gate_span':[u,v],'kind':kind,
             'pitch_class_collection_changed':collection_changed,
             'bass_class_changed':bass_class_changed,
             'registered_bass_changed':registered_bass_changed,
             'background_presence_changed':presence_changed,
-            'source':left,'response':right})
+            'source':left,'response':right}
+        if revoicing is not None:
+            background_slice['revoicing']=revoicing
+        slices.append(background_slice)
     return {'source_note_id':a['id'],'response_note_id':b['id'],'key':a['midi_key'],
             'source_tick':a['onset_tick'],'response_tick':b['onset_tick'],
             'duration_ticks':a['release_tick']-a['onset_tick'],'background_slices':slices,
@@ -154,11 +191,13 @@ def reharmonization(features,lines,melodic):
         if slice_count>MAX_BACKGROUND_SLICES:
             return {'status':'blocked_background_slice_budget','relations':[]}
         counts.update(kinds); counts.update(axis_counts); counts['paired_notes']+=len(a)
+        counts['revoicing_slices']+=kinds['revoicing_same_collection_and_bass_class']
+        counts['registered_bass_octave_only_slices']+=kinds['registered_background_change_only']
         counts['paired_notes_with_stable_roles_on_both_sides']+=sum(bool(n['source_stable_chord_roles'] and n['response_stable_chord_roles']) for n in compared)
         counts['pairs']+=1
         kind=('changed_pitch_class_or_bass_context' if kinds['pitch_class_or_bass_class_change'] else
               'changed_background_presence' if kinds['background_presence_change'] else
-              'registered_change_only' if kinds['registered_background_change_only'] else
+              'registered_change_only' if kinds['registered_background_change_only'] or kinds['revoicing_same_collection_and_bass_class'] else
               'same_registered_background' if kinds['same_registered_background'] else 'no_background')
         counts[kind+'_pairs']+=1
         rows.append({'kind':kind,'line':line,'span_ticks':[a[0]['onset_tick'],b[-1]['release_tick']],
