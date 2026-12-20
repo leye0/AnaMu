@@ -7,6 +7,8 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations, groupby
 
+from .formal_relations import attack_profile, confront_development_plan, describe_spans
+
 
 def compare_prefixes(a, b, min_attacks=3):
     """Maximal corresponding heads under a single signed pitch translation.
@@ -203,10 +205,76 @@ def _document_event_ticks(event, ticks_per_quarter):
     return start, length
 
 
+def validate_development_plan(plan):
+    """Validate a caller-declared local development plan.
+
+    ``zone_ticks`` ``[begin, end)`` is a declared boundary in the same tick
+    basis as the document events: a hard limit that derived material must
+    respect. ``hypotheses`` (optional) are analytic expectations to test
+    against the existing formal observations, never boundaries; an invalid
+    zone or a non-mapping ``hypotheses`` refuses the plan explicitly.
+    """
+    if not isinstance(plan, dict):
+        return {'status': 'refused', 'reasons': ['invalid_development_plan']}
+    zone = plan.get('zone_ticks')
+    if not (isinstance(zone, (list, tuple)) and len(zone) == 2
+            and all(isinstance(x, int) and not isinstance(x, bool) for x in zone)
+            and 0 <= zone[0] < zone[1]):
+        return {'status': 'refused', 'reasons': ['invalid_zone_ticks']}
+    hypotheses = plan.get('hypotheses')
+    if hypotheses is None:
+        hypotheses = {}
+    if not isinstance(hypotheses, dict):
+        return {'status': 'refused', 'reasons': ['invalid_plan_hypotheses']}
+    return {'status': 'valid', 'zone_ticks': [zone[0], zone[1]], 'hypotheses': hypotheses}
+
+
+def _zone_objections(materialized, zone_ticks):
+    objections = []
+    for n in materialized['derived']:
+        if n['onset_tick'] < zone_ticks[0] or n['release_tick'] > zone_ticks[1]:
+            objections.append({
+                'kind': 'derived_outside_declared_zone', 'source': 'declared_boundary',
+                'message': (f"derived event {n['id']} "
+                            f"[{n['onset_tick']}, {n['release_tick']}) lies outside "
+                            f"the declared zone {list(zone_ticks)}"),
+                'derived_note_id': n['id'], 'derived_from': n.get('derived_from'),
+                'onset_tick': n['onset_tick'], 'release_tick': n['release_tick'],
+                'zone_ticks': list(zone_ticks)})
+    return objections
+
+
+def _formal_spans_valid(profiles_before, span_ticks):
+    return (isinstance(span_ticks, (list, tuple)) and profiles_before is not None
+            and len(span_ticks) == len(profiles_before)
+            and all(isinstance(s, (list, tuple)) and len(s) == 2
+                    and all(isinstance(x, int) and not isinstance(x, bool) for x in s)
+                    and s[0] < s[1] for s in span_ticks))
+
+
+def _profiles_after_development(profiles_before, span_ticks, derived):
+    additions = [[] for _ in profiles_before]
+    outside = []
+    for n in derived:
+        span = next((i for i, (begin, end) in enumerate(span_ticks)
+                     if begin <= n['onset_tick'] < end), None)
+        if span is None:
+            outside.append(n)
+        else:
+            additions[span].append((n['onset_tick'], n['midi_key']))
+    profiles = []
+    for i, profile in enumerate(profiles_before):
+        origin = span_ticks[i][0]
+        merged = [(origin + tick, key) for tick, keys in profile for key in keys] + additions[i]
+        profiles.append(attack_profile(merged, origin))
+    return profiles, outside
+
+
 def propose_motif_transformation(document, cell_event_ids, relation, *, locks=(),
                                  destination_start=None, derived_prefix='motif-derived',
                                  run_id='', base_revision_id='', proposal_id=None,
-                                 clock_id='score-qn'):
+                                 clock_id='score-qn', plan=None, profiles_before=None,
+                                 span_ticks=None):
     """Propose, never adopt, a bounded motif transformation on a selected cell.
 
     ``document`` is a canonical C08 ``MusicalDocument`` (payload ``events``
@@ -224,6 +292,19 @@ def propose_motif_transformation(document, cell_event_ids, relation, *, locks=()
     locked derived id, or a non-uniform measured relation refuses the
     proposal with declared reasons; no partial patch is emitted. The source
     document is never mutated. This module does not adopt the proposal.
+
+    With ``plan`` (see :func:`validate_development_plan`), the development is
+    bounded by a local declared zone: derived material landing outside
+    ``zone_ticks`` refuses the proposal with contextualized boundary
+    objections and no patch. The plan's analytic hypotheses, when
+    ``profiles_before``/``span_ticks`` (the existing formal span observations
+    aligned on the same ticks) are supplied, are confronted with the formal
+    axes recomputed after adding the derived attacks: a contradiction keeps
+    the explicit proposal but marks it ``Feasibility.VIOLATED`` with
+    contextualized objections, while untested hypotheses yield ``UNKNOWN``.
+    Declared boundaries and analytic hypotheses stay in separate fields, and
+    no form is inferred from the motifs alone (``asserted_form`` is None).
+    Without ``plan`` the previous contract is unchanged.
     """
     from anamu.application.ids import new_id
     from anamu.application.model import Feasibility, Patch, PatchOp, Proposal
@@ -237,6 +318,13 @@ def propose_motif_transformation(document, cell_event_ids, relation, *, locks=()
     ticks_per_quarter = document.payload.get('ticks_per_quarter')
     if not isinstance(ticks_per_quarter, int) or ticks_per_quarter <= 0:
         return {'status': 'refused', 'reasons': ['invalid_ticks_per_quarter']}
+    plan_check = None
+    if plan is not None:
+        plan_check = validate_development_plan(plan)
+        if plan_check['status'] != 'valid':
+            return {'status': 'refused', 'reasons': plan_check['reasons']}
+        if profiles_before is not None and not _formal_spans_valid(profiles_before, span_ticks):
+            return {'status': 'refused', 'reasons': ['invalid_formal_spans']}
     cell = []
     for event_id in ids:
         event = by_id[event_id]
@@ -266,6 +354,16 @@ def propose_motif_transformation(document, cell_event_ids, relation, *, locks=()
     if materialized['status'] != 'materialized':
         return {'status': 'refused', 'reasons': [materialized['reason']],
                 'source_id': materialized.get('source_id')}
+    if plan_check is not None:
+        zone_objections = _zone_objections(materialized, plan_check['zone_ticks'])
+        if zone_objections:
+            return {'status': 'refused', 'reasons': ['outside_declared_zone'],
+                    'objections': zone_objections,
+                    'declared_boundaries': {'zone_ticks': plan_check['zone_ticks'],
+                                            'epistemic_status': 'declared'},
+                    'analytic_hypotheses': plan_check['hypotheses'],
+                    'boundaries_respected': False, 'asserted_form': None,
+                    'materialized': materialized, 'source_event_ids': list(ids)}
     derived_ids = [d['id'] for d in materialized['derived']]
     for lock in locks:
         targets = {str(x) for x in lock.get('target_ids') or ()}
@@ -276,6 +374,32 @@ def propose_motif_transformation(document, cell_event_ids, relation, *, locks=()
         return {'status': 'refused', 'reasons': ['locked_material'], 'lock_hits': lock_hits}
     if any(i in by_id for i in derived_ids):
         return {'status': 'refused', 'reasons': ['derived_id_collision']}
+    confrontation = None
+    formal_objections = []
+    feasibility = Feasibility.SATISFIED
+    extra_limits = []
+    if plan_check is not None:
+        if profiles_before is not None:
+            profiles_after, outside_spans = _profiles_after_development(
+                profiles_before, span_ticks, materialized['derived'])
+            axes_after, returns_after = describe_spans(profiles_after)
+            confrontation = confront_development_plan(
+                axes_after, returns_after, plan_check['hypotheses'], span_ticks=span_ticks)
+            confrontation.update({'axes_after': axes_after, 'returns_after': returns_after})
+            formal_objections = list(confrontation['objections'])
+            for n in outside_spans:
+                formal_objections.append({
+                    'kind': 'derived_outside_formal_spans', 'source': 'analytic_hypothesis',
+                    'message': (f"derived event {n['id']} at tick {n['onset_tick']} "
+                                f"is covered by no formal span, so the plan hypotheses "
+                                f"cannot be confronted there"),
+                    'derived_note_id': n['id'], 'derived_from': n.get('derived_from'),
+                    'onset_tick': n['onset_tick']})
+            if formal_objections:
+                feasibility = Feasibility.VIOLATED
+        elif plan_check['hypotheses']:
+            feasibility = Feasibility.UNKNOWN
+            extra_limits.append('plan hypotheses not tested: no formal span profiles supplied')
     ops = []
     for source, derived in zip(cell, materialized['derived']):
         source_event = by_id[source['id']]
@@ -294,27 +418,50 @@ def propose_motif_transformation(document, cell_event_ids, relation, *, locks=()
             fields['source_channel'] = source_event['source_channel']
         ops.append(PatchOp(action='create', target_id=derived['id'], fields=fields,
                            derived_from=derived['derived_from']))
+    preconditions = (f"cell:{','.join(ids)}",
+                     f"sign:{materialized['pitch_affine_sign']}",
+                     f"offset:{materialized['pitch_affine_offset']}",
+                     f"time_scale:{materialized['uniform_time_scale']}")
+    limits = ['bounded explicit proposal: no adoption, no search over motifs',
+              'measured non-uniform gap ratios are refused, not approximated']
+    parameters = {'pitch_affine_sign': materialized['pitch_affine_sign'],
+                  'pitch_affine_offset': materialized['pitch_affine_offset'],
+                  'uniform_time_scale': materialized['uniform_time_scale'],
+                  'source_event_ids': list(ids),
+                  'derived_event_ids': derived_ids,
+                  'invariants': materialized['invariants']}
+    if plan_check is not None:
+        preconditions += (f"declared_zone_ticks:{plan_check['zone_ticks']}",)
+        limits += ['declared zone boundaries are hard limits',
+                   'analytic hypotheses are tested against formal observations, not boundaries',
+                   'no form is inferred from motifs alone']
+        parameters.update({
+            'declared_boundaries': {'zone_ticks': plan_check['zone_ticks'],
+                                     'epistemic_status': 'declared'},
+            'analytic_hypotheses': plan_check['hypotheses'],
+            'formal_objections': formal_objections,
+            'asserted_form': None})
+    limits += extra_limits
     patch = Patch(patch_id=new_id('patch'), base_revision_id=base_revision_id, ops=tuple(ops),
-                  preconditions=(f"cell:{','.join(ids)}",
-                                 f"sign:{materialized['pitch_affine_sign']}",
-                                 f"offset:{materialized['pitch_affine_offset']}",
-                                 f"time_scale:{materialized['uniform_time_scale']}"),
+                  preconditions=preconditions,
                   expected_effects=('motif_transformation', 'derived_events_create_only',
                                     'source_events_intact'))
     proposal = Proposal(proposal_id=proposal_id or new_id('proposal'),
                         run_id=run_id or new_id('run'),
-                        base_revision_id=base_revision_id, feasibility=Feasibility.SATISFIED,
-                        patch=patch,
-                        limits=('bounded explicit proposal: no adoption, no search over motifs',
-                                'measured non-uniform gap ratios are refused, not approximated'),
-                        parameters={'pitch_affine_sign': materialized['pitch_affine_sign'],
-                                    'pitch_affine_offset': materialized['pitch_affine_offset'],
-                                    'uniform_time_scale': materialized['uniform_time_scale'],
-                                    'source_event_ids': list(ids),
-                                    'derived_event_ids': derived_ids,
-                                    'invariants': materialized['invariants']})
-    return {'status': 'proposed', 'proposal': proposal, 'patch': patch,
-            'materialized': materialized, 'source_event_ids': list(ids)}
+                        base_revision_id=base_revision_id, feasibility=feasibility,
+                        patch=patch, limits=tuple(limits), parameters=parameters)
+    result = {'status': 'proposed', 'proposal': proposal, 'patch': patch,
+              'materialized': materialized, 'source_event_ids': list(ids)}
+    if plan_check is not None:
+        result.update({
+            'declared_boundaries': {'zone_ticks': plan_check['zone_ticks'],
+                                    'epistemic_status': 'declared'},
+            'analytic_hypotheses': plan_check['hypotheses'],
+            'boundaries_respected': True,
+            'formal_objections': formal_objections,
+            'confrontation': confrontation,
+            'asserted_form': None})
+    return result
 
 
 def cycle_observations(rows):
