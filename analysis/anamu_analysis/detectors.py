@@ -1659,14 +1659,19 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'altered sources expose every spelling hypothesis from ALTERATIONS and competing natural degrees (relative 2, 4, 7, 9) present in the collection; no spelling is elected and coexistence is not a decided replacement',
         'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified',
         'deferred prolongation walks an admitted occurrence (exact or altered) through intervening admitted dominant anchors, every onset gap at most four quarters and every step a dominant_edge (ordinary descending fifth or tritone substitute); the walk stops at the first gap beyond the horizon, the first non-dominant intermediate, a changed target with no dominant edge, or the first compatible arrival, and a successful deferred terminal arrival exposes every edge separately from the unchanged immediate outcome',
-        'an interrupted prolongation walk fabricates no arrival and leaves the immediate outcome or observed status unchanged; no modulation, established centre or functional verdict is derived from a prolongation']
+        'an interrupted prolongation walk fabricates no arrival and leaves the immediate outcome or observed status unchanged; no modulation, established centre or functional verdict is derived from a prolongation',
+        'uniform-translation dominant sequences aggregate maximal contiguous runs of at least three admitted shells (exact or altered) whose every consecutive step shares the same complete singleton-partition correspondence and one non-zero uniform line shift, every gap at most four quarters, per-step shifts listed; steps claimed by an immediate target, substitute or target-dominant outcome, by a dominant_edge or by a deferred prolongation keep that priority and break the run, so descending-fifth chains are not reported as planing sequences',
+        'a broken singleton correspondence, a zero or non-uniform shift, a non-admitted intermediate or a gap beyond the horizon ends a uniform-translation sequence without fictitious extension; the relation is geometric and observed only, asserting no planing intention, perceived colour, absent function or constant structure beyond the reported steps']
     result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
-        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
+        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences','sequences')},[0,features['end_tick']],limits=contrast_limits))
     for row in contrasts['occurrences']:
         end = (row['following_anchor'] or row['anchor'])['tick']
         result.append(finding('jazz_voicing_context','dominant_context_occurrence',['harmony.dominant_context_contrast'],row,
             [row['anchor']['tick'],end],limits=contrast_limits))
     for row in contrasts['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
+            row['span_ticks'],limits=contrast_limits))
+    for row in contrasts.get('sequences', []):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
             row['span_ticks'],limits=contrast_limits))
     modes = minor_context(features)

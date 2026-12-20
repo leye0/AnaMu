@@ -7,6 +7,12 @@ Declared formal boundaries (rehearsals, section markers, navigation sound
 commands, repeat barlines, or caller-supplied ticks) are matched exactly to
 blues-window endpoints; absent such a boundary the evidence stays explicitly
 limited and no boundary or chorus is fabricated.
+Written b3/b5/b7 classes, chordal status under the active symbol and any
+expressive observation are three separate axes: this score route links no
+played trajectory, so its expressive axis stays explicitly unknown and no
+blue-note intonation verdict follows from a written 12-TET class. The same
+(note_id, direction_index) observation reappearing in competing windows is
+one attack, never an independent one (see ``summarize_jazz_idioms``).
 Academic scope: HR-112, HR-211 Q1/Q3, HR-213 Q2, ISKB-211, MUJZ 225/226.
 
 MIDI route (added later, same kernel): ``midi_idiom_context`` converts
@@ -603,9 +609,18 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_bo
         for i in range(len(relevant)-7):
             b=eight_bar_blues_window(relevant[i:i+8],rows)
             if b:windows.append(b)
+        # Written note gates stay on the written axis: they are score spans,
+        # never promoted to played durations or trajectories.
+        written_notes={n['id']:n for n in (score or {}).get('notes') or []}
         for b in windows:
-            # Note classes b3/b5/b7 relative to the candidate tonic are
-            # observed separately from chord membership or blue-note intonation.
+            # Three axes are reported separately for every b3/b5/b7 class:
+            # the written class relative to the candidate tonic, its chordal
+            # status under the actually active declared symbol, and its
+            # expressive observation. This score route carries no linked
+            # played trajectory (no pitch bend, performed gate or velocity,
+            # and no score/MIDI time alignment), so the expressive axis
+            # stays explicitly unknown; no blue-note intonation verdict is
+            # derived from the written 12-TET pitch class alone.
             t,u=b['span_ticks']; seen={}
             for row in rows:
                 if row['span_ticks'][0]>=u or row['span_ticks'][1]<=t:continue
@@ -616,11 +631,45 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony',formal_bo
                             pc=(n['written_pitch']['key']-b['tonic_pc'])%12
                             if pc in (3,6,10):
                                 key=(n['note_id'],j)
+                                src=written_notes.get(n['note_id']) or {}
+                                onset,release=src.get('onset_tick'),src.get('release_tick')
+                                written_gate=(release-onset if isinstance(onset,int)
+                                              and isinstance(release,int) and release>onset else None)
                                 seen[key]={'note_id':n['note_id'],'direction_index':j,
+                                    'written_class':{'label':{3:'b3',6:'b5',10:'b7'}[pc],
+                                        'relative_pc':pc,'tonic_pc':b['tonic_pc'],
+                                        'written_pitch':n['written_pitch'],
+                                        'written_gate_ticks':written_gate,
+                                        'gate_is_written_span_not_performed':True},
+                                    'chordal_status':{'symbol_membership':n['status'],
+                                        'direction_index':j,'active_symbol_span_ticks':f['span_ticks']},
+                                    'expressive_observation':{
+                                        'status':'unknown_no_played_trajectory_linked_to_written_note',
+                                        'pitch_bend':None,'trajectory':None,
+                                        'performed_gate_ticks':None,'velocity':None,
+                                        'velocity_status':'unknown_not_in_score_route',
+                                        'blue_note_intonation':'not_established',
+                                        'perceived_intonation':'unknown_requires_audio_evidence',
+                                        'basis':('written 12-TET pitch class only; no linked MIDI '
+                                                 'pitch bend, performed duration/velocity or audio '
+                                                 'trajectory in this route, and no score/MIDI alignment '
+                                                 'is assumed')},
                                     'relative_pc':pc,'written_pitch':n['written_pitch'],
                                     'symbol_membership':n['status'],'span_ticks':f['span_ticks']}
             alignment=formal_boundary_alignment(b['span_ticks'],boundaries)
-            result.append(dict(b,**scope,chromatic_blue_degree_observations=list(seen.values()),
+            observations=list(seen.values())
+            result.append(dict(b,**scope,chromatic_blue_degree_observations=observations,
+                               blue_degree_distinct_note_count=len({o['note_id'] for o in observations}),
+                               blue_degree_observation_counting=('occurrences within this window; '
+                                   'the same (note_id,direction_index) reappearing in competing or '
+                                   'overlapping windows is not an independent attack'),
+                               blue_note_expressive_summary={
+                                   'status_counts':dict(Counter(o['expressive_observation']['status']
+                                                                for o in observations)),
+                                   'blue_note_intonation_verdict':'not_established',
+                                   'contract':('written b3/b5/b7 class and chordal status do not '
+                                               'establish performed blue-note intonation; an absent '
+                                               'bend or trajectory stays unknown')},
                                blue_note_expression='not_established',
                                formal_boundary_alignment=alignment,
                                declared_boundary_at_start=bool(alignment['at_start']),
@@ -733,7 +782,12 @@ def summarize_jazz_idioms(rows):
                       'dominant_quality_contexts':r['dominant_quality_contexts'],
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
-                      'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations']))}
+                      'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations'])),
+                      'blue_degree_distinct_note_count':r.get('blue_degree_distinct_note_count',
+                          len({n['note_id'] for n in r['chromatic_blue_degree_observations']})),
+                      'blue_note_expressive_summary':r.get('blue_note_expressive_summary',
+                          {'status_counts':{'not_reported_in_source_candidate':1},
+                           'blue_note_intonation_verdict':'not_established'})}
         if r['kind']=='eight_bar_blues_backbone_candidate':
             return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','IV_entry_bars',
                       'I_return_bars','V_in_bar_two','dominant_bar_routes','dominant_bar_route_witnesses',
@@ -745,7 +799,12 @@ def summarize_jazz_idioms(rows):
                       'dominant_quality_contexts':r['dominant_quality_contexts'],
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
-                      'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r.get('chromatic_blue_degree_observations',[])))}
+                      'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r.get('chromatic_blue_degree_observations',[]))),
+                      'blue_degree_distinct_note_count':r.get('blue_degree_distinct_note_count',
+                          len({n['note_id'] for n in r.get('chromatic_blue_degree_observations',[])})),
+                      'blue_note_expressive_summary':r.get('blue_note_expressive_summary',
+                          {'status_counts':{'not_reported_in_source_candidate':1},
+                           'blue_note_intonation_verdict':'not_established'})}
         if r['kind']=='blues_grid_variant_comparison':
             return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
                     'second_measure_indices','unchanged_bar_count','changed_bars')}
@@ -763,7 +822,33 @@ def summarize_jazz_idioms(rows):
             'preceding_route':r.get('preceding_route'),'preceding_route_name':r.get('preceding_route_name'),
             'preparation_quality':r.get('preparation_quality'),
             'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
+    # Distinct-attack counting across competing windows: occurrences repeat
+    # whenever sliding/overlapping candidates share a span, so only the
+    # deduplicated (note_id, direction_index) union counts as observations,
+    # and only distinct note_ids count as attacks. Written-class readings
+    # stay per-window (a competing tonic can relabel the same attack).
+    blue_occurrences=0; blue_keys=set(); blue_attacks=set(); blue_by_rel={}
+    blue_status_distinct={}
+    for r in rows:
+        if r['kind'] not in ('twelve_bar_blues_backbone_candidate',
+                             'eight_bar_blues_backbone_candidate'):continue
+        for o in r.get('chromatic_blue_degree_observations',[]):
+            blue_occurrences+=1
+            key=(o['note_id'],o['direction_index'])
+            blue_keys.add(key);blue_attacks.add(o['note_id'])
+            blue_by_rel.setdefault(o['relative_pc'],set()).add(key)
+            blue_status_distinct.setdefault(key,o.get('expressive_observation',{}).get(
+                'status','not_reported_in_source_candidate'))
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
+            'blue_degree_observation_occurrences':blue_occurrences,
+            'blue_degree_distinct_observations':len(blue_keys),
+            'blue_degree_distinct_attack_count':len(blue_attacks),
+            'blue_degree_distinct_counts_by_relative_pc':{str(k):len(v)
+                for k,v in sorted(blue_by_rel.items())},
+            'blue_degree_counting_contract':('occurrences repeat across competing or overlapping '
+                'windows and are not independent attacks; distinct counts deduplicate '
+                '(note_id,direction_index) occurrences and distinct note_id attacks'),
+            'blue_note_expressive_status_counts':dict(Counter(blue_status_distinct.values())),
             'route_witness_inventory':route_witness_inventory(rows),
             'route_witness_inventory_status':'explicit_witnesses_only_root_motion_compatible_routes_not_promoted',
             'blues_formal_support_counts':dict(Counter(
