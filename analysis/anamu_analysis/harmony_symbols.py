@@ -137,6 +137,11 @@ def compare_symbol(declaration,notes):
             outside=observed-expected_pcs
             shell={'guide_pitch_classes_present':guide_pcs<=observed,
                 'written_guides_present':expected_guides<=exact,
+                'written_guide_note_ids':sorted({r['note_id'] for r in rows
+                    if any(tuple(m['relative_coordinates']) in expected_guides
+                           for m in r['declared_degree_matches'])}),
+                'chromatic_guide_note_ids':sorted({r['note_id'] for r in rows
+                    if (r['written_pitch']['key']-root['key'])%12 in guide_pcs}),
                 'root_present':0 in observed,'distinct_pitch_classes':len(observed),
                 'outside_declared_relative_pcs':sorted(outside),
                 'status':('simultaneous_written_guides' if expected_guides<=exact else
