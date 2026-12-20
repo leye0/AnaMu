@@ -340,3 +340,84 @@ def propose_closing_extension(
         notes = real.notes + (f"extension d'une progression de {len(base)} accord(s)",)
         out.append(CadenceRealization(chords=full, verdict=real.verdict, notes=notes))
     return tuple(out)
+
+
+_ARRIVAL_TONES: dict[CadenceKind, frozenset[int]] = {
+    CadenceKind.PERFECT_AUTHENTIC: frozenset({1}),
+    CadenceKind.IMPERFECT_AUTHENTIC: frozenset({1, 3, 5}),
+    CadenceKind.PLAGAL: frozenset({1, 3, 5}),
+    CadenceKind.DECEPTIVE: frozenset({6, 1, 3}),
+    CadenceKind.HALF: frozenset({5, 7, 2}),
+    CadenceKind.PHRYGIAN_HALF: frozenset({5, 7, 2}),
+    CadenceKind.AVOIDED: frozenset(range(1, 8)),
+    CadenceKind.ELIDED: frozenset(range(1, 8)),
+}
+
+_FALLBACK_ORDER: tuple[CadenceKind, ...] = (
+    CadenceKind.PERFECT_AUTHENTIC,
+    CadenceKind.IMPERFECT_AUTHENTIC,
+    CadenceKind.PLAGAL,
+    CadenceKind.DECEPTIVE,
+    CadenceKind.HALF,
+)
+
+
+def check_arrival_melody(plan: CadencePlan, melody: Degree) -> tuple[CadenceIssue, ...]:
+    """Vérifie qu'une fin mélodique verrouillée permet la cadence du plan.
+
+    Scénario directeur d'ARCHITECTURE.md : la mélodie réelle empêche la
+    cadence envisagée ; l'écart est retourné pour déclencher une révision
+    ascendante au lieu d'échouer silencieusement.
+    """
+    issues: list[CadenceIssue] = []
+    allowed = _ARRIVAL_TONES.get(plan.kind)
+    if allowed is not None and melody.number not in allowed:
+        issues.append(
+            CadenceIssue(
+                code="melody_blocks_cadence",
+                severity="error",
+                message=(
+                    f"le soprano verrouille sur {melody} n'appartient pas a "
+                    f"l'accord d'arrivee pour {plan.kind.value}"
+                ),
+            )
+        )
+    if plan.soprano_at_arrival is not None and plan.soprano_at_arrival != melody:
+        issues.append(
+            CadenceIssue(
+                code="soprano_mismatch",
+                severity="error",
+                message=(
+                    f"soprano verrouille {melody} au lieu du plan "
+                    f"{plan.soprano_at_arrival}"
+                ),
+            )
+        )
+    return tuple(issues)
+
+
+def propose_compatible_plans(
+    plan: CadencePlan, melody: Degree
+) -> tuple[CadencePlan, ...]:
+    """Alternatives de cadence compatibles avec une fin mélodique verrouillée.
+
+    Retourne les plans les plus forts d'abord ; vide si aucune cadence du
+    vocabulaire n'accueille cette note.
+    """
+    out: list[CadencePlan] = []
+    for kind in _FALLBACK_ORDER:
+        if kind is plan.kind:
+            continue
+        allowed = _ARRIVAL_TONES.get(kind, frozenset())
+        if melody.number in allowed:
+            out.append(
+                CadencePlan(
+                    kind=kind,
+                    key=plan.key,
+                    soprano_at_arrival=melody,
+                    strict=plan.strict,
+                    allow_cadential_six_four=plan.allow_cadential_six_four,
+                    label=f"{plan.label} -> alternative {kind.value}".strip(),
+                )
+            )
+    return tuple(out)
