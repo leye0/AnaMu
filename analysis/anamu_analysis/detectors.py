@@ -1559,6 +1559,7 @@ def jazz_voicing_context(features):
         'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
         'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
         'collection coverage (collection_covered/covered_by_collections) and declared-extension availability (declared_extension_available/tension_status) are separate fields: scale membership is not availability, and a declared extension outside every covering collection remains visible as declared_available_not_covered; no scale is elected',
+        'extension/tension notes also carry encoded_metric_position/encoded_metric_status from the declared grid (unknown_no_declared_grid when absent) and next_in_source_line within the same stable window (move_semitones, tick gaps, in_core) or an explicit no-following status: encoded grid position is not perceived accent, and an observed return to the core is not a required resolution or a fault',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
         'full scale coverage concerns only the covered target notes, not the work or a tonal center']
     result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
