@@ -3,9 +3,12 @@
 import json
 
 from anamu.tonal.example import (
+    BORROWING_EXAMPLES,
     WORK_PROGRESSION,
+    borrowings_walkthrough,
     main,
     render,
+    render_borrowings,
     walkthrough,
 )
 
@@ -83,3 +86,74 @@ def test_main_returns_zero_and_prints(capsys):
     assert main(["--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["chords"][0] == "C"
+
+
+# ---------------------------------------------------------------------------
+# Mode emprunts (H09) : --borrowings sur BorrowingReport, sans classification ajoutée
+# ---------------------------------------------------------------------------
+
+
+def _borrowing_example(label_fragment):
+    report = borrowings_walkthrough()
+    for (label, _prog, _tonic, _mode), example in zip(
+        BORROWING_EXAMPLES, report.reports, strict=True
+    ):
+        if label_fragment in label:
+            return example
+    raise AssertionError(label_fragment)
+
+
+def test_borrowings_mode_shows_attested_windows():
+    text = render_borrowings(borrowings_walkthrough())
+    assert "Fm     borrowing [supported] iv" in text
+    assert "Ab     borrowing [supported] bVI" in text
+    assert "D      applied [supported]" in text
+    assert "undetermined [inconclusive]" in text
+    assert "centre : — (inconclusive)" in text
+
+
+def test_borrowings_mode_counts_have_no_fabricated_borrowing():
+    report = borrowings_walkthrough()
+    payload = report.as_dict()
+    json.dumps(payload, ensure_ascii=False)
+    assert payload["borrowing"] >= 1
+    assert payload["modulation"] == 0
+    assert payload["counts"].get("borrowing", 0) >= 1
+    assert payload["counts"].get("modulation", 0) == 0
+    minor = _borrowing_example("mineur sans emprunt")
+    assert minor.counts().get("borrowing", 0) == 0
+    assert minor.counts().get("modulation", 0) == 0
+    indecis = _borrowing_example("contexte indécis")
+    assert indecis.home_tonic is None
+    assert all(e.primary.phenomenon == "undetermined" for e in indecis.events)
+
+
+def test_borrowings_mode_is_deterministic():
+    first = render_borrowings(borrowings_walkthrough())
+    second = render_borrowings(borrowings_walkthrough())
+    assert first == second
+    assert borrowings_walkthrough() == borrowings_walkthrough()
+
+
+def test_main_borrowings_returns_zero_and_prints(capsys):
+    assert main(["--borrowings"]) == 0
+    readable = capsys.readouterr().out
+    assert "borrowing [supported] iv" in readable
+    assert "borrowing [supported] bVI" in readable
+    assert main(["--borrowings", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["borrowing"] >= 1
+    assert payload["modulation"] == 0
+    assert {ex["label"] for ex in payload["examples"]} == {
+        label for label, _p, _t, _m in BORROWING_EXAMPLES
+    }
+
+
+def test_default_walkthrough_unchanged_by_borrowings_mode():
+    before = walkthrough()
+    borrowings_walkthrough()
+    after = walkthrough()
+    assert after == before
+    assert after.chords == WORK_PROGRESSION
+    assert len(after.chords) == 19
+    assert "Parcours tonal — 19 accords" in render(after)

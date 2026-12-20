@@ -1,0 +1,189 @@
+{
+  "reference_a4_hz": 440,
+  "near_erb_distance": 1,
+  "layers": [
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "profiles": {
+    "full": {
+      "provenance": "MUS-3322X — Deux lectures du même signal; 10 pics arrondis, clarinette la3 entendue ff, tableau documenté; aucune mesure de timbre des instruments de ces MIDI",
+      "fundamental_hz": 220,
+      "partials": [
+        {
+          "id": "1",
+          "frequency_hz": 220,
+          "amplitude": 1
+        },
+        {
+          "id": "2",
+          "frequency_hz": 440,
+          "amplitude": 0.01778279410038923
+        },
+        {
+          "id": "3",
+          "frequency_hz": 659,
+          "amplitude": 0.9015711376059569
+        },
+        {
+          "id": "4",
+          "frequency_hz": 879,
+          "amplitude": 0.024266100950824168
+        },
+        {
+          "id": "5",
+          "frequency_hz": 1099,
+          "amplitude": 0.6760829753919818
+        },
+        {
+          "id": "6",
+          "frequency_hz": 1319,
+          "amplitude": 0.04897788193684462
+        },
+        {
+          "id": "7",
+          "frequency_hz": 1539,
+          "amplitude": 0.1798870915128788
+        },
+        {
+          "id": "8",
+          "frequency_hz": 1759,
+          "amplitude": 0.14125375446227545
+        },
+        {
+          "id": "9",
+          "frequency_hz": 1978,
+          "amplitude": 0.05821032177708716
+        },
+        {
+          "id": "10",
+          "frequency_hz": 2198,
+          "amplitude": 0.029853826189179603
+        }
+      ]
+    },
+    "H1": {
+      "provenance": "MUS-3322X — Deux lectures du même signal; 10 pics arrondis, clarinette la3 entendue ff, tableau documenté; aucune mesure de timbre des instruments de ces MIDI; ablation mathématique H1",
+      "fundamental_hz": 220,
+      "partials": [
+        {
+          "id": "1",
+          "frequency_hz": 220,
+          "amplitude": 1
+        }
+      ]
+    }
+  },
+  "spans": [
+    {
+      "id": "A",
+      "span_ticks": [
+        0,
+        7680
+      ]
+    },
+    {
+      "id": "B",
+      "span_ticks": [
+        7680,
+        15360
+      ]
+    },
+    {
+      "id": "A-return",
+      "span_ticks": [
+        15360,
+        23040
+      ]
+    }
+  ],
+  "layer_exposure": {
+    "pairs": [
+      {
+        "target": [
+          1,
+          0
+        ],
+        "competitor": [
+          2,
+          1
+        ]
+      },
+      {
+        "target": [
+          2,
+          1
+        ],
+        "competitor": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "full",
+      "assignments": [
+        {
+          "track": 1,
+          "channel": 0,
+          "profile": "full",
+          "gain": 1,
+          "offset_cents": 0
+        },
+        {
+          "track": 2,
+          "channel": 1,
+          "profile": "full",
+          "gain": 1,
+          "offset_cents": 0
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "assignments": [
+        {
+          "track": 1,
+          "channel": 0,
+          "profile": "full",
+          "gain": 1,
+          "offset_cents": 0
+        },
+        {
+          "track": 2,
+          "channel": 1,
+          "profile": "full",
+          "gain": 0.1,
+          "offset_cents": 0
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "assignments": [
+        {
+          "track": 1,
+          "channel": 0,
+          "profile": "full",
+          "gain": 1,
+          "offset_cents": 0
+        },
+        {
+          "track": 2,
+          "channel": 1,
+          "profile": "H1",
+          "gain": 1,
+          "offset_cents": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+name: AnaMu - H27 written symbols and repertoire
+on:
+  push:
+    branches:
+      - 'agent/harmonie-h27-symboles'
+    paths:
+      - '.github/workflows/h27-written-repertoire.yml'
+      - 'analysis/validation/h27_external_written.py'
+      - 'analysis/anamu_analysis/harmony_symbols.py'
+      - 'analysis/anamu_analysis/written_harmony_evidence.py'
+permissions:
+  contents: read
+jobs:
+  written-repertoire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native analysis
+        run: python -m pip install -e './analysis[audio]'
+      - name: Examine existing public musical scores
+        run: python analysis/validation/h27_external_written.py
+      - name: Preserve observations only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h27-written-observations
+          path: ${{ runner.temp }}/h27-external/
+          if-no-files-found: warn
+          retention-days: 14

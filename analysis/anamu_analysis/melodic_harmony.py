@@ -1,0 +1,117 @@
+"""Harmonic roles of source-line notes under independently stable key activity."""
+from bisect import bisect_right
+from collections import Counter, defaultdict
+from .chromatic_relations import diminished_relations
+from .jazz_voicings import QUALITIES, SCALES, chord_candidates
+
+MAX_NOTES = 4096
+MAX_PARTITION_WORK = 1000000
+
+
+def _layer(n):
+    return f"track:{n['track']}:channel:{n['channel']}"
+
+
+def stable_background(notes):
+    """Half-open gate intervals, preserving the note IDs, not just pitch sets."""
+    starts, ends = defaultdict(list), defaultdict(list)
+    for n in notes:
+        starts[n['onset_tick']].append(n)
+        ends[n['release_tick']].append(n['id'])
+    times = sorted(starts.keys() | ends.keys())
+    active = {}
+    for t,u in zip(times,times[1:]):
+        for uid in ends[t]:
+            active.pop(uid, None)
+        for n in starts[t]:
+            active[n['id']] = n
+        if active:
+            yield {'span_ticks':[t,u], 'keys':sorted(n['midi_key'] for n in active.values()),
+                   'note_ids':sorted(active)}
+
+
+def _readings(keys):
+    pcs = {k%12 for k in keys}
+    out = []
+    for c in chord_candidates(keys):
+        if c['bass_is_root'] and c['root_present'] and set(c['missing_core_intervals']) <= {c['fifth_interval']}:
+            shell,fifth,extensions = QUALITIES[c['quality']]
+            out.append(dict(c, core_intervals=sorted(set(shell)|{0,fifth}),
+                            possible_extension_intervals=list(extensions)))
+    for d in diminished_relations(None,{'keys':keys},None):
+        root = d['leading_tone_pc']
+        out.append({'quality':'fully_diminished7','root_pc':root,'root_present':True,
+                    'bass_is_root':min(keys)%12==root,'core_intervals':[0,3,6,9],
+                    'possible_extension_intervals':[], 'missing_core_intervals':[],
+                    'compatible_scales':[name for name,scale in SCALES.items()
+                        if pcs <= {(root+s)%12 for s in scale}],
+                    'extension_model':'not_declared_for_diminished'})
+    return out
+
+
+def _describe(reading, keys, melody):
+    root = reading['root_pc']
+    pcs = {k%12 for k in keys}
+    roles = []
+    for n in melody:
+        pc = n['midi_key']%12
+        rel = (pc-root)%12
+        if rel in reading['core_intervals']:
+            role = 'core_member' if pc in pcs else 'completes_missing_core'
+        elif rel in reading['possible_extension_intervals']:
+            role = 'modeled_extension'
+        else:
+            role = 'outside_declared_chord_model'
+        roles.append({'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
+                      'release_tick':n['release_tick'],'relative_pc':rel,'role':role,'pitch_class_in_background':pc in pcs,
+                      'bass_relation':('below_background' if n['midi_key']<min(keys) else
+                                       'at_background_bass' if n['midi_key']==min(keys) else 'above_background'),
+                      'compatible_scales_at_note':[name for name in reading['compatible_scales'] if rel in SCALES[name]]})
+    scales = [{'name':name,'pitch_classes':sorted((root+s)%12 for s in SCALES[name]),'outside_note_ids':[r['note_id'] for r in roles if name not in r['compatible_scales_at_note']]}
+              for name in reading['compatible_scales']]
+    return {'reading':reading,'notes':roles,'scale_comparison':scales,
+            'scales_covering_all_target_notes':[r['name'] for r in scales if not r['outside_note_ids']]}
+
+
+def melodic_harmony(features, lines):
+    notes = [n for n in features['notes'] if n['channel']!=9 and n['release_tick'] is not None
+             and n['release_tick']>n['onset_tick']]
+    if len(notes)>MAX_NOTES or len(notes)*len(lines)>MAX_PARTITION_WORK:
+        return {'status':'blocked_budget','eligible_notes':len(notes),'source_lines':len(lines),'relations':[]}
+    rows = []; counts = Counter()
+    for line, melody in sorted(lines.items()):
+        frames = list(stable_background(n for n in notes if _layer(n)!=line))
+        starts = [f['span_ticks'][0] for f in frames]
+        groups = defaultdict(list)
+        for n in melody:
+            counts['target_notes'] += 1
+            i = bisect_right(starts,n['onset_tick'])-1
+            if i<0 or n['onset_tick']>=frames[i]['span_ticks'][1]:
+                counts['no_background_at_attack'] += 1
+                continue
+            f=frames[i]
+            if n['release_tick']>f['span_ticks'][1]:
+                counts['background_changes_within_gate'] += 1
+                continue
+            if len({k%12 for k in f['keys']})<3:
+                counts['insufficient_background_classes'] += 1
+                continue
+            groups[i].append(n)
+        for i, group in groups.items():
+            frame = frames[i]
+            readings = _readings(frame['keys'])
+            if not readings:
+                counts['no_declared_chord_reading'] += len(group)
+                continue
+            counts['covered_target_notes'] += len(group)
+            counts['stable_background_windows'] += 1
+            counts['multiple_readings_windows'] += len(readings)>1
+            comparisons = [_describe(c,frame['keys'],group) for c in readings]
+            counts['reading_note_comparisons'] += len(readings)*len(group)
+            counts['scale_hypotheses_without_full_coverage'] += sum(bool(s['outside_note_ids']) for c in comparisons for s in c['scale_comparison'])
+            rows.append({'line':line,'span_ticks':frame['span_ticks'], 'background':frame,
+                         'target_note_ids':[n['id'] for n in group], 'comparisons':comparisons})
+    fields=('target_notes','no_background_at_attack','background_changes_within_gate','insufficient_background_classes',
+            'no_declared_chord_reading','covered_target_notes','stable_background_windows','multiple_readings_windows',
+            'reading_note_comparisons','scale_hypotheses_without_full_coverage')
+    return {'status':'observed','counts':{k:counts[k] for k in fields},'relations':rows}
