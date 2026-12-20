@@ -1,0 +1,21 @@
+# Réharmonisation observée et ligne invariante
+
+Base 87354d6f75eaf62bcd66223bb0ab3b28987a466c. Exécution Python locale du nouveau noyau reharmonization.py (blob f6470bc02bdf42da1d03053f54226014bfadcfdc), melodic_harmony.py intégral (33c4c865c56f6f0bfcd41b120f9425d65cc73e90) et melodic_relations.py intégral (00dd0e35bd61ec9d2bd28169dfb6b12569c0bf35). Les primitives chord_candidates/QUALITIES/SCALES et diminished_relations sont les adaptateurs locaux des rapports précédents, non les fichiers entiers. Lecture mido FIFO, partitions monophoniques filtrées selon le contrat existant. Les cinq fichiers MIDI entiers vérifiés par git hash-object; sorties JSON strictes. Le parcours analyse complet n'a pas été exécuté. Aucun test de suite, CI ou génération.
+
+| Entrée | Blob Git | Attaques | Paires de passages | Notes appariées | Changements classe/basse | Fonds identiques | Rôles stables des deux côtés |
+|---|---|---:|---:|---:|---:|---:|---:|
+| docs/courses/udem/MTE-2316/exemple.mid | af04e2bafd3dd32f1d5ee0db6fa6b796bf95468b | 36 | 5 | 24 | 24 | 0 | 24 |
+| docs/courses/berklee-online/OLART-233/meme-motif-nouvelle-basse.mid | 68e942a5e40648e312643fb87a32c3deeb45840e | 42 | 1 | 7 | 5 | 2 | 0 |
+| docs/courses/berklee/HR-211/une-note-change-iv-majeur-mineur.mid | 7405cb89eddbeda05c0d6949ac268de12a81110c | 64 | 4 | 29 | 3 | 26 | 13 |
+| docs/courses/berklee/HR-112/exemple.mid | d4f4ce1055ef66ef67c9257e08d7284de273464b | 35 | 0 | 0 | 0 | 0 | 0 |
+| docs/courses/berklee/HR-213/exemple.mid | 3d8f53e6a5205a34146cbeb06063894123bdc506 | 30 | 0 | 0 | 0 | 0 | 0 |
+
+207 attaques, 10 paires de passages (9 à contraste, 1 à fond identique), 60 notes appariées, 32 tranches avec changement de classes/basse, 28 identiques; chaque note appariée a une seule tranche dans ces témoins. 37 paires de notes avec lectures stables de part et d'autre. Les paires se recouvrent entre délais et partitions, ne sont pas des occurrences uniques ni un taux de réussite. Les graines minimales de quatre attaques excluent les simples retours de trois basses de HR-112/213.
+
+MTE-2316 : sur track:0:channel:1, [76,79,81,79] à 0/480/960/1440 puis 1920/2400/2880/3360, 3840/4320/4800/5280, 5760/6240/6720/7200. Les fonds de cinq touches [36,60,64,67,71], [41,65,69,72,76], [33,57,60,64,67], [31,55,59,62,65] portent les lectures do maj7, fa maj7, la m7 et sol7. Pour sol (79), les classes au grave sont 7,2,10,0 (quinte, neuvième, septième, fondamentale sous ces lectures). La (81) passe d'extension relative 9 à tierce 4, fondamentale 0, extension 2. Mi (76) est noyau dans les trois premiers fonds puis extension relative 9 sur sol7. Les cinq paires retenues comprennent une comparaison de huit attaques, donc des notes sont comptées plusieurs fois; aucun choix intentionnel de gamme inféré.
+
+OLART-233 : track:2:channel:0, sept attaques identiques entre 7680–14592 et 15360–22272. Cinq modifications de basse et deux appuis conservés, exactement les cinq dates internes prévues dans le comparateur pédagogique. À 8640 puis 16320, sol dièse (68) au-dessus de mi (40) puis si (47), intervalle réduit 4 puis 9. À 10560/18240, fa (65) sur ré (50) puis fa (53), intervalle réduit 3 puis 0. Aucune lecture d'accord sur un fond d'une classe, ni attribution au Bach original. Les intervalles restent pleinement observables.
+
+HR-211 : les trois partitions de basse, ténor et soprano conservent chacune huit attaques entre 0–15360 et 17280–32640, une tranche de fond différente par partition à 9600/26880. La ligne médiane qui change de la (57) à la bémol (56) n'est pas déclarée invariante pour les huit attaques; un préfixe exact de cinq attaques avec fond identique est retenu. Le changement chromatique est localisé même si la classe de l'intervalle au grave ne change pas (par ex. do du soprano reste à la quinte au-dessus de fa). Le soprano laissé hors du fond rend certains noyaux incomplets, absence de lecture plutôt qu'accord inventé.
+
+La comparaison suit les gates, y compris des changements de fond internes si présents, mais ces témoins ne présentent pas de frontière interne aux gates appariés. Elle ne compare pas les silences entre les notes et ne simule pas la résonance. Les budgets bloquent explicitement les grands ensembles. Les mêmes relations pourront évaluer la conservation d'une ligne dans une réharmonisation proposée, sans ouvrir la composition de production.

@@ -1,0 +1,57 @@
+{
+  "purpose": "R12 CLI intégrale : déplacement, inversion, shuffle et dynamique",
+  "cases": [
+    {
+      "id": "retour",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OMPRD-386/backbeat-deplacement-tension-retour.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "inversion",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OPERC-160/deplacement-backbeat-ab.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "shuffle",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OPERC-160/shuffle-droit-inegal-demi-temps.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "ghost-notes",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OPERC-160/ghost-note-contraste-faible-moyen-backbeat.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    }
+  ]
+}

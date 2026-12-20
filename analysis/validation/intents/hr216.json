@@ -1,0 +1,18 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "extended-chain",
+      "kind": "dominant_chain",
+      "span_ticks": [
+        0,
+        7680
+      ],
+      "expect": "require",
+      "match": {
+        "target_pc": 0,
+        "dominant_count": 4
+      }
+    }
+  ]
+}
