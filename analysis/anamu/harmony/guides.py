@@ -8,21 +8,32 @@ soutient la substitution tritonique (V7 et subV7 partagent les mêmes guides).
 Le module est pur : il travaille sur des classes de hauteur et les qualités
 déjà présentes dans `anamu.harmony.chords`. Aucune décision de graphie ni de
 contexte tonal n'est tranchée ici ; les ambiguïtés sont exposées.
+
+Lecture inverse — `read_guide_tones` : depuis un ensemble de classes observé
+sans fondamentale déclarée, toutes les lectures tierce/septième compatibles
+sont exposées (la coquille d'une septième de dominante donne les lectures V7
+et subV7 aux rôles permutés). Un guide seul ou l'absence de paire complète
+rend un statut insuffisant explicite ; aucune racine n'est jamais inventée.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
-from anamu.harmony.chords import AUG_SIXTHS, INTERVALS, Quality, is_seventh
+from anamu.harmony.chords import AUG_SIXTHS, INTERVALS, SEVENTHS, Quality, is_seventh
 from anamu.harmony.pitch import pc
 
 __all__ = [
     "GuideTones",
+    "GuideStatus",
+    "GuideCandidate",
+    "GuideReading",
     "ResolutionMotion",
     "GuideResolution",
     "guide_tones",
+    "read_guide_tones",
     "has_guide_tritone",
     "tritone_pcs",
     "resolve_guides",
@@ -136,6 +147,249 @@ def tritone_pcs(root_pc: int, quality: Quality) -> frozenset[int] | None:
     if guides is None or not guides.is_tritone:
         return None
     return guides.pcs
+
+
+class GuideStatus(str, Enum):
+    """Issue d'une lecture inverse sans fondamentale déclarée."""
+
+    SINGLE = "single"
+    """Un seul candidat : racine et couple retrouvés sans ambiguïté."""
+
+    AMBIGUOUS = "ambiguous"
+    """Plusieurs lectures compatibles : la racine reste indéterminée."""
+
+    INSUFFICIENT = "insufficient"
+    """Aucune paire tierce/septième complète : racine `None`, aucune lecture retenue."""
+
+
+@dataclass(frozen=True, slots=True)
+class GuideCandidate:
+    """Lecture candidate inférée pour un ensemble observé.
+
+    `root_pc` est inférée de la paire ; `root_observed` dit si elle était
+    présente dans l'ensemble. `quality` est candidate quand elle est inférée,
+    déclarée quand elle est lue sous `expected_quality`.
+    """
+
+    root_pc: int
+    quality: Quality
+    third_pc: int
+    seventh_pc: int
+    root_observed: bool
+    quality_declared: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "root_pc", pc(self.root_pc))
+        object.__setattr__(self, "third_pc", pc(self.third_pc))
+        object.__setattr__(self, "seventh_pc", pc(self.seventh_pc))
+
+    @property
+    def guides(self) -> GuideTones:
+        return GuideTones(
+            root_pc=self.root_pc,
+            quality=self.quality,
+            third_pc=self.third_pc,
+            seventh_pc=self.seventh_pc,
+        )
+
+    @property
+    def pcs(self) -> frozenset[int]:
+        return self.guides.pcs
+
+    @property
+    def interval(self) -> int:
+        return self.guides.interval
+
+    @property
+    def is_tritone(self) -> bool:
+        return self.guides.is_tritone
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "root_pc": self.root_pc,
+            "quality": self.quality.value,
+            "third_pc": self.third_pc,
+            "seventh_pc": self.seventh_pc,
+            "interval": self.interval,
+            "is_tritone": self.is_tritone,
+            "root_observed": self.root_observed,
+            "quality_declared": self.quality_declared,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class GuideReading:
+    """Résultat de la lecture inverse des notes-guides.
+
+    `root_pc` n'est renseigné que pour une lecture unique (`GuideStatus.SINGLE`) ;
+    dès que plusieurs candidats coexistent ou qu'aucun ne peut être retenu,
+    il vaut `None` — la racine est indéterminée, jamais arbitraire.
+    `observed_guide_pcs` expose les guides effectivement observés quand un
+    seul guide est présent (lecture insuffisante).
+    """
+
+    observed_pcs: tuple[int, ...]
+    status: GuideStatus
+    candidates: tuple[GuideCandidate, ...] = ()
+    expected_quality: Quality | None = None
+    observed_guide_pcs: tuple[int, ...] = ()
+
+    @property
+    def root_pc(self) -> int | None:
+        if self.status is GuideStatus.SINGLE and self.candidates:
+            return self.candidates[0].root_pc
+        return None
+
+    @property
+    def ambiguous(self) -> bool:
+        return self.status is GuideStatus.AMBIGUOUS
+
+    @property
+    def insufficient(self) -> bool:
+        return self.status is GuideStatus.INSUFFICIENT
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "observed_pcs": list(self.observed_pcs),
+            "status": self.status.value,
+            "root_pc": self.root_pc,
+            "expected_quality": (
+                self.expected_quality.value if self.expected_quality is not None else None
+            ),
+            "candidates": [candidate.to_dict() for candidate in self.candidates],
+            "observed_guide_pcs": list(self.observed_guide_pcs),
+        }
+
+
+def _observed_partial_guides(
+    observed: frozenset[int], qualities: tuple[Quality, ...]
+) -> tuple[int, ...]:
+    """Guides seuls observés (sans paire complète), pour le cas insuffisant."""
+    partial: set[int] = set()
+    for quality in qualities:
+        offsets = GUIDE_OFFSETS.get(quality)
+        if offsets is None:
+            continue
+        third_off, seventh_off = offsets
+        for candidate_pc in observed:
+            for root in (pc(candidate_pc - third_off), pc(candidate_pc - seventh_off)):
+                guides = guide_tones(root, quality)
+                if guides is None:
+                    continue
+                if guides.third_pc in observed and guides.seventh_pc not in observed:
+                    partial.add(guides.third_pc)
+                if guides.seventh_pc in observed and guides.third_pc not in observed:
+                    partial.add(guides.seventh_pc)
+    return tuple(sorted(partial))
+
+
+def read_guide_tones(
+    pitch_classes: Iterable[int],
+    *,
+    expected_quality: Quality | None = None,
+) -> GuideReading:
+    """Lire les notes-guides depuis des classes observées, sans fondamentale déclarée.
+
+    `pitch_classes` est l'ensemble observé (sans ordre supposé) ; `expected_quality`
+    désigne une qualité candidate déclarée — seules les qualités à septième de
+    `chords.SEVENTHS` sont lues, les autres rendent le statut insuffisant.
+
+    Toutes les lectures compatibles sont retournées sous forme de
+    `GuideCandidate` (rôles tierce/septième, racine inférée, racine observée ou
+    non). Si au moins une lecture a sa racine **observée** dans l'ensemble,
+    seules ces lectures à racine présente sont retenues : la racine observée
+    est une preuve, la racine absente une inférence — pour la coquille
+    {tierce, septième}, aucune racine n'est présente et les deux lectures
+    V7/subV7 (rôles permutés) restent candidates, racine indéterminée (`None`).
+    Sans qualité déclarée, toutes les qualités à septième sont lues : la
+    coquille d'un triton peut alors aussi porter des lectures `dim7`, exposées
+    telles quelles. Aucune paire complète — ensemble vide, un seul guide, ou
+    qualité sans septième — donne le statut `INSUFFICIENT` explicite
+    (`observed_guide_pcs` expose alors le guide seul observé, s'il existe).
+    """
+    observed = frozenset(pc(p) for p in pitch_classes)
+    observed_tuple = tuple(sorted(observed))
+
+    if expected_quality is not None and expected_quality not in SEVENTHS:
+        return GuideReading(
+            observed_pcs=observed_tuple,
+            status=GuideStatus.INSUFFICIENT,
+            expected_quality=expected_quality,
+        )
+
+    qualities: tuple[Quality, ...] = (
+        (expected_quality,) if expected_quality is not None else SEVENTHS
+    )
+    declared = expected_quality is not None
+
+    # Paire complète : candidats dont les deux guides sont dans l'ensemble.
+    candidates: list[GuideCandidate] = []
+    for quality in qualities:
+        offsets = GUIDE_OFFSETS.get(quality)
+        if offsets is None:
+            continue
+        third_off, seventh_off = offsets
+        for a in observed:
+            for b in observed:
+                if a == b:
+                    continue
+                # a = tierce, b = septième : root = a - third_off = b - seventh_off
+                if pc(a - third_off) == pc(b - seventh_off):
+                    root = pc(a - third_off)
+                    guides = guide_tones(root, quality)
+                    if guides is None:
+                        continue
+                    if guides.third_pc != a or guides.seventh_pc != b:
+                        continue
+                    candidates.append(
+                        GuideCandidate(
+                            root_pc=root,
+                            quality=quality,
+                            third_pc=a,
+                            seventh_pc=b,
+                            root_observed=root in observed,
+                            quality_declared=declared,
+                        )
+                    )
+
+    if not candidates:
+        return GuideReading(
+            observed_pcs=observed_tuple,
+            status=GuideStatus.INSUFFICIENT,
+            expected_quality=expected_quality,
+            observed_guide_pcs=_observed_partial_guides(observed, qualities),
+        )
+
+    # Déduplication (rôles inconnus si l'un des deux guides est répété)
+    unique: dict[tuple[int, Quality, int, int, bool], GuideCandidate] = {}
+    for candidate in candidates:
+        key = (
+            candidate.root_pc,
+            candidate.quality,
+            candidate.third_pc,
+            candidate.seventh_pc,
+            candidate.quality_declared,
+        )
+        unique.setdefault(key, candidate)
+    ordered_all = tuple(
+        unique[k]
+        for k in sorted(
+            unique, key=lambda k: (k[0], k[1].value, k[2], k[3])
+        )
+    )
+
+    # Préférence pour la racine observée : elle est une preuve, l'inférence
+    # ne tranche pas. Sans racine observée, coquille V7/subV7 reste ambiguë.
+    with_root = tuple(c for c in ordered_all if c.root_observed)
+    ordered = with_root if with_root else ordered_all
+
+    status = GuideStatus.SINGLE if len(ordered) == 1 else GuideStatus.AMBIGUOUS
+    return GuideReading(
+        observed_pcs=observed_tuple,
+        status=status,
+        candidates=ordered,
+        expected_quality=expected_quality,
+    )
 
 
 @dataclass(frozen=True, slots=True)
