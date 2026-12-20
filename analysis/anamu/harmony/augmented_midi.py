@@ -26,10 +26,27 @@ minimale de la tranche), puis les autres classes par ordre croissant.
 ``analyze_sequence`` raisonne par ensembles, l'ordre ne change aucune
 lecture.
 
+Basse observée (H11.f) : pour chaque fenêtre augmentée, la basse
+**observée** est celle de la première tranche du groupe de collections
+(identités d'événements actifs, corroborée par la ligne de grave
+``anamu.sixfour`` : ``analyze_bass`` une fois sur tout le fichier,
+``bass_events_from`` par tranche — aucune primitive de basse n'est
+dupliquée ici). Elle est présentée **distinctement** des lectures
+candidates de fondamentale (les trois racines de la collection), de la
+racine éventuellement endossée par une graphie et des arrivées observées :
+la basse seule n'impose jamais une fondamentale, et son appartenance aux
+candidates est un fait de membership, pas une promotion. Quand aucune
+note grave n'est identifiable pour une fenêtre (aucune tranche rattachée),
+la basse reste **inconnue explicite** (classe, hauteur et MIDI ``None``),
+jamais une racine fabriquée.
+
 Graphie ``Pitch`` des hauteurs MIDI nues : convention explicite du module
 sixfour (étendue diésée naturelle, statut ``convention`` déclaré dans le
 rapport) ; aucune graphie de source n'est revendiquée. Seules les classes
-de hauteur (``pitch.pc``) alimentent ``analyze_sequence``.
+de hauteur (``pitch.pc``) alimentent ``analyze_sequence``. L'endossement
+de racine par graphie exposé par fenêtre est donc celui de cette graphie
+**conventionnelle** (notes écrites conventionnelles de la tranche, jamais
+un fait de source), affichée séparément de la basse observée.
 
 Périmètre : aucun codec MIDI nouveau (réutilisation de ``read_midi``),
 aucune modification des primitives H11 déjà livrées. Parcours borné :
@@ -47,19 +64,25 @@ from enum import Enum
 from fractions import Fraction
 from pathlib import Path
 
-from anamu.harmony.augmented import AugmentedWindow, analyze_sequence
-from anamu.sixfour.events import NoteEvent, build_slices
+from anamu.harmony.augmented import AugmentedWindow, analyze_sequence, assess_spelling
+from anamu.sixfour.bass import BassEvent, analyze_bass, bass_events_from
+from anamu.sixfour.events import NoteEvent, SliceRecord, build_slices
+from anamu.sixfour.pitch import Pitch
 from anamu.sixfour.witness_midi import CONVENTION_SPELLING, conventional_pitch
 
 __all__ = [
     "AugmentedMidiError",
     "AugmentedMidiReport",
     "AugmentedMidiStatus",
+    "ObservedBass",
+    "WindowBassView",
     "analyze_midi_file",
     "analyze_midi_notes",
+    "bass_view_for_window",
     "collections_from_slices",
     "main",
     "notes_to_sixfour_events",
+    "observed_basses_from_slices",
 ]
 
 
@@ -75,8 +98,243 @@ class AugmentedMidiStatus(str, Enum):
 
 
 @dataclass(frozen=True, slots=True)
+class ObservedBass:
+    """Basse **observée** d'une fenêtre augmentée (ligne de grave sixfour).
+
+    ``pitch``/``pc``/``midi`` sont ``None`` quand aucune note grave n'est
+    identifiable pour la fenêtre : basse inconnue explicite, jamais une
+    racine fabriquée. ``source`` distingue l'observation par tranche
+    (``slice``/``bass_line``) de l'absence (``unknown``) ; ``bass_line``
+    est la corroboration par ``bass_events_from`` sur les événements
+    actifs à l'attaque de la tranche, ``trace_notes`` celle de
+    ``analyze_bass`` sur tout le fichier. La basse seule n'impose jamais
+    une fondamentale : ``in_candidate_roots`` est un simple membership
+    dans les lectures candidates.
+    """
+
+    pitch: Pitch | None
+    source: str  # "slice" (première tranche du groupe) | "unknown"
+    onset: Fraction | None = None
+    event_ids: tuple[str, ...] = ()
+    bass_line_pitch: str | None = None
+    bass_line_event_ids: tuple[str, ...] = ()
+    trace_notes: tuple[str, ...] = ()
+
+    @property
+    def known(self) -> bool:
+        return self.pitch is not None
+
+    @property
+    def pc(self) -> int | None:
+        return self.pitch.pc if self.pitch is not None else None
+
+    @property
+    def midi(self) -> int | None:
+        return self.pitch.midi if self.pitch is not None else None
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "status": "observed" if self.known else "unknown",
+            "source": self.source,
+            "pitch": self.pitch.full_name if self.pitch is not None else None,
+            "pc": self.pc,
+            "midi": self.midi,
+            "onset": str(self.onset) if self.onset is not None else None,
+            "event_ids": list(self.event_ids),
+            "bass_line_pitch": self.bass_line_pitch,
+            "bass_line_event_ids": list(self.bass_line_event_ids),
+            "bass_trace_notes": list(self.trace_notes),
+            "spelling_status": CONVENTION_SPELLING if self.known else "unknown",
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class WindowBassView:
+    """Vue basse d'une fenêtre : observée, candidates, endossée, arrivées.
+
+    Quatre plans **distincts**, jamais fusionnés : ``observed_bass``
+    (basse observée des événements), ``candidate_roots`` (lectures de
+    fondamentale candidates de la collection augmentée), ``endorsed``
+    (racine endossée par la graphie conventionnelle des hauteurs MIDI
+    nues de la tranche — statut ``convention``, jamais un fait de
+    source), et les arrivées observées portées par ``AugmentedWindow``
+    (``direct``/``later`` de chaque ``ReadingAnalysis``). Aucun de ces
+    plans n'arbitre les autres.
+    """
+
+    window_index: int
+    collection: tuple[int, ...]
+    observed_bass: ObservedBass
+    candidate_roots: tuple[int, ...]
+    endorsed_roots: tuple[int, ...]
+    endorsed_by: str | None = None  # graphie conventionnelle de la tranche
+    hint: str = ""
+
+    @property
+    def bass_pc(self) -> int | None:
+        return self.observed_bass.pc
+
+    @property
+    def bass_in_candidates(self) -> bool:
+        return self.bass_pc is not None and self.bass_pc in self.candidate_roots
+
+    @property
+    def bass_endorsed(self) -> bool:
+        return self.bass_pc is not None and self.bass_pc in self.endorsed_roots
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "window_index": self.window_index,
+            "collection": list(self.collection),
+            "observed_bass": self.observed_bass.to_dict(),
+            "candidate_roots": list(self.candidate_roots),
+            "bass_in_candidates": self.bass_in_candidates,
+            "endorsed_roots": list(self.endorsed_roots),
+            "endorsed_by": self.endorsed_by,
+            "bass_endorsed_by_spelling": self.bass_endorsed,
+            "spelling_status": CONVENTION_SPELLING if self.observed_bass.known else "unknown",
+            "note": self.hint,
+        }
+
+
+def observed_basses_from_slices(
+    slices: Sequence[SliceRecord],
+    groups: Sequence[tuple[int, ...]],
+    *,
+    events: Sequence[NoteEvent] = (),
+    group_of_slice: Sequence[int] | None = None,
+) -> tuple[ObservedBass, ...]:
+    """Basses observées par groupe de collections, via les primitives sixfour.
+
+    ``groups`` est la suite dédupliquée de ``analyze_sequence``
+    (collections consécutives identiques = une seule observation) ;
+    ``group_of_slice[i]`` donne le groupe d'appartenance de la tranche
+    ``i`` (recalculé ici depuis les collections des tranches si absent,
+    même déduplication). Pour chaque groupe, la basse observée est celle
+    de sa **première** tranche (``SliceRecord.bass``, plus grave observée
+    des événements actifs), corroborée sans duplication par la ligne de
+    grave sixfour : ``analyze_bass(events)`` est appelée une fois sur
+    tout le fichier (``trace_notes``) et ``bass_events_from`` sur les
+    événements actifs à l'attaque de la tranche (``bass_line_*``).
+    Groupe sans tranche rattachée -> basse inconnue explicite
+    (``pitch``/``pc``/``midi`` ``None``, ``source="
+    unknown"``), jamais une racine fabriquée.
+    """
+    first_slice: dict[int, SliceRecord] = {}
+    if group_of_slice is None:
+        idx = -1
+        previous: tuple[int, ...] | None = None
+        for record in slices:
+            collection = tuple(sorted({p.pc for p in record.pitches}))
+            if not collection:
+                continue
+            if collection != previous:
+                idx += 1
+                previous = collection
+            first_slice.setdefault(idx, record)
+    else:
+        for record, group_index in zip(slices, group_of_slice, strict=True):
+            first_slice.setdefault(group_index, record)
+
+    trace_notes: tuple[str, ...] = ()
+    if events:
+        trace_notes = analyze_bass(events, slice_onsets=tuple(s.onset for s in slices)).notes
+
+    out: list[ObservedBass] = []
+    for group_index in range(len(groups)):
+        record = first_slice.get(group_index)
+        if record is None:
+            out.append(
+                ObservedBass(
+                    pitch=None,
+                    source="unknown",
+                    trace_notes=trace_notes,
+                )
+            )
+            continue
+        active = [e for e in events if e.sounds_at(record.onset)] if events else []
+        line_pitch: str | None = None
+        line_ids: tuple[str, ...] = ()
+        if active:
+            line: tuple[BassEvent, ...] = bass_events_from(active)
+            if line:
+                line_pitch = line[0].pitch.full_name
+                line_ids = tuple(e.event_id for e in line)
+        out.append(
+            ObservedBass(
+                pitch=record.bass,
+                source="slice",
+                onset=record.onset,
+                event_ids=tuple(record.event_ids),
+                bass_line_pitch=line_pitch,
+                bass_line_event_ids=line_ids,
+                trace_notes=trace_notes,
+            )
+        )
+    return tuple(out)
+
+
+def bass_view_for_window(
+    window: AugmentedWindow,
+    observed_bass: ObservedBass,
+    *,
+    written_names: Sequence[str] | None = None,
+) -> WindowBassView:
+    """Présente basse observée, candidates, endossée et arrivées **distinctement**.
+
+    Les arrivées observées restent celles de ``window`` (``direct`` /
+    ``later`` par lecture) : cette vue ne les recopie pas, elle les
+    distingue par construction — la basse n'impose aucune racine, et
+    l'endossement de graphie (ici, graphie **conventionnelle** des
+    hauteurs MIDI nues de la tranche, jamais un fait de source) est
+    rapporté séparément, sans arbitrer les candidates.
+    """
+    candidates = tuple(r.root for r in window.readings)
+    endorsed: tuple[int, ...] = ()
+    endorsed_by: str | None = None
+    if written_names:
+        try:
+            assessment = assess_spelling(tuple(written_names))
+        except ValueError:
+            assessment = None
+        if assessment is not None:
+            endorsed = assessment.endorsed_roots
+            endorsed_by = "-".join(assessment.notes)
+    if observed_bass.pitch is None:
+        hint = (
+            "basse inconnue explicite : aucune note grave identifiable "
+            "pour cette fenêtre — aucune racine fabriquée, les lectures "
+            "candidates restent telles quelles"
+        )
+    elif observed_bass.pc in candidates:
+        hint = (
+            "la basse observée appartient aux lectures candidates "
+            "(membership seulement) : elle n'impose pas de fondamentale"
+        )
+    else:
+        hint = (
+            "la basse observée n'appartient pas aux lectures candidates : "
+            "distinction conservée, aucune fondamentale imposée"
+        )
+    return WindowBassView(
+        window_index=window.index,
+        collection=window.collection,
+        observed_bass=observed_bass,
+        candidate_roots=candidates,
+        endorsed_roots=endorsed,
+        endorsed_by=endorsed_by,
+        hint=hint,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class AugmentedMidiReport:
-    """Rapport d'inventaire MIDI réel -> fenêtres augmentées H11."""
+    """Rapport d'inventaire MIDI réel -> fenêtres augmentées H11.
+
+    ``basses`` est aligné sur ``windows`` (vue basse distincte par
+    fenêtre) ; ``bass_notes`` est la note de lecture portée par le
+    rapport (basse observée ≠ racine endossée ≠ arrivée observée).
+    """
 
     path: str
     status: AugmentedMidiStatus
@@ -90,10 +348,22 @@ class AugmentedMidiReport:
     errors: tuple[str, ...]
     saturations: tuple[dict[str, object], ...] = ()
     spelling_status: str = CONVENTION_SPELLING
+    basses: tuple[WindowBassView, ...] = ()
 
     @property
     def has_augmented_window(self) -> bool:
         return bool(self.windows)
+
+    @property
+    def bass_notes(self) -> str:
+        return (
+            "par fenêtre : basse observée (événements actifs de la tranche, "
+            "ligne de grave sixfour), lectures candidates de fondamentale, "
+            "racine éventuellement endossée par la graphie conventionnelle "
+            "et arrivées observées (direct/différée) sont présentées "
+            "distinctement ; la basse seule n'impose jamais une fondamentale, "
+            "et une basse inconnue reste explicite (aucune racine fabriquée)"
+        )
 
     @property
     def window_sequence(self) -> tuple[tuple[int, ...], ...]:
@@ -131,6 +401,17 @@ class AugmentedMidiReport:
                 "(étendue diésée naturelle), jamais un fait de source ; "
                 "seules les classes de hauteur alimentent l'analyse"
             ),
+            "bass_notes": self.bass_notes,
+            "basses": [b.to_dict() for b in self.basses],
+            "windows_with_bass": [
+                {
+                    **w.to_dict(),
+                    "observed_bass": b.observed_bass.to_dict(),
+                    "candidate_roots": list(b.candidate_roots),
+                    "endorsed_roots": list(b.endorsed_roots),
+                }
+                for w, b in zip(self.windows, self.basses, strict=False)
+            ],
         }
 
 
@@ -233,6 +514,41 @@ def analyze_midi_notes(
     slices = build_slices(events, beat=1)
     collections = collections_from_slices(slices)
     windows = analyze_sequence(collections)
+    # Groupes (déduplication consécutive de analyze_sequence) alignés sur
+    # les tranches : même normalisation triee, tranches vides sautées.
+    groups: list[tuple[int, ...]] = []
+    group_of_slice: list[int] = []
+    slice_by_group: dict[int, SliceRecord] = {}
+    for record in slices:
+        if not record.pitches:
+            continue
+        normalized = tuple(sorted({p.pc for p in record.pitches}))
+        if not groups or groups[-1] != normalized:
+            groups.append(normalized)
+        group_of_slice.append(len(groups) - 1)
+        slice_by_group.setdefault(len(groups) - 1, record)
+    observed = observed_basses_from_slices(
+        slices,
+        tuple(groups),
+        events=events,
+        group_of_slice=tuple(group_of_slice),
+    )
+    basses: list[WindowBassView] = []
+    for window in windows:
+        names: tuple[str, ...] | None = None
+        record = slice_by_group.get(window.index)
+        if record is not None:
+            # Trois noms écrits conventionnels (une par classe, plus grave
+            # d'abord) pour l'endossement de graphie conventionnelle —
+            # jamais un fait de source (hauteurs MIDI nues).
+            by_pc: dict[int, Pitch] = {}
+            for pitch in sorted(record.pitches, key=lambda p: (p.midi, p.letter, p.alter)):
+                by_pc.setdefault(pitch.pc, pitch)
+            if len(by_pc) == 3:
+                names = tuple(p.name for _, p in sorted(by_pc.items(), key=lambda kv: kv[1].midi))
+        basses.append(
+            bass_view_for_window(window, observed[window.index], written_names=names)
+        )
     status = (
         AugmentedMidiStatus.OK if windows else AugmentedMidiStatus.NO_AUGMENTED_TRIAD
     )
@@ -253,6 +569,7 @@ def analyze_midi_notes(
         windows=windows,
         errors=errors,
         saturations=saturations,
+        basses=tuple(basses),
     )
 
 
