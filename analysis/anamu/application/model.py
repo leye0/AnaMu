@@ -692,6 +692,14 @@ class Proposal:
     explanation_id: str = ""
     limits: tuple[str, ...] = ()
     parameters: Mapping[str, Any] = field(default_factory=dict)
+    # Provenance etendue pour la re-evaluation apres changement d'intention
+    # (chantier 2) : operation qui a produit la proposition, revision source
+    # du run, et empreinte de l'ensemble des intentions de cette revision.
+    # Valeurs vides = provenance non capturee (anciens runs, propositions
+    # de domaine sans operation) : decorations explicites, jamais devinees.
+    operation_id: str = ""
+    source_revision_id: str = ""
+    intent_fingerprint: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parameters", _freeze_mapping(self.parameters))
@@ -712,6 +720,9 @@ class Proposal:
             "explanation_id": self.explanation_id,
             "limits": list(self.limits),
             "parameters": _thaw_json(self.parameters),
+            "operation_id": self.operation_id,
+            "source_revision_id": self.source_revision_id,
+            "intent_fingerprint": self.intent_fingerprint,
         }
 
     @classmethod
@@ -728,6 +739,9 @@ class Proposal:
             explanation_id=str(data.get("explanation_id", "")),
             limits=tuple(str(x) for x in data.get("limits") or ()),
             parameters=dict(data.get("parameters") or {}),
+            operation_id=str(data.get("operation_id", "")),
+            source_revision_id=str(data.get("source_revision_id", "")),
+            intent_fingerprint=str(data.get("intent_fingerprint", "")),
         )
 
 
@@ -1089,6 +1103,62 @@ def parse_commands(raw: Iterable[Mapping[str, Any]] | Sequence[Mapping[str, Any]
     return commands
 
 
+def empreinte_intentions(intents: Iterable[Intent]) -> str:
+    """Empreinte canonique de l'ensemble des intentions d'une revision.
+
+    Retriees tries par `intent_id`, JSON trie, SHA-256 hex. Sert a relier
+    une proposition a l'etat d'intention sous lequel son run a ete execute
+    (revision source) : si une intention change ensuite, l'empreinte de la
+    tete courante diverge et la proposition est explicitement obsolete
+    plutot qu'adoptee silencieusement. Deux etats d'intentions identiques
+    donnent la meme empreinte quelle que soit la revision (par ex. apres
+    re-derivation ou retour a l'etat source) ; des intentions differentes
+    donnent des empreintes differentes.
+    """
+    items = [
+        Intent.to_dict(item) if isinstance(item, Intent) else dict(item)
+        for item in intents or ()
+    ]
+    items.sort(key=lambda d: str(d.get("intent_id", "")))
+    canonical = json.dumps(items, sort_keys=True, separators=(",", ":"), default=str)
+    import hashlib as _hashlib
+
+    return _hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def diff_intentions(
+    avant: Iterable[Intent], apres: Iterable[Intent]
+) -> dict[str, Any]:
+    """Differences entre deux etats d'intentions, par identifiant.
+
+    Retourne ``{"changed": [...], "added": [...], "removed": [...]}``
+    (identifiants tries) : une intention presente des deux cotes avec un
+    contenu different est ``changed`` ; absente d'un cote elle est
+    ``added``/``removed``. Utilise pour invalider *seulement* le resultat
+    dependant d'une intention modifiee.
+    """
+
+    def _par_id(items: Iterable[Intent]) -> dict[str, dict[str, Any]]:
+        out: dict[str, dict[str, Any]] = {}
+        for item in items or ():
+            data = item.to_dict() if isinstance(item, Intent) else dict(item)
+            out[str(data.get("intent_id", ""))] = data
+        return out
+
+    def _canonnel(data: Mapping[str, Any]) -> str:
+        return json.dumps(data, sort_keys=True, separators=(",", ":"), default=str)
+
+    gauche, droite = _par_id(avant), _par_id(apres)
+    changed = sorted(
+        iid for iid in gauche.keys() & droite.keys() if _canonnel(gauche[iid]) != _canonnel(droite[iid])
+    )
+    return {
+        "changed": changed,
+        "added": sorted(droite.keys() - gauche.keys()),
+        "removed": sorted(gauche.keys() - droite.keys()),
+    }
+
+
 def apply_patch_to_payload(
     payload: Mapping[str, Any], patch: Patch
 ) -> tuple[Mapping[str, Any], list[dict[str, Any]]]:
@@ -1200,6 +1270,8 @@ __all__ = [
     "Span",
     "Termination",
     "apply_patch_to_payload",
+    "diff_intentions",
+    "empreinte_intentions",
     "parse_commands",
     "patch_targets",
 ]
