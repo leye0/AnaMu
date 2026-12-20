@@ -1582,12 +1582,13 @@ def jazz_voicing_context(features, ornament_episodes=()):
             ['harmony.functional_unit_candidate'],row,span,
             candidates=[row],limits=ush_limits))
     if paths['status'] == 'observed':
-        syntax = harmonic_syntax(functional_anchors, units, features['ticks_per_quarter'], include_beaudet=True)
+        syntax = harmonic_syntax(functional_anchors, units, features['ticks_per_quarter'], include_beaudet=True, allow_jump=True)
         syntax['anchor_basis'] = units['anchor_basis']
     else:
         syntax = {'status': paths['status'], 'anchor_count': paths['anchor_count'], 'relations': []}
     syntax_limits = ['nine operational templates inspired by functional syntax, not the twenty-motif Beaudet catalogue',
-        'terminal-aligned contiguous anchor suffixes; observed degrees and substituted structural slots distinct',
+        'terminal-aligned contiguous anchor suffixes by default; observed degrees and substituted structural slots distinct',
+        'bounded explicit jump only after contiguous and flagged-interpolation attempts fail: at most one interior template position elided, never the principal-dominant or final position, and only with a real separating anchor between the matched positions; elided degree, template index and separating anchor index are exposed in jumped_positions, with no silent jump',
         'multiple matches may describe the same events; no frequency estimate or independent proof count',
         'recurrences pair consecutive compatible templates and may share one boundary anchor',
         'sequence models of two to six bass-anchored collections of at least three classes; promoted dyads remain boundaries',
