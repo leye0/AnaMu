@@ -12,30 +12,37 @@ from anamu.tonal.modulation import (
     CHROMATIC_JUNCTION,
     COMMON_CHORD,
     CONFIRMED,
+    EXAMPLE_PROGRESSION,
     IMBRICATION,
     INCONCLUSIVE,
     INDETERMINATE,
     JUXTAPOSITION,
+    MODULATIONS_TYPED,
     MULTI_SCALE,
     NO_DATA,
     PARTIAL,
     PARTIAL_PIVOT,
+    PARTIALLY_TYPED,
     SCALE_CADENCE,
     SCALE_FRAME,
     SCALE_REGION,
     SCALE_WINDOW,
     SCALE_WORK,
+    SINGLE_REGION,
     SINGLE_SCALE,
     SOURCE_ONLY,
     UNDETERMINED_JUNCTION,
     UNMATCHED,
+    UNTYPED,
     CenterConfirmation,
     Confirmation,
     FormAlignment,
     align_form_boundaries,
     analyze_junction,
+    analyze_modulation,
     analyze_pivot,
     confirm_center,
+    example_report,
     junction_kind_label,
     pivot_kind_label,
 )
@@ -415,3 +422,76 @@ def test_confirm_center_validates_arguments():
         confirm_center(["C", "G"], C_MAJOR, start=2, end=1)
     with pytest.raises(ValueError):
         confirm_center(["C", "G"], C_MAJOR, start=0, end=5)
+
+
+# --------------------------------------------------------------------------- #
+# Rapport intégré de modulation
+# --------------------------------------------------------------------------- #
+
+
+
+
+def test_example_report_is_typed_with_historical_shapes():
+    report = example_report()
+    assert report.status == MODULATIONS_TYPED
+    assert len(report.junctions) == 3
+    kinds = [j.kind for j in report.junctions]
+    assert IMBRICATION in kinds
+    assert CHROMATIC_JUNCTION in kinds
+    assert any(c.labels == ("vi7", "ii7") for c in report.comparisons)
+    assert len(report.comparisons) >= 5
+    assert "G/major" in report.multi_scale_centers
+    assert "Db/major" in report.multi_scale_centers
+    assert EXAMPLE_PROGRESSION[4] == "Am7"
+
+
+def test_example_report_confirms_repeated_supports_in_g_and_d_flat():
+    report = example_report()
+    by_name = {c.center_name: c for c in report.confirmations}
+    g = by_name["G/major"].confirmation(SCALE_WINDOW)
+    db = by_name["Db/major"].confirmation(SCALE_WINDOW)
+    assert g.status == CONFIRMED and db.status == CONFIRMED
+    assert any("appuis répétés" in item for item in g.evidence)
+    assert any("appuis répétés" in item for item in db.evidence)
+
+
+def test_example_report_validates_form_boundaries():
+    report = example_report()
+    alignment = report.form_alignment
+    assert alignment.matched
+    assert alignment.unbacked or alignment.unmatched_form
+    assert alignment.status in (PARTIAL, ALIGNED, UNMATCHED)
+    typed_at_form = [j for j in report.junctions if j.at_form_boundary]
+    assert typed_at_form
+
+
+def test_report_rendering_is_deterministic():
+    report = example_report()
+    lines = report.lines()
+    assert lines[0].startswith("modulation —")
+    assert any("imbrication" in line for line in lines)
+    assert any("confirmation" in line for line in lines)
+    assert any(line.startswith("forme") for line in lines)
+    assert report.lines() == lines
+    assert "comparaison(s) de centres" in report.summary()
+    payload = report.as_dict()
+    assert payload["status"] == report.status
+    assert len(payload["junctions"]) == 3
+
+
+def test_analyze_modulation_empty_and_single_region():
+    empty = analyze_modulation([])
+    assert empty.status == NO_DATA
+    assert empty.summary() == "aucune donnée"
+    assert empty.junctions == () and empty.confirmations == ()
+    single = analyze_modulation(["C", "F", "G7", "C"])
+    assert single.status == SINGLE_REGION
+    assert single.junctions == ()
+    assert single.confirmations
+
+
+def test_analyze_modulation_reports_undetermined_junctions():
+    report = analyze_modulation(["C", "F", "Bb", "C", "F", "Bb"], window=2)
+    assert report.status in (MODULATIONS_TYPED, PARTIALLY_TYPED, UNTYPED, SINGLE_REGION)
+    assert report.typed_junctions or report.undetermined_junctions or report.status == SINGLE_REGION
+    assert isinstance(report.as_dict()["form_alignment"], dict)

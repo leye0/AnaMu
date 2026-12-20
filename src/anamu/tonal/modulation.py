@@ -20,10 +20,11 @@ chromatique* (dominante appliquée ou altération à la frontière), *juxtaposit
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 from .chords import Chord, parse_chord
-from .context import CenterScore, Region, center_name
+from .context import CenterScore, Region, WorkAnalysis, analyze_work, center_name
 from .function import DegreeReading, cadence_credits, read_chord_all
 
 __all__ = [
@@ -34,13 +35,16 @@ __all__ = [
     "CHROMATIC_JUNCTION",
     "COMMON_CHORD",
     "CONFIRMED",
+    "EXAMPLE_PROGRESSION",
     "IMBRICATION",
     "INCONCLUSIVE",
     "INDETERMINATE",
     "JUXTAPOSITION",
+    "MODULATIONS_TYPED",
     "MULTI_SCALE",
     "NO_DATA",
     "PARTIAL",
+    "PARTIALLY_TYPED",
     "PARTIAL_PIVOT",
     "SCALES",
     "SCALE_CADENCE",
@@ -48,19 +52,24 @@ __all__ = [
     "SCALE_REGION",
     "SCALE_WINDOW",
     "SCALE_WORK",
+    "SINGLE_REGION",
     "SINGLE_SCALE",
     "SOURCE_ONLY",
     "UNDETERMINED_JUNCTION",
     "UNMATCHED",
+    "UNTYPED",
     "CenterConfirmation",
     "Confirmation",
     "FormAlignment",
     "Junction",
+    "ModulationReport",
     "PivotReading",
     "align_form_boundaries",
     "analyze_junction",
+    "analyze_modulation",
     "analyze_pivot",
     "confirm_center",
+    "example_report",
     "junction_kind_label",
     "pivot_kind_label",
 ]
@@ -112,10 +121,6 @@ def _is_dominant_of_center(reading: DegreeReading) -> bool:
         and reading.function.value == "DOMINANT"
         and reading.status in (DegreeReading.OBSERVED, DegreeReading.QUALITY_MISMATCH)
     )
-
-
-def _has_foreign_only(readings: tuple[DegreeReading, ...]) -> bool:
-    return all(r.status == DegreeReading.NO_MATCHING_OBSERVATION for r in readings)
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,7 +214,7 @@ def analyze_pivot(
   divergente de l'autre (tierce de Picardie, mélange de modes) ;
 - ``applied_dominant`` : dominante du centre d'arrivée, sans observation côté
   départ (jonction chromatique, préparée ou non par une dominante appliquée) ;
-- ``abrupt_entry`` : observé seulement dans le centre d'arrivée, sans lecture
+- ``abrupt_entry`` : observé seulement dans le centre d'arrivée, sans observation
   côté départ (juxtaposition) ;
 - ``source_only`` : observé seulement dans le centre de départ ;
 - ``indeterminate`` : aucune lecture exploitable des deux côtés.
@@ -234,7 +239,7 @@ def analyze_pivot(
         target_observed and source_mismatch and not source_observed
     ):
         kind = PARTIAL_PIVOT
-    elif target_observed and _has_foreign_only(source_readings):
+    elif target_observed and not source_observed:
         kind = ABRUPT_ENTRY
     elif source_observed and not target_observed:
         kind = SOURCE_ONLY
@@ -829,4 +834,205 @@ def confirm_center(
         min_supports=min_supports,
         confirmations=items,
         status=status,
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Rapport intègrè de modulation
+# --------------------------------------------------------------------------- #
+
+#: Toutes les jonctions entre centres ancrés ont un typage observé.
+MODULATIONS_TYPED = "modulations_typed"
+#: Certaines jonctions sont typées, d'autres restent indéterminées.
+PARTIALLY_TYPED = "partially_typed"
+#: Des jonctions existent mais aucune n'est typable.
+UNTYPED = "untyped"
+#: Moins de deux centres ancrés : aucune modulation à typer.
+SINGLE_REGION = "single_region"
+
+#: Progression d'exemple H06 : double lecture Am7 (vi7/ii7) visible dans les
+#: comparaisons de la première jonction, appuis répétés en sol et en ré♭,
+#: jonction chromatique vers la bémol via la dominante de ré♭.
+EXAMPLE_PROGRESSION: tuple[str, ...] = (
+    "C", "F", "G7", "C",
+    "Am7",
+    "D7", "G", "D7", "G", "Em", "D7", "G",
+    "Db", "Ab7", "Db",
+    "Gb", "Eb7", "Ab", "Eb7", "Ab",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ModulationReport:
+    """Analyse de modulation d'une œuvre : régions, jonctions, confirmations.
+
+    Les régions viennent de `analyze_work` ; les jonctions sont typées entre
+    centres ancrés consécutifs (imbrication, jonction chromatique, juxtaposition)
+    ; chaque région ancrée reçoit ses confirmations multi-échelles ; les
+    frontières de régions sont confrontées à la forme déclarée.
+    """
+
+    work: WorkAnalysis
+    junctions: tuple[Junction, ...]
+    confirmations: tuple[CenterConfirmation, ...]
+    form_alignment: FormAlignment
+    status: str
+
+    @property
+    def typed_junctions(self) -> tuple[Junction, ...]:
+        return tuple(j for j in self.junctions if j.kind != UNDETERMINED_JUNCTION)
+
+    @property
+    def undetermined_junctions(self) -> tuple[Junction, ...]:
+        return tuple(j for j in self.junctions if j.kind == UNDETERMINED_JUNCTION)
+
+    @property
+    def comparisons(self) -> tuple[PivotReading, ...]:
+        """Lectures doubles accumulées sur toutes les zones de jonction."""
+        items: list[PivotReading] = []
+        for junction in self.junctions:
+            items.extend(junction.candidates)
+        return tuple(items)
+
+    @property
+    def multi_scale_centers(self) -> tuple[str, ...]:
+        return tuple(c.center_name for c in self.confirmations if c.multi_scale)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "work_status": self.work.status,
+            "junctions": [j.as_dict() for j in self.junctions],
+            "confirmations": [c.as_dict() for c in self.confirmations],
+            "form_alignment": self.form_alignment.as_dict(),
+            "multi_scale_centers": list(self.multi_scale_centers),
+        }
+
+    def lines(self) -> tuple[str, ...]:
+        """Rendu textuel déterministe (sans I/O)."""
+        head = (
+            f"modulation — {self.status} — {len(self.work.regions)} régions, "
+            f"{len(self.typed_junctions)} jonction(s) typée(s)"
+        )
+        out: list[str] = [head]
+        for region in self.work.regions:
+            out.append(f"[{region.start}, {region.end}) {region.label} ({region.status})")
+        for junction in self.junctions:
+            pivot = "—" if junction.pivot is None else " ".join(junction.pivot.labels)
+            form = " @forme" if junction.at_form_boundary else ""
+            out.append(
+                f"@{junction.boundary}  {junction.source_name or '—'} → "
+                f"{junction.target_name or '—'}  {junction.kind}  [{pivot}]{form}"
+            )
+        for confirmation in self.confirmations:
+            scales = ",".join(confirmation.confirmed_scales) or "—"
+            out.append(
+                f"confirmation {confirmation.center_name} "
+                f"[{confirmation.start}, {confirmation.end})  "
+                f"{confirmation.status}  échelles : {scales}"
+            )
+        align = self.form_alignment
+        out.append(
+            f"forme : {align.status} — accordées {list(align.matched)} "
+            f"sans appui {list(align.unbacked)} sans région {list(align.unmatched_form)}"
+        )
+        return tuple(out)
+
+    def summary(self) -> str:
+        """Phrase courte de clôture du rapport."""
+        if self.status == NO_DATA:
+            return "aucune donnée"
+        lead = ", ".join(self.multi_scale_centers) or "aucun centre multi-échelle"
+        return (
+            f"{self.status} — {len(self.typed_junctions)} jonction(s) typée(s), "
+            f"{len(self.comparisons)} comparaison(s) de centres, "
+            f"confirmations multi-échelles : {lead}"
+        )
+
+
+def analyze_modulation(
+    chords: list[Chord | str] | tuple[Chord | str, ...],
+    *,
+    window: int = 4,
+    span: int = 1,
+    support_window: int = 3,
+    min_supports: int = 2,
+    form_boundaries: tuple[int, ...] | list[int] = (),
+    centers: tuple[tuple[int, str], ...] | None = None,
+) -> ModulationReport:
+    """Analyse de modulation complète d'une séquence d'accords.
+
+    ``window`` agrège les trames pour les régions (`analyze_work`), ``span``
+    délimite la zone de jonction, ``support_window``/``min_supports`` pilotent les
+    appuis répétés des confirmations. Les frontières de forme déclarées sont
+    optionnelles : sans elles, l'alignement reste ``no_data``.
+    """
+    sequence = [_as_chord(item) for item in chords]
+    if not sequence:
+        empty = analyze_work(sequence, window=window)
+        return ModulationReport(
+            work=empty,
+            junctions=(),
+            confirmations=(),
+            form_alignment=align_form_boundaries((), form_boundaries),
+            status=NO_DATA,
+        )
+
+    work = analyze_work(sequence, centers=centers, window=window)
+    anchored = tuple(r for r in work.regions if r.center is not None)
+    junctions: list[Junction] = []
+    for previous, following in pairwise(anchored):
+        junctions.append(
+            analyze_junction(
+                sequence,
+                following.start,
+                previous.center,
+                following.center,
+                span=span,
+                form_boundaries=form_boundaries,
+            )
+        )
+    confirmations = tuple(
+        confirm_center(
+            sequence,
+            region.center,
+            region.start,
+            region.end,
+            window=support_window,
+            min_supports=min_supports,
+            region=region,
+            hierarchy=work.hierarchy,
+        )
+        for region in anchored
+        if region.center is not None
+    )
+    region_boundaries = tuple(region.start for region in work.regions[1:])
+    alignment = align_form_boundaries(region_boundaries, form_boundaries)
+
+    typed = sum(1 for j in junctions if j.kind != UNDETERMINED_JUNCTION)
+    if len(anchored) < 2:
+        status = SINGLE_REGION
+    elif typed == len(junctions):
+        status = MODULATIONS_TYPED
+    elif typed:
+        status = PARTIALLY_TYPED
+    else:
+        status = UNTYPED
+
+    return ModulationReport(
+        work=work,
+        junctions=tuple(junctions),
+        confirmations=confirmations,
+        form_alignment=alignment,
+        status=status,
+    )
+
+
+def example_report() -> ModulationReport:
+    """Parcours d'exemple H06 sur `EXAMPLE_PROGRESSION` (sans I/O)."""
+    return analyze_modulation(
+        EXAMPLE_PROGRESSION,
+        window=4,
+        span=4,
+        form_boundaries=(3, 8, 14, 21),
     )
