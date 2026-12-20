@@ -16,7 +16,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | 06 | Rendu et retour analytique | Bloqué | — | 6.1 — Extraire le rendu utile du prototype vers le document courant | 0/2 tâches acceptées |
 | 07 | Mémoire sur corpus autorisé | Terminé | 100 % | 7.2 — Retrouver puis réinstancier une solution abstraite | 2/2 tâches acceptées |
 | 08 | Façade et adoption atomique | Terminé | 100 % | 8.3 — Fournir un transport HTTP minimal de la façade validée | 3/3 tâches acceptées |
-| 09 | Verticale de cocomposition réelle | En cours | — | 9.1 — Exécuter import, lock, proposition, évaluation et adoption sur un passage | 0/2 tâches acceptées |
+| 09 | Verticale de cocomposition réelle | Bloqué | 50 % | 9.1 — Exécuter import, lock, proposition, évaluation et adoption sur un passage | 1/2 tâches acceptées |
 
 ## Livraison et coordination
 
