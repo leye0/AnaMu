@@ -2,6 +2,12 @@
 
 Not a full USH segmentation: observations are coattack anchors, not phrases.
 The cycle and intervention relations can also evaluate a proposed realization.
+
+``boundary_relations`` confront two candidate units from the same sweep by
+anchor-index geometry only (shared anchor, nesting, overlap, gap, boundary
+candidate disagreement, nested arrival matched against the other unit's
+terminal arrival). All concurrent readings are preserved; neither a phrase
+boundary nor a global segmentation is established.
 """
 from .tonal_relations import dominant_roots
 from .tonal_context import diatonic_roles, TONAL_SCALE_VARIANTS
@@ -175,11 +181,105 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
             'phrase_boundary':'not_established','global_segmentation':'not_established'}
 
 
+def _boundary_side(unit):
+    side={'kind':unit.get('kind'),'tonic_pc':unit.get('tonic_pc'),'mode':unit.get('mode'),
+          'start_index':unit.get('start_index'),'end_index':unit.get('end_index'),
+          'principal_dominant_index':unit.get('principal_dominant_index'),
+          'span_ticks':unit.get('span_ticks')}
+    if 'boundary_candidates' in unit:
+        side['boundary_candidates']=unit['boundary_candidates']
+    return side
+
+
+def boundary_relations(relations, unlinked_edges=(), max_units=512, max_rows=4096):
+    """Confront candidate units from the same sweep, without fusing readings.
+
+    Each row states only anchor-index geometry between two candidate units:
+    shared start/end/boundary anchor, nesting, overlap, contiguity or a gap
+    (inside or outside the search horizon), disagreement between their
+    expanded/minimal boundary candidates, and nested local arrivals of one
+    unit that coincide with the other unit's terminal arrival. Both readings
+    are preserved verbatim; no phrase boundary or global segmentation is
+    established here.
+    """
+    if len(relations)>max_units:
+        return {'status':'blocked_pair_budget','unit_count':len(relations),'relations':[]}
+    unlinked=set(unlinked_edges)
+    rows=[]; truncated=False
+    for i in range(len(relations)):
+        if truncated: break
+        for j in range(i+1,len(relations)):
+            if len(rows)>=max_rows:
+                truncated=True; break
+            a,b=relations[i],relations[j]
+            s1,e1=a['start_index'],a['end_index']; s2,e2=b['start_index'],b['end_index']
+            lo,hi=max(s1,s2),min(e1,e2)
+            shared=list(range(lo,hi+1)) if lo<=hi else []
+            if (s1,e1)==(s2,e2):
+                geometry='same_span_concurrent_readings'
+            elif (s1<=s2 and e2<=e1) or (s2<=s1 and e1<=e2):
+                geometry='nested'
+            elif shared and len(shared)==1 and (e1==s2 or e2==s1):
+                geometry='shared_anchor_adjacent'
+            elif shared:
+                geometry='overlapping'
+            elif max(e1,e2)+1==min(s1,s2):
+                geometry='adjacent_disjoint'
+            else:
+                geometry='disjoint'
+            gap=None if shared else min(s1,s2)-max(e1,e2)-1
+            if gap is not None and gap<0:
+                gap=0  # contiguous disjoint spans: no anchor between them
+            outside=bool(gap is not None and unlinked
+                         and any(max(e1,e2)<=k<min(s1,s2) for k in unlinked))
+            confrontations=[]
+            for oi,outer,ii,inner in ((i,a,j,b),(j,b,i,a)):
+                for arr in outer.get('nested_local_arrivals') or []:
+                    if not (inner['start_index']<=arr['source_index']
+                            and arr['arrival_index']<=inner['end_index']):
+                        continue
+                    term=inner.get('terminal_arrival_evidence')
+                    confrontations.append({
+                        'outer_unit_index':oi,'inner_unit_index':ii,'arrival':arr,
+                        'arrival_matches_inner_terminal':bool(term) and all(
+                            term[k]==arr[k] for k in ('source_index','arrival_index','tonic_pc','mode')),
+                        'inner_terminal_evidence':term,
+                        'arrival_strictly_interior':arr['arrival_index']<outer['end_index']})
+            disagreement=None
+            ca,cb=a.get('boundary_candidates'),b.get('boundary_candidates')
+            if ca and cb:
+                disagreement={
+                    'expanded_start_indices':[ca['expanded_start_index'],cb['expanded_start_index']],
+                    'expanded_start_agrees':ca['expanded_start_index']==cb['expanded_start_index'],
+                    'minimal_dominant_start_indices':[ca['minimal_dominant_start_index'],cb['minimal_dominant_start_index']],
+                    'minimal_dominant_start_agrees':ca['minimal_dominant_start_index']==cb['minimal_dominant_start_index'],
+                    'observed_terminal_indices':[ca['observed_terminal_index'],cb['observed_terminal_index']]}
+            span=None
+            if a.get('span_ticks') and b.get('span_ticks'):
+                span=[min(a['span_ticks'][0],b['span_ticks'][0]),max(a['span_ticks'][1],b['span_ticks'][1])]
+            rows.append({'kind':'candidate_boundary_confrontation','geometry':geometry,
+                         'first_unit_index':i,'second_unit_index':j,
+                         'first':_boundary_side(a),'second':_boundary_side(b),
+                         'span_ticks':span,'shared_anchor_indices':shared,
+                         'shared_start_index':s1 if s1==s2 else None,
+                         'shared_end_index':e1 if e1==e2 else None,
+                         'shared_boundary_anchor_index':e1 if e1==s2 else (e2 if e2==s1 else None),
+                         'anchor_gap_between_spans':gap,
+                         'outside_search_horizon':outside,
+                         'boundary_candidate_disagreement':disagreement,
+                         'nested_arrival_confrontations':confrontations,
+                         'readings_preserved':True,
+                         'phrase_boundary':'not_established','global_segmentation':'not_established'})
+    return {'status':'truncated_pair_budget' if truncated else 'observed',
+            'unit_count':len(relations),'relations':rows}
+
+
 def functional_units(anchors, ppq, max_gap_quarters=4):
     if ppq<=0 or max_gap_quarters<=0:
         raise ValueError('Positive PPQ and horizon required')
     if len(anchors)>MAX_ANCHORS:
-        return {'status':'blocked_anchor_budget','anchor_count':len(anchors),'relations':[]}
+        return {'status':'blocked_anchor_budget','anchor_count':len(anchors),'relations':[],
+                'boundary_relations':[],'boundary_relation_status':'blocked_anchor_budget'}
     linked=[0<b['tick']-a['tick']<=ppq*max_gap_quarters for a,b in zip(anchors,anchors[1:])]
     ds=[dominants(a) for a in anchors]
     arrivals=[]; relations=[]
@@ -259,8 +359,33 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
                 start=prior_tonic(v,target,mode,lo)
                 if start is not None:
                     relations.append(unit_readings(anchors,start,v,end,target,mode,terminal,arrivals))
-    # Only a repeated tonic shape surrounding IV/ii without any principal V;
-    # this intentionally leaves unsupported isolated IV-I unclassified.
+    # Plagal unit candidates only: a bounded preparation-to-tonic pair, never
+    # a cadence, phrase or closure verdict (the cadence classification in
+    # anamu/domains/harmony/cadences.py is a separate contract and is not
+    # duplicated here). Two anchorings, same exclusion: no dominant whose
+    # expected target is the arrival tonic may sit at the preparation anchor.
+    # (a) Surrounding tonic: tonic - IV/ii - tonic.
+    # (b) Isolated pair: IV/ii - tonic with the tonic in the bass, an observed
+    #     degree-2/4 preparation and an explicit target. It is suppressed when
+    #     the tonic anchor already belongs to a functional unit in another
+    #     center (e.g. as its principal dominant, the cadential six-four case),
+    #     when the preparation anchor is a principal dominant elsewhere, when
+    #     the tonic anchor itself reads as a predominant (degree 2/4) toward
+    #     the target of the immediately following dominant in another center,
+    #     or when the preparation anchor is the terminal tonic of an earlier
+    #     plagal candidate (no chained reinterpretation in a new center).
+    def plagal_row(start,i,target,mode,t,prep,shape):
+        return {'kind':'plagal_unit_candidate','tonic_pc':target,'target_pc':target,'mode':mode,
+            'anchor_shape':shape,'arrival_shape':t['shape'],'tonic_in_bass':True,
+            'arrival_bass_pc':min(anchors[i]['active_keys'])%12,
+            'start_index':start,'end_index':i,'preparation_anchor_index':i-1,
+            'arrival_anchor_index':i,'principal_dominant_index':None,
+            'span_ticks':[anchors[start]['tick'],anchors[i]['tick']],
+            'anchors':[{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')} for a in anchors[start:i+1]],
+            'preparation_degree_readings':prep,
+            'preparation_degrees':sorted(degrees(prep)&{2,4}),
+            'cadence':'not_established','phrase_boundary':'not_established',
+            'closure':'not_established','global_segmentation':'not_established'}
     for i in range(2,len(anchors)):
         if not (linked[i-2] and linked[i-1] and clear(anchors[i])): continue
         target=anchors[i]['root_pc']
@@ -269,10 +394,31 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
             if not any(x['mode']==mode for x in tonics(anchors[i-2],target)): continue
             prep=degree_readings(anchors[i-1],target,mode)
             if not degrees(prep)&{2,4} or any((r+5)%12==target for r,q in ds[i-1]): continue
-            relations.append({'kind':'plagal_unit_candidate','tonic_pc':target,'mode':mode,
-                'start_index':i-2,'end_index':i,'principal_dominant_index':None,
-                'span_ticks':[anchors[i-2]['tick'],anchors[i]['tick']],
-                'anchors':[{k:a[k] for k in ('tick','attack_group_index','keys','root_pc','note_ids','held_note_ids','active_keys')} for a in anchors[i-2:i+1]],
-                'preparation_degree_readings':prep,'phrase_boundary':'not_established'})
+            relations.append(plagal_row(i-2,i,target,mode,t,prep,'surrounding_tonic'))
+    functional=[r for r in relations if r['kind']=='functional_unit_candidate']
+    plagal_ends={(r['end_index'],r['mode']) for r in relations if r['kind']=='plagal_unit_candidate'}
+    plagal_end_indices={r['end_index'] for r in relations if r['kind']=='plagal_unit_candidate'}
+    for i in range(1,len(anchors)):
+        if not (linked[i-1] and clear(anchors[i])): continue
+        target=anchors[i]['root_pc']
+        for t in tonics(anchors[i],target):
+            mode=t['mode']
+            if (i,mode) in plagal_ends: continue
+            prep=[r for r in degree_readings(anchors[i-1],target,mode) if r['degree'] in (2,4)]
+            if not prep or any((r+5)%12==target for r,q in ds[i-1]): continue
+            if (i-1) in plagal_end_indices: continue
+            if any(u['principal_dominant_index']==i-1 for u in functional): continue
+            if any(u['start_index']<=i<=u['end_index']
+                   and (u['tonic_pc'],u['mode'])!=(target,mode) for u in functional): continue
+            if i+1<len(anchors) and linked[i] and any(
+                    (r+5)%12!=target and any(degrees(degree_readings(anchors[i],(r+5)%12,m2))&{2,4}
+                    for m2 in ('major','minor')) for r,q in ds[i+1]): continue
+            relations.append(plagal_row(i-1,i,target,mode,t,prep,'isolated_preparation_tonic'))
+            plagal_ends.add((i,mode)); plagal_end_indices.add(i)
+    boundaries=boundary_relations(sorted(relations,key=lambda r:(r['end_index'],r['start_index'])),
+                                  unlinked_edges=[k for k,ok in enumerate(linked) if not ok])
     return {'status':'observed','anchor_count':len(anchors),'max_edges':MAX_EDGES,
-            'max_gap_quarters':max_gap_quarters,'relations':sorted(relations,key=lambda r:(r['end_index'],r['start_index']))}
+            'max_gap_quarters':max_gap_quarters,
+            'boundary_relations':boundaries['relations'],
+            'boundary_relation_status':boundaries['status'],
+            'relations':sorted(relations,key=lambda r:(r['end_index'],r['start_index']))}
