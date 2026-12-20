@@ -60,11 +60,12 @@ Le pont `application_bridge.harmonic_evidence` n'ajoute au faisceau que `dominan
 Exécutions du moteur natif du dépôt, en lecture seule, depuis `analysis/` :
 
 ```sh
-python3 -m anamu_analysis analyse ../docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid --midi-profile gm1 --harmonic-intent /tmp/opencode/c24-intent/hr212-dominant-intent.json --out /tmp/opencode/c24-intent/hr212-gm1
-python3 -m anamu_analysis analyse ../docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid --midi-profile unknown --harmonic-intent /tmp/opencode/c24-intent/hr212-dominant-intent.json --out /tmp/opencode/c24-intent/hr212-unknown
+python3 -m anamu_analysis analyse ../docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid --midi-profile gm1 --harmonic-intent ../analysis/validation/intents/hr212-dominant-continuation.json --out /tmp/opencode/h30/hr212-dominant-gm1
+python3 -m anamu_analysis analyse ../docs/courses/berklee/HR-212/dominante-resout-devie-ou-glisse.mid --midi-profile unknown --harmonic-intent ../analysis/validation/intents/hr212-dominant-continuation.json --out /tmp/opencode/h30/hr212-dominant-unknown
+python3 ../analysis/validation/h30_dominant_phrase_intents.py
 ```
 
-Le fichier d'intentions temporaire (non livré) porte quatre contraintes `dominant_continuation` en ticks MIDI : `require-target-arrival` sur 9600–11520 avec fondamentale exacte 7, cible 0, issue `target_arrival` et statut soutenu ; la même exigence décalée sur 10080–12000 (`require-target-arrival-shifted`, sans le statut) ; `avoid-target-arrival` sur 9600–11520 (fondamentale 7, `target_arrival`) ; `require-functional-evidence` sur 9600–11520 via le nom structuré. Entrée HR-212 (`dominante-resout-devie-ou-glisse.mid`, blob `592bfb038863ab39d81b03fa150dd163644c4dd2`, 100 attaques, PPQ 480, fin 49920). Relecture du rapport `harmonic_intent` dans le JSON produit :
+La spec versionnée [`analysis/validation/intents/hr212-dominant-continuation.json`](../validation/intents/hr212-dominant-continuation.json) porte quatre contraintes `dominant_continuation` en ticks MIDI (remplace le fichier temporaire hors dépôt de la première exécution) ; le script de parcours versionné rejoue l'ensemble et relit les rapports (voir la section chantier 30 ci-dessous) : `require-target-arrival` sur 9600–11520 avec fondamentale exacte 7, cible 0, issue `target_arrival` et statut soutenu ; la même exigence décalée sur 10080–12000 (`require-target-arrival-shifted`, sans le statut) ; `avoid-target-arrival` sur 9600–11520 (fondamentale 7, `target_arrival`) ; `require-functional-evidence` sur 9600–11520 via le nom structuré. Entrée HR-212 (`dominante-resout-devie-ou-glisse.mid`, blob `592bfb038863ab39d81b03fa150dd163644c4dd2`, 100 attaques, PPQ 480, fin 49920). Relecture du rapport `harmonic_intent` dans le JSON produit :
 
 | Parcours | Contrainte | Statut | Témoin |
 |---|---|---|---|
@@ -75,3 +76,48 @@ Le fichier d'intentions temporaire (non livré) porte quatre contraintes `domina
 | unknown (non gm1) | les quatre contraintes ci-dessus | blocked_input_or_detector | aucun témoin |
 
 Compteurs gm1 : 2 `supported`, 1 `avoidance_conflict`, 1 `not_demonstrated` ; profil `unknown` : 4 `blocked_input_or_detector`. Vérifications directes complémentaires sur la même entrée : le faisceau du pont contient les kinds consommés présents dans ce rapport (`associated_ii_path`, `cadential_shape`, `composite_harmony_profile`, `dominant_context_occurrence`, `dominant_contrast_scope`, `harmonic_formula_candidate`, `harmonic_path_scope`, `harmonic_syntax_scope`, `layered_harmony_scope`, `persistent_interior_support`), les 9 occurrences de dominante du faisceau sont identiques ligne à ligne à celles du rapport source, et l'évaluation sur le faisceau (occurrence sol7 de 9600–11520 à l'indice 26 du faisceau) reproduit les mêmes quatre statuts ; un scope `dominant_contrast_scope` forcé non observé sur une copie donne 4 `blocked_input_or_detector` ; une issue, un statut d'évidence ou un statut fonctionnel hors vocabulaire, une classe hors 0–11 ou un champ hors contrat sont rejetés. Les six intentions historiques de `validation/intents/hr212.json` relues sur la même entrée gardent leurs statuts antérieurs (3 `supported`, 1 `substitution_only`, 1 `avoidance_conflict`, 1 `not_demonstrated`). Aucune suite de tests unitaires, aucune modification de la CI documentaire.
+
+## Preuves versionnées et rejouables — chantier 30 (`dominant_continuation`, `phrase_hierarchy`)
+
+Route `midi_ticks` uniquement, aucun changement de l'évaluateur. Les deux specs versionnées sont les seules entrées rédigées ; le script [`analysis/validation/h30_dominant_phrase_intents.py`](../validation/h30_dominant_phrase_intents.py) exécute la CLI `analyse --harmonic-intent` (gm1, puis unknown en contrôle de blocage) sur HR-212, MUTH-151 et CM-211 et relit statuts, témoins (`observation_index`, kind de l'observation du rapport) et limites dans les JSON produits (depuis la racine du dépôt) :
+
+```sh
+python analysis/validation/h30_dominant_phrase_intents.py
+```
+
+La spec [`analysis/validation/intents/h26-phrase-hierarchy.json`](../validation/intents/h26-phrase-hierarchy.json) réunit les contraintes des deux entrées de phrase (préfixes `muth151-`/`cm211-`) ; leurs portées d'alternatives différant (0–23040 et 0–49920 ticks) et une portée hors `end_tick` étant rejetée, le script en dérive mécaniquement les deux sous-specs dans son répertoire de sortie temporaire. Aucun fichier d'intention sous `/tmp` n'est nécessaire pour reproduire les tables.
+
+| Parcours | Intention | Statut observé | Témoin / conservation |
+|---|---|---|---|
+| HR-212 gm1 | `require-target-arrival` 9600–11520, racine 7/cible 0/`target_arrival`/soutenu | supported | observation 293 `dominant_context_occurrence`, `basis=direct_target_arrival_observed_for_this_occurrence`, segment 0 |
+| HR-212 gm1 | `require-functional-evidence` (même portée, statut structuré nommé) | supported | même observation 293 |
+| HR-212 gm1 | `require-target-arrival-shifted` 10080–12000 | not_demonstrated | aucun témoin, aucune autre lecture sur cette portée |
+| HR-212 gm1 | `avoid-target-arrival` 9600–11520 | avoidance_conflict | observation 293 |
+| HR-212 unknown | les quatre contraintes dominant ci-dessus | blocked_input_or_detector (4) | aucun témoin |
+| MUTH-151 gm1 | `muth151-local-arrival-partition` 0–23040, 7 unités, coupes 7680/9840/11760/15360/17520/19440 | supported | observation 582 `harmonic_phrase_hierarchy`, alternative `hierarchy:0` ; concurrente non emboîtée `hierarchy:4` (`formal_role_unit_partition`, 9 unités) conservée en `other_readings` et dans `nonnested_with_alternative_ids` |
+| MUTH-151 gm1 | `muth151-formal-role-units` et `muth151-shared-reference-partition` | supported | lectures concurrentes soutenues sous leurs propres intentions, aucune élection |
+| MUTH-151 gm1 | `muth151-absent-span` 0–1920 | not_demonstrated | portée exacte sans alternative ; jamais une preuve d'absence de phrase |
+| CM-211 gm1 | `cm211-shared-reference-partition` 0–49920, coupes traversées par retour 9600/26880/44160, 2 retours à cible différente | supported | observation 481 `harmonic_phrase_hierarchy` ; `cm211-local-arrival-partition` (6 unités) également soutenue |
+| CM-211 gm1 | `cm211-absent-span` 0–9600 | not_demonstrated | portée exacte sans alternative |
+| MUTH-151 unknown | les quatre contraintes phrase MUTH-151 | blocked_input_or_detector (4) | détecteur non exécuté en profil non gm1 ; jamais lu comme absence de phrase |
+
+`selection` vaut `not_established` sur tous les témoins et lectures concurrentes des deux parcours phrase gm1. Les six intentions historiques de [`analysis/validation/intents/hr212.json`](../validation/intents/hr212.json) relues par le même script sur HR-212 gm1 conservent leurs statuts antérieurs (3 `supported`, 1 `substitution_only`, 1 `avoidance_conflict`, 1 `not_demonstrated`). Limites inchangées dans chaque rapport : `exact scoped candidate evidence only; absence is not musical impossibility` et `no certified function, key, style, or aesthetic score`. Aucune suite de tests créée ; le script n'est pas une suite de tests et son statut global n'est `complete` que si chaque fait attendu est observé.
+
+## Route écrite `score_ticks` exercée positivement — chantier 30
+
+Après l'alignement du port `harmony.evaluate_harmonic_intent` sur `coordinate_system` du rapport (commit `af630401`, validation `h30_score_ticks_port.py`), la route écrite est exercée en positif sur la partition MusicXML existante de CM-211 (`partition-six-quartes-trois-fonctions.musicxml`, fin de partition 49920 ticks, PPQ score 480), déjà utilisée par les parcours H26 en lecture `score_notation_context`. La spec versionnée [`analysis/validation/intents/h26-score-ticks.json`](../validation/intents/h26-score-ticks.json) porte les trois kinds admis en `score_ticks` ; le script versionné [`analysis/validation/h30_score_ticks_intents.py`](../validation/h30_score_ticks_intents.py) exécute la CLI `analyse --midi-profile gm1 --score <MusicXML> --harmonic-intent <spec>` (le moteur borne les spans par la fin du score), puis le même parcours via le port aligné, et relit statuts, témoins (`observation_index`, kind/détecteur/`coordinate_system` de l'observation citée) et limites dans les rapports produits (depuis la racine du dépôt) :
+
+```sh
+python analysis/validation/h30_score_ticks_intents.py
+```
+
+| Contrainte `score_ticks` | Statut observé | Témoin / limite |
+|---|---|---|
+| `cm211-score-fin0-literal` (`metric_reduction`, 0–1920, littéral niveau 0, classes 0/4/7) | supported | observation 64 `metric_harmonic_reduction`, détecteur `score_notation_context`, `coordinate_system=score_ticks`, span exact 0–1920 |
+| `cm211-score-fin0-avoid-literal` (même portée, `avoid`) | avoidance_conflict | même témoin écrit ; conflit conditionnel, non réfutation |
+| `cm211-score-shared-reference-partition` (`phrase_hierarchy`, 0–49920, 5 unités, coupes 9600/15360/26880/44160) | supported | observation 67 `harmonic_phrase_hierarchy`, alternative `hierarchy:2`, 3 lectures concurrentes conservées, `selection=not_established` |
+| `cm211-score-local-arrival-partition` (`phrase_hierarchy`, 0–49920, 6 unités) | supported | observation 67, alternative `hierarchy:0` (`local_arrival_partition` + `metric_aligned_arrival_partition`) |
+| `cm211-score-composite-require` (`composite_layer`, `source_partition`/`distinct_triads`, 0–1920) | not_demonstrated | le détecteur écrit n'émet aucune relation composite sur CM-211 (seuil ≥ 6 notes actives non atteint, 0 candidat, statut `observed`) : abstention explicite, jamais un témoin de la route MIDI |
+| `cm211-score-absent-metric` / `cm211-score-absent-phrase` (spans sans ligne au span exact) | not_demonstrated | aucun témoin ; l'absence n'est pas une impossibilité musicale |
+
+Compteurs du rapport moteur : 3 `supported`, 1 `avoidance_conflict`, 3 `not_demonstrated` ; limites inchangées. Le même parcours via le port aligné produit exactement les mêmes statuts par contrainte, avec une provenance `coordinate_system=score_ticks` et des spans projetés étiquetés `score_ticks` (le run du port est `PARTIAL` dès qu'une contrainte est `not_demonstrated`, sans convertir ni apparier entre systèmes). Contre-cas relus dans la même sortie : un kind non admis (`formula`) est rejeté explicitement (« harmonic intent kind is not admitted on the score_ticks route », run du port `BLOCKED`, zéro évaluation) ; en présence des lignes MIDI et écrites de la même pièce dans une même exécution, seul le témoin `score_notation_context`/`score_ticks` apparie le span écrit, et une ligne écrite présentée à une contrainte `midi_ticks` ne produit aucun témoin ; un détecteur bloqué ou absent, ou un finding de phrase absent du faisceau, donne `blocked_input_or_detector`, jamais une réfutation. Aucune modification des détecteurs ni de l'évaluateur ; aucune suite de tests créée.
