@@ -8,11 +8,11 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Document stable et conversions MIDI | En cours | 50 % | 1.2 — Garantir la stabilité des révisions utilisées par les opérations | 1/2 tâches acceptées |
+| 01 | Document stable et conversions MIDI | Terminé | 100 % | 1.2 — Garantir la stabilité des révisions utilisées par les opérations | 2/2 tâches acceptées |
 | 02 | Opérations musicales et révision de propositions | Bloqué | — | — | 0/2 tâches acceptées |
 | 03 | Cadences et mélodie verrouillée | En cours | — | 3.1 — Relier les réalisations de cadence au document existant | 0/3 tâches acceptées |
 | 04 | Transformation motivique bornée | En cours | 50 % | 4.2 — Respecter des frontières déclarées dans un développement motivique | 1/2 tâches acceptées |
-| 05 | Répartition instrumentale explicite | À faire | — | — | 0/2 tâches acceptées |
+| 05 | Répartition instrumentale explicite | En cours | — | 5.1 — Confronter une partie aux contraintes instrumentales documentées | 0/2 tâches acceptées |
 | 06 | Rendu et retour analytique | À faire | — | — | 0/2 tâches acceptées |
 | 07 | Mémoire sur corpus autorisé | À faire | 50 % | 7.1 — Extraire des observations contextualisées depuis le corpus déjà disponible | 1/2 tâches acceptées |
 | 08 | Façade et adoption atomique | Bloqué | — | — | 0/3 tâches acceptées |
