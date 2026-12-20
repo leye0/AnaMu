@@ -14,10 +14,11 @@ de ``analysis/anamu_analysis/altered_dominant.py`` (lignes 6-19) :
   *remplace* le degré naturel homonyme — les deux sont exposés côte à côte.
 
 Le module est pur et sérialisable : il travaille sur des classes de hauteur
-(entiers 0..11), ne lit ni document ni corpus, n'a aucun effet de bord à
-l'import. Depuis des classes MIDI seules, **aucune graphie n'est affirmée** :
-aux rel3/rel6/rel8, chaque hypothèse de graphie reste une hypothèse
-multiple, jamais tranchée.
+(entiers 0..11) et, en lecture verticale, sur les touches enregistrées d'une
+``Sonority`` fournie ; il ne lit ni document ni corpus et n'a aucun effet de
+bord à l'import. Depuis des classes MIDI seules, **aucune graphie n'est
+affirmée** : aux rel3/rel6/rel8, chaque hypothèse de graphie reste une
+hypothèse multiple, jamais tranchée.
 
 Sens analyse : ``alteration_description(root, relative_pc, pcs)`` — pour une
 classe relative donnée et une collection observée, dit si elle est une
@@ -29,6 +30,21 @@ rend ``status="unknown"`` et ``spelling_hypotheses=()``.
 Sens composition : ``describe_collection(root, pcs)`` énumère les tensions
 altérées présentes dans une collection et leurs conflits, pour vérifier une
 réalisation proposée sans la décider à la place du compositeur.
+
+Lecture verticale d'un voicing DOM7 : ``reading_from_lecture``,
+``readings_from_sonority`` et ``voicing_report`` classent chaque classe
+observée d'une ``Lecture`` ou d'une ``Sonority`` face à un candidat
+fondamental DOM7 précis (gabarit ``SPECS[Quality.DOM7]`` de
+``anamu.sonority.qualities`` : coquille 0/4/10, quinte omissible 7,
+extensions déclarées) — tension altérée constitutive, membre du noyau,
+extension naturelle ou note étrangère — en citant les touches MIDI
+porteuses. Plusieurs candidats compatibles conservent chacun leur lecture :
+aucune lecture unique n'est promue. En recherche automatique depuis une
+``Sonority``, un candidat DOM7 est compatible lorsque sa coquille est
+complète (fondamentale, tierce majeure et septième mineure présentes) et
+que seul le membre omissible du noyau — la quinte naturelle — peut manquer ;
+un candidat imposé par une ``Lecture`` ou par ``root=`` est lu tel quel,
+même incomplet ou sans fondamentale.
 """
 
 from __future__ import annotations
@@ -39,6 +55,10 @@ from dataclasses import dataclass
 from enum import Enum
 
 from anamu.harmony.pitch import pc
+from anamu.sonority.fundamental import Fundamental, fundamental_candidates
+from anamu.sonority.models import Sonority
+from anamu.sonority.qualities import SPECS, Quality
+from anamu.sonority.reading import Lecture
 
 #: Correspondances historiques (repris de ``anamu_analysis.altered_dominant``) :
 #: classe relative (mod 12) -> hypothèses de graphie enharmoniques.
@@ -287,6 +307,433 @@ def describe_collection(root: int, pcs: Iterable[int]) -> AlteredCollectionRepor
     )
 
 
+class VoicingToneKind(str, Enum):
+    """Classification d'une classe observée dans un voicing DOM7 candidat.
+
+    La partition est dérivée du gabarit DOM7 déclaré dans
+    ``anamu.sonority.qualities`` (coquille 0/4/10, quinte omissible 7,
+    extensions déclarées) et des altérations du présent contrat :
+
+    - ``core`` : membre du noyau DOM7 (rel0, rel4, rel7, rel10) ;
+    - ``altered_tension`` : extension altérée constitutive du voicing
+      (rel1, rel3, rel6 ou rel8, dans ``ALTERATIONS``) ;
+    - ``natural_extension`` : extension déclarée non altérée
+      (rel2, rel5 ou rel9) ;
+    - ``foreign`` : classe hors ``all_intervals`` du gabarit DOM7
+      (rel11 dans le gabarit actuel). Une telle classe n'est jamais
+      absorbée comme tension de dominante : elle est listée comme
+      étrangère, avec ses touches porteuses.
+    """
+
+    CORE = "core"
+    ALTERED_TENSION = "altered_tension"
+    NATURAL_EXTENSION = "natural_extension"
+    FOREIGN = "foreign"
+
+
+@dataclass(frozen=True, slots=True)
+class VoicingTone:
+    """Une classe observée classée face à un candidat DOM7 précis.
+
+    ``carrier_keys`` cite les touches MIDI enregistrées de la sonorité qui
+    portent cette classe (distinctes, triées). Pour une tension altérée,
+    ``description`` est l'``AlterationDescription`` du contrat c17-vocab
+    (hypothèses de graphie, flags rel2/rel4/rel7/rel9 et conflits) ; elle
+    est ``None`` pour les autres classes.
+    """
+
+    relative_pc: int
+    pitch_class: int
+    carrier_keys: tuple[int, ...]
+    kind: VoicingToneKind
+    labels: tuple[str, ...] = ()
+    spelling_hypotheses: tuple[str, ...] = ()
+    description: AlterationDescription | None = None
+
+    @property
+    def is_altered_tension(self) -> bool:
+        return self.kind is VoicingToneKind.ALTERED_TENSION
+
+    @property
+    def is_foreign(self) -> bool:
+        return self.kind is VoicingToneKind.FOREIGN
+
+    @property
+    def has_conflict(self) -> bool:
+        return self.description.has_conflict if self.description is not None else False
+
+    def to_dict(self) -> dict[str, object]:
+        base: dict[str, object] = {
+            "relative_pc": self.relative_pc,
+            "pitch_class": self.pitch_class,
+            "kind": self.kind.value,
+            "carrier_keys": list(self.carrier_keys),
+            "labels": list(self.labels),
+            "hypotheses": list(self.labels),
+            "spelling_hypotheses": list(self.spelling_hypotheses),
+        }
+        if self.description is None:
+            return {**base, "has_conflict": False}
+        merged = {**base, **self.description.to_dict()}
+        merged["kind"] = self.kind.value
+        merged["carrier_keys"] = list(self.carrier_keys)
+        merged["hypotheses"] = list(self.labels)
+        return merged
+
+
+@dataclass(frozen=True, slots=True)
+class DominantVoicingReading:
+    """Lecture des tensions d'un voicing pour **un** candidat DOM7 précis.
+
+    ``tones`` classe toutes les classes observées (triées par classe
+    relative) ; ``tensions``, ``natural_extensions`` et ``foreign_tones``
+    en sont les sous-ensembles altéré, naturel et étranger. Les flags
+    rel2/rel4/rel7/rel9 et les conflits sont ceux du contrat c17-vocab,
+    calculés par ``alteration_description`` pour chaque tension et exposés
+    aussi au niveau de la lecture, y compris sans tension altérée.
+    """
+
+    root: int
+    quality: Quality
+    keys: tuple[int, ...]
+    pitch_classes: tuple[int, ...]
+    relative_pcs: tuple[int, ...]
+    tones: tuple[VoicingTone, ...]
+    fundamental: Fundamental | None = None
+    source_kind: str = "sonority"
+
+    @property
+    def tensions(self) -> tuple[VoicingTone, ...]:
+        return tuple(t for t in self.tones if t.is_altered_tension)
+
+    @property
+    def core_tones(self) -> tuple[VoicingTone, ...]:
+        return tuple(t for t in self.tones if t.kind is VoicingToneKind.CORE)
+
+    @property
+    def natural_extensions(self) -> tuple[VoicingTone, ...]:
+        return tuple(t for t in self.tones if t.kind is VoicingToneKind.NATURAL_EXTENSION)
+
+    @property
+    def foreign_tones(self) -> tuple[VoicingTone, ...]:
+        return tuple(t for t in self.tones if t.is_foreign)
+
+    @property
+    def foreign_keys(self) -> tuple[int, ...]:
+        return tuple(sorted({k for t in self.foreign_tones for k in t.carrier_keys}))
+
+    @property
+    def root_present(self) -> bool:
+        return 0 in self.relative_pcs
+
+    @property
+    def shell_complete(self) -> bool:
+        return set(SPECS[Quality.DOM7].shell) <= set(self.relative_pcs)
+
+    @property
+    def major_third_present(self) -> bool:
+        return NATURAL_THIRD_REL in self.relative_pcs
+
+    @property
+    def natural_fifth_present(self) -> bool:
+        return NATURAL_FIFTH_REL in self.relative_pcs
+
+    @property
+    def natural_ninth_present(self) -> bool:
+        return NATURAL_NINTH_REL in self.relative_pcs
+
+    @property
+    def natural_thirteenth_present(self) -> bool:
+        return NATURAL_THIRTEENTH_REL in self.relative_pcs
+
+    @property
+    def has_altered_tension(self) -> bool:
+        return bool(self.tensions)
+
+    @property
+    def has_conflict(self) -> bool:
+        return any(t.has_conflict for t in self.tensions)
+
+    @property
+    def fundamental_score(self) -> float | None:
+        return self.fundamental.score if self.fundamental is not None else None
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "root": self.root,
+            "quality": self.quality.value,
+            "source_kind": self.source_kind,
+            "keys": list(self.keys),
+            "pitch_classes": list(self.pitch_classes),
+            "relative_pcs": list(self.relative_pcs),
+            "root_present": self.root_present,
+            "shell_complete": self.shell_complete,
+            "major_third_present": self.major_third_present,
+            "natural_fifth_present": self.natural_fifth_present,
+            "natural_ninth_present": self.natural_ninth_present,
+            "natural_thirteenth_present": self.natural_thirteenth_present,
+            "has_altered_tension": self.has_altered_tension,
+            "has_conflict": self.has_conflict,
+            "fundamental_score": self.fundamental_score,
+            "fundamental": (
+                self.fundamental.to_dict() if self.fundamental is not None else None
+            ),
+            "tones": [t.to_dict() for t in self.tones],
+            "tensions": [t.to_dict() for t in self.tensions],
+            "natural_extensions": [t.to_dict() for t in self.natural_extensions],
+            "foreign_tones": [t.to_dict() for t in self.foreign_tones],
+            "foreign_keys": list(self.foreign_keys),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DominantVoicingReport:
+    """Toutes les lectures DOM7 compatibles d'une même source verticale.
+
+    ``ambiguous`` est vrai dès que plusieurs candidats coexistent : leurs
+    lectures sont conservées côte à côte, jamais fusionnées ni réduites à
+    la meilleure.
+    """
+
+    keys: tuple[int, ...]
+    pitch_classes: tuple[int, ...]
+    readings: tuple[DominantVoicingReading, ...] = ()
+
+    @property
+    def reading_count(self) -> int:
+        return len(self.readings)
+
+    @property
+    def ambiguous(self) -> bool:
+        return len(self.readings) > 1
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "keys": list(self.keys),
+            "pitch_classes": list(self.pitch_classes),
+            "reading_count": self.reading_count,
+            "ambiguous": self.ambiguous,
+            "readings": [r.to_dict() for r in self.readings],
+        }
+
+
+def _reading_for_candidate(
+    root: int,
+    sonority: Sonority,
+    *,
+    fundamental: Fundamental | None,
+    source_kind: str,
+) -> DominantVoicingReading:
+    """Classe les tons observés face à ``root`` selon le gabarit DOM7."""
+    r = pc(root)
+    observed = sonority.pitch_classes
+    relative_pcs = tuple(sorted({pc(p - r) for p in observed}))
+    spec_dom7 = SPECS[Quality.DOM7]
+    allowed = set(spec_dom7.all_intervals)
+    core = set(spec_dom7.core)
+    tones: list[VoicingTone] = []
+    for rel in relative_pcs:
+        pitch_class = pc(r + rel)
+        carriers = tuple(sorted({k for k in sonority.keys if pc(k) == pitch_class}))
+        if rel not in allowed:
+            # Hors gabarit DOM7 : étrangère, jamais une tension absorbée.
+            tones.append(
+                VoicingTone(rel, pitch_class, carriers, VoicingToneKind.FOREIGN)
+            )
+        elif rel in ALTERATIONS:
+            tones.append(
+                VoicingTone(
+                    relative_pc=rel,
+                    pitch_class=pitch_class,
+                    carrier_keys=carriers,
+                    kind=VoicingToneKind.ALTERED_TENSION,
+                    labels=ALTERATION_LABELS[rel],
+                    spelling_hypotheses=ALTERATIONS[rel],
+                    description=alteration_description(r, rel, observed),
+                )
+            )
+        elif rel in core:
+            tones.append(VoicingTone(rel, pitch_class, carriers, VoicingToneKind.CORE))
+        else:
+            tones.append(
+                VoicingTone(rel, pitch_class, carriers, VoicingToneKind.NATURAL_EXTENSION)
+            )
+    return DominantVoicingReading(
+        root=r,
+        quality=Quality.DOM7,
+        keys=tuple(sonority.keys),
+        pitch_classes=observed,
+        relative_pcs=relative_pcs,
+        tones=tuple(tones),
+        fundamental=fundamental,
+        source_kind=source_kind,
+    )
+
+
+def reading_from_lecture(lecture: Lecture) -> DominantVoicingReading | None:
+    """Lit les tensions d'une ``Lecture`` dont le candidat est DOM7.
+
+    Le candidat fondamental de la lecture est respecté tel quel — y compris
+    imposé, incomplet ou sans fondamentale — et la lecture y reste liée.
+    Une lecture d'une autre qualité ne produit aucune lecture de dominante :
+    ses classes ne sont pas absorbées comme tensions altérées.
+    """
+    if lecture.quality is not Quality.DOM7:
+        return None
+    return _reading_for_candidate(
+        lecture.root,
+        lecture.sonority,
+        fundamental=lecture.fundamental,
+        source_kind="lecture",
+    )
+
+
+def readings_from_lectures(
+    lectures: Iterable[Lecture],
+) -> tuple[DominantVoicingReading, ...]:
+    """Lit chaque ``Lecture`` DOM7 d'une collection, sans en promouvoir une.
+
+    Les lectures d'autres qualités sont écartées (``None`` chez
+    ``reading_from_lecture``) ; les lectures DOM7 compatibles sont toutes
+    conservées, chacune liée à son propre candidat fondamental.
+    """
+    readings: list[DominantVoicingReading] = []
+    for lecture in lectures:
+        reading = reading_from_lecture(lecture)
+        if reading is not None:
+            readings.append(reading)
+    return tuple(readings)
+
+
+def readings_from_sonority(
+    sonority: Sonority, *, root: int | None = None
+) -> DominantVoicingReport:
+    """Lit les tensions DOM7 d'une ``Sonority``, candidat par candidat.
+
+    Sans ``root``, les candidats retenus sont les fondamentales DOM7
+    compatibles au sens du gabarit déclaré : coquille complète
+    (fondamentale, tierce majeure rel4 et septième mineure rel10 présentes)
+    et seul membre omissible du noyau absent au plus, la quinte naturelle
+    rel7. Les candidats ainsi retenus sont triés par score de fondamentale
+    puis par racine, mais **tous** sont conservés — le meilleur n'écrase
+    pas les autres. Les candidats DOM7 incomplets ou sans fondamentale
+    restent accessibles par ``reading_from_lecture`` ou par ``root=``.
+
+    Avec ``root``, la lecture est liée à ce candidat précis, même si sa
+    coquille est incomplète.
+    """
+    candidates = fundamental_candidates(sonority, limit=144)
+    dom7_by_root = {f.root: f for f in candidates if f.quality is Quality.DOM7}
+    if root is not None:
+        r = pc(root)
+        readings = (
+            _reading_for_candidate(
+                r, sonority, fundamental=dom7_by_root.get(r), source_kind="sonority"
+            ),
+        )
+        return DominantVoicingReport(
+            keys=tuple(sonority.keys),
+            pitch_classes=sonority.pitch_classes,
+            readings=readings,
+        )
+    compatible = [
+        f
+        for f in dom7_by_root.values()
+        if f.shell_complete and set(f.missing_core) <= {NATURAL_FIFTH_REL}
+    ]
+    compatible.sort(key=lambda f: (-f.score, f.root))
+    readings_tuple = tuple(
+        _reading_for_candidate(
+            f.root, sonority, fundamental=f, source_kind="sonority"
+        )
+        for f in compatible
+    )
+    return DominantVoicingReport(
+        keys=tuple(sonority.keys),
+        pitch_classes=sonority.pitch_classes,
+        readings=readings_tuple,
+    )
+
+
+def voicing_report(
+    source: Lecture | Sonority | Iterable[Lecture] | Iterable[int],
+    *,
+    root: int | None = None,
+) -> DominantVoicingReport:
+    """Rapport unifié depuis une ``Lecture``, des lectures ou une ``Sonority``.
+
+    ``root`` ne s'applique qu'aux sources ``Sonority`` / touches ; pour une
+    ``Lecture``, le candidat est celui de la lecture (un ``root`` différent
+    est refusé plutôt qu'ignoré). Pour une collection de lectures issues
+    d'une même sonorité, ``keys`` est celle de cette sonorité ; sinon il
+    est vide et chaque lecture porte ses propres touches.
+    """
+    if isinstance(source, Lecture):
+        if root is not None and pc(root) != source.root:
+            raise ValueError(
+                f"root={pc(root)} incompatible avec la lecture DOM7 "
+                f"de fondamentale {source.root}"
+            )
+        reading = reading_from_lecture(source)
+        return DominantVoicingReport(
+            keys=tuple(source.sonority.keys),
+            pitch_classes=source.sonority.pitch_classes,
+            readings=() if reading is None else (reading,),
+        )
+    if isinstance(source, Sonority):
+        return readings_from_sonority(source, root=root)
+    values = tuple(source)
+    if not values:
+        raise ValueError("source vide : aucune lecture DOM7 possible")
+    if isinstance(values[0], Lecture):
+        lectures = tuple(v for v in values if isinstance(v, Lecture))
+        if root is not None and any(pc(root) != lect.root for lect in lectures):
+            raise ValueError("root incompatible avec l'une des lectures fournies")
+        readings = readings_from_lectures(lectures)
+        first_sonority = lectures[0].sonority
+        same_keys = all(
+            lect.sonority.keys == first_sonority.keys for lect in lectures
+        )
+        return DominantVoicingReport(
+            keys=tuple(first_sonority.keys) if same_keys else (),
+            pitch_classes=first_sonority.pitch_classes if same_keys else (),
+            readings=readings,
+        )
+    sonority = Sonority.from_keys(int(v) for v in values)  # type: ignore[arg-type]
+    return readings_from_sonority(sonority, root=root)
+
+
+def _voicing_example_cases() -> list[dict[str, object]]:
+    """Cas verticaux de démonstration, touches porteuses à l'appui.
+
+    - ``hr213_observed_keys_auto`` : touches observées du témoin HR-213
+      (``analysis/examples/altered-dominant-execution.md`` : à 7680,
+      [37, 61, 65, 67, 71], fondamentale candidate ré bémol) — les deux
+      candidats DOM7 compatibles (ré bémol et son substitut tritonal) sont
+      conservés ;
+    - les autres cas sont des gabarits construits sur une racine C pour
+      isoler chaque classe ; en particulier rel3 et rel8 sont des
+      constructions bornées, **sans témoin MIDI réel** revendiqué.
+    """
+    cases: tuple[tuple[str, tuple[int, ...], int | None], ...] = (
+        ("hr213_observed_keys_auto", (37, 61, 65, 67, 71), None),
+        ("hr213_template_constructed_root0", (48, 52, 54, 58), 0),
+        ("natural_dom7_constructed_root0", (48, 52, 55, 58), 0),
+        ("sharp_ninth_rel3_constructed_no_midi_witness", (48, 51, 52, 58), 0),
+        ("flat_thirteenth_rel8_constructed_no_midi_witness", (48, 52, 56, 58), 0),
+        ("foreign_rel11_constructed_root0", (48, 52, 55, 58, 59), 0),
+    )
+    return [
+        {
+            "name": name,
+            "report": readings_from_sonority(
+                Sonority.from_keys(keys), root=root
+            ).to_dict(),
+        }
+        for name, keys, root in cases
+    ]
+
+
 def example_report() -> dict[str, object]:
     """Rapport de démonstration : les quatre altérations et un conflit.
 
@@ -298,6 +745,10 @@ def example_report() -> dict[str, object]:
     - rel8 seul : ♯5/♭13 (graphies multiples) ;
     - rel2 seul : classe hors ``ALTERATIONS`` — inconnue, jamais une tension
       altérée.
+
+    S'y ajoutent les cas verticaux ``voicing_cases`` (voir
+    ``_voicing_example_cases``) : lectures DOM7 depuis des ``Sonority``,
+    touches MIDI porteuses citées, candidats compatibles conservés.
     """
     cases = [
         ("flat_ninth", 0, (0, 1)),
@@ -312,6 +763,7 @@ def example_report() -> dict[str, object]:
             for name, root, pcs in cases
         ],
         "unknown_description": alteration_description(0, 2, (0, 2)).to_dict(),
+        "voicing_cases": _voicing_example_cases(),
     }
 
 
@@ -334,7 +786,15 @@ __all__ = [
     "AlterationDescription",
     "AlterationStatus",
     "AlteredCollectionReport",
+    "DominantVoicingReading",
+    "DominantVoicingReport",
+    "VoicingTone",
+    "VoicingToneKind",
     "alteration_description",
     "describe_collection",
     "example_report",
+    "reading_from_lecture",
+    "readings_from_lectures",
+    "readings_from_sonority",
+    "voicing_report",
 ]
