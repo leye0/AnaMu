@@ -144,6 +144,8 @@ def compare_symbol(declaration,notes):
                     'insufficient_simultaneous_guides'),
                 'voicing_or_function_certified':False}
     return {'notes':rows,'observed_relative_pcs':sorted(observed),
+        'written_core_coordinates_present':sorted([list(c) for c in exact & {(0,0),(2,4),(6,10)}]),
+        'simultaneous_written_core_present':{(0,0),(2,4),(6,10)}<=exact,
         'declared_dominant_shell_evidence':shell,
         'unobserved_declared_relative_pcs':sorted(expected_pcs-observed),
         'unobserved_written_degrees':[d for c,ds in deg.items() if c not in exact for d in ds],
@@ -221,6 +223,8 @@ def summarize_symbols(rows):
                             'sharp_eleventh','sharp_fifth','flat_thirteenth'):
                     alterations.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
                         'root':d['root'],'kind':d['kind'],'note':n['written_pitch'],'role':role,
+                        'relative_coordinates':(n['dominant_relative_role'] or {}).get('relative_coordinates'),
+                        'simultaneous_written_core_present':bool(f.get('simultaneous_written_core_present')),
                         'status':n['status'],'declared_degree_matches':n['declared_degree_matches']})
             if not f['declared_root_sounding'] and f['independent_voicing_candidates']:
                 rootless.append({'direction_index':r['direction_index'],'span_ticks':f['span_ticks'],
@@ -231,12 +235,19 @@ def summarize_symbols(rows):
     for a in alterations:distinct.setdefault((a['role'],a['status']),a)
     shells=[f['declared_dominant_shell_evidence'] for f in frames
             if f.get('declared_dominant_shell_evidence') is not None]
+    pc6_roles=Counter(a['role'] for a in alterations if a['role'] in ('flat_fifth','sharp_eleventh'))
+    flat_members=[a for a in alterations if a['role']=='flat_fifth' and a['status']=='written_member']
     return {'declaration_count':len(rows),
         'declared_dominant_shell_status_counts':dict(Counter(s['status'] for s in shells)),
         'declared_rootless_simultaneous_written_guide_count':sum(
             s['written_guides_present'] and not s['root_present'] for s in shells),
         'operation_examples':operations[:6],
         'dominant_alteration_role_counts':dict(Counter(a['role'] for a in alterations)),
+        'dominant_relative_pc6_role_counts':{'flat_fifth@(4,6)':pc6_roles.get('flat_fifth',0),'sharp_eleventh@(3,6)':pc6_roles.get('sharp_eleventh',0)},
+        'dominant_flat_fifth_written_member_count':len(flat_members),
+        'dominant_flat_fifth_written_member_simultaneous_core_count':sum(
+            bool(a['simultaneous_written_core_present']) for a in flat_members),
+        'dominant_flat_fifth_written_member_examples':flat_members[:6],
         'declared_alteration_matches':dict(Counter(a['role'] for a in alterations if a['status']=='written_member')),
         'alteration_examples':list(distinct.values())[:12],
         'rootless_independent_shell_count':len(rootless),
