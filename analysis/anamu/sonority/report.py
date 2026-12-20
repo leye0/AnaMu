@@ -1,8 +1,8 @@
-"""Rapport d'analyse unifié H01 — chantier 01.
+"""Rapport d'analyse unifié H01 — chantier 01, chantier 19 (répartition).
 
-Combine lecture, séquence et géométrie de voicing en un seul rapport
-examinable : c'est la synthèse opérationnelle de « Sonorités, fondamentales,
-renversements et accords incomplets ».
+Combine lecture, séquence, géométrie de voicing et répartition à quatre voix
+en un seul rapport examinable : c'est la synthèse opérationnelle de « Sonorités,
+fondamentales, renversements et accords incomplets ».
 
 Usage : ``python -m anamu.sonority.report`` ou via `build_report`.
 """
@@ -12,6 +12,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
+from .four_voice import (
+    STATE_EXCESS,
+    STATE_FOUR,
+    STATE_MISSING,
+    FourVoiceLayout,
+    four_voice_layout,
+)
 from .models import Sonority
 from .reading import Lecture, lire
 from .sequence import SequenceAnalysis, analyze_sequence
@@ -20,11 +27,19 @@ from .voicing import VoicingGeometry, voicing_geometry
 
 @dataclass(frozen=True, slots=True)
 class SonorityReport:
-    """Rapport complet d'une sonorité : lecture + géométrie."""
+    """Rapport complet d'une sonorité : lecture + géométrie + répartition."""
 
     index: int
     lecture: Lecture
     geometry: VoicingGeometry
+    four_voice: FourVoiceLayout
+
+    def __post_init__(self) -> None:
+        if sorted(self.lecture.sonority.keys) != sorted(self.four_voice.keys):
+            raise ValueError(
+                "four_voice disparate de la lecture : "
+                f"{sorted(self.four_voice.keys)} != {sorted(self.lecture.sonority.keys)}"
+            )
 
     @property
     def root(self) -> int:
@@ -74,6 +89,14 @@ class SonorityReport:
     def doublings(self) -> tuple[int, ...]:
         return self.geometry.doublings
 
+    @property
+    def layout_state(self) -> str:
+        return self.four_voice.state
+
+    @property
+    def layout_missing_roles(self) -> tuple[str, ...]:
+        return self.four_voice.missing_roles
+
     def to_dict(self) -> dict[str, object]:
         return {
             "index": self.index,
@@ -90,6 +113,7 @@ class SonorityReport:
             "spread": self.spread,
             "doublings": list(self.doublings),
             "keys": list(self.lecture.sonority.keys),
+            "four_voice": self.four_voice.to_dict(),
         }
 
     def line(self) -> str:
@@ -107,6 +131,39 @@ class SonorityReport:
             parts.append(f"       notes etrangeres={list(self.non_chord_tones)}")
         if self.missing_core:
             parts.append(f"       noyau manquant={list(self.missing_core)}")
+        parts.append(self._four_voice_line())
+        return "\n".join(parts)
+
+    def _four_voice_line(self) -> str:
+        """Répartition SATB déclarée (bornes de `anamu.harmony.voices`).
+
+        Describe la répartition enregistrée sans la qualifier ; les états
+        `voix_manquantes` / `voix_excedentes` sont exposés tels quels, aucune
+        voix n'est ajoutée ni supprimée.
+        """
+        layout = self.four_voice
+        roles = ", ".join(
+            f"{v.role}={v.key}({v.member}"
+            + ("" if v.in_declared_range else f", hors tessiture SATB declaree {list(v.declared_range)}")
+            + ")"
+            for v in layout.voices
+        )
+        parts = [f"       quatre voix [{layout.state}] : {roles}"]
+        if layout.missing_roles:
+            parts.append(f"       roles manquants : {', '.join(layout.missing_roles)}")
+        if layout.extra_keys:
+            extra = ", ".join(f"{k.key}({k.member})" for k in layout.extra_keys)
+            parts.append(f"       touches excedentaires : {extra}")
+        if layout.doublings:
+            doublings = "; ".join(
+                f"{d.member} (classe {d.pitch_class}) doublure par {', '.join(d.roles)}"
+                for d in layout.doublings
+            )
+            parts.append(f"       doublures par role : {doublings}")
+        over = [g for g in layout.gaps if g.over_max_span]
+        if over:
+            gaps = ", ".join(f"{g.semitones} {g.lower_role}-{g.upper_role}" for g in over)
+            parts.append(f"       ecarts > max ({layout.max_adjacent_span}) : {gaps}")
         return "\n".join(parts)
 
 
@@ -163,7 +220,10 @@ def build_report(
         bass = None if bass_pcs is None else bass_pcs[i]
         lecture = lire(sonority, bass_pc=bass)
         geometry = voicing_geometry(sonority)
-        reports.append(SonorityReport(index=i, lecture=lecture, geometry=geometry))
+        four_voice = four_voice_layout(sonority, lecture=lecture)
+        reports.append(
+            SonorityReport(index=i, lecture=lecture, geometry=geometry, four_voice=four_voice)
+        )
 
     analysis = analyze_sequence(items, bass_pcs=bass_pcs)
 
@@ -178,6 +238,16 @@ def build_report(
         "voicings_etalés": sum(1 for r in reports if r.spread),
         "avec_doublures": sum(1 for r in reports if r.doublings),
         "notes_etrangeres": sum(1 for r in reports if r.non_chord_tones),
+        "voix_manquantes": sum(1 for r in reports if r.layout_state == STATE_MISSING),
+        "voix_excedentes": sum(1 for r in reports if r.layout_state == STATE_EXCESS),
+        "quatre_voix": sum(1 for r in reports if r.layout_state == STATE_FOUR),
+        "avec_doublures_par_role": sum(1 for r in reports if r.four_voice.doublings),
+        "roles_hors_tessiture_satb": sum(
+            1 for r in reports if any(not v.in_declared_range for v in r.four_voice.voices)
+        ),
+        "ecarts_hors_max_span": sum(
+            1 for r in reports if any(g.over_max_span for g in r.four_voice.gaps)
+        ),
     }
 
     return UnifiedReport(sonorities=tuple(reports), sequence=analysis, summary=summary)
