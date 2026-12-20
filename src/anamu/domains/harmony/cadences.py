@@ -187,6 +187,15 @@ class ClosureAssessment:
             "notes": list(self.notes),
         }
 
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ClosureAssessment:
+        return cls(
+            verdict=CadenceVerdict.from_dict(data["verdict"]),
+            strength=ClosureStrength(int(data.get("strength", 0))),
+            is_closure=bool(data.get("is_closure", False)),
+            notes=tuple(str(n) for n in data.get("notes", ())),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class PhraseCadence:

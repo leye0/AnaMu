@@ -321,3 +321,21 @@ def propose_evasions(
             )
         )
     return tuple(options)
+
+
+def propose_closing_extension(
+    existing: Sequence[TonalChord],
+    plan: CadencePlan,
+) -> tuple[CadenceRealization, ...]:
+    """Prolonge une progression existante par une clôture conforme au plan.
+
+    Les accords déjà présents sont conservés en tête ; le verdict porte sur
+    la cadence ajoutée, recalculée par les règles d'analyse.
+    """
+    out: list[CadenceRealization] = []
+    base = tuple(existing)
+    for real in propose_realizations(plan):
+        full = base + real.chords
+        notes = real.notes + (f"extension d'une progression de {len(base)} accord(s)",)
+        out.append(CadenceRealization(chords=full, verdict=real.verdict, notes=notes))
+    return tuple(out)
