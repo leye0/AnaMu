@@ -1593,6 +1593,7 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
         'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
+        'pitch-class collection, bass class and registered bass are separate slice axes; a bass-class change alone does not establish a collection, chord or function change',
         'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict']
     result.append(finding('jazz_voicing_context','reharmonization_scope',[],
         {k:v for k,v in reharmonized.items() if k!='relations'},[0,features['end_tick']],limits=reharm_limits))
