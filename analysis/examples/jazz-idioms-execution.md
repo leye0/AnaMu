@@ -280,3 +280,30 @@ Aucune mesure générale de précision n'est publiée. Les trois populations son
 
 Six grilles originales construites en mémoire par le décodeur de symboles déclarés et le noyau commun (aucune œuvre reproduite) produisent chacune exactement un candidat de la famille visée (I7→V type Doxy, préfixe diminué, bVI–V, prédominante dominante, subV majeur, chaîne majeure bIII–bVI–subV), tous avec `repeat_performed='not_established'` ; deux contre-cas (absence de dominante finale, départ hors racine du premier symbole) produisent zéro candidat. Aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés.
 
+
+## Extension — Comparaison de versions indépendantes réharmonisées d'une même grille (20 décembre 2026)
+
+La comparaison de fenêtres historiques (`blues_grid_variant_comparison`) ne couvrait que deux réalisations adjacentes d'une même œuvre, détectées dans `jazz_idiom_context` lorsque `a.span_ticks[1] == b.span_ticks[0]`. Elle est généralisée dans le même noyau `jazz_idioms.compare_blues_windows` : l'appariement est désormais une entrée déclarée et révisable (`pairing`), jamais déduite d'un titre, d'une transposition ou d'une ressemblance. Trois modes sont nommés : `adjacent_same_work` (les adjacentes intra-œuvre auto-détectées, inchangées), `independent_paired_versions` (deux sources indépendantes explicitement appariées par l'appelant, avec `pairing_id` et `basis`), et `declared_pairing` (appariement exact fourni directement). Sans déclaration, le statut est `not_declared` avec `identity_basis='not_established'` ; dans tous les cas `same_compositional_intent='not_established'` — l'identité des versions appariées est fondée sur la déclaration, pas prouvée par le moteur.
+
+La transposition relative est explicite (`transpose_mode='relative_to_first'` par défaut : les profils sont comparés en pitch-classes relatives à la tonique de chaque fenêtre, et `tonic_displacement_pc=(b-a)%12` nomme le décalage). Les fenêtres sont comparées mode par mode — douze mesures avec douze mesures, huit mesures avec huit mesures (`first_window_kind`/`second_window_kind`, `paired_windows`, `window_modes`) — sans mélanger les contrats. Chaque mesure homologue reçoit une classification séparée, jamais fusionnée :
+
+- `unchanged` : racines relatives, qualités, degrés décodés et proportions temporelles identiques ;
+- `transformed_root_or_quality` : même structure temporelle mais racine relative ou qualité différente (ou structure de degrés différente) ;
+- `transformed_harmonic_rhythm_only` : même séquence d'ancres (racine relative, qualité, degrés) mais frontières internes déplacées — le rythme harmonique seul change ;
+- `partial_missing_bar` : une mesure absente d'un côté ; la comparaison est nommée partielle (`comparison_scope='partial_missing_bar'`, `comparison_complete=False`, `missing_bars` listées) et la mesure manquante n'est jamais comptée comme inchangée.
+
+Les anciens champs du contrat adjacent (`span_ticks`, indices de mesures, `unchanged_bar_count`, `changed_bars` avec `first`/`second`, `target_pc`, `tonic_displacement_pc`, `same_compositional_intent`) sont conservés à l'identique ; `bar_classifications`, `counts`, `missing_bars`, `comparison_scope`/`comparison_complete`, `expanded_measure_count`, `transpose_mode` et `pairing` s'y ajoutent. `jazz_idiom_context(..., paired_windows=[...])` consomme chaque paire déclarée une fois (fenêtre introuvable → `independent_paired_version_comparison` en abstention `partial_missing_bar`) ; sans `paired_windows`, aucun appariement inter-sources n'est inventé.
+
+### Réexécution h27 relue (20 décembre 2026)
+
+Parcours `h27_external_written.py` relancé localement (`PYTHONPATH=analysis`, 26 partitions épinglées, empreintes vérifiées, route JHT intégrée) : 16 exécutées / 10 abstentions, compteurs inchangés (101 destinations, 22 chaînes, 9 ii–V–I, 2 turnarounds, 5 fenêtres douze mesures, 4 huit mesures, 1 comparaison) ; JHT : 1 170 grilles lues, 1 071 acceptées, 50 324 déclarations, 5 comparaisons inchangées. La comparaison adjacente de West End Blues produit les mêmes résultats qu'avant (10 mesures inchangées, mesures 2 et 12 modifiées) et les nomme désormais : mesure 2 `transformed_root_or_quality` (Eb → Ab7, quick IV), mesure 12 `transformed_harmonic_rhythm_only` (mêmes Eb puis Bb7, frontière de 1/2 à 5/8 de la mesure) — la distinction que le texte de 2026 décrivait déjà sans la classifier. Le payload historique de `changed_bars` (`bar`/`first`/`second`) est inchangé octet pour octet sur la sonde adjacente capturée avant modification ; seuls les champs de classification s'ajoutent. Limehouse Blues reste sans candidat (le titre ne suffit pas).
+
+### Versions appariées pédagogiques originales déclarées
+
+Le script construit trois paires originales en mémoire (aucune œuvre reproduite), appariées explicitement et transposées de +7 pc :
+
+- **Racine/qualité** : A en do contre B en sol ; mesures 2 (C7 → F7 transposé) et 10 (G7 → C7 transposé) réharmonisées en racine — 10 `unchanged`, 2 `transformed_root_or_quality`, déplacement tonique 7, intention commune `not_established`.
+- **Rythme harmonique seul** : même séquence d'ancres en mesure 10 (F7@1→G7@2 contre C7@1→D7@3 transposés), frontière interne déplacée de 1/4 à 1/2 — 11 `unchanged`, 1 `transformed_harmonic_rhythm_only`.
+- **Partiel nommé** : la seconde version raccourcie d'une mesure — `partial_missing_bar`, `comparison_complete=False`, mesure 12 listée manquante côté second, jamais supposée inchangée (9 inchangées comptées sur les mesures appariées présentes).
+
+Le script échoue si une classification manque ou si le partiel n'est pas nommé : l'abstention partielle est vérifiée, jamais une identité supposée. Aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés. Restent hors contrat : tout appariement fondé sur la ressemblance plutôt que sur une déclaration révisable, les fenêtres de modes différents comparées entre elles, et toute lecture d'intention compositionnelle commune.
