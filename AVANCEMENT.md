@@ -9,7 +9,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
 | 01 | Document stable et conversions MIDI | Terminé | 100 % | 1.2 — Garantir la stabilité des révisions utilisées par les opérations | 2/2 tâches acceptées |
-| 02 | Opérations musicales et révision de propositions | En cours | 50 % | 2.2 — Réévaluer une proposition après changement d’intention | 1/2 tâches acceptées |
+| 02 | Opérations musicales et révision de propositions | Terminé | 100 % | 2.2 — Réévaluer une proposition après changement d’intention | 2/2 tâches acceptées |
 | 03 | Cadences et mélodie verrouillée | Terminé | 100 % | 3.3 — Comparer les variantes avec les évaluateurs communs | 3/3 tâches acceptées |
 | 04 | Transformation motivique bornée | Terminé | 100 % | 4.2 — Respecter des frontières déclarées dans un développement motivique | 2/2 tâches acceptées |
 | 05 | Répartition instrumentale explicite | Terminé | 100 % | 5.2 — Répartir les rôles en conservant la mélodie verrouillée | 2/2 tâches acceptées |
