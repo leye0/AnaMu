@@ -1596,7 +1596,9 @@ def jazz_voicing_context(features, ornament_episodes=()):
     result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],
         {k:v for k,v in syntax.items() if k!='relations'},[0,features['end_tick']],limits=syntax_limits))
     for row in syntax['relations']:
-        cid = 'harmony.multi_sonority_sequence' if row['kind']=='multi_sonority_sequence_candidate' else 'harmony.formula_variants'
+        cid = {'multi_sonority_sequence_candidate':'harmony.multi_sonority_sequence',
+               'interpolated_sequence_candidate':'harmony.interpolated_sequence'}.get(
+                   row['kind'],'harmony.formula_variants')
         result.append(finding('jazz_voicing_context',row['kind'],[cid],row,
             row['span_ticks'],candidates=[row],limits=syntax_limits))
     diminished = diminished_paths(features, paths)
