@@ -272,6 +272,8 @@ def eight_bar_blues_window(bars,rows):
     def has(index,degree,qualities=None):
         return any(relative(r,tonic)==degree and (qualities is None or r['quality'] in qualities)
                    for r in by_bar[index])
+    def matching(index,degree,qualities):
+        return [r for r in by_bar[index] if relative(r,tonic)==degree and r['quality'] in qualities]
     if first['quality'] in ('major_quality','dominant_quality'):
         family={'major_quality','dominant_quality'}
     elif first['quality']=='minor_quality':
@@ -284,17 +286,36 @@ def eight_bar_blues_window(bars,rows):
     return_bars=[i+1 for i in (4,5) if has(i,0,family)]
     if not return_bars:return None
     routes=[]
-    if has(6,7,{'dominant_quality'}):routes.append('V')
-    if has(6,2,{'minor_quality','half_diminished_quality'}):routes.append('ii')
-    if has(6,1,{'dominant_quality'}):routes.append('subV')
+    route_witnesses=[]
+    if has(6,7,{'dominant_quality'}):
+        routes.append('V')
+        route_witnesses.append(route_witness('V',matching(6,7,{'dominant_quality'}),tonic,'dominant_bar_seven'))
+    if has(6,2,{'minor_quality','half_diminished_quality'}):
+        routes.append('ii')
+        route_witnesses.append(route_witness('ii',matching(6,2,{'minor_quality','half_diminished_quality'}),tonic,'dominant_bar_seven'))
+    if has(6,1,{'dominant_quality'}):
+        routes.append('subV')
+        route_witnesses.append(route_witness('subV',matching(6,1,{'dominant_quality'}),tonic,'dominant_bar_seven',
+            basis='declared_bar7_tritone_displaced_dominant_degrees'))
     # Minor blues may approach the ending dominant from bVI at bar 7; require
     # the actual dominant-quality ending in bar 8.
-    if first['quality']=='minor_quality' and has(6,8,{'major_quality','dominant_quality'}) and has(7,7,{'dominant_quality'}):
+    bvi_rows=matching(6,8,{'major_quality','dominant_quality'}) if first['quality']=='minor_quality' else []
+    v_rows=matching(7,7,{'dominant_quality'}) if bvi_rows else []
+    if bvi_rows and v_rows:
         routes.append('bVI_to_V')
+        route_witnesses.append(route_witness('bVI_to_V',bvi_rows+v_rows,tonic,'dominant_bar_seven_to_eight',
+            basis='declared_bar7_bVI_and_final_bar_dominant_degrees'))
     if not routes:return None
+    # No silent election: every compatible bar-7 route keeps its own witness.
+    dominant_route_status='competing_routes_preserved' if len(routes)>1 else 'single_route_attested'
+    dominant_attestation={r:('attested_declared' if r in routes else 'not_attested')
+                          for r in ('V','ii','subV','bVI_to_V')}
     last=by_bar[-1][-1]
     ending_route={7:'V',1:'subV'}.get(relative(last,tonic))
     if ending_route is None or last['quality']!='dominant_quality':return None
+    ending_witness=route_witness(ending_route,[last],tonic,'ending_bar_eight',
+        basis=('declared_final_bar_dominant_degrees' if ending_route=='V' else
+               'declared_final_bar_tritone_displaced_dominant_degrees'))
     anchor_support = {'bar_1_begins_on_I':relative(by_bar[0][0],tonic)==0,
         'bar_3_begins_on_IV':relative(by_bar[2][0],tonic)==5,
         'bar_5_begins_on_IV':relative(by_bar[4][0],tonic)==5,
@@ -306,8 +327,11 @@ def eight_bar_blues_window(bars,rows):
         for r in rr:
             degree=relative(r,tonic)
             if r['quality']=='dominant_quality' and degree in (0,5,7):
+                slot={0:'I7',5:'IV7',7:'V7'}[degree]
                 seventh_contexts.append({'bar':i+1,'relative_pc':degree,
-                    'contextual_slot':{0:'I7',5:'IV7',7:'V7'}[degree],
+                    'contextual_slot':slot,
+                    'route_witness':route_witness(slot,[r],tonic,'dominant_quality_context',
+                        basis='declared_dominant_degrees_in_eight_bar_window'),
                     'direction_indices':r['direction_indices']})
     return {'kind':'eight_bar_blues_backbone_candidate','tonic_pc':tonic,
             'alignment_support':anchor_support,'dominant_quality_contexts':seventh_contexts,
@@ -315,8 +339,12 @@ def eight_bar_blues_window(bars,rows):
             'span_ticks':[start,end],'measure_indices':[m['measure_index'] for m in bars],
             'IV_entry_bars':fourth_entry_bars,'I_return_bars':return_bars,
             'V_in_bar_two':has(1,7,{'dominant_quality'}),
-            'dominant_bar_route':routes[0],'dominant_bar_routes':routes,
+            'dominant_bar_routes':routes,
+            'dominant_bar_route_witnesses':route_witnesses,'dominant_bar_route_status':dominant_route_status,
+            'dominant_bar_attestation':dominant_attestation,
             'ending_dominant_route':ending_route,
+            'ending_dominant_route_witness':ending_witness,
+            'ending_attestation':'attested_declared',
             'bars':[{'measure_index':m['measure_index'],'measure_label':m['measure_label'],
                      'span_ticks':m['span_ticks'],
                      'chords':[dict(r,relative_pc=relative(r,tonic)) for r in rr]}
@@ -657,6 +685,8 @@ def route_witness_inventory(rows):
         witnesses=[]
         if r['kind']=='twelve_bar_blues_backbone_candidate':
             witnesses=r.get('ninth_bar_route_witnesses',[])
+        elif r['kind']=='eight_bar_blues_backbone_candidate':
+            witnesses=(r.get('dominant_bar_route_witnesses',[]) or [])+[r.get('ending_dominant_route_witness') or {}]
         else:
             witnesses=r.get('route_witnesses',[]) or []
         for w in witnesses:
@@ -667,7 +697,7 @@ def route_witness_inventory(rows):
             if len(slot['examples'])<3:
                 ex=dict(w)
                 ex['kind']=r['kind']
-                if r['kind']=='twelve_bar_blues_backbone_candidate':
+                if r['kind'] in ('twelve_bar_blues_backbone_candidate','eight_bar_blues_backbone_candidate'):
                     ex['tonic_pc']=r.get('tonic_pc');ex['measure_indices']=r.get('measure_indices')
                 else:
                     ex['target_pc']=r.get('target_pc')
@@ -697,10 +727,13 @@ def summarize_jazz_idioms(rows):
                       'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations']))}
         if r['kind']=='eight_bar_blues_backbone_candidate':
             return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','IV_entry_bars',
-                      'I_return_bars','V_in_bar_two','dominant_bar_route','dominant_bar_routes',
-                      'ending_dominant_route','tonic_quality_family','alignment_support',
+                      'I_return_bars','V_in_bar_two','dominant_bar_routes','dominant_bar_route_witnesses',
+                      'dominant_bar_route_status','dominant_bar_attestation',
+                      'ending_dominant_route','ending_dominant_route_witness','ending_attestation',
+                      'tonic_quality_family','alignment_support',
                       'adjacent_eight_measure_candidates','overlapping_candidate_starts')} | {
                       'dominant_quality_slots':dict(Counter(x['contextual_slot'] for x in r['dominant_quality_contexts'])),
+                      'dominant_quality_contexts':r['dominant_quality_contexts'],
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
                       'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r.get('chromatic_blue_degree_observations',[])))}
