@@ -223,6 +223,153 @@ def evidence(anchor):
                                    'active_keys','note_ids','held_note_ids')}
 
 
+def active_slice_anchors(features, min_pitch_classes=3):
+    """Anchor format of ``harmonic_anchors`` on literal active slices.
+
+    One anchor per stable active slice (every onset/release boundary, as
+    in ``jazz_idioms._midi_active_frames``): ``keys`` and ``active_keys``
+    both carry the complete active sonority at the slice date, ``root_pc``
+    is its lowest registered key class, ``note_ids`` lists every active
+    note of the slice and ``held_note_ids`` those already sounding before
+    it. Only slices with at least ``min_pitch_classes`` distinct pitch
+    classes are kept, so promoted root-third dyads (two classes) never
+    enter a marche model through this basis either. Percussion-channel
+    notes and notes without a positive gate are excluded, never repaired.
+    No voice, line or function is inferred from a slice: the reading is
+    the literal collection sounding at the date, kept distinct from the
+    coattack basis (``harmonic_paths.harmonic_anchors``) which requires
+    ``keys == active_keys`` at a coattack date.
+    """
+    if min_pitch_classes not in (2, 3):
+        raise ValueError('Expected two or three distinct pitch classes')
+    notes = [n for n in features.get('notes') or []
+             if n.get('channel') != 9 and n.get('release_tick') is not None
+             and n['release_tick'] > n['onset_tick']]
+    ticks = sorted({n['onset_tick'] for n in notes} |
+                   {n['release_tick'] for n in notes})
+    attack_ticks = sorted({n['onset_tick'] for n in notes})
+    group_index = {t: i for i, t in enumerate(attack_ticks)}
+    anchors = []
+    for start, end in zip(ticks, ticks[1:]):
+        active = [n for n in notes
+                  if n['onset_tick'] < end and n['release_tick'] > start]
+        if not active:
+            continue
+        keys = sorted(n['midi_key'] for n in active)
+        if len({k % 12 for k in keys}) < min_pitch_classes:
+            continue
+        newcomers = [n for n in active if n['onset_tick'] == start]
+        carried = [n for n in active if n['onset_tick'] < start]
+        anchors.append({'tick': start,
+                        'attack_group_index': group_index.get(start,
+                            len(attack_ticks)),
+                        'keys': keys,
+                        'root_pc': min(keys) % 12,
+                        'note_ids': [n['id'] for n in active],
+                        'held_note_ids': [n['id'] for n in carried],
+                        'active_keys': list(keys),
+                        'slice_span_ticks': [start, end],
+                        'attack_note_ids_at_slice': [n['id'] for n in newcomers],
+                        'anchor_basis': 'active_slice'})
+    return anchors
+
+
+def _active_slice_shape(anchor):
+    """Bass-anchored shape on the literal slice collection (no ``clear``)."""
+    pcs = {k % 12 for k in anchor.get('active_keys') or []}
+    if len(pcs) < 3 or not anchor.get('active_keys'):
+        return None
+    root = anchor['root_pc']
+    return tuple(sorted({(k - root) % 12 for k in anchor['active_keys']}))
+
+
+def _active_slice_evidence(anchor):
+    row = evidence(anchor)
+    row['slice_span_ticks'] = list(anchor.get('slice_span_ticks') or
+                                    [anchor['tick'], anchor['tick']])
+    row['attack_note_ids_at_slice'] = list(
+        anchor.get('attack_note_ids_at_slice') or [])
+    row['anchor_basis'] = anchor.get('anchor_basis', 'active_slice')
+    return row
+
+
+def active_slice_sequence_candidates(anchors, ppq, max_gap_quarters=4):
+    """Multi-sonority marche on active slices, distinct from coattacks.
+
+    Same exact-chromatic-transposition contract as
+    ``sequence_candidates`` (model of two to six sonorities, immediate
+    reproduction at a non-zero chromatic shift, identical bass-anchored
+    shapes, at least two distinct model roots, internal timing and
+    registered bass exposed, fifth-only guard with timing symmetry and
+    contrasting shapes or a dominant-seventh fifth edge), but the shape
+    is read on the literal active slice collection, so a sonority whose
+    notes are not coattacked can still form a model position. Slices
+    with fewer than three pitch classes are never model positions, and
+    no voice identity is inferred from a slice. ``blocks`` exposes, per
+    position, tick, slice span, collection, root class and note ids,
+    exactly as the coattack path exposes its anchors.
+    """
+    shapes = [_active_slice_shape(a) for a in anchors]
+    roots = [a['root_pc'] for a in anchors]
+    ticks = [a['tick'] for a in anchors]
+    linked = [0 < b - a <= ppq * max_gap_quarters
+              for a, b in zip(ticks, ticks[1:])]
+    for n in range(2, MAX_SEQUENCE_LENGTH + 1):
+        for i in range(len(anchors) - 2 * n + 1):
+            j = i + n; end = j + n
+            if not all(linked[i:end - 1]) or None in shapes[i:end]:
+                continue
+            if shapes[i:j] != shapes[j:end] or len(set(roots[i:j])) < 2:
+                continue
+            shift = (roots[j] - roots[i]) % 12
+            if not shift or any((roots[k + n] - roots[k]) % 12 != shift
+                                for k in range(i, j)):
+                continue
+            steps = [(roots[k + 1] - roots[k]) % 12 for k in range(i, j - 1)]
+            fifth_only = all(s in (5, 7) for s in steps)
+            timing = [ticks[k] - ticks[i] for k in range(i, j)] == \
+                     [ticks[k] - ticks[j] for k in range(j, end)]
+            dominant_edges = [k for k in range(i, j - 1)
+                              if any(q == 'seventh' and (r + 5) % 12 == roots[k + 1]
+                                     for r, q in dominant_roots(
+                                         anchors[k].get('active_keys') or []))]
+            if fifth_only and (not timing or
+                               (len(set(shapes[i:j])) == 1 and not dominant_edges)):
+                continue
+            if i >= n and all(linked[i - n:j - 1]) and \
+                    shapes[i - n:i] == shapes[i:j] and \
+                    all((roots[k + n] - roots[k]) % 12 == shift
+                        for k in range(i - n, i)):
+                continue
+            k = end
+            while k + n <= len(anchors) and all(linked[k - 1:k + n - 1]) and \
+                    shapes[k:k + n] == shapes[i:j] and \
+                    all((roots[t] - roots[t - n]) % 12 == shift
+                        for t in range(k, k + n)):
+                k += n
+            blocks = [anchors[t:t + n] for t in range(i, k, n)]
+            bass_moves = [[min(y['active_keys']) - min(x['active_keys'])
+                           for x, y in zip(a, b)]
+                          for a, b in zip(blocks, blocks[1:])]
+            yield {'kind': 'active_slice_sequence_candidate',
+                   'anchor_basis': 'active_slice',
+                   'span_ticks': [ticks[i], ticks[k - 1]],
+                   'span_slice_ticks': [anchors[i]['slice_span_ticks'][0],
+                                        anchors[k - 1]['slice_span_ticks'][1]],
+                   'model_size': n, 'model_bass_pc_steps': steps,
+                   'reproduction_shift_pc': shift,
+                   'model_has_dominant_seventh_fifth_edges': dominant_edges,
+                   'fifth_only': fifth_only,
+                   'internal_onset_profiles': [[a['tick'] - block[0]['tick']
+                                                for a in block] for block in blocks],
+                   'first_reproduction_timing_equal': timing,
+                   'registered_bass_displacements': bass_moves,
+                   'blocks': [[_active_slice_evidence(a) for a in block]
+                              for block in blocks],
+                   'voice_identity': 'not_established',
+                   'tonal_sequence_type_and_modulation': 'not_established'}
+
+
 MAX_JUMP_ELISIONS=1
 MAX_JUMP_SEPARATING_ANCHORS=1
 
@@ -801,7 +948,18 @@ def interpolated_sequence_relations(units, sequences):
                    'catalogue_identity':'not_established'}
 
 
-def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False, allow_jump=False):
+def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False, allow_jump=False, active_slice_anchors_input=None):
+    """Historical coattack path by default; active slices only on request.
+
+    With ``active_slice_anchors_input`` (a distinct anchor list built by
+    ``active_slice_anchors``), exact-chromatic marche candidates are
+    additionally read on those literal active slices under the separate
+    kind ``active_slice_sequence_candidate``; the coattack relations,
+    counts and order are unchanged, and the active-slice relations are
+    appended after them without entering the interpolated-sequence
+    crossing. The default (no such input) keeps the historical output
+    identical, including HR-216.
+    """
     if ppq<=0 or max_gap_quarters<=0:
         raise ValueError('Positive PPQ and horizon required')
     if len(anchors)>MAX_ANCHORS or units['status']!='observed':
@@ -829,6 +987,13 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
         relations.append(r)
         if len(relations)>MAX_OCCURRENCES:
             return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
+    active_slice_sequence_count=0
+    if active_slice_anchors_input is not None:
+        for r in active_slice_sequence_candidates(active_slice_anchors_input,ppq,max_gap_quarters):
+            relations.append(r)
+            active_slice_sequence_count+=1
+            if len(relations)>MAX_OCCURRENCES:
+                return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
     report = beaudet_motif_report(units, beaudet_readings) if include_beaudet else None
     for r in beaudet_readings:
         relations.append(r)
@@ -836,6 +1001,8 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
             return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
     return {'status':'observed','anchor_count':len(anchors),'formula_count':len(generic_formulas),
             'diatonic_sequence_count':diatonic_sequence_count,
+            'active_slice_anchor_count':len(active_slice_anchors_input) if active_slice_anchors_input is not None else 0,
+            'active_slice_sequence_count':active_slice_sequence_count,
             'beaudet_motif_count':len(beaudet_readings) if include_beaudet else 0,
             'beaudet_motif_report':report,
             'allow_jump':allow_jump,'max_gap_quarters':max_gap_quarters,'relations':relations}
