@@ -1,7 +1,6 @@
 """Harmonic roles of source-line notes under independently stable key activity."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from .chromatic_relations import diminished_relations
 from .jazz_voicings import QUALITIES, SCALES, chord_candidates
 
 MAX_NOTES = 4096
@@ -31,21 +30,21 @@ def stable_background(notes):
 
 
 def _readings(keys):
-    pcs = {k%12 for k in keys}
     out = []
     for c in chord_candidates(keys):
-        if c['bass_is_root'] and c['root_present'] and set(c['missing_core_intervals']) <= {c['fifth_interval']}:
-            shell,fifth,extensions = QUALITIES[c['quality']]
+        shell,fifth,extensions = QUALITIES[c['quality']]
+        # dim7 extensions are declared by the SPECS-derived QUALITIES entry,
+        # so dim7 readings need no separate extension model. An exact dim7
+        # core ({0,3,6,9}) is symmetric: retain all four enharmonic roots
+        # chord_candidates returns, not only the bass root, as the former
+        # ad hoc branch did. Other dim7 forms (core plus a
+        # declared extension) follow the usual root-at-bass rule.
+        exact_dim7 = (c['quality'] == 'dim7' and c['root_present']
+                      and not c['missing_core_intervals'] and not c['extension_intervals'])
+        if exact_dim7 or (c['bass_is_root'] and c['root_present']
+                          and set(c['missing_core_intervals']) <= {c['fifth_interval']}):
             out.append(dict(c, core_intervals=sorted(set(shell)|{0,fifth}),
                             possible_extension_intervals=list(extensions)))
-    for d in diminished_relations(None,{'keys':keys},None):
-        root = d['leading_tone_pc']
-        out.append({'quality':'fully_diminished7','root_pc':root,'root_present':True,
-                    'bass_is_root':min(keys)%12==root,'core_intervals':[0,3,6,9],
-                    'possible_extension_intervals':[], 'missing_core_intervals':[],
-                    'compatible_scales':[name for name,scale in SCALES.items()
-                        if pcs <= {(root+s)%12 for s in scale}],
-                    'extension_model':'not_declared_for_diminished'})
     return out
 
 
