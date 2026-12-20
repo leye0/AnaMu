@@ -17,6 +17,18 @@ walk is reported separately from the immediate outcome as a deferred
 terminal arrival listing every edge; an interrupted walk fabricates no
 arrival and leaves the immediate outcome unchanged. Neither outcome is a
 modulation, established-center or functional verdict.
+Beyond pairs, contiguous runs of at least three admitted dominant shells
+(exact or altered) whose every consecutive step shares the same complete
+singleton-partition correspondence and one non-zero uniform line shift are
+aggregated as a geometric ``uniform_translation_dominant_sequence`` listing
+each per-step shift; gaps stay within the horizon. Steps already claimed by
+a target, substitute or target-dominant outcome, by a ``dominant_edge`` or
+by a deferred prolongation keep that priority and break the run, so
+descending-fifth chains are not reported here; a broken correspondence, a
+zero or non-uniform shift, a non-admitted intermediate or a gap beyond the
+horizon likewise ends the run without fictitious extension. The sequence
+asserts no planing intention, perceived colour, absent function or constant
+structure beyond the reported steps.
 """
 from collections import defaultdict, Counter
 from .harmonic_paths import harmonic_anchors, MAX_ANCHORS, dominant_edge
@@ -200,6 +212,89 @@ def _line_relation(before, after, root):
     return tendencies, shift
 
 
+def _planing_step(row, following_row, frames):
+    """One eligible uniform step, or the reason the run ends here.
+
+    Eligible only when the step outcome is already the observed parallel
+    shape (so no target, substitute or target-dominant reading has taken
+    priority), the following anchor is itself an admitted dominant, no
+    ``dominant_edge`` and no deferred prolongation claims the step, and the
+    complete singleton-partition correspondence moves uniformly by a
+    non-zero shift. Any other configuration ends the run: it is never
+    joined fictitiously into a longer sequence.
+    """
+    if following_row is None:
+        return None, 'following_anchor_not_admitted_dominant'
+    if row['outcome'] == 'no_next_anchor_within_horizon':
+        return None, 'gap_beyond_horizon'
+    if row['outcome'] != 'parallel_dominant_shape':
+        return None, 'step_claimed_by_prior_dominant_outcome'
+    if row['contract_status'] == 'out_of_contract' or following_row['contract_status'] == 'out_of_contract':
+        return None, 'step_involves_out_of_contract_occurrence'
+    shift = row['uniform_line_shift_semitones']
+    if shift is None or shift == 0:
+        before, after = frames[row['anchor_index']], frames[following_row['anchor_index']]
+        lines1, lines2 = before.get('lines'), after.get('lines')
+        if not lines1 or not lines2 or lines1.keys() != lines2.keys():
+            return None, 'singleton_partition_correspondence_broken'
+        return None, 'zero_or_nonuniform_line_shift'
+    if row['dominant_edge_to_following'] is not None or row['deferred_arrival'] is not None:
+        return None, 'step_claimed_by_dominant_edge_or_prolongation'
+    return shift, None
+
+
+def _uniform_translation_sequences(rows_by_anchor, frames):
+    """Maximal contiguous runs of >=3 admitted dominant shells.
+
+    Every step inside a run presents the same complete singleton-partition
+    correspondence and a non-zero uniform shift; the run ends without
+    fictitious extension at the first broken correspondence, zero or
+    non-uniform shift, out-of-contract or non-dominant intermediate, gap
+    beyond the horizon, or step claimed by a higher-priority dominant
+    reading (target, substitute, target-dominant continuation,
+    ``dominant_edge`` or deferred prolongation — descending-fifth chains
+    therefore never enter a run). Per-step shifts are listed; no constant
+    structure beyond the reported steps is asserted.
+    """
+    sequences = []
+    current = []
+    current_shifts = []
+    last_index = None
+    for index in sorted(rows_by_anchor):
+        row = rows_by_anchor[index]
+        if not current:
+            current, current_shifts, last_index = [row], [], index
+            continue
+        previous = rows_by_anchor[last_index]
+        shift, _reason = _planing_step(previous, row, frames)
+        if shift is None:
+            if len(current) >= 3:
+                sequences.append((current, current_shifts))
+            current, current_shifts, last_index = [row], [], index
+            continue
+        current.append(row)
+        current_shifts.append(shift)
+        last_index = index
+    if len(current) >= 3:
+        sequences.append((current, current_shifts))
+    result = []
+    for group, shifts in sequences:
+        result.append({
+            'kind': 'uniform_translation_dominant_sequence',
+            'occurrence_count': len(group),
+            'step_count': len(shifts),
+            'uniform_line_shift_semitones_per_step': list(shifts),
+            'root_pcs': [r['root_pc'] for r in group],
+            'source_kinds': [r['source_kind'] for r in group],
+            'source_ticks': [r['anchor']['tick'] for r in group],
+            'anchor_indices': [r['anchor_index'] for r in group],
+            'keys': [list(r['anchor']['keys']) for r in group],
+            'span_ticks': [group[0]['anchor']['tick'], group[-1]['anchor']['tick']],
+            'occurrences': group,
+        })
+    return result
+
+
 def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
     ppq=features['ticks_per_quarter']
     if min(ppq,gap_quarters,support_quarters)<=0:
@@ -353,10 +448,15 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
                           'span_ticks':[group[0]['anchor']['tick'],max((r['following_anchor'] or r['anchor'])['tick'] for r in group)],
                           'outcomes':dict(outcomes),'registered_shapes_with_different_outcomes':[list(k) for k,v in registered.items() if len(v)>1],
                           'occurrences':group})
+    sequences = _uniform_translation_sequences(rows_by_anchor, frames)
+    for sequence in sequences:
+        for row in sequence['occurrences']:
+            row.setdefault('uniform_translation_sequence_kinds', []).append(sequence['kind'])
     return {'status':'observed','anchor_count':len(anchors),'gap_quarters':gap_quarters,'support_quarters':support_quarters,
             'outcome_counts':dict(Counter(r['outcome'] for r in rows)),
             'altered_source_count':sum(1 for r in rows if r['source_kind']=='altered'),
             'out_of_contract_count':sum(1 for r in rows if r['contract_status']=='out_of_contract'),
             'deferred_arrival_count':sum(1 for r in rows if r['deferred_arrival'] is not None),
             'prolongation_interrupted_count':sum(1 for r in rows if r['prolongation_status']=='interrupted'),
-            'occurrences':rows,'relations':contrasts}
+            'uniform_translation_sequence_count':len(sequences),
+            'occurrences':rows,'relations':contrasts,'sequences':sequences}
