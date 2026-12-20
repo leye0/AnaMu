@@ -1589,8 +1589,8 @@ def jazz_voicing_context(features, ornament_episodes=()):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.altered_dominant_tension_context'],row,
             row['span_ticks'],limits=altered_limits))
     reharmonized = reharmonization(features, lines, melodic)
-    reharm_limits = ['same monophonic source partition, exact registered pitches, relative onsets and gates, not inferred theme',
-        'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
+    reharm_limits = ['same monophonic source partition, exact registered intervals with constant chromatic offset (inversion excluded), relative onsets and gates, not inferred theme',
+        'four-attack seeds, nonoverlapping greedy extensions per (delay, offset), no extended-rest crossing within a window',
         'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
         'pitch-class collection, bass class and registered bass are separate slice axes; a bass-class change alone does not establish a collection, chord or function change',
