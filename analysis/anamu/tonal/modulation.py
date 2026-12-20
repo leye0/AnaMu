@@ -23,9 +23,29 @@ un statut explicite (``indeterminate`` / ``undetermined_junction``) avec
 
 Vocabulaire historique (H06, H35) : *imbrication* (pivot commun), *jonction
 chromatique* (dominante appliquée ou altération à la frontière), *juxtaposition*
-(entrée abrupte sans accord commun). Les types ajoutés pour la lecture multiple
+(entrée abrupte sans accord commun). Ce classement est un vocabulaire
+historique du pivotement, cité par les rapports datés d'après le modèle
+Beaudet ; il n'est **pas certifié** : la certification historique sur
+répertoire n'est pas établie et le typage perceptif n'a pas été évalué
+(`THREE_TYPE_EPISTEMIC_STATUS`). Les types ajoutés pour la lecture multiple
 portent le statut épistémique `EPISTEMIC_STATUS` : vocabulaire historique, non
-certifié.
+certifié. Le contrat structuré `junction_type_contract` expose ce statut, le
+classement des trois types, les frontières de régions, l'alignement de forme
+et les constats de jonction pour H35, sans produire de niveau d'installation
+Beaudet ni de certification perceptive ou historique.
+
+Jonction enharmonique à la frontière (coordination H12, sans production H12) :
+quand un accord de frontière n'a **aucune lecture commune exacte** (pas de pivot
+commun ni partiel), une réécriture enharmonique **exacte** de ses altérations —
+mêmes classes de hauteurs, graphie différente, par exemple sol♭/fa♯ — peut relier
+la graphie littérale (lecture côté arrivée) à une lecture côté départ. La lecture
+enharmonique reste alors visible (`EnharmonicReading`, paire de graphies en
+preuve), **à côté** de la lecture dominante appliquée éventuelle, sans fabriquer
+de pivot diatonique. Priorité documentée : pivot commun, dominante appliquée,
+pivot partiel, entrée abrupte, puis seulement jonction enharmonique ; sans
+réécriture exacte, la jonction reste ``undetermined_junction``. Aucune catégorie
+historique de sixte augmentée n'est produite ici (inventaire réservé à H12) et la
+graphie littérale n'est pas certifiée : le type ajouté porte `EPISTEMIC_STATUS`.
 """
 
 from __future__ import annotations
@@ -36,7 +56,9 @@ from typing import Any
 
 from .chords import Chord, parse_chord
 from .context import CenterScore, Region, WorkAnalysis, analyze_work, center_name
+from .degrees import mode_by_name, scale_pitches
 from .function import DegreeReading, cadence_credits, read_chord_all
+from .pitch import LETTERS, NATURAL_PC, Pitch, parse_pitch, spellings_for_pc
 
 __all__ = [
     "ABRUPT_ENTRY",
@@ -47,11 +69,14 @@ __all__ = [
     "CHROMATIC_JUNCTION",
     "COMMON_CHORD",
     "CONFIRMED",
+    "ENHARMONIC_JUNCTION",
     "EPISTEMIC_STATUS",
     "EXAMPLE_PROGRESSION",
+    "HISTORICAL_CERTIFICATION",
     "IMBRICATION",
     "INCONCLUSIVE",
     "INDETERMINATE",
+    "JUNCTION_TYPE_EPISTEMIC_STATUSES",
     "JUXTAPOSITION",
     "MODULATIONS_TYPED",
     "MULTI_SCALE",
@@ -60,6 +85,8 @@ __all__ = [
     "PARTIAL",
     "PARTIALLY_TYPED",
     "PARTIAL_PIVOT",
+    "PERCEPTUAL_TYPING",
+    "PIVOT_TYPE_EPISTEMIC_STATUSES",
     "SCALES",
     "SCALE_CADENCE",
     "SCALE_FRAME",
@@ -69,6 +96,8 @@ __all__ = [
     "SINGLE_REGION",
     "SINGLE_SCALE",
     "SOURCE_ONLY",
+    "THREE_JUNCTION_TYPES",
+    "THREE_TYPE_EPISTEMIC_STATUS",
     "UNDETERMINED_JUNCTION",
     "UNMATCHED",
     "UNTYPED",
@@ -76,6 +105,7 @@ __all__ = [
     "CenterFrameReading",
     "CenterReading",
     "Confirmation",
+    "EnharmonicReading",
     "FormAlignment",
     "Junction",
     "ModulationReport",
@@ -90,7 +120,10 @@ __all__ = [
     "confirm_center",
     "example_report",
     "junction_kind_label",
+    "junction_type_contract",
+    "junction_type_epistemic_status",
     "pivot_kind_label",
+    "pivot_type_epistemic_status",
 ]
 
 #: L'accord est observé exactement dans les deux centres : pivot commun (imbrication).
@@ -125,6 +158,27 @@ def pivot_kind_label(kind: str) -> str:
 #: historique, non certifié — aucune certification historique ou perceptive
 #: n'est revendiquée.
 EPISTEMIC_STATUS = "vocabulaire historique, non certifié"
+
+#: Statut épistémique complet du typage des jonctions (contrat H35) : le
+#: classement imbrication / jonction chromatique / juxtaposition est un
+#: vocabulaire historique du pivotement, cité par les rapports datés d'après
+#: le modèle Beaudet. La certification historique sur répertoire n'est pas
+#: établie et le typage perceptif n'a pas été évalué ; rien ici ne produit de
+#: niveau d'installation Beaudet, de certification perceptive ou de conclusion
+#: historique.
+THREE_TYPE_EPISTEMIC_STATUS = (
+    "vocabulaire historique des trois types du pivotement "
+    "(imbrication, jonction chromatique, juxtaposition), cité par les "
+    "rapports datés d'après le modèle Beaudet ; "
+    "certification historique : non établie ; typage perceptif : non évalué"
+)
+
+#: Certification historique du classement sur répertoire : non établie (H35
+#: et la confrontation relèvent d'un autre chantier).
+HISTORICAL_CERTIFICATION = "non établie"
+
+#: Typage perceptif du classement : non évalué.
+PERCEPTUAL_TYPING = "non évalué"
 
 #: Typage décidé : concordance des lectures entre les centres concernés.
 ARBITRATED = "arbitrated"
@@ -207,11 +261,213 @@ class CenterReading:
 
 
 @dataclass(frozen=True, slots=True)
+class EnharmonicReading:
+    """Réécriture enharmonique exacte reliant deux lectures d'un accord de frontière.
+
+    Type ajouté pour la jonction enharmonique : statut épistémique explicite
+    (`EPISTEMIC_STATUS`), vocabulaire historique, non certifié. La graphie
+    littérale n'est pas certifiée : elle est déduite de l'empilement tertian
+    du symbole d'accord, sans confrontation à une partition notée.
+
+    ``literal_pitches`` est la graphie littérale des tons de l'accord ;
+    ``rewritten_pitches`` est la même collection réécrite (mêmes classes de
+    hauteurs, graphies différentes) ; ``pairs`` liste les graphies réécrites
+    (avant → après) — par exemple ``("Gb", "F#")`` pour la septième d'``Ab7``.
+    Aucune catégorie historique de sixte augmentée n'est produite ici.
+    """
+
+    literal_pitches: tuple[Pitch, ...]
+    rewritten_pitches: tuple[Pitch, ...]
+    pairs: tuple[tuple[Pitch, Pitch], ...]
+    source_center: tuple[int, str]
+    target_center: tuple[int, str]
+
+    #: Statut épistémique du type : vocabulaire historique, non certifié.
+    epistemic_status: str = EPISTEMIC_STATUS
+
+    @property
+    def pitch_classes(self) -> frozenset[int]:
+        """Classes de hauteurs, identiques avant et après réécriture (exactitude)."""
+        return frozenset(p.pc for p in self.literal_pitches)
+
+    @property
+    def exact(self) -> bool:
+        """Vrai si la réécriture conserve exactement les classes de hauteurs."""
+        return tuple(p.pc for p in self.literal_pitches) == tuple(
+            p.pc for p in self.rewritten_pitches
+        ) and any(before != after for before, after in self.pairs)
+
+    @property
+    def pair_names(self) -> tuple[tuple[str, str], ...]:
+        """Paires de graphies en noms courts, ex. ``(("Gb", "F#"),)``."""
+        return tuple((before.name, after.name) for before, after in self.pairs)
+
+    @property
+    def source_name(self) -> str:
+        return center_name(*self.source_center)
+
+    @property
+    def target_name(self) -> str:
+        return center_name(*self.target_center)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "literal": [p.name for p in self.literal_pitches],
+            "rewritten": [p.name for p in self.rewritten_pitches],
+            "pairs": [[before, after] for before, after in self.pair_names],
+            "pitch_classes": sorted(self.pitch_classes),
+            "exact": self.exact,
+            "source": self.source_name,
+            "target": self.target_name,
+            "epistemic_status": self.epistemic_status,
+        }
+
+
+#: Qualités à graphie tertiane (lettres empilées de tierces) : la graphie
+#: littérale des tons y est bien définie. Hors de ces qualités (``sus2``,
+#: ``sus4``, ``min6``, ``maj6``), aucune lecture enharmonique n'est construite.
+_TERTIAN_QUALITIES = frozenset(
+    {"maj", "min", "dim", "aug", "maj7", "min7", "dom7", "dim7", "min7b5", "aug7"}
+)
+
+#: Borne d'altération relative acceptée pour rattacher un ton réécrit à un
+#: degré du centre de départ (degré altéré lisible, ex. #4).
+_MAX_DEGREE_REL_ALTER = 2
+
+
+def _literal_spelling(chord: Chord) -> tuple[Pitch, ...] | None:
+    """Graphie littérale des tons de ``chord`` (empilement de tierces).
+
+    ``None`` hors qualités tertianes : la graphie littérale n'y est pas
+    définie par empilement, aucune lecture enharmonique n'est alors construite.
+    """
+    if chord.quality not in _TERTIAN_QUALITIES:
+        return None
+    start = LETTERS.index(chord.root.letter)
+    pitches: list[Pitch] = []
+    for step, interval in enumerate(chord.intervals):
+        letter = LETTERS[(start + 2 * step) % 7]
+        pc = (chord.root_pc + interval) % 12
+        alter = ((pc - NATURAL_PC[letter] + 18) % 12) - 6
+        if abs(alter) > _MAX_DEGREE_REL_ALTER:
+            return None
+        pitches.append(Pitch(letter, alter))
+    return tuple(pitches)
+
+
+def _written_degrees(center: tuple[int, str]) -> tuple[Pitch, ...]:
+    """Degrés écrits du centre (tonique canonique de ``center_name``).
+
+    La lettre de tonique est celle que `center_name` affiche déjà pour le
+    centre ; elle n'est pas certifiée comme graphie notée.
+    """
+    tonic_name = center_name(*center).split("/", 1)[0]
+    return scale_pitches(parse_pitch(tonic_name), mode_by_name(center[1]))
+
+
+def _degree_of(pitch: Pitch, written: tuple[Pitch, ...]) -> tuple[int, int] | None:
+    """(degré, altération relative) d'un ton pour les degrés écrits d'un centre."""
+    for index, degree_pitch in enumerate(written):
+        if degree_pitch.letter == pitch.letter:
+            return (index + 1, pitch.alter - degree_pitch.alter)
+    return None
+
+
+def _enharmonic_reading(
+    chord: Chord,
+    source: tuple[int, str],
+    target: tuple[int, str],
+) -> EnharmonicReading | None:
+    """Lecture enharmonique exacte d'`chord` entre `source` et `target`, ou ``None``.
+
+    Conditions cumulatives (aucune n'est relâchée) :
+
+    - la graphie littérale est entièrement diatonique dans le centre d'arrivée
+      (chaque ton littéral est un degré écrit de `target`) ;
+    - côté départ, l'accord n'a ni lecture observée ni dominante appliquée
+      candidate : sans réécriture, rien ne relie l'accord au centre de départ
+      (seule une qualité divergente non structurelle est tolérée) ;
+    - une réécriture exacte (mêmes classes de hauteurs, graphie différente)
+      d'une altération d'un ton de l'accord — fondamentale conservée, seule
+      l'altération d'un ton interne est réécrite — rend la collection lisible
+      côté départ : chaque ton non réécrit est un degré écrit diatonique du
+      départ, et le ton réécrit est rattaché à un degré du départ (altération
+      relative bornée) ;
+    - le ton réécrit n'est pas un degré écrit du centre d'arrivée : la
+      réécriture déplace réellement la lecture vers le départ.
+
+    Conserver la fondamentale est requis : c'est elle qui ancre la lecture côté
+    arrivée (p. ex. la dominante ``V7``) à laquelle la réécriture doit rester
+    reliée ; réécrire la racine détruirait ce lien. Le premier candidat dans
+    l'ordre déterministe des tons et des graphies simples est retenu ; la paire
+    de graphies reste en preuve. Sans candidat, ``None`` : aucun typage
+    enharmonique n'est fabriqué.
+    """
+    literal = _literal_spelling(chord)
+    if literal is None:
+        return None
+    target_written = _written_degrees(target)
+    source_written = _written_degrees(source)
+    target_names = {(p.letter, p.alter) for p in target_written}
+    if any((p.letter, p.alter) not in target_names for p in literal):
+        return None
+    source_readings = read_chord_all(chord, source[0], source[1])
+    if any(
+        r.status in (DegreeReading.OBSERVED, DegreeReading.TONICIZATION_CANDIDATE)
+        for r in source_readings
+    ):
+        return None
+    for index, before in enumerate(literal):
+        if index == 0 or before.alter == 0:
+            continue
+        alternatives = [
+            candidate
+            for candidate in spellings_for_pc(before.pc)
+            if (candidate.letter, candidate.alter) != (before.letter, before.alter)
+        ]
+        alternatives.sort(key=lambda p: (abs(p.alter), p.letter))
+        for after in alternatives:
+            if (after.letter, after.alter) in target_names:
+                continue
+            rewritten = list(literal)
+            rewritten[index] = after
+            if tuple(p.pc for p in rewritten) != tuple(p.pc for p in literal):
+                continue
+            attachable = True
+            for tone_index, tone in enumerate(rewritten):
+                degree = _degree_of(tone, source_written)
+                if degree is None:
+                    attachable = False
+                    break
+                if tone_index == index:
+                    if abs(degree[1]) > _MAX_DEGREE_REL_ALTER:
+                        attachable = False
+                        break
+                elif degree[1] != 0:
+                    attachable = False
+                    break
+            if not attachable:
+                continue
+            return EnharmonicReading(
+                literal_pitches=literal,
+                rewritten_pitches=tuple(rewritten),
+                pairs=((before, after),),
+                source_center=source,
+                target_center=target,
+            )
+    return None
+
+
+@dataclass(frozen=True, slots=True)
 class PivotReading:
     """Lecture double d'un même accord pour deux centres voisins.
 
     Exemple historique (H06) : ``Am7`` lu ``vi7`` en do majeur et ``ii7`` en sol
     majeur — les deux lectures restent attachées à l'accord, sans trancher.
+
+    Le typage relève du vocabulaire historique du pivotement
+    (`THREE_TYPE_EPISTEMIC_STATUS`) : certification historique non établie,
+    typage perceptif non évalué.
     """
 
     chord: Chord
@@ -222,6 +478,11 @@ class PivotReading:
     source_readings: tuple[DegreeReading, ...]
     target_readings: tuple[DegreeReading, ...]
     kind: str
+    enharmonic: EnharmonicReading | None = None
+
+    #: Statut épistémique du typage : vocabulaire historique des trois types
+    #: du pivotement, non certifié (voir `THREE_TYPE_EPISTEMIC_STATUS`).
+    epistemic_status: str = THREE_TYPE_EPISTEMIC_STATUS
 
     @property
     def labels(self) -> tuple[str, str]:
@@ -256,11 +517,21 @@ class PivotReading:
 
     @property
     def evidence(self) -> tuple[str, ...]:
-        """Lectures qui justifient le typage, bornées aux lectures prioritaires."""
+        """Lectures qui justifient le typage, bornées aux lectures prioritaires.
+
+        La lecture enharmonique éventuelle est ajoutée en preuve (paire de
+        graphies), sans remplacer les lectures des deux centres.
+        """
         items = [
             f"{self.source_name}: {self.source_reading.label} ({self.source_reading.status})",
             f"{self.target_name}: {self.target_reading.label} ({self.target_reading.status})",
         ]
+        if self.enharmonic is not None:
+            for before, after in self.enharmonic.pair_names:
+                items.append(
+                    f"réécriture enharmonique exacte {before}→{after} "
+                    f"({EPISTEMIC_STATUS})"
+                )
         return tuple(items)
 
     def as_dict(self) -> dict[str, Any]:
@@ -279,7 +550,9 @@ class PivotReading:
             "target_readings": [
                 {"label": r.label, "status": r.status} for r in self.target_readings
             ],
+            "enharmonic": None if self.enharmonic is None else self.enharmonic.as_dict(),
             "evidence": list(self.evidence),
+            "epistemic_status": self.epistemic_status,
         }
 
 
@@ -316,6 +589,8 @@ def _analyze_pivot_pair(
     else:
         kind = INDETERMINATE
 
+    enharmonic = _enharmonic_reading(item, source, target) if kind != COMMON_CHORD else None
+
     return PivotReading(
         chord=item,
         source_center=source,
@@ -325,6 +600,7 @@ def _analyze_pivot_pair(
         source_readings=source_readings,
         target_readings=target_readings,
         kind=kind,
+        enharmonic=enharmonic,
     )
 
 
@@ -347,6 +623,12 @@ def analyze_pivot(
   côté départ (juxtaposition) ;
 - ``source_only`` : observé seulement dans le centre de départ ;
 - ``indeterminate`` : aucune lecture exploitable des deux côtés.
+
+Sans lecture commune exacte, une lecture enharmonique exacte peut en outre être
+attachée au résultat (``enharmonic``) : mêmes classes de hauteurs, graphie
+différente, paire de graphies en preuve — visible à côté de la lecture dominante
+appliquée éventuelle, sans fabriquer de pivot. Sans réécriture exacte,
+``enharmonic`` reste ``None`` et le typage ci-dessus est inchangé.
 
     Sans ``extra_centers``, retour `PivotReading` exactement comme avant
     l'extension. Avec un ou plusieurs ``extra_centers`` (N > 2 centres), retour
@@ -487,6 +769,10 @@ IMBRICATION = "imbrication"
 CHROMATIC_JUNCTION = "chromatic_junction"
 #: Les deux régions se touchent sans accord commun ni préparation.
 JUXTAPOSITION = "juxtaposition"
+#: Frontière sans lecture commune exacte, reliée par une réécriture enharmonique
+#: exacte (mêmes classes de hauteurs, graphie différente) — type ajouté, statut
+#: épistémique `EPISTEMIC_STATUS` (vocabulaire historique, non certifié).
+ENHARMONIC_JUNCTION = "enharmonic_junction"
 #: Frontière présente mais non classable avec les lectures disponibles.
 UNDETERMINED_JUNCTION = "undetermined_junction"
 
@@ -500,11 +786,16 @@ _JUNCTION_LABELS: dict[str, str] = {
     IMBRICATION: "imbrication (pivot commun)",
     CHROMATIC_JUNCTION: "jonction chromatique",
     JUXTAPOSITION: "juxtaposition",
+    ENHARMONIC_JUNCTION: "jonction enharmonique (réécriture exacte, non certifiée)",
     UNDETERMINED_JUNCTION: "jonction indéterminée",
 }
 
 #: Priorité de typage dans la zone de jonction : l'emboîtement l'emporte sur la
-#: chromatique, la chromatique sur le pivot partiel, l'entrée abrupte en dernier.
+#: chromatique, la chromatique sur le pivot partiel, l'entrée abrupte ensuite,
+#: et la jonction enharmonique en dernier recours (uniquement si aucun type
+#: existant ne s'applique mais qu'une réécriture enharmonique exacte relie les
+#: lectures) — les types existants et leur priorité restent inchangés pour les
+#: cas non enharmoniques.
 _JUNCTION_PRIORITY: tuple[str, ...] = (
     COMMON_CHORD,
     APPLIED_DOMINANT,
@@ -518,6 +809,59 @@ _KIND_TO_JUNCTION: dict[str, str] = {
     APPLIED_DOMINANT: CHROMATIC_JUNCTION,
     ABRUPT_ENTRY: JUXTAPOSITION,
 }
+
+#: Les trois types du pivotement du vocabulaire historique (contrat H35), dans
+#: l'ordre de priorité de typage décroissant.
+THREE_JUNCTION_TYPES: tuple[str, ...] = (
+    IMBRICATION,
+    CHROMATIC_JUNCTION,
+    JUXTAPOSITION,
+)
+
+#: Types de pivot définis dans ce module.
+_PIVOT_KINDS: tuple[str, ...] = (
+    COMMON_CHORD,
+    PARTIAL_PIVOT,
+    APPLIED_DOMINANT,
+    ABRUPT_ENTRY,
+    SOURCE_ONLY,
+    INDETERMINATE,
+)
+
+#: Types de jonction définis dans ce module.
+_JUNCTION_KINDS: tuple[str, ...] = (
+    IMBRICATION,
+    CHROMATIC_JUNCTION,
+    JUXTAPOSITION,
+    UNDETERMINED_JUNCTION,
+)
+
+#: Statut épistémique de chaque type de pivot défini : vocabulaire historique
+#: des trois types du pivotement, certification historique non établie,
+#: typage perceptif non évalué (`THREE_TYPE_EPISTEMIC_STATUS`).
+PIVOT_TYPE_EPISTEMIC_STATUSES: dict[str, str] = {
+    kind: THREE_TYPE_EPISTEMIC_STATUS for kind in _PIVOT_KINDS
+}
+
+#: Statut épistémique de chaque type de jonction défini, même base historique
+#: non certifiée que les types de pivot.
+JUNCTION_TYPE_EPISTEMIC_STATUSES: dict[str, str] = {
+    kind: THREE_TYPE_EPISTEMIC_STATUS for kind in _JUNCTION_KINDS
+}
+
+
+def pivot_type_epistemic_status(kind: str) -> str:
+    """Statut épistémique explicite d'un type de pivot défini dans le module.
+
+    Tout type connu porte `THREE_TYPE_EPISTEMIC_STATUS` ; un type inconnu
+    reçoit le même statut par défaut, sans affirmation de certification.
+    """
+    return PIVOT_TYPE_EPISTEMIC_STATUSES.get(kind, THREE_TYPE_EPISTEMIC_STATUS)
+
+
+def junction_type_epistemic_status(kind: str) -> str:
+    """Statut épistémique explicite d'un type de jonction défini dans le module."""
+    return JUNCTION_TYPE_EPISTEMIC_STATUSES.get(kind, THREE_TYPE_EPISTEMIC_STATUS)
 
 
 def junction_kind_label(kind: str) -> str:
@@ -583,6 +927,16 @@ class Junction:
     centres ; une concurrence non départageable entre plus de deux centres
     reste ``undetermined_junction`` avec ``arbitration = not_arbitrated`` —
     aucun verdict forcé.
+
+    La lecture enharmonique exacte du pivot retenu (le cas échéant) est exposée
+    dans ``enharmonic``, à côté de la lecture dominante appliquée éventuelle ;
+    le kind reste celui des types existants. ``enharmonic_junction`` n'est
+    choisi que si aucun type existant ne s'applique dans la zone mais qu'une
+    réécriture exacte relie les lectures.
+
+    Le typage relève du vocabulaire historique du pivotement
+    (`THREE_TYPE_EPISTEMIC_STATUS`) : certification historique non établie,
+    typage perceptif non évalué — aucun niveau d'installation n'est produit.
     """
 
     boundary: int
@@ -597,6 +951,11 @@ class Junction:
     extra_centers: tuple[tuple[int, str], ...] = ()
     center_candidates: tuple[CenterFrameReading, ...] = ()
     arbitration: str | None = None
+    enharmonic: EnharmonicReading | None = None
+
+    #: Statut épistémique du typage : vocabulaire historique des trois types
+    #: du pivotement, non certifié (voir `THREE_TYPE_EPISTEMIC_STATUS`).
+    epistemic_status: str = THREE_TYPE_EPISTEMIC_STATUS
 
     @property
     def source_name(self) -> str | None:
@@ -650,7 +1009,8 @@ class Junction:
             "arbitration_label": (
                 None if self.arbitration is None else arbitration_label(self.arbitration)
             ),
-            "epistemic_status": EPISTEMIC_STATUS,
+            "enharmonic": None if self.enharmonic is None else self.enharmonic.as_dict(),
+            "epistemic_status": self.epistemic_status,
         }
 
 
@@ -661,7 +1021,14 @@ def _zone_typing(
     source: tuple[int, str],
     target: tuple[int, str],
 ) -> tuple[str, int | None, PivotReading | None, tuple[PivotReading, ...]]:
-    """Typage d'une zone de jonction pour une paire de centres (priorité inchangée)."""
+    """Typage d'une zone de jonction pour une paire de centres (priorité inchangée).
+
+    Priorité : pivot commun, dominante appliquée, pivot partiel, entrée abrupte,
+    puis — en dernier recours seulement — jonction enharmonique si une lecture
+    enharmonique exacte existe dans la zone sans qu'aucun type existant ne
+    s'applique. Sans réécriture exacte ni lecture exploitable, la zone reste
+    ``undetermined_junction``.
+    """
     candidates: list[PivotReading] = []
     for index in range(boundary, start - 1, -1):
         candidates.append(_analyze_pivot_pair(sequence[index], source, target))
@@ -674,6 +1041,9 @@ def _zone_typing(
         if bucket:
             frame_index, pivot = bucket[0]
             return (_KIND_TO_JUNCTION[pivot.kind], frame_index, pivot, tuple(candidates))
+    for offset, reading in enumerate(candidates):
+        if reading.enharmonic is not None:
+            return (ENHARMONIC_JUNCTION, boundary - offset, reading, tuple(candidates))
     return (UNDETERMINED_JUNCTION, None, None, tuple(candidates))
 
 
@@ -692,6 +1062,15 @@ def analyze_junction(
     des régions de `analyze_work`). La zone de jonction couvre ``[boundary - span,
     boundary]``. Sans centre ancré d'un côté, la jonction reste
     ``undetermined_junction`` : aucun typage n'est fabriqué.
+
+    Priorité de typage (inchangée pour les cas non enharmoniques) : pivot commun,
+    dominante appliquée, pivot partiel, entrée abrupte, puis jonction
+    enharmonique en dernier recours — uniquement si une réécriture enharmonique
+    exacte relie les lectures et qu'aucun type existant ne s'applique. La lecture
+    enharmonique du pivot retenu est exposée dans ``enharmonic`` (paire de
+    graphies en preuve, statut `EPISTEMIC_STATUS`), à côté de la lecture
+    dominante appliquée éventuelle ; sans réécriture exacte, elle reste ``None``
+    et la jonction peut rester ``undetermined_junction``.
 
     ``extra_centers`` confronte la zone à plus de deux centres ancrés : les
     candidats de chaque centre concerné sont listés (``center_candidates``) et
@@ -741,6 +1120,7 @@ def analyze_junction(
             candidates=candidates,
             evidence=evidence,
             at_form_boundary=at_form,
+            enharmonic=None if pivot is None else pivot.enharmonic,
         )
 
     all_centers = (source, target) + extra
@@ -793,6 +1173,7 @@ def analyze_junction(
             extra_centers=extra,
             center_candidates=center_candidates,
             arbitration=ARBITRATED,
+            enharmonic=None if pivot is None else pivot.enharmonic,
         )
 
     if contenders:
@@ -1305,6 +1686,7 @@ class ModulationReport:
         return {
             "status": self.status,
             "work_status": self.work.status,
+            "epistemic_status": THREE_TYPE_EPISTEMIC_STATUS,
             "junctions": [j.as_dict() for j in self.junctions],
             "confirmations": [c.as_dict() for c in self.confirmations],
             "form_alignment": self.form_alignment.as_dict(),
@@ -1318,6 +1700,7 @@ class ModulationReport:
             f"{len(self.typed_junctions)} jonction(s) typée(s)"
         )
         out: list[str] = [head]
+        out.append(f"statut épistémique — {THREE_TYPE_EPISTEMIC_STATUS}")
         for region in self.work.regions:
             out.append(f"[{region.start}, {region.end}) {region.label} ({region.status})")
         for junction in self.junctions:
@@ -1429,6 +1812,58 @@ def analyze_modulation(
         form_alignment=alignment,
         status=status,
     )
+
+
+def junction_type_contract(report: ModulationReport) -> dict[str, Any]:
+    """Contrat structuré du classement des trois types, pour H35.
+
+    Export stable et consommable sans recopie de la logique de modulation :
+    statut épistémique du typage (vocabulaire historique des trois types du
+    pivotement, certification historique non établie, typage perceptif non
+    évalué), classement des trois types avec leurs types de pivot sources et
+    les frontières où ils sont observés, tables de statut par type de pivot
+    et de jonction, frontières des régions, alignement de forme déclaré et
+    constats de jonction (lectures doubles, candidats, preuves).
+
+    Aucun niveau d'installation Beaudet, aucune certification perceptive et
+    aucune conclusion historique ne sont produits : seuls les constats
+    d'observation et leurs statuts explicites sont exportés. H35 construira
+    ses niveaux d'installation par-dessus ce contrat.
+    """
+    three_types: list[dict[str, Any]] = []
+    for kind in THREE_JUNCTION_TYPES:
+        three_types.append(
+            {
+                "kind": kind,
+                "label": junction_kind_label(kind),
+                "epistemic_status": JUNCTION_TYPE_EPISTEMIC_STATUSES[kind],
+                "pivot_kinds": [
+                    pivot_kind
+                    for pivot_kind, junction_kind in _KIND_TO_JUNCTION.items()
+                    if junction_kind == kind
+                ],
+                "boundaries": [
+                    junction.boundary
+                    for junction in report.junctions
+                    if junction.kind == kind
+                ],
+            }
+        )
+    return {
+        "contract": "three_type_junction_contract",
+        "version": 1,
+        "report_status": report.status,
+        "epistemic_status": THREE_TYPE_EPISTEMIC_STATUS,
+        "historical_certification": HISTORICAL_CERTIFICATION,
+        "perceptual_typing": PERCEPTUAL_TYPING,
+        "three_types": three_types,
+        "pivot_type_statuses": dict(PIVOT_TYPE_EPISTEMIC_STATUSES),
+        "junction_type_statuses": dict(JUNCTION_TYPE_EPISTEMIC_STATUSES),
+        "region_boundaries": list(report.form_alignment.region_boundaries),
+        "regions": [region.as_dict() for region in report.work.regions],
+        "form_alignment": report.form_alignment.as_dict(),
+        "junctions": [junction.as_dict() for junction in report.junctions],
+    }
 
 
 def example_report() -> ModulationReport:

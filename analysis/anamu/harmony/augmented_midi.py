@@ -118,7 +118,9 @@ __all__ = [
     "arpeggiated_augmented_segments",
     "bass_view_for_window",
     "collections_from_slices",
+    "direct_witnesses_from_report",
     "inventory_midi_arpeggios",
+    "inventory_midi_direct_witnesses",
     "main",
     "notes_to_sixfour_events",
     "observed_basses_from_slices",
@@ -584,6 +586,7 @@ class AugmentedMidiReport:
     spelling_status: str = CONVENTION_SPELLING
     arpeggio_segments: tuple[AugmentedArpeggioSegment, ...] = ()
     basses: tuple[WindowBassView, ...] = ()
+    window_onsets: tuple[tuple[str, ...], ...] = ()
 
     @property
     def has_augmented_window(self) -> bool:
@@ -623,6 +626,7 @@ class AugmentedMidiReport:
             "note_count": self.note_count,
             "event_count": self.event_count,
             "slice_count": self.slice_count,
+            "window_onsets": [list(o) for o in self.window_onsets],
             "collections": [list(c) for c in self.collections],
             "window_sequence": [list(c) for c in self.window_sequence],
             "window_count": len(self.windows),
@@ -774,7 +778,21 @@ def analyze_midi_notes(
         group_of_slice=tuple(group_of_slice),
     )
     basses: list[WindowBassView] = []
+    window_onsets: list[tuple[str, ...]] = []
+    onsets_by_group: dict[int, list[str]] = {}
+    _seen: tuple[int, ...] | None = None
+    _gidx = -1
+    for record in slices:
+        if not record.pitches:
+            continue
+        normalized = tuple(sorted({p.pc for p in record.pitches}))
+        if normalized != _seen:
+            _gidx += 1
+            _seen = normalized
+            onsets_by_group[_gidx] = []
+        onsets_by_group[_gidx].append(str(record.onset))
     for window in windows:
+        window_onsets.append(tuple(onsets_by_group.get(window.index, ())))
         names: tuple[str, ...] | None = None
         record = slice_by_group.get(window.index)
         if record is not None:
@@ -811,6 +829,7 @@ def analyze_midi_notes(
         saturations=saturations,
         arpeggio_segments=arpeggios,
         basses=tuple(basses),
+        window_onsets=tuple(window_onsets),
     )
 
 
@@ -860,6 +879,85 @@ def analyze_midi_file(path: str | Path) -> AugmentedMidiReport:
         sha256=features.get("sha256"),
         warnings=features.get("warnings") or (),
     )
+
+
+def direct_witnesses_from_report(report: AugmentedMidiReport) -> list[dict[str, object]]:
+    """Témoins directs (offset 1, direct_collection) d'un rapport, temps d'attaque inclus."""
+    out: list[dict[str, object]] = []
+    for wi, window in enumerate(report.windows):
+        attacks = list(report.window_onsets[wi]) if wi < len(report.window_onsets) else []
+        for reading in window.readings:
+            for arrival in reading.direct:
+                dest = arrival.destination
+                out.append({
+                    "path": report.path,
+                    "window_index": window.index,
+                    "collection": list(window.collection),
+                    "attack_ticks": attacks,
+                    "next_attack_ticks": attacks[1:] if len(attacks) > 1 else [],
+                    "source_root": reading.root,
+                    "destination_root": dest.target_root,
+                    "destination_mode": dest.target_mode.value,
+                    "destination_kind": dest.kind.value,
+                    "basis": arrival.basis.value,
+                    "offset": arrival.offset,
+                    "observed": list(arrival.observed),
+                })
+    return out
+
+
+def inventory_midi_direct_witnesses(paths: Sequence[str | Path]) -> dict[str, object]:
+    """Inventaire borné H11.c : fenêtres et témoins directs, fichier par fichier.
+
+    Chaque fichier cherché figure avec son nombre de fenêtres augmentées
+    (zéro inclus), ses arrivées directes/différées et, pour tout témoin
+    positif, fichier, temps d'attaque (ticks des tranches du groupe source),
+    collection source, destination (racine et mode) et basis/offset tels
+    que portés par ``analyze_sequence``. Aucun témoin = résultat négatif
+    écrit tel quel, H11.c non promue. La contre-fenêtre synthétique
+    ``DIRECT_WINDOW`` n'entre jamais ici : seules les lectures de fichiers
+    MIDI réels sont inventoriées.
+    """
+    files: list[dict[str, object]] = []
+    witnesses: list[dict[str, object]] = []
+    total_windows = total_direct = total_later = 0
+    for raw in paths:
+        report = analyze_midi_file(raw)
+        direct = direct_witnesses_from_report(report)
+        later_n = sum(len(rd.later) for w in report.windows for rd in w.readings)
+        total_windows += len(report.windows)
+        total_direct += len(direct)
+        total_later += later_n
+        witnesses.extend(direct)
+        files.append({
+            "path": report.path,
+            "status": report.status.value,
+            "window_count": len(report.windows),
+            "direct_arrival_count": len(direct),
+            "later_arrival_count": later_n,
+            "window_onsets": [list(o) for o in report.window_onsets],
+            "direct_witnesses": direct,
+            "errors": list(report.errors),
+        })
+    return {
+        "files_searched": [str(p) for p in paths],
+        "file_count": len(files),
+        "total_windows": total_windows,
+        "total_direct_arrivals": total_direct,
+        "total_later_arrivals": total_later,
+        "direct_witnesses": witnesses,
+        "has_direct_witness": bool(witnesses),
+        "h11c_promoted": False,
+        "result": ("témoins directs observés sur MIDI réels" if witnesses
+                   else "aucun témoin direct dans l'inventaire borné ; H11.c non promue"),
+        "files": files,
+        "note": (
+            "H11.c : recherche bornée d'une fenêtre où le successeur immédiat "
+            "(offset 1, basis=direct_collection) est une destination triadique ; "
+            "DIRECT_WINDOW synthétique exclue par construction ; h11c_promoted "
+            "reste False dans ce rapport (aucun registre global modifié ici)"
+        ),
+    }
 
 
 def inventory_midi_arpeggios(

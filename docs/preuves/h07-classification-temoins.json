@@ -1,0 +1,2870 @@
+{
+  "schema": "anamu.sixfour.classification_temoins/1",
+  "historical_counts": {
+    "CM-211": {
+      "figures": 3,
+      "lectures": 4
+    },
+    "MTE-1221": {
+      "figures": 1,
+      "lectures": 1
+    },
+    "Rameau-12": {
+      "figures": 4,
+      "lectures": 2
+    },
+    "Rameau-3": {
+      "figures": 2,
+      "lectures": 1
+    },
+    "Rameau-35": {
+      "figures": 5,
+      "lectures": 2
+    },
+    "total": {
+      "figures": 15,
+      "lectures": 10,
+      "sans_lecture": 7
+    }
+  },
+  "midi": [
+    {
+      "name": "CM-211",
+      "ppq": 480,
+      "tranches": 27,
+      "sha_verified": true,
+      "groups": [
+        {
+          "group": 0,
+          "historical": true,
+          "ticks": [
+            11520
+          ],
+          "triad": "0:majeure",
+          "bass": "G2",
+          "slices": [
+            {
+              "tick": 11520,
+              "onset_fraction": "24",
+              "grid": "24",
+              "bass": "G2",
+              "pitches": [
+                "G2",
+                "G3",
+                "C4",
+                "E4"
+              ],
+              "pcs": [
+                0,
+                4,
+                7
+              ],
+              "event_ids": [
+                "t1:c0:m43@11520",
+                "t2:c1:m55@11520",
+                "t3:c2:m60@11520",
+                "t4:c3:m64@11520"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "G2",
+                "grid": "24",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "G2",
+                "fourth": "C4",
+                "sixth": "E4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "26",
+                "sixth_resolved_at": "26",
+                "expected_third": "B2",
+                "expected_fifth": "D3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "historical": true,
+          "ticks": [
+            29760
+          ],
+          "triad": "7:majeure",
+          "bass": "D3",
+          "slices": [
+            {
+              "tick": 29760,
+              "onset_fraction": "62",
+              "grid": "62",
+              "bass": "D3",
+              "pitches": [
+                "D3",
+                "G3",
+                "B3",
+                "G4"
+              ],
+              "pcs": [
+                2,
+                7,
+                11
+              ],
+              "event_ids": [
+                "t1:c0:m50@29760",
+                "t2:c1:m55@29760",
+                "t3:c2:m59@29760",
+                "t4:c3:m67@29760"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "de passage",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "D3",
+                "grid": "62",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "basse non préservée",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": true,
+                    "evidence": [
+                      "basse en pas écrits conjoints (ascendante) à travers la figure",
+                      "collections extérieures identiques, distinctes de la figure : la figure est traversée par le pas"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "de passage"
+              ],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "D3",
+                "fourth": "G3",
+                "sixth": "B3",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": false,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "F#3",
+                "expected_fifth": "A3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "historical": true,
+          "ticks": [
+            47040
+          ],
+          "triad": "5:majeure",
+          "bass": "C3",
+          "slices": [
+            {
+              "tick": 47040,
+              "onset_fraction": "98",
+              "grid": "98",
+              "bass": "C3",
+              "pitches": [
+                "C3",
+                "A3",
+                "C4",
+                "F4"
+              ],
+              "pcs": [
+                0,
+                5,
+                9
+              ],
+              "event_ids": [
+                "t1:c0:m48@47040",
+                "t2:c1:m57@47040",
+                "t3:c2:m60@47040",
+                "t4:c3:m65@47040"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "de pédale",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "C3",
+                "grid": "98",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "retour de pédale observé : lecture cadentielle concurrente, non retenue seule"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": true,
+                    "evidence": [
+                      "basse enregistrée constante des deux côtés entre deux collections extérieures identiques et distinctes de la figure",
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés",
+                  "retour de pédale : lecture concurrente de la résolution conservée"
+                ]
+              },
+              "supported": [
+                "de pédale"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "C3",
+                "fourth": "F4",
+                "sixth": "A3",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "100",
+                "sixth_resolved_at": "100",
+                "expected_third": "E3",
+                "expected_fifth": "G3",
+                "competing": [
+                  "retour de pédale observé sur C3 à 100"
+                ],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "lecture concurrente de retour de pédale conservée"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        }
+      ],
+      "historical": {
+        "lectures_supported_total": 3,
+        "figures_slices_sans_lecture": 0
+      }
+    },
+    {
+      "name": "MTE-1221",
+      "ppq": 480,
+      "tranches": 16,
+      "sha_verified": true,
+      "groups": [
+        {
+          "group": 0,
+          "historical": true,
+          "ticks": [
+            9600
+          ],
+          "triad": "0:mineure",
+          "bass": "G2",
+          "slices": [
+            {
+              "tick": 9600,
+              "onset_fraction": "20",
+              "grid": "20",
+              "bass": "G2",
+              "pitches": [
+                "G2",
+                "C4",
+                "D#4",
+                "G4"
+              ],
+              "pcs": [
+                0,
+                3,
+                7
+              ],
+              "event_ids": [
+                "t1:c0:m43@9600",
+                "t2:c1:m60@9600",
+                "t3:c2:m63@9600",
+                "t4:c3:m67@9600"
+              ],
+              "mode": "mineur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "G2",
+                "grid": "20",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "G2",
+                "fourth": "C4",
+                "sixth": "D#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "24",
+                "sixth_resolved_at": "24",
+                "expected_third": "B2",
+                "expected_fifth": "D3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "sensible haussée attendue en tierce de la résolution (graphie, non imposée)"
+                ],
+                "mode": "mineur"
+              }
+            }
+          ]
+        }
+      ],
+      "historical": {
+        "lectures_supported_total": 1,
+        "figures_slices_sans_lecture": 0
+      }
+    },
+    {
+      "name": "Rameau-12",
+      "ppq": 384,
+      "tranches": 39,
+      "sha_verified": true,
+      "groups": [
+        {
+          "group": 0,
+          "historical": true,
+          "ticks": [
+            0,
+            192
+          ],
+          "triad": "2:majeure",
+          "bass": "A3",
+          "slices": [
+            {
+              "tick": 0,
+              "onset_fraction": "0",
+              "grid": "0",
+              "bass": "A3",
+              "pitches": [
+                "A3",
+                "D4",
+                "D4",
+                "F#4"
+              ],
+              "pcs": [
+                2,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t3:c3:m57@0",
+                "t5:c5:m62@0",
+                "t7:c7:m62@0",
+                "t1:c1:m66@0"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A3",
+                "grid": "0",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "voisins incomplets pour un passage de basse"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "voisins incomplets pour une pédale bilatérale"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "A3",
+                "fourth": "D4",
+                "sixth": "F#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "1",
+                "sixth_resolved_at": "1",
+                "expected_third": "C#4",
+                "expected_fifth": "E4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué"
+                ],
+                "mode": "majeur"
+              }
+            },
+            {
+              "tick": 192,
+              "onset_fraction": "1/2",
+              "grid": "1/2",
+              "bass": "A3",
+              "pitches": [
+                "A3",
+                "D4",
+                "D4",
+                "F#4"
+              ],
+              "pcs": [
+                2,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t3:c3:m57@192",
+                "t5:c5:m62@192",
+                "t7:c7:m62@192",
+                "t1:c1:m66@192"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A3",
+                "grid": "1/2",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "A3",
+                "fourth": "D4",
+                "sixth": "F#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "1",
+                "sixth_resolved_at": "1",
+                "expected_third": "C#4",
+                "expected_fifth": "E4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "historical": true,
+          "ticks": [
+            1536
+          ],
+          "triad": "9:majeure",
+          "bass": "E3",
+          "slices": [
+            {
+              "tick": 1536,
+              "onset_fraction": "4",
+              "grid": "4",
+              "bass": "E3",
+              "pitches": [
+                "E3",
+                "E3",
+                "A3",
+                "C#4"
+              ],
+              "pcs": [
+                1,
+                4,
+                9
+              ],
+              "event_ids": [
+                "t5:c5:m52@1536",
+                "t7:c7:m52@1536",
+                "t3:c3:m57@1536",
+                "t1:c1:m61@1536"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "E3",
+                "grid": "4",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "basse non préservée",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [
+                      "basse en pas écrits conjoints (descendante) à travers la figure"
+                    ],
+                    "counterevidence": [
+                      "collections extérieures non identiques entre elles ou indistinctes de la figure : pas de passage établi"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "E3",
+                "fourth": "A3",
+                "sixth": "C#4",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": false,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "G#3",
+                "expected_fifth": "B3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "historical": true,
+          "ticks": [
+            4608,
+            4800
+          ],
+          "triad": "2:majeure",
+          "bass": "A3",
+          "slices": [
+            {
+              "tick": 4608,
+              "onset_fraction": "12",
+              "grid": "12",
+              "bass": "A3",
+              "pitches": [
+                "A3",
+                "D4",
+                "D4",
+                "F#4"
+              ],
+              "pcs": [
+                2,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t3:c3:m57@4608",
+                "t5:c5:m62@4608",
+                "t7:c7:m62@4608",
+                "t1:c1:m66@4608"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A3",
+                "grid": "12",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "voisine à la même collection sans basse sur un membre de la triade"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "A3",
+                "fourth": "D4",
+                "sixth": "F#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": "13",
+                "sixth_resolved_at": null,
+                "expected_third": "C#4",
+                "expected_fifth": "E4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            },
+            {
+              "tick": 4800,
+              "onset_fraction": "25/2",
+              "grid": "25/2",
+              "bass": "A3",
+              "pitches": [
+                "A3",
+                "D4",
+                "D4",
+                "F#4"
+              ],
+              "pcs": [
+                2,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t3:c3:m57@4800",
+                "t5:c5:m62@4800",
+                "t7:c7:m62@4800",
+                "t1:c1:m66@4800"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A3",
+                "grid": "25/2",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "A3",
+                "fourth": "D4",
+                "sixth": "F#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": "13",
+                "sixth_resolved_at": null,
+                "expected_third": "C#4",
+                "expected_fifth": "E4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 3,
+          "historical": true,
+          "ticks": [
+            6144
+          ],
+          "triad": "2:majeure",
+          "bass": "A3",
+          "slices": [
+            {
+              "tick": 6144,
+              "onset_fraction": "16",
+              "grid": "16",
+              "bass": "A3",
+              "pitches": [
+                "A3",
+                "A3",
+                "D4",
+                "F#4"
+              ],
+              "pcs": [
+                2,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t5:c5:m57@6144",
+                "t7:c7:m57@6144",
+                "t3:c3:m62@5952",
+                "t1:c1:m66@5952"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A3",
+                "grid": "16",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "A3",
+                "fourth": "D4",
+                "sixth": "F#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "33/2",
+                "sixth_resolved_at": "33/2",
+                "expected_third": "C#4",
+                "expected_fifth": "E4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        }
+      ],
+      "historical": {
+        "lectures_supported_total": 3,
+        "figures_slices_sans_lecture": 3
+      }
+    },
+    {
+      "name": "Rameau-3",
+      "ppq": 384,
+      "tranches": 124,
+      "sha_verified": true,
+      "groups": [
+        {
+          "group": 0,
+          "historical": false,
+          "ticks": [
+            13824,
+            14208
+          ],
+          "triad": "6:diminuée",
+          "bass": "C3",
+          "slices": [
+            {
+              "tick": 13824,
+              "onset_fraction": "36",
+              "grid": "36",
+              "bass": "C3",
+              "pitches": [
+                "C3",
+                "A4",
+                "F#5"
+              ],
+              "pcs": [
+                0,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t4:c4:m48@13056",
+                "t1:c1:m69@13824",
+                "t2:c2:m78@13824"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "C3",
+                "grid": "36",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "C3",
+                "fourth": "F#5",
+                "sixth": "A4",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "E3",
+                "expected_fifth": "G3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            },
+            {
+              "tick": 14208,
+              "onset_fraction": "37",
+              "grid": "37",
+              "bass": "C3",
+              "pitches": [
+                "C3",
+                "A4",
+                "F#5"
+              ],
+              "pcs": [
+                0,
+                6,
+                9
+              ],
+              "event_ids": [
+                "t4:c4:m48@13056",
+                "t1:c1:m69@13824",
+                "t2:c2:m78@14208"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "C3",
+                "grid": "37",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "C3",
+                "fourth": "F#5",
+                "sixth": "A4",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "E3",
+                "expected_fifth": "G3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "historical": false,
+          "ticks": [
+            15744
+          ],
+          "triad": "4:diminuée",
+          "bass": "A#2",
+          "slices": [
+            {
+              "tick": 15744,
+              "onset_fraction": "41",
+              "grid": "41",
+              "bass": "A#2",
+              "pitches": [
+                "A#2",
+                "G4",
+                "E5"
+              ],
+              "pcs": [
+                4,
+                7,
+                10
+              ],
+              "event_ids": [
+                "t4:c4:m46@15360",
+                "t1:c1:m67@15744",
+                "t2:c2:m76@15744"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "de pédale",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A#2",
+                "grid": "41",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse",
+                      "retour de pédale observé : lecture cadentielle concurrente, non retenue seule"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": true,
+                    "evidence": [
+                      "basse enregistrée constante des deux côtés entre deux collections extérieures identiques et distinctes de la figure",
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés",
+                  "retour de pédale : lecture concurrente de la résolution conservée"
+                ]
+              },
+              "supported": [
+                "de pédale"
+              ],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "A#2",
+                "fourth": "E5",
+                "sixth": "G4",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "C##3",
+                "expected_fifth": "E#3",
+                "competing": [
+                  "retour de pédale observé sur A#2 à 3973/96"
+                ],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "historical": true,
+          "ticks": [
+            17664
+          ],
+          "triad": "2:mineure",
+          "bass": "A2",
+          "slices": [
+            {
+              "tick": 17664,
+              "onset_fraction": "46",
+              "grid": "46",
+              "bass": "A2",
+              "pitches": [
+                "A2",
+                "D5",
+                "F5"
+              ],
+              "pcs": [
+                2,
+                5,
+                9
+              ],
+              "event_ids": [
+                "t4:c4:m45@17664",
+                "t1:c1:m74@16896",
+                "t2:c2:m77@17664"
+              ],
+              "mode": "mineur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "A2",
+                "grid": "46",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "résolution décalée observée (dates d'atteinte distinctes)",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ],
+              "resolution": {
+                "kind": "décalée",
+                "bass": "A2",
+                "fourth": "D5",
+                "sixth": "F5",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "99/2",
+                "sixth_resolved_at": "48",
+                "expected_third": "C#3",
+                "expected_fifth": "E3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "sensible haussée attendue en tierce de la résolution (graphie, non imposée)",
+                  "résolution décalée : quarte à 99/2, sixte à 48"
+                ],
+                "mode": "mineur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 3,
+          "historical": false,
+          "ticks": [
+            34944
+          ],
+          "triad": "11:diminuée",
+          "bass": "F3",
+          "slices": [
+            {
+              "tick": 34944,
+              "onset_fraction": "91",
+              "grid": "91",
+              "bass": "F3",
+              "pitches": [
+                "F3",
+                "B4",
+                "D5"
+              ],
+              "pcs": [
+                2,
+                5,
+                11
+              ],
+              "event_ids": [
+                "t4:c4:m53@34944",
+                "t2:c2:m71@34944",
+                "t1:c1:m74@34944"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "F3",
+                "grid": "91",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "F3",
+                "fourth": "B4",
+                "sixth": "D5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": "92",
+                "expected_third": "A3",
+                "expected_fifth": "C4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 4,
+          "historical": true,
+          "ticks": [
+            37056
+          ],
+          "triad": "5:majeure",
+          "bass": "C3",
+          "slices": [
+            {
+              "tick": 37056,
+              "onset_fraction": "193/2",
+              "grid": "193/2",
+              "bass": "C3",
+              "pitches": [
+                "C3",
+                "A4",
+                "F5"
+              ],
+              "pcs": [
+                0,
+                5,
+                9
+              ],
+              "event_ids": [
+                "t4:c4:m48@36864",
+                "t1:c1:m69@36864",
+                "t2:c2:m77@37056"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "C3",
+                "grid": "193/2",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "basse non préservée",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "C3",
+                "fourth": "F5",
+                "sixth": "A4",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": false,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "E3",
+                "expected_fifth": "G3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 5,
+          "historical": false,
+          "ticks": [
+            38592
+          ],
+          "triad": "8:augmentée",
+          "bass": "E3",
+          "slices": [
+            {
+              "tick": 38592,
+              "onset_fraction": "201/2",
+              "grid": "201/2",
+              "bass": "E3",
+              "pitches": [
+                "E3",
+                "G#4",
+                "C5"
+              ],
+              "pcs": [
+                0,
+                4,
+                8
+              ],
+              "event_ids": [
+                "t4:c4:m52@38016",
+                "t1:c1:m68@38592",
+                "t2:c2:m72@38592"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "E3",
+                "grid": "201/2",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "E3",
+                "fourth": "G#4",
+                "sixth": "C5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": "9685/96",
+                "expected_third": "G#3",
+                "expected_fifth": "B3",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        }
+      ],
+      "historical": {
+        "lectures_supported_total": 1,
+        "figures_slices_sans_lecture": 1
+      }
+    },
+    {
+      "name": "Rameau-35",
+      "ppq": 384,
+      "tranches": 67,
+      "sha_verified": true,
+      "groups": [
+        {
+          "group": 0,
+          "historical": true,
+          "ticks": [
+            3840,
+            4224
+          ],
+          "triad": "10:majeure",
+          "bass": "F3",
+          "slices": [
+            {
+              "tick": 3840,
+              "onset_fraction": "10",
+              "grid": "10",
+              "bass": "F3",
+              "pitches": [
+                "F3",
+                "A#3",
+                "A#3",
+                "F4",
+                "F4",
+                "D5",
+                "D5"
+              ],
+              "pcs": [
+                2,
+                5,
+                10
+              ],
+              "event_ids": [
+                "t5:c5:m53@3840",
+                "t11:c12:m58@3840",
+                "t7:c7:m58@3840",
+                "t10:c11:m65@3840",
+                "t3:c3:m65@3840",
+                "t1:c1:m74@3840",
+                "t9:c10:m74@3840"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "F3",
+                "grid": "10",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "F3",
+                "fourth": "A#3",
+                "sixth": "D5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "A3",
+                "expected_fifth": "C4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            },
+            {
+              "tick": 4224,
+              "onset_fraction": "11",
+              "grid": "11",
+              "bass": "F3",
+              "pitches": [
+                "F3",
+                "A#3",
+                "A#3",
+                "F4",
+                "F4",
+                "D5",
+                "D5"
+              ],
+              "pcs": [
+                2,
+                5,
+                10
+              ],
+              "event_ids": [
+                "t5:c5:m53@4224",
+                "t11:c12:m58@4224",
+                "t7:c7:m58@4224",
+                "t10:c11:m65@3840",
+                "t3:c3:m65@4224",
+                "t9:c10:m74@3840",
+                "t1:c1:m74@4224"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "F3",
+                "grid": "11",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "basse non préservée",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "voisine à la même collection sans basse sur un membre de la triade"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "F3",
+                "fourth": "A#3",
+                "sixth": "D5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": false,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "A3",
+                "expected_fifth": "C4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "historical": true,
+          "ticks": [
+            5376
+          ],
+          "triad": "0:majeure",
+          "bass": "G3",
+          "slices": [
+            {
+              "tick": 5376,
+              "onset_fraction": "14",
+              "grid": "14",
+              "bass": "G3",
+              "pitches": [
+                "G3",
+                "C4",
+                "C4",
+                "G4",
+                "G4",
+                "E5",
+                "E5"
+              ],
+              "pcs": [
+                0,
+                4,
+                7
+              ],
+              "event_ids": [
+                "t5:c5:m55@5376",
+                "t11:c12:m60@5376",
+                "t7:c7:m60@5376",
+                "t10:c11:m67@5376",
+                "t3:c3:m67@5376",
+                "t1:c1:m76@5376",
+                "t9:c10:m76@5376"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "G3",
+                "grid": "14",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "G3",
+                "fourth": "C4",
+                "sixth": "E5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "B3",
+                "expected_fifth": "D4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "historical": true,
+          "ticks": [
+            11520,
+            11904
+          ],
+          "triad": "10:majeure",
+          "bass": "F3",
+          "slices": [
+            {
+              "tick": 11520,
+              "onset_fraction": "30",
+              "grid": "30",
+              "bass": "F3",
+              "pitches": [
+                "F3",
+                "A#3",
+                "A#3",
+                "F4",
+                "F4",
+                "D5",
+                "D5"
+              ],
+              "pcs": [
+                2,
+                5,
+                10
+              ],
+              "event_ids": [
+                "t5:c5:m53@11520",
+                "t11:c12:m58@11520",
+                "t7:c7:m58@11520",
+                "t10:c11:m65@11520",
+                "t3:c3:m65@11520",
+                "t1:c1:m74@11520",
+                "t9:c10:m74@11520"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "F3",
+                "grid": "30",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": [
+                      "collections extérieures distinctes entre elles ou indistinctes de la figure : pédale bilatérale non établie"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non déplacée entre les tranches"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "F3",
+                "fourth": "A#3",
+                "sixth": "D5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "A3",
+                "expected_fifth": "C4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            },
+            {
+              "tick": 11904,
+              "onset_fraction": "31",
+              "grid": "31",
+              "bass": "F3",
+              "pitches": [
+                "F3",
+                "A#3",
+                "A#3",
+                "F4",
+                "F4",
+                "D5",
+                "D5"
+              ],
+              "pcs": [
+                2,
+                5,
+                10
+              ],
+              "event_ids": [
+                "t5:c5:m53@11904",
+                "t11:c12:m58@11904",
+                "t7:c7:m58@11904",
+                "t10:c11:m65@11520",
+                "t3:c3:m65@11904",
+                "t9:c10:m74@11520",
+                "t1:c1:m74@11904"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "F3",
+                "grid": "31",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "basse non préservée",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "voisine à la même collection sans basse sur un membre de la triade"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "non observée",
+                "bass": "F3",
+                "fourth": "A#3",
+                "sixth": "D5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": false,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "A3",
+                "expected_fifth": "C4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "aucune cible observée sur les tranches fournies"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 3,
+          "historical": true,
+          "ticks": [
+            13056
+          ],
+          "triad": "0:majeure",
+          "bass": "G3",
+          "slices": [
+            {
+              "tick": 13056,
+              "onset_fraction": "34",
+              "grid": "34",
+              "bass": "G3",
+              "pitches": [
+                "G3",
+                "C4",
+                "C4",
+                "G4",
+                "G4",
+                "E5",
+                "E5"
+              ],
+              "pcs": [
+                0,
+                4,
+                7
+              ],
+              "event_ids": [
+                "t5:c5:m55@13056",
+                "t11:c12:m60@13056",
+                "t7:c7:m60@13056",
+                "t10:c11:m67@13056",
+                "t3:c3:m67@13056",
+                "t1:c1:m76@13056",
+                "t9:c10:m76@13056"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "G3",
+                "grid": "34",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "basse enregistrée préservée vers la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "aucune fonction supportée : figure conservée sans fonction imposée"
+                ]
+              },
+              "supported": [],
+              "resolution": {
+                "kind": "interrompue",
+                "bass": "G3",
+                "fourth": "C4",
+                "sixth": "E5",
+                "fourth_to_third": false,
+                "sixth_to_fifth": false,
+                "bass_preserved": true,
+                "fourth_resolved_at": null,
+                "sixth_resolved_at": null,
+                "expected_third": "B3",
+                "expected_fifth": "D4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue"
+                ],
+                "mode": "majeur"
+              }
+            }
+          ]
+        },
+        {
+          "group": 4,
+          "historical": true,
+          "ticks": [
+            13824
+          ],
+          "triad": "7:mineure",
+          "bass": "D4",
+          "slices": [
+            {
+              "tick": 13824,
+              "onset_fraction": "36",
+              "grid": "36",
+              "bass": "D4",
+              "pitches": [
+                "D4",
+                "D4",
+                "D4",
+                "G4",
+                "G4",
+                "A#4",
+                "A#4"
+              ],
+              "pcs": [
+                2,
+                7,
+                10
+              ],
+              "event_ids": [
+                "t11:c12:m62@13824",
+                "t5:c5:m62@13824",
+                "t7:c7:m62@13824",
+                "t10:c11:m67@13824",
+                "t3:c3:m67@13824",
+                "t1:c1:m70@13824",
+                "t9:c10:m70@13824"
+              ],
+              "mode": "mineur",
+              "reading": {
+                "primary": "indéterminée",
+                "alternatives": [
+                  "cadentielle",
+                  "arpégiante"
+                ],
+                "ambiguous": true,
+                "bass": "D4",
+                "grid": "36",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "voisine à la même collection mais basse déplacée : possible arpège, pas pédale seule"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": true,
+                    "evidence": [
+                      "trajet de basse attesté par lignes correspondantes (précédente, déplacement +7 demi-tons) vers la figure",
+                      "même triade exacte d'un côté (précédente) ; basse déplacée sur un membre de la triade",
+                      "basse déplacée vers un membre de la triade"
+                    ],
+                    "counterevidence": []
+                  }
+                ],
+                "notes": [
+                  "plusieurs lectures supportées (cadentielle, arpégiante) : concurrence conservée"
+                ]
+              },
+              "supported": [
+                "cadentielle",
+                "arpégiante"
+              ],
+              "resolution": {
+                "kind": "simultanée",
+                "bass": "D4",
+                "fourth": "G4",
+                "sixth": "A#4",
+                "fourth_to_third": true,
+                "sixth_to_fifth": true,
+                "bass_preserved": true,
+                "fourth_resolved_at": "37",
+                "sixth_resolved_at": "37",
+                "expected_third": "F#4",
+                "expected_fifth": "A4",
+                "competing": [],
+                "notes": [
+                  "graphie convention (hauteur MIDI nue) : pas observé sonnant, aucun nombre diatonique revendiqué",
+                  "sensible haussée attendue en tierce de la résolution (graphie, non imposée)"
+                ],
+                "mode": "mineur"
+              }
+            }
+          ]
+        }
+      ],
+      "historical": {
+        "lectures_supported_total": 2,
+        "figures_slices_sans_lecture": 6
+      }
+    }
+  ],
+  "musicxml": [
+    {
+      "source": "docs/courses/berklee/CM-211/partition-six-quartes-trois-fonctions.musicxml",
+      "notes": 108,
+      "tranches": 27,
+      "groups": [
+        {
+          "group": 0,
+          "triad": "0:majeure",
+          "bass": "G2",
+          "slices": [
+            {
+              "onset": "24",
+              "grid": "24",
+              "bass": "G2",
+              "pitches": [
+                "G2",
+                "G3",
+                "C4",
+                "E4"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "G2",
+                "grid": "24",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ]
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "triad": "7:majeure",
+          "bass": "D3",
+          "slices": [
+            {
+              "onset": "62",
+              "grid": "62",
+              "bass": "D3",
+              "pitches": [
+                "D3",
+                "G3",
+                "B3",
+                "G4"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "de passage",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "D3",
+                "grid": "62",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "résolution locale incomplète ou absente",
+                      "basse non préservée",
+                      "tranche d'arrivée non fondamentale sur la basse"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": true,
+                    "evidence": [
+                      "basse en pas écrits conjoints (ascendante) à travers la figure",
+                      "collections extérieures identiques, distinctes de la figure : la figure est traversée par le pas"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "de passage"
+              ]
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "triad": "5:majeure",
+          "bass": "C3",
+          "slices": [
+            {
+              "onset": "98",
+              "grid": "98",
+              "bass": "C3",
+              "pitches": [
+                "C3",
+                "A3",
+                "C4",
+                "F4"
+              ],
+              "mode": "majeur",
+              "reading": {
+                "primary": "de pédale",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "C3",
+                "grid": "98",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": false,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": [
+                      "retour de pédale observé : lecture cadentielle concurrente, non retenue seule"
+                    ]
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": true,
+                    "evidence": [
+                      "basse enregistrée constante des deux côtés entre deux collections extérieures identiques et distinctes de la figure",
+                      "la figure s'élève au-dessus d'un appui grave déjà tenu"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés",
+                  "retour de pédale : lecture concurrente de la résolution conservée"
+                ]
+              },
+              "supported": [
+                "de pédale"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml",
+      "notes": 64,
+      "tranches": 16,
+      "groups": [
+        {
+          "group": 0,
+          "triad": "0:mineure",
+          "bass": "G2",
+          "slices": [
+            {
+              "onset": "20",
+              "grid": "20",
+              "bass": "G2",
+              "pitches": [
+                "G2",
+                "C4",
+                "Eb4",
+                "G4"
+              ],
+              "mode": "mineur",
+              "reading": {
+                "primary": "cadentielle",
+                "alternatives": [],
+                "ambiguous": false,
+                "bass": "G2",
+                "grid": "20",
+                "readings": [
+                  {
+                    "kind": "cadentielle",
+                    "supported": true,
+                    "evidence": [
+                      "résolution locale 4→3 et 6→5 observée",
+                      "basse enregistrée préservée vers la tranche d'arrivée",
+                      "accord fondamental sur la basse à la tranche d'arrivée"
+                    ],
+                    "counterevidence": []
+                  },
+                  {
+                    "kind": "de passage",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non conjointe en même direction de part et d'autre",
+                      "basse constante avec une voisine : non-passante"
+                    ]
+                  },
+                  {
+                    "kind": "de pédale",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "basse non constante avec les tranches voisines"
+                    ]
+                  },
+                  {
+                    "kind": "arpégiante",
+                    "supported": false,
+                    "evidence": [],
+                    "counterevidence": [
+                      "collections voisines distinctes de la triade de la figure"
+                    ]
+                  }
+                ],
+                "notes": [
+                  "lecture unique supportée par les faits observés"
+                ]
+              },
+              "supported": [
+                "cadentielle"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
