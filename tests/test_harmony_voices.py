@@ -184,3 +184,59 @@ class TestFunctionIsTonic:
         assert function_is_tonic(C, parse_roman("vi", C))
         assert not function_is_tonic(C, parse_roman("V", C))
         assert not function_is_tonic(C, parse_roman("V/vi", C))
+
+
+class TestAug6Voices:
+    def test_caracteristique_resolue(self) -> None:
+        # It+6 en do : F#4 C4 C4 Ab3 -> G4 D4 B3 G3 (b6 et #4 vers 5, 1 doublé)
+        a = Voicing(66, 60, 60, 56)
+        b = Voicing(67, 62, 59, 55)
+        check = check_voice_leading(a, b, C, parse_roman("It+6", C), parse_roman("V", C))
+        assert check.ok
+        assert not any("sixte augmentée" in v for v in check.violations)
+
+    def test_caracteristique_non_resolue(self) -> None:
+        a = Voicing(66, 60, 60, 56)
+        b = Voicing(71, 62, 59, 55)  # soprano F# -> B : #4 non résolu sur 5
+        check = check_voice_leading(a, b, C, parse_roman("It+6", C), parse_roman("V", C))
+        assert any("#4 de la sixte augmentée" in v for v in check.violations)
+
+    def test_b6_non_resolue(self) -> None:
+        a = Voicing(66, 60, 60, 56)
+        b = Voicing(67, 62, 59, 60)  # basse Ab -> C : b6 non résolue
+        check = check_voice_leading(a, b, C, parse_roman("It+6", C), parse_roman("V", C))
+        assert any("b6 de la sixte augmentée" in v for v in check.violations)
+
+    def test_doublure_italienne(self) -> None:
+        # F# doublé au lieu de 1 (C) : avertissement de convention
+        a = Voicing(66, 66, 60, 56)
+        b = Voicing(67, 62, 59, 55)
+        check = check_voice_leading(a, b, C, parse_roman("It+6", C), parse_roman("V", C))
+        assert any("1̂ n'est pas la note doublée" in w for w in check.warnings)
+
+    def test_saut_octave_averti(self) -> None:
+        a = Voicing(66, 63, 60, 56)  # Ger+6 : F#4 Eb4 C4 Ab3
+        b = Voicing(67, 59, 50, 43)  # basses et tenor sautent d'octave
+        check = check_voice_leading(a, b, C, parse_roman("Ger+6", C), parse_roman("V", C))
+        assert check.ok
+        assert any("saut de plus d'une octave" in w for w in check.warnings)
+
+    def test_realize_pair_it_et_fr(self) -> None:
+        for text in ("It+6", "Fr+6"):
+            pairs = realize_pair(C, parse_roman(text, C), parse_roman("V", C))
+            assert pairs, text
+            assert all(pair.check.ok for pair in pairs)
+            for pair in pairs:
+                for va, vb in zip(pair.first.parts, pair.second.parts):
+                    if pc(va) in (8, 6):  # b6 et #4
+                        assert pc(vb) == 7, pair.to_dict()
+
+    def test_realize_pair_ger6(self) -> None:
+        pairs = realize_pair(C, parse_roman("Ger+6", C), parse_roman("V", C))
+        assert pairs
+        assert all(pair.check.ok for pair in pairs)
+        # toute réalisation dure traite bien la paire caractéristique
+        for pair in pairs:
+            for va, vb in zip(pair.first.parts, pair.second.parts):
+                if pc(va) in (8, 6):
+                    assert pc(vb) == 7, pair.to_dict()

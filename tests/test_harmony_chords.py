@@ -201,3 +201,52 @@ class TestRecognize:
     def test_vide(self) -> None:
         with pytest.raises(ValueError):
             recognize([], C)
+
+
+class TestAugmentedSixth:
+    def test_parse_et_label(self) -> None:
+        assert parse_roman("It+6", C).label() == "It+6"
+        assert parse_roman("Ger+6", C).label() == "Ger+6"
+        assert parse_roman("Fr+6", C).label() == "Fr+6"
+        assert parse_roman("It6", C).label() == "It+6"
+        assert parse_roman("ger6", C).label() == "Ger+6"
+
+    def test_fondamentale_selon_mode(self) -> None:
+        # majeur : b6 (Ab en do) ; mineur : 6 naturelle (fa en la)
+        it_maj = parse_roman("It+6", C)
+        it_min = parse_roman("It+6", AM)
+        assert (it_maj.degree, it_maj.alter) == (6, -1)
+        assert (it_min.degree, it_min.alter) == (6, 0)
+        assert it_maj.is_augmented_sixth and it_min.is_augmented_sixth
+
+    def test_realise(self) -> None:
+        # It+6 en do : Ab-C-F# ; Ger+6 : Ab-C-Eb-F# ; Fr+6 : Ab-C-D-F#
+        assert realize(parse_roman("It+6", C), C) == Chord(8, Quality.ITA6)
+        assert realize(parse_roman("It+6", C), C).pcs == (8, 0, 6)
+        assert set(realize(parse_roman("Ger+6", C), C).pcs) == {8, 0, 3, 6}
+        assert set(realize(parse_roman("Fr+6", C), C).pcs) == {8, 0, 2, 6}
+        # en la mineur : F-A-D#
+        assert realize(parse_roman("It+6", AM), AM).pcs == (5, 9, 3)
+
+    def test_intervalle_caracteristique(self) -> None:
+        # la sixte augmentee b6 -> #4 (10 demi-tons depuis la fondamentale)
+        assert 10 in INTERVALS[Quality.ITA6]
+        assert INTERVALS[Quality.GER6] == (0, 4, 7, 10)
+        assert INTERVALS[Quality.FRA6] == (0, 4, 6, 10)
+
+    def test_label_depuis_accord(self) -> None:
+        assert label(Chord(8, Quality.GER6), C).label() == "Ger+6"
+        assert label(Chord(8, Quality.ITA6), C).label() == "It+6"
+        assert label(Chord(5, Quality.FRA6), AM).label() == "Fr+6"
+
+    def test_rejet(self) -> None:
+        with pytest.raises(ValueError):
+            parse_roman("Ger+6/V", C)
+        with pytest.raises(ValueError):
+            parse_roman("It+7", C)
+
+    def test_reconnaissance_ambigu_ger6(self) -> None:
+        # Ger+6 (Ab-C-Eb-F#) = enharmonie d'une septieme de dominante
+        rec = recognize([8, 0, 3, 6], C, bass_pc=8)
+        assert rec.ambiguous
+        assert "Ger+6" in rec.candidates

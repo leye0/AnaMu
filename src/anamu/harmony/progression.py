@@ -28,6 +28,8 @@ from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
     function_of,
+    is_augmented_sixth,
+    is_cadential_64,
     is_neapolitan,
 )
 from anamu.harmony.pitch import Key
@@ -37,6 +39,7 @@ class MotionKind(str, Enum):
     """Nature d'un mouvement entre deux accords successifs."""
 
     PREDOMINANT_TO_DOMINANT = "predominant_to_dominant"
+    CADENTIAL_PREPARATION = "cadential_preparation"
     TONIC_TO_DOMINANT = "tonic_to_dominant"
     DOMINANT_CHAIN = "dominant_chain"
     DOMINANT_TO_TONIC = "dominant_to_tonic"
@@ -67,6 +70,8 @@ class SequenceKind(str, Enum):
 NOTE_UNPREPARED_V = "V non préparée par une pré-dominante"
 NOTE_SUBSTITUTION = "substitution de pré-dominante (pas un ii littéral)"
 NOTE_NEAPOLITAN_DOUBLING = "napolitaine : doublure habituelle de la tierce (3e basse)"
+NOTE_AUG6_RESOLUTION = "sixte augmentée : résolution caractéristique b6→5 et #4→5 (octave sur 5)"
+NOTE_CADENTIAL_64 = "accord d'attente : 6/4 cadentiel résolvant 6→5 et 4→3 sur V"
 NOTE_HALF_OPEN = "demi-cadence : suite ouverte sur V"
 NOTE_MELODY_TO_CHECK = "qualité de la cadence selon la voix supérieure : voir voices"
 
@@ -178,11 +183,17 @@ def classify_motion(source: RomanChord, target: RomanChord) -> Motion:
     prepared = False
 
     if describes_dominant(target):
-        if source_fn is HarmonyFunction.PREDOMINANT:
+        if is_cadential_64(source):
+            kind = MotionKind.CADENTIAL_PREPARATION
+            prepared = True
+            notes.append(NOTE_CADENTIAL_64)
+        elif source_fn is HarmonyFunction.PREDOMINANT:
             kind = MotionKind.PREDOMINANT_TO_DOMINANT
             prepared = True
             if is_neapolitan(source):
                 notes.append(NOTE_NEAPOLITAN_DOUBLING)
+            if is_augmented_sixth(source):
+                notes.append(NOTE_AUG6_RESOLUTION)
             if target_fn is not HarmonyFunction.DOMINANT:  # pragma: no cover
                 notes.append("cible non dominante malgré son chiffrage")
         elif source_fn is HarmonyFunction.TONIC:
@@ -208,7 +219,10 @@ def classify_motion(source: RomanChord, target: RomanChord) -> Motion:
         )
 
     if source_fn is HarmonyFunction.PREDOMINANT and _is_tonic(target):
-        return Motion(-1, source, target, MotionKind.PLAGAL, label, False, ("mouvement plagal (IV-I)",))
+        notes: list[str] = ["mouvement plagal (IV-I)"]
+        if is_augmented_sixth(source):
+            notes = ["résolution de la sixte augmentée sur la tonique (souvent via 6/4)"]
+        return Motion(-1, source, target, MotionKind.PLAGAL, label, False, tuple(notes))
 
     if source_fn is target_fn and source_fn is not HarmonyFunction.UNDETERMINED:
         return Motion(-1, source, target, MotionKind.PROLONGATION, label, False, ())
@@ -294,11 +308,12 @@ def _as_roman(item: RomanChord | str, key: Key) -> RomanChord:
 
 
 def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str, tuple[str, ...]]:
-    """Lecture de la fin de suite prédominante -> dominante -> tonique."""
+    """Lecture de la fin de suite pré-dominante (ou 6/4 cadentiel) -> V -> tonique."""
     if len(chords) < 3:
         return SequenceKind.NONE, "", ()
     a, b, c = chords[-3], chords[-2], chords[-1]
-    if not (function_of(a) is HarmonyFunction.PREDOMINANT and describes_dominant(b) and _is_tonic(c)):
+    prepared_slot = function_of(a) is HarmonyFunction.PREDOMINANT or is_cadential_64(a)
+    if not (prepared_slot and describes_dominant(b) and _is_tonic(c)):
         return SequenceKind.NONE, "", ()
 
     label = f"{a.label()}-{b.label()}-{c.label()}"
@@ -317,8 +332,12 @@ def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str,
         return SequenceKind.LITERAL_II_V_I, label, ("ii-V-I littéral",)
 
     notes = [NOTE_SUBSTITUTION]
-    if is_neapolitan(a):
+    if is_cadential_64(a):
+        notes.append("préparation par accord d'attente (I6/4-V-I)")
+    elif is_neapolitan(a):
         notes.append("préparation napolitaine (bII6-V-I)")
+    elif is_augmented_sixth(a):
+        notes.append(f"préparation par sixte augmentée ({a.label()}-V-I)")
     elif a.degree == 4:
         notes.append("préparation par IV (IV-V-I)")
     return SequenceKind.SUBSTITUTED, label, tuple(notes)
@@ -364,13 +383,15 @@ def prepare_v(
     *,
     target: str = "V",
     neapolitan: bool = True,
+    aug6: bool = False,
     seventh: bool = False,
     only: Sequence[str] | None = None,
 ) -> tuple[PredominantOption, ...]:
     """Propose les pré-dominantes préparant `target`, du plus courant au plus marqué.
 
-    `only` restreint aux libellés demandés (ex. `("ii6", "N6")`) ; une forme
-    inconnue de la tonalité est ignorée plutôt que devinée.
+    `aug6` ajoute la famille chromatique des sixtes augmentées (It+6, Fr+6,
+    Ger+6) ; `only` restreint aux libellés demandés (ex. `("ii6", "N6")`) ;
+    une forme inconnue de la tonalité est ignorée plutôt que devinée.
     """
     target_roman = parse_roman(target, key)
     if not describes_dominant(target_roman):
@@ -397,6 +418,30 @@ def prepare_v(
                 "napolitaine : pré-dominante chromatique, usage en 1re inversion",
                 (NOTE_NEAPOLITAN_DOUBLING, "b2 (Db) -> sensible par 3e diminuée ou 2e : voir voices"),
             )
+        )
+    if aug6:
+        specs.extend(
+            [
+                (
+                    "It+6",
+                    "chromatic",
+                    "sixte augmentée italienne : la plus dépouillée",
+                    (NOTE_AUG6_RESOLUTION, "doubler 1̂ (la note centrale)"),
+                ),
+                (
+                    "Fr+6",
+                    "chromatic",
+                    "sixte augmentée française : contient 2̂ (froide, riche)",
+                    (NOTE_AUG6_RESOLUTION,),
+                ),
+                (
+                    "Ger+6",
+                    "chromatic",
+                    "sixte augmentée allemande : vers V exige une conduite fine "
+                    "(quintes parallèles b6/b3 si elles restent en quinte) ; vers I6/4 plus sûre",
+                    (NOTE_AUG6_RESOLUTION, "b3 peut sauter vers 7 pour éviter les quintes parallèles"),
+                ),
+            ]
         )
     if seventh:
         if minor:
@@ -436,6 +481,8 @@ __all__ = [
     "CadenceKind",
     "Motion",
     "MotionKind",
+    "NOTE_AUG6_RESOLUTION",
+    "NOTE_CADENTIAL_64",
     "NOTE_MELODY_TO_CHECK",
     "NOTE_NEAPOLITAN_DOUBLING",
     "NOTE_SUBSTITUTION",
