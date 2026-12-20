@@ -38,6 +38,12 @@ SOURCES=[
     # P2 notes into P1 declared tranches.  It is a scope counter-case,
     # never a witness of a simultaneous shell in the declared part.
     ('chord-realization-exercise','demos/chord_realization_exercise.mxl','b86db450e217b00b7d582970ff9d979abd2d3537'),
+    # Music21 chord-symbol demo at the same pinned revision: a wider raw
+    # scan of this corpus found subtract only here, in degrees omitting the
+    # required degree-alter (off the bounded grammar), and the reader
+    # abstains on its MIDI declaration. Pinned as an abstention/literal
+    # witness, never as repertoire evidence of a written subtract.
+    ('comprehensive-chord-symbols-test','demos/ComprehensiveChordSymbolsTestFile.mxl','57f8e5c4f4953cc8a91732bdc6a18f9b730f92cb'),
 ]
 EWLD_REV='ec03cbd809ca5296ee708591b970d0423dcbe31c'
 EWLD=[
@@ -187,6 +193,27 @@ def main():
     except Exception as e:
         print('JHT_ABSTENTION '+type(e).__name__+': '+str(e),flush=True)
     (out/'execution.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+    # Cross-source degree-operation attestation: add/alter/subtract kept
+    # distinct, with the pinned fingerprints named. An empty operation
+    # type is published as an explicit absence, never filled from a
+    # declaration alone; unsupported symbols stay literal with reasons.
+    executed=[r for r in results if r['status']=='executed']
+    attestation={'pinned_sources':[{'id':r['id'],'status':r['status'],'source_blob':r['source_blob'],
+        'source_revision':r['source_revision'],'source_path':r['source_path'],'source_repository':r['source_repository']}
+        for r in results],
+      'pinned_source_count':len(results),'executed_source_count':len(executed),
+      'abstained_source_ids':[r['id'] for r in results if r['status']!='executed'],
+      'declaration_status_totals':dict(Counter(s for r in executed
+        for s,c in r['symbols']['declaration_status_counts'].items() for _ in range(c))),
+      'degree_operation_counts':{t:sum(r['symbols']['degree_operation_counts'].get(t,0) for r in executed)
+        for t in ('add','alter','subtract')},
+      'operation_example_source_ids_by_type':{t:[r['id'] for r in executed
+        if r['symbols']['operation_examples_by_type'].get(t)] for t in ('add','alter','subtract')},
+      'unsupported_reason_totals':dict(Counter(reason for r in executed
+        for reason,c in r['symbols']['unsupported_reason_counts'].items() for _ in range(c))),
+      'pitch_deduced_from_declaration_only':False,'midi_spelling_inferred':False}
+    print('DEGREE_OPERATION_ATTESTATION '+json.dumps(attestation,ensure_ascii=False),flush=True)
+    (out/'degree-operation-attestation.json').write_text(json.dumps(attestation,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):
         raise SystemExit('No musical symbol witness available')
     # Original pedagogical eight-bar realization through the declared-symbol
