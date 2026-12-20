@@ -697,4 +697,102 @@ def main():
                 'counter_declared_deferred_non_singleton'):
         if by_def.get(cid,{}).get('deferred_status')=='deferred':
             raise SystemExit('Declared deferred counter-case produced a deferred tendency: '+cid)
+    # Original pedagogical declared rootless shells (generated MusicXML
+    # written in memory, never a reproduced work): G7 slices whose
+    # written guides sound together in the declared part, plus a
+    # melodic single-guide counter-case that must stay insufficient
+    # and a root-sounding slice that must stay out of the confrontation.
+    # Proves the contract mechanics only; pinned repertoire above
+    # produced no simultaneous witness, and none is claimed there.
+    def shell_note_xml(step,alter,octave,chord=False):
+        a=f'<alter>{alter}</alter>' if alter else ''
+        ch='<chord/>' if chord else ''
+        return (f'<note>{ch}<pitch><step>{step}</step>{a}<octave>{octave}</octave></pitch>'
+                f'<duration>1920</duration><voice>1</voice><type>whole</type><staff>1</staff></note>')
+    def shell_score(cases):
+        measures=[]
+        for i,(kind,rstep,ralt,notes) in enumerate(cases,1):
+            harm=(f'<harmony><root><root-step>{rstep}</root-step>'
+                  +(f'<root-alter>{ralt}</root-alter>' if ralt else '')
+                  +f'</root><kind>{kind}</kind></harmony>')
+            body=''.join(shell_note_xml(s,a,o,chord=(j>0)) for j,(s,a,o) in enumerate(notes))
+            measures.append(f'<measure number="{i}">{harm}{body}</measure>')
+        attrs=('<attributes><divisions>480</divisions><key><fifths>0</fifths></key>'
+               '<time><beats>4</beats><beat-type>4</beat-type></time><staves>1</staves>'
+               '<clef number="1"><sign>G</sign><line>2</line></clef></attributes>')
+        measures[0]=measures[0].replace('<harmony>',attrs+'<harmony>',1)
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="4.0">'
+                '<part-list><score-part id="P1"><part-name>Piano</part-name>'
+                '<score-instrument id="P1I1"><instrument-name>Piano</instrument-name></score-instrument>'
+                '<midi-instrument id="P1I1"><midi-channel>1</midi-channel><midi-program>1</midi-program></midi-instrument>'
+                '</score-part></part-list><part id="P1">'+''.join(measures)+'</part></score-partwise>')
+    shell_cases_spec=[
+      ('original_declared_shell_compatible',['dominant','G',0,[('B',0,3),('F',0,4)]]),
+      ('original_declared_shell_contradicted',['dominant','G',0,[('B',0,3),('F',0,4),('E',1,4)]]),
+      ('counter_declared_shell_melodic_insufficient',['dominant','G',0,[('B',0,3)]]),
+      ('counter_declared_shell_root_sounding',['dominant','G',0,[('G',0,3),('B',0,3),('F',0,4)]]),
+      ('original_declared_shell_with_fifth',['dominant','G',0,[('B',0,3),('F',0,4),('D',0,5)]]),
+      ('counter_declared_shell_major_control',['major','C',0,[('C',0,4),('E',0,4),('G',0,4)]]),
+    ]
+    with tempfile.TemporaryDirectory() as _tmp:
+        _p=Path(_tmp)/'shell.musicxml'
+        _p.write_text(shell_score([c for _,c in shell_cases_spec]),encoding='utf-8')
+        _rep=analyze_score_notation(_p)
+    _syms=symbol_contexts(_rep)
+    _lookup={n['id']:n for n in _rep['score']['notes']}
+    _idioms=jazz_idiom_context(_rep['score'],_syms)
+    _hier=hierarchy_context(_rep['score'],_syms)
+    _shell_rows=confront_declared_shells(_syms,_lookup,idiom_rows=_idioms,hierarchy_rows=_hier)
+    _shell_summary=summarize_declared_shell_confrontation(_shell_rows)
+    def _pitch_label(p):
+        return [p.get('step'),p.get('alter'),p.get('octave'),p.get('key')]
+    shell_cases=[]
+    # Map confrontation rows back to cases by span: each generated case
+    # occupies exactly one 1920-tick measure.  Non-dominant and
+    # root-sounding cases emit no row by design (noted below).
+    _dominant_spans=[s['span_ticks'] for s in _syms if s['declaration'].get('kind','').startswith('dominant')]
+    _by_span={tuple(r['span_ticks']):r for r in _shell_rows}
+    for _cid,_spec in shell_cases_spec:
+        _idx=[c[0] for c in shell_cases_spec].index(_cid)
+        _span=[_idx*1920,(_idx+1)*1920]
+        _r=_by_span.get(tuple(_span))
+        shell_cases.append({'id':_cid,'status':'executed' if _r is not None else 'not_in_confrontation',
+          'span_ticks':_span,
+          'shell_status':_r['shell_status'] if _r else None,
+          'declared_shell_status':_r['declared_shell_status'] if _r else None,
+          'hypothesis_guide_statuses':_r['hypothesis_guide_statuses'] if _r else [],
+          'hypotheses':[{'root':_pitch_label(h['hypothetical_root']),'guide_status':h['guide_status'],
+                         'matched':h['matched_guide_intervals'],'contradicting':h['contradicting_indices'],
+                         'root_sounding':h['root_sounding']}
+                        for h in (_r['root_spelling_hypotheses'] if _r else [])],
+          'written_guide_note_ids':_r['written_guide_note_ids'] if _r else [],
+          'idiom_link_count':len(_r['idiom_links']) if _r else 0,
+          'hierarchy_link_count':len(_r['hierarchy_links']) if _r else 0,
+          'root_sounding':_r['root_sounding'] if _r else None,
+          'harmonic_function':_r['harmonic_function'] if _r else None,
+          'classification':_r.get('classification') if _r else None})
+    shell_row={'id':'original_declared_rootless_shells','status':'executed',
+      'scope':'declared original generated MusicXML in memory; contract mechanics only, never repertoire evidence',
+      'summary':{k:_shell_summary[k] for k in (
+        'tranche_count','simultaneous_written_guide_tranche_count','insufficient_guide_tranche_count',
+        'insufficient_tranches_are_certified_rootless_shells','hypothesis_guide_status_counts',
+        'hypothesis_tranches_with_contradiction','hypothesis_tranches_fully_compatible',
+        'all_root_sounding_false','all_harmonic_function_not_established','midi_spelling_inferred')},
+      'cases':shell_cases,'rows':_shell_rows}
+    print('ORIGINAL_DECLARED_SHELLS '+json.dumps(
+        {k:shell_row[k] for k in ('id','status','summary','cases')},ensure_ascii=False),flush=True)
+    (out/'original-declared-shells.json').write_text(json.dumps(shell_row,ensure_ascii=False,indent=2))
+    _by_shell={c['id']:c for c in shell_cases}
+    if _by_shell['original_declared_shell_compatible'].get('hypothesis_guide_statuses')!=['compatible_written_guides']:
+        raise SystemExit('Declared shell compatible witness missing: '+json.dumps(_by_shell['original_declared_shell_compatible'],ensure_ascii=False))
+    if 'contradicted_guide_spelling' not in _by_shell['original_declared_shell_contradicted'].get('hypothesis_guide_statuses',[]):
+        raise SystemExit('Declared shell contradicted witness missing: '+json.dumps(_by_shell['original_declared_shell_contradicted'],ensure_ascii=False))
+    if _by_shell['counter_declared_shell_melodic_insufficient'].get('shell_status')!='insufficient_simultaneous_guides':
+        raise SystemExit('Melodic counter-case not cited insufficient: '+json.dumps(_by_shell['counter_declared_shell_melodic_insufficient'],ensure_ascii=False))
+    if _by_shell['counter_declared_shell_root_sounding'].get('status')!='not_in_confrontation':
+        raise SystemExit('Root-sounding slice entered the rootless confrontation')
+    if _shell_summary['insufficient_tranches_are_certified_rootless_shells'] is not False \
+            or not _shell_summary['all_root_sounding_false'] \
+            or not _shell_summary['all_harmonic_function_not_established']:
+        raise SystemExit('Declared shell invariants violated')
 if __name__=='__main__':main()
