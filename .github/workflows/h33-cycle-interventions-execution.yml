@@ -1,0 +1,38 @@
+name: AnaMu - H33 cycle interventions execution (read-only)
+on:
+  push:
+    branches: ['task/*']
+    paths: ['.github/workflows/h33-cycle-interventions-execution.yml', 'analysis/validation/h33_cycle_interventions_execution.py',
+            'analysis/validation/intents/h33-intervention-kind.json',
+            'analysis/validation/intents/h33-plagal-unit.json',
+            'analysis/validation/intents/hr212.json',
+            'analysis/anamu_analysis/functional_units.py',
+            'analysis/anamu_analysis/harmonic_syntax.py',
+            'analysis/anamu_analysis/harmonic_intent.py',
+            'analysis/anamu_analysis/harmonic_paths.py',
+            'analysis/anamu_analysis/arrival_bridge.py',
+            'analysis/anamu_analysis/dominant_paths.py',
+            'analysis/anamu_analysis/predominant_relations.py',
+            'analysis/anamu_analysis/detectors.py',
+            'analysis/anamu_analysis/engine.py',
+            'analysis/anamu_analysis/cli.py', 'analysis/anamu_analysis/midi_io.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/h33_cycle_interventions_execution.py > h33-cycle-interventions.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h33-cycle-interventions-execution
+          path: h33-cycle-interventions.json
