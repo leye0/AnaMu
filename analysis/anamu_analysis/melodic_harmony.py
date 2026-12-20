@@ -148,41 +148,52 @@ def melodic_harmony(features, lines):
              and n['release_tick']>n['onset_tick']]
     if len(notes)>MAX_NOTES or len(notes)*len(lines)>MAX_PARTITION_WORK:
         return {'status':'blocked_budget','eligible_notes':len(notes),'source_lines':len(lines),'relations':[]}
-    rows = []; counts = Counter()
+    rows = []; counts = Counter(); covered_note_ids = set()
     for line, melody in sorted(lines.items()):
         frames = list(stable_background(n for n in notes if _layer(n)!=line))
         starts = [f['span_ticks'][0] for f in frames]
-        groups = defaultdict(list)
+        # Each target note is compared slice by slice against every stable
+        # background frame it actually overlaps after a background-covered
+        # attack.  A slice is one emitted line: span = note gate x frame
+        # intersection, grouped by frame and intersection so every compared
+        # note shares that exact span.  A note without background at its
+        # attack is counted per note and produces no slice.
+        groups = {}
         for n in melody:
             counts['target_notes'] += 1
             i = bisect_right(starts,n['onset_tick'])-1
             if i<0 or n['onset_tick']>=frames[i]['span_ticks'][1]:
                 counts['no_background_at_attack'] += 1
                 continue
-            f=frames[i]
-            if n['release_tick']>f['span_ticks'][1]:
-                counts['background_changes_within_gate'] += 1
-                continue
-            if len({k%12 for k in f['keys']})<2:
-                counts['insufficient_background_classes'] += 1
-                continue
-            groups[i].append(n)
-        for i, group in groups.items():
+            j = i
+            while j < len(frames) and frames[j]['span_ticks'][0] < n['release_tick']:
+                lo = max(n['onset_tick'], frames[j]['span_ticks'][0])
+                hi = min(n['release_tick'], frames[j]['span_ticks'][1])
+                if lo < hi:
+                    if len({k%12 for k in frames[j]['keys']}) < 2:
+                        counts['insufficient_background_classes'] += 1
+                    else:
+                        groups.setdefault((j,lo,hi), []).append(n)
+                j += 1
+        for (i,lo,hi), group in groups.items():
             frame = frames[i]
             readings = _readings(frame['keys'])
             if not readings:
                 counts['no_declared_chord_reading'] += len(group)
                 continue
-            counts['covered_target_notes'] += len(group)
+            counts['covered_target_slices'] += len(group)
+            covered_note_ids.update(n['id'] for n in group)
             counts['stable_background_windows'] += 1
             counts['multiple_readings_windows'] += len(readings)>1
             metric_grid = (features['ticks_per_quarter'], features.get('time_signature_events') or [])
             comparisons = [_describe(c,frame['keys'],group,metric_grid) for c in readings]
             counts['reading_note_comparisons'] += len(readings)*len(group)
             counts['scale_hypotheses_without_full_coverage'] += sum(bool(s['outside_note_ids']) for c in comparisons for s in c['scale_comparison'])
-            rows.append({'line':line,'span_ticks':frame['span_ticks'], 'background':frame,
+            rows.append({'line':line,'span_ticks':[lo,hi], 'background_span_ticks':frame['span_ticks'],
+                         'background':frame,
                          'target_note_ids':[n['id'] for n in group], 'comparisons':comparisons})
-    fields=('target_notes','no_background_at_attack','background_changes_within_gate','insufficient_background_classes',
-            'no_declared_chord_reading','covered_target_notes','stable_background_windows','multiple_readings_windows',
-            'reading_note_comparisons','scale_hypotheses_without_full_coverage')
+    counts['covered_target_notes'] = len(covered_note_ids)
+    fields=('target_notes','no_background_at_attack','covered_target_slices','covered_target_notes',
+            'insufficient_background_classes','no_declared_chord_reading','stable_background_windows',
+            'multiple_readings_windows','reading_note_comparisons','scale_hypotheses_without_full_coverage')
     return {'status':'observed','counts':{k:counts[k] for k in fields},'relations':rows}
