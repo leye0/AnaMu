@@ -424,3 +424,125 @@ def test_pont_dim7_symetrique_jamais_force_dans_analyze_borrowings():
     assert chords == []
     assert any("ambigu" in p.raison for p in report.pertes)
     assert analyze_borrowings(chords).status == "no_data"
+
+
+# ---------------------------------------------------------------------------
+# Confrontation sur partition réelle HR-211 (artefact versionné, chantier 9)
+# ---------------------------------------------------------------------------
+
+import hashlib
+import json
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+from anamu.sixfour.witness_musicxml import git_blob_sha1, load_partition
+
+
+def _confrontation_rejeu():
+    """Rejoue lecteur consolidé -> import_legacy -> pont -> analyze_borrowings."""
+    root = Path(__file__).resolve().parents[2]
+    locator = (
+        "docs/courses/berklee/HR-211/"
+        "partition-une-note-change-iv-majeur-mineur.musicxml"
+    )
+    partition = load_partition(root / locator, source=locator)
+    events = []
+    for n in partition.notes:
+        p = n.pitch
+        spelling = p.letter + ("#" * p.alter if p.alter > 0 else "b" * (-p.alter))
+        events.append(
+            {
+                "id": n.event_id,
+                "pitch": p.midi,
+                "start": n.onset,
+                "dur": n.duration,
+                "voice": n.voice,
+                "spelling": spelling,
+            }
+        )
+    document, import_report = import_legacy(
+        events, source=locator, document_id="confrontation-emprunts-hr211"
+    )
+    chords, bridge_report = document_to_tonal_chords(document)
+    report = analyze_borrowings(chords, C_MAJOR, "major")
+    return root, locator, partition, chords, import_report, bridge_report, report
+
+
+def test_confrontation_partition_emprunts_artefact_coherent():
+    """L'artefact docs/preuves/confrontation_emprunts_partition.json est
+    exactement le résultat du rejeu du pipeline sur la partition HR-211 :
+    Fm (mesure 15) extrait exactement et lu iv borrowing supported ; les
+    quatre attaques G7 incompletes {5,7,11} restent non resolues, sans
+    aucun emprunt fabrique."""
+    root, locator, partition, chords, import_report, bridge_report, report = (
+        _confrontation_rejeu()
+    )
+    artefact = json.loads(
+        (root / "docs/preuves/confrontation_emprunts_partition.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    # Source : locator, empreintes et effectif de lecture.
+    data = (root / locator).read_bytes()
+    assert artefact["source"]["locator"] == locator
+    assert artefact["source"]["blob_sha"] == git_blob_sha1(data)
+    assert artefact["source"]["sha256"] == hashlib.sha256(data).hexdigest()
+    assert artefact["source"]["notes_lues"] == len(partition.notes) == 64
+
+    # Rapports des deux conversions, compares champ a champ.
+    assert artefact["import_legacy"] == import_report.to_dict()
+    assert artefact["pont_document_accords"] == bridge_report.to_dict()
+    assert import_report.produits == 64 and import_report.exact
+
+    # Sequence extraite : symboles, onsets et classes exacts.
+    by_onset: dict = defaultdict(list)
+    for n in partition.notes:
+        by_onset[n.onset].append(n)
+    sequence = artefact["sequence_extraite"]
+    assert [e["chord"] for e in sequence] == [c.symbol for c in chords]
+    assert [e["chord"] for e in sequence] == [
+        "C", "Am", "Dm", "C", "F", "C", "C", "Am", "Dm", "C", "Fm", "C",
+    ]
+    for entry, chord in zip(sequence, chords):
+        assert entry["root_pc"] == chord.root_pc
+        assert entry["quality"] == chord.quality
+        onset = entry["onset_fraction"]
+        num, den = onset.split("/")
+        notes = by_onset[Fraction(int(num), int(den))]
+        assert entry["pitch_classes"] == sorted({n.pitch.midi % 12 for n in notes})
+
+    # Accords non resolus : les quatre G7 incomplets, jamais forces.
+    non_resolus = artefact["accords_non_resolus"]
+    assert [u["onset_fraction"] for u in non_resolus] == ["12/1", "24/1", "48/1", "60/1"]
+    assert all(u["pitch_classes"] == [5, 7, 11] for u in non_resolus)
+    assert all(
+        "sans correspondance exacte" in u["raison"] for u in non_resolus
+    )
+    assert len(non_resolus) == sum(
+        1 for p in bridge_report.pertes if p.champ == "onset"
+    )
+
+    # Lectures et effectifs : iv supported sur Fm uniquement.
+    assert report.counts() == artefact["effectifs"]["par_phenomene_primaire"]
+    assert report.counts() == {"diatonic": 11, "borrowing": 1}
+    borrowings = report.borrowings()
+    assert [e.symbol for e in borrowings] == ["Fm"]
+    reading = borrowings[0].of(Phenomenon.BORROWING)[0]
+    assert reading.label == "iv"
+    assert reading.status == "supported"
+    assert borrowings[0].primary is not None
+    assert borrowings[0].primary.phenomenon == "borrowing"
+    assert artefact["effectifs"]["emprunts_retenus"] == [
+        {
+            "index": borrowings[0].index,
+            "chord": "Fm",
+            "label": "iv",
+            "status": "supported",
+            "primary": True,
+        }
+    ]
+    assert [e["primary"]["phenomenon"] for e in artefact["lectures_par_accord"]] == [
+        str(e.primary.phenomenon) if e.primary else None for e in report.events
+    ]
