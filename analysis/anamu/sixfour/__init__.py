@@ -7,7 +7,11 @@ cadentielle / de passage / de pédale / arpégiante sans fonction imposée,
 basses doublées, tenues et trajectoires interrompues, arpégiation avec
 lignes correspondantes, graphies et intervalles écrits.
 
-Module pur (sans DSP ni I/O) ; parcours exécutable : ``python -m anamu.sixfour``.
+Module pur (sans DSP ni I/O dans les fonctions pures) ; parcours
+exécutable : ``python -m anamu.sixfour`` ; ingestion des témoins MIDI
+réels H07 : ``python -m anamu.sixfour.witness_midi`` (lecture seule via
+``git show origin/main:…``, graphie des hauteurs MIDI nues marquée
+``convention``, jamais un fait de source).
 """
 
 from __future__ import annotations
@@ -47,8 +51,25 @@ from .pitch import (
     written_interval,
 )
 from .resolution import Mode, ResolutionKind, ResolutionReport, expected_targets, resolve_local
+from .witness_midi import (
+    CONVENTION_SPELLING,
+    EXPECTED_BLOB_SHA,
+    WITNESS_PATHS,
+    MidiWitnessError,
+    RawNote,
+    SpellingConvention,
+    WitnessInventory,
+    conventional_pitch,
+    decode_notes,
+    inventory_witness,
+    notes_to_events,
+    slices_at_boundaries,
+)
 
 __all__ = [
+    "CONVENTION_SPELLING",
+    "EXPECTED_BLOB_SHA",
+    "WITNESS_PATHS",
     "ArpeggioSegment",
     "BassGroup",
     "BassTrace",
@@ -59,37 +80,46 @@ __all__ = [
     "FigureVerdict",
     "LineCorrespondence",
     "Mode",
+    "MidiWitnessError",
     "NoteEvent",
     "Pitch",
     "PitchError",
+    "RawNote",
     "ResolutionKind",
     "ResolutionReport",
     "SixFourFigure",
     "Slice",
     "SliceRecord",
+    "SpellingConvention",
     "TriadFacts",
     "TriadQuality",
     "WalkthroughReport",
+    "WitnessInventory",
     "WrittenInterval",
     "analyze_bass",
+    "conventional_pitch",
     "arpeggio_segments",
     "bass_events_from",
     "build_slices",
     "classify_six_four",
     "corresponding_lines",
+    "decode_notes",
     "enharmonic_pair",
     "exact_six_four",
     "expected_targets",
     "group_figures",
     "inventory_constant_bass",
+    "inventory_witness",
     "main",
     "note_event",
     "noted_line",
+    "notes_to_events",
     "parse_pitch",
     "parse_slice",
     "render",
     "resolve_local",
     "simple_number",
+    "slices_at_boundaries",
     "triad_readings",
     "walkthrough",
     "written_interval",
