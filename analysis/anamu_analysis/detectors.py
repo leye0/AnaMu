@@ -1540,6 +1540,7 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'at most twelve anchor edges and four quarters per onset gap; no invented sustain',
         'exact tertian roles and compatible structural slots; substitutions do not replace observed notes',
         'triadic fifth motion requires reference support or chromaticity inside a reference window',
+        'plagal candidates are bounded preparation-to-tonic unit candidates only (surrounding tonic or isolated pair): observed degree 2/4 preparation, tonic in the bass, explicit target, linked anchors, no dominant-to-target at the preparation anchor; isolated pairs are suppressed when the tonic anchor belongs to a functional unit in another center or reads as a predominant toward the next dominant in another center, when the preparation anchor is a principal dominant elsewhere, or when it terminates an earlier plagal candidate; no cadence, phrase boundary or closure is established for any plagal candidate',
         'local arrivals can overlap and nest; no established center, phrase closure, or complete harmonic reduction']
     result.append(finding('jazz_voicing_context','functional_unit_scope',[],
         {k:v for k,v in units.items() if k!='relations'},[0,features['end_tick']],limits=unit_limits))
