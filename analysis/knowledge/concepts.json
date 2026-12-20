@@ -5568,7 +5568,8 @@
       "definition": "Une triade exactement coarticulée peut être intégrée à une sonorité plus riche; ses lectures, son registre par rapport au reste du fond et ses contributions aux extensions de l'accord total doivent être comparés. Des triades simultanées à preuves de partitions disjointes sont des candidats composites, pas une preuve de deux tonalités.",
       "question": "Quelles triades co-gatées sont attestées, quelles lectures du total restent possibles et quels indices distinguent bloc supérieur, interleavement, enrichissement et couches indépendantes ?",
       "requires": [
-        "midi"
+        "midi",
+        "score"
       ],
       "sources": [
         {
@@ -5588,10 +5589,11 @@
         }
       ],
       "limits": [
-        "Groupes de trois touches distinctes au moins à attaques et gates identiques, au sein d'une partition ou dans l'ensemble. Lectures triadiques exactes par classes (majeur, mineur, augmenté, diminué). Le fond est échantillonné sur tout le gate; registre au-dessus, au-dessous ou interleavé distinct. Les lectures totales réutilisent chord_candidates et exigent une fondamentale présente mais non nécessairement au grave. Une paire de blocs triadiques doit avoir partitions source disjointes et gates en recouvrement; cela ne suffit pas à établir un polyaccord, une autonomie fonctionnelle ou une bitonalité. Aucun arbitrage esthétique. Mêmes budgets que constant_layer_structure. L'étude positive de deux triades indépendantes reste à trouver."
+        "Groupes de trois touches distinctes au moins à attaques et gates identiques (voie co-gatée), ou tranches actives d'au moins six notes comparées par bipartitions de groupes source (au plus huit groupes par tranche) et coupes strictes de registre, en MIDI (partition track/channel hors percussion GM1) comme en partition MusicXML (partie:portée, hauteurs de concert) : une coupe de registre ne certifie pas une répartition de parties. Lectures triadiques exactes par classes (majeur, mineur, augmenté, diminué) ; les lectures tertiaires du total réutilisent chord_candidates avec fondamentale présente et fournissent des enrichissements concurrents explicites — superposition de deux triades, doublure d'une même triade et enrichissement d'un accord unique restent des lectures alternatives conservées, jamais élues. Continuations asymétriques candidates bornées : même bipartition source sur tranches contiguës, composant stable tenu à travers une courte articulation (mêmes identifiants de notes), ou composant stable réarticulé aux mêmes touches enregistrées dans un écart d'au plus une noire ; functional_independence=not_established dans tous les cas, aucune autonomie fonctionnelle, polytonalité ou bitonalité établie. Budgets explicites (4 096 notes ; voie co-gatée : 20 000 tranches et 20 000 vérifications de paires ; voie composite : 8 groupes et 40 000 comparaisons par tranche) avec abstentions nommées (blocked_note_budget, partial_partition_budget, frames_over_partition_budget) qui ne valent pas absence musicale. Balayages du 20 décembre 2026 : aucun passage du répertoire MIDI balayé n'établit une autonomie fonctionnelle de couches (superpositions sans lecture unifiée bornée au modèle courant et continuations candidates restent des alternatives, lectures unifiées conservées quand elles existent), et aucun des 11 MusicXML du dépôt ne fournit de témoin écrit positif de superposition en partition source."
       ],
       "detectors": [
-        "jazz_voicing_context"
+        "jazz_voicing_context",
+        "score_notation_context"
       ],
       "prerequisites": [
         "harmony.registered_voicing",
