@@ -62,6 +62,23 @@ ou d'une autre couche, elle est ``None`` avec un statut explicite. Une
 tension déjà présente dans les classes du fond est marquée
 ``already_in_background`` et ne devient pas une seconde tension mélodique.
 
+Trajectoires temporelles : ``trajectory_report`` relie une suite ordonnée
+d'observations de tensions — construites depuis les lectures verticales,
+mélodiques ou génériques précédentes (``observation_from_voicing``,
+``observations_from_melodic_reading``, ``observation_from_lecture`` ou
+``TensionObservation`` explicite) — en segments bornés. Chaque jambe classe
+la racine suivante par rapport à la racine attendue ``root + 5`` de la
+racine précédente : arrivée en quinte descendante, substitut tritonique de
+l'attendue, même racine (persistance si tensions identiques) ou autre
+mouvement indéterminé ; une arrivée différée (racine attendue ou son
+substitut atteinte depuis une observation antérieure non immédiate) reste
+distinguée de l'arrivée immédiate. Une rupture supérieure à l'horizon
+``max_gap_ticks`` fourni interrompt le segment sans relier les observations.
+Aucun scalaire de tension perçue ni verdict fonctionnel global n'est
+produit. Un endpoint individuel n'est affirmé que pour une transition
+mélodique observée dans la même ligne/fenêtre ou pour une partition
+singleton dans la même couche ; sinon il est ``null`` avec son statut.
+
 En recherche automatique depuis une
 ``Sonority``, un candidat DOM7 est compatible lorsque sa coquille est
 complète (fondamentale, tierce majeure et septième mineure présentes) et
@@ -72,6 +89,7 @@ même incomplet ou sans fondamentale.
 
 from __future__ import annotations
 
+import itertools
 import json
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -1049,6 +1067,1216 @@ def melodic_tensions(
     return melodic_reading(background, line, window=window).tensions
 
 
+# --------------------------------------------------------------------------- #
+# Trajectoires temporelles des tensions : séquence d'observations bornée
+# --------------------------------------------------------------------------- #
+#
+# ``trajectory_report`` consomme une suite **ordonnée** d'observations de
+# tensions construites depuis les lectures précédentes du module (verticale
+# DOM7, ligne mélodique sur fond, lecture générique d'arrivée) ou explicites
+# (``TensionObservation``). Elle ne redétecte rien : racines, classes
+# relatives, hypothèses de graphie, conflits et fenêtres des readings
+# sources sont conservés tels quels dans chaque observation sérialisée.
+#
+# Les jambes (mouvements entre deux observations consécutives d'un même
+# segment) classent la racine suivante par rapport à la racine attendue
+# ``root + 5`` (mod 12) de la racine précédente :
+#
+# - ``descending_fifth_arrival`` : racine suivante égale à l'attendue ;
+# - ``tritone_substitute_of_expected`` : racine suivante égale à
+#   l'attendue ± 6 demi-tons (``root + 11``) ;
+# - ``same_root`` : même racine ; ``persistence`` si de plus les tensions
+#   relatives identiques (non vides) se répètent — chaque fenêtre reste
+#   une observation distincte ;
+# - ``undetermined`` : tout autre mouvement.
+#
+# Une arrivée (immédiate ou différée) est distinguée par
+# ``arrival_timing`` et les listes ``deferred_*_from_indices`` : si la
+# racine suivante égale la racine attendue (ou son substitut tritonique)
+# d'une observation antérieure du segment autre que la précédente
+# immédiate, l'arrivée est différée depuis cette observation. Aucun
+# scalaire de tension perçue, aucun verdict fonctionnel global : seul le
+# mouvement de racine observé et sa relation à l'attente ``root + 5``
+# sont rapportés.
+#
+# Une rupture supérieure à l'horizon fourni (``max_gap_ticks`` ; écart
+# mesuré de la fin de fenêtre précédente au début de la suivante) interrompt
+# la trajectoire : les observations sont réparties en segments distincts
+# et la rupture est listée explicitement — jamais reliée en silence.
+#
+# Endpoints : un endpoint individuel (``Attack`` suivante d'une lignée) n'est
+# affirmé que (a) pour une transition mélodique observée dans la même
+# ligne et la même fenêtre, ou (b) pour une partition singleton — exactement
+# une attaque de la couche du porteur à son onset, et exactement une attaque
+# de la même couche à l'onset cible dans l'observation suivante — retenant
+# la logique historique ``_endpoint`` de ``anamu_analysis.altered_dominant``.
+# Tout autre cas rend l'endpoint ``null`` avec un statut explicite
+# (partition polyphonique, aucune lignée individuelle, transition mélodique
+# absente/hors fenêtre/autre couche, pas de partition suivante...).
+
+#: Limites déclarées de toute trajectoire du présent chantier.
+_TRAJECTORY_LIMITATIONS: tuple[str, ...] = (
+    "aucun scalaire de tension perçue produit",
+    (
+        "aucun verdict fonctionnel global produit : seul le mouvement de racine "
+        "face à la racine attendue root+5 est classé"
+    ),
+    (
+        "le mouvement de racine ne prouve ni la résolution des voix, ni "
+        "l'intention, ni l'attribution d'un endpoint hors partition singleton"
+    ),
+    (
+        "graphies aux rel3/rel6/rel8 : hypothèses des readings sources "
+        "conservées, jamais affirmées depuis les classes"
+    ),
+)
+
+
+class TrajectoryMovementKind(str, Enum):
+    """Classification d'une jambe entre deux observations consécutives."""
+
+    PERSISTENCE = "persistence"
+    """Même racine et mêmes tensions relatives non vides à la fenêtre suivante."""
+
+    SAME_ROOT = "same_root"
+    """Même racine, tensions relatives différentes ou vides."""
+
+    DESCENDING_FIFTH_ARRIVAL = "descending_fifth_arrival"
+    """Racine suivante égale à la racine attendue ``root + 5`` (quinte descendante)."""
+
+    TRITONE_SUBSTITUTE_OF_EXPECTED = "tritone_substitute_of_expected"
+    """Racine suivante égale au substitut tritonique de l'attendue (``root + 11``)."""
+
+    UNDETERMINED = "undetermined"
+    """Tout autre mouvement de racine : jamais promu en arrivée."""
+
+
+class TrajectoryArrivalTiming(str, Enum):
+    """Relation temporelle d'une jambe à la racine attendue."""
+
+    IMMEDIATE = "immediate"
+    """La jambe arrive immédiatement sur l'attendue (ou son substitut) de la précédente."""
+
+    DEFERRED = "deferred"
+    """L'attendue (ou son substitut) d'une observation antérieure non immédiate est atteinte."""
+
+    NOT_AN_ARRIVAL = "not_an_arrival"
+    """La jambe n'atteint ni l'attendue immédiate ni une attendue antérieure."""
+
+
+class TrajectoryEndpointStatus(str, Enum):
+    """Issue de l'attribution d'un endpoint individuel à un porteur."""
+
+    AFFIRMED = "affirmed"
+    """Endpoint affirmé : transition mélodique même ligne/fenêtre ou partition singleton."""
+
+    NULL_POLYPHONIC_PARTITION = "null_polyphonic_partition"
+    """La partition à l'onset du porteur (ou à l'onset cible) n'est pas singleton."""
+
+    NULL_NO_INDIVIDUAL_LINE = "null_no_individual_line"
+    """Aucune attaque individuelle de lignée fournie pour ce porteur."""
+
+    NULL_MELODIC_TRANSITION = "null_melodic_transition"
+    """Porteur mélodique sans transition observée (absente, hors fenêtre, autre couche)."""
+
+    NULL_NO_FOLLOWING_PARTITION = "null_no_following_partition"
+    """Pas d'observation suivante dans le segment pour porter un endpoint."""
+
+    NULL_NO_FOLLOWING_SAME_LINE = "null_no_following_same_line"
+    """Aucune attaque de la même couche dans l'observation suivante."""
+
+
+@dataclass(frozen=True, slots=True)
+class TensionCarrier:
+    """Un porteur de tension altérée d'une observation, repris d'un reading."""
+
+    relative_pc: int
+    carrier_keys: tuple[int, ...] = ()
+    carrier_attacks: tuple[Attack, ...] = ()
+    labels: tuple[str, ...] = ()
+    spelling_hypotheses: tuple[str, ...] = ()
+    description: AlterationDescription | None = None
+    melodic_transition_status: MelodicTransitionStatus | None = None
+    melodic_next_attack: Attack | None = None
+
+    def __post_init__(self) -> None:
+        rel = pc(self.relative_pc)
+        if rel not in ALTERATIONS:
+            raise ValueError(
+                f"porteur de tension hors {{1, 3, 6, 8}} : rel{rel} "
+                "n'est jamais une tension altérée"
+            )
+        object.__setattr__(self, "relative_pc", rel)
+        object.__setattr__(
+            self, "carrier_keys", tuple(sorted({int(k) for k in self.carrier_keys}))
+        )
+        object.__setattr__(
+            self,
+            "carrier_attacks",
+            tuple(sorted(self.carrier_attacks, key=lambda a: (a.onset, a.key, a.layer))),
+        )
+        if not self.labels:
+            object.__setattr__(self, "labels", ALTERATION_LABELS[rel])
+        if not self.spelling_hypotheses:
+            object.__setattr__(self, "spelling_hypotheses", ALTERATIONS[rel])
+
+    @property
+    def is_melodic_carrier(self) -> bool:
+        return self.melodic_transition_status is not None
+
+    @property
+    def has_conflict(self) -> bool:
+        return self.description.has_conflict if self.description is not None else False
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "relative_pc": self.relative_pc,
+            "labels": list(self.labels),
+            "spelling_hypotheses": list(self.spelling_hypotheses),
+            "carrier_keys": list(self.carrier_keys),
+            "carrier_attacks": [
+                _attack_dict(attack, index)
+                for index, attack in enumerate(self.carrier_attacks)
+            ],
+            "description": (
+                self.description.to_dict() if self.description is not None else None
+            ),
+            "has_conflict": self.has_conflict,
+            "melodic_transition_status": (
+                self.melodic_transition_status.value
+                if self.melodic_transition_status is not None
+                else None
+            ),
+            "melodic_next_attack": (
+                _attack_dict(self.melodic_next_attack, -1)
+                if self.melodic_next_attack is not None
+                else None
+            ),
+        }
+
+
+def _observation_default_limits(source_kind: str) -> tuple[str, ...]:
+    if source_kind == "melodic":
+        return (
+            (
+                "tension portée par une ligne sur fond DOM7 stable explicite ; "
+                "endpoint affirmé seulement pour la transition observée dans la "
+                "même ligne et la même fenêtre"
+            ),
+        )
+    if source_kind == "vertical":
+        return (
+            (
+                "lecture verticale : tensions de classe portées par les touches "
+                "citées ; aucune lignée individuelle affirmée sans partition "
+                "singleton dans la même couche"
+            ),
+        )
+    return (
+        (
+            "lecture fournie telle quelle : racine, qualité et fenêtre conservées, "
+            "aucune lignée individuelle affirmée sans partition singleton"
+        ),
+    )
+
+
+def _sorted_attacks(attacks: Iterable[Attack]) -> tuple[Attack, ...]:
+    return tuple(sorted(attacks, key=lambda a: (a.onset, a.key, a.layer)))
+
+
+def _onset_in_window(onset: int, window: tuple[int, int]) -> bool:
+    if window[1] > window[0]:
+        return window[0] <= onset < window[1]
+    return onset == window[0]
+
+
+@dataclass(frozen=True, slots=True)
+class TensionObservation:
+    """Instantané localisé d'une observation de tensions, entrée de trajectoire.
+
+    ``window`` borne l'observation en ticks (``end >= start`` ; fenêtre
+    ponctuelle ``start == end`` : seule une attaque à ``start`` est dedans).
+    ``tensions`` conserve les porteurs des readings sources (classes
+    relatives, hypothèses, conflits, touches/attaques porteuses) ; une
+    observation d'arrivée non dominante (Fmaj7, Cmaj7...) a ``tensions=()``
+    — sa racine suffit à classer la jambe entrante, sans tension affirmée.
+    ``attacks`` est la partition d'attaques de la fenêtre quand l'appelant
+    la fournit : elle sert au seul contrôle singleton de l'endpoint.
+    """
+
+    window: tuple[int, int]
+    root: int
+    quality: Quality
+    tensions: tuple[TensionCarrier, ...] = ()
+    source_kind: str = "lecture"
+    attacks: tuple[Attack, ...] = ()
+    attribution_limits: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if len(self.window) != 2:
+            raise ValueError(f"fenêtre invalide (2 bornes requises) : {self.window}")
+        win = (int(self.window[0]), int(self.window[1]))
+        if win[1] < win[0]:
+            raise ValueError(f"fenêtre invalide (fin < début) : {win}")
+        object.__setattr__(self, "window", win)
+        object.__setattr__(self, "root", pc(self.root))
+        tensions = tuple(self.tensions)
+        relatives = [t.relative_pc for t in tensions]
+        if len(set(relatives)) != len(relatives):
+            raise ValueError(f"tensions relatives dupliquées dans l'observation : {relatives}")
+        object.__setattr__(self, "tensions", tensions)
+        object.__setattr__(self, "attacks", _sorted_attacks(self.attacks))
+        if not self.attribution_limits:
+            object.__setattr__(
+                self, "attribution_limits", _observation_default_limits(self.source_kind)
+            )
+
+    @property
+    def duration_ticks(self) -> int:
+        return self.window[1] - self.window[0]
+
+    @property
+    def relative_tensions(self) -> tuple[int, ...]:
+        return tuple(t.relative_pc for t in self.tensions)
+
+    @property
+    def expected_root(self) -> int:
+        """Racine attendue ``root + 5`` (quinte descendante) de cette observation."""
+        return pc(self.root + 5)
+
+    @property
+    def tritone_substitute_root(self) -> int:
+        """Substitut tritonique de l'attendue : ``root + 11``."""
+        return pc(self.root + 11)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "window": _window_dict(self.window),
+            "duration_ticks": self.duration_ticks,
+            "root": self.root,
+            "quality": self.quality.value,
+            "source_kind": self.source_kind,
+            "expected_root": self.expected_root,
+            "tritone_substitute_root": self.tritone_substitute_root,
+            "relative_tensions": list(self.relative_tensions),
+            "tensions": [t.to_dict() for t in self.tensions],
+            "attacks": [
+                _attack_dict(attack, index) for index, attack in enumerate(self.attacks)
+            ],
+            "attribution_limits": list(self.attribution_limits),
+        }
+
+
+def observation_from_voicing(
+    reading: DominantVoicingReading,
+    window: tuple[int, int],
+    *,
+    attacks: Iterable[Attack] = (),
+) -> TensionObservation:
+    """Construit l'observation d'une lecture verticale DOM7 sur ``window``.
+
+    Les porteurs reprennent les ``VoicingTone`` altérés de la lecture
+    (touches citées, hypothèses, conflits). ``attacks`` optionnel fournit la
+    partition d'attaques de la fenêtre : sans elle, aucun endpoint
+    individuel ne sera affirmé pour ces porteurs (``carrier_attacks`` vide).
+    """
+    win = (int(window[0]), int(window[1]))
+    partition = tuple(
+        a for a in _sorted_attacks(attacks) if _onset_in_window(a.onset, win)
+    )
+    carriers = tuple(
+        TensionCarrier(
+            relative_pc=tone.relative_pc,
+            carrier_keys=tone.carrier_keys,
+            carrier_attacks=tuple(
+                a for a in partition if a.key in tone.carrier_keys
+            ),
+            labels=tone.labels,
+            spelling_hypotheses=tone.spelling_hypotheses,
+            description=tone.description,
+        )
+        for tone in reading.tensions
+    )
+    return TensionObservation(
+        window=win,
+        root=reading.root,
+        quality=Quality.DOM7,
+        tensions=carriers,
+        source_kind="vertical",
+        attacks=partition,
+    )
+
+
+def observation_from_lecture(
+    lecture: Lecture,
+    *,
+    window: tuple[int, int] | None = None,
+    attacks: Iterable[Attack] = (),
+) -> TensionObservation:
+    """Construit l'observation d'une ``Lecture`` quelconque sur sa fenêtre.
+
+    La fenêtre par défaut est celle de la sonorité de la lecture
+    ``[onset, onset + span)``. Une lecture DOM7 contribue ses tensions
+    altérées constitutives ; toute autre qualité (arrivée Fmaj7, Cmaj7...)
+    contribue une observation sans tension — racine et qualité conservées.
+    """
+    sonority = lecture.sonority
+    win = (
+        (int(sonority.onset), int(sonority.onset) + int(sonority.span))
+        if window is None
+        else (int(window[0]), int(window[1]))
+    )
+    partition = tuple(
+        a for a in _sorted_attacks(attacks) if _onset_in_window(a.onset, win)
+    )
+    carriers: tuple[TensionCarrier, ...] = ()
+    if lecture.quality is Quality.DOM7:
+        reading = reading_from_lecture(lecture)
+        if reading is not None:
+            carriers = tuple(
+                TensionCarrier(
+                    relative_pc=tone.relative_pc,
+                    carrier_keys=tone.carrier_keys,
+                    carrier_attacks=tuple(
+                        a for a in partition if a.key in tone.carrier_keys
+                    ),
+                    labels=tone.labels,
+                    spelling_hypotheses=tone.spelling_hypotheses,
+                    description=tone.description,
+                )
+                for tone in reading.tensions
+            )
+    return TensionObservation(
+        window=win,
+        root=lecture.root,
+        quality=lecture.quality,
+        tensions=carriers,
+        source_kind="lecture",
+        attacks=partition,
+    )
+
+
+def _carrier_from_melodic_tension(tension: MelodicTension) -> TensionCarrier:
+    return TensionCarrier(
+        relative_pc=tension.relative_pc,
+        carrier_keys=(tension.carrier.key,),
+        carrier_attacks=(tension.carrier,),
+        labels=tension.labels,
+        spelling_hypotheses=tension.spelling_hypotheses,
+        description=tension.description,
+        melodic_transition_status=tension.transition_status,
+        melodic_next_attack=tension.transition.next_attack
+        if tension.transition is not None
+        else None,
+    )
+
+
+def observation_from_melodic_tension(
+    tension: MelodicTension,
+    *,
+    line_attacks: Iterable[Attack] = (),
+    window: tuple[int, int] | None = None,
+) -> TensionObservation:
+    """Construit l'observation d'une tension mélodique, fenêtre du fond ou imposée.
+
+    ``line_attacks`` fournit la ligne complète : seuls les contrôles
+    singleton de partition y sont calculés ; la transition mélodique
+    (``transition``/``transition_status`` du reading source) est conservée
+    telle quelle dans le porteur. Par défaut la fenêtre est celle du fond
+    stable du reading ; ``window=`` permet de séquencer temporellement les
+    porteurs d'un même fond (par exemple la fenêtre de l'attaque porteuse).
+    """
+    win = (
+        (int(tension.window[0]), int(tension.window[1]))
+        if window is None
+        else (int(window[0]), int(window[1]))
+    )
+    partition = tuple(
+        a for a in _sorted_attacks(line_attacks) if _onset_in_window(a.onset, win)
+    )
+    return TensionObservation(
+        window=win,
+        root=tension.background.root,
+        quality=Quality.DOM7,
+        tensions=(_carrier_from_melodic_tension(tension),),
+        source_kind="melodic",
+        attacks=partition,
+    )
+
+
+def observations_from_melodic_reading(
+    reading: MelodicDominantReading,
+) -> tuple[TensionObservation, ...]:
+    """Observation unique d'un reading mélodique : sa fenêtre de fond stable.
+
+    Toutes les tensions mélodiques distinctes du fond y sont conservées
+    comme porteurs séparés — chacune avec son attaque porteuse, ses
+    hypothèses et son endpoint résolu — sans dupliquer la fenêtre du fond.
+    Les candidats ``already_in_background`` ne deviennent pas des tensions :
+    ce sont des classes déjà dans le fond. Sans tension distincte, aucune
+    observation n'est produite. Pour séquencer les porteurs dans le temps,
+    utiliser ``observation_from_melodic_tension(..., window=...)``.
+    """
+    if not reading.tensions:
+        return ()
+    win = (int(reading.window[0]), int(reading.window[1]))
+    partition = tuple(
+        a for a in _sorted_attacks(reading.line) if _onset_in_window(a.onset, win)
+    )
+    return (
+        TensionObservation(
+            window=win,
+            root=reading.background.root,
+            quality=Quality.DOM7,
+            tensions=tuple(
+                _carrier_from_melodic_tension(tension) for tension in reading.tensions
+            ),
+            source_kind="melodic",
+            attacks=partition,
+        ),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class TrajectoryEndpoint:
+    """Endpoint individuel résolu d'un porteur, ou ``null`` motivé."""
+
+    status: TrajectoryEndpointStatus
+    attack: Attack | None = None
+    layer: str | None = None
+    movement_semitones: int | None = None
+    source_partition_size: int | None = None
+    following_partition_size: int | None = None
+    reason: str = ""
+
+    @property
+    def affirmed(self) -> bool:
+        return self.status is TrajectoryEndpointStatus.AFFIRMED
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "status": self.status.value,
+            "affirmed": self.affirmed,
+            "endpoint": (
+                {
+                    "key": self.attack.key,
+                    "pitch_class": pc(self.attack.key),
+                    "onset": self.attack.onset,
+                    "duration": self.attack.duration,
+                    "offset": self.attack.offset,
+                    "layer": self.attack.layer,
+                }
+                if self.attack is not None
+                else None
+            ),
+            "layer": self.layer,
+            "movement_semitones": self.movement_semitones,
+            "source_partition_size": self.source_partition_size,
+            "following_partition_size": self.following_partition_size,
+            "reason": self.reason,
+        }
+
+
+def _partition_size(
+    attacks: tuple[Attack, ...], layer: str, onset: int
+) -> int | None:
+    if not attacks:
+        return None
+    return sum(1 for a in attacks if a.layer == layer and a.onset == onset)
+
+
+def _resolve_endpoint(
+    carrier: TensionCarrier,
+    observation: TensionObservation,
+    following: TensionObservation | None,
+) -> TrajectoryEndpoint:
+    """Résout l'endpoint d'un porteur selon les règles du chantier.
+
+    Porteur mélodique : la transition observée du reading source fait foi,
+    sauf si les tailles de partition de la ligne fournie montrent une
+    partition non singleton à l'onset du porteur ou de la suivante.
+    Porteur vertical/générique : endpoint affirmé seulement si exactement
+    une attaque porte la classe dans sa couche à son onset et exactement
+    une attaque de la même couche occupe l'onset cible dans l'observation
+    suivante du même segment. Sans attaques fournies : jamais affirmé.
+    """
+    if carrier.is_melodic_carrier:
+        attack_carrier = carrier.carrier_attacks[0] if carrier.carrier_attacks else None
+        layer = (
+            attack_carrier.layer
+            if attack_carrier is not None
+            else (carrier.melodic_next_attack.layer if carrier.melodic_next_attack else None)
+        )
+        src_size = (
+            _partition_size(observation.attacks, layer, attack_carrier.onset)
+            if attack_carrier is not None and layer is not None
+            else None
+        )
+        fol_size = (
+            _partition_size(observation.attacks, layer, carrier.melodic_next_attack.onset)
+            if carrier.melodic_next_attack is not None and layer is not None
+            else None
+        )
+        if (
+            carrier.melodic_transition_status is MelodicTransitionStatus.OBSERVED
+            and carrier.melodic_next_attack is not None
+            and attack_carrier is not None
+        ):
+            if (src_size is not None and src_size != 1) or (
+                fol_size is not None and fol_size != 1
+            ):
+                return TrajectoryEndpoint(
+                    status=TrajectoryEndpointStatus.NULL_POLYPHONIC_PARTITION,
+                    layer=layer,
+                    source_partition_size=src_size,
+                    following_partition_size=fol_size,
+                    reason=(
+                        "transition mélodique observée mais partition non singleton "
+                        "dans la même ligne : endpoint individuel null"
+                    ),
+                )
+            return TrajectoryEndpoint(
+                status=TrajectoryEndpointStatus.AFFIRMED,
+                attack=carrier.melodic_next_attack,
+                layer=layer,
+                movement_semitones=carrier.melodic_next_attack.key - attack_carrier.key,
+                source_partition_size=src_size,
+                following_partition_size=fol_size,
+                reason=(
+                    "transition mélodique observée dans la même ligne et la même "
+                    "fenêtre"
+                    + (
+                        " (partition singleton vérifiée)"
+                        if src_size is not None
+                        else " (tailles de partition non fournies)"
+                    )
+                ),
+            )
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_MELODIC_TRANSITION,
+            layer=layer,
+            source_partition_size=src_size,
+            following_partition_size=fol_size,
+            reason=(
+                f"transition mélodique {carrier.melodic_transition_status.value} : "
+                "endpoint null, aucune note plus lointaine substituée"
+            ),
+        )
+
+    if not carrier.carrier_attacks:
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_NO_INDIVIDUAL_LINE,
+            reason=(
+                "aucune attaque individuelle de lignée fournie pour ce porteur : "
+                "endpoint null"
+            ),
+        )
+
+    carrier_attack = carrier.carrier_attacks[0]
+    layer = carrier_attack.layer
+    src_size = _partition_size(observation.attacks, layer, carrier_attack.onset)
+    if len(carrier.carrier_attacks) != 1:
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_POLYPHONIC_PARTITION,
+            layer=layer,
+            source_partition_size=src_size,
+            following_partition_size=None,
+            reason=(
+                "plusieurs attaques portent cette classe : pas de porteur "
+                "individuel singleton, endpoint null"
+            ),
+        )
+    if src_size is not None and src_size != 1:
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_POLYPHONIC_PARTITION,
+            layer=layer,
+            source_partition_size=src_size,
+            following_partition_size=None,
+            reason=(
+                "partition polyphonique à l'onset du porteur dans sa couche : "
+                "endpoint individuel null"
+            ),
+        )
+    if following is None:
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_NO_FOLLOWING_PARTITION,
+            layer=layer,
+            source_partition_size=src_size,
+            reason=(
+                "pas d'observation suivante dans le segment : endpoint null"
+            ),
+        )
+    same_layer = sorted(
+        (a for a in following.attacks if a.layer == layer and a.onset >= carrier_attack.onset),
+        key=lambda a: (a.onset, a.key),
+    )
+    if not same_layer:
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_NO_FOLLOWING_SAME_LINE,
+            layer=layer,
+            source_partition_size=src_size,
+            following_partition_size=0 if following.attacks else None,
+            reason="aucune attaque de la même couche dans l'observation suivante : endpoint null",
+        )
+    target = same_layer[0]
+    fol_size = _partition_size(following.attacks, layer, target.onset)
+    if fol_size is not None and fol_size != 1:
+        return TrajectoryEndpoint(
+            status=TrajectoryEndpointStatus.NULL_POLYPHONIC_PARTITION,
+            layer=layer,
+            source_partition_size=src_size,
+            following_partition_size=fol_size,
+            reason=(
+                "partition polyphonique à l'onset cible dans la même couche : "
+                "endpoint individuel null"
+            ),
+        )
+    return TrajectoryEndpoint(
+        status=TrajectoryEndpointStatus.AFFIRMED,
+        attack=target,
+        layer=layer,
+        movement_semitones=target.key - carrier_attack.key,
+        source_partition_size=src_size,
+        following_partition_size=fol_size,
+        reason="partition singleton dans la même couche à l'onset du porteur et à l'onset cible",
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class TrajectoryTension:
+    """Porteur d'observation enrichi de son endpoint résolu."""
+
+    carrier: TensionCarrier
+    endpoint: TrajectoryEndpoint
+
+    def to_dict(self) -> dict[str, object]:
+        return {**self.carrier.to_dict(), "endpoint": self.endpoint.to_dict()}
+
+
+@dataclass(frozen=True, slots=True)
+class TrajectoryObservation:
+    """Observation sérialisée d'une trajectoire, endpoint résolu par tension."""
+
+    index: int
+    observation: TensionObservation
+    tensions: tuple[TrajectoryTension, ...] = ()
+
+    @property
+    def window(self) -> tuple[int, int]:
+        return self.observation.window
+
+    @property
+    def duration_ticks(self) -> int:
+        return self.observation.duration_ticks
+
+    @property
+    def root(self) -> int:
+        return self.observation.root
+
+    @property
+    def quality(self) -> Quality:
+        return self.observation.quality
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "index": self.index,
+            "window": _window_dict(self.window),
+            "duration_ticks": self.duration_ticks,
+            "root": self.root,
+            "quality": self.quality.value,
+            "source_kind": self.observation.source_kind,
+            "expected_root": self.observation.expected_root,
+            "tritone_substitute_root": self.observation.tritone_substitute_root,
+            "relative_tensions": list(self.observation.relative_tensions),
+            "tensions": [t.to_dict() for t in self.tensions],
+            "attacks": [
+                _attack_dict(attack, attack_index)
+                for attack_index, attack in enumerate(self.observation.attacks)
+            ],
+            "attribution_limits": list(self.observation.attribution_limits),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class TrajectoryLeg:
+    """Jambe entre deux observations consécutives du même segment."""
+
+    from_index: int
+    to_index: int
+    from_window: tuple[int, int]
+    to_window: tuple[int, int]
+    root_from: int
+    root_to: int
+    expected_root: int
+    tritone_substitute_root: int
+    movement_kind: TrajectoryMovementKind
+    arrival_timing: TrajectoryArrivalTiming
+    deferred_expected_from_indices: tuple[int, ...] = ()
+    deferred_tritone_substitute_from_indices: tuple[int, ...] = ()
+    gap_ticks: int = 0
+    onset_gap_ticks: int = 0
+    tensions_from_relative: tuple[int, ...] = ()
+    tensions_to_relative: tuple[int, ...] = ()
+
+    @property
+    def is_persistence(self) -> bool:
+        return self.movement_kind is TrajectoryMovementKind.PERSISTENCE
+
+    @property
+    def is_arrival(self) -> bool:
+        return self.movement_kind in (
+            TrajectoryMovementKind.DESCENDING_FIFTH_ARRIVAL,
+            TrajectoryMovementKind.TRITONE_SUBSTITUTE_OF_EXPECTED,
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "from_index": self.from_index,
+            "to_index": self.to_index,
+            "from_window": _window_dict(self.from_window),
+            "to_window": _window_dict(self.to_window),
+            "root_from": self.root_from,
+            "root_to": self.root_to,
+            "expected_root": self.expected_root,
+            "tritone_substitute_root": self.tritone_substitute_root,
+            "root_movement_semitones_mod12": (self.root_to - self.root_from) % 12,
+            "movement_kind": self.movement_kind.value,
+            "is_persistence": self.is_persistence,
+            "is_arrival": self.is_arrival,
+            "arrival_timing": self.arrival_timing.value,
+            "deferred_expected_from_indices": list(self.deferred_expected_from_indices),
+            "deferred_tritone_substitute_from_indices": list(
+                self.deferred_tritone_substitute_from_indices
+            ),
+            "gap_ticks": self.gap_ticks,
+            "onset_gap_ticks": self.onset_gap_ticks,
+            "tensions_from_relative": list(self.tensions_from_relative),
+            "tensions_to_relative": list(self.tensions_to_relative),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class TrajectoryBreak:
+    """Rupture d'horizon entre deux observations non reliées."""
+
+    from_index: int
+    to_index: int
+    from_window: tuple[int, int]
+    to_window: tuple[int, int]
+    root_from: int
+    root_to: int
+    gap_ticks: int
+    horizon_ticks: int
+    reason: str = "horizon_exceeded"
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "from_index": self.from_index,
+            "to_index": self.to_index,
+            "from_window": _window_dict(self.from_window),
+            "to_window": _window_dict(self.to_window),
+            "root_from": self.root_from,
+            "root_to": self.root_to,
+            "gap_ticks": self.gap_ticks,
+            "horizon_ticks": self.horizon_ticks,
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DominantTensionTrajectory:
+    """Segment borné d'une suite d'observations reliées par ses jambes."""
+
+    segment_index: int
+    observations: tuple[TrajectoryObservation, ...]
+    legs: tuple[TrajectoryLeg, ...] = ()
+
+    @property
+    def observation_indices(self) -> tuple[int, ...]:
+        return tuple(o.index for o in self.observations)
+
+    @property
+    def roots(self) -> tuple[int, ...]:
+        return tuple(o.root for o in self.observations)
+
+    @property
+    def has_persistence(self) -> bool:
+        return any(leg.is_persistence for leg in self.legs)
+
+    @property
+    def start_window(self) -> tuple[int, int] | None:
+        return self.observations[0].window if self.observations else None
+
+    @property
+    def end_window(self) -> tuple[int, int] | None:
+        return self.observations[-1].window if self.observations else None
+
+    @property
+    def duration_ticks(self) -> int:
+        if not self.observations:
+            return 0
+        return self.observations[-1].window[1] - self.observations[0].window[0]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "segment_index": self.segment_index,
+            "observation_indices": list(self.observation_indices),
+            "observation_count": len(self.observations),
+            "leg_count": len(self.legs),
+            "start_window": (
+                _window_dict(self.start_window) if self.start_window else None
+            ),
+            "end_window": _window_dict(self.end_window) if self.end_window else None,
+            "duration_ticks": self.duration_ticks,
+            "roots": list(self.roots),
+            "has_persistence": self.has_persistence,
+            "movement_kinds": [leg.movement_kind.value for leg in self.legs],
+            "observations": [o.to_dict() for o in self.observations],
+            "legs": [leg.to_dict() for leg in self.legs],
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class TensionTrajectoryReport:
+    """Trajectoires complètes d'une suite ordonnée, ruptures explicites."""
+
+    horizon_ticks: int | None
+    observations: tuple[TrajectoryObservation, ...]
+    trajectories: tuple[DominantTensionTrajectory, ...]
+    legs: tuple[TrajectoryLeg, ...] = ()
+    breaks: tuple[TrajectoryBreak, ...] = ()
+    limitations: tuple[str, ...] = _TRAJECTORY_LIMITATIONS
+
+    @property
+    def trajectory_count(self) -> int:
+        return len(self.trajectories)
+
+    @property
+    def break_count(self) -> int:
+        return len(self.breaks)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "horizon_ticks": self.horizon_ticks,
+            "observation_count": len(self.observations),
+            "trajectory_count": self.trajectory_count,
+            "leg_count": len(self.legs),
+            "break_count": self.break_count,
+            "observations": [o.to_dict() for o in self.observations],
+            "trajectories": [t.to_dict() for t in self.trajectories],
+            "legs": [leg.to_dict() for leg in self.legs],
+            "breaks": [b.to_dict() for b in self.breaks],
+            "limitations": list(self.limitations),
+        }
+
+
+def trajectory_report(
+    observations: Iterable[TensionObservation],
+    *,
+    max_gap_ticks: int | None = None,
+) -> TensionTrajectoryReport:
+    """Relie une suite ordonnée d'observations en trajectoires bornées.
+
+    L'ordre fourni est conservé tel quel (les débuts de fenêtre doivent être
+    non décroissants). ``max_gap_ticks`` est l'horizon fourni : un écart
+    ``début_suivant - fin_précédent`` supérieur à l'horizon interrompt la
+    trajectoire — les observations passent dans des segments distincts et la
+    rupture est listée dans ``breaks``, sans jambe créée. Sans horizon
+    (``None``), aucune rupture n'est prononcée pour cause d'écart.
+
+    Chaque jambe classe la racine suivante par rapport à la racine attendue
+    ``root + 5`` de la racine précédente (voir ``TrajectoryMovementKind``) ;
+    ``arrival_timing`` distingue l'arrivée immédiate de l'arrivée différée
+    depuis une observation antérieure du segment. Les endpoints sont
+    résolus par porteur selon ``_resolve_endpoint``. Aucun scalaire de
+    tension perçue ni verdict fonctionnel global n'est produit.
+    """
+    if max_gap_ticks is not None and max_gap_ticks < 0:
+        raise ValueError(f"horizon invalide (négatif) : {max_gap_ticks}")
+    suite = tuple(observations)
+    if not suite:
+        raise ValueError("suite d'observations vide : aucune trajectoire possible")
+    for previous, current in itertools.pairwise(suite):
+        if current.window[0] < previous.window[0]:
+            raise ValueError(
+                "observations non ordonnées : les débuts de fenêtre doivent "
+                f"être non décroissants ({previous.window} puis {current.window})"
+            )
+
+    groups: list[tuple[int, ...]] = []
+    current_group: list[int] = [0]
+    breaks: list[TrajectoryBreak] = []
+    for index in range(1, len(suite)):
+        gap = suite[index].window[0] - suite[index - 1].window[1]
+        if max_gap_ticks is not None and gap > max_gap_ticks:
+            breaks.append(
+                TrajectoryBreak(
+                    from_index=index - 1,
+                    to_index=index,
+                    from_window=suite[index - 1].window,
+                    to_window=suite[index].window,
+                    root_from=suite[index - 1].root,
+                    root_to=suite[index].root,
+                    gap_ticks=gap,
+                    horizon_ticks=max_gap_ticks,
+                )
+            )
+            groups.append(tuple(current_group))
+            current_group = [index]
+        else:
+            current_group.append(index)
+    groups.append(tuple(current_group))
+
+    resolved_by_index: dict[int, TrajectoryObservation] = {}
+    segments: list[DominantTensionTrajectory] = []
+    all_legs: list[TrajectoryLeg] = []
+    for segment_index, group in enumerate(groups):
+        resolved: list[TrajectoryObservation] = []
+        for position, global_index in enumerate(group):
+            observation = suite[global_index]
+            following = (
+                suite[group[position + 1]] if position + 1 < len(group) else None
+            )
+            tensions = tuple(
+                TrajectoryTension(
+                    carrier=carrier,
+                    endpoint=_resolve_endpoint(carrier, observation, following),
+                )
+                for carrier in observation.tensions
+            )
+            trajectory_observation = TrajectoryObservation(
+                index=global_index, observation=observation, tensions=tensions
+            )
+            resolved.append(trajectory_observation)
+            resolved_by_index[global_index] = trajectory_observation
+
+        legs: list[TrajectoryLeg] = []
+        for position in range(1, len(group)):
+            previous_index = group[position - 1]
+            current_index = group[position]
+            previous = suite[previous_index]
+            current = suite[current_index]
+            expected = previous.expected_root
+            substitute = previous.tritone_substitute_root
+            persistence = (
+                current.root == previous.root
+                and bool(previous.relative_tensions)
+                and tuple(sorted(previous.relative_tensions))
+                == tuple(sorted(current.relative_tensions))
+            )
+            if persistence:
+                movement = TrajectoryMovementKind.PERSISTENCE
+            elif current.root == previous.root:
+                movement = TrajectoryMovementKind.SAME_ROOT
+            elif current.root == expected:
+                movement = TrajectoryMovementKind.DESCENDING_FIFTH_ARRIVAL
+            elif current.root == substitute:
+                movement = TrajectoryMovementKind.TRITONE_SUBSTITUTE_OF_EXPECTED
+            else:
+                movement = TrajectoryMovementKind.UNDETERMINED
+            earlier = group[: position - 1]
+            deferred_expected = tuple(
+                j for j in earlier if suite[j].expected_root == current.root
+            )
+            deferred_substitute = tuple(
+                j for j in earlier if suite[j].tritone_substitute_root == current.root
+            )
+            if movement in (
+                TrajectoryMovementKind.DESCENDING_FIFTH_ARRIVAL,
+                TrajectoryMovementKind.TRITONE_SUBSTITUTE_OF_EXPECTED,
+            ):
+                timing = TrajectoryArrivalTiming.IMMEDIATE
+            elif deferred_expected or deferred_substitute:
+                timing = TrajectoryArrivalTiming.DEFERRED
+            else:
+                timing = TrajectoryArrivalTiming.NOT_AN_ARRIVAL
+            legs.append(
+                TrajectoryLeg(
+                    from_index=previous_index,
+                    to_index=current_index,
+                    from_window=previous.window,
+                    to_window=current.window,
+                    root_from=previous.root,
+                    root_to=current.root,
+                    expected_root=expected,
+                    tritone_substitute_root=substitute,
+                    movement_kind=movement,
+                    arrival_timing=timing,
+                    deferred_expected_from_indices=deferred_expected,
+                    deferred_tritone_substitute_from_indices=deferred_substitute,
+                    gap_ticks=current.window[0] - previous.window[1],
+                    onset_gap_ticks=current.window[0] - previous.window[0],
+                    tensions_from_relative=previous.relative_tensions,
+                    tensions_to_relative=current.relative_tensions,
+                )
+            )
+        all_legs.extend(legs)
+        segments.append(
+            DominantTensionTrajectory(
+                segment_index=segment_index,
+                observations=tuple(resolved),
+                legs=tuple(legs),
+            )
+        )
+
+    return TensionTrajectoryReport(
+        horizon_ticks=max_gap_ticks,
+        observations=tuple(resolved_by_index[i] for i in range(len(suite))),
+        trajectories=tuple(segments),
+        legs=tuple(all_legs),
+        breaks=tuple(breaks),
+    )
+
+
+def _trajectory_example_cases() -> list[dict[str, object]]:
+    """Cas de trajectoires bornés : chaîne synthétique et fenêtres transcrites.
+
+    - ``synthetic_g7b9_c7sharp11_fmaj7`` : G7♭9 (touches
+      55, 59, 62, 65, 68) puis C7♯11 sans quinte (48, 52, 58, 66) puis
+      Fmaj7 construit — tensions séparées par fenêtre (rel1 puis rel6),
+      deux arrivées en quinte descendante (G→C, C→F) ;
+    - ``persistence_g7b9_constructed`` : le même G7♭9 à deux fenêtres
+      consécutives — persistance, deux observations distinctes conservées ;
+    - ``hr114_transcribed_melodic`` : fenêtre transcrite de HR-114 (fond
+      A7 3840–5664, ligne ``track:0:channel:2``, ♭9 mélodique 70@4320) —
+      trajectoire à observation unique (les deux porteurs mélodiques du
+      fond conservés séparément), endpoint affirmé pour la ♭9 (suivante
+      69@4800, −1 demi-ton) et null motivé pour le second porteur sans
+      suivante dans la fenêtre ;
+    - ``hr213_transcribed_polyphonic`` : fenêtre transcrite de HR-213
+      (7680, touches 37/61/65/67/71 dans la partition polyphonique
+      ``track:0:channel:0``, racine D♭ candidate, rel6) puis arrivée Cmaj7
+      à 9600 (racine transposée telle quelle, sans touches inventées) —
+      endpoint null pour partition polyphonique, jambe en substitut
+      tritonique de la racine attendue ;
+    - ``horizon_break_constructed`` : écart de 4040 ticks pour un horizon
+      de 960 — rupture explicite, aucune jambe reliant les observations ;
+    - ``deferred_arrival_constructed`` : G7♭9 puis D7 puis Cmaj7 construits —
+      la seconde jambe est indéterminée face à sa précédente mais différée
+      depuis la première observation (attendue do).
+    """
+
+    def _voicing_obs(
+        keys: tuple[int, ...], root: int, window: tuple[int, int]
+    ) -> TensionObservation:
+        reading = readings_from_sonority(
+            Sonority.from_keys(keys, onset=window[0], span=window[1] - window[0]),
+            root=root,
+        ).readings[0]
+        return observation_from_voicing(reading, window)
+
+    def _lecture_obs(
+        keys: tuple[int, ...],
+        root: int,
+        quality: Quality,
+        window: tuple[int, int],
+    ) -> TensionObservation:
+        return observation_from_lecture(
+            lire(
+                Sonority.from_keys(
+                    keys, onset=window[0], span=window[1] - window[0]
+                ),
+                root=root,
+                quality=quality,
+            ),
+            window=window,
+        )
+
+    g7b9_keys = (55, 59, 62, 65, 68)
+    chain = trajectory_report(
+        (
+            _voicing_obs(g7b9_keys, 7, (0, 960)),
+            _voicing_obs((48, 52, 58, 66), 0, (960, 1920)),
+            _lecture_obs((53, 57, 60, 64), 5, Quality.MAJ7, (1920, 2880)),
+        ),
+        max_gap_ticks=960,
+    )
+    persistence = trajectory_report(
+        (
+            _voicing_obs(g7b9_keys, 7, (0, 960)),
+            _voicing_obs(g7b9_keys, 7, (960, 1920)),
+        ),
+        max_gap_ticks=960,
+    )
+
+    hr114_background = lire(
+        Sonority.from_keys((45, 57, 61, 64, 67), onset=3840, span=1824),
+        root=9,
+        quality=Quality.DOM7,
+    )
+    layer114 = "track:0:channel:2"
+    hr114 = trajectory_report(
+        observations_from_melodic_reading(
+            melodic_reading(
+                hr114_background,
+                (
+                    Attack(69, 3840, 413, layer=layer114),
+                    Attack(70, 4320, 413, layer=layer114),
+                    Attack(69, 4800, 413, layer=layer114),
+                    Attack(65, 5280, 413, layer=layer114),
+                ),
+            )
+        )
+    )
+
+    layer213 = "track:0:channel:0"
+    keys213 = (37, 61, 65, 67, 71)
+    hr213_reading = readings_from_sonority(
+        Sonority.from_keys(keys213, onset=7680, span=1920), root=1
+    ).readings[0]
+    hr213 = trajectory_report(
+        (
+            observation_from_voicing(
+                hr213_reading,
+                (7680, 9600),
+                attacks=tuple(
+                    Attack(key, 7680, 1920, layer=layer213) for key in keys213
+                ),
+            ),
+            TensionObservation(
+                window=(9600, 11424),
+                root=0,
+                quality=Quality.MAJ7,
+                source_kind="lecture",
+            ),
+        ),
+        max_gap_ticks=1920,
+    )
+
+    horizon_break = trajectory_report(
+        (
+            _voicing_obs(g7b9_keys, 7, (0, 960)),
+            _voicing_obs((48, 52, 58, 66), 0, (5000, 5960)),
+        ),
+        max_gap_ticks=960,
+    )
+    deferred = trajectory_report(
+        (
+            _voicing_obs(g7b9_keys, 7, (0, 960)),
+            _lecture_obs((50, 54, 57, 60), 2, Quality.DOM7, (960, 1920)),
+            TensionObservation(
+                window=(1920, 2880),
+                root=0,
+                quality=Quality.MAJ7,
+                source_kind="lecture",
+            ),
+        ),
+        max_gap_ticks=960,
+    )
+
+    cases = (
+        ("synthetic_g7b9_c7sharp11_fmaj7", chain),
+        ("persistence_g7b9_constructed", persistence),
+        ("hr114_transcribed_melodic", hr114),
+        ("hr213_transcribed_polyphonic", hr213),
+        ("horizon_break_constructed", horizon_break),
+        ("deferred_arrival_constructed", deferred),
+    )
+    return [
+        {"name": name, "report": report.to_dict()} for name, report in cases
+    ]
+
+
 def _voicing_example_cases() -> list[dict[str, object]]:
     """Cas verticaux de démonstration, touches porteuses à l'appui.
 
@@ -1453,7 +2681,11 @@ def example_report() -> dict[str, object]:
     touches MIDI porteuses citées, candidats compatibles conservés, et les
     cas mélodiques ``melodic_cases`` (voir ``_melodic_example_cases``) :
     tensions portées par une ligne sur fond DOM7 stable explicite, avec
-    leur transition réelle ou ``None`` motivée.
+    leur transition réelle ou ``None`` motivée, et les trajectoires
+    ``trajectory_cases`` (voir ``_trajectory_example_cases``) : suite
+    ordonnée d'observations reliée en segments bornés, jambes classées
+    face à la racine attendue ``root + 5``, ruptures d'horizon explicites
+    et endpoints seulement pour partitions singleton.
     """
     cases = [
         ("flat_ninth", 0, (0, 1)),
@@ -1470,6 +2702,7 @@ def example_report() -> dict[str, object]:
         "unknown_description": alteration_description(0, 2, (0, 2)).to_dict(),
         "voicing_cases": _voicing_example_cases(),
         "melodic_cases": _melodic_example_cases(),
+        "trajectory_cases": _trajectory_example_cases(),
         "proposal_cases": _proposal_example_cases(),
     }
 
@@ -1494,6 +2727,7 @@ __all__ = [
     "AlterationStatus",
     "AlteredCollectionReport",
     "AlteredDominantProposal",
+    "DominantTensionTrajectory",
     "DominantVoicingReading",
     "DominantVoicingReport",
     "MelodicBackground",
@@ -1503,6 +2737,17 @@ __all__ = [
     "MelodicTransition",
     "MelodicTransitionStatus",
     "ProposalStatus",
+    "TensionCarrier",
+    "TensionObservation",
+    "TensionTrajectoryReport",
+    "TrajectoryArrivalTiming",
+    "TrajectoryBreak",
+    "TrajectoryEndpoint",
+    "TrajectoryEndpointStatus",
+    "TrajectoryLeg",
+    "TrajectoryMovementKind",
+    "TrajectoryObservation",
+    "TrajectoryTension",
     "VoicingTone",
     "VoicingToneKind",
     "alteration_description",
@@ -1510,9 +2755,14 @@ __all__ = [
     "example_report",
     "melodic_reading",
     "melodic_tensions",
+    "observation_from_lecture",
+    "observation_from_melodic_tension",
+    "observation_from_voicing",
+    "observations_from_melodic_reading",
     "propose_altered_dominant",
     "reading_from_lecture",
     "readings_from_lectures",
     "readings_from_sonority",
+    "trajectory_report",
     "voicing_report",
 ]
