@@ -5,9 +5,16 @@ Pour une septième de dominante, elles forment un triton ; c'est ce couple qui
 porte la tension et dont la résolution définit la destination. Le même tritone
 soutient la substitution tritonique (V7 et subV7 partagent les mêmes guides).
 
-Le module est pur : il travaille sur des classes de hauteur et les qualités
-déjà présentes dans `anamu.harmony.chords`. Aucune décision de graphie ni de
-contexte tonal n'est tranchée ici ; les ambiguïtés sont exposées.
+Le module est pur : il travaille d'abord sur des classes de hauteur et les
+qualités déjà présentes dans `anamu.harmony.chords`. La couche orthographique
+(`spell_*`) attache ensuite à chaque guide sa lettre et son altération
+**uniquement** quand une tonalité (`Key`) est fournie : elle réutilise
+`letter`/`spelling`/`degree_pc` de `pitch`, détermine la racine de V7/subV7 par
+sa fonction dans la tonalité, et laisse la graphie inconnue (`None`) sans
+contexte tonal plutôt que de deviner une préférence dièse/bémol. L'équivalence
+enharmique entre guides de même classe mais de graphies différentes (B, tierce
+de G7, et Cb, septième de Db7, classe 11) est exposée explicitement, jamais
+fusionnée.
 
 Lecture inverse — `read_guide_tones` : depuis un ensemble de classes observé
 sans fondamentale déclarée, toutes les lectures tierce/septième compatibles
@@ -23,7 +30,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from anamu.harmony.chords import AUG_SIXTHS, INTERVALS, SEVENTHS, Quality, is_seventh
-from anamu.harmony.pitch import pc
+from anamu.harmony.pitch import LETTER_PC, LETTERS, Key, accidental, pc
 
 __all__ = [
     "GuideTones",
@@ -34,6 +41,18 @@ __all__ = [
     "GuideResolution",
     "TritoneSubstitution",
     "EnumeratedGuideResolution",
+    "SpelledGuideTone",
+    "SpelledGuideTones",
+    "SpellingStatus",
+    "EnharmonicGuidePair",
+    "GuideSpellingComparison",
+    "SpelledTritoneSubstitution",
+    "SpelledGuideMotion",
+    "SpelledGuideResolution",
+    "spell_guide_tones",
+    "compare_guide_spellings",
+    "spell_tritone_substitution",
+    "spell_guide_resolution",
     "guide_tones",
     "read_guide_tones",
     "has_guide_tritone",
@@ -398,7 +417,13 @@ def read_guide_tones(
 
 @dataclass(frozen=True, slots=True)
 class GuideResolution:
-    """Résolution des deux guides vers une cible (fondamentale + qualité)."""
+    """Résolution des guides vers une cible (fondamentale + qualité).
+
+    Conduite canonique historique : tierce source -> fondamentale cible,
+    septième source -> tierce cible. `spell_guide_resolution` peut retenir,
+    à moindre mouvement strict, l'assignation croisée pour les mouvements
+    orthographiés ; cette classe conserve la forme canonique.
+    """
 
     source: GuideTones
     target_root_pc: int
@@ -547,8 +572,9 @@ def _target_chord_tones(
 class EnumeratedGuideResolution:
     """Une assignation candidate tierce/septième -> tons de la cible.
 
-    `resolution` porte la conduite classée (`third_to`, `seventh_to`,
-    `motion`) ; `rank` ordonne les candidates (0 = la plus saillante) ;
+    `resolution` porte la conduite classée : l'assignation canonique historique
+    de `resolve_guides`, ou l'assignation croisée de moindre mouvement quand
+    elle est strictement plus paresseuse (notée dans `notes`).
     `is_canonical` marque l'assignation historiquement imposée par
     `resolve_guides` (tierce -> fondamentale, septième -> tierce) quand
     elle est présente parmi les candidates. `distinct_target_tones`
@@ -761,8 +787,9 @@ class TritoneSubstitution:
     la tierce de la source devient la septième du substitut et réciproquement,
     de sorte que le couple de guides (les classes de hauteur) est exactement
     partagé. La fondamentale et la quinte sont au contraire différentes.
-    Aucune graphie n'est tranchée ici (tâche spelling séparée) : seules les
-    classes de hauteur, la permutation et le mouvement de basse sont énoncés.
+    Aucune graphie n'est tranchée ici : les classes de hauteur, la permutation
+    et le mouvement de basse sont énoncés ; l'orthographe est ajoutée
+    séparément par `spell_tritone_substitution` quand une tonalité est fournie.
     """
 
     source_root_pc: int
@@ -896,4 +923,646 @@ def tritone_substitute(
         seventh_becomes_third_pc=source_guides.seventh_pc,
         target_root_pc=target_root,
         bass_step_to_target=-1,
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Graphies : lettre et altération de chaque note-guide, en tonalité donnée
+# --------------------------------------------------------------------------- #
+#
+# En en-tête de la substitution, la troisième écrit `G7` et la septième
+# `Db7` partagent les mêmes classes de hauteur. Les classesules ne
+# distinguent donc pas B (tierce de G7) de Cb (septième de Db7) : les deux
+# valent 11. La couche ci-dessous attache à chaque guide sa lettre et son
+# altération, dérivées du degré du rôle relatif à la racine (tierce = 2
+# lettres au-dessus de la racine, septième = 6 lettres), combinées à la lettre
+# de la tonique fournie. Sans `Key`, la graphie reste `None` — inconnue, jamais
+# devinée par préférence dièse/bémol ni lue dans `pc_name`.
+
+
+class SpellingStatus(str, Enum):
+    """Issu d'une orthographe de guide : connue (tonalité) ou inconnue."""
+
+    SPELLED = "spelled"
+    """Lettre et altération déterminées par la tonalité fournie."""
+
+    UNSPECIFIED = "unspecified"
+    """Aucune tonalité fournie : graphie inconnue, non devinée."""
+
+
+@dataclass(frozen=True, slots=True)
+class SpelledGuideTone:
+    """Un guide orthographié : classe, rôle, lettre et altération.
+
+    `spelling`/`letter`/`alter` valent `None` quand aucune tonalité n'est
+    fournie (`status == UNSPECIFIED`) : la classe de hauteur reste connue, la
+    graphie non. `letter` est la lettre de la graphie (tierce = lettre de la
+    racine + 2, septième = + 6, modulo 7) ; `alter` = écart semitonique
+    entre la classe et la lettre naturelle (-1 = bémol, 0 = naturel,
+    +1 = dièse).
+    """
+
+    role: str
+    pitch_class: int
+    status: SpellingStatus
+    spelling: str | None = None
+    letter: str | None = None
+    alter: int | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "pitch_class", pc(self.pitch_class))
+        if self.status is SpellingStatus.SPELLED and self.spelling is None:
+            raise ValueError("guide orthographié sans graphie")
+
+    @property
+    def spelled(self) -> bool:
+        return self.status is SpellingStatus.SPELLED
+
+    @property
+    def unspecified(self) -> bool:
+        return self.status is SpellingStatus.UNSPECIFIED
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "role": self.role,
+            "pitch_class": self.pitch_class,
+            "status": self.status.value,
+            "spelling": self.spelling,
+            "letter": self.letter,
+            "alter": self.alter,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class SpelledGuideTones:
+    """Couple de guides orthographié dans une tonalité (ou non).
+
+    `root_spelling` est la graphie de la racine dans la même tonalité, quand elle
+    est connue. `key` est la tonalité fournie (`None` = sans contexte, graphies
+    inconnues).
+    """
+
+    guides: GuideTones
+    third: SpelledGuideTone
+    seventh: SpelledGuideTone
+    root_spelling: str | None = None
+    key: Key | None = None
+
+    @property
+    def spelled(self) -> bool:
+        return self.third.spelled and self.seventh.spelled
+
+    @property
+    def spellings(self) -> tuple[str | None, str | None]:
+        return (self.third.spelling, self.seventh.spelling)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "root_pc": self.guides.root_pc,
+            "quality": self.guides.quality.value,
+            "root_spelling": self.root_spelling,
+            "key": self.key.to_dict() if self.key is not None else None,
+            "third": self.third.to_dict(),
+            "seventh": self.seventh.to_dict(),
+        }
+
+
+#: décalage de lettres du rôle relatif à la racine (tierce +2, septième +6)
+_ROLE_LETTER_STEPS: dict[str, int] = {"third": 2, "seventh": 6}
+
+
+def _spelled_guide_tone(
+    key: Key | None, role: str, pitch_class: int, root_letter_idx: int | None
+) -> SpelledGuideTone:
+    """Orthographier un guide. Sans tonalité : `UNSPECIFIED`, graphie `None`."""
+    if key is None or root_letter_idx is None:
+        return SpelledGuideTone(
+            role=role, pitch_class=pc(pitch_class), status=SpellingStatus.UNSPECIFIED
+        )
+    steps = _ROLE_LETTER_STEPS[role]
+    letter = LETTERS[(root_letter_idx + steps) % 7]
+    target = pc(pitch_class)
+    raw = (target - LETTER_PC[letter]) % 12
+    alter = raw - 12 if raw > 6 else raw
+    if not -2 <= alter <= 2:
+        # Hors gabarit d'altération : la graphie n'est pas représentable en
+        # lettre + bb..## dans ce contexte ; on la laisse inconnue plutôt que
+        # de la deviner.
+        return SpelledGuideTone(
+            role=role, pitch_class=target, status=SpellingStatus.UNSPECIFIED
+        )
+    return SpelledGuideTone(
+        role=role,
+        pitch_class=target,
+        status=SpellingStatus.SPELLED,
+        spelling=letter + accidental(alter),
+        letter=letter,
+        alter=alter,
+    )
+
+
+def _root_letter_index(key: Key, root_pc: int) -> int:
+    """Index de lettre de la racine, dérivé de son degré dans la tonalité.
+
+    En `C` majeur : G7 → racine G (degré 5), tierce B (lettre +2) et septième F
+    (lettre +6) ; Db7 → racine Db (bII, lettre D), tierce F et septième Cb
+    (lettre C). Le degré de la racine est cherché parmi les 7 degrés de la
+    tonalité avec leur altération (schéma diatonique puis chromatique), au
+    moindre coût d'altération — la lettre de la racine, pas la classe, porte
+    la graphie des guides.
+    """
+    best: tuple[int, int, int] | None = None  # (|alter|, prefer flat/sharp, degree 1..7)
+    for degree in range(1, 8):
+        # altération relative à la gamme : écart de la classe cible au degré naturel
+        natural = key.degree_pc(degree)
+        raw = (pc(root_pc) - natural) % 12
+        alter = raw - 12 if raw > 6 else raw
+        if not -2 <= alter <= 2:
+            continue
+        rank = (abs(alter), 0 if alter <= 0 else 1, degree)
+        if best is None or rank < best:
+            best = rank
+    if best is None:  # pragma: no cover - les 12 classes sont atteignables
+        return 0
+    degree = best[2]
+    return (key.tonic_letter_index + degree - 1) % 7
+
+
+def _root_spelling(key: Key, root_pc: int, root_letter_idx: int) -> str:
+    letter = LETTERS[root_letter_idx]
+    raw = (pc(root_pc) - LETTER_PC[letter]) % 12
+    alter = raw - 12 if raw > 6 else raw
+    return letter + accidental(alter) if -2 <= alter <= 2 else letter
+
+
+def spell_guide_tones(guides: GuideTones, key: Key | None = None) -> SpelledGuideTones:
+    """Attache à chaque guide sa graphie (lettre et altération) dans `key`.
+
+    La tierce est à +2 lettres de la racine, la septième à +6. La lettre de la
+    racine est celle de son degré dans la tonalité fournie : en `C` majeur,
+    G7 donne B (tierce) et F (septième), Db7 donne F (tierce) et Cb (septième)
+    — même classe 11, lettres différentes. Sans `key`, la graphie reste
+    inconnue (`SpellingStatus.UNSPECIFIED`, spelling `None`) : aucune
+    préférence dièse/bémol n'est devinée.
+    """
+    if key is None:
+        return SpelledGuideTones(
+            guides=guides,
+            third=SpelledGuideTone(
+                role="third",
+                pitch_class=guides.third_pc,
+                status=SpellingStatus.UNSPECIFIED,
+            ),
+            seventh=SpelledGuideTone(
+                role="seventh",
+                pitch_class=guides.seventh_pc,
+                status=SpellingStatus.UNSPECIFIED,
+            ),
+            root_spelling=None,
+            key=None,
+        )
+    root_letter = _root_letter_index(key, guides.root_pc)
+    return SpelledGuideTones(
+        guides=guides,
+        third=_spelled_guide_tone(key, "third", guides.third_pc, root_letter),
+        seventh=_spelled_guide_tone(key, "seventh", guides.seventh_pc, root_letter),
+        root_spelling=_root_spelling(key, guides.root_pc, root_letter),
+        key=key,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class EnharmonicGuidePair:
+    """Deux guides de même classe de hauteur mais de graphies différentes.
+
+    `same_pitch_class` (toujours vrai par construction du couple) rend
+    l'équivalence enharmonique explicite : les deux graphies désignent la
+    même classe, les lettres diffèrent. `context` nomme le côté (source,
+    substitut, ou la paire comparée) ; `role` le rôle du guide dans son
+    accord (``third``/``seventh``).
+    """
+
+    context: str
+    role: str
+    pitch_class: int
+    spelling: str
+    letter: str
+    alter: int
+    partner_spelling: str
+    partner_letter: str
+
+    @property
+    def same_pitch_class(self) -> bool:
+        return True
+
+    @property
+    def enharmonic_equivalent(self) -> bool:
+        return self.spelling != self.partner_spelling
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "context": self.context,
+            "role": self.role,
+            "pitch_class": self.pitch_class,
+            "spelling": self.spelling,
+            "letter": self.letter,
+            "alter": self.alter,
+            "partner_spelling": self.partner_spelling,
+            "same_pitch_class": self.same_pitch_class,
+            "enharmonic_equivalent": self.enharmonic_equivalent,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class GuideSpellingComparison:
+    """Comparaison des graphies de V7 et subV7 dans une tonalité.
+
+    `source`/`substitute` sont les couples orthographiés ; `b_cb_pair` expose
+    le couple énharmonique explicite (tierce de V7 = B, septième de subV7 = Cb
+    en `C`) : même classe, lettres différentes. `shared_pitch_class` est la
+    classe partagée quand elle existe.
+    """
+
+    source: SpelledGuideTones
+    substitute: SpelledGuideTones | None
+    substitution: TritoneSubstitution | None
+    enharmonic_pairs: tuple[EnharmonicGuidePair, ...]
+    shared_pitch_class: int | None = None
+    key: Key | None = None
+
+    @property
+    def spelled(self) -> bool:
+        return self.key is not None and self.source.spelled
+
+    @property
+    def has_b_cb_equivalence(self) -> bool:
+        return any(
+            p.spelling != p.partner_spelling and p.letter != p.partner_letter
+            for p in self.enharmonic_pairs
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "key": self.key.to_dict() if self.key is not None else None,
+            "shared_pitch_class": self.shared_pitch_class,
+            "has_b_cb_equivalence": self.has_b_cb_equivalence,
+            "spelled": self.spelled,
+            "source": self.source.to_dict(),
+            "substitute": self.substitute.to_dict() if self.substitute else None,
+            "substitution": (
+                self.substitution.to_dict() if self.substitution else None
+            ),
+            "enharmonic_pairs": [p.to_dict() for p in self.enharmonic_pairs],
+        }
+
+
+def _enharmonic_pair(
+    context: str, tone: SpelledGuideTone, partner: SpelledGuideTone, pitch_class: int
+) -> EnharmonicGuidePair | None:
+    if not (tone.spelled and partner.spelled):
+        return None
+    if tone.pitch_class != pitch_class or partner.pitch_class != pitch_class:
+        return None
+    assert tone.spelling is not None and partner.spelling is not None
+    assert tone.letter is not None and partner.letter is not None
+    assert tone.alter is not None
+    return EnharmonicGuidePair(
+        context=context,
+        role=tone.role,
+        pitch_class=pitch_class,
+        spelling=tone.spelling,
+        letter=tone.letter,
+        alter=tone.alter,
+        partner_spelling=partner.spelling,
+        partner_letter=partner.letter,
+    )
+
+
+def compare_guide_spellings(
+    source: GuideTones,
+    substitute: GuideTones | None = None,
+    *,
+    key: Key | None = None,
+) -> GuideSpellingComparison:
+    """Compare les graphies de deux accords à guides (V7 et subV7).
+
+    Le couple énharmonique explicite est exposé pour chaque classe partagée
+    dont les graphies diffèrent : en `C` majeur, la tierce de G7 (B) et la
+    septième de Db7 (Cb) partagent la classe 11 avec des lettres différentes ;
+    la septième de G7 (F) et la tierce de Db7 (F) partagent la classe 5 avec la
+    même graphie — l'équivalence est énoncée aussi, sans forcer une différence.
+    Sans `key`, aucune graphie n'est produite (`spelled` faux, paires vides) :
+    la classe est connue, la graphie inconnue, jamais devinée.
+    """
+    spelled_source = spell_guide_tones(source, key)
+    spelled_sub: SpelledGuideTones | None = None
+    substitution: TritoneSubstitution | None = None
+    if substitute is not None:
+        spelled_sub = spell_guide_tones(substitute, key)
+        if key is not None:
+            substitution = tritone_substitute(source.root_pc, source.quality)
+            if substitution is None:
+                substitution = tritone_substitute(substitute.root_pc, substitute.quality)
+
+    pairs: list[EnharmonicGuidePair] = []
+    shared: int | None = None
+    if spelled_sub is not None and key is not None:
+        # appariement par rôle croisé de la permutation (tierce↔septième) puis
+        # par classe identique quand les rôles ne croisent pas la même classe.
+        candidates: list[tuple[SpelledGuideTone, SpelledGuideTone, str, int]] = [
+            (spelled_source.third, spelled_sub.seventh, "source-third", source.third_pc),
+            (spelled_source.seventh, spelled_sub.seventh, "source-seventh", source.seventh_pc),
+            (spelled_source.third, spelled_sub.third, "source-third", source.third_pc),
+            (spelled_source.seventh, spelled_sub.third, "source-seventh", source.seventh_pc),
+        ]
+        seen_pairs: set[tuple[str, str, int]] = set()
+        for tone, partner, context, ppc in candidates:
+            if tone.pitch_class != partner.pitch_class:
+                continue
+            key_pair = (context, tone.role, tone.pitch_class)
+            if key_pair in seen_pairs:
+                continue
+            seen_pairs.add(key_pair)
+            pair = _enharmonic_pair(context, tone, partner, tone.pitch_class)
+            if pair is not None:
+                pairs.append(pair)
+                if shared is None and pair.spelling != pair.partner_spelling:
+                    shared = pair.pitch_class
+        # paire explicite B/Cb : septième du substitut contre tierce de la
+        # source en priorité narrative quand elle existe
+        if shared is None and pairs:
+            shared = pairs[0].pitch_class
+    return GuideSpellingComparison(
+        source=spelled_source,
+        substitute=spelled_sub,
+        substitution=substitution,
+        enharmonic_pairs=tuple(pairs),
+        shared_pitch_class=shared,
+        key=key,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class SpelledTritoneSubstitution:
+    """Substitution tritonique orthographiée (source, substitut, cible)."""
+
+    substitution: TritoneSubstitution
+    source: SpelledGuideTones
+    substitute: SpelledGuideTones
+    target_spelling: str | None
+    key: Key | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "substitution": self.substitution.to_dict(),
+            "source": self.source.to_dict(),
+            "substitute": self.substitute.to_dict(),
+            "target_spelling": self.target_spelling,
+            "key": self.key.to_dict() if self.key is not None else None,
+        }
+
+
+def spell_tritone_substitution(
+    root_pc: int, quality: Quality, key: Key | None = None
+) -> SpelledTritoneSubstitution | None:
+    """Substitut tritonique orthographié, ou `None` hors DOM7.
+
+    En `C` majeur : G7 → Db7, source orthographiée B/F, substitut F/Cb, cible
+    C. Sans `key`, les graphies restent inconnues (`UNSPECIFIED`) ; la
+    permutation des classes et le mouvement de basse restent énoncés.
+    """
+    sub = tritone_substitute(root_pc, quality)
+    if sub is None:
+        return None
+    target_spelling: str | None = None
+    if key is not None:
+        root_letter = _root_letter_index(key, sub.target_root_pc)
+        target_spelling = _root_spelling(key, sub.target_root_pc, root_letter)
+    return SpelledTritoneSubstitution(
+        substitution=sub,
+        source=spell_guide_tones(sub.source_guides, key),
+        substitute=spell_guide_tones(sub.substitute_guides, key),
+        target_spelling=target_spelling,
+        key=key,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class SpelledGuideMotion:
+    """Mouvement orthographié d'un guide : de la graphie source à la cible."""
+
+    role: str
+    from_spelling: str | None
+    from_letter: str | None
+    to_spelling: str | None
+    to_letter: str | None
+    from_pitch_class: int
+    to_pitch_class: int
+    letter_steps: int | None
+    chromatic_semitone_move: bool
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "role": self.role,
+            "from_spelling": self.from_spelling,
+            "from_letter": self.from_letter,
+            "to_spelling": self.to_spelling,
+            "to_letter": self.to_letter,
+            "from_pitch_class": self.from_pitch_class,
+            "to_pitch_class": self.to_pitch_class,
+            "letter_steps": self.letter_steps,
+            "chromatic_semitone_move": self.chromatic_semitone_move,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class SpelledGuideResolution:
+    """Résolution des guides avec mouvements de lettres explicites.
+
+    `third_motion`/`seventh_motion` distinguent par exemple Cb → C (même
+    lettre C, mouvement chromatique d'un demi-ton sur la même lettre) de
+    B → C (lettre voisine) et F → E (lettre voisine descendante).
+    """
+
+    resolution: GuideResolution
+    third_motion: SpelledGuideMotion
+    seventh_motion: SpelledGuideMotion
+    source: SpelledGuideTones
+    key: Key | None = None
+
+    @property
+    def motions(self) -> tuple[SpelledGuideMotion, SpelledGuideMotion]:
+        return (self.third_motion, self.seventh_motion)
+
+    @property
+    def distinct_letter_motions(self) -> bool:
+        return self.third_motion.letter_steps != self.seventh_motion.letter_steps
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "resolution": self.resolution.to_dict(),
+            "key": self.key.to_dict() if self.key is not None else None,
+            "source": self.source.to_dict(),
+            "third_motion": self.third_motion.to_dict(),
+            "seventh_motion": self.seventh_motion.to_dict(),
+        }
+
+
+def _letter_steps(from_letter: str | None, to_letter: str | None) -> int | None:
+    if from_letter is None or to_letter is None:
+        return None
+    return (LETTERS.index(to_letter) - LETTERS.index(from_letter) + 3) % 7 - 3
+
+
+def _target_guide_spelling(
+    key: Key, target_root_pc: int, target_quality: Quality
+) -> tuple[SpelledGuideTone, SpelledGuideTone]:
+    """Tierce et fondamentale de la cible, orthographiées dans `key`."""
+    intervals = INTERVALS.get(target_quality)
+    if intervals is None or len(intervals) < 2:
+        raise ValueError(f"qualité cible sans tierce: {target_quality!r}")
+    target_root = pc(target_root_pc)
+    root_letter = _root_letter_index(key, target_root)
+    # fondamentale cible (lettre de la racine) : cible possible de la tierce
+    # ou de la septième source selon l'assignation retenue.
+    root_letter_str = LETTERS[root_letter]
+    raw_root = (target_root - LETTER_PC[root_letter_str]) % 12
+    alter_root = raw_root - 12 if raw_root > 6 else raw_root
+    root_tone = SpelledGuideTone(
+        role="root",
+        pitch_class=target_root,
+        status=SpellingStatus.SPELLED,
+        spelling=root_letter_str + accidental(alter_root),
+        letter=root_letter_str,
+        alter=alter_root,
+    )
+    third_pc = pc(target_root + intervals[1])
+    third_tone = _spelled_guide_tone(key, "third", third_pc, root_letter)
+    return root_tone, third_tone
+
+
+def spell_guide_resolution(
+    source: GuideTones,
+    target_root_pc: int,
+    target_quality: Quality,
+    *,
+    key: Key | None = None,
+) -> SpelledGuideResolution:
+    """Résolution canonique orthographiée : mouvements de lettres distingués.
+
+    En `C` majeur : G7 → C donne B → C (tierce, lettre voisine) et F → E
+    (septième, lettre voisine descendante) ; Db7 → C donne F → E et surtout
+    Cb → C (septième, même lettre C, mouvement chromatique). Pour Db7,
+    l'assignation la plus paresseuse croise les rôles canoniques
+    (tierce → tierce, septième → fondamentale) : c'est celle que la
+    réalisation HR-211 écrit (F tenu vers E, Cb vers C). `resolve_guides`
+    conserve son assignation canonique historique ; ici l'assignation de
+    moindre mouvement total (à égalité, la canonique) est retenue et les
+    mouvements de lettres sont ceux de cette assignation. Sans `key`, les
+    graphies et les pas de lettres restent inconnus (`None`) — jamais devinés.
+    """
+    resolution = resolve_guides(source, target_root_pc, target_quality)
+    spelled_source = spell_guide_tones(source, key)
+
+    if key is None:
+        third_motion = SpelledGuideMotion(
+            role="third",
+            from_spelling=None,
+            from_letter=None,
+            to_spelling=None,
+            to_letter=None,
+            from_pitch_class=source.third_pc,
+            to_pitch_class=resolution.third_to,
+            letter_steps=None,
+            chromatic_semitone_move=False,
+        )
+        seventh_motion = SpelledGuideMotion(
+            role="seventh",
+            from_spelling=None,
+            from_letter=None,
+            to_spelling=None,
+            to_letter=None,
+            from_pitch_class=source.seventh_pc,
+            to_pitch_class=resolution.seventh_to,
+            letter_steps=None,
+            chromatic_semitone_move=False,
+        )
+        return SpelledGuideResolution(
+            resolution=resolution,
+            third_motion=third_motion,
+            seventh_motion=seventh_motion,
+            source=spelled_source,
+            key=None,
+        )
+
+    target_root_tone, target_third_tone = _target_guide_spelling(
+        key, target_root_pc, target_quality
+    )
+    # assignation la plus paresseuse entre canonique (tierce->fondamentale,
+    # septième->tierce) et croisée (tierce->tierce, septième->fondamentale) ;
+    # à égalité, la canonique (celle de `resolve_guides`) l'emporte.
+    canonical_cost = abs(_signed_distance(source.third_pc, target_root_tone.pitch_class)) + abs(
+        _signed_distance(source.seventh_pc, target_third_tone.pitch_class)
+    )
+    crossed_cost = abs(_signed_distance(source.third_pc, target_third_tone.pitch_class)) + abs(
+        _signed_distance(source.seventh_pc, target_root_tone.pitch_class)
+    )
+    crossed = crossed_cost < canonical_cost
+    third_target_tone = target_third_tone if crossed else target_root_tone
+    seventh_target_tone = target_root_tone if crossed else target_third_tone
+    assign_notes: tuple[str, ...] = (
+        ("assignation croisée (tierce -> tierce, septième -> fondamentale), moindre mouvement",)
+        if crossed
+        else ()
+    )
+    if crossed:
+        resolution = GuideResolution(
+            source=source,
+            target_root_pc=resolution.target_root_pc,
+            target_quality=resolution.target_quality,
+            third_to=third_target_tone.pitch_class,
+            seventh_to=seventh_target_tone.pitch_class,
+            motion=_classify_motion(
+                source.third_pc,
+                source.seventh_pc,
+                third_target_tone.pitch_class,
+                seventh_target_tone.pitch_class,
+            ),
+            notes=resolution.notes + assign_notes,
+        )
+    sm_third = _signed_distance(source.third_pc, third_target_tone.pitch_class)
+    sm_seventh = _signed_distance(source.seventh_pc, seventh_target_tone.pitch_class)
+
+    third_motion = SpelledGuideMotion(
+        role="third",
+        from_spelling=spelled_source.third.spelling,
+        from_letter=spelled_source.third.letter,
+        to_spelling=third_target_tone.spelling,
+        to_letter=third_target_tone.letter,
+        from_pitch_class=source.third_pc,
+        to_pitch_class=third_target_tone.pitch_class,
+        letter_steps=_letter_steps(spelled_source.third.letter, third_target_tone.letter),
+        chromatic_semitone_move=(
+            spelled_source.third.letter == third_target_tone.letter and abs(sm_third) == 1
+        ),
+    )
+    seventh_motion = SpelledGuideMotion(
+        role="seventh",
+        from_spelling=spelled_source.seventh.spelling,
+        from_letter=spelled_source.seventh.letter,
+        to_spelling=seventh_target_tone.spelling,
+        to_letter=seventh_target_tone.letter,
+        from_pitch_class=source.seventh_pc,
+        to_pitch_class=seventh_target_tone.pitch_class,
+        letter_steps=_letter_steps(spelled_source.seventh.letter, seventh_target_tone.letter),
+        chromatic_semitone_move=(
+            spelled_source.seventh.letter == seventh_target_tone.letter and abs(sm_seventh) == 1
+        ),
+    )
+    return SpelledGuideResolution(
+        resolution=resolution,
+        third_motion=third_motion,
+        seventh_motion=seventh_motion,
+        source=spelled_source,
+        key=key,
     )
