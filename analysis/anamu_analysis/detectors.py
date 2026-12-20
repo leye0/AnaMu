@@ -1555,12 +1555,13 @@ def jazz_voicing_context(features):
             row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
     lines, excluded = monophonic_source_lines(features)
     melodic = melodic_harmony(features, lines)
-    melodic_limits = ['stable independent written key activity throughout the entire target note gate',
+    melodic_limits = ['each target note is compared slice by slice against every stable background frame its gate overlaps after a background-covered attack; a slice span is the note-gate x frame intersection (background_span_ticks keeps the full frame), with no background at attack counted per note without a slice',
         'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
         'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
+        'counts distinguish covered target slices (note x frame occurrences, a note may repeat across slices) and covered target notes (distinct notes), abstentioned slices from insufficient background classes or no declared chord reading, and notes without background at attack; multiple_readings_windows counts covered slices with more than one reading',
         'collection coverage (collection_covered/covered_by_collections) and declared-extension availability (declared_extension_available/tension_status) are separate fields: scale membership is not availability, and a declared extension outside every covering collection remains visible as declared_available_not_covered; no scale is elected',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
-        'full scale coverage concerns only the covered target notes, not the work or a tonal center']
+        'full scale coverage concerns only the covered target notes of the slice, not the work or a tonal center']
     result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
         {**{k:v for k,v in melodic.items() if k!='relations'},'excluded_source_lines':excluded},
         [0,features['end_tick']],limits=melodic_limits))
@@ -1581,7 +1582,7 @@ def jazz_voicing_context(features):
     reharmonized = reharmonization(features, lines, melodic)
     reharm_limits = ['same monophonic source partition, exact registered pitches, relative onsets and gates, not inferred theme',
         'four-attack seeds, nonoverlapping greedy extensions per delay, no extended-rest crossing within a window',
-        'background comparisons over complete corresponding target gates, not target rests or acoustic sustain',
+        'background comparisons over note-gate x stable-frame intersections after a background-covered attack, not target rests or acoustic sustain',
         'pitch-class or bass contrast is not proof of a new chord or function; stable chord roles reused only when available',
         'paired observations may overlap across delays and partitions; no probability, aesthetic or compositional intent verdict']
     result.append(finding('jazz_voicing_context','reharmonization_scope',[],
