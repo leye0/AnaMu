@@ -17,9 +17,19 @@ invented for them. A Beaudet reading is emitted only with the motif's
 named identity and source; the generic templates keep
 ``catalogue_identity == 'not_established'``.
 Observation and structural substitution evidence remain separate.
+
+Beside the historical chromatic-exact sequence candidates, diatonic
+sequence candidates reuse the shared ``degree_readings`` primitive
+(the same reading shared with the tonal context and the minor
+collections): under one declared candidate tonic and collection, an
+immediate reproduction may shift every model degree by the same
+one-palier displacement in scale degrees while the quality of each
+sonority varies by position. Concurrent tonic/collection candidates
+are kept; no centre, modulation or voice identity is established by
+the shift.
 """
 from collections import defaultdict
-from .functional_units import CYCLE, clear
+from .functional_units import CYCLE, clear, degree_readings
 from .tonal_relations import dominant_roots
 
 FORMULAS = {
@@ -510,6 +520,223 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
                    'tonal_sequence_type_and_modulation':'not_established'}
 
 
+DIATONIC_QUALITY_NAMES = {
+    (0, 3, 7): 'minor_triad', (0, 4, 7): 'major_triad',
+    (0, 3, 6): 'diminished_triad', (0, 4, 8): 'augmented_triad',
+    (0, 3, 7, 10): 'minor_seventh', (0, 4, 7, 11): 'major_seventh',
+    (0, 4, 7, 10): 'dominant_seventh',
+    (0, 3, 6, 10): 'half_diminished_seventh',
+    (0, 3, 6, 9): 'diminished_seventh',
+    (0, 3, 7, 11): 'minor_major_seventh',
+    (0, 4, 7, 9): 'major_sixth', (0, 3, 7, 9): 'minor_sixth',
+}
+
+
+def _diatonic_quality(intervals):
+    return DIATONIC_QUALITY_NAMES.get(tuple(intervals),
+                                      'tertian_intervals_%s' % '_'.join(map(str, intervals)))
+
+
+def _diatonic_degree_options(readings, collection):
+    """Degree options of one anchor under one candidate collection.
+
+    ``readings`` are the shared ``degree_readings`` output for the
+    candidate tonic and mode family (itself built on ``diatonic_roles``);
+    no parallel scale table is kept here. One candidate carries exactly
+    one collection -- 'major', 'natural_minor', 'harmonic_minor' or
+    'melodic_minor' -- so sonorities borrowed from different minor
+    variants never combine into a single candidate. Dyads (promoted
+    arrival anchors) stay out, as in the chromatic path.
+    """
+    options = {}
+    for r in readings:
+        if r.get('chord_size', 3) < 3 or r.get('collection') != collection:
+            continue
+        entry = options.setdefault(r['degree'], {
+            'degree': r['degree'], 'root_pc': r['root_pc'],
+            'intervals': tuple(r['intervals']), 'chord_size': r['chord_size'],
+            'collections': []})
+        if r['collection'] not in entry['collections']:
+            entry['collections'].append(r['collection'])
+    return options
+
+
+DIATONIC_CANDIDATE_COLLECTIONS = (
+    ('major', 'major'), ('minor', 'natural_minor'),
+    ('minor', 'harmonic_minor'), ('minor', 'melodic_minor'),
+)
+
+
+def diatonic_sequence_candidates(anchors, ppq, max_gap_quarters=4):
+    """Immediate reproduction at constant displacement in scale degrees.
+
+    Bounded extension of ``sequence_candidates``: the chromatic path
+    (exact transposition, identical shapes) is unchanged; here, under
+    one declared candidate tonic and one collection, every model
+    degree is shifted by the same displacement of one palier in
+    degrees -- plus or minus one scale degree, Beaudet's "palier
+    supérieur ou inférieur de l'échelle" -- and the quality of each
+    sonority may vary by position, with every per-position quality
+    change exposed. A model has at least two sonorities, so the
+    parallelism of a single sonority is never promoted; a fifth-only
+    model follows the same guard as the chromatic path (initial
+    timing symmetry plus contrasting model qualities or a
+    dominant-seventh fifth edge), and a span made only of dominant
+    sevenths joined by fifths is an ordinary dominant chain, never a
+    diatonic marche. Concurrent tonic/collection candidates are
+    yielded separately; none is established as a centre, and no
+    modulation or voice identity is deduced from the displacement.
+    """
+    ticks = [a['tick'] for a in anchors]
+    linked = [0 < b - a <= ppq * max_gap_quarters for a, b in zip(ticks, ticks[1:])]
+
+    def shifted_block(options, start, source_degrees, delta):
+        degrees = []
+        for k, degree in enumerate(source_degrees):
+            target = (degree - 1 + delta) % 7 + 1
+            if target not in options[start + k]:
+                return None
+            degrees.append(target)
+        return degrees
+
+    for tonic in range(12):
+        readings_by_family = {}
+        for family, mode in DIATONIC_CANDIDATE_COLLECTIONS:
+            if family not in readings_by_family:
+                readings_by_family[family] = [
+                    degree_readings(a, tonic, family)
+                    if len({k % 12 for k in a['keys']}) >= 3 else []
+                    for a in anchors]
+            options = [_diatonic_degree_options(rs, mode)
+                       for rs in readings_by_family[family]]
+            if sum(bool(o) for o in options) < 4:
+                continue
+            for n in range(2, MAX_SEQUENCE_LENGTH + 1):
+                for i in range(len(anchors) - 2 * n + 1):
+                    if not all(linked[i:i + 2 * n - 1]) or not all(options[i:i + 2 * n]):
+                        continue
+                    deltas = sorted({(d2 - d1) % 7
+                                     for d1 in options[i]
+                                     for d2 in options[i + n]})
+                    for delta in deltas:
+                        if delta not in (1, 6):
+                            continue
+                        model_degrees = []
+                        reproduction_degrees = None
+                        for k in range(n):
+                            picked = None
+                            for d1 in sorted(options[i + k]):
+                                d2 = (d1 - 1 + delta) % 7 + 1
+                                if d2 in options[i + n + k]:
+                                    picked = (d1, d2)
+                                    break
+                            if picked is None:
+                                model_degrees = None
+                                break
+                            model_degrees.append(picked[0])
+                            if reproduction_degrees is None:
+                                reproduction_degrees = []
+                            reproduction_degrees.append(picked[1])
+                        if model_degrees is None or len(set(model_degrees)) < 2:
+                            continue
+                        # Suffix of a longer equal-displacement run: the
+                        # earlier start already yielded the extended span.
+                        if i >= n and all(linked[i - n:i + n - 1]) \
+                                and all(options[i - n:i]) \
+                                and all(any((d_prev - 1 + delta) % 7 + 1 == model_degrees[k]
+                                            for d_prev in options[i - n + k])
+                                        for k in range(n)):
+                            continue
+                        model_roots = [options[i + k][d]['root_pc']
+                                       for k, d in enumerate(model_degrees)]
+                        model_steps = [(b - a) % 12 for a, b in zip(model_roots, model_roots[1:])]
+                        timing = [ticks[k] - ticks[i] for k in range(i, i + n)] == \
+                                 [ticks[k] - ticks[i + n] for k in range(i + n, i + 2 * n)]
+                        dominant_edges = [k for k in range(i, i + n - 1)
+                                          if any(q == 'seventh' and (r + 5) % 12 == model_roots[k + 1 - i]
+                                                  for r, q in dominant_roots(anchors[k]['keys']))]
+                        model_qualities = [options[i + k][d]['intervals']
+                                           for k, d in enumerate(model_degrees)]
+                        fifth_only = bool(model_steps) and all(s in (5, 7) for s in model_steps)
+                        if fifth_only and (not timing or (len(set(model_qualities)) == 1 and not dominant_edges)):
+                            continue
+                        span_roots = model_roots + [options[i + n + k][d]['root_pc']
+                                                    for k, d in enumerate(reproduction_degrees)]
+                        span_steps = [(b - a) % 12 for a, b in zip(span_roots, span_roots[1:])]
+                        span_qualities = [options[i + k][model_degrees[k]]['intervals'] for k in range(n)] + \
+                            [options[i + n + k][reproduction_degrees[k]]['intervals'] for k in range(n)]
+                        if all(s in (5, 7) for s in span_steps) and \
+                                all(_diatonic_quality(q) == 'dominant_seventh' for q in span_qualities):
+                            continue
+                        block_degrees = [list(model_degrees), list(reproduction_degrees)]
+                        end = i + 2 * n
+                        while end + n <= len(anchors) and all(linked[end - 1:end + n - 1]):
+                            following = shifted_block(options, end, block_degrees[-1], delta)
+                            if following is None:
+                                break
+                            block_degrees.append(following)
+                            end += n
+                        blocks = [anchors[t:t + n] for t in range(i, end, n)]
+                        positions = []
+                        for block_index, degrees in enumerate(block_degrees):
+                            for position_in_model, degree in enumerate(degrees):
+                                anchor_index = i + block_index * n + position_in_model
+                                entry = options[anchor_index][degree]
+                                positions.append({
+                                    'anchor_index': anchor_index,
+                                    'block_index': block_index,
+                                    'position_in_model': position_in_model,
+                                    'degree': degree,
+                                    'root_pc': entry['root_pc'],
+                                    'quality': _diatonic_quality(entry['intervals']),
+                                    'quality_intervals': list(entry['intervals']),
+                                    'chord_size': entry['chord_size'],
+                                    'collections': list(entry['collections']),
+                                    'anchor': evidence(anchors[anchor_index])})
+                        quality_changes = []
+                        for position_in_model in range(n):
+                            model_entry = options[i + position_in_model][model_degrees[position_in_model]]
+                            repro_entry = options[i + n + position_in_model][reproduction_degrees[position_in_model]]
+                            quality_changes.append({
+                                'position_in_model': position_in_model,
+                                'model_degree': model_degrees[position_in_model],
+                                'model_quality': _diatonic_quality(model_entry['intervals']),
+                                'model_quality_intervals': list(model_entry['intervals']),
+                                'reproduction_degree': reproduction_degrees[position_in_model],
+                                'reproduction_quality': _diatonic_quality(repro_entry['intervals']),
+                                'reproduction_quality_intervals': list(repro_entry['intervals']),
+                                'quality_changed': model_entry['intervals'] != repro_entry['intervals'],
+                                'chromatic_root_shift_pc': (repro_entry['root_pc'] - model_entry['root_pc']) % 12})
+                        bass_moves = [[min(y['keys']) - min(x['keys']) for x, y in zip(a, b)]
+                                      for a, b in zip(blocks, blocks[1:])]
+                        yield {'kind': 'diatonic_sequence_candidate',
+                               'basis': 'diatonic_degree_displacement',
+                               'span_ticks': [ticks[i], ticks[end - 1]],
+                               'candidate_tonic_pc': tonic,
+                               'candidate_mode': mode,
+                               'candidate_mode_family': family,
+                               'tonic_established': False,
+                               'model_size': n,
+                               'block_count': len(blocks),
+                               'degree_displacement_mod7': delta,
+                               'degree_displacement': delta if delta <= 3 else delta - 7,
+                               'model_degrees': list(model_degrees),
+                               'reproduction_degrees': list(reproduction_degrees),
+                               'block_degrees': [list(d) for d in block_degrees],
+                               'model_root_pc_steps': model_steps,
+                               'model_has_dominant_seventh_fifth_edges': dominant_edges,
+                               'fifth_only': fifth_only,
+                               'quality_changes_by_position': quality_changes,
+                               'positions': positions,
+                               'internal_onset_profiles': [[a['tick'] - block[0]['tick'] for a in block] for block in blocks],
+                               'first_reproduction_timing_equal': timing,
+                               'registered_bass_displacements': bass_moves,
+                               'blocks': [[evidence(a) for a in block] for block in blocks],
+                               'modulation': 'not_established',
+                               'voice_identity': 'not_established',
+                               'tonal_sequence_type_and_modulation': 'not_established'}
+
+
 def interpolated_sequence_relations(units, sequences):
     """Cross functional units with sequence candidates, preserving both verbatim.
 
@@ -587,11 +814,15 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
     generic_formulas=[f for f in formulas if f['name'] in FORMULAS]
     relations=list(generic_formulas)
     sequences=[]
-    for group in (formula_recurrences(generic_formulas),sequence_candidates(anchors,ppq,max_gap_quarters)):
+    diatonic_sequence_count=0
+    for group in (formula_recurrences(generic_formulas),sequence_candidates(anchors,ppq,max_gap_quarters),
+                  diatonic_sequence_candidates(anchors,ppq,max_gap_quarters)):
         for r in group:
             relations.append(r)
             if r['kind']=='multi_sonority_sequence_candidate':
                 sequences.append(r)
+            if r['kind']=='diatonic_sequence_candidate':
+                diatonic_sequence_count+=1
             if len(relations)>MAX_OCCURRENCES:
                 return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
     for r in interpolated_sequence_relations(units,sequences):
@@ -604,6 +835,7 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
         if len(relations)>MAX_OCCURRENCES:
             return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
     return {'status':'observed','anchor_count':len(anchors),'formula_count':len(generic_formulas),
+            'diatonic_sequence_count':diatonic_sequence_count,
             'beaudet_motif_count':len(beaudet_readings) if include_beaudet else 0,
             'beaudet_motif_report':report,
             'allow_jump':allow_jump,'max_gap_quarters':max_gap_quarters,'relations':relations}
