@@ -213,7 +213,11 @@ def evidence(anchor):
                                    'active_keys','note_ids','held_note_ids')}
 
 
-def formula_match(unit, name, pattern, beaudet=None):
+MAX_JUMP_ELISIONS=1
+MAX_JUMP_SEPARATING_ANCHORS=1
+
+
+def formula_match(unit, name, pattern, beaudet=None, allow_jump=False):
     """Match a terminal-aligned suffix, with explicit per-position evidence.
 
     The contiguous suffix is tried first, so historical readings are
@@ -232,6 +236,24 @@ def formula_match(unit, name, pattern, beaudet=None):
     ``catalogue_identity == 'not_established'`` unchanged. Beaudet kernels
     are read on the contiguous suffix only, with no interpolated event
     between their positions.
+
+    With ``allow_jump`` (the explicit jump of chantier 34), and only after
+    the contiguous and flagged-interpolation attempts fail, at most
+    ``MAX_JUMP_ELISIONS`` interior template position may be elided: the
+    reading jumps from the matched position before it to the matched
+    position after it. The elided position is never the first position,
+    the principal-dominant position, or (except for an open dominant,
+    where the dominant closes the truncated template) the final position,
+    so the terminal stays aligned on the principal dominant and open or
+    deceptive destinations stay distinct from a tonic arrival. A jump is
+    produced only when a real anchor separates the two matched positions:
+    exactly one separating anchor, which neither observes nor substitutes
+    the elided degree, must sit between them in the suffix window; without
+    such an anchor no jump reading is produced at all. Every jump reading
+    exposes the elided template position in ``jumped_positions`` with its
+    expected degree, its template index, and the separating anchor index
+    (also in ``jumped_anchor_indices``); no jump is silent, and the
+    separating anchor never counts as a realized template position.
     """
     terminal = unit.get('terminal')
     if terminal not in ('tonic_arrival','deceptive','open_dominant'):
@@ -247,21 +269,36 @@ def formula_match(unit, name, pattern, beaudet=None):
     if len(expected)>MAX_FORMULA_LENGTH:
         return None
     dominant_row=-1 if terminal=='open_dominant' else -2
-    attempts=[(None,len(expected))]
+    attempts=[('contiguous',None,len(expected))]
     extended=len(expected)+1
     if beaudet is None and len(unit['structural_slot_options'])>=extended and len(unit['rows'])>=extended:
-        attempts.extend((skip,extended) for skip in range(1,len(expected)))
-    for skip,width in attempts:
+        attempts.extend(('interpolation',skip,extended) for skip in range(1,len(expected)))
+    if allow_jump and beaudet is None and len(expected)>3:
+        dominant_position=len(expected)-1 if terminal=='open_dominant' else len(expected)-2
+        excluded={0,dominant_position}
+        if terminal!='open_dominant':
+            excluded.add(len(expected)-1)
+        if len(unit['structural_slot_options'])>=len(expected)+MAX_JUMP_SEPARATING_ANCHORS-1 and len(unit['rows'])>=len(expected):
+            attempts.extend(('jump',k,len(expected)) for k in range(1,len(expected)) if k not in excluded)
+    for mode,skip,width in attempts:
         slots=unit['structural_slot_options'][-width:]
         rows=unit['rows'][-width:]
         if len(slots)!=width or rows[dominant_row]['anchor_index']!=unit['principal_dominant_index']:
             continue
-        if skip is not None and not slots[skip].get('interpolation_candidate'):
+        if mode=='interpolation' and not slots[skip].get('interpolation_candidate'):
             continue
+        if mode=='jump':
+            separating_slot,separating_row=slots[skip],rows[skip]
+            separating_anchor=separating_row.get('anchor') or {}
+            if not separating_anchor.get('keys'):
+                continue
+            if expected[skip] in separating_slot['observed_degree_options'] or expected[skip] in separating_slot['substitution_slot_options']:
+                continue
         template_slots=slots if skip is None else slots[:skip]+slots[skip+1:]
         template_rows=rows if skip is None else rows[:skip]+rows[skip+1:]
+        template_expected=expected if mode!='jump' else expected[:skip]+expected[skip+1:]
         matched=[]
-        for slot,row,d in zip(template_slots,template_rows,expected):
+        for slot,row,d in zip(template_slots,template_rows,template_expected):
             if d in slot['observed_degree_options']:
                 basis='observed_degree'
             elif d in slot['substitution_slot_options']:
@@ -274,18 +311,18 @@ def formula_match(unit, name, pattern, beaudet=None):
                             'substitution_options':slot['substitution_slot_options'],
                             'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
                             'degree_readings':row['degree_readings'],'anchor':a})
-        if len(matched)!=len(expected):
+        if len(matched)!=len(template_expected):
             continue
         if terminal=='deceptive' and matched[-1]['basis']!='structural_substitution':
             continue
         result={'kind':'harmonic_formula_candidate','name':name,'template_degrees':list(pattern),
-                'realized_degrees':list(expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
+                'realized_degrees':list(template_expected),'tonic_pc':unit['tonic_pc'],'mode':unit['mode'],
                 'terminal':terminal,'span_ticks':[matched[0]['anchor']['tick'],matched[-1]['anchor']['tick']],
                 'positions':matched,'unit_indices':[unit['start_index'],unit['end_index']],
                 'nested_arrivals':unit['nested_local_arrivals'],
                 'interventions':unit['interventions'],
                 'catalogue_identity':(('beaudet_motif_%s' % beaudet['motif']) if beaudet is not None else 'not_established')}
-        if skip is not None:
+        if mode=='interpolation':
             slot,row=slots[skip],rows[skip]
             a=row['anchor']
             result['interpolated_positions']=[{'kind':'interpolated_position',
@@ -298,6 +335,21 @@ def formula_match(unit, name, pattern, beaudet=None):
                 'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
                 'degree_readings':row['degree_readings'],'anchor':a}]
             result['interpolated_anchor_indices']=[row['anchor_index']]
+        if mode=='jump':
+            slot,row=slots[skip],rows[skip]
+            a=row['anchor']
+            result['jumped_positions']=[{'kind':'jumped_position',
+                'template_position_index':skip,'expected_degree':expected[skip],
+                'anchor_index':row['anchor_index'],'separating_anchor_index':row['anchor_index'],
+                'basis':'explicit_jump_elision','explicit_jump':True,
+                'observed_degrees':slot['observed_degree_options'],
+                'substitution_options':slot['substitution_slot_options'],
+                'between_template_degrees':[expected[skip-1],expected[skip+1]],
+                'between_template_position_indices':[skip-1,skip+1],
+                'bass_relative_pc':(min(a['keys'])-unit['tonic_pc'])%12,
+                'degree_readings':row['degree_readings'],'anchor':a}]
+            result['jumped_anchor_indices']=[row['anchor_index']]
+            result['separating_anchor_indices']=[row['anchor_index']]
         if beaudet is not None:
             result['beaudet_motif']=beaudet['motif']
             result['beaudet_source']=beaudet
@@ -354,11 +406,11 @@ def beaudet_motif_report(units, beaudet_readings):
             'readings keep not_established')}
 
 
-def formula_candidates(units, include_beaudet=False):
+def formula_candidates(units, include_beaudet=False, allow_jump=False):
     found={}
     for u in units['relations']:
         for name,pattern in FORMULAS.items():
-            r=formula_match(u,name,pattern)
+            r=formula_match(u,name,pattern,allow_jump=allow_jump)
             if r:
                 key=(name,r['tonic_pc'],r['mode'],r['terminal'],tuple(p['anchor_index'] for p in r['positions']))
                 if key not in found:
@@ -522,12 +574,12 @@ def interpolated_sequence_relations(units, sequences):
                    'catalogue_identity':'not_established'}
 
 
-def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False):
+def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False, allow_jump=False):
     if ppq<=0 or max_gap_quarters<=0:
         raise ValueError('Positive PPQ and horizon required')
     if len(anchors)>MAX_ANCHORS or units['status']!='observed':
         return {'status':'blocked_input_scope','anchor_count':len(anchors),'relations':[]}
-    formulas=formula_candidates(units, include_beaudet=include_beaudet)
+    formulas=formula_candidates(units, include_beaudet=include_beaudet, allow_jump=allow_jump)
     if len(formulas)>MAX_OCCURRENCES:
         return {'status':'blocked_formula_budget','anchor_count':len(anchors),'relations':[]}
     beaudet_readings=[dict(f, kind='beaudet_formula_candidate')
@@ -554,4 +606,4 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
     return {'status':'observed','anchor_count':len(anchors),'formula_count':len(generic_formulas),
             'beaudet_motif_count':len(beaudet_readings) if include_beaudet else 0,
             'beaudet_motif_report':report,
-            'max_gap_quarters':max_gap_quarters,'relations':relations}
+            'allow_jump':allow_jump,'max_gap_quarters':max_gap_quarters,'relations':relations}
