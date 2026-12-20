@@ -181,7 +181,8 @@ def default_registry() -> OperationRegistry:
     `anamu.integration.ports` (voir `ParcoursVertical`) ; son catalogue par
     défaut n'expose que l'évaluateur réel enregistré là, jamais de
     placeholder. Ce registre applicatif reste vide par construction : aucun
-    adaptateur de démonstration ne s'y enregistre implicitement.
+    adaptateur de démonstration ne s'y enregistre implicitement. Pour la
+    démonstration, utiliser `anamu.examples.reference_ops.demo_registry()`.
     """
     return OperationRegistry()
 
