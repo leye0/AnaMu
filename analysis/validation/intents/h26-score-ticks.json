@@ -1,0 +1,127 @@
+{
+  "coordinate_system": "score_ticks",
+  "constraints": [
+    {
+      "id": "cm211-score-fin0-literal",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "expect": "require",
+      "match": {
+        "support": "literal_invariant_collection",
+        "level": 0,
+        "window_index": 0,
+        "collection_basis": "metric_window",
+        "in_coarsest_supported_partition": true,
+        "pitch_classes": [
+          0,
+          4,
+          7
+        ]
+      }
+    },
+    {
+      "id": "cm211-score-fin0-avoid-literal",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "expect": "avoid",
+      "match": {
+        "support": "literal_invariant_collection"
+      }
+    },
+    {
+      "id": "cm211-score-shared-reference-partition",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        49920
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "shared_reference_partition",
+        "unit_count": 5,
+        "internal_cut_ticks": [
+          9600,
+          15360,
+          26880,
+          44160
+        ],
+        "boundaries_crossed_by_return_count": 3,
+        "has_different_target_interior_return": true,
+        "different_target_interior_return_count": 2,
+        "returns_with_interior_arrival_count": 2,
+        "references": [
+          {
+            "pc": 0,
+            "mode": "major"
+          }
+        ],
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "cm211-score-local-arrival-partition",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        49920
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "local_arrival_partition",
+        "unit_count": 6,
+        "internal_cut_ticks": [
+          9600,
+          15360,
+          26880,
+          44160,
+          48000
+        ],
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "cm211-score-composite-require",
+      "kind": "composite_layer",
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "expect": "require",
+      "match": {
+        "basis": "source_partition",
+        "kind": "distinct_triads"
+      }
+    },
+    {
+      "id": "cm211-score-absent-metric",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        100,
+        200
+      ],
+      "expect": "require",
+      "match": {
+        "support": "literal_invariant_collection"
+      }
+    },
+    {
+      "id": "cm211-score-absent-phrase",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        9600
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "shared_reference_partition",
+        "selection": "not_established"
+      }
+    }
+  ]
+}
