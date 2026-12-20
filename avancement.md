@@ -21,7 +21,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 06 | Modulation, pivots et confirmations multi-échelles | En cours | **80 %** | agent 06 | H06 ; `src/anamu/tonal/modulation.py` + 46 tests unitaires verts (L1–L4) ; reste confrontation répertoire réel. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif (brief livré : **mineur naturel, harmonique, mélodique et inflexions de degrés**) | En cours | **80 %** | agent 08 | Socle C08 API livré sur `main` (précédent) ; **H08** livré ce tour : `src/anamu/minor/` + 64 tests verts — voir détail ci-dessous. |
-| 09 | Intégration verticale et clôture | En cours | **90 %** | agent C09 | Voir détail ci-dessous. |
+| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`src/anamu/tonal/borrowing.py`, 35 tests) ; reste parcours d'exemple + confrontation partition. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
 > par le planificateur a disparu de l'arbre de travail de `main` pendant ce tour
@@ -474,3 +474,51 @@ lots L1–L4 committés avec `[skip ci]`, exécution locale uniquement
 **Reste (H06.f, 0 %)** : confrontation à la partition et au répertoire réel —
 aucun corpus disponible dans le repo ; coordonnées possibles avec H35
 (classement des trois types d'installation) et H12 (jonctions enharmoniques).
+
+## 09 (brief H09) — Emprunts modaux et échange majeur/mineur (détail)
+
+**Brief reçu par l'agent 09 :** « 09 — Emprunts modaux et échange majeur/mineur »,
+qui correspond au sujet hérité **H09** du tableau `AVANCEMENT.md` amont (palier
+60 % : *Fm et A♭ en contexte candidat de do majeur*), suite prioritaire :
+*« Élargir aux autres degrés empruntés et distinguer inflexion, appliquée,
+emprunt et modulation avec partition. »* La branche s'appelle
+`chantier/09-int-gration-verticale-et-cl-ture` (libellé C09 de l'architecture) :
+les deux libellés désignent la même ligne 09 ci-dessus ; c'est le **brief** qui
+est livré ici, et aucun autre chantier n'est traité. Le travail C09 antérieur
+(L1–L6, intégration verticale) est **préservé** dans sa section ci-dessus.
+
+**Zone :** `src/anamu/tonal/borrowing.py` — module pur (aucun DSP, aucun I/O),
+construit sur `tonal.degrees` / `tonal.function` / `tonal.chords` du brief 02 ;
+une seule connaissance musicale, deux usages (analyse et composition). Tests :
+`tests/test_tonal_borrowing.py`. Exécution locale uniquement :
+`python3.12 -m pytest` (aucun workflow, aucune PR, commits `[skip ci]` sur la
+branche puis merge `main`).
+
+### Lots
+
+| Lot | Contenu | Preuve |
+| --- | --- | --- |
+| L3 | `borrowing.analyze_borrowings` : analyse d'une progression complète — centre **déclaré ou inféré** (`analyze_chords`, aucun centre imposé si indécis), classification trame par trame avec voisins, régions étrangères via `analyze_work` (modulation seulement si région observée), `BorrowingReport` sérialisable (`as_dict`, `lines`, `summary`, effectifs par phénomène) ; contre-cas : progression strictement diatonique sans emprunt fabriqué, `G7`/`bVI` en do mineur non comptés comme emprunts, contexte indécis → `undetermined` | `tests/test_tonal_borrowing.py` |
+| L2 | `borrowing.classify_chord` : lectures **concurrentes** d'un accord pour un centre — diatonique (variantes du mineur H08 distinguées), **emprunt** (catalogue L1), **appliquée** (V/x et vii°/x, `supported` seulement si arrivée observée sur la cible, jamais de nouveau centre installé), **inflexion** (fondamentale diatonique, une seule hauteur altérée), **modulation** (seulement si région étrangère observée par l'appelant), **indéterminé** sinon ; états `supported` / `candidate` / `inconclusive` + preuves explicites ; `ChordPhenomena` avec priorité stricte et lectures concurrentes conservées | `tests/test_tonal_borrowing.py` |
+| L1 | `borrowing.exchange_catalog` : catalogue des degrés empruntés d'un centre (tonique + mode) — échange majeur/mineur (ionien ↔ éolien, famille `major_minor`) et emprunts modaux (dorien, phrygien, mixolydien, lydien, famille `modal`) ; une entrée par identité (degré, altération, qualité triadique ou de septième) ; `home_variant_modes` / `is_home_explained` : les degrés variables du mineur (naturel, harmonique, mélodique — H08) **ne sont jamais** des emprunts (`G7` en do mineur reste diatonique du mineur harmonique) ; couverture des degrés déjà attestés (`iv` = Fm, `bVI` = A♭) **et** des autres degrés empruntés (`i`, `ii°`, `iiø7`, `bIII`, `v`, `bVII`, `bII` napolitaine, ...) | `tests/test_tonal_borrowing.py` |
+
+### Reste
+
+- Parcours d'exemple exécutable (`python -m anamu.tonal` étendu ou script dédié)
+  et export complet dans la surface publique — partiellement fait (imports dans
+  `tonal/__init__.py`), rendu d'exemple à finir.
+- Confrontation « avec partition » : bloquée sur l'absence du moteur historique
+  (voir limite déclarée ci-dessous).
+
+### Limites déclarées (H09)
+
+- **« avec partition »** : non exécuté dans ce tour — le module travaille sur
+  données symboliques (symboles d'accords / chiffres romains) ; la confrontation
+  aux partitions notées (lecteur MIDI/MusicXML du moteur historique) reste à
+  faire dès que le moteur est importé (blocage documenté C09 : moteur absent du
+  dépôt). Les statuts `supported` signifient « soutenu par le contexte
+  symbolique », pas « vérifié sur partition ».
+- Frontière H08/H09 : un accord expliqué par une variante du mineur (ex. `IV`
+  majeur par le mineur mélodique) est traité comme **diatonique d'une variante**,
+  pas comme emprunt ; les deux lectures restent conciliables par la note de
+  variante portée dans les preuves.
