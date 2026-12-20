@@ -324,3 +324,245 @@ def test_diagnostic_couverture_ou_espacement_selon_chord_tone():
 
 def test_voix_verrouillables_et_registres_actuels():
     assert LOCKABLE_VOICES == ("soprano", "alto", "tenor", "bass")
+
+
+# --------------------------------------------------------------------------- #
+# Notes étrangères libres : classification et résolutions contrôlées
+# --------------------------------------------------------------------------- #
+#
+# Conventions : appoggiature = approche par saut ou par pas + résolution
+# descendante par pas vers un ton d'accord (non-résolution = violation dure) ;
+# broderie = pas hors du ton d'accord puis retour au même ton (non-retour =
+# avertissement). Les hauteurs étrangères non classées (passage, sans
+# contexte) ne sont jamais admises comme libres.
+
+
+def _foreign_helpers():
+    from anamu.harmony.voices import (
+        ForeignToneKind,
+        check_foreign_resolutions,
+        classify_foreign_tone,
+        classify_foreign_tones,
+        foreign_voicings_for,
+    )
+
+    return (
+        ForeignToneKind,
+        check_foreign_resolutions,
+        classify_foreign_tone,
+        classify_foreign_tones,
+        foreign_voicings_for,
+    )
+
+
+def test_classification_appoggiature_pas_descendant():
+    """Fa65 sur I entre Do72 et Mi64 : appoggiature résolue vers Mi (ancre pc4)."""
+    _, _, classify_one, classify_all, _ = _foreign_helpers()
+    romans = tuple(parse_roman(x, KEY_C) for x in ("I", "I", "I"))
+    tone = classify_one(KEY_C, (72, 65, 64), romans, 1)
+    assert tone.kind.value == "appoggiatura"
+    assert tone.resolved_to == 2
+    assert tone.anchor == 4
+    assert [t.kind.value for t in classify_all(KEY_C, (72, 65, 64), romans)] == [
+        "chord_tone", "appoggiatura", "chord_tone",
+    ]
+
+
+def test_classification_broderie_retour_meme_ton():
+    """Re74 sur I entre Do72 et Do72 : broderie, ancre Do (pc0)."""
+    _, _, classify_one, _, _ = _foreign_helpers()
+    romans = tuple(parse_roman(x, KEY_C) for x in ("I", "I", "I"))
+    tone = classify_one(KEY_C, (72, 74, 72), romans, 1)
+    assert tone.kind.value == "neighbor"
+    assert tone.resolved_to == 2
+    assert tone.anchor == 0
+
+
+def test_classification_non_classee_sans_contexte_ou_en_passage():
+    """Passage (72-74-76), tête (65-64) et queue (72-65) : non classées."""
+    _, _, _, classify_all, _ = _foreign_helpers()
+    iii = tuple(parse_roman(x, KEY_C) for x in ("I", "I", "I"))
+    assert classify_all(KEY_C, (72, 74, 76), iii)[1].kind.value == "unclassified"
+    ii = tuple(parse_roman(x, KEY_C) for x in ("I", "I"))
+    assert classify_all(KEY_C, (65, 64), ii)[0].kind.value == "unclassified"
+    assert classify_all(KEY_C, (72, 65), ii)[1].kind.value == "unclassified"
+    # tons d'accord partout : aucun rôle libre inventé
+    assert all(
+        t.kind.value == "chord_tone"
+        for t in classify_all(KEY_C, (72, 71, 72), tuple(
+            parse_roman(x, KEY_C) for x in ("I", "V", "I")
+        ))
+    )
+
+
+def test_foreign_voicings_couvre_l_accorde_sans_la_soprano_etrangere():
+    """Fa65 sur I : alto/ténor/basse couvrent I ; soprano 72 (ton) -> ()."""
+    _, _, _, _, foreign_voicings_for = _foreign_helpers()
+    I = parse_roman("I", KEY_C)
+    voicings = foreign_voicings_for(I, KEY_C, soprano=65, limit=16)
+    assert voicings
+    for v in voicings:
+        assert v.soprano == 65
+        assert {0, 4, 7} <= {v.alto % 12, v.tenor % 12, v.bass % 12}
+    assert foreign_voicings_for(I, KEY_C, soprano=72) == ()
+
+
+def test_resolution_appoggiature_non_resolue_violation_dure():
+    """Montée au lieu de la descente par pas : violation dure nommée."""
+    _, check_foreign, classify_one, _, _ = _foreign_helpers()
+    I = parse_roman("I", KEY_C)
+    romans = (I, I, I)
+    tone = classify_one(KEY_C, (72, 65, 64), romans, 1)
+    appoggiatura = Voicing(soprano=65, alto=64, tenor=55, bass=48)
+    resolved = check_foreign(
+        appoggiatura, Voicing(soprano=64, alto=55, tenor=48, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert resolved.ok and resolved.violations == ()
+    unresolved = check_foreign(
+        appoggiatura, Voicing(soprano=67, alto=60, tenor=52, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert not unresolved.ok
+    assert "appoggiature non résolue par pas descendant" in unresolved.violations
+
+
+def test_resolution_broderie_non_retour_avertissement_sans_violation():
+    """Broderie qui ne revient pas au ton d'appui : avertissement, pas de dure."""
+    _, check_foreign, classify_one, _, _ = _foreign_helpers()
+    I = parse_roman("I", KEY_C)
+    tone = classify_one(KEY_C, (72, 74, 72), (I, I, I), 1)
+    neighbor = Voicing(soprano=74, alto=64, tenor=55, bass=48)
+    returned = check_foreign(
+        neighbor, Voicing(soprano=72, alto=64, tenor=55, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert returned.ok and returned.violations == () and returned.warnings == ()
+    not_returned = check_foreign(
+        neighbor, Voicing(soprano=64, alto=55, tenor=48, bass=48),
+        KEY_C, I, I, first_tone=tone, previous_pitch=72,
+    )
+    assert not_returned.ok
+    assert not_returned.violations == ()
+    assert any("broderie" in w for w in not_returned.warnings)
+
+
+def test_check_voice_leading_historique_inchange_sans_notes_etrangeres():
+    """check_voice_leading sur tons d'accord : comportement inchangé (V->I)."""
+    a = Voicing(soprano=72, alto=64, tenor=55, bass=48)
+    b = Voicing(soprano=71, alto=62, tenor=55, bass=55)
+    check = check_voice_leading(a, b, KEY_C, I_C, V_C)
+    assert check.ok
+
+
+# --------------------------------------------------------------------------- #
+# Dominantes altérées du jazz : résolutions déclarées b9 / sus4 / #9
+# --------------------------------------------------------------------------- #
+#
+# Conventions (cf. `check_voice_leading`) : b9 descend d'un demi-ton vers 5
+# (fondamentale de la dominante ; degré 5 de la tonalité pour V primaire),
+# sus4 descend 4→3 par pas descendant vers la tierce majeure de la dominante,
+# #9 suit son geste déclaré — descente d'un demi-ton vers la 9 naturelle —
+# en avertissement seulement (couleur jazz souple). Le contrôle se déclenche
+# vers la cible attendue (I, cible déclarée d'une secondaire) ou vers la
+# même dominante revenue à sa tierce majeure.
+
+
+def test_b9_resolue_par_descente_vers_5():
+    """Ab68 (b9 de Sol7b9) -> Sol67 : pas descendant, aucune violation."""
+    a = Voicing(soprano=71, alto=68, tenor=65, bass=55)
+    b = Voicing(soprano=72, alto=67, tenor=64, bass=48)
+    check = check_voice_leading(
+        a, b, KEY_C, parse_roman("V7b9", KEY_C), parse_roman("I", KEY_C)
+    )
+    assert check.violations == ()
+    assert check.ok
+
+
+def test_b9_non_resolue_signalee():
+    """Ab68 -> La69 (montée) : violation dure nommée b9."""
+    a = Voicing(soprano=71, alto=68, tenor=65, bass=55)
+    b = Voicing(soprano=72, alto=69, tenor=64, bass=48)
+    check = check_voice_leading(
+        a, b, KEY_C, parse_roman("V7b9", KEY_C), parse_roman("I", KEY_C)
+    )
+    assert not check.ok
+    assert any("b9" in v and "non résolue" in v and "alto" in v for v in check.violations)
+
+
+def test_sus4_resolue_4_3_vers_dominante_majeure():
+    """Do72 (sus4 de Sol7sus4) -> Si71 sur V7 : 4→3 par pas descendant."""
+    a = Voicing(soprano=72, alto=65, tenor=62, bass=55)
+    b = Voicing(soprano=71, alto=65, tenor=62, bass=55)
+    check = check_voice_leading(
+        a, b, KEY_C, parse_roman("V7sus4", KEY_C), parse_roman("V7", KEY_C)
+    )
+    assert check.violations == ()
+    assert check.ok
+
+
+def test_sus4_tenue_sans_4_3_signalee():
+    """Do72 tenu sans descente vers Si : violation dure nommée sus4."""
+    a = Voicing(soprano=72, alto=65, tenor=62, bass=55)
+    b = Voicing(soprano=72, alto=67, tenor=64, bass=48)
+    check = check_voice_leading(
+        a, b, KEY_C, parse_roman("V7sus4", KEY_C), parse_roman("I", KEY_C)
+    )
+    assert not check.ok
+    assert any(
+        "sus4" in v and "4→3" in v and "soprano" in v for v in check.violations
+    )
+
+
+def test_sharp9_geste_declare_suivi_ou_signale_en_avertissement():
+    """Bb70 (#9) -> La69 : geste suivi, aucun avertissement #9 ; -> Si71 : averti."""
+    a = Voicing(soprano=71, alto=70, tenor=65, bass=55)
+    suivi = check_voice_leading(
+        a,
+        Voicing(soprano=72, alto=69, tenor=64, bass=48),
+        KEY_C,
+        parse_roman("V7#9", KEY_C),
+        parse_roman("I", KEY_C),
+    )
+    assert not any("#9" in w for w in suivi.warnings)
+    non_suivi = check_voice_leading(
+        a,
+        Voicing(soprano=72, alto=71, tenor=64, bass=48),
+        KEY_C,
+        parse_roman("V7#9", KEY_C),
+        parse_roman("I", KEY_C),
+    )
+    assert any("#9" in w and "alto" in w for w in non_suivi.warnings)
+    assert not any("#9" in v for v in non_suivi.violations)
+
+
+def test_realize_pair_b9_vers_tonique_resolue():
+    """Des paires strictes V7b9 -> I existent, b9 toujours descendue vers 5."""
+    pairs = realize_pair(KEY_C, parse_roman("V7b9", KEY_C), I_C, limit=16)
+    assert pairs
+    assert all(pair.check.ok for pair in pairs)
+    assert any(
+        pc_a == 8 and vb == va - 1
+        for pair in pairs
+        for va, vb in zip(pair.first.parts, pair.second.parts)
+        if (pc_a := va % 12) == 8
+    )
+
+
+def test_realize_pair_sus4_vers_dominante_majeure_resolue():
+    """Des paires strictes V7sus4 -> V7 existent (sus4 résolue 4→3)."""
+    pairs = realize_pair(
+        KEY_C, parse_roman("V7sus4", KEY_C), parse_roman("V7", KEY_C), limit=16
+    )
+    assert pairs
+    assert all(pair.check.ok for pair in pairs)
+
+
+def test_realize_pair_b9_secondaire_vers_sa_cible():
+    """V7b9/V -> V : la b9 (Mi♭) descend vers la fondamentale de la secondaire."""
+    pairs = realize_pair(
+        KEY_C, parse_roman("V7b9/V", KEY_C), parse_roman("V", KEY_C), limit=8
+    )
+    assert pairs
+    assert all(pair.check.ok for pair in pairs)
+

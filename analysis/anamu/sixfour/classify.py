@@ -3,15 +3,20 @@
 Les quatre fonctions classiques de la figure exacte 6/4 sont **observées** à
 partir des faits de tranche et de basse, jamais imposées :
 
-- **cadentielle** : la basse est préservée et la tranche suivante est l'accord
-  fondamental sur cette basse, avec résolution locale 4→3 / 6→5 ; un retour de
-  pédale observé bloque la lecture cadentielle et est conservé à part ;
+- **cadentielle** : la basse est préservée jusqu'à la tranche d'arrivée et
+  celle-ci est l'accord fondamental sur cette basse, avec résolution locale
+  4→3 / 6→5 (simultanée ou décalée : l'arrivée est alors la tranche où la
+  dernière voix atteint sa cible) ; un retour de pédale observé bloque la
+  lecture cadentielle et est conservé à part ;
 - **de passage** : la basse de la figure passe d'un pas écrit entre les basses
-  précédente et suivante, même direction ;
-- **de pédale** : la basse enregistrée est constante sur la figure et sa ou ses
-  voisines, les voix supérieures portant la figure ;
-- **arpégiante** : les tranches voisines partagent la même triade exacte et la
-  basse arpège les membres.
+  précédente et suivante, même direction, entre deux collections extérieures
+  identiques et distinctes de la figure ;
+- **de pédale** : la basse enregistrée est constante avec les deux voisines,
+  dont au moins une à collection distincte de la figure (une voisine à même
+  collection et même basse n'est que la continuation littérale de la figure) ;
+- **arpégiante** : une voisine au moins partage la même triade exacte avec
+  la basse déplacée sur un membre de la triade (lecture unilatérale, comme
+  la géométrie historique).
 
 Plusieurs règles peuvent entrer en compétition : les lectures sont toutes
 conservées ; ``primary`` n'est posé que pour une lecture unique, sinon
@@ -130,6 +135,41 @@ def _is_root_position_on_bass(sl: Slice, bass_midi: int) -> bool:
     )
 
 
+def _arrival_slice(
+    nxt: SliceRecord | Slice | None,
+    following: Sequence[SliceRecord],
+    resolution,
+) -> SliceRecord | Slice | None:
+    """Tranche d'arrivée de la résolution locale, pour le fait « fondamentale ».
+
+    Quand la résolution est décalée, ``nxt`` n'est que la première tranche
+    intermédiaire : la collection fondamentale visée est celle de la tranche
+    où la dernière voix atteint sa cible (``resolution``), pas celle de
+    ``nxt``. Sans résolution complète, l'arrivée reste ``nxt``.
+    """
+    seq: tuple[SliceRecord, ...] = ()
+    if isinstance(nxt, SliceRecord):
+        seq = (nxt,) + tuple(following)
+    elif following:
+        seq = tuple(following)
+    if resolution is None or not resolution.fully_resolved or not seq:
+        return nxt
+    at = max(
+        (t for t in (resolution.fourth_resolved_at, resolution.sixth_resolved_at) if t is not None),
+        default=None,
+    )
+    if at is None:
+        return nxt
+    for rec in seq:
+        if rec.onset == at:
+            return rec
+    return nxt
+
+
+def _same_pcs(a: SliceRecord | Slice, b: SliceRecord | Slice) -> bool:
+    return _slice_of(a).pcs == _slice_of(b).pcs
+
+
 def classify_six_four(
     prev: SliceRecord | Slice | None,
     fig: SliceRecord,
@@ -158,29 +198,37 @@ def classify_six_four(
         resolution = None
 
     pedal_return = bool(resolution and resolution.competing)
+    arrival = _arrival_slice(nxt, following, resolution)
 
     # --- lecture cadentielle ---
     ev_cad: list[str] = []
     ce_cad: list[str] = []
     if resolution is not None and resolution.fully_resolved:
         ev_cad.append("résolution locale 4→3 et 6→5 observée")
+        if resolution.kind.value == "décalée":
+            ev_cad.append("résolution décalée observée (dates d'atteinte distinctes)")
     elif resolution is not None:
         ce_cad.append("résolution locale incomplète ou absente")
-    if nxt is not None and _same_registered_bass(fig, nxt):
-        ev_cad.append("basse enregistrée préservée vers la tranche suivante")
-    elif nxt is not None:
+    if arrival is not None and _same_registered_bass(fig, arrival):
+        ev_cad.append("basse enregistrée préservée vers la tranche d'arrivée")
+    elif arrival is not None:
         ce_cad.append("basse non préservée")
     else:
         ce_cad.append("aucune tranche suivante fournie")
-    if nxt is not None and _is_root_position_on_bass(_slice_of(nxt), bass.midi):
-        ev_cad.append("accord fondamental sur la basse à la tranche suivante")
-    elif nxt is not None:
-        ce_cad.append("tranche suivante non fondamentale sur la basse")
+    if arrival is not None and _is_root_position_on_bass(_slice_of(arrival), bass.midi):
+        ev_cad.append("accord fondamental sur la basse à la tranche d'arrivée")
+    elif arrival is not None:
+        ce_cad.append("tranche d'arrivée non fondamentale sur la basse")
     if pedal_return:
         ce_cad.append("retour de pédale observé : lecture cadentielle concurrente, non retenue seule")
     readings.append(KindEvidence(FigureKind.CADENTIAL, tuple(ev_cad), tuple(ce_cad)))
 
     # --- lecture de passage ---
+    # La basse passe par pas conjoints de part et d'autre, entre deux
+    # collections extérieures identiques et distinctes de la figure : une
+    # simple marche de basse entre collections distinctes (par ex.
+    # F#→E→D sous trois collections différentes) ne suffit pas — la figure
+    # doit être ce que le pas traverse, non un membre d'une descente.
     ev_pas: list[str] = []
     ce_pas: list[str] = []
     if prev is None or nxt is None:
@@ -191,6 +239,16 @@ def classify_six_four(
         if step_before is not None and step_after is not None and step_before == step_after:
             direction = "ascendante" if step_before > 0 else "descendante"
             ev_pas.append(f"basse en pas écrits conjoints ({direction}) à travers la figure")
+            if _same_pcs(prev, nxt) and not _same_pcs(prev, fig):
+                ev_pas.append(
+                    "collections extérieures identiques, distinctes de la figure : "
+                    "la figure est traversée par le pas"
+                )
+            else:
+                ce_pas.append(
+                    "collections extérieures non identiques entre elles ou "
+                    "indistinctes de la figure : pas de passage établi"
+                )
         else:
             ce_pas.append("basse non conjointe en même direction de part et d'autre")
             if _same_registered_bass(prev, fig) or _same_registered_bass(fig, nxt):
@@ -198,43 +256,154 @@ def classify_six_four(
     readings.append(KindEvidence(FigureKind.PASSING, tuple(ev_pas), tuple(ce_pas)))
 
     # --- lecture de pédale ---
+    # Géométrie historique stricte : basse constante des deux côtés entre
+    # deux collections extérieures identiques et distinctes de la figure
+    # (b0 == bass == b1 et before == after != p). Une voisine à la même
+    # collection et à la même basse est la continuation littérale de la
+    # même figure (réattaque/tenue intra-groupe) : elle ne fonde aucune
+    # pédale — les tranches de continuation d'un groupe restent sans
+    # lecture de pédale, seule la tranche entourée de part et d'autre
+    # d'une même collection distincte la porte. Une voisine à la même
+    # collection mais à basse déplacée signale un arpège concurrent.
     ev_ped: list[str] = []
     ce_ped: list[str] = []
-    neighbors = [s for s in (prev, nxt) if s is not None]
-    constant = neighbors and all(_same_registered_bass(fig, s) for s in neighbors)
-    if constant:
-        ev_ped.append("basse enregistrée constante avec les tranches voisines")
-        if any(_slice_of(s).pcs == fig_verdict_pcs for s in neighbors):
-            ce_ped.append("voisine à la même collection : possible arpège, pas pédale seule")
+    if prev is None or nxt is None:
+        ce_ped.append("voisins incomplets pour une pédale bilatérale")
     else:
-        ce_ped.append("basse non constante avec les tranches voisines")
-    if prev is not None and _same_registered_bass(prev, fig):
+        both_constant = _same_registered_bass(fig, prev) and _same_registered_bass(fig, nxt)
+        outer_same = _same_pcs(prev, nxt) and not _same_pcs(prev, fig)
+        arpeggiating_neighbor = any(
+            _slice_of(s).pcs == fig_verdict_pcs and _slice_of(s).bass_pitch.midi != bass.midi
+            for s in (prev, nxt)
+        )
+        if both_constant and outer_same and not arpeggiating_neighbor:
+            ev_ped.append(
+                "basse enregistrée constante des deux côtés entre deux "
+                "collections extérieures identiques et distinctes de la figure"
+            )
+        elif arpeggiating_neighbor:
+            ce_ped.append("voisine à la même collection mais basse déplacée : possible arpège, pas pédale seule")
+        elif both_constant and _same_pcs(prev, fig) and _same_pcs(nxt, fig):
+            ce_ped.append(
+                "voisines toutes à la même collection et à la même basse : "
+                "continuation littérale de la figure, pédale non établie"
+            )
+        elif both_constant and not outer_same:
+            ce_ped.append(
+                "collections extérieures distinctes entre elles ou "
+                "indistinctes de la figure : pédale bilatérale non établie"
+            )
+        else:
+            ce_ped.append("basse non constante avec les tranches voisines")
+    if prev is not None and _same_registered_bass(prev, fig) and not _same_pcs(prev, fig):
         ev_ped.append("la figure s'élève au-dessus d'un appui grave déjà tenu")
     readings.append(KindEvidence(FigureKind.PEDAL, tuple(ev_ped), tuple(ce_ped)))
 
     # --- lecture arpégiante ---
+    # La géométrie historique est unilatérale : une seule voisine à la même
+    # collection exacte mais à basse déplacée sur un membre de la triade
+    # suffit (l'autre voisine peut porter la résolution ou une autre
+    # collection). Exiger les deux côtés effacerait le cas Rameau-35
+    # (13632 sol3 → 13824 ré4, même collection, puis résolution à 14208).
+    # En revanche, une voisine à la même collection et à la même basse
+    # (continuation littérale à grave constant) ne fonde aucun arpège : la
+    # basse n'a pas arpégé, elle a seulement tenu ou réattaqué.
+    # Une voisine fondamentale (basse = racine de la collection commune)
+    # n'atteste un arpège que si les lignes graves correspondantes se
+    # déplacent réellement de la voisine vers la figure (identités
+    # d'événements par voix conservées dans les tranches) : c'est le fait
+    # documenté de Rameau-35 (deux lignes sol3→ré4, +7). Sans ce trajet
+    # attesté, une voisine fondamentale n'est que la position de départ
+    # usuelle d'une cadentielle ou d'une pédale (parcours historique).
     ev_arp: list[str] = []
     ce_arp: list[str] = []
-    if prev is None or nxt is None:
+    if prev is None and nxt is None:
         ce_arp.append("voisins incomplets pour un arpège de basse")
     else:
-        same_collection = (
-            _slice_of(prev).pcs == fig_verdict_pcs == _slice_of(nxt).pcs
-        )
-        bass_moves = not (
-            _same_registered_bass(prev, fig) or _same_registered_bass(fig, nxt)
-        )
-        if same_collection and bass_moves:
-            ev_arp.append("même triade exacte de part et d'autre ; basse en membres de la triade")
-            if all(
-                _slice_of(s).bass_pitch.pc in fig_verdict_pcs for s in (prev, fig, nxt)
+        from .figures import triad_readings as _triad_readings
+
+        roots = {r.root_pc for r in _triad_readings(fig_verdict_pcs)}
+
+        def _voice_of(event_id: str) -> str:
+            # L'identité MIDI est « t<piste>:c<canal>:m<hauteur>@<attaque> » :
+            # la ligne (piste/canal) est le préfixe avant « :m », jamais la
+            # hauteur — sinon deux attaques de la même ligne à des hauteurs
+            # différentes ne se correspondent jamais.
+            head = event_id.split("@", 1)[0]
+            return head.rsplit(":m", 1)[0] if ":m" in head else head
+
+        def _corresponding_bass_shift(side) -> int:
+            """Déplacement commun des lignes graves entre voisine et figure.
+
+            Retourne le déplacement signé (demi-tons) si au moins une ligne
+            (préfixe d'identité d'événement) porte la basse de la voisine
+            puis celle de la figure avec le même déplacement non nul ;
+            ``0`` sinon. Aucune ligne inventée : seules les identités
+            fournies dans les tranches sont lues.
+            """
+            if not isinstance(side, SliceRecord) or not isinstance(fig, SliceRecord):
+                return 0
+            fig_by_voice: dict[str, list[Pitch]] = {}
+            for eid, p in zip(fig.event_ids, fig.pitches):
+                fig_by_voice.setdefault(_voice_of(eid), []).append(p)
+            side_by_voice: dict[str, list[Pitch]] = {}
+            for eid, p in zip(side.event_ids, side.pitches):
+                side_by_voice.setdefault(_voice_of(eid), []).append(p)
+            shifts: set[int] = set()
+            for voice, side_pitches in side_by_voice.items():
+                if _slice_of(side).bass_pitch not in side_pitches:
+                    continue
+                for fp in fig_by_voice.get(voice, []):
+                    if fp == bass:
+                        shifts.add(fp.midi - _slice_of(side).bass_pitch.midi)
+            nonzero = {s for s in shifts if s != 0}
+            return nonzero.pop() if len(nonzero) == 1 else 0
+
+        sides: list[str] = []
+        fundamental_sides: list[str] = []
+        for label, side in (("précédente", prev), ("suivante", nxt)):
+            if side is None:
+                continue
+            if _slice_of(side).pcs == fig_verdict_pcs and not _same_registered_bass(fig, side):
+                if _slice_of(side).bass_pitch.pc in fig_verdict_pcs:
+                    if _slice_of(side).bass_pitch.pc in roots:
+                        fundamental_sides.append(label)
+                    else:
+                        sides.append(label)
+        # Une voisine fondamentale ne fonde l'arpège que par trajet attesté.
+        for label in list(fundamental_sides):
+            side = prev if label == "précédente" else nxt
+            shift = _corresponding_bass_shift(side)
+            if shift != 0:
+                sides.append(label)
+                ev_arp.append(
+                    f"trajet de basse attesté par lignes correspondantes "
+                    f"({label}, déplacement {shift:+d} demi-tons) vers la figure"
+                )
+        bass_moves = any(not _same_registered_bass(fig, s) for s in (prev, nxt) if s is not None)
+        if sides:
+            ev_arp.append(
+                "même triade exacte d'un côté (" + ", ".join(sides) + ") ; "
+                "basse déplacée sur un membre de la triade"
+            )
+            moved = [s for s in (prev, nxt) if s is not None and not _same_registered_bass(fig, s)]
+            if moved and all(
+                _slice_of(s).bass_pitch.pc in fig_verdict_pcs for s in moved
             ):
-                ev_arp.append("basses successives sur les membres de la triade")
+                ev_arp.append("basse déplacée vers un membre de la triade")
         else:
-            if not same_collection:
+            present = [s for s in (prev, nxt) if s is not None]
+            if not any(_slice_of(s).pcs == fig_verdict_pcs for s in present):
                 ce_arp.append("collections voisines distinctes de la triade de la figure")
-            if not bass_moves:
+            elif not bass_moves:
                 ce_arp.append("basse non déplacée entre les tranches")
+            elif fundamental_sides:
+                ce_arp.append(
+                    "voisine fondamentale à la même collection sans trajet "
+                    "de lignes graves attesté : départ usuel, pas arpège"
+                )
+            else:
+                ce_arp.append("voisine à la même collection sans basse sur un membre de la triade")
     readings.append(KindEvidence(FigureKind.ARPEGGIATED, tuple(ev_arp), tuple(ce_arp)))
 
     supported = [r for r in readings if r.supported]

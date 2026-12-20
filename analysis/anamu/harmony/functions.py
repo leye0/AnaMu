@@ -8,14 +8,21 @@ vivent dans `progression.evaluation`, pas ici.
 Sources assumees : la pratique common-practice (Piston, Aldwell/Schachter) ou
 les degrés II, IV (et leurs emprunts) préparent la dominante ; la napolitaine
 bII est une pre-dominante chromaticisee ; V, vii° et les dominantes
-secondaires portent la fonction de dominante.
+secondaires portent la fonction de dominante, y compris les dominantes
+alterees du jazz (7b9, 7#9, 7sus4).
 """
 
 from __future__ import annotations
 
 from enum import Enum
 
-from anamu.harmony.chords import AUG_SIXTHS, Quality, RomanChord, base_quality
+from anamu.harmony.chords import (
+    ALTERED_DOMINANTS,
+    AUG_SIXTHS,
+    Quality,
+    RomanChord,
+    base_quality,
+)
 from anamu.harmony.pitch import Key
 
 
@@ -37,6 +44,9 @@ def function_of(roman: RomanChord, key: Key | None = None) -> HarmonyFunction:
 
     - dominantes secondaires (`V/x`, `V7/x`) -> dominante (elles appellent
       une resolution vers leur cible) ;
+    - dominantes alterees jazz (`V7b9`, `V7#9`, `V7sus4`, y compris leurs
+      formes secondaires `V7b9/V`...) -> dominante, quel que soit le degre
+      porteur : la qualite elle-meme porte l'appel de resolution ;
     - sixtes augmentées (`It+6`, `Ger+6`, `Fr+6`) -> pré-dominante
       chromatique, quel que soit le degré porteur ;
     - degre 1, 3, 6 -> tonique (iii/VI en emprunt incluse) ;
@@ -45,6 +55,8 @@ def function_of(roman: RomanChord, key: Key | None = None) -> HarmonyFunction:
     - bVII majeur modal et degres hors vocabulaire -> indetermine.
     """
     if roman.secondary:
+        return HarmonyFunction.DOMINANT
+    if roman.quality in ALTERED_DOMINANTS:
         return HarmonyFunction.DOMINANT
     if roman.quality in AUG_SIXTHS:
         return HarmonyFunction.PREDOMINANT
@@ -72,8 +84,10 @@ def is_cadential_64(roman: RomanChord) -> bool:
 
 
 def describes_dominant(roman: RomanChord) -> bool:
-    """V, v, vii° et dominantes secondaires : tout ce qui appelle une resolution."""
+    """V, v, vii°, dominantes alterees et secondaires : tout ce qui appelle une resolution."""
     if roman.secondary:
+        return True
+    if roman.quality in ALTERED_DOMINANTS:
         return True
     degree = roman.degree
     base = base_quality(roman.quality)

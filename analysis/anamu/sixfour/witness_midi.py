@@ -365,7 +365,7 @@ def slices_at_boundaries(
             e.event_id
             for e in sorted(active, key=lambda e: (e.pitch.midi, e.onset, e.event_id))
         )
-        sl = Slice(pitches, bass, onset=onset)
+        sl = Slice(pitches, bass, onset=onset, spelling_status=CONVENTION_SPELLING)
         records.append(
             SliceRecord(
                 onset=onset,
@@ -376,6 +376,7 @@ def slices_at_boundaries(
                 grid=Fraction(onset),
                 event_ids=event_ids,
                 slice=sl,
+                judge="sounding",
             )
         )
     return tuple(records)
