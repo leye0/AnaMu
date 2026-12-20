@@ -516,7 +516,7 @@ def written_harmonic_evidence(report):
         if motion is not None:
             motion['deferred_motion']=deferred_motion(n,i,expected_moves)
         return motion
-    dominants=[];guide_paths=[];respellings=[];rootless=[]
+    dominants=[];guide_paths=[];respellings=[];rootless=[];common_neighbors=[]
     for i,f in enumerate(frames):
         notes=[lookup[uid] for uid in f['note_ids']]
         for c in chord_candidates(f['keys']):
@@ -592,6 +592,21 @@ def written_harmonic_evidence(report):
                 goal=c['dominant_goal_pc']
                 specs=[('lowered_sixth',(goal+1)%12,[-1],-1),
                        ('raised_fourth',(goal-1)%12,[1],1)]
+            elif kind=='enharmonic_dominant_seventh_reading':
+                # Not gated on arrival_modes: the enharmonic reading is
+                # kept alongside the german preparation even when its own
+                # target is not observed. Guide tendencies are those of
+                # this reading's own dominant root; expected moves are
+                # computed exactly as for dominant_seventh_candidate.
+                root=c['dominant_root_pc']
+                specs=[('enharmonic_leading_tone',(root+4)%12,[1],1),
+                       ('enharmonic_seventh',(root+10)%12,[-1,-2],-1)]
+            elif kind=='common_tone_diminished_neighbor_candidate':
+                # No single directed guide: the written evidence for this
+                # candidate is the full three-frame line motion (prior ->
+                # current -> following), exposed by the dedicated block
+                # below, not a tendency towards another frame.
+                specs=[]
             elif kind=='dominant_seventh_candidate':
                 if not c['arrival_modes']:continue
                 root=c['dominant_root_pc']
@@ -640,19 +655,156 @@ def written_harmonic_evidence(report):
                 if len(a[line])!=1 or len(b[line])!=1:continue
                 u,v=a[line][0],b[line][0]
                 if u['id']==v['id'] or not v['attack']:continue
+                # Tied continuation: the attack id already folds the chain,
+                # but a written respelling across a tie is not a new attack
+                # and must never read as an adjacent respelling.
+                if (u.get('tie_chain_id') is not None
+                        and u['tie_chain_id']==v.get('tie_chain_id')):continue
                 interval=spelled_interval(u['concert_pitch'],v['concert_pitch'])
                 if interval['enharmonic_same_pitch']:
                     respellings.append({'frame_indices':[i-1,i],'line':line,
                         'source':attack_evidence(u),'destination':attack_evidence(v),
                         'concert_interval':interval,'same_registered_multiset':prev['registered_multiset']==f['registered_multiset'],
                         'functional_reinterpretation':'not_established'})
+        # Common-tone diminished neighbor: written three-frame evidence.
+        for c in ctx['candidates'] if ctx else []:
+            if c['relation']!='common_tone_diminished_neighbor_candidate':
+                continue
+            stable=list(c.get('stable_lines') or [])
+            neighbors=list(c.get('neighbor_lines') or [])
+            prior_ok=i>0 and frames[i-1]['span'][1]==f['span'][0]
+            foll_ok=i+1<len(frames) and f['span'][1]==frames[i+1]['span'][0]
+            pg=note_groups(frames[i-1]) if prior_ok else {}
+            cg=note_groups(f)
+            ng=note_groups(frames[i+1]) if foll_ok else {}
+            def _line_evidence(line,role_filter):
+                def one(src_frame,src_idx,dst_frame,dst_idx):
+                    if dst_idx is None:
+                        return {'status':'unavailable_line','reason':'no_contiguous_frame',
+                            'source':None,'destination':None,
+                            'written_interval':None,'concert_interval':None}
+                    srcs=src_frame.get(line) or []
+                    dsts=dst_frame.get(line) or []
+                    if len(srcs)!=1 or len(dsts)!=1:
+                        return {'status':'unavailable_line',
+                            'reason':('multiple_notes_on_line' if srcs or dsts else 'line_absent'),
+                            'source':attack_evidence(srcs[0]) if len(srcs)==1 else None,
+                            'destination':attack_evidence(dsts[0]) if len(dsts)==1 else None,
+                            'written_interval':None,'concert_interval':None}
+                    s,d=srcs[0],dsts[0]
+                    wi=spelled_interval(s['written_pitch'],d['written_pitch'])
+                    ci=spelled_interval(s['concert_pitch'],d['concert_pitch'])
+                    if ci['diatonic_steps'] is None or wi['diatonic_steps'] is None:
+                        status='chromatic_spelling_unknown'
+                    else:
+                        status='reported'
+                    return {'status':status,'reason':None,
+                        'source':attack_evidence(s),'destination':attack_evidence(d),
+                        'written_interval':wi,'concert_interval':ci,
+                        'same_event':s['id']==d['id'],
+                        'same_tie_chain':(s.get('tie_chain_id') is not None
+                            and s['tie_chain_id']==d.get('tie_chain_id'))}
+                return {'line':line,'role':role_filter,
+                    'prior_to_current':one(pg,i-1,cg,i) if prior_ok else
+                        {'status':'unavailable_line','reason':'no_contiguous_prior_frame',
+                         'source':None,'destination':None,'written_interval':None,
+                         'concert_interval':None},
+                    'current_to_following':one(cg,i,ng,i+1) if foll_ok else
+                        {'status':'unavailable_line','reason':'no_contiguous_following_frame',
+                         'source':None,'destination':None,'written_interval':None,
+                         'concert_interval':None}}
+            retained=[]
+            for line in stable:
+                ev=_line_evidence(line,'stable_line')
+                p2c=ev['prior_to_current'];c2f=ev['current_to_following']
+                retained_ok=(p2c['status']=='reported' and c2f['status']=='reported'
+                    and p2c['concert_interval']['semitones']==0
+                    and c2f['concert_interval']['semitones']==0)
+                ev['retained_across_all_three']=retained_ok
+                retained.append(ev)
+            moved=[]
+            for line in neighbors:
+                ev=_line_evidence(line,'neighbor_line')
+                p2c=ev['prior_to_current'];c2f=ev['current_to_following']
+                if p2c['status']=='reported' and c2f['status']=='reported':
+                    ev['returns_to_prior_registered_pitch']=(
+                        c2f['destination']['concert_pitch']['key']
+                        ==p2c['source']['concert_pitch']['key'])
+                moved.append(ev)
+            common_neighbors.append({
+                'frame_index':i,'span_ticks':f['span'],
+                'prior_frame_index':i-1 if prior_ok else None,
+                'following_frame_index':i+1 if foll_ok else None,
+                'prior_contiguous':prior_ok,'following_contiguous':foll_ok,
+                'candidate':c,
+                'spelled_shape_compatible':c.get('spelled_shape_compatible'),
+                'stable_lines':stable,'neighbor_lines':neighbors,
+                'stable_line_evidence':retained,'neighbor_line_evidence':moved,
+                'evidence_status':('complete_written_evidence'
+                    if all(e['prior_to_current']['status']=='reported'
+                           and e['current_to_following']['status']=='reported'
+                           for e in retained+moved)
+                    else 'partial_written_evidence_with_explicit_unavailabilities'),
+                'written_spelling_certified':False,
+                'harmonic_function':'not_established',
+                'functional_reinterpretation':'not_established',
+                'resolution_function':'not_established'})
     return {'dominant_readings':dominants,'rootless_dominant_readings':rootless,'guide_paths':guide_paths,
+        'common_tone_diminished_neighbors':common_neighbors,
         'adjacent_written_respelling':respellings,
+        'adjacent_respelling_summary':{
+            'count':len(respellings),
+            'same_registered_multiset_count':sum(
+                1 for r in respellings if r['same_registered_multiset']),
+            'same_registered_multiset_indicator':True,
+            'examples':_adjacent_respelling_examples(respellings),
+            'source_requirement':'same_key_singleton_line_distinct_contiguous_attacks',
+            'non_singleton_line_status':'unavailable_line',
+            'functional_reinterpretation':'not_established'},
         'midi_spelling_inferred':False}
+
+
+def _adjacent_respelling_examples(rows, limit=5):
+    """Bounded readout of already-detected adjacent written respellings.
+
+    Each row names frame indices, line, source/destination note and
+    attack ids, their written and concert spellings, the concert
+    interval, the MIDI coordinate-group status of each attack, and the
+    recorded same-multiset indicator. Rows already exclude same-event
+    identities, tied continuations (the destination is an attack), and
+    non-singleton lines; functional reinterpretation stays
+    ``not_established``.
+    """
+    out=[]
+    for r in rows[:limit]:
+        src,dst=r['source'],r['destination']
+        def _pitch_label(p):
+            return [p.get('step'),p.get('alter'),p.get('octave'),p.get('key')]
+        out.append({'frame_indices':r['frame_indices'],'line':r['line'],
+            'source_note_id':src['score_note_id'],'source_attack_id':src['score_attack_id'],
+            'source_written_pitch':_pitch_label(src['written_pitch']),
+            'source_concert_pitch':_pitch_label(src['concert_pitch']),
+            'source_midi_coordinate_group_status':
+                (src.get('midi_coordinate_group') or {}).get('status','unavailable'),
+            'source_midi_attack_ids':
+                (src.get('midi_coordinate_group') or {}).get('midi_attack_ids',[]),
+            'destination_note_id':dst['score_note_id'],
+            'destination_attack_id':dst['score_attack_id'],
+            'destination_written_pitch':_pitch_label(dst['written_pitch']),
+            'destination_concert_pitch':_pitch_label(dst['concert_pitch']),
+            'destination_midi_coordinate_group_status':
+                (dst.get('midi_coordinate_group') or {}).get('status','unavailable'),
+            'destination_midi_attack_ids':
+                (dst.get('midi_coordinate_group') or {}).get('midi_attack_ids',[]),
+            'concert_interval':r['concert_interval'],
+            'same_registered_multiset':r['same_registered_multiset'],
+            'functional_reinterpretation':'not_established'})
+    return out
 
 
 def summarize_written_harmony(row):
     ds=row['dominant_readings'];paths=row['guide_paths']
+    neighbors=row.get('common_tone_diminished_neighbors') or []
     notes=[n for d in ds for n in d['notes'] if 'alteration_hypotheses' in n]
     guides=[g for p in paths for g in p['guide_evidence']]
     # Small concrete witnesses in CLI logs; complete rows remain in JSON.
@@ -702,6 +854,71 @@ def summarize_written_harmony(row):
                 'source_span_ticks':dm['source_span_ticks'],'destination_span_ticks':dm['destination_span_ticks'],
                 'intermediate_frame_indices':dm['intermediate_frame_indices'],
                 'written_interval':dm['written_interval'],'concert_interval':dm['concert_interval']})
+    # Common-tone diminished neighbor: bounded written examples. Each
+    # line names its prior->current and current->following written and
+    # concert intervals, or an explicit unavailable_line /
+    # chromatic_spelling_unknown status. Nothing here certifies a
+    # neighbor function or a written spelling beyond what is observed.
+    neighbor_examples=[]
+    neighbor_line_statuses=Counter()
+    for nb in neighbors:
+        for ev in nb['stable_line_evidence']+nb['neighbor_line_evidence']:
+            for leg in ('prior_to_current','current_to_following'):
+                st=ev[leg]['status']
+                neighbor_line_statuses['%s:%s'%(ev['role'],st)]+=1
+        def _leg(x):
+            return {'status':x['status'],'reason':x.get('reason'),
+                'written_interval':x['written_interval'],
+                'concert_interval':x['concert_interval'],
+                'source_note_id':(x['source'] or {}).get('score_note_id'),
+                'destination_note_id':(x['destination'] or {}).get('score_note_id')}
+        neighbor_examples.append({
+            'frame_index':nb['frame_index'],'span_ticks':nb['span_ticks'],
+            'prior_frame_index':nb['prior_frame_index'],
+            'following_frame_index':nb['following_frame_index'],
+            'prior_contiguous':nb['prior_contiguous'],
+            'following_contiguous':nb['following_contiguous'],
+            'spelled_shape_compatible':nb['spelled_shape_compatible'],
+            'evidence_status':nb['evidence_status'],
+            'stable_lines':[{'line':e['line'],
+                'prior_to_current':_leg(e['prior_to_current']),
+                'current_to_following':_leg(e['current_to_following']),
+                'retained_across_all_three':e.get('retained_across_all_three')}
+                for e in nb['stable_line_evidence']],
+            'neighbor_lines':[{'line':e['line'],
+                'prior_to_current':_leg(e['prior_to_current']),
+                'current_to_following':_leg(e['current_to_following']),
+                'returns_to_prior_registered_pitch':e.get('returns_to_prior_registered_pitch')}
+                for e in nb['neighbor_line_evidence']],
+            'written_spelling_certified':False,
+            'harmonic_function':'not_established'})
+    # German preparation and its enharmonic dominant reading coexist on
+    # the same keys/root class. Guide roles stay reading-specific; a
+    # spelled_shape_compatible value is an observed written-shape
+    # comparison, never a certified spelling or function.
+    coexistence=[]
+    by_frame={}
+    for p in paths:
+        by_frame.setdefault(p['frame_index'],[]).append(p)
+    for fi,group in sorted(by_frame.items()):
+        germ=[p for p in group if p['candidate']['relation']=='german_sixth_preparation_candidate']
+        enh=[p for p in group if p['candidate']['relation']=='enharmonic_dominant_seventh_reading']
+        for g in germ:
+            for e in enh:
+                if g['candidate'].get('enharmonic_dominant_root_pc')==e['candidate'].get('dominant_root_pc'):
+                    coexistence.append({
+                        'frame_index':fi,'span_ticks':g['span_ticks'],
+                        'shared_root_pc':e['candidate']['dominant_root_pc'],
+                        'german_dominant_goal_pc':g['candidate'].get('dominant_goal_pc'),
+                        'enharmonic_expected_target_pc':e['candidate'].get('expected_target_pc'),
+                        'german_spelled_shape_compatible':g['candidate'].get('spelled_shape_compatible'),
+                        'enharmonic_spelled_shape_compatible':e['candidate'].get('spelled_shape_compatible'),
+                        'german_guide_roles':[x['role'] for x in g['guide_evidence']],
+                        'enharmonic_guide_roles':[x['role'] for x in e['guide_evidence']],
+                        'enharmonic_support':e['candidate'].get('support'),
+                        'enharmonic_arrival_modes':e['candidate'].get('arrival_modes'),
+                        'written_spelling_certified':False,
+                        'harmonic_function':'not_established'})
     return {'dominant_reading_count':len(ds),
         'rootless_dominant_reading_count':len(rootless),
         'rootless_guide_status_counts':dict(Counter(h['guide_status'] for r in rootless
@@ -723,8 +940,18 @@ def summarize_written_harmony(row):
         'written_pc6_role_counts':{'flat_fifth@(4,6)':pc6_all.get('flat_fifth',0),'sharp_eleventh@(3,6)':pc6_all.get('sharp_eleventh',0)},
         'written_pc6_compatible_core_role_counts':{'flat_fifth@(4,6)':pc6_core.get('flat_fifth',0),'sharp_eleventh@(3,6)':pc6_core.get('sharp_eleventh',0)},
         'guide_path_counts':dict(Counter(p['candidate']['relation'] for p in paths)),
+        'german_enharmonic_coexistence_count':len(coexistence),
+        'german_enharmonic_coexistence_examples':coexistence[:4],
+        'common_tone_diminished_neighbor_count':len(neighbors),
+        'common_tone_diminished_neighbor_line_leg_status_counts':dict(neighbor_line_statuses),
+        'common_tone_diminished_neighbor_examples':neighbor_examples[:4],
+        'common_tone_diminished_neighbor_written_spelling_certified':False,
         'guide_evidence_counts':dict(Counter(g['status'] for g in guides)),
         'adjacent_respelling_count':len(row['adjacent_written_respelling']),
+        'adjacent_respelling_same_multiset_count':sum(
+            1 for r in row['adjacent_written_respelling'] if r['same_registered_multiset']),
+        'adjacent_respelling_examples':_adjacent_respelling_examples(
+            row['adjacent_written_respelling']),
         'guide_source_midi_group_counts':dict(Counter(
             (g['source']['midi_coordinate_group'] or {}).get('status','unavailable') for g in guides)),
         'midi_spelling_inferred':False}

@@ -100,3 +100,79 @@ Commande du workflow `h27-written-repertoire.yml` exécutée localement sur les 
 | chopin-etude-op10-4 | exécutée | **2 (2)** | 0 (0) | 0 |
 
 Limites : les témoins de Chopin sont renversés et sans symbole déclaré ; la route symboles ne produit aucun ♭5 membre écrit simultané sur l'ensemble balayé ; les notes de classe 6 mélodiques isolées (#11 chez Berlin/Limehouse/Fascinating Rhythm) ne deviennent pas des témoins complets faute de noyau écrit simultané. Aucune fonction, aucune résolution de tension et aucune graphie élue au-delà du rôle écrit observé ne sont affirmées.
+
+## Extension — Témoins positifs de réorthographies adjacentes
+
+`written_harmonic_evidence` détectait déjà une réorthographie adjacente seulement entre deux tranches contiguës, sur une même ligne singleton aux deux dates, de même touche de concert (`enharmonic_same_pitch`), avec des attaques distinctes : même événement exclu (`u.id == v.id`), destination non-attaque exclue (`v.attack` faux, donc continuation liée), et — explicitement ajouté — même chaîne liée exclue. Une ligne à plusieurs notes aux deux dates reste `unavailable_line` : aucune voix n'est appariée à l'invention. La réinterprétation fonctionnelle reste `not_established` sur chaque ligne.
+
+Le résumé écrit expose désormais, à côté du compte `adjacent_respelling_count`, un compte `adjacent_respelling_same_multiset_count` et jusqu'à cinq exemples bornés (`adjacent_respelling_examples`, même bloc sous `adjacent_respelling_summary`). Chaque exemple cite les indices de trames, la ligne, les identifiants de notes et d'attaques source/destination, les graphies écrites et de concert source/destination au format `[degré, altération, octave, touche]`, l'intervalle de concert complet, le statut du groupe MIDI de chaque attaque (`midi_coordinate_group` : `singleton`/`unavailable`/… avec ses attaquantes MIDI), l'indicateur `same_registered_multiset` enregistré, et `functional_reinterpretation: not_established`. Le résumé brut porte en outre `source_requirement: same_key_singleton_line_distinct_contiguous_attacks` et `non_singleton_line_status: unavailable_line`.
+
+Cas synthétique de contrôle (rapport construit en mémoire, aucune lecture de partition) : Fa♯4 (touche 66, attaque `n0`, groupe `singleton`/`m0`) → Sol♭4 (touche 66, attaque `n1`, groupe `singleton`/`m1`), tranches 0→1 contiguës, même ligne, `same_registered_multiset: true`, intervalle de concert 0 demi-ton, 1 degré diatonique (`diminished`, `enharmonic_same_pitch: true`). Compteurs liées et réattaques du même événement : continuation liée → 0, réattaque du même événement → 0, destination non-singleton → 0, attaques distinctes non liées → 1. Ces contre-cas vérifient l'exclusion ; seul le cas positif est un témoin de détection, pas une preuve sur répertoire.
+
+### Recherche de témoin positif : répertoire épinglé et comparateurs pédagogiques
+
+Le script `h27_external_written.py` publie par source un bloc `adjacent_respelling` (`evidence_status`, `count`, `same_registered_multiset_count`, `examples`, `functional_reinterpretation: not_established`), avec zéro explicite `abstained_no_witness_established` là où la source n'a pas pu être lue. Exécution locale du script sur les 29 sources épinglées, branche de tâche `task/6faf208a-11fc-4090-bd47-62fd12b1f1b4`, sans push (le workflow `h27-written-repertoire.yml` vise des branches `agent/harmonie-h27-symboles` et deux tâches antérieures ; il n'a pas été déclenché pour cette itération — voir Validation ci-dessous) : **0 témoin adjacent sur les 18 sources exécutées, 11 en abstention avec zéro explicite, total 0**. Aucun exemple n'est donc produit sur le répertoire épinglé.
+
+Comparateurs pédagogiques appariés MIDI/partition lus par la route historique `analyze` (MIDI `gm1` + MusicXML apparié, même opérateur que la CLI) :
+
+| Comparateur | Réorthographies adjacentes |
+|---|---:|
+| MTE-1221, Fa♯/Sol♭ | 0 |
+| MUTH-251, diminué ornement/dominante | 0 |
+| MUTH-251, septième diminuée (quatre destinations) | 0 |
+| HR-211, substitution | 0 |
+| HR-211, emprunt iv/IV | 0 |
+| CM-211, six-quartes | 0 |
+
+Relecture MTE-1221 par la CLI existante (`analyse --midi-profile gm1 --score …` sur le couple `meme-touche-fa-diese-sol-bemol.mid` + partition appariée) : le finding `written_harmonic_evidence` rapporte `adjacent_respelling_count: 0`, `adjacent_respelling_same_multiset_count: 0`, `adjacent_respelling_examples: []`, avec `guide_source_midi_group_counts: {singleton_pair: 10}`. Le cas Fa♯/Sol♭ y reste ce qu'il est : deux lectures concurrentes (sixte allemande Fa♯ vs dominante La♭7 Sol♭) sur des tranches distinctes, un conflit de noyau écrit à la mesure 5 — **non** une réorthographie adjacente sur deux attaques contiguës de même touche. La CLI ne le promeut pas, et ce rapport ne le fait pas non plus.
+
+Limites : aucun témoin positif réel (répertoire épinglé ni comparateurs pédagogiques) n'a été produit ; le seul positif observé est le cas synthétique de contrôle ci-dessus, qui prouve le format d'exposition et les exclusions, pas une occurrence dans une œuvre. Les lignes à plusieurs notes restent `unavailable_line` sans appariement de voix inventé, et la fonction reste `not_established`.
+
+### Validation de cette extension
+
+- CLI native `analyse` (profil `gm1`, MIDI + partition MTE-1221 appariés, sortie hors dépôt) : `adjacent_respelling_count: 0`, exemples `[]` — le cas Fa♯/Sol♭ n'est pas promu en réorthographie adjacente.
+- Script `h27_external_written.py` exécuté localement (branche courante, `PYTHONPATH=analysis`, `RUNNER_TEMP` temporaire) : 29 sources lues, 18 exécutées / 11 abstentions, bloc `adjacent_respelling` présent partout avec zéro explicite en abstention, total adjacent 0 ; artefacts `execution.json` du lanceur examinés. Pas de suite de tests ajoutée (interdite par les consignes du dépôt) ; pas de workflow déclenché (la branche courante n'est pas dans le filtre du workflow `h27-written-repertoire.yml` et aucun push n'est autorisé par cette tâche).
+
+## Extension — Candidates chromatiques non suivies : voisinage et lecture enharmonique
+
+Deux candidates déjà produites par `chromatic_relations` n'entraient pas dans le suivi écrit, bien qu'elles aient des effets musicaux distincts :
+
+- `common_tone_diminished_neighbor_candidate` (voisinage diminué à note commune) : produite par `diminished_relations` et déjà exposée dans `spelling_contexts`, mais le suivi écrit décrit l'arrivée d'une ligne vers la suivante uniquement pour la lecture de sensible (`diminished_leading_tone_reading`). Le pattern voisinage est un motif à trois tranches (retour exact des lignes) : il n'a pas de note-guide unique vers un cadre suivant.
+- `enharmonic_dominant_seventh_reading` (dominante septième enharmonique) : produite par `augmented_sixth_relations` à partir des mêmes touches que la préparation de sixte allemande, mais `spelling_contexts` filtrait ce couple en ne gardant que la lecture germanique, puis ajoutait la même racine comme `dominant_seventh_candidate` ordinaire par `dominant_relation`. La coexistence des deux lectures sur les mêmes touches était donc perdue, et la lecture enharmonique n'avait aucun suivi de guides.
+
+Cette extension réutilise les deux opérateurs sans nouvelle théorie chromatique. Dans `notation_relations.spelling_contexts` :
+
+- chaque `enharmonic_dominant_seventh_reading` est conservée aux côtés de sa préparation germanique sur la même tranche, avec son propre `spelled_shape_compatible` vérifié contre la forme dominante écrite (`dominant7`/`dominant7_without_fifth`) réellement présente — séparément de la forme `german_sixth` de la lecture germanique. La racine correspondante n'est plus dupliquée comme `dominant_seventh_candidate` ordinaire à la même tranche.
+- le voisinage reçoit un `spelled_shape_compatible` global (existence d'une forme `diminished7` écrite à la tranche), sans racine ancrée : c'est une compatibilité de collection, pas une fonction certifiée.
+
+Dans `written_harmony_evidence.written_harmonic_evidence` :
+
+- la lecture enharmonique entre dans `guide_paths` avec ses rôles propres (`enharmonic_leading_tone`, `enharmonic_seventh`), ses mouvements chromatiques attendus calculés exactement comme pour `dominant_seventh_candidate`, et ses statuts écrit/chromatique séparés. Elle n'est **pas** conditionnée à `arrival_modes` : la lecture enharmonique est suivie même lorsque sa propre cible n'est pas observée (`support: target_not_observed`), exactement comme la préparation germanique déjà suivie sans condition d'arrivée.
+- le voisinage reçoit un bloc dédié `common_tone_diminished_neighbors` : pour chaque ligne stable et chaque ligne voisine, les deux jambes `prior -> current` et `current -> following` sont rapportées séparément sur l'axe écrit (`written_pitch`) et l'axe de concert (`concert_pitch`), uniquement entre tranches contiguës singleton. Une ligne absente, non-singleton ou à graphie inconnue est exposée explicitement (`unavailable_line` avec raison, ou `chromatic_spelling_unknown`) plutôt qu'appariée par classe de hauteur. `retained_across_all_three` (ligne stable) et `returns_to_prior_registered_pitch` (ligne voisine) sont calculés sur les touches enregistrées, pas sur les graphies.
+
+Le résumé écrit expose en outre un bloc `german_enharmonic_coexistence` (une ligne par tranche où les deux lectures coexistent sur la même racine, avec leurs rôles de guides respectifs, leurs `spelled_shape_compatible` séparés, le support et les modes d'arrivée de la lecture enharmonique) et les comptes/exemples bornés du voisinage (`common_tone_diminished_neighbor_count`, statuts par jambe, exemples). Aucune équivalence enharmonique n'est convertie en graphie ni en fonction certifiée : `written_spelling_certified: false`, `harmonic_function: not_established`, `resolution_function: not_established` et `midi_spelling_inferred: false` restent partout. Une compatibilité de forme écrite observée n'est jamais promue en fonction : la lecture germanique peut être compatible en forme pendant que la lecture enharmonique ne l'est pas, et inversement (voir ci-dessous).
+
+### Comparateurs pédagogiques appariés (CLI native `analyse`, profil `gm1`)
+
+Commandes `analyse --midi-profile gm1 --score <partition>` sur les couples MIDI/partition appariés existants, sorties hors dépôt. Toutes les attaques concordent (`all_attacks_match: true`).
+
+| Comparateur | Coexistence germanique/enharmonique | Voisinage à note commune |
+|---|---|---|
+| MTE-1221, Fa♯/Sol♭ | **1** — tranche 4 `[7680,9600]`, racine pc 8 partagée ; germanique compatible en forme (`german_sixth` vraie), enharmonique non compatible ; cible enharmonique pc 1 non observée | 0 |
+| HR-211, substitution | **1** — tranche 14 `[28800,30720]`, racine pc 1 partagée ; germanique non compatible en forme, enharmonique compatible (`dominant7` vraie) ; cible enharmonique pc 6 non observée | 0 |
+| MUTH-251, diminué ornement | 0 | **1** — tranche 2, évidence écrit complète (`complete_written_evidence`) : ligne stable tenue (unisson parfait écrit et concert, 0 demi-ton des deux côtés) ; voisines : seconde majeure aller/retour (±2 demi-tons, ±1 degré), unisson augmenté aller/retour (−1/+1 demi-ton, 0 degré), seconde mineure aller/retour (±1, ±1) |
+| MUTH-251, quatre destinations | 0 | 0 |
+| HR-211, emprunt iv/IV | 0 | 0 |
+
+Relecture MUTH-251 (diminué ornement) par la CLI : `common_tone_diminished_neighbor_count: 1`, statuts de jambes `{stable_line:reported: 2, neighbor_line:reported: 6}`, sans ligne `unavailable_line` — les huit jambes sont rapportées en écrit et de concert, et chaque ligne voisine revient à sa touche d'avant. La tranche jumelle 10 du même comparateur (même collection diminuée, résolution de sensible observée) ne porte **pas** de candidate voisinage : le pattern de retour exact n'y est pas produit, et le suivi ne le fabrique pas.
+
+Relecture HR-211 (substitution), tranche 14 : les deux lectures partagent les mêmes touches {49, 56, 59, 65} et la même racine pc 1. La lecture germanique (cible dominante pc 0, guides `lowered_sixth`/`raised_fourth`) n'est pas compatible en forme écrite, alors que la lecture enharmonique (`dominant7` sur Ré♭, guides `enharmonic_leading_tone`/`enharmonic_seventh`, cible pc 6 non observée) l'est. Les deux mouvements enharmoniques sont `other_motion` (aucune tendance chromatique) : l'équivalence enharmonique n'est ni une graphie certifiée ni une fonction — seule la forme écrite effectivement présente est comparée, séparément pour chaque lecture. Cas symétrique MTE-1221 tranche 4 : germanique compatible, enharmonique non, mêmes statuts `other_motion`.
+
+### Répertoire épinglé (script `h27_external_written.py`)
+
+Exécution locale du script sur les 29 sources épinglées (branche courante, `PYTHONPATH=analysis`, `RUNNER_TEMP` temporaire, sans push) : 18 sources exécutées, 11 en abstention. Les blocs `german_enharmonic_coexistence` et `common_tone_diminished_neighbor` sont présents partout, avec zéro explicite `abstained_no_witness_established` en abstention. **Total sur le répertoire épinglé : coexistence 0, voisinage 0** — aucune des 18 sources exécutées ne produit de préparation germanique avec lecture enharmonique associée ni de voisinage à note commune déjà produit par `chromatic_relations`. Ce zéro signifie « aucun témoin établi sur ces sources », pas une absence prouvée dans le répertoire ; les témoins positifs observés sont les comparateurs pédagogiques ci-dessus.
+
+### Validation de cette extension
+
+- CLI native `analyse` (profil `gm1`, MIDI + partition appariés, sortie hors dépôt) sur MUTH-251 (ornement et quatre destinations), HR-211 (substitution et emprunt) et MTE-1221 : sorties complétées avec code 0, `all_attacks_match: true` partout ; les lectures germanique et enharmonique coexistent sur les mêmes tranches à MTE-1221 f4 et HR-211 f14 avec des compatibilités de forme opposées ; le voisinage MUTH-251 f2 est exposé en jambes écrites et de concert complètes.
+- Script `h27_external_written.py` exécuté localement : 29 sources, 18 exécutées / 11 abstentions, blocs de coexistence et de voisinage présents partout, totaux explicites 0/0 sur le répertoire épinglé ; artefacts `execution.json` du lanceur examinés. Le workflow `h27-written-repertoire.yml` n'a pas été déclenché pour cette itération (branche courante hors de son filtre, aucun push autorisé par cette tâche) ; son execution locale équivalente est celle ci-dessus. Pas de suite de tests ajoutée (interdite par les consignes du dépôt).
