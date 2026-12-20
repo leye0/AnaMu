@@ -1609,11 +1609,17 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'independent triadic blocks require disjoint source partitions and overlapping gates; no polychord or bitonality verdict',
         'constant-geometry comparisons use adjacent nonoverlapping groups in one source partition, gap at most four quarters',
         'nontertiary layer against background: co-gated block of at least three distinct keys whose stacking family is not a triad reading, confronted with its active background slices (background keys and bass included); no triad reading is required of the layer, no function or polytonality verdict follows, and union chord readings remain separate candidates',
-        'constant_layer_structure background is the pooled background of each block gate; held means the same registered bass, changed a different one, and absent stays explicit with no invented bass; the total sonority is never declared constant']
+        'constant_layer_structure background is the pooled background of each block gate; held means the same registered bass, changed a different one, and absent stays explicit with no invented bass; the total sonority is never declared constant',
+        'colour/function separation is structured, not prose only: constant_layer_structure and nontertiary_layer_background relations carry geometric_description (preserved stacking_regime/geometry/adjacent intervals), compatible_chord_reading_alternatives (unelected chord_candidates by scope: block, source_block, response_block, block_plus_background or full_sonority_slice), function_status=not_established, tonal_function_established=false and fundamental_elected=false with elected_fundamental_pc=null; a quartal geometry and a compatible chord candidate (for example a minor7 without fifth) coexist in those fields without electing a root or a tonal function, and no artificial contradiction is inferred between them',
+        'existing kinds constant_layer_structure/nontertiary_layer_background/triad_layer_background/independent_triad_overlap and concepts harmony.constant_layer_structure (constant only) / harmony.layered_triad_context (other layered relations) are unchanged; the new fields are additive structured alternatives on the constant and hybrid relations']
     result.append(finding('jazz_voicing_context','layered_harmony_scope',[],
         {k:v for k,v in layered.items() if k!='relations'},[0,features['end_tick']],limits=layer_limits))
     for row in layered['relations']:
-        concepts = ['harmony.constant_layer_structure'] if row['kind']=='constant_layer_structure' else ['harmony.layered_triad_context']
+        layer_concepts = {'constant_layer_structure':'harmony.constant_layer_structure',
+                          'nontertiary_layer_background':'harmony.layered_triad_context',
+                          'triad_layer_background':'harmony.layered_triad_context',
+                          'independent_triad_overlap':'harmony.layered_triad_context'}
+        concepts = [layer_concepts.get(row['kind'],'harmony.layered_triad_context')]
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,row['span_ticks'],limits=layer_limits))
     composite=midi_composite_harmony(features)
     result.append(finding('jazz_voicing_context','composite_harmony_profile',
