@@ -1,0 +1,62 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "cm211-fin0-literal-partition",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "expect": "require",
+      "match": {
+        "support": "literal_invariant_collection",
+        "level": 0,
+        "window_index": 0,
+        "collection_basis": "metric_window",
+        "in_coarsest_supported_partition": true,
+        "pitch_classes": [
+          0,
+          4,
+          7
+        ]
+      }
+    },
+    {
+      "id": "cm211-fin0-avoid-literal",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "expect": "avoid",
+      "match": {
+        "support": "literal_invariant_collection"
+      }
+    },
+    {
+      "id": "cm211-unresolved-6240",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        6240,
+        6720
+      ],
+      "expect": "require",
+      "match": {
+        "support": "literal_invariant_collection"
+      }
+    },
+    {
+      "id": "cm211-absent-span",
+      "kind": "metric_reduction",
+      "span_ticks": [
+        100,
+        200
+      ],
+      "expect": "require",
+      "match": {
+        "support": "literal_invariant_collection"
+      }
+    }
+  ]
+}
