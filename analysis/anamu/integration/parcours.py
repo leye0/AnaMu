@@ -9,6 +9,23 @@ C09 orchestre les contrats publics des autres chantiers sans posseder leur savoi
 Invariants verifies ici (pas dans les domaines) : historique append-only,
 controle de concurrence optimiste sur la tete du projet, verrouillages avant
 adoption, base de proposition re-verifiee a l'adoption.
+
+Adoption atomique et idempotente (chantier 8) : `_promouvoir` delegue au
+store (`Store.adopt_revision`) l'append de la nouvelle revision, le
+deplacement de la tete et l'enregistrement d'idempotence en une seule
+operation — aucune revision orpheline si la tete a bouge entre-temps.
+`adopter` (proposition de run, patch) et
+`adopter_proposition_documentaire` (document isole produit par
+`anamu.application.harmonization.harmonization_document_proposals` :
+soprano verrouillee recopied a l'identique, alto/tenor/basse nouveaux)
+partagent le meme chemin : cle d'idempotence deterministe par defaut
+(``adoption:{run_id}:{proposal_id}`` / ``adoption-document:{proposal_id}``),
+empreinte canonique de la demande, repetition avec la meme empreinte ->
+revision deja creee retournee, meme cle avec une autre empreinte ->
+`IdempotencyConflict`, tete obsolete -> `RevisionConflict`, cible couverte
+par un verrou (ou evenement verrouille de la proposition modifie) ->
+`LockViolation` avec violations detaillees. La revision source n'est
+jamais mutee : le store persiste des snapshots profonds append-only.
 """
 
 from __future__ import annotations
@@ -39,11 +56,13 @@ from anamu.application.model import (
     LockEffect,
     MusicalDocument,
     Patch,
+    PatchOp,
     Project,
     Revision,
     RevisionCommand,
     RunRecord,
     RunStatus,
+    _thaw_json,
     apply_patch_to_payload,
 )
 from anamu.application.store import IdempotencyRecord, Store
@@ -87,6 +106,158 @@ def verifier_verrous(revision: Revision, patch: Patch) -> list[dict[str, Any]]:
                 )
     return violations
 
+
+#: cle du payload ou `harmonization_document_proposals` joint sa proposition
+#: (miroir de `anamu.application.harmonization.PROPOSAL_KEY`, sans importer
+#: le module des propositions dans l'orchestrateur)
+_HARMONIZATION_PROPOSAL_KEY = "harmonization_proposal"
+
+
+def _adoption_existante(store: Store, key: str, fingerprint: str) -> Revision | None:
+    """Revision deja adoptee sous `key`, ou None si jamais adoptee.
+
+    Meme cle et meme empreinte -> revision existante (repetition
+    idempotente, aucune seconde adoption). Meme cle et empreinte differente
+    -> `IdempotencyConflict` explicite, rien n'est adopte.
+    """
+    existant = store.get_idempotent(key)
+    if existant is None:
+        return None
+    if existant.request_hash != fingerprint:
+        raise IdempotencyConflict(
+            "cle d'idempotence d'adoption reutilisee avec un payload different",
+            details={"key": key, "resource": existant.resource},
+        )
+    revision_id = str(existant.result.get("revision_id", ""))
+    if not revision_id:
+        raise IdempotencyConflict(
+            "enregistrement d'adoption sans revision liee",
+            details={"key": key, "resource": existant.resource},
+        )
+    return store.get_revision(revision_id)
+
+
+def _evenements_par_id(payload: Mapping[str, Any]) -> tuple[dict[str, Any], list[str], list[Any]]:
+    """Evenements identifies d'un payload : (par id degeles, ids dupliques, sans id)."""
+    par_id: dict[str, Any] = {}
+    dupliques: list[str] = []
+    sans_id: list[Any] = []
+    for raw in payload.get("events") or ():
+        if not isinstance(raw, Mapping) or not raw.get("id"):
+            sans_id.append(_thaw_json(raw))
+            continue
+        event_id = str(raw["id"])
+        if event_id in par_id:
+            dupliques.append(event_id)
+        par_id[event_id] = _thaw_json(raw)
+    return par_id, dupliques, sans_id
+
+
+def verifier_diff_documentaire(
+    base: Revision,
+    document: MusicalDocument,
+    *,
+    proposal_id: str,
+    locked_event_ids: Sequence[str] = (),
+    produced_event_ids: Sequence[str] = (),
+) -> Patch:
+    """Traduit le diff base -> document propose en patch controle par les verrous.
+
+    Meme semantique que `verifier_verrous` cote tete du projet, etendue aux
+    documents isoles : un evenement que la proposition declare verrouille
+    doit etre present a l'identique, un evenement produit ne doit ni
+    manquer ni ecraser un identifiant de la base, les evenements sans
+    identite ne doivent pas changer (on ne sait pas les cibler), et le diff
+    ne doit pas etre vide. Le patch synthetise (create/update/delete par
+    identifiant) est ensuite soumis a `verifier_verrous` comme n'importe
+    quel patch de run.
+    """
+    if base.document is None:
+        raise ContractError("revision cible sans document", details={"revision_id": base.revision_id})
+    base_par_id, _base_dupliques, base_sans_id = _evenements_par_id(base.document.payload)
+    prop_par_id, dupliques, prop_sans_id = _evenements_par_id(document.payload)
+    if dupliques:
+        raise ContractError(
+            "document propose : identifiants d'evenements dupliques",
+            details={"proposal_id": proposal_id, "violations": [
+                {"target_id": eid, "reason": "duplicate_event_id"} for eid in sorted(set(dupliques))
+            ]},
+        )
+    empreintes_base = sorted(request_fingerprint({"event": ev}) for ev in base_sans_id)
+    empreintes_prop = sorted(request_fingerprint({"event": ev}) for ev in prop_sans_id)
+    if empreintes_base != empreintes_prop:
+        raise ContractError(
+            "document propose : evenements sans identite modifies, non ciblables par patch",
+            details={"proposal_id": proposal_id, "violations": [
+                {"reason": "unidentified_event_changed"}
+            ]},
+        )
+
+    verrouilles_moddifies: list[dict[str, Any]] = []
+    for event_id in locked_event_ids:
+        if event_id not in prop_par_id:
+            verrouilles_moddifies.append({
+                "target_id": event_id, "action": "delete", "effect": "delete",
+                "reason": "locked_event_missing", "proposal_id": proposal_id,
+            })
+        elif event_id not in base_par_id or prop_par_id[event_id] != base_par_id[event_id]:
+            verrouilles_moddifies.append({
+                "target_id": event_id, "action": "update", "effect": "modify",
+                "reason": "locked_event_modified", "proposal_id": proposal_id,
+            })
+    if verrouilles_moddifies:
+        raise LockViolation(
+            "adoption refusee : evenements verrouilles de la proposition modifies",
+            details={"violations": verrouilles_moddifies, "proposal_id": proposal_id},
+        )
+
+    structurels: list[dict[str, Any]] = []
+    for event_id in produced_event_ids:
+        if event_id not in prop_par_id:
+            structurels.append({"target_id": event_id, "reason": "produced_event_missing"})
+        elif event_id in base_par_id:
+            structurels.append({"target_id": event_id, "reason": "produced_event_collides_with_base"})
+    if structurels:
+        raise ContractError(
+            "document propose : evenements produits incoherents avec la base",
+            details={"proposal_id": proposal_id, "violations": structurels},
+        )
+
+    ops: list[PatchOp] = []
+    for event_id in sorted(set(base_par_id) | set(prop_par_id)):
+        if event_id not in base_par_id:
+            event = prop_par_id[event_id]
+            ops.append(PatchOp(
+                action="create", target_id=event_id,
+                fields={k: v for k, v in event.items() if k != "id"},
+                derived_from=str(event.get("derived_from", "")),
+            ))
+        elif event_id not in prop_par_id:
+            ops.append(PatchOp(action="delete", target_id=event_id))
+        elif prop_par_id[event_id] != base_par_id[event_id]:
+            event = prop_par_id[event_id]
+            ops.append(PatchOp(
+                action="update", target_id=event_id,
+                fields={k: v for k, v in event.items() if k != "id"},
+                derived_from=str(event.get("derived_from", "")),
+            ))
+    if not ops:
+        raise ContractError(
+            "document propose sans changement par rapport a la base : rien a adopter",
+            details={"proposal_id": proposal_id, "base_revision_id": base.revision_id},
+        )
+    patch = Patch(
+        patch_id=f"adoption-documentaire:{proposal_id}",
+        base_revision_id=base.revision_id,
+        ops=tuple(ops),
+    )
+    violations = verifier_verrous(base, patch)
+    if violations:
+        raise LockViolation(
+            "adoption refusee : verrouillages actifs sur le diff",
+            details={"violations": violations, "proposal_id": proposal_id},
+        )
+    return patch
 
 
 def _degele(value: Any) -> Any:
@@ -248,6 +419,8 @@ class ParcoursVertical:
         patch: Patch | None = None,
         meta: Mapping[str, Any] | None = None,
         expected_revision_id: str | None = None,
+        revision_id: str | None = None,
+        idempotency_record: IdempotencyRecord | None = None,
     ) -> Revision:
         with self._lock:
             project = self._store.get_project(base.project_id)
@@ -260,7 +433,7 @@ class ParcoursVertical:
                     current_revision_id=head_id,
                 )
             nouvelle = Revision(
-                revision_id=new_id("revision"),
+                revision_id=revision_id or new_id("revision"),
                 project_id=base.project_id,
                 parent_id=base.revision_id,
                 created_at=_now(),
@@ -273,6 +446,20 @@ class ParcoursVertical:
                 patch=patch,
                 meta=dict(meta or {}),
             )
+            adopt_revision = getattr(self._store, "adopt_revision", None)
+            if callable(adopt_revision):
+                # Append + deplacement de tete + idempotence en une seule
+                # operation du store : si la tete a bouge entre le controle
+                # ci-dessus et l'ecriture (autre instance, meme store), le
+                # store leve RevisionConflict sans revision orpheline.
+                return adopt_revision(
+                    nouvelle,
+                    expected_head_revision_id=attendue,
+                    idempotency_record=idempotency_record,
+                )
+            # Repli pour un store externe sans adopt_revision : meme
+            # sequence historique append-puis-CAS (la course multi-instance
+            # peut alors laisser une revision divergente, tracee ci-dessous).
             self._store.append_revision(nouvelle)
             if not self._store.compare_and_set_head(base.project_id, attendue, nouvelle.revision_id):
                 self._divergentes.append(nouvelle.revision_id)
@@ -281,6 +468,8 @@ class ParcoursVertical:
                     expected_revision_id=attendue,
                     current_revision_id=self._store.get_project(base.project_id).head_revision_id,
                 )
+            if idempotency_record is not None:
+                self._store.put_idempotent(idempotency_record)
             return nouvelle
 
     def appliquer_commandes(
@@ -537,7 +726,18 @@ class ParcoursVertical:
         expected_revision_id: str | None = None,
         message: str = "adoption",
         project_id: str | None = None,
+        idempotency_key: str = "",
     ) -> Revision:
+        """Adopte une proposition de run (patch), atomiquement et idempotemment.
+
+        Repetition (meme run/proposition, meme cle — deterministe
+        ``adoption:{run_id}:{proposal_id}`` par defaut) : retourne la
+        revision deja creee, sans seconde adoption, meme si la tete a
+        bouge depuis. Meme cle avec un autre payload (autre patch, autre
+        base attendue) : `IdempotencyConflict`. Tete obsolete pour une
+        premiere adoption : `RevisionConflict` ; cible verrouillee :
+        `LockViolation` ; la revision source reste intacte.
+        """
         with self._lock:
             record = self._store.get_run(run_id)
             if record.result is None:
@@ -563,8 +763,42 @@ class ParcoursVertical:
                 )
 
             projet_id = project_id or record.project_id
-            base = self.head(projet_id)
             cible = expected_revision_id or proposition.base_revision_id
+            cle = idempotency_key or f"adoption:{run_id}:{proposal_id}"
+            fingerprint = request_fingerprint(
+                {
+                    "kind": "patch_adoption",
+                    "run_id": run_id,
+                    "proposal_id": proposal_id,
+                    "project_id": projet_id,
+                    "expected_revision_id": cible,
+                    "patch": proposition.patch.to_dict(),
+                }
+            )
+            # Idempotence d'abord : une repetition legitime doit reussir
+            # meme si la premiere adoption a deplace la tete.
+            existante = _adoption_existante(self._store, cle, fingerprint)
+            if existante is not None:
+                if str(record.progress.get("adopted_revision_id", "")) != existante.revision_id:
+                    self._store.save_run(
+                        replace(
+                            record,
+                            progress={
+                                **dict(record.progress),
+                                "adopted_revision_id": existante.revision_id,
+                            },
+                            updated_at=_now(),
+                        )
+                    )
+                self._enregistrer(
+                    "adopter_idempotent",
+                    revision_id=existante.revision_id,
+                    run_id=run_id,
+                    proposal_id=proposal_id,
+                )
+                return existante
+
+            base = self.head(projet_id)
             if base.revision_id != cible:
                 raise RevisionConflict(
                     "base de la proposition plus ancienne : re-verification obligatoire",
@@ -588,6 +822,7 @@ class ParcoursVertical:
                 )
 
             document = MusicalDocument(payload=nouveau_payload)
+            nouvelle_id = new_id("revision")
             nouvelle = self._promouvoir(
                 base,
                 message=message,
@@ -603,7 +838,30 @@ class ParcoursVertical:
                     "adopted_operation_id": record.operation_id,
                 },
                 expected_revision_id=expected_revision_id,
+                revision_id=nouvelle_id,
+                idempotency_record=IdempotencyRecord(
+                    key=cle,
+                    principal=self._principal,
+                    resource="adoption",
+                    request_hash=fingerprint,
+                    result={
+                        "revision_id": nouvelle_id,
+                        "run_id": run_id,
+                        "proposal_id": proposal_id,
+                        "project_id": projet_id,
+                    },
+                ),
             )
+            # Course inter-instances resolue par le store : il a retourne
+            # la revision de l'autre adoption idempotente, pas la notre.
+            if nouvelle.revision_id != nouvelle_id:
+                self._enregistrer(
+                    "adopter_idempotent",
+                    revision_id=nouvelle.revision_id,
+                    run_id=run_id,
+                    proposal_id=proposal_id,
+                )
+                return nouvelle
             self._store.save_run(
                 replace(
                     record,
@@ -618,6 +876,161 @@ class ParcoursVertical:
                 proposal_id=proposal_id,
             )
             return nouvelle
+
+    def adopter_proposition_documentaire(
+        self,
+        document: MusicalDocument,
+        *,
+        project_id: str,
+        proposal_id: str,
+        expected_revision_id: str | None = None,
+        message: str = "adoption proposition documentaire",
+        idempotency_key: str = "",
+        locked_event_ids: Sequence[str] | None = None,
+        produced_event_ids: Sequence[str] | None = None,
+    ) -> Revision:
+        """Adopte un document propose isole (proposition musicale reelle).
+
+        Branche le document produit par
+        `anamu.application.harmonization.harmonization_document_proposals`
+        sur le chemin d'adoption commun : concurrence optimiste sur la
+        tete (`expected_revision_id`, ou tete courante si None), diff
+        base -> proposition traduit en patch et soumis aux verrous de la
+        revision (`verifier_verrous`), evenements declares verrouilles
+        (parametre, ou metadonnee ``harmonization_proposal`` du payload)
+        verifies a l'identique, evenements produits verifies presents et
+        sans collision, puis creation atomique de la nouvelle revision
+        (append + tete + idempotence en une operation du store).
+
+        Repetition (meme `proposal_id`/cle et meme document) : revision
+        deja creee retournee. Meme cle, document different :
+        `IdempotencyConflict`. Revision obsolete : `RevisionConflict`.
+        Verrou viole ou soprano verrouillee modifiee : `LockViolation`
+        detaille. La revision source n'est jamais mutee.
+        """
+        with self._lock:
+            # accepte le document isole lui-meme ou la proposition
+            # `HarmonizationDocumentProposal` qui le porte (`.document`) ;
+            # ses identifiants verrouilles/produits servent alors de defaut.
+            proposition_harmonisation = document if hasattr(document, "document") else None
+            document = getattr(document, "document", document)
+            if not isinstance(document, MusicalDocument):
+                raise ContractError(
+                    "document propose illisible : MusicalDocument attendu",
+                    details={"type": type(document).__name__},
+                )
+            meta_prop = document.payload.get(_HARMONIZATION_PROPOSAL_KEY)
+            meta: Mapping[str, Any] = meta_prop if isinstance(meta_prop, Mapping) else {}
+            locked_ids = tuple(
+                str(x)
+                for x in (
+                    locked_event_ids
+                    if locked_event_ids is not None
+                    else meta.get("locked_event_ids")
+                    or getattr(proposition_harmonisation, "locked_event_ids", ())
+                    or ()
+                )
+            )
+            produced_ids = tuple(
+                str(x)
+                for x in (
+                    produced_event_ids
+                    if produced_event_ids is not None
+                    else meta.get("produced_event_ids")
+                    or getattr(proposition_harmonisation, "produced_event_ids", ())
+                    or ()
+                )
+            )
+            cle = idempotency_key or f"adoption-document:{proposal_id}"
+            fingerprint = request_fingerprint(
+                {
+                    "kind": "document_adoption",
+                    "proposal_id": proposal_id,
+                    "project_id": project_id,
+                    "expected_revision_id": expected_revision_id,
+                    "document": document.to_dict(),
+                }
+            )
+            existante = _adoption_existante(self._store, cle, fingerprint)
+            if existante is not None:
+                self._enregistrer(
+                    "adopter_proposition_documentaire_idempotent",
+                    revision_id=existante.revision_id,
+                    proposal_id=proposal_id,
+                )
+                return existante
+
+            base = self.head(project_id)
+            cible = expected_revision_id or base.revision_id
+            if base.revision_id != cible:
+                raise RevisionConflict(
+                    "base de la proposition plus ancienne : re-verification obligatoire",
+                    expected_revision_id=cible,
+                    current_revision_id=base.revision_id,
+                    details={"proposal_id": proposal_id},
+                )
+
+            patch_diff = verifier_diff_documentaire(
+                base,
+                document,
+                proposal_id=proposal_id,
+                locked_event_ids=locked_ids,
+                produced_event_ids=produced_ids,
+            )
+
+            nouvelle_id = new_id("revision")
+            nouvelle = self._promouvoir(
+                base,
+                message=message,
+                document=document,
+                intents=base.intents,
+                constraints=base.constraints,
+                locks=base.locks,
+                patch=patch_diff,
+                meta={
+                    **base.meta,
+                    "adopted_proposal_id": proposal_id,
+                    "adopted_document": True,
+                    "adopted_locked_event_ids": list(locked_ids),
+                    "adopted_produced_event_ids": list(produced_ids),
+                    **(
+                        {"adopted_origin": str(meta["origin"])}
+                        if meta.get("origin")
+                        else {}
+                    ),
+                },
+                expected_revision_id=expected_revision_id,
+                revision_id=nouvelle_id,
+                idempotency_record=IdempotencyRecord(
+                    key=cle,
+                    principal=self._principal,
+                    resource="adoption",
+                    request_hash=fingerprint,
+                    result={
+                        "revision_id": nouvelle_id,
+                        "proposal_id": proposal_id,
+                        "project_id": project_id,
+                    },
+                ),
+            )
+            if nouvelle.revision_id != nouvelle_id:
+                self._enregistrer(
+                    "adopter_proposition_documentaire_idempotent",
+                    revision_id=nouvelle.revision_id,
+                    proposal_id=proposal_id,
+                )
+                return nouvelle
+            self._enregistrer(
+                "adopter_proposition_documentaire",
+                revision_id=nouvelle.revision_id,
+                proposal_id=proposal_id,
+                locked_event_ids=list(locked_ids),
+                produced_event_ids=list(produced_ids),
+            )
+            return nouvelle
+
+    # alias court du chemin documentaire
+    adopter_document = adopter_proposition_documentaire
 
     def rejeter(self, run_id: str, *, raison: str = "") -> RunRecord:
         record = self._store.get_run(run_id)
@@ -655,5 +1068,6 @@ __all__ = [
     "Etape",
     "ParcoursVertical",
     "request_fingerprint",
+    "verifier_diff_documentaire",
     "verifier_verrous",
 ]
