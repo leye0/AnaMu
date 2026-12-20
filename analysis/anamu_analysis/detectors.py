@@ -81,7 +81,7 @@ from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
-from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
+from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, confront_tonal_region_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
 from .bass_support_relations import persistent_bass_support, persistent_interior_support
@@ -1907,11 +1907,38 @@ def score_notation_context(report, features=None):
     reduction_frames = [dict(f,ids=f["note_ids"],
         line_note_ids={pitched_by_id[uid]["line"]:uid for uid in f["note_ids"]}
         if f.get("lines") is not None else None) for f in report["pitched_frames"]]
-    for row in tonal_region_paths(reduction_frames,score["ticks_per_quarter"]):
+    tonal_regions=list(tonal_region_paths(reduction_frames,score["ticks_per_quarter"]))
+    for row in tonal_regions:
         result.append(finding("score_notation_context","written_tonal_installation_comparison",
             ["harmony.tonal_installation_evidence","harmony.modulation"],row,row["span_ticks"],candidates=[row],
             limits=["literal concert-pitch frames; candidate arrivals and centers, not certified regions",
                     "no score/MIDI time alignment assumed"]))
+    # Declared hierarchy vs written regional destinations (score_ticks only):
+    # every dominant destination of the harmonic-only, terminal-head and
+    # metric readings is linked or declared without correspondence. Explicit
+    # accompaniment is assessed only from simultaneous written notes on
+    # distinct source lines; a melodic lead sheet therefore abstains as a
+    # source limit, never as a refutation of the hierarchy.
+    simultaneous_frames=sum(
+        len({pitched_by_id[uid]["line"] for uid in f["note_ids"] if uid in pitched_by_id})>=2
+        for f in reduction_frames)
+    accompaniment_assessment={
+        'status':('explicit_simultaneous_written_notes_present' if simultaneous_frames
+                  else 'no_explicit_accompaniment_established'),
+        'basis':'written pitched frames containing notes from at least two distinct source lines; simultaneity is not a certified accompaniment role',
+        'simultaneous_distinct_line_frame_count':simultaneous_frames,
+        'pitched_frame_count':len(reduction_frames)}
+    if hierarchies:
+        confront_tonal_region_hierarchy(hierarchies,tonal_regions,accompaniment_assessment)
+        declared_region=next((f for f in result if f['kind']=='declared_harmonic_hierarchy'),None)
+        if declared_region:
+            declared_region['observed'].update(summarize_hierarchies(hierarchies))
+            declared_region['not_established'].extend([
+                "declared dominant destinations are linked to written tonal-region destinations only on same target/mode and temporal overlap of both declarations",
+                "absence of explicit accompaniment in the written source is a source limit, not a refutation of the declared hierarchy",
+                "harmonic-only, terminal-head and metric readings remain distinct alternatives; the metric policy is not promoted"])
+            if 'harmony.tonal_installation_evidence' not in declared_region['concept_ids']:
+                declared_region['concept_ids'].append('harmony.tonal_installation_evidence')
     result.extend(_register_continuity_finding("score_notation_context",
         "form.written_harmonic_register_continuity", reduction_frames,
         score["ticks_per_quarter"],"score_ticks",score["notes"]))
