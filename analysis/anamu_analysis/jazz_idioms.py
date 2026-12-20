@@ -8,6 +8,15 @@ commands, repeat barlines, or caller-supplied ticks) are matched exactly to
 blues-window endpoints; absent such a boundary the evidence stays explicitly
 limited and no boundary or chorus is fabricated.
 Academic scope: HR-112, HR-211 Q1/Q3, HR-213 Q2, ISKB-211, MUJZ 225/226.
+
+MIDI route (added later, same kernel): ``midi_idiom_context`` converts
+bass-root coattack candidates that keep the fundamental present into the
+row shape consumed above, then reuses the unchanged written operators.
+Converted rows carry ``source='observed_midi_coattack'`` and their route
+witnesses are rewritten to conditional observed candidates
+(``attestation='conditional_observed_candidate'``); a rootless guide
+shell never enters a row and never manufactures a certain root.  The
+written route is untouched.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -765,3 +774,383 @@ def summarize_jazz_idioms(rows):
                 for r in rows if r['kind']=='twelve_bar_blues_backbone_candidate')),
             'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','eight_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival','cyclic_terminal_tail_candidate')
                         for r in [x for x in rows if x['kind']==kind][:5]]}
+
+
+# ---------------------------------------------------------------------------
+# MIDI observed route: feed the unchanged written kernel with coattack
+# candidates.  Written declarations keep their own source and attestation;
+# observed MIDI rows are conditional by construction.
+# ---------------------------------------------------------------------------
+
+# jazz_voicings QUALITIES name -> (written kind, written quality family).
+# Quality families are the degree-derived labels of ``quality()`` above;
+# the mapping preserves the observed shell/extension evidence instead of
+# re-decoding a symbol.  Kinds outside TONIC_KINDS (e.g. triads) keep a
+# literal kind label so tonic gates fail explicitly rather than silently.
+MIDI_QUALITY_MAP = {
+    'dominant7': ('dominant', 'dominant_quality'),
+    'major7': ('major-seventh', 'major_quality'),
+    'minor7': ('minor-seventh', 'minor_quality'),
+    'minor_major7': ('major-minor', 'minor_quality'),
+    'half_diminished7': ('half-diminished', 'half_diminished_quality'),
+    'major6': ('major-sixth', 'major_quality'),
+    'minor6': ('minor-sixth', 'minor_quality'),
+    'major_triad': ('major', 'major_quality'),
+    'minor_triad': ('minor', 'minor_quality'),
+    'dim7': ('diminished-seventh', 'diminished_quality'),
+    'augmented_triad': ('augmented', 'other_quality'),
+    'diminished_triad': ('diminished', 'diminished_quality'),
+}
+
+MIDI_SOURCE = 'observed_midi_coattack'
+
+
+def _midi_witness_position(row, tonic_pc):
+    return {'note_ids': list(row.get('note_ids', [])),
+            'anchor_tick': row['span_ticks'][0],
+            'relative_pc': relative(row, tonic_pc),
+            'root_pc': row['root_pc'],
+            'quality': row['quality'],
+            'kind': row['kind'],
+            'span_ticks': list(row['span_ticks']),
+            'candidate_quality': row.get('candidate_quality'),
+            'root_present': row.get('root_present'),
+            'bass_is_root': row.get('bass_is_root'),
+            'shell_intervals': list(row.get('shell_intervals', [])),
+            'extension_intervals': list(row.get('extension_intervals', [])),
+            'missing_core_intervals': list(row.get('missing_core_intervals', []))}
+
+
+def _observed_positions(result):
+    """Positions of a kernel result, as plain row dicts (for re-witnessing)."""
+    if 'positions' in result:
+        return list(result['positions'])
+    if 'bars' in result:
+        rows = []
+        for bar in result['bars']:
+            rows.extend(bar['chords'])
+        return rows
+    return []
+
+
+def midi_row(candidate, anchor, span_ticks):
+    """One observed-MIDI row in the written kernel's row shape.
+
+    Only called for a candidate whose fundamental is present
+    (``root_present``) and in the bass (``bass_is_root``); a rootless
+    guide shell is never converted and never elects a root.  Provenance
+    (anchor tick, note ids, shell, extensions, missing core) is kept on
+    the row so every downstream witness can cite the sounding evidence
+    instead of a fabricated declared symbol.
+    """
+    kind, family = MIDI_QUALITY_MAP[candidate['quality']]
+    return {'span_ticks': list(span_ticks),
+            'root_pc': candidate['root_pc'],
+            'root': {'key': candidate['root_pc'], 'diatonic': None},
+            'bass': {'key': min(anchor['keys'])},
+            'kind': kind,
+            'quality': family,
+            'degree_coordinates': [list(x) for x in candidate.get(
+                'present_degree_coordinates', [])],
+            'candidate_quality': candidate['quality'],
+            'root_present': bool(candidate['root_present']),
+            'bass_is_root': bool(candidate['bass_is_root']),
+            'shell_intervals': list(candidate.get('shell_intervals', [])),
+            'extension_intervals': list(candidate.get('extension_intervals', [])),
+            'missing_core_intervals': list(candidate.get('missing_core_intervals', [])),
+            'compatible_scales': list(candidate.get('compatible_scales', [])),
+            'note_ids': list(anchor.get('note_ids', [])),
+            'anchor_tick': anchor['tick'],
+            'direction_indices': [],
+            'source': MIDI_SOURCE,
+            'evidence_status': 'observed_midi_candidate',
+            'symbol_status': 'not_a_declared_symbol'}
+
+
+def _retarget_witnesses(result, rows_by_tick):
+    """Replace written witnesses with observed-MIDI conditional witnesses.
+
+    The kernel already built witnesses from the converted rows; their
+    positions carry ``direction_indices``/``degree_coordinates`` slots
+    that must not be read as declarations.  Rebuild each witness from
+    the rows it cites, keeping route/role, with observed provenance.
+    """
+    def rebuild(witness, tonic_pc):
+        positions = []
+        for pos in witness.get('positions', []):
+            tick = pos['span_ticks'][0]
+            row = rows_by_tick.get((tick, pos['root_pc'], pos.get('quality')))
+            if row is None:
+                row = pos
+            positions.append(_midi_witness_position(row, tonic_pc))
+        return {'route': witness.get('route'), 'role': witness.get('role'),
+                'basis': 'observed_midi_coattack_' + str(witness.get('basis', '')),
+                'attestation': 'conditional_observed_candidate',
+                'positions': positions}
+
+    tonic = result.get('tonic_pc', result.get('target_pc'))
+    out = dict(result)
+    for key in ('route_witnesses', 'ninth_bar_route_witnesses',
+                'dominant_bar_route_witnesses'):
+        if result.get(key):
+            out[key] = [rebuild(w, tonic) for w in result[key]]
+    if result.get('ending_dominant_route_witness'):
+        out['ending_dominant_route_witness'] = rebuild(
+            result['ending_dominant_route_witness'], tonic)
+    if result.get('dominant_quality_contexts'):
+        contexts = []
+        for ctx in result['dominant_quality_contexts']:
+            new = dict(ctx)
+            if ctx.get('route_witness'):
+                new['route_witness'] = rebuild(ctx['route_witness'], tonic)
+            contexts.append(new)
+        out['dominant_quality_contexts'] = contexts
+    return out
+
+
+def _rootless_alternatives(anchors):
+    """Rootless guide shells per anchor, kept as hypotheses, never rows.
+
+    ``harmonic_anchors`` already filters its candidate lists to
+    bass-root, root-present readings, so the raw candidates are
+    recomputed here from the anchor keys: a shell without its
+    fundamental (``root_present`` false) yields a hypothetical root
+    only, reported with ``root_certainty='hypothetical_not_established'``
+    and never fed to the kernel, so it cannot manufacture a certain root.
+    """
+    from .jazz_voicings import chord_candidates as _candidates
+    out = []
+    for anchor in anchors:
+        for cand in _candidates(anchor.get('keys', [])):
+            if cand.get('root_present'):
+                continue
+            out.append({'anchor_tick': anchor['tick'],
+                        'note_ids': list(anchor.get('note_ids', [])),
+                        'keys': list(anchor.get('keys', [])),
+                        'hypothetical_root_pc': cand['root_pc'],
+                        'candidate_quality': cand['quality'],
+                        'root_present': False,
+                        'bass_is_root': bool(cand.get('bass_is_root')),
+                        'shell_intervals': list(cand.get('shell_intervals', [])),
+                        'extension_intervals': list(cand.get('extension_intervals', [])),
+                        'missing_core_intervals': list(cand.get('missing_core_intervals', [])),
+                        'root_certainty': 'hypothetical_not_established',
+                        'evidence_status': 'observed_midi_candidate',
+                        'symbol_status': 'not_a_declared_symbol'})
+    return out
+
+
+def _midi_measures(features):
+    """Explicit measure grid from declared signatures, score-shaped bars.
+
+    Returns ``None`` when no complete explicit grid exists; windows then
+    stay unavailable instead of inventing barlines.  Partial trailing
+    spans are marked implicit so the kernel refuses them.
+    """
+    ppq = features.get('ticks_per_quarter') or 0
+    signatures = features.get('time_signature_events') or []
+    if ppq <= 0 or not signatures:
+        return None
+    by_tick = {}
+    for event in signatures:
+        by_tick.setdefault(event['tick'], set()).add(
+            (event['numerator'], event['denominator']))
+    if any(len(values) != 1 for values in by_tick.values()):
+        return None
+    boundaries = sorted(by_tick)
+    end_tick = features.get('end_tick')
+    if end_tick is None:
+        return None
+    bars = []
+    for idx, start in enumerate(boundaries):
+        seg_end = boundaries[idx + 1] if idx + 1 < len(boundaries) else end_tick
+        numerator, denominator = next(iter(by_tick[start]))
+        length = 4 * numerator * ppq
+        if length <= 0 or length % denominator:
+            return None
+        length //= denominator
+        count = (seg_end - start) // length
+        partial = (seg_end - start) % length != 0
+        for i in range(count):
+            origin = start + i * length
+            bars.append({'span_ticks': [origin, origin + length],
+                         'signature': [numerator, denominator],
+                         'implicit': False,
+                         'measure_index': len(bars),
+                         'measure_label': str(len(bars) + 1)})
+        if partial:
+            bars.append({'span_ticks': [start + count * length, seg_end],
+                         'signature': [numerator, denominator],
+                         'implicit': True,
+                         'measure_index': len(bars),
+                         'measure_label': str(len(bars) + 1)})
+    if not bars or bars[0]['span_ticks'][0] != 0:
+        return None
+    return bars
+
+
+def midi_idiom_context(features, anchors=None):
+    """Evaluate blues windows and return formulas on observed MIDI chords.
+
+    ``anchors`` are ``harmonic_paths.harmonic_anchors`` output (bass-root
+    coattack candidates).  Only candidates whose fundamental is present
+    become kernel rows; rootless shells are returned separately as
+    hypothetical alternatives.  Every result row/witness is rewritten
+    to an observed conditional candidate: no declared symbol, no
+    attested route, no elected root.  Returns a scope dict with
+    ``results``, ``rootless_alternatives`` and abstention counts.
+    """
+    from .harmonic_paths import harmonic_anchors as _anchors
+    if anchors is None:
+        anchors = _anchors(features)
+    bars = _midi_measures(features)
+    rootless = _rootless_alternatives(anchors)
+    # One sequence covering every anchor that has at least one eligible
+    # reading.  When an anchor carries several concurrent bass-root
+    # readings they stay alternatives on the row (never merged, never
+    # elected): the kernel runs once per reading of that anchor, so the
+    # competing sequences are kept distinct and each witness cites the
+    # reading it used.  Anchors without an eligible reading break the
+    # sequence -- paths never jump over unsupported sonorities.
+    anchor_readings = []
+    for anchor in anchors:
+        eligible = [c for c in anchor.get('coattack_candidates', [])
+                    if c.get('root_present') and c.get('bass_is_root')
+                    and c['quality'] in MIDI_QUALITY_MAP]
+        anchor_readings.append((anchor, eligible))
+    sequences = [[]]
+    for anchor, eligible in anchor_readings:
+        if not eligible:
+            if sequences[-1]:
+                sequences.append([])
+            continue
+        next_sequences = []
+        for cand in eligible:
+            for seq in sequences:
+                start = anchor['tick']
+                following = [a['tick'] for a in anchors if a['tick'] > start]
+                end = min(following + [features['end_tick']])
+                if end <= start:
+                    continue
+                next_sequences.append(seq + [midi_row(cand, anchor, [start, end])])
+        sequences = next_sequences
+        if len(sequences) > 64:
+            sequences = sequences[:64]
+    all_rows = [row for seq in sequences for row in seq]
+    results = []
+    abstentions = {'anchors_total': len(anchors),
+                   'anchors_without_bass_root_candidate': 0,
+                   'rootless_candidates': len(rootless),
+                   'anchors_without_any_candidate': 0,
+                   'no_explicit_measure_grid': bars is None}
+    from .jazz_voicings import chord_candidates as _raw_candidates
+    for anchor in anchors:
+        raw = _raw_candidates(anchor.get('keys', []))
+        if not raw:
+            abstentions['anchors_without_any_candidate'] += 1
+        elif not any(c.get('root_present') and c.get('bass_is_root')
+                     and c['quality'] in MIDI_QUALITY_MAP
+                     for c in raw):
+            abstentions['anchors_without_bass_root_candidate'] += 1
+    if bars is None:
+        return {'status': 'abstained_no_explicit_measure_grid',
+                'source': MIDI_SOURCE,
+                'results': [], 'rootless_alternatives': rootless,
+                'abstentions': abstentions,
+                'anchor_count': len(anchors)}
+    for rows in sequences:
+        if len(rows) < 3:
+            continue
+        by_tick = {(r['span_ticks'][0], r['root_pc'], r['quality']): r
+                   for r in rows}
+        scope = {'part': 'midi', 'staff': 'coattack', 'source': MIDI_SOURCE}
+        local = []
+        local.extend(turnaround_candidates(rows))
+        local.extend(dominant_chain_candidates(rows))
+        local.extend(cyclic_return_candidates(rows))
+        local.extend(cyclic_terminal_tail_candidates(rows))
+        relevant = [m for m in bars
+                    if rows[0]['span_ticks'][0] <= m['span_ticks'][0]
+                    and m['span_ticks'][1] <= rows[-1]['span_ticks'][1]]
+        windows = []
+        for i in range(len(relevant) - 11):
+            found = blues_window(relevant[i:i + 12], rows)
+            if found:
+                windows.append(found)
+        for i in range(len(relevant) - 7):
+            found = eight_bar_blues_window(relevant[i:i + 8], rows)
+            if found:
+                windows.append(found)
+        local.extend(windows)
+        for result in local:
+            retargeted = _retarget_witnesses(result, by_tick)
+            retargeted.update(scope)
+            retargeted['evidence_status'] = 'observed_midi_candidate'
+            retargeted['symbol_status'] = 'not_a_declared_symbol'
+            retargeted['route_attestation_status'] = (
+                'conditional_observed_candidate'
+                if result.get('route_attestation_status') == 'attested_declared'
+                else result.get('route_attestation_status', 'not_attested'))
+            if 'positions' in retargeted:
+                retargeted['positions'] = [
+                    _midi_witness_position(p, retargeted.get(
+                        'target_pc', p['root_pc'])) for p in result['positions']]
+            results.append(retargeted)
+    results.sort(key=lambda r: (r['span_ticks'][0], r['span_ticks'][1], r['kind']))
+    return {'status': 'observed' if results else 'no_candidate',
+            'source': MIDI_SOURCE,
+            'results': results,
+            'rootless_alternatives': rootless,
+            'abstentions': abstentions,
+            'anchor_count': len(anchors),
+            'measure_count': len(bars)}
+
+
+def summarize_midi_idioms(context):
+    """Compact, honest summary of the MIDI observed route."""
+    rows = context.get('results', [])
+    out = {}
+    for result in rows:
+        entry = out.setdefault(result['kind'], {
+            'kind': result['kind'], 'count': 0, 'examples': []})
+        entry['count'] += 1
+        if len(entry['examples']) < 3:
+            ex = {'span_ticks': result['span_ticks'],
+                  'source': result.get('source'),
+                  'evidence_status': result.get('evidence_status'),
+                  'symbol_status': result.get('symbol_status')}
+            if 'target_pc' in result:
+                ex['target_pc'] = result['target_pc']
+            if 'tonic_pc' in result:
+                ex['tonic_pc'] = result['tonic_pc']
+            if 'ninth_bar_routes' in result:
+                ex['ninth_bar_routes'] = result['ninth_bar_routes']
+                ex['ninth_bar_route_status'] = result.get('ninth_bar_route_status')
+            if 'dominant_bar_routes' in result:
+                ex['dominant_bar_routes'] = result['dominant_bar_routes']
+            ex['route_attestation_status'] = result.get(
+                'route_attestation_status', 'not_attested')
+            ex['route_witnesses'] = result.get('route_witnesses', [])
+            if 'positions' in result:
+                ex['positions'] = result['positions']
+            entry['examples'].append(ex)
+    return {'kind_counts': {k: v['count'] for k, v in out.items()},
+            'examples': [v for v in out.values()],
+            'rootless_alternative_count': len(
+                context.get('rootless_alternatives', [])),
+            'abstentions': context.get('abstentions', {}),
+            'status': context.get('status'),
+            'source': context.get('source', MIDI_SOURCE),
+            'route_witness_inventory_status':
+                'observed_midi_candidates_never_attested_declared'}
+
+
+def midi_idiom_limits():
+    return ['observed coattack candidates, not declared symbols',
+            'rootless guide shells are hypothetical alternatives; no certain root',
+            'bass is the lowest newly attacked key, not an inferred bass voice',
+            'measure grid requires an explicit declared signature; '
+            'absent grid abstains instead of inventing barlines',
+            'blues windows, turnarounds and dominant chains remain '
+            'conditional candidates; no genre, chorus or function verdict',
+            'several readings of one anchor stay concurrent; none is elected']
