@@ -180,3 +180,16 @@ Balayage final des provenances épinglées déjà présentes dans le dépôt (sc
 ### Reprise — balayage structurel complet des 502 fichiers OpenEWLD (20 décembre 2026)
 
 Le balayage par échantillon précédent est remplacé par un balayage structurel exhaustif de la révision épinglée `ec03cbd809ca5296ee708591b970d0423dcbe31c` (lecture seule, aucun fichier redistribué) : sur 502 archives `.mxl`, 409 lisibles comptent toutes une seule partie, 0 élément `<chord/>` et 0 `<backup/>` ; 93 sont illisibles au niveau du conteneur/XML (dont les fichiers malformés déjà nommés dans les abstentions). Aucun fichier lisible ne peut donc produire deux hauteurs simultanées dans une portée déclarée : le seuil `simultaneous_written_guides` y est impossible par construction sur l'intégralité du corpus, et non plus seulement sur échantillon. Revalidation dans cet état : script h27 exit 0 (24 exécutées, 11 abstentions, 526 insuffisantes, 0 simultanée) ; CLI apparié sur les six comparateurs exit 0, findings écrits inchangés.
+
+### Reprise — démonstration originale déclarée du cas simultané (20 décembre 2026)
+
+Le script de validation démontre désormais aussi le chemin d'admission positif, sans prétendre à un témoin de répertoire : une réalisation pédagogique originale générée en mémoire (six mesures G7/C, jamais une œuvre reproduite), relue par le lecteur natif puis confrontée par `confront_declared_shells` avec ses contextes idiomatiques et hiérarchiques. Résultats exécutés (artefact `original-declared-shells.json`, exit 0 du script complet) :
+
+- G7 avec si3–fa4 écrits simultanés (ticks 0–1920) : statut `simultaneous_written_guides`, hypothèse unique sol0 en octave 4 `compatible_written_guides` (intervalles appariés 4 et 10), `root_sounding=false` sur la tranche et sur l'hypothèse, `harmonic_function=not_established`, avec liens idiomatique (1) et hiérarchique (6).
+- G7 avec si3–fa4–mi♯4 (ticks 1920–3840) : même statut déclaré simultané, mais les deux hypothèses restent visibles et contredites (`contradicted_guide_spelling` : sol pour l'indice 2 en mi♯, fa-double-dièse pour les indices 0–1) ; aucune graphie n'est forcée.
+- si3 seul sous G7 (ticks 3840–5760) : `insufficient_simultaneous_guides`, classification `insufficient_written_guides_not_a_certified_rootless_shell`, jamais promu en coquille.
+- sol3–si3–fa4 (ticks 5760–7680) : racine sonnante, hors confrontation (aucune ligne émise), sans `root_sounding=false` mensonger.
+- si3–fa4–ré5 sous G7 : quinte écrite ajoutée, hypothèse sol compatible conservée (la tranche reste sans fondamentale).
+- Do majeur de contrôle : hors périmètre dominant, aucune ligne.
+
+Totaux de la démonstration : 4 tranches citées, 3 simultanées, 1 insuffisante, hypothèses compatibles×2 et contredites×2. Les sources publiques épinglées restent à 0 simultanée et 526 insuffisantes (24 exécutées, 11 abstentions) : la démonstration prouve le contrat mécanique, pas un répertoire. CLI apparié sur les six comparateurs exit 0, findings écrits inchangés, aucun finding de confrontation fabriqué. Le workflow dédié `h27-written-repertoire.yml` exécute le même script (artefact `original-declared-shells.json` inclus) ; son run sur le commit livré reste à observer par l'orchestrateur.
