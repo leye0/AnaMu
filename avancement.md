@@ -13,6 +13,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 01 | Modèle, représentation et IO (brief livré : **sonorités, fondamentales, renversements et accords incomplets**) | En cours | **85 %** | agent 01 | Voir détail ci-dessous ; `src/anamu/sonority/` + 124 tests unitaires verts ; H01 ; pont `anamu.harmony` (relevé chantier 03 : 80 %, 78 tests unitaires verts). |
 | 02 | Savoir, graphe et raisonnement coopératif (brief livré : **fonctions tonales, degrés et contexte de tonalité**) | Terminé | **100 %** | agent 02 | Voir détail ci-dessous ; `src/anamu/tonal/` + 95 tests unitaires verts ; L1–L5 livrés (sens analyse **et** composition) ; branche `chantier/02-...-recovered-a9b7b832`. |
 | 03 | Harmonie et polyphonie (brief : **prédominantes, ii/IV, napolitaine, préparation de V**) | En cours | **90 %** | agent C03 | Voir détail ci-dessous ; `src/anamu/harmony/` + 448 tests verts localement (dont 35 tour 2) ; brief couvert (ii/IV/N6/6aug/6/4) ; reste H30/contrepoint (dépendances externes). |
+| 04 | Cadences, demi-cadences, arrivées évitées et clôture | en cours | 85% | agent-04 | Domaine `anamu.domains.harmony` livré, 84 tests unitaires verts, ruff clean |
 | 04 | Matériau, rythme et architecture musicale | À faire | — | agent C04 | D03/D04/D05/D09/D10 ; réutiliser motifs et rythme. |
 | 05 | Arrangement, voix et interprétation | À faire | — | agent C05 | D06/D08/D11 ; établir les capacités réelles. |
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
@@ -285,3 +286,21 @@ dépendances vers d'autres chantiers ou un blocage documenté.
 - C02/C03 : opérations réelles enregistrées dans `OperationRegistry` — **attendu**.
 - C05/C06 : performance et rendu audio pour J3/G08 — **attendu**.
 - C07 : données autorisées pour G06 — **hors périmètre C09**.
+
+### 04 - Cadences, demi-cadences, arrivées évitées et clôture
+
+**Fait (commits `524397da`, `4eed770f`, `6f8b1801` sur `chantier/04-cadences-demi-cadences-arriv-es-`) :**
+
+- `src/anamu/domains/harmony/tonal.py` — `Key`/`Mode`/`Degree`, gammes (majeur, mineur naturel/harmonique/mélangé), degré ↔ classe de hauteur, parse de tonalité (`Eb`, `F#m`...).
+- `src/anamu/domains/harmony/chords.py` — `TonalChord` (degré, qualité, renversement, basse, soprano, appliqué) ; parse/format chiffres romains (`V7`, `vi`, `iv6`, `I64`, `V65`, `V/V`, `bVI`, `vii°`, `viiø7`) ; sérialisation dict.
+- `src/anamu/domains/harmony/cadences.py` — classification : PAC, IAC (sous-types), demi-cadence, demi-cadence phrygienne (iv6→V mineur), rompue (V→vi et cibles étendues), plagale, **arrivée évitée** (dominante non résolue / appliqué / pré-cadence abandonnée), **arrivée élidée** ; quarte-et-sixte cadentielle ; force de clôture 0–5 (`ClosureStrength`) ; `detect_phrase_cadences`, `closure_profile`, `assess_closure` ; **`dominant_resolutions` / `find_avoided_resolutions`** pour tout geste cadentiel de la progression, pas seulement en fin de phrase.
+- `src/anamu/domains/harmony/planning.py` — face création du même savoir (G01) : `CadencePlan` (type, tonalité, soprano imposé, strict), `propose_realizations` (gabarits V–I, I64–V–I, V7–I, HC, phrygienne, rompue, plagale, évitée), `evaluate_realization` (codes d'écart typés), `propose_evasions` (stratégies substitution_rompue / prolongation / élision), `propose_closing_extension` (prolonge une phrase existante par la clôture voulue).
+- `src/anamu/domains/harmony/phrase.py` — `HarmonicEvent` (accord + poids métrique + élision), `ProgressionAnalysis` (cadences, profil de clôture, comptages, lignes de synthèse), inférence automatique des fins de phrase par poids, pont document : payload `harmony` ↔ `cadence_analysis` pour `MusicalDocument`.
+- Tests : `test_tonal.py`, `test_chords.py`, `test_cadences.py`, `test_planning.py`, `test_phrase.py` — **84 tests unitaires verts** (pytest local uniquement), `ruff check` propre sur le domaine.
+
+**Reste (prochain tour) :**
+
+- Soprano/basse portés automatiquement par `events_from_symbols` (actuellement à renseigner event par event).
+- Pont direct `MusicalDocument`/store : écrire `cadence_analysis` via l'application (dépend coordination C08, non traitée ici).
+- Variantes chromatiques élargies (doubles dominantes, cadences modales empruntées) ; conduite de voix/parallèles → renvoi C03 (harmonie), hors périmètre 04.
+- Aucune dépendance vers les autres chantiers n'est requise pour poursuivre ; versets 04 autonomes sur `domains/harmony`.
