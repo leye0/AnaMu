@@ -91,6 +91,23 @@ def edge_readings(left, right, initial=False, chromatic_to_dominant=None):
                                    'kind':'deviation_type3_chromatic_glide_candidate',
                                    'chromatic_connection':chromatic_to_dominant})
                 continue
+            elif initial and x==6 and y==5:
+                # Beaudet head substitution: VI occupies the tonic slot and
+                # the dry jump to V (deviation type 4, or type 3 with an
+                # observed chromatic glide) stays exposed as a concurrent
+                # alternative; substitution outranks it in the ordering.
+                result.append({'from_degree':x,'to_degree':y,
+                               'kind':'tonic_substitute_head_candidate',
+                               'substituted_degree':1})
+                result.append({'from_degree':x,'to_degree':y,
+                               'kind':'deviation_type3_chromatic_glide_candidate' if chromatic_to_dominant else 'jump_to_dominant_candidate',
+                               **({'chromatic_connection':chromatic_to_dominant} if chromatic_to_dominant else {})})
+                continue
+            elif initial and x==3 and y==2:
+                # Beaudet head substitution: III occupies the tonic slot
+                # before II-V (III-II-V-I for I-II-V-I); no historical
+                # reading existed for this joint.
+                kind='tonic_substitute_head_candidate'
             elif initial and x==1:
                 kind='introductory_tonic_candidate'
             elif y==5:
@@ -98,6 +115,8 @@ def edge_readings(left, right, initial=False, chromatic_to_dominant=None):
             else:
                 continue
             reading={'from_degree':x,'to_degree':y,'kind':kind}
+            if kind=='tonic_substitute_head_candidate':
+                reading['substituted_degree']=1
             if kind=='deviation_type3_chromatic_glide_candidate':
                 reading['chromatic_connection']=chromatic_to_dominant
             result.append(reading)
@@ -105,6 +124,7 @@ def edge_readings(left, right, initial=False, chromatic_to_dominant=None):
     # Beaudet deviations slot between interpolation-ranked kinds and the
     # dry jump: substitution(2) > interpolation(2-3) > deviation 1,2,3,4.
     order={'same_degree':0,'cycle_neighbor':0,'tonic_substitute_deceptive_candidate':0,
+           'tonic_substitute_head_candidate':2,
            'iv_for_ii_substitution_candidate':2,'introductory_tonic_candidate':2,
            'chromatic_preparation_candidate':2,
            'deviation_type1_semantic_reinterpretation_candidate':3,
@@ -206,6 +226,7 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
         # interpolation > deviation (1,2,3,4) > dry jump; historical
         # same/cycle/deceptive kinds keep rank 0, iv/intro/chromatic 2.
         _order={'same_degree':0,'cycle_neighbor':0,'tonic_substitute_deceptive_candidate':0,
+                'tonic_substitute_head_candidate':2,
                 'iv_for_ii_substitution_candidate':2,'introductory_tonic_candidate':2,
                 'chromatic_preparation_candidate':2,
                 'deviation_type1_semantic_reinterpretation_candidate':3,
@@ -281,6 +302,11 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
                 projection[edge['indices'][0]-start]['substitution_slot_options'].append(2)
             elif reading['kind']=='tonic_substitute_deceptive_candidate':
                 projection[edge['indices'][1]-start]['substitution_slot_options'].append(1)
+            elif reading['kind']=='tonic_substitute_head_candidate':
+                # Head substitute (VI before V, III before II-V): the first
+                # anchor occupies structural slot 1; its observed degrees
+                # in observed_degree_options are preserved verbatim.
+                projection[edge['indices'][0]-start]['substitution_slot_options'].append(1)
     for intervention in interventions:
         if intervention['kind']=='applied_dominant_substitution_candidate':
             projection[intervention['indices'][0]-start]['substitution_slot_options'].append(intervention['replaced_degree'])
@@ -448,7 +474,7 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
         return start
     def prior_tonic(v,target,mode,lo):
         return next((i for i in range(v-1,lo-1,-1) if any(t['mode']==mode for t in tonics(anchors[i],target))),None)
-    def choose_start(v,target,mode,lo):
+    def choose_start(v,target,mode,lo,head_supported=False):
         prior=prior_tonic(v,target,mode,lo)
         if prior is not None: return prior
         start=v
@@ -458,12 +484,40 @@ def functional_units(anchors, ppq, max_gap_quarters=4):
             options=edge_readings(ra,rb)
             applied=any(q=='seventh' and (r+5)%12==b['root_pc'] for r,q in ds[start-1])
             chrom=start==v and clear(a) and any(p['family']!='diatonic_predominant' for p in preparation_shapes(a,target))
-            if not (applied or chrom or any(x['kind']!='jump_to_dominant_candidate' for x in options)): break
-            start-=1
+            if applied or chrom or any(x['kind']!='jump_to_dominant_candidate' for x in options):
+                start-=1
+                continue
+            # Beaudet head-tonic substitutes, admitted only on an already
+            # supported arrival (seventh or triad with reference tonic;
+            # the caller supplies that evidence level, no arrival is
+            # created here) and only where the observed suffix realizes
+            # the cycle to the arrival: VI immediately before the
+            # principal dominant (VI-V-I), or III immediately before II
+            # when II-V is the cycle step already traversed (III-II-V-I).
+            # A real prior tonic above wins first, so I-headed units are
+            # unchanged. Admission stops at the substitute anchor: it is
+            # the head, and unit_readings projects slot 1 onto it while
+            # preserving its observed degrees.
+            if head_supported:
+                pred_degrees=degrees(ra)
+                cur_degrees=set(degrees(rb))
+                if any(r==(target+7)%12 for r,q in ds[start]):
+                    cur_degrees.add(5)
+                if start==v and 6 in pred_degrees and 5 in cur_degrees:
+                    return start-1
+                if start==v-1 and 3 in pred_degrees and 2 in cur_degrees:
+                    dom_degrees=set(degrees(degree_readings(anchors[v],target,mode)))
+                    if any(r==(target+7)%12 for r,q in ds[v]):
+                        dom_degrees.add(5)
+                    if 5 in dom_degrees:
+                        return start-1
+            break
         return start
     for a in arrivals:
         v=a['source_index']; target=a['tonic_pc']; mode=a['mode']; end=a['arrival_index']
-        lo=lower_bound(v,target); start=choose_start(v,target,mode,lo)
+        lo=lower_bound(v,target)
+        start=choose_start(v,target,mode,lo,
+                           a.get('evidence_level') in ('seventh_arrival','triad_with_reference_tonic'))
         relations.append(dict(unit_readings(anchors,start,v,end,target,mode,'tonic_arrival',arrivals),
                               terminal_arrival_evidence=a))
     # A final open V or V-vi/VI is conditional on an earlier same tonic shape.
