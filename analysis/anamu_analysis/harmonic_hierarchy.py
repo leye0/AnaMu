@@ -185,6 +185,109 @@ def confront_phrase_hierarchy(results,phrase):
                                 'independence':'not_established'}
 
 
+def confront_tonal_region_hierarchy(results,regions,accompaniment=None):
+    """Confront declared dominant destinations to written tonal-region destinations.
+
+    Score-ticks route only. Every dominant destination of every reading
+    policy (harmonic-only best, terminal-head, metric) is either linked to
+    a written regional destination of the same target/mode whose support
+    overlaps the declared head and whose comparison span overlaps the
+    dependent declaration, or is declared explicitly without correspondence.
+    A link is co-location of two declarations, never proof of the same
+    support, an accompaniment voicing, an installed region, or independence.
+    Absence of explicit written simultaneity in the source is reported as a
+    source limit, never as a refutation of the declared hierarchy.
+    """
+    def overlap(a,b):return a[0]<b[1] and b[0]<a[1]
+    regions=list(regions or [])
+    accompaniment=accompaniment or {'status':'not_assessed',
+        'basis':'no written-frame accompaniment assessment supplied by caller',
+        'simultaneous_distinct_line_frame_count':None,'pitched_frame_count':None}
+    explicit=accompaniment.get('status')=='explicit_simultaneous_written_notes_present'
+    source_limits=[
+        'tonal_region_destination_is_a_candidate_arrival_on_written_frames_not_a_certified_region_boundary_or_installation',
+        'co_location_of_declared_and_regional_destinations_is_not_same_support_identity_or_independent_confirmation',
+        'metric_policy_remains_an_unpromoted_alternative; terminal_head_policy_remains_a_distinct_alternative']
+    if explicit:
+        source_limits.append('explicit_simultaneous_written_notes_are_present_in_the_source; simultaneity_alone_does_not_certify_an_accompaniment_role_or_voicing')
+    else:
+        source_limits.append('absence_of_explicit_accompaniment_in_the_written_source_is_a_source_limit_not_a_refutation_of_the_declared_hierarchy')
+    for r in results:
+        policy_rows=[]
+        def policy_tree(policy):
+            if policy=='harmonic_only':
+                return r['alternatives'][0] if r.get('alternatives') else None
+            if policy=='terminal_head':
+                return r.get('terminal_head_policy')
+            if policy=='metric':
+                alts=r.get('metric_policy',{}).get('alternatives') or []
+                return alts[0] if alts else None
+            return None
+        for policy in ('harmonic_only','terminal_head','metric'):
+            alt=policy_tree(policy)
+            if not alt:continue
+            destinations=[]
+            def walk(node):
+                if not node['children']:return
+                if node['relation'] in ('dominant_ordinary','dominant_tritone_substitute'):
+                    mode={'major_quality':'major','minor_quality':'minor'}.get(node['head_quality'])
+                    links=[];same_target=False
+                    for idx,reg in enumerate(regions):
+                        dest=reg.get('destination_center') or {}
+                        if not mode or dest.get('pc')!=node['head_root_pc'] or dest.get('mode')!=mode:continue
+                        same_target=True
+                        support=reg.get('destination_support_span_ticks')
+                        if not support or not overlap(support,node['head_span_ticks']):continue
+                        if not reg.get('span_ticks') or not overlap(reg['span_ticks'],node['dependent_span_ticks']):continue
+                        arrivals=[a for a in reg.get('destination_arrivals',[])
+                                  if overlap(a['frame']['span_ticks'],node['head_span_ticks'])]
+                        if not arrivals:continue
+                        links.append({'region_index':idx,
+                            'reference_center':reg.get('reference_center'),
+                            'destination_center':dest,'target_pc':node['head_root_pc'],'mode':mode,
+                            'region_span_ticks':reg['span_ticks'],
+                            'destination_support_span_ticks':support,
+                            'destination_arrival_ticks':[a['tick'] for a in arrivals],
+                            'destination_arrival_frame_spans':[a['frame']['span_ticks'] for a in arrivals],
+                            'destination_arrival_frame_note_ids':[a['frame']['note_ids'] for a in arrivals],
+                            'continuation_evidence':reg.get('continuation_evidence'),
+                            'overlaps_head_span_ticks':True,
+                            'overlaps_dependent_with_region_span_ticks':True,
+                            'status':'co_located_candidate_not_same_support'})
+                    if links:
+                        status='co_located_candidate_not_same_support';reason=None
+                    else:
+                        status='without_correspondence'
+                        reason=('declared_head_quality_has_no_major_minor_mode_for_regional_match' if not mode else
+                                'no_written_tonal_region_comparison_in_source' if not regions else
+                                'same_target_mode_region_without_temporal_overlap_for_both_declarations' if same_target else
+                                'no_regional_destination_same_target_mode')
+                    destinations.append({'relation':node['relation'],'target_pc':node['head_root_pc'],
+                        'mode':mode,'head_quality':node['head_quality'],
+                        'node_span_ticks':node['span_ticks'],'head_span_ticks':node['head_span_ticks'],
+                        'dependent_span_ticks':node['dependent_span_ticks'],
+                        'head_direction_indices':node['head_direction_indices'],
+                        'dependent_direction_indices':node['dependent_direction_indices'],
+                        'status':status,'reason':reason,'regional_links':links,
+                        'without_correspondence_is_refutation':False})
+                for c in node['children']:walk(c)
+            walk(alt['tree'])
+            policy_rows.append({'policy':policy,'promoted':policy=='harmonic_only',
+                                'is_primary':policy=='harmonic_only',
+                                'destinations':destinations})
+        has_destination=any(p['destinations'] for p in policy_rows)
+        has_link=any(d['regional_links'] for p in policy_rows for d in p['destinations'])
+        if has_link:convergence='candidate_link_present_not_same_support'
+        elif has_destination and explicit:convergence='explicit_without_correspondence_under_stated_target_mode_overlap_criteria'
+        elif has_destination:convergence='not_established_no_explicit_accompaniment_in_source'
+        else:convergence='no_declared_dominant_destination_in_any_policy_reading'
+        r['tonal_region_comparison']={'policies':policy_rows,'region_count':len(regions),
+            'accompaniment_status':accompaniment.get('status'),
+            'accompaniment':accompaniment,'source_limits':source_limits,
+            'symbol_accompaniment_convergence':convergence,
+            'independence':'not_established'}
+
+
 def attach_resolution_evidence(results,resolutions):
     """Link literal boundary witnesses to adjacent structural edges only."""
     lookup={tuple(r['direction_indices']):r for r in resolutions}
@@ -229,4 +332,20 @@ def summarize_hierarchies(results):
             'formal_role_comparisons':sum(len(r.get('phrase_comparison',{}).get('formal_role_comparisons',[])) for r in results),
             'nonadjacent_supported_dependencies':long_distance,
             'phrase_arrival_links':sum(len(r.get('phrase_comparison',{}).get('arrival_links',[])) for r in results),
-            'phrase_policies_compared':sum(len(r.get('phrase_comparison',{}).get('boundary_comparisons',[])) for r in results)}
+            'phrase_policies_compared':sum(len(r.get('phrase_comparison',{}).get('boundary_comparisons',[])) for r in results),
+            'tonal_region_comparison_scopes':sum('tonal_region_comparison' in r for r in results),
+            'tonal_region_destination_counts':dict(Counter(
+                f"{p['policy']}:{d['status']}" for r in results
+                for p in r.get('tonal_region_comparison',{}).get('policies',[]) for d in p['destinations'])),
+            'tonal_region_link_count':sum(len(d['regional_links']) for r in results
+                for p in r.get('tonal_region_comparison',{}).get('policies',[]) for d in p['destinations']),
+            'tonal_region_without_correspondence_count':sum(
+                d['status']=='without_correspondence' for r in results
+                for p in r.get('tonal_region_comparison',{}).get('policies',[]) for d in p['destinations']),
+            'tonal_region_reason_counts':dict(Counter(
+                d['reason'] for r in results
+                for p in r.get('tonal_region_comparison',{}).get('policies',[]) for d in p['destinations'] if d['reason'])),
+            'tonal_region_accompaniment_status_counts':dict(Counter(
+                r['tonal_region_comparison']['accompaniment_status'] for r in results if 'tonal_region_comparison' in r)),
+            'tonal_region_convergence_counts':dict(Counter(
+                r['tonal_region_comparison']['symbol_accompaniment_convergence'] for r in results if 'tonal_region_comparison' in r))}
