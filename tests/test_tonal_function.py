@@ -220,3 +220,55 @@ def test_sus_quality_keeps_its_marker_in_the_label():
     assert sus.status == "quality_mismatch"
     assert sus.label == "IVsus4"
     assert _reading("Csus2", 0, "major").label == "Isus2"
+
+
+def test_secondary_roman_pcs_use_the_target_as_temporary_tonic():
+    assert roman_pcs(parse_roman("V/V"), 0) == frozenset({2, 6, 9})
+    assert roman_pcs(parse_roman("V7/ii"), 0) == frozenset({9, 1, 4, 7})
+    assert roman_pcs(parse_roman("bVI"), 0) == frozenset({8, 0, 3})
+
+
+def test_realize_roman_spells_primary_degrees():
+    from anamu.tonal import realize_roman
+
+    assert realize_roman("I", "C").symbol == "C"
+    assert realize_roman("V7", "C").symbol == "G7"
+    assert realize_roman("bVI", "C").symbol == "Ab"
+    assert realize_roman("ii7", "Bb").symbol == "Cm7"
+    assert realize_roman("i", "A", "natural_minor").symbol == "Am"
+
+
+def test_realize_roman_places_inversion_bass():
+    from anamu.tonal import realize_roman
+
+    six = realize_roman("ii6", "C")
+    assert six.symbol == "Dm/F"
+    assert six.bass is not None and six.bass.pc == 5
+    four_three = realize_roman("V4/3", "C")
+    assert four_three.symbol == "G7/D"
+    assert four_three.bass is not None and four_three.bass.pc == 2
+
+
+def test_realize_roman_handles_secondary_dominants():
+    from anamu.tonal import realize_roman
+
+    assert realize_roman("V/V", "C").symbol == "D"
+    assert realize_roman("V7/ii", "C").symbol == "A7"
+    # V/iv en la mineur : dominante de ré mineur → la
+    assert realize_roman("V/iv", "A", "natural_minor").symbol == "A"
+
+
+def test_realize_roman_round_trips_with_read_chord():
+    from anamu.tonal import parse_pitch, realize_roman
+
+    for label, tonic, mode in (
+        ("I", "C", "major"),
+        ("V7", "C", "major"),
+        ("ii6", "C", "major"),
+        ("V/V", "C", "major"),
+        ("bVI", "C", "natural_minor"),
+    ):
+        chord = realize_roman(label, tonic, mode)
+        reading = read_chord(chord, parse_pitch(tonic).pc, mode)
+        assert reading.label == label, (label, reading.label, reading.status)
+        assert reading.status in ("observed", "quality_mismatch", "tonicization_candidate")

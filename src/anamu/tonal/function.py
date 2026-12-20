@@ -21,6 +21,7 @@ from .degrees import (
     roman_for_degree,
     scale_pcs,
 )
+from .pitch import LETTERS, NATURAL_PC, Pitch, parse_pitch
 
 __all__ = [
     "DegreeReading",
@@ -35,6 +36,7 @@ __all__ = [
     "read_chord",
     "read_chord_all",
     "readings_for_centers",
+    "realize_roman",
     "roman_pcs",
 ]
 
@@ -130,7 +132,16 @@ class RomanChord:
         return self.target_degree is not None
 
     def root_pc(self, tonic_pc: int) -> int:
-        """Classe de hauteur de la fondamentale, altération déclarée comprise."""
+        """Classe de hauteur de la fondamentale, altération déclarée comprise.
+
+        Pour une dominante secondaire (``V/V``, ``V7/ii``), le degré annoncé est
+        mesuré depuis la **cible** elle-même transformée en tonique temporaire.
+        """
+        if self.target_degree is not None:
+            target = (
+                tonic_pc + _MAJOR_INTERVALS[self.target_degree - 1] + self.target_alteration
+            ) % 12
+            return (target + _MAJOR_INTERVALS[self.degree - 1] + self.alteration) % 12
         return (tonic_pc + _MAJOR_INTERVALS[self.degree - 1] + self.alteration) % 12
 
     def label(self) -> str:
@@ -167,6 +178,70 @@ def roman_pcs(chord: RomanChord, tonic_pc: int) -> frozenset[int]:
     """Classes de hauteur annoncées par un chiffre romain pour une tonique donnée."""
     root = chord.root_pc(tonic_pc)
     return frozenset((root + interval) % 12 for interval in QUALITY_INTERVALS[chord.quality])
+
+
+#: Symbole de qualité inverse de `normalize_quality` (sens composition).
+_QUALITY_SYMBOL: dict[str, str] = {
+    "maj": "",
+    "min": "m",
+    "dom7": "7",
+    "maj7": "maj7",
+    "min7": "m7",
+    "dim": "dim",
+    "dim7": "dim7",
+    "aug": "aug",
+    "aug7": "aug7",
+    "min7b5": "m7b5",
+    "maj6": "6",
+    "min6": "m6",
+    "sus2": "sus2",
+    "sus4": "sus4",
+}
+
+
+def _spell(letter: str, pc: int) -> Pitch:
+    """Orthographie une classe de hauteur avec la lettre imposée (altération −6..+6)."""
+    alter = (pc - NATURAL_PC[letter]) % 12
+    if alter > 6:
+        alter -= 12
+    return Pitch(letter, alter)
+
+
+def realize_roman(
+    roman: RomanChord | str,
+    tonic: Pitch | str,
+    mode: Mode | str = "major",
+) -> Chord:
+    """Réalise un chiffre romain en `Chord` orthographié pour un centre donné.
+
+    Sens **composition** de `read_chord` : degré, altération et figure produisent
+    un symbole d'accord. Une dominante secondaire (``V/V``) est mesurée depuis sa
+    cible ; la figure (``6``, ``4/3``) place le membre correspondant à la basse.
+    """
+    r = parse_roman(roman) if isinstance(roman, str) else roman
+    t = parse_pitch(tonic) if isinstance(tonic, str) else tonic
+    mode_by_name(mode)  # valide le mode annoncé
+
+    if r.target_degree is not None:
+        target_letter = (LETTERS.index(t.letter) + r.target_degree - 1) % 7
+        root_letter = (target_letter + r.degree - 1) % 7
+    else:
+        root_letter = (LETTERS.index(t.letter) + r.degree - 1) % 7
+    root = _spell(LETTERS[root_letter], r.root_pc(t.pc))
+
+    quality = r.quality
+    bass: Pitch | None = None
+    if r.inversion:
+        intervals = QUALITY_INTERVALS[quality]
+        if r.inversion >= len(intervals):
+            raise RomanError(f"renversement hors accord: {r.inversion}")
+        bass = _spell(
+            LETTERS[(root_letter + 2 * r.inversion) % 7],
+            (root.pc + intervals[r.inversion]) % 12,
+        )
+    suffix = _QUALITY_SYMBOL.get(quality, quality)
+    symbol = f"{root}{suffix}" + (f"/{bass}" if bass is not None else "")
+    return Chord(root=root, quality=quality, bass=bass, symbol=symbol)
 
 
 def _accidental_count(text: str) -> int:
