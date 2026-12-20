@@ -22,6 +22,8 @@ from anamu.tonal.modulation import (
     COMMON_CHORD,
     CONFIRMED,
     ENHARMONIC_JUNCTION,
+    _JUNCTION_LABELS,
+    _KIND_LABELS,
     EPISTEMIC_STATUS,
     EXAMPLE_PROGRESSION,
     HISTORICAL_CERTIFICATION,
@@ -779,12 +781,15 @@ def test_every_defined_pivot_and_junction_type_carries_the_status():
         SOURCE_ONLY,
         INDETERMINATE,
     }
-    assert set(JUNCTION_TYPE_EPISTEMIC_STATUSES) == {
-        IMBRICATION,
-        CHROMATIC_JUNCTION,
-        JUXTAPOSITION,
-        UNDETERMINED_JUNCTION,
-    }
+    assert set(PIVOT_TYPE_EPISTEMIC_STATUSES) == set(_KIND_LABELS)
+    # Tout type de jonction défini (y compris ENHARMONIC_JUNCTION) est couvert :
+    # le jeu attendu est dérivé de _JUNCTION_LABELS, source des types définis.
+    assert set(JUNCTION_TYPE_EPISTEMIC_STATUSES) == set(_JUNCTION_LABELS)
+    assert ENHARMONIC_JUNCTION in JUNCTION_TYPE_EPISTEMIC_STATUSES
+    assert (
+        junction_type_epistemic_status(ENHARMONIC_JUNCTION)
+        == THREE_TYPE_EPISTEMIC_STATUS
+    )
     assert THREE_JUNCTION_TYPES == (IMBRICATION, CHROMATIC_JUNCTION, JUXTAPOSITION)
     for kind, status in PIVOT_TYPE_EPISTEMIC_STATUSES.items():
         assert status == THREE_TYPE_EPISTEMIC_STATUS
@@ -818,7 +823,15 @@ def test_every_defined_pivot_and_junction_type_carries_the_status():
         ),
         analyze_junction(["C", "F", "Bb"], 2, C_MAJOR, G_MAJOR, span=0),
     ]
-    assert {j.kind for j in junctions} == set(JUNCTION_TYPE_EPISTEMIC_STATUSES)
+    # Les instances produites couvrent les types hors enharmonique (cas de
+    # réécriture exacte testé séparément) et restent toutes dans la table.
+    assert {j.kind for j in junctions} <= set(JUNCTION_TYPE_EPISTEMIC_STATUSES)
+    assert {j.kind for j in junctions} == {
+        IMBRICATION,
+        CHROMATIC_JUNCTION,
+        JUXTAPOSITION,
+        UNDETERMINED_JUNCTION,
+    }
     for junction in junctions:
         assert junction.epistemic_status == THREE_TYPE_EPISTEMIC_STATUS
         assert junction.as_dict()["epistemic_status"] == THREE_TYPE_EPISTEMIC_STATUS
