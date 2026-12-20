@@ -1,0 +1,29 @@
+{
+  "purpose": "Examiner la relation attaque-dissonance-résolution sur le comparateur A/B et le contre-cas CM-221 avec la CLI native.",
+  "cases": [
+    {
+      "id": "retard-appoggiature",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OCOMP-250/retard-appoggiature.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary"
+      ]
+    },
+    {
+      "id": "passage-cm221",
+      "args": [
+        "analyse",
+        "docs/courses/berklee/CM-221/exemple.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary"
+      ]
+    }
+  ]
+}

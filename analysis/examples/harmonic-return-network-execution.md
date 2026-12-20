@@ -1,0 +1,39 @@
+# H26.d/f — Réseau de retours et résolution projetée décalée
+
+## Opérations
+
+MUTH-528 Q2 (cadence locale et prolongation globale), CM-211 (prélude BWV 846 et sixte et quarte) et MUTH-251 (élaborations et retours) guident le complément du noyau `harmonic_reduction.py`. Les fenêtres, observations de surface et critères de soutien ne sont pas remplacés.
+
+- Le réseau identifie chaque retour par ses deux fenêtres d'appui; si un retour strict et un retour sous grave stable ont les mêmes extrémités, ils constituent un nœud unique avec deux types de preuve. Il conserve les collections et lectures exactes des extrémités, la différence de registre, les touches communes et les identifiants d'événements communs. Les arrivées locales avec leurs lectures demeurent accessibles à l'intérieur du nœud. Le graphe d'inclusion conserve les enfants directs et tous les descendants; les chevauchements et appuis partagés ne sont pas transformés en dépendance. L'horizon de recherche passe de 12 à 24 fenêtres sélectionnées. C'est un paramètre de recherche, pas une durée structurelle universelle.
+- La projection 6/4 est confrontée aux figures littérales correspondantes par chevauchement temporel, registre de basse et classes exactes. L'inventaire H07 et ses traces sont réutilisés, jamais recalculés sur des voix synthétiques. Les segments de silence sont séparés. Sur partition les identités de lignes écrites sont transmises au noyau; aucune ligne n'est créée si la correspondance est ambiguë.
+- Une trajectoire décalée des classes est recherchée sur au plus quatre fenêtres suivantes, sous grave enregistré constant, sans silence, avec fenêtre répétitive ou appui étayé. La quarte et la sixte doivent être remplacées à deux fenêtres distinctes par les classes de tierce et quinte, sans réapparition des classes d'origine après remplacement. Une septième peut apparaître; les collections étrangères aux classes attendues interrompent la recherche. L'état intermédiaire non classé reste non classé. La comparaison de géométrie entre extrémités non contiguës est explicitement marquée comme telle. Lorsque les positions d'attaque sont identiques, les groupes singleton sont comparés sans fabriquer de voix; les correspondances de lignes sources, les mouvements contraires et les événements sont conservés. Les retours sous grave stable englobants sont liés par identifiant.
+- Une trajectoire projetée est une relation de collections et d'événements, pas une résolution contrapuntique certaine. La même relation pourra évaluer une élaboration compositionnelle proposée sans altérer les notes ou imposer une fonction. Aucun moteur de création.
+
+## Exécution musicale
+
+Exécution Python effective des deux fichiers exacts, blobs recalculés `reduction_context.py` = `baee84c4de401125f673ead3980acf956d50d263`, `harmonic_reduction.py` = `40ebff73e43b281831959788fd3772433d54bf87`. Même paquet local minimal que [l'exécution précédente](metric-harmonic-reduction-execution.md) : lecteur MIDI et MusicXML natifs, adaptateur de lecture pour les splits initiaux du kern de Bach, corps des sweeps de surface et grille, extraits des dépendances harmoniques. Les identités explicites de lignes et événements sont maintenant transmises dans le sweep de partition local; le même contrat est intégré au détecteur publié. Les fonctions H07 d'inventaire et de trajectoire existantes sont réutilisées. Les cinq fichiers intégraux ont été vérifiés par empreinte Git; 1 277 attaques, 779 tranches, 812 fenêtres, exactement les mêmes témoins que le rapport précédent, pas cinq nouveaux fichiers. Sorties JSON sérialisées.
+
+| Entrée | Retours stricts | Nœuds uniques du réseau | Niveaux max. | Six-quatre projetées | Liens vers figures littérales | Résolutions littérales liées | Trajectoires projetées décalées |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BWV 846 | 11 | 16 | 4 | 2 | 8 | 0 | 2 |
+| Rameau 3 | 0 | 0 | 0 | 1 | 1 | 1 | 0 |
+| Rameau 35 | 0 | 0 | 0 | 3 | 3 | 1 | 0 |
+| CM-211 (MusicXML) | 9 | 9 | 2 | 3 | 3 | 2 | 0 |
+| MTE-1221 (MusicXML) | 3 | 3 | 2 | 1 | 1 | 1 | 0 |
+| Total | 23 | 28 | 4 | 10 | 16 | 5 | 2 |
+
+Le total des six-quatre par entrée est dix (2+1+3+3+1); le rapport précédent donnait neuf par erreur arithmétique. Les liens vers figures littérales sont des références, pas des figures nouvelles; les cinq traces achevées recoupent les témoins H07. Un nœud CM-211 a les deux types de preuve. Onze nœuds ont au moins un retour intérieur, 21 chevauchements à droite et neuf appuis partagés sont relevés. À horizon précédent de 12 fenêtres, le réseau contient 23 nœuds et une profondeur maximale de deux; les entrées et les appuis restent identiques. L'élargissement de l'horizon ne change pas la preuve locale.
+
+### Bach : retours et lectures alternatives
+
+Le retour à do majeur m.1–19 englobe notamment les retours m.1–15 et m.4–19, qui se chevauchent; m.1–15 englobe m.4–15, lequel englobe deux retours croisés m.6–10 (ré7) et m.7–11 (sol majeur). Quatre niveaux d'inclusion. Les arrivées en do m.3–4, sol m.10–11 et do m.18–19 sont toutes conservées dans le retour m.1–19. Les retours à d'autres collections m.2–17 et m.3–18 se chevauchent avec d'autres lectures; aucune élection d'une structure fondamentale. Le retour sol7 m.24–31 englobe quatre retours sous grave stable et garde les inconnues m.26,28,30; il n'est pas promu en parcours strict.
+
+### Bach : deux trajectoires projetées 6/4–7
+
+M.25–27 (46080–51840) et m.29–31 (53760–59520), grave sol MIDI 43 constant. États de classes relativement au grave : [0,5,9] → [0,5,7,10] → [0,4,7,10]. La sixte disparaît avant la quarte. La collection intermédiaire G–C–D–F reste non classée. Les deux trajets correspondent à 16 slots d'attaques singleton chacun sur les trois mesures, avec même spine source pour chacun; cette correspondance de rang et de ligne écrite n'est pas une inférence de voix indépendantes. Dans les deux, mi (52) → ré (50) → ré au slot 120, do (60) → do → si (59) au slot 360. Au slot 480 m.25–27, mi (64) monte à fa (65), m.29–31 sol (67) descend à fa (65). Ces mouvements ne sont pas supprimés. Le premier trajet reçoit des géométries cadentielle et de retour de pédale aux extrémités; le second, une géométrie cadentielle. Les deux sont inclus dans le retour de sol7 m.24–31. Les quatre tranches littérales de chaque fenêtre initiale ne donnent aucune trace H07 achevée à elles seules; l'interprétation décalée est au niveau de la projection, pas un substitut à cette absence de preuve de voix.
+
+Rameau 3 : projection 17664–18432 reliée à la résolution H07 effectivement décalée au tick 19008, même si la partition métrique ne reconnaît aucun trajet d'appuis successifs. Rameau 35 : projection 13824–14208, résolution littérale simultanée au tick 14208 et lecture arpégiante concurrente H07. Les autres figures non résolues restent telles. CM-211 garde les lectures de passage et de pédale; MTE-1221 garde l'arrivée mineure.
+
+### Périmètre et limites
+
+H26.d : réseau borné des retours d'appuis, incluant les retours de grave stable, arrivées intérieures, chevauchements et dépendances non établies; opération et témoins multiscalaires acquis. H26.f : comparaison des projections exactes avec l'inventaire littéral et trajectoires décalées monotones sous basse stable, avec contre-mouvements conservés; mécanisme exécuté. Aucun témoin vérifié de six-quatre projetée dont *toutes* les tranches sont dépourvues de la figure exacte; un criblage de huit autres préludes du même corpus n'a pas fourni de témoin (sept fichiers ont des opérations de spines non couvertes par l'adaptateur de criblage). Cette couverture musicale demeure à élargir. Les appuis non répétés et excursions chromatiques irrégulières restent H26.g; le transfert de registre et échange de voix H26.h; la hiérarchie formelle et CLI intégrale H26.i/H28/H29. Le terminal ne permet pas le clonage Git. Aucun test automatisé, changement CI ou nouveau morceau.

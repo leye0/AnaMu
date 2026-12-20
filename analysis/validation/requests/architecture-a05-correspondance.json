@@ -1,0 +1,185 @@
+{
+  "purpose": "A05 derniers témoins : autres partitions existantes, véritable coattaque de même hauteur dans le corpus Haendel et maintien des ambiguïtés, vérification de l'intégration.",
+  "cases": [
+    {
+      "id": "mte-1221-full-analysis",
+      "args": [
+        "analyse",
+        "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+        "--midi-profile",
+        "gm1",
+        "--score",
+        "docs/courses/udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml"
+      ],
+      "report_fields": [
+        "summary"
+      ]
+    },
+    {
+      "id": "rubato-c-secondes-auto",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:9",
+        "--discover-target",
+        "18:27",
+        "--clock-axis",
+        "seconds",
+        "--attack-tolerance",
+        "1/1000",
+        "--auto-segments"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.best_path_maps",
+        "discovery.candidate_reference_cuts"
+      ]
+    },
+    {
+      "id": "rubato-b-secondes-auto",
+      "args": [
+        "midi-correspondence",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "docs/courses/berklee/COND-217/rubato-tempo-voix.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:9",
+        "--discover-target",
+        "9:18",
+        "--clock-axis",
+        "seconds",
+        "--attack-tolerance",
+        "3/25",
+        "--auto-segments"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.best_path_maps",
+        "discovery.candidate_reference_cuts"
+      ]
+    },
+    {
+      "id": "score-batterie-recherche",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee-online/OMPRD-386/partition-batterie-1.musicxml",
+        "--midi",
+        "docs/courses/berklee-online/OMPRD-386/passage-kit-seul-1.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "0:4",
+        "--discover-target",
+        "0:64"
+      ],
+      "report_fields": [
+        "midi_alignment.discovered_clock_maps.status",
+        "midi_alignment.discovered_clock_maps.best_rank",
+        "midi_alignment.discovered_clock_maps.best_path_count",
+        "midi_alignment.discovered_clock_maps.best_path_maps",
+        "midi_alignment.discovered_clock_maps.exact_full_path_count",
+        "midi_alignment.discovered_clock_maps.exact_full_path_spans",
+        "midi_alignment.discovered_clock_maps.occurrence_summary"
+      ]
+    },
+    {
+      "id": "hr211-iv",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/HR-211/partition-une-note-change-iv-majeur-mineur.musicxml",
+        "--midi",
+        "docs/courses/berklee/HR-211/une-note-change-iv-majeur-mineur.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "muth251-ornement",
+      "args": [
+        "score-notation",
+        "docs/courses/mcgill/MUTH-251/partition-diminue-ornement-ou-dominante.musicxml",
+        "--midi",
+        "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "cm343",
+      "args": [
+        "score-notation",
+        "docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml",
+        "--midi",
+        "docs/courses/berklee/CM-343/peaux-en-relais.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "midi_alignment.correspondence_summary",
+        "midi_alignment.score_mapped_attacks",
+        "midi_alignment.midi_attacks"
+      ]
+    },
+    {
+      "id": "handel-coattaques",
+      "args": [
+        "midi-correspondence",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
+        "--midi-profile",
+        "gm1",
+        "--discover-reference",
+        "5:9",
+        "--discover-target",
+        "5:9",
+        "--attack-tolerance",
+        "0"
+      ],
+      "report_fields": [
+        "discovery.status",
+        "discovery.best_rank",
+        "discovery.best_path_count",
+        "discovery.occurrence_summary"
+      ]
+    },
+    {
+      "id": "handel-coattaques-ancres",
+      "args": [
+        "midi-correspondence",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
+        "corpus/opera/items/handel-giulio-baacoro/score.mid",
+        "--midi-profile",
+        "gm1",
+        "--alignment-anchor",
+        "5:5",
+        "--alignment-anchor",
+        "9:9",
+        "--attack-tolerance",
+        "0"
+      ],
+      "report_fields": [
+        "alignment.by_kind",
+        "alignment.excluded_counts"
+      ]
+    }
+  ]
+}
