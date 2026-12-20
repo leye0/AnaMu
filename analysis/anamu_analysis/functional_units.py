@@ -15,6 +15,10 @@ from .dominant_paths import tonic_shapes, deceptive_modes
 from .predominant_relations import preparation_shapes
 
 CYCLE = {1:4, 4:7, 7:3, 3:6, 6:2, 2:5, 5:1}
+# Beaudet pleonastic pairs (interpolation type 3): juxtaposed degrees that can
+# substitute for one another, e.g. IV-II in I-VI-IV-II-V-I and III-I in
+# III-I-II-V-I. Pairs are unordered: either observed order may occur.
+PLEONASTIC_PAIRS = ((4,2),(3,1))
 MAX_ANCHORS = 4096
 MAX_EDGES = 12
 
@@ -150,6 +154,20 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
         if (4 in a and 2 in b) or (2 in a and 4 in b):
             interventions.append({'kind':'adjacent_predominant_interpolation_candidate',
                                   'indices':[v-2,v-1,v],'degrees':[sorted(a),sorted(b),[5]]})
+    # Pleonastic pairs may occur anywhere before the principal dominant, not
+    # only at v-2/v-1. Both degrees must be observed in contiguous anchors;
+    # nothing is elected, removed or rewritten -- the projection below only
+    # marks both anchors as interpolation candidates.
+    for j in range(len(rows)-1):
+        if start+j+1>=v: break
+        a,b=degrees(rows[j]['degree_readings']),degrees(rows[j+1]['degree_readings'])
+        for pair in PLEONASTIC_PAIRS:
+            for x,y in (pair,pair[::-1]):
+                if x in a and y in b:
+                    interventions.append({'kind':'pleonastic_pair_candidate',
+                        'indices':[start+j,start+j+1],'degrees':[x,y],
+                        'degree_readings':[[r for r in rows[j]['degree_readings'] if r['degree']==x],
+                                           [r for r in rows[j+1]['degree_readings'] if r['degree']==y]]})
     # Keep the actual degrees separate from candidate structural slots. A
     # secondary dominant substitution supplies the missing cycle predecessor;
     # neither its pitch classes nor the intervening event IDs are overwritten.
@@ -168,6 +186,9 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
             projection[intervention['indices'][0]-start]['substitution_slot_options'].append(intervention['replaced_degree'])
         elif intervention['kind']=='applied_dominant_interpolation_candidate':
             projection[intervention['indices'][1]-start]['interpolation_candidate']=True
+        elif intervention['kind']=='pleonastic_pair_candidate':
+            for idx in intervention['indices']:
+                projection[idx-start]['interpolation_candidate']=True
     for row in projection:
         row['substitution_slot_options']=sorted(set(row['substitution_slot_options']))
     return {'kind':'functional_unit_candidate','tonic_pc':target,'mode':mode,
