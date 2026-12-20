@@ -80,7 +80,7 @@ from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierar
 from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
-from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
@@ -1657,14 +1657,24 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'voice tendency and uniform translation need complete singleton partition correspondence',
         'deceptive, parallel and tritone-substitute shapes are competing contextual evidence, not cadence, nonfunctional, stylistic or tension-resolution verdicts',
         'altered sources expose every spelling hypothesis from ALTERATIONS and competing natural degrees (relative 2, 4, 7, 9) present in the collection; no spelling is elected and coexistence is not a decided replacement',
-        'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified']
+        'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified',
+        'deferred prolongation walks an admitted occurrence (exact or altered) through intervening admitted dominant anchors, every onset gap at most four quarters and every step a dominant_edge (ordinary descending fifth or tritone substitute); the walk stops at the first gap beyond the horizon, the first non-dominant intermediate, a changed target with no dominant edge, or the first compatible arrival, and a successful deferred terminal arrival exposes every edge separately from the unchanged immediate outcome',
+        'an interrupted prolongation walk fabricates no arrival and leaves the immediate outcome or observed status unchanged; no modulation, established centre or functional verdict is derived from a prolongation',
+        'uniform-translation dominant sequences aggregate maximal contiguous runs of at least three admitted shells (exact or altered) whose every consecutive step shares the same complete singleton-partition correspondence and one non-zero uniform line shift, every gap at most four quarters, per-step shifts listed; steps claimed by an immediate target, substitute or target-dominant outcome, by a dominant_edge or by a deferred prolongation keep that priority and break the run, so descending-fifth chains are not reported as planing sequences',
+        'a broken singleton correspondence, a zero or non-uniform shift, a non-admitted intermediate or a gap beyond the horizon ends a uniform-translation sequence without fictitious extension; the relation is geometric and observed only, asserting no planing intention, perceived colour, absent function or constant structure beyond the reported steps',
+        'functional-evidence separation is structured, not prose only: every dominant_context_occurrence (exact, altered, substitute, deferred or planing-sequence member) carries function_status=not_established, tonal_function_established=false, a flat evidence_status and a functional_evidence_status object (segment, target_pc, is_abstention, abstention_reason, excluded_from_contrast_outcome_counts, prior/later_target_support, deceptive_mode_support, deferred_outcome/deferred_arrival_tick, substitute_target_modes, basis); evidence_status is supported_by_direct_reference_arrival_in_segment (own immediate or deferred direct target arrival in the segment), deceptive_with_supported_mode (deceptive shape whose mode appears in a segment reference arrival), observed_continuation_without_segment_target_support (observed continuation reaching no own target or deferred target arrival in the segment; prior/later reference arrivals stay retained separately and do not by themselves reclassify it), not_observable_within_horizon_abstention (no next anchor within the horizon or confounded next anchor), or abstention_out_of_contract_not_classified',
+        'abstentions are explicit and distinct from observed continuations without segment target support: not_observable_within_horizon_abstention and abstention_out_of_contract_not_classified carry is_abstention=true with an abstention_reason, are excluded_from_contrast_outcome_counts, and are counted neither as functional failure nor as perceived colour; contrast relations and uniform-translation sequences aggregate functional_evidence_status_counts plus a per-occurrence functional_evidence_by_occurrence list (anchor_tick, source_kind, outcome, evidence_status, is_abstention) and an abstention_count, without losing the distribution, and the scope finding carries the same top-level counts',
+        'no evidence_status or functional_evidence_status field asserts an absent function, a tonal centre, a cadence or a perceived colour, and none describes intention; the fields describe only the evidence available in the segment for that occurrence']
     result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
-        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
+        {k:v for k,v in contrasts.items() if k not in ('relations','occurrences','sequences')},[0,features['end_tick']],limits=contrast_limits))
     for row in contrasts['occurrences']:
         end = (row['following_anchor'] or row['anchor'])['tick']
         result.append(finding('jazz_voicing_context','dominant_context_occurrence',['harmony.dominant_context_contrast'],row,
             [row['anchor']['tick'],end],limits=contrast_limits))
     for row in contrasts['relations']:
+        result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
+            row['span_ticks'],limits=contrast_limits))
+    for row in contrasts.get('sequences', []):
         result.append(finding('jazz_voicing_context',row['kind'],['harmony.dominant_context_contrast'],row,
             row['span_ticks'],limits=contrast_limits))
     modes = minor_context(features)
@@ -1681,6 +1691,29 @@ def jazz_voicing_context(features, ornament_episodes=()):
     for observation in reallocation_observations(features):
         result.append(finding('jazz_voicing_context','voicing_reallocation',['texture.exact_voicing_reallocation'],
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
+    idiom_limits = midi_idiom_limits() + [
+        'same kernel as the written route; MIDI rows are observed candidates, never declared symbols',
+        'written route (score_notation_context/declared_jazz_idioms) is unchanged']
+    if paths['status'] == 'observed':
+        idiom_context = midi_idiom_context(features, paths['anchors'])
+    else:
+        idiom_context = {'status': paths['status'], 'source': 'observed_midi_coattack',
+                         'results': [], 'rootless_alternatives': [],
+                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0)}
+    result.append(finding('jazz_voicing_context','observed_midi_idiom_scope',[],
+        {k:v for k,v in idiom_context.items() if k not in ('results','rootless_alternatives')},
+        [0,features['end_tick']],limits=idiom_limits))
+    for row in idiom_context.get('results', []):
+        result.append(finding('jazz_voicing_context','observed_midi_idiom_candidate',
+            ['harmony.formula_variants','harmony.jazz_guide_arrivals'],
+            row,row['span_ticks'],candidates=[row],limits=idiom_limits))
+    if idiom_context.get('rootless_alternatives'):
+        result.append(finding('jazz_voicing_context','rootless_guide_shell_alternatives',[],
+            {'source':'observed_midi_coattack',
+             'alternatives':idiom_context['rootless_alternatives'],
+             'root_certainty':'hypothetical_not_established'},
+            [0,features['end_tick']],candidates=idiom_context['rootless_alternatives'],
+            limits=idiom_limits))
     return result
 
 
