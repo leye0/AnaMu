@@ -22,6 +22,7 @@ from anamu.harmony.augmented_midi import (
     AugmentedMidiStatus,
     analyze_midi_file,
     analyze_midi_notes,
+    inventory_midi_arpeggios,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +161,155 @@ class TestIllisibleEtSansTriade:
         assert report.window_sequence == ()
         assert report.errors
         assert "augmentée" in report.errors[0]
+
+
+def _note(midi, onset, duration=480, track=0, channel=0, tag=""):
+    return {
+        "id": tag,
+        "track": track,
+        "channel": channel,
+        "midi_key": midi,
+        "onset_tick": onset,
+        "release_tick": onset + duration,
+    }
+
+
+class TestArpegesAugmentes:
+    """H11.f : collections augmentées arpégées, attaques non simultanées."""
+
+    def test_arpege_melodique_jamais_simultane(self):
+        """C5-E5-G#5 successifs : segment mélodique, lectures 0/4/8, aucun window."""
+        notes = (
+            _note(72, 0, tag="c"),
+            _note(76, 240, tag="e"),
+            _note(80, 480, tag="g"),
+        )
+        report = analyze_midi_notes(notes, path="mel.mid", ppq=480)
+        # Aucune tranche simultanée {0,4,8} : pas de fenêtre analyze_sequence.
+        assert report.windows == ()
+        assert len(report.arpeggio_segments) == 1
+        seg = report.arpeggio_segments[0]
+        assert seg.form == "melodic"
+        assert seg.path == "mel.mid"
+        assert seg.collection == (0, 4, 8)
+        assert seg.notes == ("C5", "E5", "G#5")
+        assert [str(o) for o in seg.onsets] == ["0", "240", "480"]
+        assert seg.event_ids == ("c", "e", "g")
+        assert seg.roots == (0, 4, 8)
+        assert seg.simultaneous is False
+        # Destinations exposées, aucune arrivée inventée.
+        for reading in seg.readings:
+            assert len(reading.destinations) == 4
+            assert reading.direct == ()
+            assert reading.later == ()
+        json.dumps(report.to_dict(), ensure_ascii=False)
+
+    def test_arpege_melodique_ordre_inverse_conserve(self):
+        notes = (
+            _note(80, 0, tag="g"),
+            _note(76, 480, tag="e"),
+            _note(72, 960, tag="c"),
+        )
+        report = analyze_midi_notes(notes, path="mel2.mid", ppq=480)
+        assert len(report.arpeggio_segments) == 1
+        seg = report.arpeggio_segments[0]
+        assert seg.notes == ("G#5", "E5", "C5")
+        assert [str(o) for o in seg.onsets] == ["0", "480", "960"]
+        assert seg.collection == (0, 4, 8)
+
+    def test_attaque_groupee_deux_classes_coupe_accumulation(self):
+        """Deux classes au même temps : pas d'accumulation mélodique ici."""
+        notes = (
+            _note(72, 0, tag="c"),
+            _note(76, 0, tag="e"),
+            _note(80, 480, tag="g"),
+        )
+        report = analyze_midi_notes(notes, path="mini.mid", ppq=480)
+        assert report.arpeggio_segments == ()
+
+    def test_flux_distincts_ne_se_melangent_pas(self):
+        notes = (
+            _note(72, 0, track=0, tag="c"),
+            _note(76, 240, track=1, tag="e"),
+            _note(80, 480, track=0, tag="g"),
+        )
+        report = analyze_midi_notes(notes, path="mini.mid", ppq=480)
+        assert report.arpeggio_segments == ()
+
+    def test_arpege_de_basse_sur_triade_exacte(self):
+        """Basse C3-E3-G#3 sur tranches complètes {0,4,8} : forme basse."""
+        def chord(onset, bass, others, tag):
+            return [_note(bass, onset, tag=f"{tag}b")] + [
+                _note(m, onset, tag=f"{tag}{i}") for i, m in enumerate(others)
+            ]
+
+        notes = tuple(
+            chord(0, 48, [64, 68], "a")
+            + chord(480, 52, [60, 68], "b")
+            + chord(960, 56, [60, 64], "c")
+        )
+        report = analyze_midi_notes(notes, path="bass.mid", ppq=480)
+        bass_segs = [s for s in report.arpeggio_segments if s.form == "bass"]
+        assert len(bass_segs) == 1
+        seg = bass_segs[0]
+        assert seg.collection == (0, 4, 8)
+        assert seg.notes == ("C3", "E3", "G#3")
+        assert [str(o) for o in seg.onsets] == ["0", "480", "960"]
+        assert seg.roots == (0, 4, 8)
+        # Chaque tranche porte déjà la collection complète : simultané signalé,
+        # et la fenêtre analyze_sequence reste distincte (non fusionnée).
+        assert seg.simultaneous is True
+        assert report.windows
+
+    def test_simultane_seul_pas_d_arpege_melodique(self):
+        """Accord simultané {0,4,8} : fenêtre, aucun segment mélodique inventé."""
+        notes = (
+            _note(48, 0, tag="c"),
+            _note(52, 0, tag="e"),
+            _note(56, 0, tag="g"),
+        )
+        report = analyze_midi_notes(notes, path="sim.mid", ppq=480)
+        assert report.windows
+        assert report.arpeggio_segments == ()
+
+    def test_reel_et112_arpege_jamais_simultane(self):
+        """ET-112 réel : C5-E5-G#5 mélodiques sur accord tenu, zéro fenêtre."""
+        path = REPO_ROOT / "docs" / "courses" / "berklee" / "ET-112" / "exemple.mid"
+        report = analyze_midi_file(path)
+        assert report.windows == ()
+        hits = [s for s in report.arpeggio_segments if s.collection == (0, 4, 8)]
+        assert hits
+        first = hits[0]
+        assert first.form == "melodic"
+        assert first.path == str(path)
+        assert first.notes == ("C5", "E5", "G#5")
+        assert [str(o) for o in first.onsets] == ["3120", "3360", "3600"]
+        assert first.roots == (0, 4, 8)
+        assert first.simultaneous is False
+
+    def test_reel_muth251_simultane_sans_arpege(self):
+        """MUTH-251 réel : fenêtre simultanée, zéro segment arpégié."""
+        report = analyze_midi_file(MUTH251_MID)
+        assert report.has_augmented_window
+        assert report.arpeggio_segments == ()
+
+    def test_inventaire_borne_documente_chaque_fichier(self):
+        """Inventaire borné : chaque fichier listé, zéro documenté."""
+        paths = [
+            MUTH251_MID,
+            REPO_ROOT / "docs" / "courses" / "berklee" / "ET-112" / "exemple.mid",
+        ]
+        inventory = inventory_midi_arpeggios(paths)
+        assert inventory["file_count"] == 2
+        assert inventory["files_searched"] == [str(p) for p in paths]
+        by_name = {Path(f["path"]).name + "@" + Path(f["path"]).parent.name: f for f in inventory["files"]}
+        muth = by_name["exemple.mid@MUTH-251"]
+        assert muth["arpeggio_count"] == 0
+        assert muth["window_count"] == 1
+        et112 = by_name["exemple.mid@ET-112"]
+        assert et112["arpeggio_count"] >= 2
+        assert et112["window_count"] == 0
+        json.dumps(inventory, ensure_ascii=False)
 
 
 if __name__ == "__main__":

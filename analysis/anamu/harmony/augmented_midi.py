@@ -35,6 +35,33 @@ Périmètre : aucun codec MIDI nouveau (réutilisation de ``read_midi``),
 aucune modification des primitives H11 déjà livrées. Parcours borné :
 ``python -m anamu.harmony.augmented_midi <fichier.mid>`` imprime le
 rapport JSON (lecture seule, aucune écriture).
+
+Arpèges augmentés (H11.f) : en plus des fenêtres simultanées de
+``analyze_sequence``, le rapport liste les **segments arpégiés** qui
+accumulent une collection augmentée ``{r, r+4, r+8}`` par attaques
+successives non simultanées — jamais quantifiées en accord simultané.
+Deux formes, issues des événements produits par l'inventaire MIDI :
+
+- **mélodique** : dans un même flux piste/canal, des attaques groupées
+  par temps distinct (une classe de hauteur par temps) dont les classes
+  accumulées complètent exactement la collection ; le segment se clos
+  dès la collection complète, l'ordre et les temps d'attaque sont
+  conservés tels quels ;
+- **basse** : segments ``arpeggio_segments`` de ``anamu.sixfour`` dont la
+  triade exacte est augmentée et dont la basse parcourt les trois
+  membres (chaque tranche porte alors déjà la collection complète).
+
+Chaque segment rapporte fichier, ordre des notes, temps d'attaque
+(ticks), lectures candidates de la collection accumulée (les trois
+fondamentales, avec destinations — issues de la fenêtre simultanée
+correspondante du fichier quand elle existe, sinon calculées sur la
+seule collection, sans arrivée observée inventée) et le drapeau
+``simultaneous`` : la collection a-t-elle aussi été assemblée
+simultanément dans une tranche du fichier ? Les collections **jamais**
+rassemblées simultanément restent ainsi distinguées des fenêtres
+simultanées de ``analyze_sequence`` ; un segment simultané n'est pas
+fusionné avec sa fenêtre. ``inventory_midi_arpeggios`` documente le
+zéro fichier par fichier sur un inventaire borné.
 """
 
 from __future__ import annotations
@@ -47,17 +74,29 @@ from enum import Enum
 from fractions import Fraction
 from pathlib import Path
 
-from anamu.harmony.augmented import AugmentedWindow, analyze_sequence
-from anamu.sixfour.events import NoteEvent, build_slices
+from anamu.harmony.augmented import (
+    AugmentedWindow,
+    Destination,
+    ReadingAnalysis,
+    analyze_sequence,
+    destination_options,
+    reading_roots,
+)
+from anamu.sixfour.bass import arpeggio_segments
+from anamu.sixfour.events import NoteEvent, SliceRecord, build_slices
+from anamu.sixfour.figures import TriadQuality
 from anamu.sixfour.witness_midi import CONVENTION_SPELLING, conventional_pitch
 
 __all__ = [
+    "AugmentedArpeggioSegment",
     "AugmentedMidiError",
     "AugmentedMidiReport",
     "AugmentedMidiStatus",
     "analyze_midi_file",
     "analyze_midi_notes",
+    "arpeggiated_augmented_segments",
     "collections_from_slices",
+    "inventory_midi_arpeggios",
     "main",
     "notes_to_sixfour_events",
 ]
@@ -72,6 +111,201 @@ class AugmentedMidiStatus(str, Enum):
     NO_NOTES = "no_notes"
     NO_AUGMENTED_TRIAD = "no_augmented_triad"
     UNREADABLE = "unreadable"
+
+
+@dataclass(frozen=True, slots=True)
+class AugmentedArpeggioSegment:
+    """Segment arpégié accumulant une collection augmentée par attaques.
+
+    ``form`` vaut ``"melodic"`` (flux piste/canal, attaques à des temps
+    distincts, collection jamais nécessairement simultanée) ou ``"bass"``
+    (segment ``arpeggio_segments`` sur triade exacte augmentée, basse
+    parcourant les trois membres). ``notes``/``onsets`` conservent
+    l'ordre et les temps d'attaque observés (ticks) ; ``collection`` est
+    la collection accumulée complète ; ``readings`` porte les lectures
+    candidates (trois fondamentales, destinations comprises) ;
+    ``simultaneous`` dit si cette collection a aussi été assemblée
+    simultanément dans une tranche du fichier (drapeau de distinction,
+    jamais une fusion avec la fenêtre ``analyze_sequence``).
+    """
+
+    form: str
+    path: str
+    stream: str
+    collection: tuple[int, ...]
+    notes: tuple[str, ...]
+    pcs: tuple[int, ...]
+    onsets: tuple[Fraction, ...]
+    event_ids: tuple[str, ...]
+    readings: tuple[ReadingAnalysis, ...]
+    simultaneous: bool
+
+    @property
+    def roots(self) -> tuple[int, ...]:
+        return tuple(r.root for r in self.readings)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "form": self.form,
+            "path": self.path,
+            "stream": self.stream,
+            "collection": list(self.collection),
+            "notes": list(self.notes),
+            "pcs": list(self.pcs),
+            "onsets": [str(o) for o in self.onsets],
+            "event_ids": list(self.event_ids),
+            "readings": [r.to_dict() for r in self.readings],
+            "simultaneous": self.simultaneous,
+        }
+
+
+def _collection_readings(
+    collection: tuple[int, ...],
+    windows: Sequence[AugmentedWindow],
+) -> tuple[ReadingAnalysis, ...]:
+    """Lectures candidates de la collection accumulée, sans arrivée inventée.
+
+    Réutilise la fenêtre simultanée du fichier quand elle existe (ses
+    arrivées observées restent celles de la lecture simultanée) ; sinon,
+    calcule les lectures et destinations sur la seule collection —
+    aucune arrivée n'est fabriquée pour un arpège jamais simultané.
+    """
+    for window in windows:
+        if tuple(sorted(window.collection)) == tuple(sorted(collection)):
+            return window.readings
+    return tuple(
+        ReadingAnalysis(
+            root=root,
+            destinations=destination_options(root),
+            direct=(),
+            later=(),
+        )
+        for root in reading_roots(collection)
+    )
+
+
+def _simultaneous_collections(
+    slices: Sequence[SliceRecord],
+) -> frozenset[tuple[int, ...]]:
+    return frozenset(
+        tuple(sorted(rec.slice.pcs)) for rec in slices if rec.slice.pcs
+    )
+
+
+def arpeggiated_augmented_segments(
+    events: Sequence[NoteEvent],
+    slices: Sequence[SliceRecord],
+    *,
+    path: str = "",
+    windows: Sequence[AugmentedWindow] = (),
+) -> tuple[AugmentedArpeggioSegment, ...]:
+    """Segments arpégiés accumulant ``{r, r+4, r+8}`` (H11.f, deux formes).
+
+    Forme mélodique : par flux piste/canal (``voice``), attaques groupées
+    par temps distinct portant une seule classe de hauteur ; les classes
+    s'accumulent tant qu'elles restent dans une même collection
+    augmentée et le segment se clos dès les trois classes réunies.
+    Aucune attaque non simultanée n'est quantifiée en accord simultané.
+
+    Forme basse : segments ``arpeggio_segments`` (``anamu.sixfour``) de
+    triade exacte augmentée dont la basse parcourt les trois membres.
+
+    démêle. Les segments entre formes ne sont pas fusionnés : chacun
+    garde sa forme, son ordre et ses temps d'attaque.
+    """
+    simultaneous = _simultaneous_collections(slices)
+    out: list[AugmentedArpeggioSegment] = []
+
+    # --- Forme mélodique : accumulation par flux, temps distincts ------- #
+    by_stream: dict[str, list[NoteEvent]] = {}
+    for event in events:
+        by_stream.setdefault(event.voice, []).append(event)
+    melodic: list[AugmentedArpeggioSegment] = []
+    for stream in sorted(by_stream):
+        ordered = sorted(
+            by_stream[stream], key=lambda e: (e.onset, e.pitch.midi)
+        )
+        # Grouper par temps d'attaque distinct.
+        groups: list[tuple[Fraction, list[NoteEvent]]] = []
+        for event in ordered:
+            if groups and groups[-1][0] == event.onset:
+                groups[-1][1].append(event)
+            else:
+                groups.append((event.onset, [event]))
+        run: list[NoteEvent] = []
+        collection: frozenset[int] | None = None
+        accumulated: set[int] = set()
+
+        def flush_melodic() -> None:
+            nonlocal run, collection, accumulated
+            if collection is not None and accumulated == set(collection):
+                coll = tuple(sorted(collection))
+                melodic.append(
+                    AugmentedArpeggioSegment(
+                        form="melodic",
+                        path=path,
+                        stream=stream,
+                        collection=coll,
+                        notes=tuple(e.pitch.full_name for e in run),
+                        pcs=tuple(e.pitch.pc for e in run),
+                        onsets=tuple(e.onset for e in run),
+                        event_ids=tuple(e.event_id for e in run),
+                        readings=_collection_readings(coll, windows),
+                        simultaneous=coll in simultaneous,
+                    )
+                )
+            run = []
+            collection = None
+            accumulated = set()
+
+        for onset, group in groups:
+            pcs = {e.pitch.pc for e in group}
+            if len(pcs) != 1:
+                flush_melodic()
+                continue
+            pc = next(iter(pcs))
+            candidate = frozenset({pc, (pc + 4) % 12, (pc + 8) % 12})
+            if collection is None:
+                collection = candidate
+                run = [group[0]]
+                accumulated = {pc}
+            elif pc in collection:
+                run.append(group[0])
+                accumulated.add(pc)
+            else:
+                flush_melodic()
+                collection = candidate
+                run = [group[0]]
+                accumulated = {pc}
+            if collection is not None and accumulated == set(collection):
+                flush_melodic()
+        flush_melodic()
+    out.extend(melodic)
+
+    # --- Forme basse : arpeggio_segments sur triade exacte augmentée ---- #
+    for segment in arpeggio_segments(slices):
+        if segment.triad.quality is not TriadQuality.AUGMENTED:
+            continue
+        pcs = tuple(p.pc for p in segment.bass_pitches)
+        if set(pcs) != set(segment.triad.member_pcs) or len(set(pcs)) != 3:
+            continue
+        coll = tuple(sorted(segment.triad.member_pcs))
+        out.append(
+            AugmentedArpeggioSegment(
+                form="bass",
+                path=path,
+                stream="bass",
+                collection=coll,
+                notes=tuple(p.full_name for p in segment.bass_pitches),
+                pcs=pcs,
+                onsets=tuple(segment.onsets),
+                event_ids=(),
+                readings=_collection_readings(coll, windows),
+                simultaneous=coll in simultaneous,
+            )
+        )
+    out.sort(key=lambda s: (s.onsets[0] if s.onsets else Fraction(0), s.form))
+    return tuple(out)
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +324,7 @@ class AugmentedMidiReport:
     errors: tuple[str, ...]
     saturations: tuple[dict[str, object], ...] = ()
     spelling_status: str = CONVENTION_SPELLING
+    arpeggio_segments: tuple[AugmentedArpeggioSegment, ...] = ()
 
     @property
     def has_augmented_window(self) -> bool:
@@ -123,6 +358,8 @@ class AugmentedMidiReport:
             "window_count": len(self.windows),
             "windows": [w.to_dict() for w in self.windows],
             "has_augmented_window": self.has_augmented_window,
+            "arpeggio_segments": [s.to_dict() for s in self.arpeggio_segments],
+            "arpeggio_count": len(self.arpeggio_segments),
             "errors": list(self.errors),
             "saturations": [dict(s) for s in self.saturations],
             "spelling_status": self.spelling_status,
@@ -233,6 +470,9 @@ def analyze_midi_notes(
     slices = build_slices(events, beat=1)
     collections = collections_from_slices(slices)
     windows = analyze_sequence(collections)
+    arpeggios = arpeggiated_augmented_segments(
+        events, slices, path=path, windows=windows
+    )
     status = (
         AugmentedMidiStatus.OK if windows else AugmentedMidiStatus.NO_AUGMENTED_TRIAD
     )
@@ -253,6 +493,7 @@ def analyze_midi_notes(
         windows=windows,
         errors=errors,
         saturations=saturations,
+        arpeggio_segments=arpeggios,
     )
 
 
@@ -302,6 +543,53 @@ def analyze_midi_file(path: str | Path) -> AugmentedMidiReport:
         sha256=features.get("sha256"),
         warnings=features.get("warnings") or (),
     )
+
+
+def inventory_midi_arpeggios(
+    paths: Sequence[str | Path],
+) -> dict[str, object]:
+    """Inventaire borné des arpèges augmentés, fichier par fichier (H11.f).
+
+    Pour chaque fichier : statut, nombre de fenêtres simultanées
+    (``analyze_sequence``) et nombre de segments arpégiés, avec le détail
+    des segments (forme, collection, ordre des notes, temps d'attaque,
+    lectures candidates, drapeau ``simultaneous``). Un fichier sans
+    arpège augmenté y figure avec ``arpeggio_count == 0`` — le zéro est
+    documenté fichier par fichier, jamais omis.
+    """
+    files: list[dict[str, object]] = []
+    total_segments = 0
+    for raw in paths:
+        report = analyze_midi_file(raw)
+        total_segments += len(report.arpeggio_segments)
+        files.append(
+            {
+                "path": report.path,
+                "status": report.status.value,
+                "window_count": len(report.windows),
+                "arpeggio_count": len(report.arpeggio_segments),
+                "arpeggio_segments": [
+                    s.to_dict() for s in report.arpeggio_segments
+                ],
+                "errors": list(report.errors),
+            }
+        )
+    return {
+        "files_searched": [str(p) for p in paths],
+        "file_count": len(files),
+        "total_arpeggio_segments": total_segments,
+        "files": files,
+        "note": (
+            "arpèges augmentés H11.f : segments mélodiques (flux piste/canal, "
+            "attaques à temps distincts) et segments de basse "
+            "(arpeggio_segments, triade exacte augmentée) accumulant "
+            "{r, r+4, r+8} sans quantification en accord simultané ; "
+            "simultaneous=True = collection aussi assemblée dans une "
+            "tranche du fichier (fenêtre analyze_sequence distincte, "
+            "jamais fusionnée) ; arpeggio_count=0 documente l'absence "
+            "fichier par fichier"
+        ),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
