@@ -23,10 +23,12 @@ __all__ = [
     "ResolutionMotion",
     "GuideResolution",
     "TritoneSubstitution",
+    "EnumeratedGuideResolution",
     "guide_tones",
     "has_guide_tritone",
     "tritone_pcs",
     "resolve_guides",
+    "enumerate_guide_resolutions",
     "guide_targets",
     "tritone_substitute",
 ]
@@ -249,6 +251,220 @@ def resolve_guides(
         motion=motion,
         notes=tuple(notes_list),
     )
+
+
+# --------------------------------------------------------------------------- #
+# Résolutions concurrentes : énumération des assignations compatibles
+# --------------------------------------------------------------------------- #
+
+
+def _signed_distance(from_pc: int, to_pc: int) -> int:
+    """Plus courte distance circulaire signee en classes de hauteur (-6..+6)."""
+    delta = pc(to_pc - from_pc)
+    return delta - 12 if delta > 6 else delta
+
+
+def _target_chord_tones(
+    target_root_pc: int, target_quality: Quality
+) -> tuple[int, ...]:
+    """Tons de la cible, du plus saillant au plus ordinaire.
+
+    L'ordre sert au classement des candidates : fondamentale, tierce,
+    septième éventuelle, puis quinte. Une cible sans septième (triade) ou une
+    cible incomplète (qualité à septième dont le septième ton est absent de
+    la sonorité réalisée) ne fournit donc que les tons effectivement présents
+    si l'appelant les restreint via `target_tones` ; à défaut, la qualité
+    déclarée fournit ses tons complets.
+    """
+    intervals = INTERVALS.get(target_quality)
+    if target_quality in AUG_SIXTHS or intervals is None or len(intervals) < 2:
+        raise ValueError(f"qualité cible sans guides résolubles: {target_quality!r}")
+    root = pc(target_root_pc)
+    by_degree = [pc(root + step) for step in intervals]
+    # fondamentale (0), tierce (1), septième (3) si présent, quinte (2)
+    order = [0, 1]
+    if len(by_degree) > 3:
+        order.append(3)
+    order.append(2)
+    return tuple(dict.fromkeys(by_degree[i] for i in order))
+
+
+@dataclass(frozen=True, slots=True)
+class EnumeratedGuideResolution:
+    """Une assignation candidate tierce/septième -> tons de la cible.
+
+    `resolution` porte la conduite classée (`third_to`, `seventh_to`,
+    `motion`) ; `rank` ordonne les candidates (0 = la plus saillante) ;
+    `is_canonical` marque l'assignation historiquement imposée par
+    `resolve_guides` (tierce -> fondamentale, septième -> tierce) quand
+    elle est présente parmi les candidates. `distinct_target_tones`
+    distingue les assignations où les deux guides arrivent sur le même ton
+    (doublure) de celles où ils occupent deux tons distincts ; les deux
+    formes sont exposées, jamais fusionnées silencieusement.
+    """
+
+    resolution: GuideResolution
+    rank: int
+    is_canonical: bool
+    distinct_target_tones: bool
+
+    @property
+    def third_to(self) -> int:
+        return self.resolution.third_to
+
+    @property
+    def seventh_to(self) -> int:
+        return self.resolution.seventh_to
+
+    @property
+    def motion(self) -> ResolutionMotion:
+        return self.resolution.motion
+
+    @property
+    def total_motion(self) -> int:
+        """Somme des distances circulaires signées des deux voix."""
+        return _signed_distance(self.resolution.source.third_pc, self.third_to) + _signed_distance(
+            self.resolution.source.seventh_pc, self.seventh_to
+        )
+
+    @property
+    def absolute_motion(self) -> int:
+        """Somme des distances circulaires absolues des deux voix."""
+        return abs(_signed_distance(self.resolution.source.third_pc, self.third_to)) + abs(
+            _signed_distance(self.resolution.source.seventh_pc, self.seventh_to)
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        data = self.resolution.to_dict()
+        data.update(
+            {
+                "rank": self.rank,
+                "is_canonical": self.is_canonical,
+                "distinct_target_tones": self.distinct_target_tones,
+                "total_motion": self.total_motion,
+                "absolute_motion": self.absolute_motion,
+            }
+        )
+        return data
+
+
+def enumerate_guide_resolutions(
+    source: GuideTones,
+    target_root_pc: int,
+    target_quality: Quality,
+    *,
+    target_tones: tuple[int, ...] | None = None,
+    max_distance: int = 6,
+) -> tuple[EnumeratedGuideResolution, ...]:
+    """Énumère les assignations compatibles des deux guides vers une cible.
+
+    Pour chaque guide source (tierce, septième) et chaque ton de la cible,
+    une assignation `(tierce -> x, septième -> y)` est candidate dès que les
+    deux voix restent dans `max_distance` demi-tons (distance circulaire
+    signée) du ton d'arrivée. Toutes les candidates sont rendues, classées,
+    sans suppression silencieuse : l'ambiguïté est exposée, pas tranchée.
+
+    Ordre de classement (stable et reproductible) :
+
+    1. somme des distances absolues croissante (conduite la plus
+       paresseuse) ;
+    2. assignation canonique (tierce -> fondamentale, septième -> tierce,
+       celle que `resolve_guides` impose) à distance égale d'abord ;
+    3. puis mouvement total décroissant en valeur absolue (les deux voix
+       dans le même sens, façon chaîne, avant le croisement) ;
+    4. puis salience des tons d'arrivée (fondamentale, tierce, septième,
+       quinte) ;
+    5. enfin `(third_to, seventh_to)` lexicographique.
+
+    `target_tones` restreint la cible aux tons réalisés : passer les tons
+    d'une cible incomplète (par exemple une dominante sans septième
+    réalisée, ou sans fondamentale) pour énumérer seulement les arrivées
+    sur ce qui sonne. Sans restriction, la qualité déclarée fournit ses
+    tons complets — y compris pour une cible sans septième de qualité
+    (triade), où la tierce et la fondamentale restent les arrivées
+    saillantes.
+
+    `resolve_guides` et `guide_targets` conservent leur comportement
+    historique : cette énumération ne les remplace pas, elle expose le
+    spectre qu'ils écrasent en une seule conduite.
+    """
+    if target_quality in AUG_SIXTHS or target_quality not in INTERVALS:
+        raise ValueError(f"qualité cible sans guides résolubles: {target_quality!r}")
+    target_root = pc(target_root_pc)
+    if target_tones is None:
+        tones = _target_chord_tones(target_root, target_quality)
+    else:
+        tones = tuple(dict.fromkeys(pc(t) for t in target_tones))
+        if not tones:
+            raise ValueError("cible sans ton réalisé : aucune assignation")
+
+    intervals = INTERVALS[target_quality]
+    canonical_third = target_root
+    canonical_seventh = pc(target_root + intervals[1])
+    has_canonical = canonical_third in tones and canonical_seventh in tones
+
+    salience = {tone: idx for idx, tone in enumerate(tones)}
+
+    scored: list[tuple[tuple[object, ...], int, int]] = []
+    for third_to in tones:
+        d_third = _signed_distance(source.third_pc, third_to)
+        if abs(d_third) > max_distance:
+            continue
+        for seventh_to in tones:
+            d_seventh = _signed_distance(source.seventh_pc, seventh_to)
+            if abs(d_seventh) > max_distance:
+                continue
+            is_canonical = (
+                has_canonical
+                and third_to == canonical_third
+                and seventh_to == canonical_seventh
+            )
+            absolute = abs(d_third) + abs(d_seventh)
+            total = d_third + d_seventh
+            key: tuple[object, ...] = (
+                absolute,
+                0 if is_canonical else 1,
+                -abs(total),
+                salience[third_to],
+                salience[seventh_to],
+                third_to,
+                seventh_to,
+            )
+            scored.append((key, third_to, seventh_to))
+
+    scored.sort(key=lambda item: item[0])
+
+    results: list[EnumeratedGuideResolution] = []
+    for rank, (_key, third_to, seventh_to) in enumerate(scored):
+        motion = _classify_motion(
+            source.third_pc, source.seventh_pc, third_to, seventh_to
+        )
+        is_canonical = (
+            has_canonical
+            and third_to == canonical_third
+            and seventh_to == canonical_seventh
+        )
+        notes: tuple[str, ...] = ()
+        if is_canonical:
+            notes = ("assignation canonique (tierce -> fondamentale, septième -> tierce)",)
+        resolution = GuideResolution(
+            source=source,
+            target_root_pc=target_root,
+            target_quality=target_quality,
+            third_to=third_to,
+            seventh_to=seventh_to,
+            motion=motion,
+            notes=notes,
+        )
+        results.append(
+            EnumeratedGuideResolution(
+                resolution=resolution,
+                rank=rank,
+                is_canonical=is_canonical,
+                distinct_target_tones=third_to != seventh_to,
+            )
+        )
+    return tuple(results)
 
 
 def guide_targets(
