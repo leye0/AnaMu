@@ -113,6 +113,18 @@ def main():
                 row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
                 # Preserve written phase and turnaround alternatives in the existing musical run.
                 row['written_harmony']=summarize_written_harmony(written)
+                deferred_rootless=[]
+                for rd in written['rootless_dominant_readings']:
+                    for g in rd['guide_motion']:
+                        dm=g.get('deferred_motion') or {}
+                        if dm.get('status')!='deferred':continue
+                        deferred_rootless.append({'span_ticks':rd['span_ticks'],'frame_index':rd['frame_index'],
+                          'candidate_root_pc':rd['candidate']['root_pc'],'relative_pc':g['relative_pc'],
+                          'source_note_id':dm['source_note_id'],'destination_note_id':dm['destination_note_id'],
+                          'source_span_ticks':dm['source_span_ticks'],'destination_span_ticks':dm['destination_span_ticks'],
+                          'intermediate_frame_indices':dm['intermediate_frame_indices'],
+                          'written_interval':dm['written_interval'],'concert_interval':dm['concert_interval']})
+                row['deferred_rootless_examples']=deferred_rootless[:3]
                 ds=[]
                 for d in written['dominant_readings']:
                     if d['written_core_status']!='compatible_written_core':continue
@@ -287,4 +299,86 @@ def main():
     partial_pair=by_id.get('original_paired_twelve_bar_partial',{})
     if partial_pair.get('comparison_scope')!='partial_missing_bar' or partial_pair.get('comparison_complete') is not False:
         raise SystemExit('Partial comparison not named')
+    # Original pedagogical declared deferred trajectories (in-memory original,
+    # never a reproduced work): G7 -> C with the leading tone B4 retained in
+    # the first C frame, then resolving to C5 in the next contiguous frame
+    # on the same singleton line. Counters must abstain explicitly: another
+    # pitch change is other_motion, a destination symbol ending on the
+    # retained pitch is constant_pitch, and a non-singleton destination
+    # frame is unavailable_line. Immediate status stays retained_pitch.
+    from anamu_analysis.declared_resolution import declared_resolution_context, summarize_declared_resolutions
+    from anamu_analysis.jazz_grid_io import decode_jht_symbol
+    from anamu_analysis.pitch_coordinates import pitch_coordinates
+    def declared_case(dest_note, dest_member, c_end=5760, extra_dest_note=None):
+        line='part:P1:staff:1:voice:1'
+        def note(nid,diatonic,key):
+            p=pitch_coordinates(diatonic,key)
+            return {'id':nid,'line':line,'written_pitch':p,'concert_pitch':p}
+        def cmp(nid,diatonic,key,status):
+            p=pitch_coordinates(diatonic,key)
+            return {'note_id':nid,'written_pitch':p,'concert_pitch':p,'status':status}
+        notes=[note('orig:n0',34,71),note('orig:n1',34,71),dest_note]
+        extra=None
+        if extra_dest_note is not None:
+            notes.append(extra_dest_note);extra=cmp(extra_dest_note['id'],extra_dest_note['written_pitch']['diatonic'],
+                extra_dest_note['written_pitch']['key'],'outside_declared_collection')
+        f1_notes=[cmp('orig:n1',34,71,'outside_declared_collection')]
+        if extra is not None:f1_notes.append(extra)
+        score={'notes':notes,'end_tick':5760}
+        c_frames=[{'frame_index':1,'span_ticks':[1920,2880],'notes':f1_notes}]
+        if c_end>2880:
+            c_frames.append({'frame_index':2,'span_ticks':[2880,min(c_end,3840)],
+              'notes':[cmp(dest_note['id'],dest_note['written_pitch']['diatonic'],
+                dest_note['written_pitch']['key'],dest_member)]})
+        symbols=[
+          {'direction_index':0,'part':'P1','staff':'1','span_ticks':[0,1920],
+           'simultaneous_declaration_alternatives':1,'declaration':decode_jht_symbol('G7'),
+           'frame_comparisons':[{'frame_index':0,'span_ticks':[0,1920],
+             'notes':[cmp('orig:n0',34,71,'written_member')]}]},
+          {'direction_index':1,'part':'P1','staff':'1','span_ticks':[1920,c_end],
+           'simultaneous_declaration_alternatives':1,'declaration':decode_jht_symbol('C'),
+           'frame_comparisons':c_frames}]
+        rows=declared_resolution_context(score,symbols)
+        motions=[m for r in rows for m in r['motions']]
+        return rows,motions
+    def pitch_note(nid,diatonic,key):
+        p=pitch_coordinates(diatonic,key)
+        return {'id':nid,'line':'part:P1:staff:1:voice:1','written_pitch':p,'concert_pitch':p}
+    deferred_cases=[]
+    def record_case(cid,rows,motions):
+        summary=summarize_declared_resolutions(rows)
+        dm=motions[0].get('deferred_motion') if motions else None
+        deferred_cases.append({'id':cid,'status':'executed' if motions else 'abstained',
+          'immediate_status':motions[0]['status'] if motions else None,
+          'deferred_status':dm['status'] if dm else None,'deferred_reason':dm['reason'] if dm else None,
+          'timing':dm['timing'] if dm else None,
+          'source_note_id':dm['source_note_id'] if dm else None,
+          'destination_note_id':dm['destination_note_id'] if dm else None,
+          'source_span_ticks':dm['source_span_ticks'] if dm else None,
+          'destination_span_ticks':dm['destination_span_ticks'] if dm else None,
+          'intermediate_frame_indices':dm['intermediate_frame_indices'] if dm else None,
+          'written_interval':dm['written_interval'] if dm else None,
+          'concert_interval':dm['concert_interval'] if dm else None,
+          'motion_status_counts':summary['motion_status_counts'],
+          'deferred_motion_status_counts':summary['deferred_motion_status_counts']})
+    rows,motions=declared_case(pitch_note('orig:n2',35,72),'written_member')
+    record_case('original_declared_deferred_leading_tone',rows,motions)
+    rows,motions=declared_case(pitch_note('orig:n2',37,76),'written_member')
+    record_case('counter_declared_deferred_other_motion',rows,motions)
+    rows,motions=declared_case(pitch_note('orig:n2',35,72),'written_member',c_end=2880)
+    record_case('counter_declared_deferred_symbol_end_constant',rows,motions)
+    rows,motions=declared_case(pitch_note('orig:n2',35,72),'written_member',
+        extra_dest_note=pitch_note('orig:nx',36,74))
+    record_case('counter_declared_deferred_non_singleton',rows,motions)
+    print('ORIGINAL_DEFERRED_DECLARED '+json.dumps(deferred_cases,ensure_ascii=False),flush=True)
+    (out/'original-deferred-declared.json').write_text(json.dumps(deferred_cases,ensure_ascii=False,indent=2))
+    by_def={d['id']:d for d in deferred_cases}
+    pos=by_def.get('original_declared_deferred_leading_tone',{})
+    if pos.get('deferred_status')!='deferred' or pos.get('intermediate_frame_indices')!=[1] \
+            or pos.get('immediate_status')!='retained_pitch':
+        raise SystemExit('Original declared deferred witness missing: '+json.dumps(pos,ensure_ascii=False))
+    for cid in ('counter_declared_deferred_other_motion','counter_declared_deferred_symbol_end_constant',
+                'counter_declared_deferred_non_singleton'):
+        if by_def.get(cid,{}).get('deferred_status')=='deferred':
+            raise SystemExit('Declared deferred counter-case produced a deferred tendency: '+cid)
 if __name__=='__main__':main()

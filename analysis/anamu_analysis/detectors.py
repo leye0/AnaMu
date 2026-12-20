@@ -1848,7 +1848,8 @@ def score_notation_context(report, features=None):
             dict(summarize_declared_resolutions(declared_resolutions),coordinate_system="score_ticks",
                  ticks_per_quarter=score["ticks_per_quarter"]),[0,score["end_tick"]],
             candidates=declared_resolutions,limits=["singleton written line only; accompaniment and voicing not established",
-                "nonadjacent structural dependencies do not imply voice-leading"]))
+                "nonadjacent structural dependencies do not imply voice-leading",
+                "deferred destinations follow only contiguous singleton frames under the same destination symbol while pitch is retained; intermediate frames and stops are cited, immediate tendencies keep priority"]))
     if hierarchies:
         result.append(finding("score_notation_context","declared_harmonic_hierarchy",
             ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
@@ -1867,6 +1868,7 @@ def score_notation_context(report, features=None):
             [0,score["end_tick"]],candidates=[written_harmony],
             limits=limits+["written degree is not structural chord membership",
                 "chromatic motion and staff-step motion are separate",
+                "deferred destinations follow only contiguous singleton-line frames while pitch is retained; breaks abstain explicitly and immediate tendencies keep priority",
                 "MIDI groups are coordinate evidence, not spelling or voice identity"]))
     for row in report["spelling_contexts"]:
         concepts = ["harmony.notated_enharmonic_context"]
