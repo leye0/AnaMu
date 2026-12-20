@@ -10,6 +10,24 @@ Invariants verifies ici (pas dans les domaines) : historique append-only,
 controle de concurrence optimiste sur la tete du projet, verrouillages avant
 adoption, base de proposition re-verifiee a l'adoption.
 
+Re-evaluation apres changement d'intention (chantier 2) : chaque proposition
+capturee au run porte ``operation_id``, ``source_revision_id`` (revision
+source du run) et ``intent_fingerprint`` (empreinte canonique de l'ensemble
+des intentions de cette revision — voir
+`anamu.application.model.empreinte_intentions`). Si une intention change
+ensuite, `adopter` / `adopter_proposition_documentaire` refusent
+explicitement la proposition devenue obsolete (`RevisionConflict`, detail
+par intention modifiee/ajoutee/retiree) au lieu de l'adopter
+silencieusement — y compris lorsque l'appelant vise explicitement la tete
+courante. `reevaluer(run_id, ...)` recalcule *seulement* le run dependant
+de l'intention modifiee : intentions identiques -> run d'origine retourne
+sans re-execution ; intention divergente et operation toujours
+enregistree -> re-execution sur la tete courante avec capture d'une
+nouvelle provenance ; operation disparue, revision source absente ou
+entrees musicales requises absentes -> `RunResult` bloque explicite
+(`missing_inputs`), jamais de re-execution fabriquee. L'ancien run et
+l'historique append-only restent intacts.
+
 Adoption atomique et idempotente (chantier 8) : `_promouvoir` delegue au
 store (`Store.adopt_revision`) l'append de la nouvelle revision, le
 deplacement de la tete et l'enregistrement d'idempotence en une seule
@@ -58,12 +76,15 @@ from anamu.application.model import (
     Patch,
     PatchOp,
     Project,
+    Proposal,
     Revision,
     RevisionCommand,
     RunRecord,
     RunStatus,
     _thaw_json,
     apply_patch_to_payload,
+    diff_intentions,
+    empreinte_intentions,
 )
 from anamu.application.store import IdempotencyRecord, Store
 from anamu.integration.ports import OperationContext, OperationRegistry
@@ -258,6 +279,114 @@ def verifier_diff_documentaire(
             details={"violations": violations, "proposal_id": proposal_id},
         )
     return patch
+
+
+def _enrichir_provenance(
+    result: Any,
+    *,
+    operation_id: str,
+    revision: Revision,
+) -> Any:
+    """Capture la provenance d'intention sur les propositions d'un run.
+
+    Chaque proposition produite par `operation_id` sur `revision` recoit
+    `operation_id`, `source_revision_id` (= revision du run) et
+    `intent_fingerprint` (empreinte canonique de l'ensemble des intentions
+    de cette revision). Une proposition qui porte deja une provenance
+    explicite la conserve (jamais ecrasee silencieusement). C'est cette
+    empreinte que `adopter` et `adopter_proposition_documentaire`
+    comparent a la tete courante : divergence => proposition obsolete,
+    jamais adoptee silencieusement.
+    """
+    if result is None or not getattr(result, "proposals", ()):
+        return result
+    empreinte = empreinte_intentions(revision.intents)
+    nouvelles: list[Proposal] = []
+    for proposition in result.proposals:
+        if (
+            proposition.operation_id
+            or proposition.source_revision_id
+            or proposition.intent_fingerprint
+        ):
+            nouvelles.append(proposition)
+            continue
+        nouvelles.append(
+            replace(
+                proposition,
+                operation_id=operation_id,
+                source_revision_id=revision.revision_id,
+                intent_fingerprint=empreinte,
+            )
+        )
+    if nouvelles == list(result.proposals):
+        return result
+    return replace(result, proposals=tuple(nouvelles))
+
+
+def _divergence_intentions(
+    source: Revision | None,
+    actuelle: Revision,
+) -> dict[str, Any] | None:
+    """Divergence d'intentions entre source et actuelle, ou None si identiques.
+
+    ``source`` None ou sans intentions capturees -> None (provenance
+    absente explicite, pas de divergence supposee). Sinon compare les
+    empreintes canoniques des deux etats, et detalle par identifiant
+    (`changed`/`added`/`removed`) pour invalider seulement le resultat
+    dependant de l'intention modifiee.
+    """
+    if source is None:
+        return None
+    empreinte_source = empreinte_intentions(source.intents)
+    empreinte_actuelle = empreinte_intentions(actuelle.intents)
+    if empreinte_source == empreinte_actuelle:
+        return None
+    diff = diff_intentions(source.intents, actuelle.intents)
+    return {
+        "source_revision_id": source.revision_id,
+        "source_intent_fingerprint": empreinte_source,
+        "current_revision_id": actuelle.revision_id,
+        "current_intent_fingerprint": empreinte_actuelle,
+        "changed_intent_ids": diff["changed"],
+        "added_intent_ids": diff["added"],
+        "removed_intent_ids": diff["removed"],
+    }
+
+
+def _lever_obsolescence_intention(
+    *,
+    message: str,
+    run_id: str,
+    proposal_id: str,
+    operation_id: str,
+    source_revision_id: str,
+    base_revision_id: str,
+    divergence: dict[str, Any],
+) -> None:
+    """Refus explicite d'adoption d'une proposition rendue obsolete.
+
+    `RevisionConflict` (409, recuperable) avec le detail complet de la
+    divergence : proposition, intention(s) modifiee(s), revision source,
+    revision courante, operation. Jamais d'adoption silencieuse.
+    """
+    raise RevisionConflict(
+        message,
+        expected_revision_id=source_revision_id,
+        current_revision_id=str(divergence.get("current_revision_id", "")),
+        details={
+            "run_id": run_id,
+            "proposal_id": proposal_id,
+            "operation_id": operation_id,
+            "source_revision_id": source_revision_id,
+            "base_revision_id": base_revision_id,
+            "reason": "intent_changed",
+            "changed_intent_ids": divergence.get("changed_intent_ids", []),
+            "added_intent_ids": divergence.get("added_intent_ids", []),
+            "removed_intent_ids": divergence.get("removed_intent_ids", []),
+            "source_intent_fingerprint": divergence.get("source_intent_fingerprint", ""),
+            "current_intent_fingerprint": divergence.get("current_intent_fingerprint", ""),
+        },
+    )
 
 
 def _degele(value: Any) -> Any:
@@ -678,6 +807,7 @@ class ParcoursVertical:
             principal=self._principal,
         )
         result = self._registry.run(operation_id, context)
+        result = _enrichir_provenance(result, operation_id=operation_id, revision=revision)
         record = RunRecord(
             run_id=result.run_id,
             project_id=project_id,
@@ -807,6 +937,40 @@ class ParcoursVertical:
                     details={"run_id": run_id, "proposal_id": proposal_id},
                 )
 
+            # Obsolescence d'intention (chantier 2) : une intention modifiee
+            # depuis le run rend la proposition obsolete meme si la base
+            # documentaire est encore la tete (retour a la meme revision)
+            # ou si l'appelant vise explicitement la tete courante
+            # (`expected_revision_id` = tete actuelle). Refus explicite
+            # avec detail par intention, jamais d'adoption silencieuse.
+            # Les anciennes propositions sans provenance capturee
+            # (`intent_fingerprint` vide) restent soumises au seul controle
+            # de base ci-dessus : provenance absente explicite, pas supposee.
+            if proposition.intent_fingerprint:
+                source_id = proposition.source_revision_id or record.revision_id
+                try:
+                    source = self._store.get_revision(source_id)
+                except NotFound:
+                    source = None
+                if source is not None:
+                    empr_source = empreinte_intentions(source.intents)
+                    empr_actuelle = empreinte_intentions(base.intents)
+                    if empr_source != empr_actuelle and empr_source == proposition.intent_fingerprint:
+                        divergence = _divergence_intentions(source, base)
+                        assert divergence is not None
+                        _lever_obsolescence_intention(
+                            message=(
+                                "proposition obsolete : intention modifiee depuis le run ; "
+                                "reevaluer avant adoption"
+                            ),
+                            run_id=run_id,
+                            proposal_id=proposal_id,
+                            operation_id=proposition.operation_id or record.operation_id,
+                            source_revision_id=source_id,
+                            base_revision_id=proposition.base_revision_id,
+                            divergence=divergence,
+                        )
+
             violations = verifier_verrous(base, proposition.patch)
             if violations:
                 raise LockViolation(
@@ -836,6 +1000,10 @@ class ParcoursVertical:
                     "adopted_proposal_id": proposal_id,
                     "adopted_run_id": run_id,
                     "adopted_operation_id": record.operation_id,
+                    "adopted_source_revision_id": proposition.source_revision_id or record.revision_id,
+                    "adopted_base_revision_id": proposition.base_revision_id,
+                    "adopted_intent_fingerprint": proposition.intent_fingerprint
+                    or empreinte_intentions(base.intents),
                 },
                 expected_revision_id=expected_revision_id,
                 revision_id=nouvelle_id,
@@ -888,6 +1056,7 @@ class ParcoursVertical:
         idempotency_key: str = "",
         locked_event_ids: Sequence[str] | None = None,
         produced_event_ids: Sequence[str] | None = None,
+        expected_intent_fingerprint: str = "",
     ) -> Revision:
         """Adopte un document propose isole (proposition musicale reelle).
 
@@ -970,6 +1139,62 @@ class ParcoursVertical:
                     details={"proposal_id": proposal_id},
                 )
 
+            # Obsolescence d'intention (chantier 2), chemin documentaire :
+            # si la proposition porte une provenance d'intention capturee
+            # (metadonnee `harmonization_proposal` du payload, champs d'un
+            # porteur presentant `.intent_fingerprint`, ou parametre
+            # `expected_intent_fingerprint`), elle doit correspondre a
+            # l'empreinte de la tete courante ; sinon refus explicite.
+            # Sans provenance capturee, le controle de base ci-dessus reste
+            # le garde-fou (provenance absente explicite).
+            empreintes_capturees: list[str] = []
+            for candidat in (
+                meta.get("intent_fingerprint"),
+                getattr(proposition_harmonisation, "intent_fingerprint", ""),
+                expected_intent_fingerprint,
+            ):
+                if candidat:
+                    empreintes_capturees.append(str(candidat))
+            empreinte_actuelle_doc = empreinte_intentions(base.intents)
+            for empr in empreintes_capturees:
+                if empr != empreinte_actuelle_doc:
+                    source_decl = str(
+                        meta.get("source_revision_id")
+                        or getattr(proposition_harmonisation, "source_revision_id", "")
+                        or base.revision_id
+                    )
+                    try:
+                        source_rev = self._store.get_revision(source_decl)
+                    except NotFound:
+                        source_rev = base
+                    divergence = _divergence_intentions(source_rev, base)
+                    if divergence is None:
+                        divergence = {
+                            "source_revision_id": source_decl,
+                            "source_intent_fingerprint": empr,
+                            "current_revision_id": base.revision_id,
+                            "current_intent_fingerprint": empreinte_actuelle_doc,
+                            "changed_intent_ids": [],
+                            "added_intent_ids": [],
+                            "removed_intent_ids": [],
+                        }
+                    _lever_obsolescence_intention(
+                        message=(
+                            "proposition documentaire obsolete : intention modifiee ; "
+                            "reevaluer avant adoption"
+                        ),
+                        run_id=str(getattr(proposition_harmonisation, "run_id", "") or meta.get("run_id", "")),
+                        proposal_id=proposal_id,
+                        operation_id=str(
+                            meta.get("operation_id")
+                            or getattr(proposition_harmonisation, "operation_id", "")
+                            or ""
+                        ),
+                        source_revision_id=source_decl,
+                        base_revision_id=str(meta.get("base_revision_id", base.revision_id)),
+                        divergence=divergence,
+                    )
+
             patch_diff = verifier_diff_documentaire(
                 base,
                 document,
@@ -993,6 +1218,10 @@ class ParcoursVertical:
                     "adopted_document": True,
                     "adopted_locked_event_ids": list(locked_ids),
                     "adopted_produced_event_ids": list(produced_ids),
+                    "adopted_base_revision_id": base.revision_id,
+                    "adopted_intent_fingerprint": (
+                        empreintes_capturees[0] if empreintes_capturees else empreinte_actuelle_doc
+                    ),
                     **(
                         {"adopted_origin": str(meta["origin"])}
                         if meta.get("origin")
@@ -1031,6 +1260,209 @@ class ParcoursVertical:
 
     # alias court du chemin documentaire
     adopter_document = adopter_proposition_documentaire
+
+    # ------------------------------------------------------------------ #
+    # Re-evaluation apres changement d'intention (chantier 2)
+    # ------------------------------------------------------------------ #
+
+    def reevaluer(
+        self,
+        run_id: str,
+        proposal_id: str | None = None,
+        *,
+        project_id: str | None = None,
+        params: Mapping[str, Any] | None = None,
+        budget: Budget | None = None,
+        seed: int | None = None,
+        mode: str = "propose",
+        idempotency_key: str = "",
+    ) -> RunRecord:
+        """Re-execute seulement le run dependant d'une intention modifiee.
+
+        Compare la revision source du run d'origine a la tete courante du
+        projet (`diff_intentions`) :
+
+        - intentions identiques -> retourne le run d'origine, sans
+          re-execution (rien a invalider) ;
+        - intention modifiee/ajoutee/retiree et operation d'origine
+          toujours enregistree -> re-execute la meme operation sur la
+          tete courante avec les params d'origine (fusionnes avec
+          `params` si fournis), capture la nouvelle provenance, persiste
+          le nouveau run et trace `reevaluer` avec la divergence
+          detaillee par intention ;
+        - operation disparue du registre, revision source absente, ou
+          entrées musicales requises absentes du nouveau run -> `RunResult`
+          bloque explicite (`missing_inputs` nommant l'operation et/ou
+          les changements d'intention), jamais une re-execution fabriquee.
+
+        La provenance du nouveau run relie proposition, intention(s)
+        (empreinte de la tete courante + ids modifies), revision (nouvelle
+        source = tete courante) et operation. L'ancien run et son
+        historique append-only restent intacts ; une proposition obsolete
+        ne devient adoptable qu'apres cette re-evaluation explicite (ou un
+        retour a l'etat d'intention source).
+        """
+        with self._lock:
+            record = self._store.get_run(run_id)
+            projet_id = project_id or record.project_id
+            oper_id = str(record.operation_id or (record.result.operation_id if record.result else ""))
+
+            # revision source du run d'origine
+            source_id = ""
+            if record.result is not None and record.result.proposals:
+                cible_prop = next(
+                    (p for p in record.result.proposals if proposal_id is None or p.proposal_id == proposal_id),
+                    None,
+                )
+                if cible_prop is not None:
+                    source_id = cible_prop.source_revision_id or ""
+                    oper_id = oper_id or cible_prop.operation_id or record.operation_id
+            if not source_id:
+                source_id = record.revision_id
+
+            try:
+                source = self._store.get_revision(source_id)
+            except NotFound:
+                bloque = self._run_bloque_reevaluation(
+                    record,
+                    oper_id=oper_id,
+                    projet_id=projet_id,
+                    missing=(f"revision source absente: {source_id}",),
+                    detail={"source_revision_id": source_id, "raison": "missing_source_revision"},
+                )
+                self._enregistrer(
+                    "reevaluer_bloque",
+                    run_id=record.run_id,
+                    project_id=projet_id,
+                    operation_id=oper_id,
+                    missing=list(bloque.result.missing_inputs) if bloque.result is not None else [],
+                )
+                return bloque
+
+            head = self.head(projet_id)
+            divergence = _divergence_intentions(source, head)
+            if divergence is None:
+                self._enregistrer(
+                    "reevaluer_sans_changement",
+                    run_id=record.run_id,
+                    revision_id=head.revision_id,
+                    project_id=projet_id,
+                    operation_id=oper_id,
+                    source_revision_id=source.revision_id,
+                )
+                return record
+
+            # operation disparue : donnee manquante explicite, pas de fabrication
+            try:
+                self._registry.get(oper_id)
+            except Exception:
+                bloque = self._run_bloque_reevaluation(
+                    record,
+                    oper_id=oper_id,
+                    projet_id=projet_id,
+                    missing=(f"operation absente du registre: {oper_id}",),
+                    detail={
+                        "source_revision_id": source.revision_id,
+                        "current_revision_id": head.revision_id,
+                        "changed_intent_ids": divergence["changed_intent_ids"],
+                        "added_intent_ids": divergence["added_intent_ids"],
+                        "removed_intent_ids": divergence["removed_intent_ids"],
+                        "raison": "missing_operation",
+                    },
+                )
+                self._enregistrer(
+                    "reevaluer_bloque",
+                    run_id=record.run_id,
+                    revision_id=head.revision_id,
+                    project_id=projet_id,
+                    operation_id=oper_id,
+                    missing=list(bloque.result.missing_inputs) if bloque.result is not None else [],
+                    changed_intent_ids=divergence["changed_intent_ids"],
+                    added_intent_ids=divergence["added_intent_ids"],
+                    removed_intent_ids=divergence["removed_intent_ids"],
+                )
+                return bloque
+
+            params_merged: dict[str, Any] = {}
+            request_orig = dict(record.request or {})
+            params_orig = request_orig.get("params")
+            if isinstance(params_orig, Mapping):
+                params_merged.update(dict(params_orig))
+            if params:
+                params_merged.update(dict(params))
+
+            nouveau = self.executer(
+                oper_id,
+                project_id=projet_id,
+                revision_id=head.revision_id,
+                params=params_merged or None,
+                budget=budget or Budget.from_dict(request_orig.get("budget")) if isinstance(request_orig.get("budget"), Mapping) else budget,
+                seed=seed if seed is not None else request_orig.get("seed"),
+                mode=mode,
+                idempotency_key=idempotency_key,
+            )
+            # manquants explicites du nouveau run (ex. observations absentes)
+            manque = list(nouveau.result.missing_inputs) if nouveau.result is not None else []
+            self._enregistrer(
+                "reevaluer",
+                run_id=nouveau.run_id,
+                revision_id=head.revision_id,
+                project_id=projet_id,
+                operation_id=oper_id,
+                source_run_id=record.run_id,
+                source_revision_id=source.revision_id,
+                source_intent_fingerprint=divergence["source_intent_fingerprint"],
+                current_intent_fingerprint=divergence["current_intent_fingerprint"],
+                changed_intent_ids=divergence["changed_intent_ids"],
+                added_intent_ids=divergence["added_intent_ids"],
+                removed_intent_ids=divergence["removed_intent_ids"],
+                missing_inputs=manque,
+                status=nouveau.status.value,
+            )
+            return nouveau
+
+    def _run_bloque_reevaluation(
+        self,
+        record: RunRecord,
+        *,
+        oper_id: str,
+        projet_id: str,
+        missing: tuple[str, ...],
+        detail: Mapping[str, Any],
+    ) -> RunRecord:
+        """Run bloque explicite a la place d'une re-evaluation impossible."""
+        from anamu.application.model import RunResult as _RunResult
+        from anamu.application.model import Termination as _Termination
+
+        result = _RunResult(
+            run_id=new_id("run"),
+            base_revision_id=str(detail.get("current_revision_id", record.revision_id)),
+            status=RunStatus.BLOCKED,
+            termination=_Termination.MISSING_EVIDENCE,
+            operation_id=oper_id,
+            missing_inputs=tuple(missing),
+            limits=(
+                "re-evaluation apres changement d'intention : donnee manquante explicite, "
+                "aucune re-execution fabriquee",
+            ),
+        )
+        bloquee = RunRecord(
+            run_id=result.run_id,
+            project_id=projet_id,
+            revision_id=result.base_revision_id,
+            operation_id=oper_id,
+            status=result.status,
+            termination=result.termination,
+            mode=record.mode,
+            domain=record.domain,
+            request={"reevaluation_de_run_id": record.run_id, "detail": dict(detail)},
+            result=result,
+            progress={"proposals": 0, "observations": 0, "reevaluation_bloquee": True},
+            created_at=_now(),
+            updated_at=_now(),
+        )
+        self._store.save_run(bloquee)
+        return bloquee
 
     def rejeter(self, run_id: str, *, raison: str = "") -> RunRecord:
         record = self._store.get_run(run_id)
