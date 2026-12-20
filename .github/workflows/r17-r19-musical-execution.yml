@@ -1,0 +1,24 @@
+name: AnaMu - R17 R19 native musical execution
+on:
+  push:
+    branches: ['agent/rythme-r17-r19']
+    paths: ['.github/workflows/r17-r19-musical-execution.yml', 'analysis/validation/r17_r19_native.py', 'analysis/anamu_analysis/tempo_relations.py', 'analysis/anamu_analysis/tempo_observations.py', 'analysis/anamu_analysis/temporal_expression.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r17_r19_native.py
+      - run: |
+          python -m anamu_analysis analyse docs/courses/berklee/COND-217/rubato-tempo-voix.mid --midi-profile gm1 --out /tmp/rubato
+          python -m anamu_analysis analyse docs/courses/berklee/CM-320/quatre-temps-deux-horloges.mid --midi-profile gm1 --out /tmp/horloges
+          find /tmp/rubato /tmp/horloges -type f

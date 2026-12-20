@@ -1,0 +1,42 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "distinct-triads-7680",
+      "kind": "composite_layer",
+      "span_ticks": [
+        7680,
+        7882
+      ],
+      "expect": "require",
+      "match": {
+        "basis": "source_partition",
+        "kind": "distinct_triads"
+      }
+    },
+    {
+      "id": "avoid-same-triad-doubling-7680",
+      "kind": "composite_layer",
+      "span_ticks": [
+        7680,
+        7882
+      ],
+      "expect": "avoid",
+      "match": {
+        "kind": "same_triad_doubling"
+      }
+    },
+    {
+      "id": "avoid-same-triad-doubling-9120",
+      "kind": "composite_layer",
+      "span_ticks": [
+        9120,
+        9322
+      ],
+      "expect": "avoid",
+      "match": {
+        "kind": "same_triad_doubling"
+      }
+    }
+  ]
+}

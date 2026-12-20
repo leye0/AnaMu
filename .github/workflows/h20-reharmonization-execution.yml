@@ -1,0 +1,27 @@
+name: AnaMu - H20 reharmonization execution (read-only)
+on:
+  push:
+    branches: ['task/*']
+    paths: ['.github/workflows/h20-reharmonization-execution.yml', 'analysis/validation/h20_reharmonization_execution.py',
+            'analysis/anamu_analysis/reharmonization.py', 'analysis/anamu_analysis/melodic_harmony.py',
+            'analysis/anamu_analysis/melodic_relations.py', 'analysis/anamu_analysis/detectors.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/h20_reharmonization_execution.py > h20-reharmonization.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h20-reharmonization-execution
+          path: h20-reharmonization.json
