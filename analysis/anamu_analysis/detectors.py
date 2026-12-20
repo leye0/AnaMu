@@ -80,7 +80,7 @@ from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierar
 from .register_continuity import register_continuity
 from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from .harmony_symbols import symbol_contexts, summarize_symbols
-from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits
+from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
 from .declared_resolution import declared_resolution_context, summarize_declared_resolutions
 from .terminal_directions import terminal_dominant_contexts, contrasting_terminal_directions
@@ -1794,7 +1794,7 @@ def performance_setup_context(features, setup):
     return result
 
 
-def score_notation_context(report):
+def score_notation_context(report, features=None):
     score = report["score"]
     limits = ["global tonal function", "perceptual articulation", "actual performance"]
     result = [finding("score_notation_context", "written_score_inventory",
@@ -1821,6 +1821,24 @@ def score_notation_context(report):
             [0,score["end_tick"]],candidates=idioms,
             limits=["symbolic backbone is not certified genre, chorus, or harmonic function",
                     "blue degree pitch classes do not establish blue-note intonation"]))
+    if symbols:
+        paired = features is not None and report.get("midi_alignment") is not None
+        confrontation = confront_idiom_symbols_with_midi(
+            score, symbols, features, idiom_rows=idioms, paired=paired)
+        alignment = report.get("midi_alignment") or {}
+        result.append(finding("score_notation_context","declared_symbol_midi_confrontation",
+            ["harmony.written_symbol_context","harmony.formula_variants","harmony.jazz_guide_arrivals"],
+            dict(summarize_symbol_midi_confrontation(confrontation),
+                 coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"],
+                 midi_ticks_per_quarter=(features or {}).get("ticks_per_quarter"),
+                 paired_midi_alignment_summary={
+                     "matched_attack_events": alignment.get("matched_attack_events"),
+                     "score_mapped_attacks": alignment.get("score_mapped_attacks"),
+                     "midi_attacks": alignment.get("midi_attacks"),
+                     "all_attacks_match": alignment.get("all_attacks_match")}),
+            [0,score["end_tick"]],candidates=confrontation["rows"],
+            limits=symbol_midi_confrontation_limits()))
     hierarchies = hierarchy_context(score,symbols)
     declared_resolutions = declared_resolution_context(score,symbols)
     attach_resolution_evidence(hierarchies,declared_resolutions)
@@ -2161,7 +2179,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         elif name == "spectral_voicing_context":
             observations = fn(spectral_voicing)
         elif name == "score_notation_context":
-            observations = fn(score_notation)
+            observations = fn(score_notation, features)
         elif name == "performance_setup_context":
             observations = fn(features,performance_setup)
         elif name == "motif_metric_context":
