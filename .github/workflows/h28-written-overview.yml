@@ -1,0 +1,38 @@
+name: AnaMu - H28 written harmonic overview
+on:
+  push:
+    branches:
+      - 'task/fe478895-d99a-442c-b402-997441f8f3e9'
+    paths:
+      - '.github/workflows/h28-written-overview.yml'
+      - 'analysis/validation/h28_written_overview.py'
+      - 'analysis/validation/h27_external_written.py'
+      - 'analysis/anamu_analysis/harmonic_overview.py'
+      - 'analysis/anamu_analysis/detectors.py'
+      - 'analysis/anamu_analysis/notation_relations.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  written-overview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native analysis
+        run: python -m pip install -e './analysis[audio]'
+      - name: Run score_ticks harmonic overview on pinned EWLD jazz sources
+        run: python analysis/validation/h28_written_overview.py
+      - name: Preserve observations only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h28-written-overview-observations
+          path: ${{ runner.temp }}/h28-written-overview/
+          if-no-files-found: warn
+          retention-days: 14
