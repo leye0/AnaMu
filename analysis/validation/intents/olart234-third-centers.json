@@ -1,0 +1,69 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "c-to-a-single-return",
+      "kind": "tonal_installation",
+      "span_ticks": [
+        1440,
+        5280
+      ],
+      "expect": "require",
+      "match": {
+        "reference_pc": 0,
+        "reference_mode": "major",
+        "destination_pc": 9,
+        "destination_mode": "major",
+        "continuation_evidence": "single_target_then_reference_return"
+      }
+    },
+    {
+      "id": "a-to-c-repeated-support",
+      "kind": "tonal_installation",
+      "span_ticks": [
+        5280,
+        7680
+      ],
+      "expect": "require",
+      "match": {
+        "reference_pc": 9,
+        "reference_mode": "major",
+        "destination_pc": 0,
+        "destination_mode": "major",
+        "continuation_evidence": "repeated_target_support"
+      }
+    },
+    {
+      "id": "c-to-a-single-return-second-cycle",
+      "kind": "tonal_installation",
+      "span_ticks": [
+        20640,
+        24480
+      ],
+      "expect": "require",
+      "match": {
+        "reference_pc": 0,
+        "reference_mode": "major",
+        "destination_pc": 9,
+        "destination_mode": "major",
+        "continuation_evidence": "single_target_then_reference_return"
+      }
+    },
+    {
+      "id": "a-to-c-repeated-support-second-cycle",
+      "kind": "tonal_installation",
+      "span_ticks": [
+        24480,
+        26880
+      ],
+      "expect": "require",
+      "match": {
+        "reference_pc": 9,
+        "reference_mode": "major",
+        "destination_pc": 0,
+        "destination_mode": "major",
+        "continuation_evidence": "repeated_target_support"
+      }
+    }
+  ]
+}
