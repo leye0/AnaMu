@@ -148,6 +148,26 @@ def main():
                       written['adjacent_respelling_summary']['same_registered_multiset_count'],
                   'examples':written['adjacent_respelling_summary']['examples'],
                   'functional_reinterpretation':'not_established'}
+                # Chromatic candidates followed in writing (H27 follow-up):
+                # german/enharmonic coexistence on the same keys and the
+                # common-tone diminished neighbor three-frame evidence.
+                # Enharmonic equivalence never certifies a spelling or a
+                # function; unavailable neighbor legs stay explicit.
+                wsum=row['written_harmony']
+                row['german_enharmonic_coexistence']={
+                  'evidence_status':'executed',
+                  'count':wsum.get('german_enharmonic_coexistence_count',0),
+                  'examples':wsum.get('german_enharmonic_coexistence_examples',[]),
+                  'written_spelling_certified':False,
+                  'harmonic_function':'not_established'}
+                row['common_tone_diminished_neighbor']={
+                  'evidence_status':'executed',
+                  'count':wsum.get('common_tone_diminished_neighbor_count',0),
+                  'line_leg_status_counts':
+                      wsum.get('common_tone_diminished_neighbor_line_leg_status_counts',{}),
+                  'examples':wsum.get('common_tone_diminished_neighbor_examples',[]),
+                  'written_spelling_certified':False,
+                  'harmonic_function':'not_established'}
                 deferred_rootless=[]
                 for rd in written['rootless_dominant_readings']:
                     for g in rd['guide_motion']:
@@ -235,6 +255,15 @@ def main():
             row['adjacent_respelling']={'evidence_status':'abstained_no_witness_established',
               'count':0,'same_registered_multiset_count':0,'examples':[],
               'functional_reinterpretation':'not_established'}
+            row['german_enharmonic_coexistence']={
+              'evidence_status':'abstained_no_witness_established','count':0,
+              'examples':[],'written_spelling_certified':False,
+              'harmonic_function':'not_established'}
+            row['common_tone_diminished_neighbor']={
+              'evidence_status':'abstained_no_witness_established','count':0,
+              'line_leg_status_counts':{},'examples':[],
+              'written_spelling_certified':False,
+              'harmonic_function':'not_established'}
         print(json.dumps(row,ensure_ascii=False),flush=True);results.append(row)
     # Re-examine written and annotated-grid routes with independent metric policy.
     from jht_repertoire import run_jht
