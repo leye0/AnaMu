@@ -103,7 +103,15 @@ def contrapuntal_hierarchy(spines,frames,episodes,*, metric_at=None,section_tick
             if f['formula'] in ('regular','in_mi'):
                 protect([uid for role in f['roles'] for uid in role['note_ids']],'modal_clausula_candidate')
     for s in (voice_support or {}).get('stationary_supports',[]):
-        if len(s['harmonic_membership_states'])>1 or s['arrival_candidates']:
+        memberships=set()
+        covering_arrivals=[]
+        for phase in s.get('phases',[]):
+            memberships.update(phase.get('support_pc_member_states',[]))
+            covering_arrivals.extend(phase.get('arrival_candidates_covering_phase',[]))
+        transitions=s.get('harmonic_transitions',[])
+        multi_state=len(memberships)>1 or any(
+            transition.get('support_pc_member_changed') for transition in transitions)
+        if multi_state or s.get('arrival_candidates') or covering_arrivals:
             protect([s['note_ids'][0],s['note_ids'][-1]],'contextual_stationary_support')
     for s in (voice_support or {}).get('repeated_supports',[]):
         if s['other_collection_count']>1:
