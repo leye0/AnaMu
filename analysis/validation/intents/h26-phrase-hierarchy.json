@@ -1,0 +1,158 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "muth151-local-arrival-partition",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        23040
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "local_arrival_partition",
+        "unit_count": 7,
+        "internal_cut_ticks": [
+          7680,
+          9840,
+          11760,
+          15360,
+          17520,
+          19440
+        ],
+        "boundaries_crossed_by_return_count": 1,
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "muth151-formal-role-units",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        23040
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "formal_role_unit_partition",
+        "unit_count": 9,
+        "internal_cut_ticks": [
+          1920,
+          3840,
+          7680,
+          9600,
+          11520,
+          15360,
+          17280,
+          19200
+        ],
+        "boundaries_crossed_by_return_ticks": [
+          15360
+        ],
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "muth151-shared-reference-partition",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        23040
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "shared_reference_partition",
+        "unit_count": 5,
+        "internal_cut_ticks": [
+          7680,
+          11760,
+          15360,
+          19440
+        ],
+        "references": [
+          {
+            "pc": 0,
+            "mode": "major"
+          }
+        ],
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "muth151-absent-span",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        1920
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "local_arrival_partition",
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "cm211-shared-reference-partition",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        49920
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "shared_reference_partition",
+        "unit_count": 5,
+        "internal_cut_ticks": [
+          9600,
+          15360,
+          26880,
+          44160
+        ],
+        "boundaries_crossed_by_return_count": 3,
+        "has_different_target_interior_return": true,
+        "different_target_interior_return_count": 2,
+        "returns_with_interior_arrival_count": 2,
+        "references": [
+          {
+            "pc": 0,
+            "mode": "major"
+          }
+        ],
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "cm211-local-arrival-partition",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        49920
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "local_arrival_partition",
+        "unit_count": 6,
+        "internal_cut_ticks": [
+          9600,
+          15360,
+          26880,
+          44160,
+          48000
+        ],
+        "selection": "not_established"
+      }
+    },
+    {
+      "id": "cm211-absent-span",
+      "kind": "phrase_hierarchy",
+      "span_ticks": [
+        0,
+        9600
+      ],
+      "expect": "require",
+      "match": {
+        "policy": "shared_reference_partition",
+        "selection": "not_established"
+      }
+    }
+  ]
+}
