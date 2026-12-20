@@ -338,7 +338,7 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                 "entiers avec 0 <= debut < fin <= end_tick ; expect "
                 "'require'|'avoid' ; kind dans "
                 "{formula, associated_ii, dominant_chain, cadential_arrival, "
-                "tonal_installation} ; match non vide, cles limitees aux "
+                "tonal_installation, composite_layer, persistent_support} ; match non vide, cles limitees aux "
                 "champs du kind (voir champs ci-dessous)."
             ),
             "fields_by_kind": {
@@ -350,13 +350,28 @@ HARMONIC_INTENT_INPUT_SCHEMA: dict[str, Any] = {
                     "continuation_evidence", "reference_pc", "destination_pc",
                     "reference_mode", "destination_mode",
                 ],
+                "composite_layer": [
+                    "basis", "kind", "single_chord_model_status",
+                    "has_layer_continuation",
+                ],
+                "persistent_support": [
+                    "support_midi_key", "support_type", "support_event_count",
+                    "source_track", "source_channel", "register_role",
+                    "other_collection_count",
+                ],
             },
             "notes": (
                 "name (kind=formula) doit identifier un gabarit de "
                 "anamu_analysis.harmonic_syntax.FORMULAS ; *_pc entier 0..11 ; "
                 "dominant_count >= 2 ; mode 'major'|'minor' ; terminal dans "
                 "{tonic_arrival, deceptive, open_dominant} ; "
-                "allow_structural_substitution booleen, formule uniquement."
+                "allow_structural_substitution booleen, formule uniquement ; "
+                "persistent_support : support_type dans "
+                "{one_key_event, contiguous_reattacks}, support_midi_key entier "
+                "0..127, support_event_count >= 1, register_role dans "
+                "{bass, inner, upper, shared_extreme} (rang uniforme seulement), "
+                "source_track/source_channel entiers >= 0, "
+                "other_collection_count >= 2 ; aucune fonction de pedale certifiee."
             ),
         },
         "harmonic_observations": {
