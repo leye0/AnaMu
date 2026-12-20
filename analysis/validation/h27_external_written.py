@@ -114,6 +114,78 @@ def written_pass(raw):
                 if attr in parent.attrib:del parent.attrib[attr];removed['sound:'+attr]+=1
     return ET.tostring(root,encoding='utf-8'),dict(removed)
 
+TARGETED_GRID_CASES={'mozart545','beach-prayer','schumann-dichterliebe2'}
+
+def refusal_family(reason):
+    text=str(reason)
+    rules=[
+        ('Open tie before reattack','inconsistent_tie_chain'),
+        ('Missing or noncontiguous tie predecessor','inconsistent_tie_chain'),
+        ('Unclosed sound ties','inconsistent_tie_chain'),
+        ('Unpitched ties are unsupported','inconsistent_tie_chain'),
+        ('Nonaligned measure','non_aligned_measure_extent'),
+        ('Invalid explicit extent','invalid_explicit_extent'),
+        ('Explicit meter required','explicit_meter_required'),
+        ('Explicit divisions required','divisions_declaration_order'),
+        ('Duration read before applicable divisions','divisions_declaration_order'),
+        ('Backup/forward crosses divisions change','divisions_declaration_order'),
+        ('Independent staff meter requires','independent_staff_meter_requires_separate_contract'),
+        ('Parts must have identical explicit measure grids','divergent_part_measure_grids'),
+        ('Unsupported chord anchor','unsupported_chord_anchor'),
+        ('Unsupported grace chord anchor','unsupported_grace_chord_anchor'),
+        ('Cue notes unsupported','unsupported_cue_notes'),
+        ('Invalid MusicXML MIDI declaration','invalid_midi_declaration'),
+        ('Malformed MusicXML','malformed_musicxml'),
+        ('not well-formed','malformed_musicxml'),
+        ('Nonlinear playback navigation','nonlinear_playback_navigation'),
+        ('XML entities are unsupported','xml_entities_unsupported'),
+        ('Only uncompressed score-partwise','unsupported_musicxml_document'),
+    ]
+    for needle,family in rules:
+        if needle in text:return family
+    return 'reader_abstention_other'
+
+def measure_grid_summary(score):
+    measures=score.get('measures') or []
+    span_by_index={m['measure_index']:m['span_ticks'] for m in measures}
+    def intra(declarations):
+        found=[]
+        for d in declarations:
+            span=span_by_index.get(d.get('measure_index'))
+            if span is None or not span[0] < d['tick'] < span[1]:continue
+            entry={'part':d['part'],'measure_index':d['measure_index'],'tick':d['tick']}
+            for key in ('staff','sign','line','signature','groups'):
+                if key in d:entry[key]=d[key]
+            if 'xml' in d:entry['xml_truncated']=d['xml'][:240]
+            found.append(entry)
+        return found
+    attributes=intra(score.get('attribute_changes',[]))
+    times=intra(score.get('time_declarations',[]))
+    clefs=intra(score.get('clef_declarations',[]))
+    nonaligned=[]
+    for m in measures:
+        if m.get('meter_extent_status')!='explicit_extent_non_aligned_nominal':continue
+        nonaligned.append({'measure_index':m['measure_index'],'measure_label':m['measure_label'],
+            'span_ticks':m['span_ticks'],'explicit_extent_ticks':m['span_ticks'][1]-m['span_ticks'][0],
+            'nominal_extent_ticks':m.get('nominal_extent_ticks'),'signature':m['signature'],
+            'implicit':m['implicit'],'meter_extent_status':m['meter_extent_status']})
+    return {
+        'measure_count':len(measures),
+        'meter_extent_status_counts':dict(Counter(
+            m.get('meter_extent_status') or 'no_explicit_extent_status' for m in measures)),
+        'explicit_nonaligned_measures':nonaligned,
+        'implicit_measure_indices':[m['measure_index'] for m in measures if m.get('implicit')],
+        'meter_region_measure_count':sum(1 for m in measures if m.get('meter_regions')),
+        'staff_meter_region_measure_count':sum(1 for m in measures if m.get('staff_meter_regions')),
+        'intra_measure_attribute_change_count':len(attributes),
+        'intra_measure_attribute_changes':attributes[:5],
+        'intra_measure_time_declaration_count':len(times),
+        'intra_measure_time_declarations':times[:5],
+        'intra_measure_clef_declaration_count':len(clefs),
+        'intra_measure_clef_declarations':clefs[:5],
+        'cue_note_count':len(score.get('cue_notes',[])),
+    }
+
 def main():
     out=Path(os.environ['RUNNER_TEMP'])/'h27-external'
     out.mkdir(parents=True,exist_ok=True)
@@ -144,6 +216,8 @@ def main():
                 written=written_harmonic_evidence(report)
                 row['score_ticks_per_quarter']=report['score']['ticks_per_quarter']
                 row['written_attacks']=sum(n['attack'] for n in report['score']['notes'])
+                row['measure_grid']=measure_grid_summary(report['score'])
+                if label in TARGETED_GRID_CASES:row['targeted_measure_grid_case']=True
                 row['frames']=len(report['pitched_frames'])
                 row['symbols']=summarize_symbols(symbols)
                 row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
@@ -250,7 +324,8 @@ def main():
                       ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms','declared_harmonic_hierarchy','declared_resolution_evidence','declared_rootless_shell_confrontation')]
                 row['status']='executed'
         except Exception as e:
-            row.update(status='abstained',reason=type(e).__name__+': '+str(e))
+            row.update(status='abstained',reason=type(e).__name__+': '+str(e),refusal_family=refusal_family(e))
+            if label in TARGETED_GRID_CASES:row['targeted_measure_grid_case']=True
             # Explicit zero per source, without claiming an established
             # absence: no witness could be read from an abstained source.
             for key in ('flat_fifth_written','sharp_eleventh_written'):
@@ -305,7 +380,18 @@ def main():
         if r['symbols']['operation_examples_by_type'].get(t)] for t in ('add','alter','subtract')},
       'unsupported_reason_totals':dict(Counter(reason for r in executed
         for reason,c in r['symbols']['unsupported_reason_counts'].items() for _ in range(c))),
-      'pitch_deduced_from_declaration_only':False,'midi_spelling_inferred':False}
+      'pitch_deduced_from_declaration_only':False,'midi_spelling_inferred':False,
+      'refusal_family_counts':dict(Counter(r.get('refusal_family') for r in results if r['status']!='executed')),
+      'measure_grid_cases':[{'id':r['id'],'status':r['status'],'refusal_family':r.get('refusal_family'),
+          'reason':r.get('reason'),
+          'measure_count':(r.get('measure_grid') or {}).get('measure_count'),
+          'meter_extent_status_counts':(r.get('measure_grid') or {}).get('meter_extent_status_counts'),
+          'explicit_nonaligned_measures':(r.get('measure_grid') or {}).get('explicit_nonaligned_measures'),
+          'intra_measure_attribute_change_count':(r.get('measure_grid') or {}).get('intra_measure_attribute_change_count'),
+          'intra_measure_clef_declaration_count':(r.get('measure_grid') or {}).get('intra_measure_clef_declaration_count'),
+          'intra_measure_time_declaration_count':(r.get('measure_grid') or {}).get('intra_measure_time_declaration_count'),
+          'cue_note_count':(r.get('measure_grid') or {}).get('cue_note_count')}
+        for r in results if r['id'] in TARGETED_GRID_CASES]}
     print('DEGREE_OPERATION_ATTESTATION '+json.dumps(attestation,ensure_ascii=False),flush=True)
     (out/'degree-operation-attestation.json').write_text(json.dumps(attestation,ensure_ascii=False,indent=2))
     if not any(r['status']=='executed' and r['symbols']['declaration_count'] for r in results):

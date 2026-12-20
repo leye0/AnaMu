@@ -5,9 +5,11 @@ on:
       - 'agent/harmonie-h27-symboles'
       - 'task/35877656-374c-477d-afff-d5704fe31159'
       - 'task/29419a9b-f59b-46e8-aacc-441007adc662'
+      - 'task/60ecced4-e493-4b74-98f7-642a9db5314a'
     paths:
       - '.github/workflows/h27-written-repertoire.yml'
       - 'analysis/validation/h27_external_written.py'
+      - 'analysis/anamu_analysis/musicxml_io.py'
       - 'analysis/anamu_analysis/harmony_symbols.py'
       - 'analysis/anamu_analysis/written_harmony_evidence.py'
       - 'analysis/anamu_analysis/detectors.py'
