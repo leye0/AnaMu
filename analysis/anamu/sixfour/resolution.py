@@ -6,6 +6,15 @@ d'un pas vers la **tierce**, la **sixte** descend d'un pas vers la **quinte**,
 sur la même basse enregistrée. Majeur et mineur ne changent pas la direction ;
 la sensible haussée du mineur est un fait de graphie signalé, jamais supposée.
 
+Le parcours s'arrête au premier changement de basse enregistrée et une voix
+qui quitte sa hauteur de figure sans atteindre sa cible abandonne sa
+trajectoire : l'arrivée ultérieure d'une hauteur de cible ne la résout plus.
+Sous graphie ``convention`` (hauteur MIDI nue), la quarte/sixte écrite et le
+nombre diatonique du pas sont des artefacts de la convention explicite — la
+hauteur observée est le membre le plus bas au-dessus de la basse et le pas
+est sonnant (1–2 demi-tons), sans nombre diatonique revendiqué ; sous
+graphie de source, le comportement historique est inchangé.
+
 Deux lectures concurrentes sont conservées :
 
 - la **résolution locale** (4→3 et 6→5) ;
@@ -145,6 +154,33 @@ def _moved_down_by_step(before: Pitch, after: Pitch) -> bool:
     return simple_number(wi.number) == 2 and after.midi < before.midi
 
 
+def _moved_down_sounding(before: Pitch, after: Pitch) -> bool:
+    """Descente d'un pas sonnant sur hauteur MIDI nue (graphie convention).
+
+    Sur une hauteur MIDI nue, la graphie est une convention (préférence
+    diésée) : le nombre diatonique écrit est un artefact de la convention
+    (mi♭ sonnant noté D♯4, si♭ sonnant noté A♯3), jamais un fait de source.
+    Le pas est donc observé en demi-tons (1 ou 2, jamais 0 ni davantage),
+    sans revendiquer de nombre diatonique. La cible, elle, reste définie
+    par l'intervalle écrit au-dessus de la basse — la triade sonnante
+    exacte l'impose — et doit en outre descendre d'un pas sonnant.
+    """
+    return 1 <= before.midi - after.midi <= 2
+
+
+def _lowest_above_bass(members: Sequence[Pitch], bass: Pitch) -> Pitch | None:
+    """Plus basse hauteur du membre au-dessus de la basse (sonnante).
+
+    Sous graphie convention, la quarte/sixte *écrite* peut manquer ou être
+    faussée par la convention même si la collection sonnante est exacte :
+    la hauteur observée est alors le membre le plus bas au-dessus du grave
+    (celui qu'une résolution 4→3 / 6→5 s'attache à faire descendre).
+    """
+    above = [p for p in members if p.midi > bass.midi]
+    pool = above or list(members)
+    return min(pool, key=lambda p: (p.midi, p.letter, p.alter)) if pool else None
+
+
 def resolve_local(
     figure: SixFourFigure | SliceRecord,
     following: Sequence[SliceRecord],
@@ -155,6 +191,30 @@ def resolve_local(
 
     ``previous`` permet de signaler la lecture concurrente « retour de pédale »
     quand l'accord précédent sur la même basse est restauré.
+
+    Le parcours suit les tranches fournies en ordre et **s'arrête à la
+    première tranche dont la basse enregistrée a changé** : une résolution
+    locale se joue sur la même basse ; au-delà du changement de grave, la
+    trajectoire est interrompue, jamais résolue par une cible lointaine
+    aperçue après coup (la borne de recherche borne le nombre de tranches
+    fournies, elle ne franchit pas un changement de grave).
+
+    Une voix qui **quitte** sa hauteur de figure (présente au départ,
+    absente dès la première tranche suivante suivie) sans avoir atteint sa
+    cible abandonne sa trajectoire : l'arrivée ultérieure d'une hauteur de
+    cible — autre ligne, réattaque ou retour — ne la *résout* plus. Une
+    trajectoire dont une voix a ainsi disparu, ou dont une seule voix a
+    atteint sa cible, est **interrompue**.
+
+    Quand la figure vient d'une tranche à graphie ``convention`` (hauteur
+    MIDI nue), la quarte/sixte *écrite* et le nombre diatonique du pas
+    sont des artefacts de la convention explicite, jamais des faits de
+    source : la hauteur observée est le membre le plus bas au-dessus de la
+    basse et la descente d'un pas est sonnante (1–2 demi-tons), la cible
+    restant l'intervalle écrit tierce/quinte au-dessus de la basse que la
+    triade sonnante exacte impose. Sous graphie de source, le comportement
+    historique est inchangé (quarte/sixte écrites requises, pas diatonique
+    écrit, ``ValueError`` sans elles).
     """
     if isinstance(figure, SliceRecord):
         fig = figure.figure
@@ -165,8 +225,15 @@ def resolve_local(
     bass = fig.bass
     fourth = fig.written_fourth
     sixth = fig.written_sixth
+    convention = fig.spelling_status != "source"
     if fourth is None or sixth is None:
-        raise ValueError("figure sans quarte ni sixte écrite")
+        if not convention:
+            raise ValueError("figure sans quarte ni sixte écrite")
+        fourth = _lowest_above_bass(fig.root_pitches, bass)
+        sixth = _lowest_above_bass(fig.third_pitches, bass)
+        if fourth is None or sixth is None:
+            raise ValueError("figure convention sans membre au-dessus de la basse")
+    moved_down = _moved_down_sounding if convention else _moved_down_by_step
     expected_third, expected_fifth = expected_targets(bass, mode)
 
     notes: list[str] = []
@@ -176,23 +243,45 @@ def resolve_local(
     sixth_at: Fraction | None = None
     fourth_to_third = False
     sixth_to_fifth = False
+    fourth_abandoned = False
+    sixth_abandoned = False
     bass_preserved = False
     prev_pcs: set[frozenset[int]] = {frozenset(r.slice.pcs) for r in previous}
 
     for rec in following:
+        if rec.bass.midi != bass.midi:
+            break
+        bass_preserved = True
         pcs = frozenset(rec.slice.pcs)
-        if rec.bass.midi == bass.midi:
-            bass_preserved = True
-        if pcs in prev_pcs and rec.bass.midi == bass.midi:
+        if pcs in prev_pcs:
             competing.append(f"retour de pédale observé sur {rec.bass.full_name} à {rec.onset}")
         for p in rec.pitches:
-            if not fourth_to_third and _is_target_of_third(p, bass) and _moved_down_by_step(fourth, p):
+            if (
+                not fourth_to_third
+                and not fourth_abandoned
+                and _is_target_of_third(p, bass)
+                and moved_down(fourth, p)
+            ):
                 fourth_to_third = True
                 fourth_at = rec.onset
-            if not sixth_to_fifth and _is_target_of_fifth(p, bass) and _moved_down_by_step(sixth, p):
+            if (
+                not sixth_to_fifth
+                and not sixth_abandoned
+                and _is_target_of_fifth(p, bass)
+                and moved_down(sixth, p)
+            ):
                 sixth_to_fifth = True
                 sixth_at = rec.onset
+        if not fourth_to_third and fourth not in rec.pitches:
+            fourth_abandoned = True
+        if not sixth_to_fifth and sixth not in rec.pitches:
+            sixth_abandoned = True
 
+    if convention:
+        notes.append(
+            "graphie convention (hauteur MIDI nue) : pas observé sonnant, "
+            "aucun nombre diatonique revendiqué"
+        )
     if mode is Mode.MINOR:
         notes.append("sensible haussée attendue en tierce de la résolution (graphie, non imposée)")
 
@@ -203,9 +292,12 @@ def resolve_local(
         notes.append(
             f"résolution décalée : quarte à {fourth_at}, sixte à {sixth_at}"
         )
-    elif fourth_to_third or sixth_to_fifth:
+    elif fourth_to_third or sixth_to_fifth or fourth_abandoned or sixth_abandoned:
         kind = ResolutionKind.INTERRUPTED
-        notes.append("une seule voix a atteint sa cible ; trajectoire interrompue")
+        if fourth_abandoned or sixth_abandoned:
+            notes.append("une voix a quitté sa hauteur de figure sans atteindre sa cible ; trajectoire interrompue")
+        else:
+            notes.append("une seule voix a atteint sa cible ; trajectoire interrompue")
     elif competing:
         kind = ResolutionKind.PEDAL_RETURN
         notes.append("aucune résolution 4→3/6→5 ; retour de pédale observé")
