@@ -174,6 +174,86 @@ def blues_window(bars,rows):
             'form_and_genre':'not_established'}
 
 
+def eight_bar_blues_window(bars,rows):
+    """Declared eight-bar backbone, distinct from the twelve-bar contract.
+
+    Requires a major/minor tonic family at bar 1, a IV-family entry at bar 3
+    or 5, an I-family return at bar 5 or 6, a supported dominant route at
+    bar 7 (V, ii, subV, or minor-family bVI with V ending bar 8) and a
+    dominant-quality ending in bar 8. V in bar 2 and other placements are
+    recorded, not required. The early IV entry follows documented eight-bar
+    descriptions; this remains a bounded AnaMu formalization, not a genre
+    verdict. Sixteen, nine and other lengths are out of contract here.
+    """
+    if len(bars)!=8:return None
+    if any(m['implicit'] for m in bars):return None
+    if any(m['signature']!=bars[0]['signature'] for m in bars):return None
+    if any(a['span_ticks'][1]!=b['span_ticks'][0] for a,b in zip(bars,bars[1:])):return None
+    start,end=bars[0]['span_ticks'][0],bars[-1]['span_ticks'][1]
+    if not rows or rows[0]['span_ticks'][0]>start or rows[-1]['span_ticks'][1]<end:return None
+    by_bar=[]
+    for m in bars:
+        x,y=m['span_ticks']
+        active=[r for r in rows if r['span_ticks'][0]<y and r['span_ticks'][1]>x]
+        if not active:return None
+        by_bar.append(active)
+    first=by_bar[0][0]
+    tonic=first['root_pc']
+    def has(index,degree,qualities=None):
+        return any(relative(r,tonic)==degree and (qualities is None or r['quality'] in qualities)
+                   for r in by_bar[index])
+    if first['quality'] in ('major_quality','dominant_quality'):
+        family={'major_quality','dominant_quality'}
+    elif first['quality']=='minor_quality':
+        family={'minor_quality'}
+    else:return None
+    if not has(0,0,family):return None
+    fourth_qualities={'minor_quality','major_quality','dominant_quality'}
+    fourth_entry_bars=[i+1 for i in (2,4) if has(i,5,fourth_qualities)]
+    if not fourth_entry_bars:return None
+    return_bars=[i+1 for i in (4,5) if has(i,0,family)]
+    if not return_bars:return None
+    routes=[]
+    if has(6,7,{'dominant_quality'}):routes.append('V')
+    if has(6,2,{'minor_quality','half_diminished_quality'}):routes.append('ii')
+    if has(6,1,{'dominant_quality'}):routes.append('subV')
+    # Minor blues may approach the ending dominant from bVI at bar 7; require
+    # the actual dominant-quality ending in bar 8.
+    if first['quality']=='minor_quality' and has(6,8,{'major_quality','dominant_quality'}) and has(7,7,{'dominant_quality'}):
+        routes.append('bVI_to_V')
+    if not routes:return None
+    last=by_bar[-1][-1]
+    ending_route={7:'V',1:'subV'}.get(relative(last,tonic))
+    if ending_route is None or last['quality']!='dominant_quality':return None
+    anchor_support = {'bar_1_begins_on_I':relative(by_bar[0][0],tonic)==0,
+        'bar_3_begins_on_IV':relative(by_bar[2][0],tonic)==5,
+        'bar_5_begins_on_IV':relative(by_bar[4][0],tonic)==5,
+        'bar_5_begins_on_I':relative(by_bar[4][0],tonic)==0,
+        'bar_7_begins_on_supported_route':relative(by_bar[6][0],tonic) in ({'V':7,'ii':2,'subV':1,'bVI_to_V':8}[r] for r in routes),
+        'bar_8_ends_on_dominant':relative(last,tonic) in (7,1) and last['quality']=='dominant_quality'}
+    seventh_contexts=[]
+    for i,rr in enumerate(by_bar):
+        for r in rr:
+            degree=relative(r,tonic)
+            if r['quality']=='dominant_quality' and degree in (0,5,7):
+                seventh_contexts.append({'bar':i+1,'relative_pc':degree,
+                    'contextual_slot':{0:'I7',5:'IV7',7:'V7'}[degree],
+                    'direction_indices':r['direction_indices']})
+    return {'kind':'eight_bar_blues_backbone_candidate','tonic_pc':tonic,
+            'alignment_support':anchor_support,'dominant_quality_contexts':seventh_contexts,
+            'tonic_quality_family':'major_or_dominant' if 'major_quality' in family else 'minor',
+            'span_ticks':[start,end],'measure_indices':[m['measure_index'] for m in bars],
+            'IV_entry_bars':fourth_entry_bars,'I_return_bars':return_bars,
+            'V_in_bar_two':has(1,7,{'dominant_quality'}),
+            'dominant_bar_route':routes[0],'dominant_bar_routes':routes,
+            'ending_dominant_route':ending_route,
+            'bars':[{'measure_index':m['measure_index'],'measure_label':m['measure_label'],
+                     'span_ticks':m['span_ticks'],
+                     'chords':[dict(r,relative_pc=relative(r,tonic)) for r in rr]}
+                    for m,rr in zip(bars,by_bar)],
+            'form_and_genre':'not_established'}
+
+
 def cyclic_return_candidates(rows):
     """Compare a written ending to the actual first chord, conditionally on repeat.
 
@@ -293,11 +373,18 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
             result.extend(dict(r,**scope) for r in cyclic_return_candidates(rows))
             result.extend(dict(r,**scope) for r in cyclic_terminal_tail_candidates(rows))
         # Candidate windows may overlap; do not pick a chorus boundary by fiat.
+        # The eight-bar contract is declared separately and never rewrites a
+        # twelve-bar candidate; both competences keep their own spans.
         relevant=[m for m in measures if rows[0]['span_ticks'][0]<=m['span_ticks'][0]
                   and m['span_ticks'][1]<=rows[-1]['span_ticks'][1]]
+        windows=[]
         for i in range(len(relevant)-11):
             b=blues_window(relevant[i:i+12],rows)
-            if not b:continue
+            if b:windows.append(b)
+        for i in range(len(relevant)-7):
+            b=eight_bar_blues_window(relevant[i:i+8],rows)
+            if b:windows.append(b)
+        for b in windows:
             # Note classes b3/b5/b7 relative to the candidate tonic are
             # observed separately from chord membership or blue-note intonation.
             t,u=b['span_ticks']; seen={}
@@ -326,6 +413,18 @@ def jazz_idiom_context(score,symbols,source='declared_written_harmony'):
                                                   if abs(q['measure_indices'][0]-start)==12]
         r['overlapping_candidate_starts']=[q['measure_indices'][0] for q in peers
             if max(q['span_ticks'][0],r['span_ticks'][0])<min(q['span_ticks'][1],r['span_ticks'][1])]
+    # Same phase discipline for the eight-bar contract: adjacency at exactly
+    # eight measures is recorded, overlaps stay visible, and no span is
+    # elected as the chorus boundary.
+    eight=[r for r in result if r['kind']=='eight_bar_blues_backbone_candidate']
+    for r in eight:
+        peers=[q for q in eight if q is not r and q['part']==r['part']
+               and q['staff']==r['staff'] and q['tonic_pc']==r['tonic_pc']]
+        start=r['measure_indices'][0]
+        r['adjacent_eight_measure_candidates']=[q['measure_indices'][0] for q in peers
+                                                 if abs(q['measure_indices'][0]-start)==8]
+        r['overlapping_candidate_starts']=[q['measure_indices'][0] for q in peers
+            if max(q['span_ticks'][0],r['span_ticks'][0])<min(q['span_ticks'][1],r['span_ticks'][1])]
     for a in blues:
         for b in blues:
             if a['part']==b['part'] and a['staff']==b['staff'] and a['span_ticks'][1]==b['span_ticks'][0]:
@@ -344,6 +443,15 @@ def summarize_jazz_idioms(rows):
                       'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
                       'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
                       'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r['chromatic_blue_degree_observations']))}
+        if r['kind']=='eight_bar_blues_backbone_candidate':
+            return {k:r[k] for k in ('kind','tonic_pc','span_ticks','measure_indices','IV_entry_bars',
+                      'I_return_bars','V_in_bar_two','dominant_bar_route','dominant_bar_routes',
+                      'ending_dominant_route','tonic_quality_family','alignment_support',
+                      'adjacent_eight_measure_candidates','overlapping_candidate_starts')} | {
+                      'dominant_quality_slots':dict(Counter(x['contextual_slot'] for x in r['dominant_quality_contexts'])),
+                      'bar_roots':[[c['relative_pc'] for c in b['chords']] for b in r['bars']],
+                      'bar_kinds':[[c['kind'] for c in b['chords']] for b in r['bars']],
+                      'blue_degree_counts':dict(Counter(n['relative_pc'] for n in r.get('chromatic_blue_degree_observations',[])))}
         if r['kind']=='blues_grid_variant_comparison':
             return {k:r[k] for k in ('kind','target_pc','span_ticks','first_measure_indices',
                     'second_measure_indices','unchanged_bar_count','changed_bars')}
@@ -354,5 +462,5 @@ def summarize_jazz_idioms(rows):
             'preceding_route':r.get('preceding_route'),'preparation_quality':r.get('preparation_quality'),
             'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
     return {'kind_counts':dict(Counter(r['kind'] for r in rows)),
-            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival','cyclic_terminal_tail_candidate')
+            'examples':[short(r) for kind in ('twelve_bar_blues_backbone_candidate','eight_bar_blues_backbone_candidate','blues_grid_variant_comparison','turnaround_candidate','ii_V_arrival','declared_dominant_chain','declared_dominant_destination','cyclic_turnaround_candidate','cyclic_ii_V_arrival','cyclic_terminal_tail_candidate')
                         for r in [x for x in rows if x['kind']==kind][:5]]}
