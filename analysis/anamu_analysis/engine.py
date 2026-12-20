@@ -847,6 +847,18 @@ def markdown_report(report):
                          f"(piste {part['track']}, canal {part['channel']}) ; "
                          f"{c['bass_event_count']} événements de touche ({c['support_type']}) ; "
                          f"collections supérieures {upper}. Fonction de pédale non établie.")
+    for observation in report["observations"]:
+        if observation["kind"] != "persistent_interior_support":
+            continue
+        for c in observation["candidate_interpretations"]:
+            part = c["source_partition"]
+            collections = [p["other_pitch_classes"] for p in c["phases"]]
+            ranks = [p["register_role"] for p in c["phases"]]
+            lines.append(f"- Ticks {c['span_ticks']} : touche intérieure {c['support_midi_key']} "
+                         f"(piste {part['track']}, canal {part['channel']}) ; "
+                         f"{c['support_event_count']} événements de touche ({c['support_type']}) ; "
+                         f"rangs relatifs {ranks} ; collections des autres notes {collections}. "
+                         f"Fonction de pédale non établie.")
     lines += ["", "## Combinaisons de fonctions de phrase", ""]
     for observation in report["observations"]:
         if observation["kind"] != "phrase_role_combination":

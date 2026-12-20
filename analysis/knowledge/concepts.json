@@ -2515,8 +2515,8 @@
     {
       "id": "harmony.persistent_bass_support",
       "name": "Appui grave persistant et mobilité des sonorités supérieures",
-      "definition": "Une même hauteur grave peut rester active à travers plusieurs collections supérieures, sous une tenue ou des réattaques contiguës. La persistance de la hauteur n'établit pas la fonction harmonique de pédale.",
-      "question": "Quel événement grave est réellement tenu ou réattaqué et quelles hauteurs changent au-dessus ?",
+      "definition": "Une même hauteur enregistrée peut rester active à travers plusieurs collections des autres notes, sous une tenue ou des réattaques contiguës. Elle peut être la touche la plus grave unique ou une hauteur non la plus grave portée par une seule partition source; son rang relatif est alors conservé par phase. La persistance de la hauteur n'établit pas la fonction harmonique de pédale.",
+      "question": "Quel événement enregistré est réellement tenu ou réattaqué et quelles hauteurs changent autour de lui ?",
       "requires": [
         "midi"
       ],
@@ -2543,8 +2543,9 @@
         }
       ],
       "limits": [
-        "Touche active la plus grave unique, même hauteur absolue et même partition source. Contiguïté exacte des tranches et des réattaques; ambiguïté du grave ou interruption termine la fenêtre. Deux collections supérieures non vides distinctes nécessaires.",
-        "Les intervalles littéraux de touche sont conservés séparément de leur couverture observée; pas de transfert d'octave, de séparation de voix ni de résonance inférée.",
+        "Touche active la plus grave unique, ou hauteur non la plus grave portée par une seule partition source (même piste, canal et hauteur absolus). Contiguïté exacte des tranches et des réattaques; ambiguïté au grave, chevauchement de même hauteur dans la partition ou silence interrompt la fenêtre. Deux collections distinctes non vides des autres notes nécessaires.",
+        "Le rang relatif de l'appui est classé par phase selon la convention basse/intérieure/supérieure/extrême partagé; il ne désigne ni voix réelle ni fonction.",
+        "Les intervalles littéraux de touche sont conservés séparément de leur couverture observée; pas de transfert d'octave, de séparation de voix, de résonance inférée ni de continuité inventée à travers le silence ou le sustain CC64.",
         "La stabilité de hauteur n'établit ni pédale fonctionnelle ni tonique; même un accord arpégé ou un contrepoint de deuxième espèce peut fournir cet indice."
       ],
       "detectors": [
