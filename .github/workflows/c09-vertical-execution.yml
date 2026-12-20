@@ -1,0 +1,20 @@
+name: AnaMu - C09 verticale de cocomposition réelle
+on:
+  push:
+    branches: ['agent/contrepoint-c09-cloture', 'task/c6a548b7-d902-4c67-bbda-3a21f06198f3']
+    paths: ['.github/workflows/c09-vertical-execution.yml', 'analysis/validation/c09_vertical_native.py', 'analysis/anamu_analysis/application_bridge.py', 'analysis/anamu/application/harmonization.py', 'analysis/anamu/application/variant_comparison.py', 'analysis/anamu/integration/parcours.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c09_vertical_native.py
