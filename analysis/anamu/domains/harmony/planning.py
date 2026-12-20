@@ -8,7 +8,7 @@ et l'évaluation recontrôle le réel par les mêmes règles que l'analyse.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from anamu.domains.harmony.cadences import (
@@ -18,13 +18,17 @@ from anamu.domains.harmony.cadences import (
     classify_cadence,
     is_cadential_six_four,
     is_dominant_function,
+    is_tonic,
 )
 from anamu.domains.harmony.chords import (
+    ChordQuality,
     TonalChord,
     format_roman,
     parse_roman,
 )
 from anamu.domains.harmony.tonal import Degree, Key, Mode
+from anamu.harmony.chords import Quality as GuideQuality
+from anamu.harmony.guides import resolve_guides, tritone_substitute
 
 
 @dataclass(frozen=True, slots=True)
@@ -351,7 +355,104 @@ def propose_realizations(plan: CadencePlan) -> tuple[CadenceRealization, ...]:
             if plan.subtype is not None and verdict.subtype is not plan.subtype:
                 continue
         out.append(CadenceRealization(chords=chords, verdict=verdict, notes=(note,)))
+        if _is_dominant_seventh_template(symbols, len(chords)):
+            substituted = _substituted_realization(plan, chords, note)
+            if substituted is not None:
+                out.append(substituted)
     return tuple(out)
+
+
+def _is_dominant_seventh_template(
+    symbols: Sequence[str], n_chords: int
+) -> bool:
+    return n_chords >= 2 and symbols[-2] in ("V7", "V65", "V43", "V42")
+
+
+def _substituted_realization(
+    plan: CadencePlan,
+    chords: tuple[TonalChord, ...],
+    note: str,
+) -> CadenceRealization | None:
+    """Variante subV d'une réalisation ordinaire à dominante à septième.
+
+    La dominante penultième (V7) est remplacée par son substitut tritonique
+    (bII7 en note romaine) : même triton de notes-guides (rôles permutés),
+    racine à un triton, basse qui descend d'un demi-ton vers la tonique
+    (bII7 -> I, racine 1 en Do). Le substitut est représenté comme dominante
+    appliquée résolue sur la tonique (`applied_to` = degré 1), de sorte que
+    `classify_cadence` et `evaluate_realization` le jugent par les mêmes
+    règles que la variante ordinaire, sans remplacement silencieux : les deux
+    réalisations coexistent comme options explicites du même plan.
+
+    Les qualités sans triton de guides (triades, MAJ7, MIN7, HALFDIM7, DIM7)
+    ne produisent aucun substitut : `tritone_substitute` renvoie `None` et la
+    variante n'est pas inventée. L'arrivée est la tonique du plan, soprano
+    héritée de la réalisation ordinaire (degré 1 pour une parfaite).
+    """
+    dom = chords[-2]
+    final = chords[-1]
+    if dom.quality is not ChordQuality.DOMINANT_SEVENTH:
+        return None
+    if not is_tonic(final, plan.key):
+        return None
+    source_root_pc = plan.key.degree_pc(dom.degree)
+    sub = tritone_substitute(source_root_pc, GuideQuality.DOM7)
+    if sub is None:
+        return None
+    # racine du substitut en notation romaine : un demi-ton au-dessus de la
+    # tonique, soit bII (Db7 en Do), à un triton de la fondamentale de V7 ;
+    # la cible appliquée est la tonique du plan. Le degré est déduit de la
+    # racine du substitut fournie par `tritone_substitute`.
+    sub_root_degree = Degree(2, -1)
+    if plan.key.degree_pc(sub_root_degree) != sub.substitute_root_pc:
+        sub_root_degree = plan.key.degree_from_pc(sub.substitute_root_pc)
+    sub_chord = TonalChord(
+        degree=sub_root_degree,
+        quality=ChordQuality.DOMINANT_SEVENTH,
+        applied_to=Degree(1),
+        applied_chain=(Degree(1),),
+    )
+    if sub_chord.soprano is not None:
+        sub_chord = replace(sub_chord, soprano=dom.soprano)
+    preceded_64 = len(chords) >= 3 and is_cadential_six_four(chords[-3])
+    preceded = chords[:-2] + (sub_chord, final) if len(chords) >= 2 else chords
+    verdict = classify_cadence(
+        preceded[-2],
+        preceded[-1],
+        plan.key,
+        elided=plan.kind is CadenceKind.ELIDED,
+        preceded_by_cadential_six_four=preceded_64,
+    )
+    # contrôle par le même évaluateur que la réalisation ordinaire
+    issues = evaluate_realization(plan, preceded)
+    if issues:
+        return None
+    # résolution des guides du substitut vers la tonique : les rôles sont
+    # permutés par rapport à la dominante ordinaire — la septième du substitut
+    # (même classe que la tierce de V7) monte à la fondamentale, sa tierce
+    # (même classe que la septième de V7) descend à la tierce de la cible. Le
+    # triton partagé se résout donc toujours vers l'intérieur.
+    target_quality = (
+        GuideQuality.MIN if plan.key.mode is Mode.MINOR else GuideQuality.MAJ
+    )
+    resolution = resolve_guides(
+        sub.source_guides, plan.key.tonic_pc, target_quality
+    )
+    guide_note = (
+        f"{format_roman(sub_chord)}: guides {sorted(sub.shared_guide_pcs)} "
+        f"(septieme->{resolution.third_to}, tierce->{resolution.seventh_to}, "
+        f"{resolution.motion.value}) vers {format_roman(final)}; "
+        f"basse chromatique -1 vers la tonique"
+    )
+    return CadenceRealization(
+        chords=preceded,
+        verdict=verdict,
+        notes=(
+            f"substitution tritonique de {format_roman(dom)}",
+            note,
+        )
+        + (guide_note,),
+    )
 
 
 def with_locked_soprano(
