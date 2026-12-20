@@ -16,6 +16,16 @@ Une ligne mélodique est parcourue note à note ; pour chaque hauteur :
 ``no_variable_degrees``. Une ligne peut être expliquée par plusieurs formes :
 le suivi ne tranche pas, il rapporte les formes par segment et pour l'ensemble.
 
+Classification d'usage (:class:`LineUsage`), distincte de ``ConventionState``
+et fondée uniquement sur les inflexions observées et la direction des
+segments : ``bidirectional_jazz_melodic`` quand sixte haussée et sensible
+haussée apparaissent dans des segments ascendants **et** descendants ;
+``dorian_borrowing`` quand sixte haussée coexiste avec sous-tonique sans
+sensible haussée déterminante. Les lignes mixtes ou insuffisamment
+déterminées restent sans usage nommé (``None``) ; les divergences nommées
+et les explications concurrentes de ``evidence`` sont conservées telles
+quelles, jamais corrigées. Aucune analyse d'accords n'est introduite.
+
 Direction : avec octave explicite (``A3``, ``F#4``), la hauteur absolue décide ;
 sans octave, l'intervalle le plus court en classes de hauteur est utilisé —
 le triton est rapporté ascendant (limite documentée).
@@ -49,6 +59,7 @@ __all__ = [
     "LineAnalysis",
     "LineSegment",
     "LineStep",
+    "LineUsage",
     "follow_variable_degrees",
     "track_line",
 ]
@@ -67,6 +78,27 @@ class ConventionState(str, Enum):
     FOLLOWS = "follows_classical_convention"
     DIVERGES = "diverges_from_classical_convention"
     NO_VARIABLE_DEGREES = "no_variable_degrees"
+
+
+class LineUsage(str, Enum):
+    """Usage non classique nommé, distinct de :class:`ConventionState`.
+
+    Classé uniquement à partir des inflexions de degrés variables observées
+    et de la direction des segments portant ces inflexions :
+
+    - ``BIDIRECTIONAL_JAZZ_MELODIC`` — sixte haussée et sensible haussée
+      observées dans au moins un segment ascendant et au moins un segment
+      descendant (usage bidirectionnel du mélodique dit jazz) ;
+    - ``DORIAN_BORROWING`` — sixte haussée observée coexistant avec une
+      sous-tonique, sans sensible haussée déterminante (emprunt dorien).
+
+    Toute autre ligne (mixte ou insuffisamment déterminée) ne reçoit aucun
+    usage nommé : le champ vaut ``None``. L'usage ne remplace jamais la
+    convention classique ni ses divergences nommées.
+    """
+
+    BIDIRECTIONAL_JAZZ_MELODIC = "bidirectional_jazz_melodic"
+    DORIAN_BORROWING = "dorian_borrowing"
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,6 +236,7 @@ class LineAnalysis:
     variable_events: tuple[InflectionObservation, ...]
     divergences: tuple[str, ...]
     convention: ConventionState
+    usage: LineUsage | None
     whole_line_forms: tuple[MinorForm, ...]
     segment_forms: tuple[tuple[MinorForm, ...], ...]
     is_classical_melodic: bool
@@ -239,6 +272,7 @@ class LineAnalysis:
             "lowered_sixth_count": len(self.lowered_sixths),
             "lowered_seventh_count": len(self.lowered_sevenths),
             "convention": self.convention.value,
+            "usage": self.usage.value if self.usage is not None else None,
             "divergences": list(self.divergences),
             "whole_line_forms": [f.value for f in self.whole_line_forms],
             "is_classical_melodic": self.is_classical_melodic,
@@ -313,6 +347,7 @@ def track_line(
         convention = ConventionState.FOLLOWS
 
     is_classical = _is_classical_melodic(steps, segments, events)
+    usage = _classify_usage(segments, events)
 
     return LineAnalysis(
         tonic=root,
@@ -321,6 +356,7 @@ def track_line(
         variable_events=tuple(events),
         divergences=tuple(divergences),
         convention=convention,
+        usage=usage,
         whole_line_forms=whole_forms,
         segment_forms=segment_forms,
         is_classical_melodic=is_classical,
@@ -363,6 +399,118 @@ def _forms_for_all_pitches(tonic_pc: int, notes: list[LineNote]) -> tuple[MinorF
         if pcs <= scale_pcs:
             matches.append(form)
     return tuple(matches)
+
+
+def _classify_usage(
+    segments: tuple[LineSegment, ...],
+    events: list[InflectionObservation],
+) -> LineUsage | None:
+    """Usage non classique nommé d'après inflexions observées et directions.
+
+    - **bidirectionnel jazz** : sixte haussée et sensible haussée observées
+      chacune dans au moins un segment ascendant et au moins un segment
+      descendant. Aucune inflexion abaissée concurrente (sixte basse ou
+      sous-tonique) ne doit contaminer ce profil : une ligne mixte qui
+      porte aussi des abaissements reste sans usage nommé.
+    - **emprunt dorien** : sixte haussée observée coexistant avec une
+      sous-tonique, sans sensible haussée déterminante. « Déterminante »
+      suit la sémantique ``evidence`` : une sensible haussée dans le même
+      segment qu'une sixte haussée écarte le dorien pour ce contexte ; une
+      sensible haussée isolée dans un autre segment ne produit pas, à elle
+      seule, de verdict global — le profil mixte reste alors sans usage
+      nommé plutôt que d'élire un camp.
+
+    Les lignes insuffisamment déterminées (sixte haussée seule, sans
+    septième observée) et les lignes mixtes incompatibles ne reçoivent
+    aucun usage (``None``) : leurs divergences nommées et les explications
+    concurrentes d'``evidence`` (dont ``compatible_with_dorian`` au niveau
+    du VI haussé) sont conservées telles quelles.
+    """
+    lowered = tuple(
+        e
+        for e in events
+        if e.inflection.inflection is Inflection.LOWERED
+    )
+
+    def in_ascending(event: InflectionObservation) -> bool:
+        return any(
+            seg.is_ascending_run and event in seg.variable_events for seg in segments
+        )
+
+    def in_descending(event: InflectionObservation) -> bool:
+        return any(
+            seg.is_descending_run and event in seg.variable_events for seg in segments
+        )
+
+    raised_sixths = [e for e in events if e.is_raised_sixth]
+    raised_sevenths = [e for e in events if e.is_raised_seventh]
+    lowered_sevenths = [
+        e
+        for e in events
+        if e.inflection == DegreeInflection(7, Inflection.LOWERED)
+    ]
+
+    # Bidirectionnel jazz : 6↑ et 7↑ dans les deux sens, sans abaissement.
+    if raised_sixths and raised_sevenths and not lowered:
+        if (
+            any(in_ascending(e) for e in raised_sixths)
+            and any(in_descending(e) for e in raised_sixths)
+            and any(in_ascending(e) for e in raised_sevenths)
+            and any(in_descending(e) for e in raised_sevenths)
+        ):
+            return LineUsage.BIDIRECTIONAL_JAZZ_MELODIC
+
+    # Emprunt dorien : 6↑ avec b7, sans sensible haussée déterminante.
+    # Déterminante = sensible haussée dans le segment d'une sixte haussée
+    # (même contexte que validate_raised_sixth). Une sensible haussée hors
+    # de tout segment portant une sixte haussée rend le profil mixte :
+    # aucun usage nommé n'est élu.
+    if raised_sixths and lowered_sevenths:
+        raised_seventh_determining = _has_determining_raised_seventh(
+            segments, raised_sixths, raised_sevenths
+        )
+        raised_seventh_elsewhere = any(
+            not _shares_segment_with_raised_sixth(segments, e, raised_sixths)
+            for e in raised_sevenths
+        )
+        if not raised_seventh_determining and not raised_seventh_elsewhere:
+            return LineUsage.DORIAN_BORROWING
+
+    return None
+
+
+def _segment_index_for(analysis_segments: tuple[LineSegment, ...], event: InflectionObservation) -> int | None:
+    if event.position is None:
+        return None
+    for index, segment in enumerate(analysis_segments):
+        if segment.start <= event.position <= segment.end:
+            return index
+    return None
+
+
+def _shares_segment_with_raised_sixth(
+    segments: tuple[LineSegment, ...],
+    event: InflectionObservation,
+    raised_sixths: list[InflectionObservation],
+) -> bool:
+    event_segment = _segment_index_for(segments, event)
+    if event_segment is None:
+        return False
+    return any(
+        _segment_index_for(segments, sixth) == event_segment for sixth in raised_sixths
+    )
+
+
+def _has_determining_raised_seventh(
+    segments: tuple[LineSegment, ...],
+    raised_sixths: list[InflectionObservation],
+    raised_sevenths: list[InflectionObservation],
+) -> bool:
+    """Sensible haussée dans le même segment qu'une sixte haussée."""
+    return any(
+        _shares_segment_with_raised_sixth(segments, seventh, raised_sixths)
+        for seventh in raised_sevenths
+    )
 
 
 def _is_classical_melodic(
