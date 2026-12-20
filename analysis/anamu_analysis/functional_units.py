@@ -9,10 +9,11 @@ candidate disagreement, nested arrival matched against the other unit's
 terminal arrival). All concurrent readings are preserved; neither a phrase
 boundary nor a global segmentation is established.
 """
-from .tonal_relations import dominant_roots
+from .tonal_relations import dominant_roots, collection
 from .tonal_context import diatonic_roles, TONAL_SCALE_VARIANTS
 from .dominant_paths import tonic_shapes, deceptive_modes
 from .predominant_relations import preparation_shapes
+from .tonal_region_paths import chromatic_connection
 
 CYCLE = {1:4, 4:7, 7:3, 3:6, 6:2, 2:5, 5:1}
 # Beaudet pleonastic pairs (interpolation type 3): juxtaposed degrees that can
@@ -64,8 +65,16 @@ def degrees(roles):
     return {r['degree'] for r in roles}
 
 
-def edge_readings(left, right, initial=False):
-    """Order explicit alternatives, never equate skipped degrees with errors."""
+def edge_readings(left, right, initial=False, chromatic_to_dominant=None):
+    """Order explicit alternatives, never equate skipped degrees with errors.
+
+    ``chromatic_to_dominant`` is the observed ``chromatic_connection``
+    evidence (existing primitive, pitch-class level) for a joint chromatic
+    displacement into the right-hand anchor when that anchor is degree 5;
+    it distinguishes Beaudet deviation type 3 from the dry jump type 4.
+    Historical kinds keep their relative rank; the Beaudet preference
+    substitution > interpolation > deviation(1,2,3,4) orders the rest.
+    """
     a,b=degrees(left),degrees(right)
     result=[]
     for x in sorted(a):
@@ -76,15 +85,31 @@ def edge_readings(left, right, initial=False):
                 kind='cycle_neighbor'
             elif x==4 and y==5:
                 kind='iv_for_ii_substitution_candidate'
+                result.append({'from_degree':x,'to_degree':y,'kind':kind})
+                if chromatic_to_dominant:
+                    result.append({'from_degree':x,'to_degree':y,
+                                   'kind':'deviation_type3_chromatic_glide_candidate',
+                                   'chromatic_connection':chromatic_to_dominant})
+                continue
             elif initial and x==1:
                 kind='introductory_tonic_candidate'
             elif y==5:
-                kind='jump_to_dominant_candidate'
+                kind='deviation_type3_chromatic_glide_candidate' if chromatic_to_dominant else 'jump_to_dominant_candidate'
             else:
                 continue
-            result.append({'from_degree':x,'to_degree':y,'kind':kind})
-    order={'same_degree':0,'cycle_neighbor':0,'iv_for_ii_substitution_candidate':1,
-           'introductory_tonic_candidate':1,'jump_to_dominant_candidate':3}
+            reading={'from_degree':x,'to_degree':y,'kind':kind}
+            if kind=='deviation_type3_chromatic_glide_candidate':
+                reading['chromatic_connection']=chromatic_to_dominant
+            result.append(reading)
+    # Historical relative ranks are preserved (same/cycle < iv/intro < jump);
+    # Beaudet deviations slot between interpolation-ranked kinds and the
+    # dry jump: substitution(2) > interpolation(2-3) > deviation 1,2,3,4.
+    order={'same_degree':0,'cycle_neighbor':0,'tonic_substitute_deceptive_candidate':0,
+           'iv_for_ii_substitution_candidate':2,'introductory_tonic_candidate':2,
+           'chromatic_preparation_candidate':2,
+           'deviation_type1_semantic_reinterpretation_candidate':3,
+           'deviation_type2_enharmonic_reinterpretation_candidate':4,
+           'deviation_type3_chromatic_glide_candidate':5,'jump_to_dominant_candidate':6}
     return sorted(result,key=lambda r:order[r['kind']])
 
 
@@ -104,7 +129,17 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
     edges=[]; interventions=[]
     for j,(a,b) in enumerate(zip(rows,rows[1:])):
         i=start+j
-        readings=edge_readings(a['degree_readings'],b['degree_readings'],j==0)
+        # Beaudet type 3 needs an observed joint chromatic displacement
+        # into the dominant anchor (existing chromatic_connection primitive
+        # on pitch classes; no voice correspondence is asserted). Without
+        # it, a jump to V stays the historical jump_to_dominant_candidate.
+        chrom_link=None
+        if i+1==v and 5 in degrees(b['degree_readings']):
+            links=chromatic_connection(anchors[i],anchors[i+1])
+            if links:
+                chrom_link=links[0]
+        readings=edge_readings(a['degree_readings'],b['degree_readings'],j==0,
+                               chromatic_to_dominant=chrom_link)
         if i==v and terminal=='deceptive':
             readings.insert(0,{'kind':'tonic_substitute_deceptive_candidate','from_degree':5,
                                'to_degree':6})
@@ -112,6 +147,71 @@ def unit_readings(anchors, start, v, end, target, mode, terminal, arrivals):
             chrom=[p for p in a['preparation_shapes'] if p['family']!='diatonic_predominant']
             if chrom:
                 readings.append({'kind':'chromatic_preparation_candidate','shapes':chrom})
+        # Beaudet deviation types 1 and 2: one anchor, two concurrent
+        # functional readings. Both readings are carried verbatim and
+        # nothing is elected; the ordinary edge alternatives are kept.
+        for side,row in (('from',a),('to',b)):
+            anchor=anchors[row['anchor_index']]
+            idx=row['anchor_index']
+            pcs={k%12 for k in anchor['keys']}
+            # Type 2 (enharmonic): a German-sixth collection relative to
+            # the unit tonic (pcs == tonic+(0,3,6,8), preparation family
+            # is not emitted for it by preparation_shapes) is
+            # enharmonically a dominant seventh whose expected target
+            # differs from the unit tonic (existing dominant_roots
+            # primitive; augmented_sixth_relations in chromatic_relations
+            # holds the same pair under both names).
+            if clear(anchor) and pcs==collection(target,(0,3,6,8)):
+                for r,q in dominants(anchor):
+                    if q!='seventh' or (r+5)%12==target:
+                        continue
+                    readings.append({'kind':'deviation_type2_enharmonic_reinterpretation_candidate',
+                                     'anchor_index':idx,'side':side,
+                                     'readings':[{'role':'german_sixth_preparation','family':'german_sixth',
+                                                  'unit_tonic_pc':target,
+                                                  'bass_interval_from_root':(min(anchor['keys'])%12-(target+8)%12)%12},
+                                                 {'role':'enharmonic_dominant_seventh','root_pc':r,
+                                                  'quality':q,'expected_target_pc':(r+5)%12,'mode':'major' if mode=='major' else 'minor'}],
+                                     'election':'not_established'})
+            # Type 1 (semantic): the same anchor is a diatonic degree in
+            # the unit tonic and a local dominant of a different degree.
+            # Triadic diatonic major roots are excluded (existing guard):
+            # only seventh dominants qualify. The local dominant must not
+            # merely restate the ordinary edge destination (its expected
+            # target is not the neighbouring anchor's root), otherwise
+            # the ordinary alternatives already carry the reading.
+            if clear(anchor) and row['degree_readings']:
+                for d in row['dominant_candidates']:
+                    exp=d['expected_target_pc']
+                    if exp==target or d['quality']!='seventh':
+                        continue
+                    if side=='from' and exp==anchors[idx+1]['root_pc']:
+                        continue
+                    if side=='to' and idx>start and exp==anchors[idx-1]['root_pc']:
+                        continue
+                    scale=TONAL_SCALE_VARIANTS['major' if mode=='major' else 'natural_minor']
+                    local=None
+                    for k,off in enumerate(scale,1):
+                        if (target+off)%12==exp:
+                            local=k; break
+                    if local is None or local==5:
+                        continue
+                    readings.append({'kind':'deviation_type1_semantic_reinterpretation_candidate',
+                                     'anchor_index':idx,'side':side,
+                                     'readings':[dict(r,role='diatonic_degree_in_unit_tonic') for r in row['degree_readings']],
+                                     'local_dominant':dict(d,role='local_dominant_of_degree',destination_degree=local),
+                                     'unit_tonic_pc':target,'unit_mode':mode,
+                                     'election':'not_established'})
+        # Stable Beaudet preference within an edge: substitution >
+        # interpolation > deviation (1,2,3,4) > dry jump; historical
+        # same/cycle/deceptive kinds keep rank 0, iv/intro/chromatic 2.
+        _order={'same_degree':0,'cycle_neighbor':0,'tonic_substitute_deceptive_candidate':0,
+                'iv_for_ii_substitution_candidate':2,'introductory_tonic_candidate':2,
+                'chromatic_preparation_candidate':2,
+                'deviation_type1_semantic_reinterpretation_candidate':3,
+                'deviation_type2_enharmonic_reinterpretation_candidate':4,
+                'deviation_type3_chromatic_glide_candidate':5,'jump_to_dominant_candidate':6}
+        readings=sorted(readings,key=lambda r:_order.get(r['kind'],6))
         edges.append({'indices':[i,i+1],'alternatives':readings,
                       'preferred':readings[0]['kind'] if readings else 'unresolved',
                       'intervening_attack_groups':anchors[i+1]['attack_group_index']-anchors[i]['attack_group_index']-1})
