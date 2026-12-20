@@ -10,6 +10,7 @@ from anamu.integration.adaptateurs import (
     RapportConversion,
     Rejet,
     export_legacy,
+    export_midi_notes,
     import_legacy,
 )
 from anamu.integration.parcours import Etape, ParcoursVertical, verifier_verrous
@@ -47,6 +48,7 @@ __all__ = [
     "couverture_goal",
     "default_registry",
     "export_legacy",
+    "export_midi_notes",
     "import_legacy",
     "verifier_verrous",
 ]
