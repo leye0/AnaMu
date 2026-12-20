@@ -16,7 +16,7 @@ import zipfile
 from collections import Counter
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
-from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, compare_blues_windows
 from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
 from anamu_analysis.detectors import score_notation_context
 
@@ -190,4 +190,101 @@ def main():
         raise SystemExit('Original eight-bar witnesses missing')
     if any(p.get('eight_bar_candidates') for p in counters):
         raise SystemExit('Eight-bar counter-case produced a candidate')
+    # Original pedagogical paired versions (declared originals in memory,
+    # never a work reproduced): two independently sourced grids explicitly
+    # paired by the caller and transposed relative to the first.  Version A
+    # (C) vs version B (G, +7): bars 2 and 10 are reharmonized in root
+    # (C7->F7 in bar 2; G7->C7 in bar 10, both whole-bar).  A shortened
+    # second version must abstain as a named partial comparison, never as an
+    # assumed identity.  The common compositional intent stays
+    # not_established in every comparison.
+    def contexts(chords, measures=None, beats=None):
+        n=len(chords)
+        entry={'meter':{'numerator':4,'denominator':4},
+               'measures':measures or list(range(1,n+1)),
+               'beats':beats or [1]*n,'chords':chords}
+        score,symbols=jht_grid(entry)
+        return jazz_idiom_context(score,symbols,source='original_pedagogical_paired_versions')
+    def window(rows,kind):
+        found=[r for r in rows if r['kind']==kind]
+        return found[0] if found else None
+    grid_a=['C7','C7','C7','C7','F7','F7','C7','C7','G7','G7','C7','G7']
+    grid_b=['G7','D7','G7','G7','C7','C7','G7','G7','D7','G7','G7','D7']
+    rows_a=contexts(grid_a); rows_b=contexts(grid_b)
+    wa=window(rows_a,'twelve_bar_blues_backbone_candidate')
+    wb=window(rows_b,'twelve_bar_blues_backbone_candidate')
+    paired_cases=[]
+    if wa is not None and wb is not None:
+        comp=compare_blues_windows(wa,wb,pairing={
+            'pairing_mode':'independent_paired_versions',
+            'pairing_id':'original-pedagogical-twelve-bar-pair',
+            'basis':'caller-declared same twelve-bar grid, second version transposed +7 pc'})
+        paired_cases.append({'id':'original_paired_twelve_bar','status':'executed',
+            'tonic_displacement_pc':comp['tonic_displacement_pc'],
+            'counts':comp['counts'],'comparison_scope':comp['comparison_scope'],
+            'changed_bars':[{'bar':c['bar'],'classification':c['classification']}
+                             for c in comp['changed_bars']],
+            'same_compositional_intent':comp['same_compositional_intent']})
+    else:
+        paired_cases.append({'id':'original_paired_twelve_bar','status':'abstained',
+            'reason':'twelve-bar window missing in a declared original grid'})
+    # Rhythm-only neighbour: same anchor sequence in bar 10, moved internal
+    # boundary only (A: F7@1->G7@2; B: C7@1->D7@3, transposed +7).  Entry lists
+    # are (chord, measure, beat); every measure keeps a beat-1 chord.
+    grid_a_rhythm=[('C7',1,1),('C7',2,1),('C7',3,1),('C7',4,1),('F7',5,1),('F7',6,1),
+                   ('C7',7,1),('C7',8,1),('G7',9,1),('F7',10,1),('G7',10,2),
+                   ('C7',11,1),('G7',12,1)]
+    grid_b_rhythm=[('G7',1,1),('G7',2,1),('G7',3,1),('G7',4,1),('C7',5,1),('C7',6,1),
+                   ('G7',7,1),('G7',8,1),('D7',9,1),('C7',10,1),('D7',10,3),
+                   ('G7',11,1),('D7',12,1)]
+    def context_entries(entries):
+        entry={'meter':{'numerator':4,'denominator':4},
+               'measures':[m for _,m,_ in entries],'beats':[b for _,_,b in entries],
+               'chords':[c for c,_,_ in entries]}
+        score,symbols=jht_grid(entry)
+        return jazz_idiom_context(score,symbols,source='original_pedagogical_paired_versions')
+    wra=window(context_entries(grid_a_rhythm),'twelve_bar_blues_backbone_candidate')
+    wbr=window(context_entries(grid_b_rhythm),'twelve_bar_blues_backbone_candidate')
+    if wra is not None and wbr is not None:
+        comp_r=compare_blues_windows(wra,wbr,pairing={
+            'pairing_mode':'independent_paired_versions',
+            'pairing_id':'original-pedagogical-twelve-bar-rhythm-pair',
+            'basis':'caller-declared same grid, bar 10 boundary moved only'})
+        paired_cases.append({'id':'original_paired_twelve_bar_rhythm_only','status':'executed',
+            'counts':comp_r['counts'],
+            'changed_bars':[{'bar':c['bar'],'classification':c['classification']}
+                             for c in comp_r['changed_bars']]})
+    else:
+        paired_cases.append({'id':'original_paired_twelve_bar_rhythm_only',
+            'status':'abstained','reason':'twelve-bar window missing'})
+    # Partial: the second version is named one bar short; the comparison must
+    # abstain as partial_missing_bar, not assume the missing bar is unchanged.
+    if wa is not None and wb is not None:
+        wb_short=dict(wb,bars=wb['bars'][:-1],
+                      measure_indices=wb['measure_indices'][:-1])
+        comp_p=compare_blues_windows(wa,wb_short,pairing={
+            'pairing_mode':'independent_paired_versions',
+            'pairing_id':'original-pedagogical-twelve-bar-partial',
+            'basis':'caller-declared pair, second version one bar short'})
+        paired_cases.append({'id':'original_paired_twelve_bar_partial','status':'executed',
+            'comparison_scope':comp_p['comparison_scope'],
+            'comparison_complete':comp_p['comparison_complete'],
+            'missing_bars':comp_p['missing_bars'],
+            'counts':comp_p['counts'],
+            'unchanged_bar_count':comp_p['unchanged_bar_count']})
+    else:
+        paired_cases.append({'id':'original_paired_twelve_bar_partial',
+            'status':'abstained','reason':'twelve-bar window missing'})
+    print('ORIGINAL_PAIRED_VERSIONS '+json.dumps(paired_cases,ensure_ascii=False),flush=True)
+    (out/'original-paired-versions.json').write_text(json.dumps(paired_cases,ensure_ascii=False,indent=2))
+    by_id={p['id']:p for p in paired_cases}
+    main_pair=by_id.get('original_paired_twelve_bar',{})
+    if main_pair.get('status')!='executed' or main_pair.get('counts',{}).get('transformed_root_or_quality')!=2:
+        raise SystemExit('Paired twelve-bar classifications missing')
+    rhythm_pair=by_id.get('original_paired_twelve_bar_rhythm_only',{})
+    if rhythm_pair.get('status')!='executed' or rhythm_pair.get('counts',{}).get('transformed_harmonic_rhythm_only')!=1:
+        raise SystemExit('Paired rhythm-only classification missing')
+    partial_pair=by_id.get('original_paired_twelve_bar_partial',{})
+    if partial_pair.get('comparison_scope')!='partial_missing_bar' or partial_pair.get('comparison_complete') is not False:
+        raise SystemExit('Partial comparison not named')
 if __name__=='__main__':main()
