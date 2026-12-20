@@ -56,6 +56,58 @@ def voicing_geometry(keys):
             'third_stack':len(gaps)>=2 and all(g in (3,4) for g in gaps)}
 
 
+def _covering_collections(interval, compatible_scales):
+    return [name for name in compatible_scales if interval in SCALES[name]]
+
+
+def tension_classification(interval, quality, compatible_scales):
+    """Separate collection coverage from declared-extension availability.
+
+    ``compatible_scales`` are the collections (from ``SCALES``, intervals
+    relative to the candidate root) already known to contain every pitch
+    class of the background/chord classes.  A note outside the core is
+    covered when at least one of those collections also contains its
+    interval; it is available as a tension only when the quality declares
+    that interval as an extension (``QUALITIES[quality][2]``).  The
+    returned status names exactly which of the two facts hold, so
+    coverage alone never reads as availability and a declared extension
+    outside every covering collection stays visible as such.  No scale
+    is elected.
+    """
+    covered_by = _covering_collections(interval, compatible_scales)
+    declared = interval in QUALITIES[quality][2]
+    if covered_by and declared:
+        status = 'covered_and_declared_available'
+    elif covered_by:
+        status = 'covered_not_declared_available'
+    elif declared:
+        status = 'declared_available_not_covered'
+    else:
+        status = 'neither_covered_nor_declared_available'
+    return {'relative_pc': interval,
+            'covered_by_collections': covered_by,
+            'collection_covered': bool(covered_by),
+            'declared_extension_available': declared,
+            'status': status}
+
+
+def chord_tension_classifications(candidate):
+    """Classify every present non-core interval of an existing candidate.
+
+    Pure addition over ``chord_candidates`` output: generation and
+    ``compatible_scales`` are untouched.  Existing fields keep their
+    meaning (``extension_intervals`` lists the present intervals beyond
+    the core, each of which is by construction a declared extension of
+    the quality, so their coverage status is what this adds);
+    ``non_core_tensions`` therefore also carries ``extension_intervals``
+    with an explicit per-interval record rather than a bare list.
+    """
+    return [dict(tension_classification(interval, candidate['quality'],
+                                        candidate['compatible_scales']),
+                 pitch_class=(candidate['root_pc']+interval)%12)
+            for interval in candidate['extension_intervals']]
+
+
 def chord_candidates(keys):
     """Retain each compatible shell, including omitted root/fifth hypotheses."""
     keys = list(keys)
@@ -71,12 +123,16 @@ def chord_candidates(keys):
             if not quality.endswith('_triad') and len(pcs)<3:
                 continue
             core = set(shell)|{0,fifth}
+            compatible = [name for name,scale in SCALES.items()
+                          if pcs<=set(transform(scale,1,root))]
+            present = sorted(rel-core)
             out.append({'root_pc':root,'quality':quality,'root_present':0 in rel,
                         'bass_is_root':min(keys)%12==root,'fifth_interval':fifth,
                         'missing_core_intervals':sorted(core-rel),
-                        'shell_intervals':list(shell),'extension_intervals':sorted(rel-core),
-                        'compatible_scales':[name for name,scale in SCALES.items()
-                                             if pcs<=set(transform(scale,1,root))]})
+                        'shell_intervals':list(shell),'extension_intervals':present,
+                        'compatible_scales':compatible,
+                        'non_core_tensions':[tension_classification(interval,quality,compatible)
+                                             for interval in present]})
     return out
 
 
