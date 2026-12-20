@@ -2,6 +2,7 @@
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from .jazz_voicings import QUALITIES, SCALES, chord_candidates, tension_classification
+from .contrapuntal_relations import grid_position
 
 MAX_NOTES = 4096
 MAX_PARTITION_WORK = 1000000
@@ -59,11 +60,11 @@ def _readings(keys):
     return out
 
 
-def _describe(reading, keys, melody):
+def _describe(reading, keys, melody, metric_grid=None):
     root = reading['root_pc']
     pcs = {k%12 for k in keys}
     roles = []
-    for n in melody:
+    for idx, n in enumerate(melody):
         pc = n['midi_key']%12
         rel = (pc-root)%12
         if rel in reading['core_intervals']:
@@ -78,7 +79,15 @@ def _describe(reading, keys, melody):
             # keeps its historical vocabulary for core/extension/outside.
             tension = tension_classification(rel, reading['quality'], reading['compatible_scales'])
             role = 'modeled_extension' if tension['declared_extension_available'] else 'outside_declared_chord_model'
-        roles.append({'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
+        # Encoded context for extension/tension targets (chantier 16):
+        # metric_position is the declared-grid position only; unknown stays
+        # explicit when the grid is absent.  next_in_source_line is the
+        # following note of the same source line (melody order), with its
+        # motion in semitones, tick gap from this note's release, and its
+        # membership to this reading's core.  Absence of a following note
+        # in the line/window stays explicit.  Neither field states a
+        # perceived accent nor a required resolution.
+        row = {'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
                       'release_tick':n['release_tick'],'relative_pc':rel,'role':role,'pitch_class_in_background':pc in pcs,
                       'bass_relation':('below_background' if n['midi_key']<min(keys) else
                                        'at_background_bass' if n['midi_key']==min(keys) else 'above_background'),
@@ -87,14 +96,48 @@ def _describe(reading, keys, melody):
                       'collection_covered':tension['collection_covered'] if tension else None,
                       'covered_by_collections':tension['covered_by_collections'] if tension else None,
                       'declared_extension_available':tension['declared_extension_available'] if tension else None,
-                      'tension_status':tension['status'] if tension else None})
+                      'tension_status':tension['status'] if tension else None,
+                      'encoded_metric_position':None,
+                      'encoded_metric_status':None,
+                      'next_in_source_line':None,
+                      'observed_context_status':None}
+        if tension is not None:
+            if metric_grid is not None:
+                ticks_per_quarter, signatures = metric_grid
+                row['encoded_metric_position'] = grid_position(n['onset_tick'], ticks_per_quarter, signatures)
+            row['encoded_metric_status'] = ('observed' if row['encoded_metric_position'] is not None
+                                            else 'unknown_no_declared_grid')
+            nxt = melody[idx+1] if idx+1 < len(melody) else None
+            if nxt is not None:
+                nxt_rel = (nxt['midi_key']-root)%12
+                row['next_in_source_line'] = {
+                    'note_id':nxt['id'],'key':nxt['midi_key'],'tick':nxt['onset_tick'],
+                    'release_tick':nxt['release_tick'],'relative_pc':nxt_rel,
+                    'move_semitones':nxt['midi_key']-n['midi_key'],
+                    'gap_ticks_from_release':nxt['onset_tick']-n['release_tick'],
+                    'onset_gap_ticks':nxt['onset_tick']-n['onset_tick'],
+                    'in_core':nxt_rel in reading['core_intervals'],
+                    'pitch_class_in_background':(nxt['midi_key']%12) in pcs}
+            prefix = '' if row['encoded_metric_position'] is not None else 'unknown_encoded_grid_'
+            if row['next_in_source_line'] is not None and row['next_in_source_line']['in_core']:
+                row['observed_context_status'] = prefix + 'next_in_core_observed'
+            elif row['next_in_source_line'] is None:
+                row['observed_context_status'] = prefix + 'no_following_note_in_window'
+            else:
+                row['observed_context_status'] = prefix + 'next_not_in_core_observed'
+        roles.append(row)
     scales = [{'name':name,'pitch_classes':sorted((root+s)%12 for s in SCALES[name]),'outside_note_ids':[r['note_id'] for r in roles if name not in r['compatible_scales_at_note']]}
               for name in reading['compatible_scales']]
     non_core = [r for r in roles if r['tension_classification'] is not None]
     tension_counts = dict(Counter(r['tension_status'] for r in non_core))
+    context_counts = dict(Counter(r['observed_context_status'] for r in non_core))
     return {'reading':reading,'notes':roles,'scale_comparison':scales,
             'scales_covering_all_target_notes':[r['name'] for r in scales if not r['outside_note_ids']],
             'non_core_tension_counts':tension_counts,
+            'observed_context_counts':context_counts,
+            'encoded_metric_unknown_note_ids':[r['note_id'] for r in non_core if r['encoded_metric_position'] is None],
+            'next_in_core_note_ids':[r['note_id'] for r in non_core if (r['observed_context_status'] or '').endswith('next_in_core_observed')],
+            'no_following_note_note_ids':[r['note_id'] for r in non_core if (r['observed_context_status'] or '').endswith('no_following_note_in_window')],
             'available_tensions':[r['note_id'] for r in non_core if r['declared_extension_available']],
             'covered_not_available_note_ids':[r['note_id'] for r in non_core
                                               if r['collection_covered'] and not r['declared_extension_available']]}
@@ -105,40 +148,52 @@ def melodic_harmony(features, lines):
              and n['release_tick']>n['onset_tick']]
     if len(notes)>MAX_NOTES or len(notes)*len(lines)>MAX_PARTITION_WORK:
         return {'status':'blocked_budget','eligible_notes':len(notes),'source_lines':len(lines),'relations':[]}
-    rows = []; counts = Counter()
+    rows = []; counts = Counter(); covered_note_ids = set()
     for line, melody in sorted(lines.items()):
         frames = list(stable_background(n for n in notes if _layer(n)!=line))
         starts = [f['span_ticks'][0] for f in frames]
-        groups = defaultdict(list)
+        # Each target note is compared slice by slice against every stable
+        # background frame it actually overlaps after a background-covered
+        # attack.  A slice is one emitted line: span = note gate x frame
+        # intersection, grouped by frame and intersection so every compared
+        # note shares that exact span.  A note without background at its
+        # attack is counted per note and produces no slice.
+        groups = {}
         for n in melody:
             counts['target_notes'] += 1
             i = bisect_right(starts,n['onset_tick'])-1
             if i<0 or n['onset_tick']>=frames[i]['span_ticks'][1]:
                 counts['no_background_at_attack'] += 1
                 continue
-            f=frames[i]
-            if n['release_tick']>f['span_ticks'][1]:
-                counts['background_changes_within_gate'] += 1
-                continue
-            if len({k%12 for k in f['keys']})<2:
-                counts['insufficient_background_classes'] += 1
-                continue
-            groups[i].append(n)
-        for i, group in groups.items():
+            j = i
+            while j < len(frames) and frames[j]['span_ticks'][0] < n['release_tick']:
+                lo = max(n['onset_tick'], frames[j]['span_ticks'][0])
+                hi = min(n['release_tick'], frames[j]['span_ticks'][1])
+                if lo < hi:
+                    if len({k%12 for k in frames[j]['keys']}) < 2:
+                        counts['insufficient_background_classes'] += 1
+                    else:
+                        groups.setdefault((j,lo,hi), []).append(n)
+                j += 1
+        for (i,lo,hi), group in groups.items():
             frame = frames[i]
             readings = _readings(frame['keys'])
             if not readings:
                 counts['no_declared_chord_reading'] += len(group)
                 continue
-            counts['covered_target_notes'] += len(group)
+            counts['covered_target_slices'] += len(group)
+            covered_note_ids.update(n['id'] for n in group)
             counts['stable_background_windows'] += 1
             counts['multiple_readings_windows'] += len(readings)>1
-            comparisons = [_describe(c,frame['keys'],group) for c in readings]
+            metric_grid = (features['ticks_per_quarter'], features.get('time_signature_events') or [])
+            comparisons = [_describe(c,frame['keys'],group,metric_grid) for c in readings]
             counts['reading_note_comparisons'] += len(readings)*len(group)
             counts['scale_hypotheses_without_full_coverage'] += sum(bool(s['outside_note_ids']) for c in comparisons for s in c['scale_comparison'])
-            rows.append({'line':line,'span_ticks':frame['span_ticks'], 'background':frame,
+            rows.append({'line':line,'span_ticks':[lo,hi], 'background_span_ticks':frame['span_ticks'],
+                         'background':frame,
                          'target_note_ids':[n['id'] for n in group], 'comparisons':comparisons})
-    fields=('target_notes','no_background_at_attack','background_changes_within_gate','insufficient_background_classes',
-            'no_declared_chord_reading','covered_target_notes','stable_background_windows','multiple_readings_windows',
-            'reading_note_comparisons','scale_hypotheses_without_full_coverage')
+    counts['covered_target_notes'] = len(covered_note_ids)
+    fields=('target_notes','no_background_at_attack','covered_target_slices','covered_target_notes',
+            'insufficient_background_classes','no_declared_chord_reading','stable_background_windows',
+            'multiple_readings_windows','reading_note_comparisons','scale_hypotheses_without_full_coverage')
     return {'status':'observed','counts':{k:counts[k] for k in fields},'relations':rows}
