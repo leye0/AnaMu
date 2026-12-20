@@ -29,6 +29,15 @@ Sous-modules :
 from __future__ import annotations
 
 from .bridge import HarmonyBridge, bridge, to_harmony_chord, to_roman
+from .four_voice import (
+    ExtraKey,
+    FourVoiceLayout,
+    RoleDoubling,
+    VoiceGap,
+    VoiceRole,
+    four_voice_layout,
+    member_for,
+)
 from .fundamental import (
     Fundamental,
     ambiguity,
@@ -87,6 +96,8 @@ __all__ = [
     "TRIADS",
     "TRIAD_FIGURES",
     "ArpeggioGroup",
+    "ExtraKey",
+    "FourVoiceLayout",
     "HarmonyBridge",
     "Attack",
     "Completeness",
@@ -95,7 +106,10 @@ __all__ = [
     "Lecture",
     "Quality",
     "QualitySpec",
+    "RoleDoubling",
     "Sonority",
+    "VoiceGap",
+    "VoiceRole",
     "ambiguity",
     "analyze_completeness",
     "base_quality",
@@ -105,6 +119,7 @@ __all__ = [
     "chord_pcs",
     "completeness_from_fundamental",
     "figure_for",
+    "four_voice_layout",
     "fundamental_candidates",
     "group_arpeggio",
     "inversion_candidates",
@@ -114,6 +129,7 @@ __all__ = [
     "lire",
     "lire_arpege",
     "lire_avec_alternatives",
+    "member_for",
     "rootless",
     "rootless_candidates",
     "shell_candidates",
