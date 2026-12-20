@@ -1,0 +1,57 @@
+{
+  "purpose": "R11 CLI intégrale : translation commune, sous-ensemble mobile face à basse fixe, horloge et retour",
+  "cases": [
+    {
+      "id": "kit",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-snare-kick-tous-instruments.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "basse-fixe",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OMPRD-386/microtiming-avec-basse-fixe.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "retour",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OMPRD-386/backbeat-deplacement-tension-retour.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    },
+    {
+      "id": "horloge",
+      "args": [
+        "analyse",
+        "docs/courses/berklee-online/OCMUS-105/meme-groove-tempo-variable.mid",
+        "--midi-profile",
+        "gm1"
+      ],
+      "report_fields": [
+        "summary.note_attacks",
+        "summary.observations"
+      ]
+    }
+  ]
+}

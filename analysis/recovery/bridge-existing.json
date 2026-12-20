@@ -1,0 +1,31 @@
+{
+  "source": "docs/courses/udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid",
+  "notes": 64,
+  "document_events": 64,
+  "persisted_events": 64,
+  "rejections": 0,
+  "conversion": {
+    "sens": "import",
+    "source": "meme-touche-fa-diese-sol-bemol.mid",
+    "entrees": 64,
+    "produits": 64,
+    "pertes": [
+      {
+        "champ": "tempos,time_signatures",
+        "raison": "metadonnees (tempo, mesure, systeme) non representables dans la couche evenements : TimeMap requis",
+        "cible": "document"
+      },
+      {
+        "champ": "voice",
+        "raison": "voix non inferee du canal MIDI (interdit par architecture.md)",
+        "cible": "evenement"
+      }
+    ],
+    "rejets": [],
+    "horloge": "score-qn",
+    "ticks_par_noire": 480,
+    "exact": true,
+    "pertes_declarees": true
+  },
+  "observations": 869
+}

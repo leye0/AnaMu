@@ -1,0 +1,24 @@
+name: AnaMu - R23 musical execution
+on:
+  push:
+    branches: ['agent/rythme-r23-closure']
+    paths: ['.github/workflows/r23-musical-execution.yml', 'analysis/validation/r23_native.py', 'analysis/anamu_analysis/arrival_relations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r23_native.py
+      - run: |
+          python -m anamu_analysis analyse docs/courses/berklee-online/OMPRD-386/fills-meme-arrivee-trois-versions.mid --midi-profile gm1 --out /tmp/r23
+          grep -m 4 'Continuations identiques sur' /tmp/r23/report.md
+          grep -m 4 'Arrivée candidate au tick' /tmp/r23/report.md || true
