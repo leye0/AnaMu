@@ -7,6 +7,16 @@ their spelling hypotheses and competing natural degrees are exposed
 without electing a spelling, a function or a tension resolution.
 Dominant-like coattacks outside the contract are reported explicitly as
 ``out_of_contract`` occurrences instead of being silently classified.
+Beyond the immediate next anchor, an admitted occurrence may also walk a
+bounded prolongation through intervening admitted dominant anchors: every
+onset gap stays within the horizon and every step reuses ``dominant_edge``
+(ordinary descending fifth or tritone substitute). The walk stops at the
+first inadmissible gap, the first non-dominant intermediate, a changed
+target with no such edge, or the first compatible arrival. A successful
+walk is reported separately from the immediate outcome as a deferred
+terminal arrival listing every edge; an interrupted walk fabricates no
+arrival and leaves the immediate outcome unchanged. Neither outcome is a
+modulation, established-center or functional verdict.
 """
 from collections import defaultdict, Counter
 from .harmonic_paths import harmonic_anchors, MAX_ANCHORS, dominant_edge
@@ -117,6 +127,68 @@ def _source_reading(anchor):
     return None
 
 
+def _prolongation_walk(start, start_row, anchors, roots, segments, gap, rows_by_anchor):
+    """Walk admitted dominants to the first compatible arrival, or interrupt.
+
+    Every step reuses ``dominant_edge``; every intermediate anchor must be
+    an admitted dominant (exact or altered). The immediate outcome of the
+    starting occurrence is never rewritten: a success is returned as a
+    separate deferred terminal arrival with every edge retained, and an
+    interruption returns no arrival at all.
+    """
+    edges = []
+    current = start
+    while True:
+        following = current + 1
+        if following >= len(anchors):
+            return None, {'reason': 'no_next_anchor_within_horizon',
+                          'at_anchor_index': current,
+                          'at_tick': anchors[current]['tick'],
+                          'completed_dominant_edges': len(edges)}
+        if segments[following] != segments[current] or anchors[following]['tick'] - anchors[current]['tick'] > gap:
+            return None, {'reason': 'gap_exceeds_horizon',
+                          'at_anchor_index': following,
+                          'at_tick': anchors[following]['tick'],
+                          'completed_dominant_edges': len(edges)}
+        edge = dominant_edge(anchors[current], anchors[following])
+        if edge is None:
+            return None, {'reason': 'target_changed_or_no_dominant_edge',
+                          'at_anchor_index': following,
+                          'at_tick': anchors[following]['tick'],
+                          'completed_dominant_edges': len(edges)}
+        current_row = rows_by_anchor.get(current)
+        if current_row is not None and current_row['outcome'] in ('target_arrival', 'tritone_substitute_arrival_candidate'):
+            edges.append(edge)
+            modes = (current_row['target_modes'] if current_row['outcome'] == 'target_arrival'
+                     else current_row['substitute_target_modes'])
+            deferred = {'status': 'deferred_terminal_arrival',
+                        'outcome': ('deferred_target_arrival' if current_row['outcome'] == 'target_arrival'
+                                    else 'deferred_tritone_substitute_arrival_candidate'),
+                        'source_tick': anchors[start]['tick'],
+                        'source_root_pc': start_row['root_pc'],
+                        'initial_target_pc': start_row['target_pc'],
+                        'immediate_outcome': start_row['outcome'],
+                        'terminal_source_tick': anchors[current]['tick'],
+                        'terminal_source_root_pc': roots[current],
+                        'terminal_target_pc': anchors[following]['root_pc'],
+                        'terminal_relation': edge['relation'],
+                        'arrival_tick': anchors[following]['tick'],
+                        'arrival_anchor': anchors[following],
+                        'arrival_modes': list(modes),
+                        'intermediate_ticks': [anchors[k]['tick'] for k in range(start + 1, following)],
+                        'intermediate_root_pcs': [roots[k] for k in range(start + 1, following)],
+                        'edge_count': len(edges),
+                        'edges': list(edges)}
+            return deferred, None
+        if roots[following] is None:
+            return None, {'reason': 'non_dominant_intermediate',
+                          'at_anchor_index': following,
+                          'at_tick': anchors[following]['tick'],
+                          'completed_dominant_edges': len(edges)}
+        edges.append(edge)
+        current = following
+
+
 def _line_relation(before, after, root):
     tendencies = tendency_motion(before.get('lines'), after.get('lines'), root)
     lines1, lines2 = before.get('lines'), after.get('lines')
@@ -155,7 +227,7 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
         source_kind=('exact' if reading['contract_status']=='admitted_exact'
                      else 'altered' if reading['contract_status']=='admitted_altered'
                      else 'out_of_contract')
-        row={'anchor':a,'root_pc':root,'target_pc':target,'segment':segments[i],
+        row={'anchor':a,'anchor_index':i,'root_pc':root,'target_pc':target,'segment':segments[i],
              'following_anchor':following,'target_modes':[], 'deceptive_modes':[],
              'uniform_line_shift_semitones':None,'next_is_dominant':False,'tendencies':None,
              'contract_status':reading['contract_status'],'source_kind':source_kind,
@@ -164,7 +236,9 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
              'competing_natural_degrees_present':reading['competing_natural_degrees_present'],
              'out_of_contract_reasons':reading['reasons'],
              'substitute_target_modes':[],'dominant_edge_to_following':None,
-             'root_motion_delta_semitones':None}
+             'root_motion_delta_semitones':None,
+             'deferred_outcome':None,'deferred_arrival':None,'prolongation_edges':[],
+             'prolongation_status':None,'prolongation_interruption':None}
         if reading.get('outside_extension_intervals'):
             row['outside_extension_intervals']=reading['outside_extension_intervals']
         if reading.get('candidate_roots') is not None:
@@ -213,6 +287,31 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
             else:
                 row['outcome']='other_observed_destination'
         rows.append(row)
+    rows_by_anchor = {row['anchor_index']: row for row in rows}
+    for row in rows:
+        if row['contract_status'] == 'out_of_contract':
+            row['prolongation_status'] = 'not_attempted_out_of_contract'
+            continue
+        if row['outcome'] in ('target_arrival', 'tritone_substitute_arrival_candidate'):
+            row['prolongation_status'] = 'immediate_arrival_no_deferred_prolongation'
+            continue
+        if row['outcome'] in ('no_next_anchor_within_horizon', 'confounded_next_anchor'):
+            row['prolongation_status'] = 'interrupted'
+            row['prolongation_interruption'] = {'reason': row['outcome'],
+                                                'at_anchor_index': row['anchor_index'],
+                                                'at_tick': row['anchor']['tick'],
+                                                'completed_dominant_edges': 0}
+            continue
+        deferred, interruption = _prolongation_walk(
+            row['anchor_index'], row, anchors, roots, segments, gap, rows_by_anchor)
+        if deferred is not None:
+            row['deferred_outcome'] = deferred['outcome']
+            row['deferred_arrival'] = deferred
+            row['prolongation_edges'] = deferred['edges']
+            row['prolongation_status'] = 'deferred_terminal_arrival'
+        else:
+            row['prolongation_status'] = 'interrupted'
+            row['prolongation_interruption'] = interruption
     # Only observed direct arrivals support a reference; segment breaks prevent
     # borrowing the preceding variant's center through a long silent boundary.
     direct=defaultdict(list)
@@ -258,4 +357,6 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
             'outcome_counts':dict(Counter(r['outcome'] for r in rows)),
             'altered_source_count':sum(1 for r in rows if r['source_kind']=='altered'),
             'out_of_contract_count':sum(1 for r in rows if r['contract_status']=='out_of_contract'),
+            'deferred_arrival_count':sum(1 for r in rows if r['deferred_arrival'] is not None),
+            'prolongation_interrupted_count':sum(1 for r in rows if r['prolongation_status']=='interrupted'),
             'occurrences':rows,'relations':contrasts}

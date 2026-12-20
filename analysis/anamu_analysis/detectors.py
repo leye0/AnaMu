@@ -1657,7 +1657,9 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'voice tendency and uniform translation need complete singleton partition correspondence',
         'deceptive, parallel and tritone-substitute shapes are competing contextual evidence, not cadence, nonfunctional, stylistic or tension-resolution verdicts',
         'altered sources expose every spelling hypothesis from ALTERATIONS and competing natural degrees (relative 2, 4, 7, 9) present in the collection; no spelling is elected and coexistence is not a decided replacement',
-        'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified']
+        'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified',
+        'deferred prolongation walks an admitted occurrence (exact or altered) through intervening admitted dominant anchors, every onset gap at most four quarters and every step a dominant_edge (ordinary descending fifth or tritone substitute); the walk stops at the first gap beyond the horizon, the first non-dominant intermediate, a changed target with no dominant edge, or the first compatible arrival, and a successful deferred terminal arrival exposes every edge separately from the unchanged immediate outcome',
+        'an interrupted prolongation walk fabricates no arrival and leaves the immediate outcome or observed status unchanged; no modulation, established centre or functional verdict is derived from a prolongation']
     result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
         {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
     for row in contrasts['occurrences']:
