@@ -1456,6 +1456,7 @@ def jazz_voicing_context(features):
     limits = ['coattack anchors with at least three distinct pitch classes; not complete chord segmentation',
               'bass-root candidates restricted to lowest newly attacked key; active and held keys separate',
               'four-quarter onset horizon; intervening smaller attack groups recorded but not interpreted',
+              'deferred_compatible_target_chord: immediate anchor not on the target root, every intervening coattack a dominant7 candidate, every onset gap within the horizon, scan stops at the first inadmissible gap, and the final dominant edge keeps the same target root and relation onto a compatible destination quality; prolongation_edges preserve each step',
               'guide pitch-class destinations are not actual voice resolutions; no key or cadence verdict',
               'rootless voicings, arpeggiated changes and other harmonic functions may be missed']
     result.append(finding('jazz_voicing_context','harmonic_path_scope',[],
@@ -1556,7 +1557,8 @@ def jazz_voicing_context(features):
     melodic = melodic_harmony(features, lines)
     melodic_limits = ['stable independent written key activity throughout the entire target note gate',
         'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
-        'at least three background pitch classes; root-at-bass chord candidates plus all four exact diminished readings',
+        'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
+        'collection coverage (collection_covered/covered_by_collections) and declared-extension availability (declared_extension_available/tension_status) are separate fields: scale membership is not availability, and a declared extension outside every covering collection remains visible as declared_available_not_covered; no scale is elected',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
         'full scale coverage concerns only the covered target notes, not the work or a tonal center']
     result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],

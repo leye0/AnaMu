@@ -5,7 +5,7 @@ Coattack candidates are not chord segmentation or harmonic-function verdicts.
 from collections import defaultdict
 from .jazz_voicings import chord_candidates
 
-PREPARATIONS = {'minor7', 'half_diminished7'}
+PREPARATIONS = {'minor7', 'half_diminished7', 'minor_triad', 'diminished_triad'}
 DESTINATIONS = {'major_triad', 'minor_triad', 'major7', 'minor7',
                 'major6', 'minor6', 'minor_major7'}
 MAX_ANCHORS = 4096
@@ -102,7 +102,29 @@ def harmonic_paths(features, max_gap_quarters=4):
         matched = edge is not None and edge['target_root_pc']==target and edge['relation']==role
         destination_roles = edge['target_chords'] if matched else []
         destination_dominants = edge['target_dominant_candidates'] if matched else []
-        paths.append({'kind':'associated_ii_path','target_pc':target,'dominant_relation':role,
+        # Deferred destination: when the immediate anchor does not already
+        # arrive on the target root, walk a bounded dominant prolongation
+        # (every intervening coattack a dominant7 candidate, every onset gap
+        # within the horizon) and stop at the first inadmissible gap, as in
+        # diminished_paths.later_fifth_arrivals. The final edge must keep the
+        # same target root and dominant relation and land on a compatible
+        # destination quality. Immediate arrivals keep their status unchanged.
+        deferred_edge = None
+        deferred_index = None
+        if not matched:
+            j = i + 2
+            while j + 1 < len(anchors):
+                if anchors[j]['tick'] - anchors[j-1]['tick'] > limit or not _roles(anchors[j], {'dominant7'}):
+                    break
+                candidate = edges[j]
+                if (anchors[j+1]['tick'] - anchors[j]['tick'] <= limit and candidate
+                        and candidate['target_root_pc'] == target and candidate['relation'] == role
+                        and candidate['target_chords']):
+                    deferred_edge = candidate
+                    deferred_index = j + 1
+                    break
+                j += 1
+        path = {'kind':'associated_ii_path','target_pc':target,'dominant_relation':role,
                       'preparation_chords':prep,'preparation_edge':_edge(a,v),
                       'destination_status':('compatible_target_chord' if destination_roles else
                                             'target_dominant_only' if destination_dominants else
@@ -112,7 +134,15 @@ def harmonic_paths(features, max_gap_quarters=4):
                       'destination_edge':edge if matched else None,
                       'incoming_preparation':({'edge':edges[i-1],'anchor':anchors[i-1]}
                           if i and edges[i-1] and edges[i-1]['target_chords'] else None),
-                      'anchors':[a,v]+([following] if following else [])})
+                      'anchors':[a,v]+([following] if following else [])}
+        if deferred_edge is not None:
+            path['destination_status'] = 'deferred_compatible_target_chord'
+            path['destination_chords'] = deferred_edge['target_chords']
+            path['destination_dominants'] = deferred_edge['target_dominant_candidates']
+            path['destination_edge'] = deferred_edge
+            path['anchors'] = anchors[i:deferred_index+1]
+            path['prolongation_edges'] = edges[i+1:deferred_index]
+        paths.append(path)
     # Maximal uninterrupted ordinary-fifth chain, not every suffix.
     i=0
     while i<len(edges):

@@ -64,7 +64,7 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
                     registered_intervals=v['registered_intervals'],moves_semitones=v['moves_semitones']))
     profiles={};contexts=[];reading_cache={};slice_count=0;skipped_pairs=0
     def role_readings(keys,n):
-        if len({k%12 for k in keys})<3:return []
+        if len({k%12 for k in keys})<2:return []
         key=tuple(keys)
         if key not in reading_cache:reading_cache[key]=_readings(keys)
         return [dict(root_pc=c['root_pc'],quality=c['quality'],relative_pc=d['relative_pc'],

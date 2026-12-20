@@ -13,8 +13,10 @@ Règles assumées (common-practice, Piston / Aldwell–Schachter) :
 - I–V est admis mais signalé comme non préparé par pré-dominante ;
 - V–vi est une cadence trompée, IV–I une cadence plagale, iv6–V (mineur)
   une demi-cadence phrygienne ;
-- ii–V–I littéral, substitutions (IV, N6) et suites indéterminées restent
-  distingués (architecture.md, amorçage J1).
+- ii–V–I littéral, substitutions prédominantes (IV, N6), dominante
+  substituée tritonique ii–subV7–I (racine à un triton de V, guides
+  partagés) et suites indéterminées restent distingués
+  (architecture.md, amorçage J1).
 """
 
 from __future__ import annotations
@@ -23,16 +25,19 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Iterable, Sequence
 
-from anamu.harmony.chords import Quality, RomanChord, base_quality, parse_roman
+from anamu.harmony.chords import Quality, RomanChord, base_quality, parse_roman, realize
 from anamu.harmony.functions import (
     HarmonyFunction,
     describes_dominant,
     function_of,
+    is_applied_dominant,
     is_augmented_sixth,
     is_cadential_64,
     is_neapolitan,
+    is_secondary_dominant_to,
 )
-from anamu.harmony.pitch import Key
+from anamu.harmony.guides import guide_tones, tritone_substitute
+from anamu.harmony.pitch import Key, pc
 
 
 class MotionKind(str, Enum):
@@ -62,6 +67,7 @@ class SequenceKind(str, Enum):
 
     LITERAL_II_V_I = "literal_ii_v_i"
     SUBSTITUTED = "substituted"
+    SUBSTITUTED_DOMINANT_TRITONE = "substituted_dominant_tritone"
     UNDETERMINED = "undetermined"
     NONE = "none"
 
@@ -69,11 +75,22 @@ class SequenceKind(str, Enum):
 #: notes explicatives portées par les analyses
 NOTE_UNPREPARED_V = "V non préparée par une pré-dominante"
 NOTE_SUBSTITUTION = "substitution de pré-dominante (pas un ii littéral)"
+NOTE_TRITONE_SUBSTITUTED_DOMINANT = (
+    "dominante substituée tritonique (subV7) : racine à un triton de V, "
+    "guides partagés avec V7 — distincte de la substitution prédominante"
+)
+NOTE_TRITONE_SUBSTITUTED_DOMINANT_UNCONFIRMED = (
+    "paire chromatique sans cible confirmée : substitution tritonique indéterminée"
+)
 NOTE_NEAPOLITAN_DOUBLING = "napolitaine : doublure habituelle de la tierce (3e basse)"
 NOTE_AUG6_RESOLUTION = "sixte augmentée : résolution caractéristique b6→5 et #4→5 (octave sur 5)"
 NOTE_CADENTIAL_64 = "accord d'attente : 6/4 cadentiel résolvant 6→5 et 4→3 sur V"
 NOTE_HALF_OPEN = "demi-cadence : suite ouverte sur V"
 NOTE_MELODY_TO_CHECK = "qualité de la cadence selon la voix supérieure : voir voices"
+NOTE_NESTED_MINOR = (
+    "préparation imbriquée mineure : V/ii déclaré vise le ii°/iiø du mineur ; "
+    "lecture littérale ii°/iiø–V–i conservée, conduite et présence de la sensible non jugées ici"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +136,39 @@ class Cadence:
 
 
 @dataclass(frozen=True, slots=True)
+class NestedPreparation:
+    """Préparation imbriquée : dominante secondaire déclarée `V/ii` → `ii` → …
+
+    Exposée uniquement lorsque la suite terminale est déjà classée
+    `ii–V–I` (littérale ou substituée) et que l'accord qui la précède
+    immédiatement est écrit `V/<cible>` visant ce `ii`. Aucune inférence :
+    sans marque secondaire dans le chiffrage, `nested_preparation` reste
+    `None` dans l'analyse.
+    """
+
+    applied: RomanChord
+    target_ii: RomanChord
+    applied_index: int
+    target_index: int
+    label: str
+    inner_sequence: SequenceKind
+    inner_sequence_label: str
+    notes: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "applied": self.applied.label(),
+            "target": self.target_ii.label(),
+            "applied_index": self.applied_index,
+            "target_index": self.target_index,
+            "label": self.label,
+            "inner_sequence": self.inner_sequence.value,
+            "inner_sequence_label": self.inner_sequence_label,
+            "notes": list(self.notes),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class ProgressionAnalysis:
     key: Key
     chords: tuple[RomanChord, ...]
@@ -127,6 +177,7 @@ class ProgressionAnalysis:
     sequence: SequenceKind
     sequence_label: str
     notes: tuple[str, ...]
+    nested_preparation: NestedPreparation | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -137,6 +188,9 @@ class ProgressionAnalysis:
             "sequence": self.sequence.value,
             "sequence_label": self.sequence_label,
             "notes": list(self.notes),
+            "nested_preparation": (
+                self.nested_preparation.to_dict() if self.nested_preparation is not None else None
+            ),
         }
 
 
@@ -307,40 +361,214 @@ def _as_roman(item: RomanChord | str, key: Key) -> RomanChord:
     return item if isinstance(item, RomanChord) else parse_roman(item, key)
 
 
-def _terminal_sequence(chords: Sequence[RomanChord]) -> tuple[SequenceKind, str, tuple[str, ...]]:
-    """Lecture de la fin de suite pré-dominante (ou 6/4 cadentiel) -> V -> tonique."""
-    if len(chords) < 3:
-        return SequenceKind.NONE, "", ()
-    a, b, c = chords[-3], chords[-2], chords[-1]
-    prepared_slot = function_of(a) is HarmonyFunction.PREDOMINANT or is_cadential_64(a)
-    if not (prepared_slot and describes_dominant(b) and _is_tonic(c)):
-        return SequenceKind.NONE, "", ()
+def _is_literal_ii(a: RomanChord) -> bool:
+    """`ii` littéral : triade ou septième diatonique de degré 2, hors napolitaine.
 
-    label = f"{a.label()}-{b.label()}-{c.label()}"
-    if (
+    En majeur : `ii` (mineure), `ii7` (mineure-septième) et leurs renversements.
+    En mineur : `ii°` (diminuée), `iiø7` (demi-diminuée) et leurs renversements.
+    La septième est admise (`ii7`, `iiø7`) ; un renversement à septième
+    (`ii6/5`, `iiø6/5`, ...) reste littéral mais est nommé dans la note de
+    suite (jamais silencieux).
+    """
+    return (
         a.degree == 2
         and a.alter == 0
         and not a.secondary
         and not is_neapolitan(a)
-        and not a.is_seventh
         and base_quality(a.quality) in (Quality.MIN, Quality.DIM)
-        and b.degree == 5
-        and not b.secondary
-        and c.degree == 1
-        and not c.secondary
-    ):
-        return SequenceKind.LITERAL_II_V_I, label, ("ii-V-I littéral",)
+    )
 
-    notes = [NOTE_SUBSTITUTION]
-    if is_cadential_64(a):
-        notes.append("préparation par accord d'attente (I6/4-V-I)")
-    elif is_neapolitan(a):
-        notes.append("préparation napolitaine (bII6-V-I)")
-    elif is_augmented_sixth(a):
-        notes.append(f"préparation par sixte augmentée ({a.label()}-V-I)")
-    elif a.degree == 4:
-        notes.append("préparation par IV (IV-V-I)")
-    return SequenceKind.SUBSTITUTED, label, tuple(notes)
+
+def _is_dom7_chord(roman: RomanChord) -> bool:
+    """Septième de dominante écrite, hors dominante secondaire déclarée."""
+    return roman.quality is Quality.DOM7 and not roman.secondary
+
+
+def _tritone_substituted_dominant(
+    a: RomanChord, b: RomanChord, c: RomanChord, key: Key | None
+) -> tuple[SequenceKind, str, tuple[str, ...]] | None:
+    """`ii – subV7 – I` : dominante substituée tritonique de la tonique `c`.
+
+    La cible `c` doit être la tonique confirmée du centre `key` (degré 1) :
+    sans centre ni cible, aucune substitution n'est retenue. La dominante
+    ordinaire de `c` est le `V7` dont la racine est une quinte au-dessus de
+    la tonique ; le candidat `b` doit être un DOM7 (hors secondaire) dont la
+    racine — réalisée dans `key` — est à un triton de cette racine ordinaire
+    et dont les classes de guides sont exactement celles de `V7`, au sens de
+    `anamu.harmony.guides.tritone_substitute`. En `C` : `Db7` (racine 1,
+    guides {5, 11}) est le substitut de `G7` (racine 7, mêmes guides).
+
+    Cette lecture est **distincte** de `SequenceKind.SUBSTITUTED`, qui reste
+    réservée aux pré-dominantes substituées (IV, N6, I6/4, sixtes augmentées)
+    devant une dominante ordinaire : ici le `ii` est littéral et c'est la
+    dominante qui est substituée.
+    """
+    if key is None:
+        return None
+    if not _is_literal_ii(a):
+        return None
+    if not _is_dom7_chord(b):
+        return None
+    if c.degree != 1 or c.secondary or not _is_tonic(c):
+        return None
+
+    target_root = realize(c, key).root
+    ordinary_root = pc(target_root + 7)
+    substitution = tritone_substitute(ordinary_root, Quality.DOM7)
+    if substitution is None:
+        return None
+    candidate_root = realize(b, key).root
+    if pc(candidate_root - ordinary_root) != 6:
+        return None
+    if candidate_root != substitution.substitute_root_pc:
+        return None
+    candidate_guides = guide_tones(candidate_root, Quality.DOM7)
+    if candidate_guides is None or not candidate_guides.is_tritone:
+        return None
+    if candidate_guides.pcs != substitution.shared_guide_pcs:
+        return None
+
+    shared = ", ".join(str(value) for value in sorted(substitution.shared_guide_pcs))
+    label = f"{a.label()}-{b.label()}-{c.label()}"
+    notes = (
+        NOTE_TRITONE_SUBSTITUTED_DOMINANT,
+        f"guides partagés avec V7 : {{{shared}}}",
+        f"ii-subV-I ({label}) : racine à un triton de V7 "
+        f"({ordinary_root} -> {candidate_root}), cible {c.label()}",
+    )
+    return SequenceKind.SUBSTITUTED_DOMINANT_TRITONE, label, notes
+
+
+def _unconfirmed_chromatic_pair(
+    chords: Sequence[RomanChord],
+) -> tuple[RomanChord, RomanChord] | None:
+    """Paire terminale chromatique sans tonique cible confirmée, sinon `None`.
+
+    Deux formes bornées : un `ii` littéral suivi d'un DOM7 chromatique en fin
+    de suite (aucune tonique ne suit), ou un DOM7 chromatique suivi d'un accord
+    qui n'est pas la tonique de degré 1. Une dominante ordinaire (`V7`
+    littérale) et un DOM7 résolu sur la tonique de degré 1 ne sont jamais
+    relevés ici : la paire seule ne suffit jamais à retenir `subV7`.
+    """
+    if len(chords) < 2:
+        return None
+    p, q = chords[-2], chords[-1]
+    if _is_literal_ii(p) and _is_dom7_chord(q) and not describes_dominant(q):
+        return p, q
+    if (
+        _is_dom7_chord(p)
+        and not describes_dominant(p)
+        and not (q.degree == 1 and not q.secondary and _is_tonic(q))
+    ):
+        return p, q
+    return None
+
+
+def _terminal_sequence(
+    chords: Sequence[RomanChord], key: Key | None = None
+) -> tuple[SequenceKind, str, tuple[str, ...]]:
+    """Lecture de la fin de suite pré-dominante (ou 6/4 cadentiel) -> V -> tonique.
+
+    Fenêtre terminale de trois accords conservée. Le `ii` littéral admet la
+    septième (`ii7` majeur, `iiø7` mineur) ; un renversement à septième
+    (`ii6/5`) garde la même lecture littérale mais l'explicite dans les notes.
+    Les substitutions prédominantes IV, N6, I6/4 et sixtes augmentées restent
+    `SUBSTITUTED` par le parcours historique, inchangé. À côté d'elles, un
+    `ii` littéral suivi d'un DOM7 à racine tritonique de la dominante
+    ordinaire de la tonique terminale confirmée est lu
+    `SUBSTITUTED_DOMINANT_TRITONE` (`ii-subV7-I`, guides partagés). Sans
+    centre confirmé (`key is None`) ou sans cible tonique confirmée, ce
+    motif n'est pas retenu : une paire chromatique terminale reste
+    `UNDETERMINED`, jamais une substitution fabriquée.
+    """
+    if len(chords) < 2:
+        return SequenceKind.NONE, "", ()
+
+    if len(chords) >= 3:
+        a, b, c = chords[-3], chords[-2], chords[-1]
+        prepared_slot = function_of(a) is HarmonyFunction.PREDOMINANT or is_cadential_64(a)
+        if prepared_slot and describes_dominant(b) and _is_tonic(c):
+            label = f"{a.label()}-{b.label()}-{c.label()}"
+            if (
+                _is_literal_ii(a)
+                and b.degree == 5
+                and not b.secondary
+                and c.degree == 1
+                and not c.secondary
+            ):
+                notes: list[str] = ["ii-V-I littéral"]
+                if a.is_seventh:
+                    notes.append(f"ii à septième littéral ({a.label()}-V-I)")
+                if a.inversion > 0:
+                    notes.append(
+                        f"ii renversé littéral ({a.label()}-V-I) : renversement explicite"
+                    )
+                return SequenceKind.LITERAL_II_V_I, label, tuple(notes)
+
+            notes = [NOTE_SUBSTITUTION]
+            if is_cadential_64(a):
+                notes.append("préparation par accord d'attente (I6/4-V-I)")
+            elif is_neapolitan(a):
+                notes.append("préparation napolitaine (bII6-V-I)")
+            elif is_augmented_sixth(a):
+                notes.append(f"préparation par sixte augmentée ({a.label()}-V-I)")
+            elif a.degree == 4:
+                notes.append("préparation par IV (IV-V-I)")
+            elif a.degree == 2 and a.alter == -1 and not is_neapolitan(a):
+                notes.append(f"préparation par bII non napolitain ({a.label()}-V-I)")
+            return SequenceKind.SUBSTITUTED, label, tuple(notes)
+
+        substituted = _tritone_substituted_dominant(a, b, c, key)
+        if substituted is not None:
+            return substituted
+
+    pair = _unconfirmed_chromatic_pair(chords)
+    if pair is not None:
+        p, q = pair
+        return (
+            SequenceKind.UNDETERMINED,
+            f"{p.label()}-{q.label()}",
+            (
+                NOTE_TRITONE_SUBSTITUTED_DOMINANT_UNCONFIRMED,
+                f"paire {p.label()}-{q.label()} sans tonique confirmée : "
+                "la racine chromatique ne suffit pas à retenir subV7",
+            ),
+        )
+    return SequenceKind.NONE, "", ()
+
+
+def _nested_preparation(
+    chords: Sequence[RomanChord], sequence: SequenceKind, sequence_label: str
+) -> NestedPreparation | None:
+    """`V/ii -> ii` immédiatement avant la séquence terminale `ii–V–I`.
+
+    Réutilise **telle quelle** la classification de `_terminal_sequence`
+    (littérale `ii7`/`iiø7`, substitutions prédominantes et dominante
+    substituée tritonique incluses) : aucune règle parallèle. L'accord
+    appliqué doit être écrit `V/ii` (ou `V7/ii`) dans le chiffrage ; un
+    `vii°/ii` ou un `V` ordinaire n'est jamais promu.
+    """
+    if sequence is SequenceKind.NONE or len(chords) < 4:
+        return None
+    ii_index = len(chords) - 3
+    applied_index = ii_index - 1
+    applied, ii = chords[applied_index], chords[ii_index]
+    if ii.degree != 2 or not is_applied_dominant(applied) or not is_secondary_dominant_to(applied, 2):
+        return None
+    label = f"{applied.label()}-{ii.label()}"
+    notes: list[str] = [
+        f"préparation imbriquée : {label} (dominante secondaire déclarée, non inférée)"
+    ]
+    return NestedPreparation(
+        applied=applied,
+        target_ii=ii,
+        applied_index=applied_index,
+        target_index=ii_index,
+        label=label,
+        inner_sequence=sequence,
+        inner_sequence_label=sequence_label,
+        notes=tuple(notes),
+    )
 
 
 def analyze(key: Key, items: Iterable[RomanChord | str]) -> ProgressionAnalysis:
@@ -355,7 +583,12 @@ def analyze(key: Key, items: Iterable[RomanChord | str]) -> ProgressionAnalysis:
     cadences = tuple(
         cadence for index in range(1, len(chords)) if (cadence := cadence_at(chords, index)) is not None
     )
-    sequence, sequence_label, notes = _terminal_sequence(chords)
+    sequence, sequence_label, notes = _terminal_sequence(chords, key)
+    nested = _nested_preparation(chords, sequence, sequence_label)
+    if nested is not None:
+        notes = notes + nested.notes
+        if key.mode == "minor":
+            notes = notes + (NOTE_NESTED_MINOR,)
 
     # signalement global : dominante(s) non préparée(s)
     unprepared = [m.label for m in motions if m.kind is MotionKind.TONIC_TO_DOMINANT]
@@ -370,6 +603,7 @@ def analyze(key: Key, items: Iterable[RomanChord | str]) -> ProgressionAnalysis:
         sequence=sequence,
         sequence_label=sequence_label,
         notes=notes,
+        nested_preparation=nested,
     )
 
 
@@ -481,11 +715,16 @@ __all__ = [
     "CadenceKind",
     "Motion",
     "MotionKind",
+    "NestedPreparation",
     "NOTE_AUG6_RESOLUTION",
     "NOTE_CADENTIAL_64",
+    "NOTE_HALF_OPEN",
     "NOTE_MELODY_TO_CHECK",
+    "NOTE_NESTED_MINOR",
     "NOTE_NEAPOLITAN_DOUBLING",
     "NOTE_SUBSTITUTION",
+    "NOTE_TRITONE_SUBSTITUTED_DOMINANT",
+    "NOTE_TRITONE_SUBSTITUTED_DOMINANT_UNCONFIRMED",
     "NOTE_UNPREPARED_V",
     "PredominantOption",
     "ProgressionAnalysis",
