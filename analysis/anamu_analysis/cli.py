@@ -158,6 +158,10 @@ def main(argv=None):
     voicing.add_argument("--midi-profile", choices=["gm1"], required=True)
     voicing.add_argument("--setup", type=Path, required=True)
     voicing.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-voicing")
+    jazz_grid = commands.add_parser("jazz-grid-study", help="Run the annotated-grid adapter and idiom kernel on one local simplified grid file; publish candidates and rejections, never download")
+    jazz_grid.add_argument("grid", type=Path, help="Local JSON file: one grid entry object or a list of entries {meter:{numerator,denominator},chords,measures,beats}")
+    jazz_grid.add_argument("--source-label", help="Declared source of the local grid file (required unless every entry declares an identical source)")
+    jazz_grid.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/jazz-grid-study")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
@@ -407,6 +411,80 @@ def main(argv=None):
             out = output_directory(args.out, args.repo)
             write_json(out / "report.json", report)
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+        elif args.command == "jazz-grid-study":
+            from .jazz_grid_io import (MAX_GRID_CHORDS, MAX_GRID_DOCUMENT_BYTES,
+                                       MAX_GRID_ENTRIES, declared_grid_source,
+                                       jazz_grid_entries, jht_grid)
+            from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms
+            from .knowledge import sha256
+            raw = args.grid.read_bytes()
+            if len(raw) > MAX_GRID_DOCUMENT_BYTES:
+                raise ValueError("jazz_grid_document_too_large: " + str(len(raw)) + " bytes")
+            try:
+                document = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise ValueError("invalid_json_grid " + args.grid.name + ": " + str(exc)) from exc
+            entries = jazz_grid_entries(document)
+            declared = declared_grid_source(entries, args.source_label)
+            entry_reports = []
+            rejected = []
+            aggregate = Counter()
+            declaration_count = 0
+            unsupported_count = 0
+            for index, entry in enumerate(entries):
+                title = entry.get("title") if isinstance(entry.get("title"), str) else None
+                try:
+                    score, symbols = jht_grid(entry)
+                except (KeyError, TypeError, ValueError) as exc:
+                    reason = {"index": index, "title": title, "reason": str(exc)}
+                    rejected.append(reason)
+                    entry_reports.append(dict(reason, status="rejected"))
+                    continue
+                rows = jazz_idiom_context(score, symbols, source="declared_annotated_grid")
+                summary = summarize_jazz_idioms(rows)
+                unsupported = [{"direction_index": s["direction_index"],
+                                "source_symbol": s["declaration"].get("source_symbol")}
+                               for s in symbols
+                               if s["declaration"]["status"] != "interpreted_declared_symbol"]
+                declaration_count += len(symbols)
+                unsupported_count += len(unsupported)
+                aggregate.update(summary["kind_counts"])
+                entry_reports.append({"index": index, "title": title, "status": "accepted",
+                                      "declaration_count": len(symbols),
+                                      "unsupported_symbols": unsupported,
+                                      "summary": summary, "candidates": rows})
+            if all(r["status"] != "accepted" for r in entry_reports):
+                raise ValueError("jazz_grid_rejected: " + "; ".join(
+                    "entry " + str(r["index"]) + ": " + r["reason"] for r in rejected))
+            accepted = sum(1 for r in entry_reports if r["status"] == "accepted")
+            report = {"schema_version": 1, "command": "jazz-grid-study",
+                      "source": {"declared": declared, "sha256": sha256(raw),
+                                 "file_name": args.grid.name},
+                      "format": ("local JSON document, one grid entry object or a list of "
+                                 "entries; each entry carries meter {numerator, denominator}, "
+                                 "chords, measures and beats (1-indexed denominator units) "
+                                 "in the simplified grammar decoded by jazz_grid_io.jht_grid"),
+                      "bounds": {"max_file_bytes": MAX_GRID_DOCUMENT_BYTES,
+                                 "max_entries": MAX_GRID_ENTRIES,
+                                 "max_chords_per_entry": MAX_GRID_CHORDS},
+                      "entry_count": len(entries), "accepted_count": accepted,
+                      "rejected_count": len(rejected),
+                      "declaration_count": declaration_count,
+                      "unsupported_symbol_count": unsupported_count,
+                      "aggregate_kind_counts": dict(aggregate),
+                      "rejected": rejected, "entries": entry_reports,
+                      "limits": ["local file only: no download and no third-party corpus embedded or redistributed",
+                                 "a structurally invalid document, an undeclared source or a fully rejected document stops with an explicit error",
+                                 "in a list, entries rejected by the adapter are published in rejected/entries with their jht_grid reason",
+                                 "unsupported symbols (e.g. a lone '^') interrupt idiom paths; they are never silently converted",
+                                 "candidates are conditional declared-symbol readings; no genre, chorus or function verdict"]}
+            out = output_directory(args.out, args.repo)
+            write_json(out / "report.json", report)
+            print(json.dumps({"declared_source": declared, "source_sha256": sha256(raw),
+                              "entries": len(entries), "accepted": accepted,
+                              "rejected": rejected, "declaration_count": declaration_count,
+                              "unsupported_symbol_count": unsupported_count,
+                              "kind_counts": dict(aggregate)}, ensure_ascii=False, indent=2))
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,
