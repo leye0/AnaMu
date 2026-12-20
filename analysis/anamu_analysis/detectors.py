@@ -16,6 +16,7 @@ from .predominant_relations import predominant_relations
 from .dominant_paths import directed_dominant_paths
 from .tonal_mode_relations import tonal_mode_relations, literal_third_relations
 from .functional_units import functional_units
+from .ush_segmentation import ush_candidate_partitions
 from .harmonic_syntax import harmonic_syntax
 from .contrapuntal_relations import grid_position, line_pairs, ornament_relations, two_line_rhythmic_relations
 from .vertical_consonance import consonance_context
@@ -1564,6 +1565,23 @@ def jazz_voicing_context(features, ornament_episodes=()):
         result.append(finding('jazz_voicing_context',row['kind'],concepts,row,
             row['span_ticks'],candidates=[row],limits=unit_limits))
     if paths['status'] == 'observed':
+        ush_report = ush_candidate_partitions(units, anchors=functional_anchors,
+            ppq=features['ticks_per_quarter'], max_partitions=8, max_search_nodes=50000)
+    else:
+        ush_report = ush_candidate_partitions(units,
+            anchor_count=units.get('anchor_count'), max_partitions=8, max_search_nodes=50000)
+    ush_limits = unit_limits + boundary_limits + list(ush_report.get('limits') or [])
+    result.append(finding('jazz_voicing_context','ush_candidate_partition_scope',[],
+        {k:v for k,v in ush_report.items() if k!='partitions'},
+        [0,features['end_tick']],limits=ush_limits))
+    for row in ush_report.get('partitions') or []:
+        span = row.get('span_ticks')
+        if not (isinstance(span, list) and len(span) == 2):
+            span = [0, features['end_tick']]
+        result.append(finding('jazz_voicing_context','ush_candidate_partition',
+            ['harmony.functional_unit_candidate'],row,span,
+            candidates=[row],limits=ush_limits))
+    if paths['status'] == 'observed':
         syntax = harmonic_syntax(functional_anchors, units, features['ticks_per_quarter'])
         syntax['anchor_basis'] = units['anchor_basis']
     else:
@@ -1578,7 +1596,9 @@ def jazz_voicing_context(features, ornament_episodes=()):
     result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],
         {k:v for k,v in syntax.items() if k!='relations'},[0,features['end_tick']],limits=syntax_limits))
     for row in syntax['relations']:
-        cid = 'harmony.multi_sonority_sequence' if row['kind']=='multi_sonority_sequence_candidate' else 'harmony.formula_variants'
+        cid = {'multi_sonority_sequence_candidate':'harmony.multi_sonority_sequence',
+               'interpolated_sequence_candidate':'harmony.interpolated_sequence'}.get(
+                   row['kind'],'harmony.formula_variants')
         result.append(finding('jazz_voicing_context',row['kind'],[cid],row,
             row['span_ticks'],candidates=[row],limits=syntax_limits))
     diminished = diminished_paths(features, paths)
