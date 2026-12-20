@@ -54,3 +54,110 @@ def describe_spans(profiles):
                                 "collection_labels": collection_labels(new["value"])})
         past[value].append(pattern)
     return axes, returns
+
+
+def _canonical_axis_value(axis, value):
+    if axis == "collection":
+        return tuple(sorted(value))
+    if axis == "attack_rhythm":
+        return tuple(value)
+    if axis == "attack_pattern":
+        return tuple((tick, tuple(sorted(keys))) for tick, keys in value)
+    return value
+
+
+def _plain_axis_value(axis, value):
+    if axis == "attack_pattern":
+        return [[tick, list(keys)] for tick, keys in value]
+    if isinstance(value, tuple):
+        return list(value)
+    return value
+
+
+def confront_development_plan(axes, returns, hypotheses=None, *, span_ticks=None):
+    """Test caller-declared analytic hypotheses against observed formal axes.
+
+    ``hypotheses`` is a caller intention to be tested, never a boundary and
+    never evidence about the piece: it may declare per-span axis expectations
+    (``{"axes": {"collection": [{"span_index": i, "value": [...]}, ...], ...}}``
+    over the ``collection``/``attack_pattern``/``attack_rhythm``/
+    ``lowest_initial_attack`` axes produced by :func:`describe_spans`) and
+    expected pattern returns (``pattern_return_span_indices`` to keep present,
+    ``forbidden_pattern_return_span_indices`` to keep absent). Each
+    contradiction yields one contextualized objection naming the axis or
+    return, the span index and ticks, the hypothesized value, the observed
+    value and the covering run or return relation. Absence of hypotheses
+    contradicts nothing. No form is asserted: ``asserted_form`` stays None,
+    because motif material alone does not prove a section or a return's
+    formal role.
+    """
+    if hypotheses is None:
+        hypotheses = {}
+    if not isinstance(hypotheses, dict):
+        return {"status": "contradiction",
+                "objections": [{"kind": "invalid_hypotheses", "source": "analytic_hypothesis",
+                                "message": f"hypotheses {hypotheses!r} are not a mapping",
+                                "axis": None, "span_index": None, "span_ticks": None,
+                                "expected_hypothesis": hypotheses, "observed": None}],
+                "asserted_form": None, "hypotheses_status": "tested_not_assumed"}
+    objections = []
+
+    def span_tick(index):
+        return list(span_ticks[index]) if span_ticks and 0 <= index < len(span_ticks) else None
+
+    def objection(kind, message, **context):
+        objections.append(dict(kind=kind, source="analytic_hypothesis", message=message, **context))
+
+    for axis, expectations in (hypotheses.get("axes") or {}).items():
+        if axis not in axes:
+            objection("unknown_axis_hypothesis",
+                      f"hypothesis axis {axis!r} is not an observed formal axis",
+                      axis=axis, expected_hypothesis=expectations, observed=None)
+            continue
+        for expectation in expectations or ():
+            if not isinstance(expectation, dict) or not isinstance(expectation.get("span_index"), int) \
+                    or "value" not in expectation:
+                objection("invalid_axis_hypothesis",
+                          f"malformed {axis} expectation {expectation!r}",
+                          axis=axis, span_index=None, span_ticks=None,
+                          expected_hypothesis=expectation, observed=None)
+                continue
+            index = expectation["span_index"]
+            run = next((r for r in axes[axis]
+                        if r["start_index"] <= index < r["end_index_exclusive"]), None)
+            if run is None:
+                objection("hypothesis_span_out_of_range",
+                          f"{axis} hypothesis targets span {index}, outside the observed spans",
+                          axis=axis, span_index=index, span_ticks=span_tick(index),
+                          expected_hypothesis=_plain_axis_value(
+                              axis, _canonical_axis_value(axis, expectation["value"])),
+                          observed=None)
+                continue
+            expected = _canonical_axis_value(axis, expectation["value"])
+            observed = _canonical_axis_value(axis, run["value"])
+            if observed != expected:
+                objection("axis_expectation_contradicted",
+                          f"{axis} at span {index} is {_plain_axis_value(axis, observed)}, "
+                          f"not the hypothesized {_plain_axis_value(axis, expected)}",
+                          axis=axis, span_index=index, span_ticks=span_tick(index),
+                          expected_hypothesis=_plain_axis_value(axis, expected),
+                          observed=_plain_axis_value(axis, observed),
+                          run={"start_index": run["start_index"],
+                               "end_index_exclusive": run["end_index_exclusive"]})
+    present = {r["pattern_return_index"] for r in returns}
+    for index in hypotheses.get("pattern_return_span_indices") or ():
+        if index not in present:
+            objection("pattern_return_absent",
+                      f"hypothesized pattern return at span {index} is absent from the formal observations",
+                      axis="pattern_return", span_index=index, span_ticks=span_tick(index),
+                      expected_hypothesis=index, observed=sorted(present))
+    for index in hypotheses.get("forbidden_pattern_return_span_indices") or ():
+        if index in present:
+            found = next(r for r in returns if r["pattern_return_index"] == index)
+            objection("pattern_return_present_forbidden",
+                      f"pattern return at span {index} occurs although the hypothesis forbids it there",
+                      axis="pattern_return", span_index=index, span_ticks=span_tick(index),
+                      expected_hypothesis=None, observed=found.get("relation"))
+    return {"status": "contradiction" if objections else "no_contradiction",
+            "objections": objections, "asserted_form": None,
+            "hypotheses_status": "tested_not_assumed"}
