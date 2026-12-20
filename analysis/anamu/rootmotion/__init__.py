@@ -27,6 +27,15 @@ de hauteur modulo 12 et éligibilité au calcul de chaîne sont exposés.
   touches insuffisantes = inconnu, arêtes +5 en classes exclues (jamais
   aussi rendues en quintes) ; ni fonction tonale ni arrivée de
   dominante ne sont déduites de cette géométrie.
+- `arrivals` : arrivées de dominante annotées arête par arête sur les
+  chaînes détectées des deux modules précédents
+  (`annotate_dominant_arrivals`) : source dom7 lue en position
+  fondamentale à la basse, fondamentale cible attendue à +5 modulo 12
+  et effectivement observée ; triade majeure seule sans qualité
+  concluante, cible différente jamais rendue comme arrivée, zéro
+  explicite par arête sans effacer les chaînes ; aucun verdict de
+  cadence, de centre tonal ou de modulation (`cadence_at` reste
+  l'autorité cadentielle).
 """
 
 from __future__ import annotations
@@ -73,7 +82,37 @@ from .parallel import (
     find_parallel_chains,
 )
 
+from .arrivals import (
+    ARRIVAL_NOTICE,
+    DESCENDING_FIFTH_CHAIN_KIND,
+    PARALLEL_CHAIN_KIND,
+    AnnotatedDescendingFifthChain,
+    AnnotatedParallelChain,
+    DominantArrivalAnalysis,
+    DominantArrivalEdge,
+    DominantArrivalSource,
+    DominantArrivalStatus,
+    analyze_dominant_arrivals,
+    annotate_chain,
+    annotate_descending_fifth_chain,
+    annotate_descending_fifth_chains,
+    annotate_dominant_arrivals,
+    annotate_parallel_chain,
+    annotate_parallel_chains,
+    detect_dominant_arrivals,
+    find_dominant_arrivals,
+)
+
 __all__ = [
+    "ARRIVAL_NOTICE",
+    "DESCENDING_FIFTH_CHAIN_KIND",
+    "PARALLEL_CHAIN_KIND",
+    "AnnotatedDescendingFifthChain",
+    "AnnotatedParallelChain",
+    "DominantArrivalAnalysis",
+    "DominantArrivalEdge",
+    "DominantArrivalSource",
+    "DominantArrivalStatus",
     "FUNCTION_MODULATION_NOTICE",
     "GEOMETRY_NOTICE",
     "NOTICE",
@@ -92,14 +131,23 @@ __all__ = [
     "RootMotionAnalysis",
     "RootMotionStep",
     "RuptureReason",
+    "analyze_dominant_arrivals",
     "analyze_extended_dominant_paths",
     "analyze_parallel",
     "analyze_root_motion",
+    "annotate_chain",
+    "annotate_descending_fifth_chain",
+    "annotate_descending_fifth_chains",
+    "annotate_dominant_arrivals",
+    "annotate_parallel_chain",
+    "annotate_parallel_chains",
     "classify_parallel_steps",
     "classify_root_motion",
     "detect_descending_fifth_chains",
+    "detect_dominant_arrivals",
     "detect_parallel_chains",
     "find_descending_fifth_chains",
+    "find_dominant_arrivals",
     "find_extended_dominant_paths",
     "find_parallel_chains",
     "lecture_rupture_reasons",
