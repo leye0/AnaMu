@@ -5931,6 +5931,65 @@
       ]
     },
     {
+      "id": "harmony.beaudet_catalogue_motifs",
+      "name": "Motifs numérotés du petit catalogue Beaudet encodés",
+      "definition": "Onze gabarits opérationnels nommés d'après les motifs 1, 2, 3, 6, 7, 8, 11, 12, 13 et 16 du petit catalogue de Luce Beaudet, encodés à côté des neuf gabarits génériques de harmony.formula_variants (inchangés et toujours catalogue_identity not_established). Chaque lecture Beaudet porte le numéro du motif, son pattern de degrés vérifié à la source (figure du catalogue et étiquette d'illustration) et ne quitte not_established que pour ce motif nommé sourcé. Les motifs dont le schéma exige une dominante secondaire (« V de », IVde, V9/3), un napolitain (N), une inversion (I6, IV6), un accord optionnel entre parenthèses ou un motif contrapuntique à deux portées (20a–20g) sont explicitement non encodés ; les combinaisons de melange.htm et les douze types de marche restent non encodés. Un motif encodé sans témoin dans un lot produit une abstention explicite (beaudet_motif_report, statut no_witness_in_batch), jamais une lecture fabriquée.",
+      "question": "Quelle lecture peut être rattachée nommément à un motif du catalogue Beaudet vérifié à la source, avec quel pattern de degrés et quelles positions restent non encodées ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "Formules et marches",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/raw-batches/2026-11-11-udem-beaudet-tonal-analysis-primary-model.md",
+          "heading": "11 axes d'analyse réels et leurs pages",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "https://bw.musique.umontreal.ca/nm/catalogue.htm",
+          "heading": "Présentation du petit catalogue du vocabulaire harmonique tonal (petitcatalogue.jpg) ; motifs 1, 2, 3, 6a/6b, 7, 8, 11, 12, 13, 16 lus motif par motif le 20 décembre 2026",
+          "role": "external_primary_source_verified_at_source"
+        },
+        {
+          "path": "https://bw.musique.umontreal.ca/nm/2categorie.htm",
+          "heading": "Définition de la formule (au moins trois fonctions, terminaison en V admise)",
+          "role": "external_primary_source_verified_at_source"
+        },
+        {
+          "path": "https://bw.musique.umontreal.ca/nm/instruction.htm",
+          "heading": "Mode d'emploi du petit catalogue (toutes les formules peuvent se terminer par V)",
+          "role": "external_primary_source_verified_at_source"
+        },
+        {
+          "path": "https://bw.musique.umontreal.ca/nm/illustration.htm",
+          "heading": "Illustrations du petit catalogue, étiquettes par motif (etiquette01.jpg IV V I ; etiquette02.jpg II V I ; etiquette03.jpg I IV II V I ; etiquette06.jpg VI V I ; etiquette07.jpg IV V I ; etiquette08.jpg III IV V I ; etiquette11.jpg VII V I ; etiquette12.jpg III IV V I ; etiquette13.jpg III II V I ; etiquette16.jpg II I V I)",
+          "role": "external_primary_source_verified_at_source"
+        }
+      ],
+      "limits": [
+        "Encodage à côté des neuf gabarits génériques, ni renommés ni remplacés ; les lectures génériques conservent catalogue_identity not_established sur le lot historique (45→63 lectures, 18→33 rapprochements rejoués).",
+        "Seuls les schémas traduisibles en degrés simples sans invention sont encodés ; un pattern ne dépasse pas six positions et n'est lu que sur une arrivée tonique réalisée (les figures du catalogue se terminent sur I).",
+        "Les divergences figure/étiquette sont consignées motif par motif dans BEAUDET_MOTIFS et dans analysis/examples/h34-catalogue-motifs-execution.md ; aucune variante n'est électée quand la source en donne deux.",
+        "Les combinaisons de motifs (melange.htm) et la classification des douze types de marche sont vérifiées à la source mais non encodées : pas de schéma de degrés pour les combinaisons, et les types de marche exigent une géométrie modèle/reproduction au-delà des candidates plurisonores existantes."
+      ],
+      "detectors": [
+        "jazz_voicing_context"
+      ],
+      "prerequisites": [
+        "harmony.formula_variants",
+        "harmony.functional_unit_candidate"
+      ],
+      "distinguish_from": [
+        "harmony.formula_variants",
+        "harmony.multi_sonority_sequence",
+        "harmony.modulation"
+      ]
+    },
+    {
       "id": "harmony.multi_sonority_sequence",
       "name": "Modèle et reproduction transposée de plusieurs sonorités",
       "definition": "Une marche harmonique candidate répète un modèle de plusieurs sonorités à un autre palier, à distinguer du parallélisme d'une seule sonorité et d'une simple chaîne de quintes. Les intervalles de déplacement, les collections relatives et la symétrie des dates d'attaque documentent plusieurs dimensions distinctes.",
