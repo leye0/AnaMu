@@ -21,6 +21,15 @@ sans fondamentale déclarée, toutes les lectures tierce/septième compatibles
 sont exposées (la coquille d'une septième de dominante donne les lectures V7
 et subV7 aux rôles permutés). Un guide seul ou l'absence de paire complète
 rend un statut insuffisant explicite ; aucune racine n'est jamais inventée.
+
+Confrontation — `confront_aug6_and_tritone_substitute` : pour une même
+collection énharmonique (Ger+6 en do majeur : Ab-C-Eb-F#), la lecture
+sixte augmentée pré-dominante (ouverture outward vers V) et la lecture
+dominante énharmonique avec son substitut tritonique (résolution inward
+vers la tonique locale de cette dominante, bII dans la tonalité de
+référence) sont exposées côte à côte, avec leurs destinations distinctes.
+Elles ne sont jamais étiquetées l'une par l'autre : une sixte augmentée
+reste hors des guides et ne produit aucun substitut tritonique.
 """
 
 from __future__ import annotations
@@ -29,6 +38,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
+from anamu.harmony.aug6 import (
+    AUG6_VARIANT_LABELS,
+    EnharmonicReading,
+    Motion as Aug6Motion,
+    aug6_pcs,
+    direct_resolution,
+    enharmonic_reading,
+    graphie,
+)
 from anamu.harmony.chords import AUG_SIXTHS, INTERVALS, SEVENTHS, Quality, is_seventh
 from anamu.harmony.pitch import LETTER_PC, LETTERS, Key, accidental, pc
 
@@ -41,6 +59,9 @@ __all__ = [
     "GuideResolution",
     "TritoneSubstitution",
     "EnumeratedGuideResolution",
+    "ConcurrentReadingKind",
+    "ConcurrentReading",
+    "Aug6DominantConfrontation",
     "SpelledGuideTone",
     "SpelledGuideTones",
     "SpellingStatus",
@@ -61,6 +82,8 @@ __all__ = [
     "enumerate_guide_resolutions",
     "guide_targets",
     "tritone_substitute",
+    "confront_aug6_and_tritone_substitute",
+    "confront_tritone_substitute_aug6",
 ]
 
 #: intervalles guide (tierce, septième) dans les accords à septième
@@ -1566,3 +1589,300 @@ def spell_guide_resolution(
         source=spelled_source,
         key=key,
     )
+
+
+# --------------------------------------------------------------------------- #
+# Confrontation : substitution tritonique contre sixte augmentée concurrente
+# --------------------------------------------------------------------------- #
+
+
+class ConcurrentReadingKind(str, Enum):
+    """Nature d'une lecture concurrente d'une même collection énharmonique."""
+
+    AUG6_PREDOMINANT = "aug6_predominant"
+    """Sixte augmentée pré-dominante : ouverture outward vers V."""
+    DOMINANT_ENHARMONIC = "dominant_enharmonic"
+    """Dominante à septième énharmonique : résolution inward vers sa tonique locale."""
+    TRITONE_SUBSTITUTE = "tritone_substitute_dominant"
+    """Substitut tritonique de la dominante énharmonique : inward vers la même tonique locale."""
+
+
+@dataclass(frozen=True, slots=True)
+class ConcurrentReading:
+    """Une lecture concurrente, avec sa destination propre sérialisée.
+
+    `destination_role` distingue les destinations dans la tonalité de
+    référence : dominante (5e degré) pour la sixte augmentée, tonique
+    locale de la dominante énharmonique (bII dans la tonalité de
+    référence) pour la dominante et son substitut. Le détail propre à
+    chaque lecture vit dans un seul champ optionnel à la fois :
+    `aug6_motions` (lecture +6), `guide_resolution` (lecture dominante),
+    `substitution` (lecture substitut).
+    """
+
+    kind: ConcurrentReadingKind
+    label: str
+    quality: Quality
+    root_pc: int
+    pitch_classes: tuple[int, ...]
+    spellings: tuple[str, ...]
+    destination_label: str
+    destination_role: str
+    destination_root_pc: int
+    destination_quality: Quality
+    motion: ResolutionMotion
+    notes: tuple[str, ...] = ()
+    aug6_motions: tuple[Aug6Motion, ...] = ()
+    guide_resolution: GuideResolution | None = None
+    substitution: TritoneSubstitution | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "root_pc", pc(self.root_pc))
+        object.__setattr__(self, "destination_root_pc", pc(self.destination_root_pc))
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "kind": self.kind.value,
+            "label": self.label,
+            "quality": self.quality.value,
+            "root_pc": self.root_pc,
+            "pitch_classes": list(self.pitch_classes),
+            "spellings": list(self.spellings),
+            "destination_label": self.destination_label,
+            "destination_role": self.destination_role,
+            "destination_root_pc": self.destination_root_pc,
+            "destination_quality": self.destination_quality.value,
+            "motion": self.motion.value,
+            "notes": list(self.notes),
+            "aug6_motions": [motion.to_dict() for motion in self.aug6_motions],
+            "guide_resolution": (
+                self.guide_resolution.to_dict() if self.guide_resolution is not None else None
+            ),
+            "substitution": (
+                self.substitution.to_dict() if self.substitution is not None else None
+            ),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Aug6DominantConfrontation:
+    """Lectures concurrentes d'une même collection énharmonique, jamais fusionnées.
+
+    `shared_pitch_classes` est la collection commune (pour Ger+6 complète,
+    celle de la dominante énharmonique ; pour It+6, celle de la dominante
+    incomplète sans quinte). `aug6_guide_tones` et
+    `aug6_tritone_substitute` sont calculés par `guide_tones` /
+    `tritone_substitute` sur la qualité de la sixte augmentée : ils valent
+    `None` — le refus est explicite, une sixte augmentée ne produit aucun
+    substitut tritonique et n'a pas de couple de guides.
+    """
+
+    key: Key
+    aug6_quality: Quality
+    shared_pitch_classes: tuple[int, ...]
+    shared_guide_pcs: tuple[int, ...]
+    readings: tuple[ConcurrentReading, ...]
+    aug6_guide_tones: GuideTones | None
+    aug6_tritone_substitute: TritoneSubstitution | None
+    enharmonic: EnharmonicReading
+
+    @property
+    def aug6_reading(self) -> ConcurrentReading:
+        return self.readings[0]
+
+    @property
+    def dominant_reading(self) -> ConcurrentReading:
+        return self.readings[1]
+
+    @property
+    def substitute_reading(self) -> ConcurrentReading:
+        return self.readings[2]
+
+    @property
+    def aug6_tritone_substitute_refused(self) -> bool:
+        return self.aug6_tritone_substitute is None
+
+    @property
+    def destinations_distinct(self) -> bool:
+        """Vrai si la destination +6 (dominante) diffère de celle du substitut (tonique locale)."""
+        return (
+            self.aug6_reading.destination_root_pc
+            != self.substitute_reading.destination_root_pc
+            and self.aug6_reading.destination_label
+            != self.substitute_reading.destination_label
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "key": self.key.to_dict(),
+            "aug6_quality": self.aug6_quality.value,
+            "aug6_label": AUG6_VARIANT_LABELS[self.aug6_quality],
+            "shared_pitch_classes": list(self.shared_pitch_classes),
+            "shared_guide_pcs": list(self.shared_guide_pcs),
+            "readings": [reading.to_dict() for reading in self.readings],
+            "aug6_guide_tones": (
+                self.aug6_guide_tones.to_dict() if self.aug6_guide_tones is not None else None
+            ),
+            "aug6_tritone_substitute": (
+                self.aug6_tritone_substitute.to_dict()
+                if self.aug6_tritone_substitute is not None
+                else None
+            ),
+            "aug6_tritone_substitute_refused": self.aug6_tritone_substitute_refused,
+            "destinations_distinct": self.destinations_distinct,
+            "enharmonic_reading": self.enharmonic.to_dict(),
+        }
+
+
+def _dominant_pcs(root_pc: int, *, complete: bool) -> tuple[int, ...]:
+    steps = INTERVALS[Quality.DOM7] if complete else (0, 4, 10)
+    return tuple(sorted({pc(root_pc + step) for step in steps}))
+
+
+def confront_aug6_and_tritone_substitute(
+    key: Key, quality: Quality = Quality.GER6
+) -> Aug6DominantConfrontation:
+    """Confronter, pour une même collection énharmonique, trois lectures distinctes.
+
+    Réutilise en lecture seule `anamu.harmony.aug6` (`graphie`,
+    `enharmonic_reading`, `direct_resolution`, `aug6_pcs`) : aucune
+    écriture dans ce module, aucune fusion des lectures.
+
+    1. **Sixte augmentée pré-dominante** (Ger+6 par défaut) : ouverture
+       outward de la sixte augmentée vers V, la dominante de la tonalité
+       de référence (degré 5). Aucun couple de guides ni substitut
+       tritonique n'en est tiré (`guide_tones` / `tritone_substitute`
+       rendent `None` sur la qualité +6, refus conservé tel quel).
+    2. **Dominante énharmonique** : la même collection respellée en
+       septième de dominante sur le degré 6 (Ab7 pour Ger+6 en do majeur,
+       F7 en la mineur). Ses guides (tierce/septième) se résolvent inward
+       vers la tonique locale de cette dominante — bII dans la tonalité
+       de référence (Db en do, Bb en la mineur), jamais vers V.
+    3. **Substitut tritonique de cette dominante** (D7 pour Ab7, B7 pour
+       F7) : mêmes guides permutés, résolution inward vers la même
+       tonique locale, basse descendant d'un demi-ton (rôles échangés :
+       la septième du substitut monte à la fondamentale cible, sa tierce
+       descend à la tierce de la cible).
+
+    Seules Ger+6 (dominante complète) et It+6 (dominante incomplète sans
+    quinte) ont un équivalent en septième de dominante ordinaire : Fr+6,
+    dont la lecture enharmonique est une dominante à quinte bémol déjà
+    dirigée vers V, est refusée explicitement plutôt que déguisée.
+    """
+    if quality is Quality.FRA6:
+        raise ValueError(
+            "Fr+6 exclue de la confrontation : sa lecture enharmonique est une "
+            "dominante à quinte bémol dirigée vers V, pas une dominante "
+            "ordinaire résoluble inward vers une tonique locale"
+        )
+    if quality not in (Quality.GER6, Quality.ITA6):
+        raise ValueError(f"variante de sixte augmentée attendue (Ger+6/It+6): {quality!r}")
+
+    # Lecture seule du module aug6 : graphie +6, lecture enharmonique, conduite directe.
+    written = graphie(key, quality)
+    enharmonic = enharmonic_reading(key, quality)
+    direct_motions, _fifth_risk, risk_note = direct_resolution(key, quality)
+    shared_pcs = aug6_pcs(key, quality)
+
+    # Racine de l'équivalent dominant : le tonique de la lecture enharmonique
+    # (rôle "sixth" pour Ger+6/It+6), jamais déduit des tons +6 eux-mêmes.
+    root_tone = next(tone for tone in enharmonic.tones if tone.role == enharmonic.root_role)
+    dominant_root = root_tone.pitch_class
+    complete = quality is Quality.GER6
+
+    dominant_guides = guide_tones(dominant_root, Quality.DOM7)
+    assert dominant_guides is not None  # DOM7 a toujours ses guides
+    assert dominant_guides.pcs <= shared_pcs  # tierce et septième présentes dans la collection
+    dominant_resolution = resolve_guides(
+        dominant_guides,
+        pc(dominant_root - 7),
+        Quality.MAJ,
+    )
+    substitution = tritone_substitute(dominant_root, Quality.DOM7)
+    assert substitution is not None  # la dominante énharmonique a un substitut
+    assert dominant_resolution.target_root_pc == substitution.target_root_pc
+
+    tonic_role = (
+        "tonic of the enharmonic dominant (local tonic; "
+        f"{enharmonic.target_label} in the reference key)"
+    )
+    aug6_destination_root = key.degree_pc(5)
+
+    readings = (
+        ConcurrentReading(
+            kind=ConcurrentReadingKind.AUG6_PREDOMINANT,
+            label=written.label,
+            quality=quality,
+            root_pc=dominant_root,
+            pitch_classes=tuple(sorted(shared_pcs)),
+            spellings=written.spellings,
+            destination_label="V",
+            destination_role="dominant (degree 5 of the reference key)",
+            destination_root_pc=aug6_destination_root,
+            destination_quality=Quality.MAJ,
+            motion=ResolutionMotion.OUTWARD,
+            notes=(
+                "ouverture outward de la sixte augmentée (b6/6 -> 5, #4 -> 5) vers la dominante",
+                risk_note,
+                "lecture pré-dominante +6 : jamais étiquetée dominante ni substitut tritonique",
+            ),
+            aug6_motions=direct_motions,
+        ),
+        ConcurrentReading(
+            kind=ConcurrentReadingKind.DOMINANT_ENHARMONIC,
+            label=enharmonic.label,
+            quality=Quality.DOM7,
+            root_pc=dominant_root,
+            pitch_classes=_dominant_pcs(dominant_root, complete=complete),
+            spellings=enharmonic.spellings,
+            destination_label=enharmonic.target_label,
+            destination_role=tonic_role,
+            destination_root_pc=dominant_resolution.target_root_pc,
+            destination_quality=Quality.MAJ,
+            motion=dominant_resolution.motion,
+            notes=(
+                "lecture dominante énharmonique des mêmes classes de hauteur, tierce/septième en guides",
+                *enharmonic.respelled,
+                "résolution inward des guides vers la tonique locale de la dominante ; "
+                "jamais étiquetée sixte augmentée ni pré-dominante",
+            ),
+            guide_resolution=dominant_resolution,
+        ),
+        ConcurrentReading(
+            kind=ConcurrentReadingKind.TRITONE_SUBSTITUTE,
+            label="subV7",
+            quality=Quality.DOM7,
+            root_pc=substitution.substitute_root_pc,
+            pitch_classes=_dominant_pcs(substitution.substitute_root_pc, complete=complete),
+            spellings=(),
+            destination_label=enharmonic.target_label,
+            destination_role=tonic_role,
+            destination_root_pc=substitution.target_root_pc,
+            destination_quality=Quality.MAJ,
+            motion=ResolutionMotion.INWARD,
+            notes=(
+                "substitut tritonique de la dominante énharmonique : guides permutés "
+                "(septième du substitut -> fondamentale de la cible, tierce -> tierce de la cible)",
+                "basse du substitut descendante d'un demi-ton vers la tonique locale ; "
+                "graphie non tranchée ici",
+            ),
+            substitution=substitution,
+        ),
+    )
+
+    return Aug6DominantConfrontation(
+        key=key,
+        aug6_quality=quality,
+        shared_pitch_classes=tuple(sorted(shared_pcs)),
+        shared_guide_pcs=tuple(sorted(dominant_guides.pcs)),
+        readings=readings,
+        # Refus explicite conservé : la qualité +6 reste hors des guides et
+        # ne produit aucun substitut tritonique (calculés, pas codés en dur).
+        aug6_guide_tones=guide_tones(dominant_root, quality),
+        aug6_tritone_substitute=tritone_substitute(dominant_root, quality),
+        enharmonic=enharmonic,
+    )
+
+
+#: Alias de `confront_aug6_and_tritone_substitute` (ordre des termes du chantier 13).
+confront_tritone_substitute_aug6 = confront_aug6_and_tritone_substitute
