@@ -87,6 +87,16 @@ CHOPIN_REV='e9aae6e57c3aca110d3e5f4eaeae6d4a307821ad'
 CHOPIN=[
     ('chopin-etude-op10-4','scores_xml/Chopin_Etude_op_10_4.musicxml','36d936c14139130839cad17dffa68fd7942e16e8'),
 ]
+# Pinned validity refusals named explicitly in the report. The native
+# error stays in 'reason'; a code is attached only when that preserved
+# error matches the refusal it names. Classification never repairs a
+# channel, program or tag, and never accepts the source as read.
+PINNED_VALIDITY_REASON_CODES={
+    'sweet-georgia-brown':'invalid_midi_declaration',
+    'i-got-rhythm':'invalid_midi_declaration',
+    'after-youve-gone':'malformed_musicxml',
+    'misbehavin':'malformed_musicxml',
+}
 from urllib.parse import quote
 def load(path,blob,repo,revision):
     url=f'https://raw.githubusercontent.com/{repo}/{revision}/{quote(path)}'
@@ -94,9 +104,13 @@ def load(path,blob,repo,revision):
     if len(raw)>3_000_000:raise ValueError('archive exceeds budget')
     if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=blob:
         raise ValueError('source blob mismatch')
+    archive_sha256=hashlib.sha256(raw).hexdigest()
     if not path.endswith('.mxl'):return raw,url
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        manifest=ET.fromstring(z.read('META-INF/container.xml'))
+        try:
+            manifest=ET.fromstring(z.read('META-INF/container.xml'))
+        except ET.ParseError as e:
+            e.source_archive_sha256=archive_sha256;e.source_url=url;raise
         name=manifest.find('.//rootfile').get('full-path')
         if z.getinfo(name).file_size>12_000_000:raise ValueError('score exceeds budget')
         xml=z.read(name)
@@ -251,6 +265,19 @@ def main():
                 row['status']='executed'
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))
+            validity_code=PINNED_VALIDITY_REASON_CODES.get(label)
+            if validity_code=='invalid_midi_declaration' and 'Invalid MusicXML MIDI declaration' not in str(e):
+                validity_code=None
+            if validity_code=='malformed_musicxml' and not isinstance(e,ET.ParseError):
+                validity_code=None
+            if validity_code:
+                row['reason_code']=validity_code
+                row.setdefault('source_url',getattr(e,'source_url',
+                    f'https://raw.githubusercontent.com/{repo}/{revision}/{quote(path)}'))
+                if getattr(e,'source_archive_sha256',None):
+                    row['source_archive_sha256']=e.source_archive_sha256
+                for key in ('raw_symbol_count','symbols','written_attacks'):
+                    row.pop(key,None)
             # Explicit zero per source, without claiming an established
             # absence: no witness could be read from an abstained source.
             for key in ('flat_fifth_written','sharp_eleventh_written'):
@@ -293,7 +320,8 @@ def main():
     # declaration alone; unsupported symbols stay literal with reasons.
     executed=[r for r in results if r['status']=='executed']
     attestation={'pinned_sources':[{'id':r['id'],'status':r['status'],'source_blob':r['source_blob'],
-        'source_revision':r['source_revision'],'source_path':r['source_path'],'source_repository':r['source_repository']}
+        'source_revision':r['source_revision'],'source_path':r['source_path'],'source_repository':r['source_repository'],
+        **({'reason_code':r['reason_code']} if r.get('reason_code') else {})}
         for r in results],
       'pinned_source_count':len(results),'executed_source_count':len(executed),
       'abstained_source_ids':[r['id'] for r in results if r['status']!='executed'],
