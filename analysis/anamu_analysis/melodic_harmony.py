@@ -41,9 +41,20 @@ def _readings(keys):
         # declared extension) follow the usual root-at-bass rule.
         exact_dim7 = (c['quality'] == 'dim7' and c['root_present']
                       and not c['missing_core_intervals'] and not c['extension_intervals'])
+        # Rootless guide shells (third+seventh, optionally an extension) are
+        # admitted as concurrent hypotheses: the absent root stays explicit
+        # (root_present=False, bass_is_root=False) and no fundamental or
+        # bass is fabricated. With the root present, only the bass-root
+        # rule admits a reading (plus the exact dim7 exception above).
+        rootless_shell = (not c['root_present']
+                          and set(c['missing_core_intervals']) <= {0, c['fifth_interval']})
         if exact_dim7 or (c['bass_is_root'] and c['root_present']
                           and set(c['missing_core_intervals']) <= {c['fifth_interval']}):
             out.append(dict(c, core_intervals=sorted(set(shell)|{0,fifth}),
+                            possible_extension_intervals=list(extensions)))
+        elif rootless_shell:
+            core = sorted(set(shell)|{fifth})
+            out.append(dict(c, bass_is_root=False, core_intervals=core,
                             possible_extension_intervals=list(extensions)))
     return out
 
@@ -92,7 +103,7 @@ def melodic_harmony(features, lines):
             if n['release_tick']>f['span_ticks'][1]:
                 counts['background_changes_within_gate'] += 1
                 continue
-            if len({k%12 for k in f['keys']})<3:
+            if len({k%12 for k in f['keys']})<2:
                 counts['insufficient_background_classes'] += 1
                 continue
             groups[i].append(n)

@@ -57,18 +57,26 @@ def voicing_geometry(keys):
 
 
 def chord_candidates(keys):
-    """Retain each compatible shell, including omitted root/fifth hypotheses."""
+    """Retain each compatible shell, including omitted root/fifth hypotheses.
+
+    A complete two-class guide shell (e.g. dominant7 tierce+septième) is
+    admitted as a rootless candidate; a single pitch class never yields a
+    candidate. Non-triad shells therefore require at least two distinct
+    pitch classes, triads keep their root-in-shell requirement.
+    """
     keys = list(keys)
     if not keys:
         return []
     pcs = set(pitch_classes(keys))
+    if len(pcs)<2:
+        return []
     out = []
     for root in range(12):
         rel = {(p-root)%12 for p in pcs}
         for quality,(shell,fifth,extensions) in QUALITIES.items():
             if not set(shell)<=rel<=set(shell)|{0,fifth}|set(extensions):
                 continue
-            if not quality.endswith('_triad') and len(pcs)<3:
+            if not quality.endswith('_triad') and len(pcs)<2:
                 continue
             core = set(shell)|{0,fifth}
             out.append({'root_pc':root,'quality':quality,'root_present':0 in rel,
