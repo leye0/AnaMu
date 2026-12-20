@@ -17,7 +17,8 @@ from collections import Counter
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
 from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, compare_blues_windows
-from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
+from anamu_analysis.written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
+from anamu_analysis.harmonic_hierarchy import hierarchy_context, summarize_hierarchies
 from anamu_analysis.detectors import score_notation_context
 
 REV='40e95ae567fe8b8e35317447dc74d5cdbb2fb83d'
@@ -32,6 +33,11 @@ SOURCES=[
     ('schumann-dichterliebe2','schumann_robert/dichterliebe_no2.xml','be413e86e8d6cacf1ffd3e2e077839fb1480b385'),
     ('joplin-maple-leaf','joplin/maple_leaf_rag.mxl','4318d052903e1144c678c77e7f5e05bd0578ffb2'),
     ('beach-prayer','beach/prayer_of_a_tired_child.musicxml','e603f3b3d3321281c47c069e0f6ec5657e802b97'),
+    # Polyphonic demonstration file with declared symbols in P1 and
+    # chorded notes in P2: the scoped confrontation must NOT borrow
+    # P2 notes into P1 declared tranches.  It is a scope counter-case,
+    # never a witness of a simultaneous shell in the declared part.
+    ('chord-realization-exercise','demos/chord_realization_exercise.mxl','b86db450e217b00b7d582970ff9d979abd2d3537'),
 ]
 EWLD_REV='ec03cbd809ca5296ee708591b970d0423dcbe31c'
 EWLD=[
@@ -113,6 +119,28 @@ def main():
                 row['jazz_idioms']=summarize_jazz_idioms(jazz_idiom_context(report['score'],symbols))
                 # Preserve written phase and turnaround alternatives in the existing musical run.
                 row['written_harmony']=summarize_written_harmony(written)
+                # Declared-shell confrontation: same-part/staff written
+                # slices only; insufficient melodic tranches are cited
+                # as insufficient, never as certified rootless shells.
+                idiom_rows=jazz_idiom_context(report['score'],symbols)
+                hierarchy_rows=hierarchy_context(report['score'],symbols)
+                shell_rows=confront_declared_shells(
+                    symbols,{n['id']:n for n in report['score']['notes']},
+                    idiom_rows=idiom_rows,hierarchy_rows=hierarchy_rows)
+                shell_summary=summarize_declared_shell_confrontation(shell_rows)
+                row['declared_shell_confrontation']={
+                    k:shell_summary[k] for k in (
+                        'tranche_count','simultaneous_written_guide_tranche_count',
+                        'insufficient_guide_tranche_count',
+                        'insufficient_tranches_are_certified_rootless_shells',
+                        'hypothesis_guide_status_counts',
+                        'hypothesis_tranches_with_contradiction',
+                        'hypothesis_tranches_fully_compatible',
+                        'idiom_link_count','hierarchy_link_count',
+                        'readings_with_idiom_link','readings_with_hierarchy_link',
+                        'all_root_sounding_false',
+                        'all_harmonic_function_not_established','midi_spelling_inferred')}
+                row['declared_shell_examples']=shell_summary['examples']
                 ds=[]
                 for d in written['dominant_readings']:
                     if d['written_core_status']!='compatible_written_core':continue
@@ -133,7 +161,7 @@ def main():
                     row['declared_resolutions']=[f['observed'] for f in findings if f['kind']=='declared_resolution_evidence']
                     row['phrase_hierarchy_links']=[link for f in findings if f['kind']=='declared_harmonic_hierarchy' for h in f['candidate_interpretations'] for link in h.get('phrase_comparison',{}).get('arrival_links',[])][:5]
                     row['integrated_kinds']=[f['kind'] for f in findings if f['kind'] in
-                      ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms','declared_harmonic_hierarchy','declared_resolution_evidence')]
+                      ('declared_harmony_symbols','written_harmonic_evidence','declared_jazz_idioms','declared_harmonic_hierarchy','declared_resolution_evidence','declared_rootless_shell_confrontation')]
                 row['status']='executed'
         except Exception as e:
             row.update(status='abstained',reason=type(e).__name__+': '+str(e))

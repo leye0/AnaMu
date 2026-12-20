@@ -80,6 +80,235 @@ def rootless_dominant_spellings(pitches, candidate):
     return rows
 
 
+def confront_declared_shells(symbols, lookup, idiom_rows=(), hierarchy_rows=()):
+    """Join declared dominant shells to written root-spelling hypotheses.
+
+    Every hypothesis is recomputed on the *declared slice itself*:
+    the written pitches of the notes the declared symbol actually
+    covers (same part, and same staff when the declaration names
+    one), in the written axis of that declaration.  The independent
+    chromatic candidate is likewise recomputed on that slice, so a
+    global frame (all parts together, concert axis) is never
+    recycled as evidence for a scoped written slice.  Hypotheses use
+    the existing ``rootless_dominant_spellings`` operator unchanged.
+
+    A tranche is admitted as ``simultaneous_written_guides`` only
+    when the declared shell status says so (two written guide notes
+    sounding together in the declared part/staff) *and* the slice
+    candidate at the declared root class is an independent
+    ``dominant7`` candidate without a sounding root.  Compatible,
+    contradicted, unknown and unresolved hypotheses are all kept.
+    A tranche whose guides are merely chromatic or insufficient is
+    cited as insufficient, never as a certified rootless shell.
+    Nothing here writes a root note, a MIDI spelling or a harmonic
+    function into the score: ``root_sounding`` stays False and
+    ``harmonic_function`` stays ``not_established`` on every row.
+    Idiom and hierarchy rows are linked by exact declared symbol /
+    span overlap only, as witnesses, never as proof of function.
+    """
+    def overlap(a, b):
+        return a[0] < b[1] and b[0] < a[1]
+
+    # Hierarchy nodes: collect spans covering each declared symbol.
+    def hierarchy_nodes(rows):
+        found = []
+
+        def walk(node, policy):
+            if not node.get('children'):
+                return
+            found.append({'span_ticks': node.get('span_ticks'),
+                          'relation': node.get('relation'),
+                          'head_direction_indices': node.get('head_direction_indices'),
+                          'dependent_direction_indices': node.get('dependent_direction_indices'),
+                          'policy': policy})
+            for child in node.get('children') or []:
+                walk(child, policy)
+
+        for row in rows or []:
+            for alt in row.get('alternatives') or []:
+                walk(alt.get('tree') or {}, 'harmonic_only')
+            for alt in (row.get('metric_policy') or {}).get('alternatives') or []:
+                walk(alt.get('tree') or {}, 'declared_metric')
+        return found
+
+    hier_nodes = hierarchy_nodes(hierarchy_rows)
+
+    # Idiom witnesses: rows whose positions name this direction index,
+    # or whose span covers the declared symbol span.
+    def idiom_links(sym):
+        idx = sym.get('direction_index')
+        span = sym.get('span_ticks')
+        links = []
+        for row in idiom_rows or []:
+            kind = row.get('kind')
+            named = False
+            for pos in row.get('positions') or []:
+                if idx in (pos.get('direction_indices') or []):
+                    named = True
+                    break
+            if not named:
+                for ctx in row.get('dominant_quality_contexts') or []:
+                    if idx in (ctx.get('direction_indices') or []):
+                        named = True
+                        break
+            if not named and row.get('span_ticks') and span:
+                if overlap(row['span_ticks'], span):
+                    named = True
+            if named:
+                links.append({'kind': kind, 'span_ticks': row.get('span_ticks'),
+                              'positions_direction_indices':
+                                  [p.get('direction_indices') for p in row.get('positions') or []]})
+        return links
+
+    def hierarchy_links(part, staff, span, direction_index):
+        links = []
+        for h in hierarchy_rows or []:
+            if h.get('part') != part or h.get('staff') != staff:
+                continue
+            for node in hier_nodes:
+                ns = node.get('span_ticks')
+                if not ns or not span or not overlap(ns, span):
+                    continue
+                if direction_index in (node.get('head_direction_indices') or []) \
+                        or direction_index in (node.get('dependent_direction_indices') or []):
+                    links.append(dict(node))
+        return links
+
+    rows = []
+    for sym in symbols or []:
+        decl = sym.get('declaration') or {}
+        if decl.get('status') != 'interpreted_declared_symbol':
+            continue
+        kind = decl.get('kind') or ''
+        if not kind.startswith('dominant'):
+            continue
+        root = decl.get('root') or {}
+        root_pc = root.get('key')
+        if root_pc is None:
+            continue
+        root_pc %= 12
+        part, staff = sym.get('part'), sym.get('staff')
+        for frame in sym.get('frame_comparisons') or []:
+            shell = frame.get('declared_dominant_shell_evidence')
+            if shell is None:
+                continue
+            fspan = frame.get('span_ticks')
+            if not fspan:
+                continue
+            frame_note_ids = {n.get('note_id') for n in frame.get('notes') or []}
+            common = {
+                'direction_index': sym.get('direction_index'),
+                'part': part, 'staff': staff,
+                'span_ticks': fspan,
+                'declared_span_ticks': sym.get('span_ticks'),
+                'declared_symbol': {'root': root, 'kind': kind,
+                                     'bass': decl.get('bass'),
+                                     'degrees': decl.get('degrees')},
+                'declared_root_pc': root_pc,
+                'written_guide_note_ids': shell.get('written_guide_note_ids') or [],
+                'chromatic_guide_note_ids': shell.get('chromatic_guide_note_ids') or [],
+                'idiom_links': idiom_links(sym),
+                'hierarchy_links': hierarchy_links(part, staff, fspan, sym.get('direction_index')),
+                'root_sounding': False,
+                'harmonic_function': 'not_established',
+                'declared_voicing_realized': 'not_established',
+                'certifies_voicing_or_function': False,
+                'midi_spelling_inferred': False}
+            # Only tranches without a sounding declared root enter this
+            # confrontation.  A tranche where the root sounds is not a
+            # shell candidate at all; it stays in the declared-symbol
+            # findings and is never cited here as rootless.
+            if shell.get('root_present'):
+                continue
+            # Declared tranches: identical declared part/staff slice,
+            # slice overlap, root class, two written guides, no root.
+            if shell.get('status') == 'simultaneous_written_guides' \
+                    and shell.get('written_guides_present'):
+                # Recompute the independent candidate and its spelling
+                # hypotheses on this declared written slice only.
+                slice_pitches = []
+                for nid in sorted(frame_note_ids):
+                    note = lookup.get(nid)
+                    if note is not None:
+                        slice_pitches.append(note['written_pitch'])
+                slice_candidate = None
+                for cand in chord_candidates([p['key'] for p in slice_pitches]):
+                    if cand.get('quality') == 'dominant7' \
+                            and cand.get('root_pc') == root_pc \
+                            and not cand.get('root_present'):
+                        slice_candidate = cand
+                        break
+                hypotheses = []
+                candidate_note = None
+                if slice_candidate is not None:
+                    candidate_note = slice_candidate
+                    for h in rootless_dominant_spellings(slice_pitches, slice_candidate):
+                        hypotheses.append({
+                            'hypothetical_root': h.get('hypothetical_root'),
+                            'guide_status': h.get('guide_status'),
+                            'matched_guide_intervals': h.get('matched_guide_intervals'),
+                            'contradicting_indices': h.get('contradicting_indices'),
+                            'unknown_indices': h.get('unknown_indices'),
+                            'root_sounding': False,
+                            'root_spelling_origin': 'conditional_inverse_of_written_guide',
+                            'candidate': slice_candidate,
+                            'slice_note_ids': sorted(frame_note_ids),
+                            'frame_index': frame.get('frame_index'),
+                            'reading_span_ticks': fspan})
+                matched_statuses = sorted({h['guide_status'] for h in hypotheses}) if hypotheses else []
+                rows.append(dict(common,
+                    declared_shell_status=shell.get('status'),
+                    shell_status='simultaneous_written_guides',
+                    slice_candidate=candidate_note,
+                    slice_candidate_status=('independent_dominant7_at_declared_root_class'
+                                            if slice_candidate is not None else 'no_independent_slice_candidate'),
+                    root_spelling_hypotheses=hypotheses,
+                    hypothesis_guide_statuses=matched_statuses,
+                    guide_status_counts=dict(Counter(h['guide_status'] for h in hypotheses)),
+                    root_present_in_slice=False))
+            else:
+                # Melodic / insufficient tranches: cited as such, never
+                # promoted to a certified rootless shell.
+                rows.append(dict(common,
+                    declared_shell_status=shell.get('status'),
+                    shell_status='insufficient_simultaneous_guides',
+                    classification='insufficient_written_guides_not_a_certified_rootless_shell',
+                    distinct_pitch_classes=shell.get('distinct_pitch_classes'),
+                    root_spelling_hypotheses=[],
+                    hypothesis_guide_statuses=[],
+                    root_present_in_slice=bool(shell.get('root_present'))))
+    return rows
+
+
+def summarize_declared_shell_confrontation(rows):
+    """Counts over confrontation rows; insufficient never reads as rootless."""
+    declared = [r for r in rows if r.get('shell_status') == 'simultaneous_written_guides']
+    insufficient = [r for r in rows if r.get('shell_status') == 'insufficient_simultaneous_guides']
+    hyp_statuses = Counter(h.get('guide_status')
+                           for r in declared for h in r.get('root_spelling_hypotheses') or [])
+    return {
+        'tranche_count': len(rows),
+        'simultaneous_written_guide_tranche_count': len(declared),
+        'insufficient_guide_tranche_count': len(insufficient),
+        'insufficient_tranches_are_certified_rootless_shells': False,
+        'hypothesis_guide_status_counts': dict(hyp_statuses),
+        'hypothesis_tranches_with_contradiction': sum(
+            1 for r in declared if 'contradicted_guide_spelling' in r.get('hypothesis_guide_statuses', [])),
+        'hypothesis_tranches_fully_compatible': sum(
+            1 for r in declared if r.get('root_spelling_hypotheses')
+            and all(h.get('guide_status') == 'compatible_written_guides'
+                    for h in r.get('root_spelling_hypotheses') or [])),
+        'idiom_link_count': sum(len(r.get('idiom_links') or []) for r in rows),
+        'hierarchy_link_count': sum(len(r.get('hierarchy_links') or []) for r in rows),
+        'readings_with_idiom_link': sum(1 for r in rows if r.get('idiom_links')),
+        'readings_with_hierarchy_link': sum(1 for r in rows if r.get('hierarchy_links')),
+        'all_root_sounding_false': all(r.get('root_sounding') is False for r in rows),
+        'all_harmonic_function_not_established':
+            all(r.get('harmonic_function') == 'not_established' for r in rows),
+        'midi_spelling_inferred': False,
+        'examples': rows[:5]}
+
+
 def written_harmonic_evidence(report):
     score=report['score']
     frames=report['pitched_frames']

@@ -78,7 +78,7 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
-from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, attach_resolution_evidence
@@ -1859,6 +1859,27 @@ def score_notation_context(report, features=None):
                     "unresolved joins are not harmonic evidence; alternatives are pruned",
                     "declared roots do not establish sounding voicings"]))
     written_harmony = written_harmonic_evidence(report)
+    # Declared-shell confrontation (H27): declared dominant tranches
+    # without a sounding root, joined to the written root-spelling
+    # hypotheses of the same scoped written slice.  Melodic tranches
+    # with insufficient guides are cited as insufficient, never as
+    # certified rootless shells.  No root, MIDI spelling, voicing or
+    # harmonic function is certified on any row.
+    declared_shell_lookup = {n["id"]: n for n in score["notes"]}
+    declared_shell_rows = confront_declared_shells(
+        symbols, declared_shell_lookup, idiom_rows=idioms, hierarchy_rows=hierarchies)
+    if declared_shell_rows:
+        result.append(finding("score_notation_context","declared_rootless_shell_confrontation",
+            ["harmony.written_symbol_context","harmony.notated_dominant_degree"],
+            dict(summarize_declared_shell_confrontation(declared_shell_rows),
+                 coordinate_system="score_ticks",
+                 ticks_per_quarter=score["ticks_per_quarter"]),
+            [0,score["end_tick"]],candidates=declared_shell_rows,
+            limits=["declared symbol is not a certified functional chord",
+                    "hypothetical root spelling is conditional on the written guides; the root never sounds in these tranches",
+                    "insufficient simultaneous written guides are not a certified rootless shell",
+                    "idiom and hierarchy links are co-location witnesses, not proof of function or voicing",
+                    "MIDI spelling not inferred"]))
     if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
