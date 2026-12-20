@@ -16,6 +16,7 @@ QUALITIES = {
     'minor6': ((3,9),7,(2,5)),
     'major_triad': ((0,4),7,()),
     'minor_triad': ((0,3),7,()),
+    'diminished_triad': ((0,3),6,()),
 }
 SCALES = {
     'ionian': TONAL_SCALE_VARIANTS['major'], 'dorian': (0,2,3,5,7,9,10),
