@@ -46,6 +46,7 @@ from anamu.diminished.resolution import (
     reinterpret_path,
     resolve_leading_tone,
 )
+from anamu.diminished.satb import ResolutionSatb, realize_resolution
 from anamu.diminished.spellings import (
     DiminishedSpelling,
     SpelledNote,
@@ -69,6 +70,7 @@ __all__ = [
     "ReinterpretationRoute",
     "ResolutionKind",
     "ResolutionPath",
+    "ResolutionSatb",
     "Role",
     "SpelledNote",
     "TargetReading",
@@ -89,6 +91,7 @@ __all__ = [
     "passage_function",
     "passing_paths",
     "readings",
+    "realize_resolution",
     "reinterpret_path",
     "reinterpretation_routes",
     "reinterpretation_targets",
