@@ -13,7 +13,10 @@ pratique courante ; dures et conventionnelles restent séparées :
 - **avertissements** (conventions) : doublure de la sensible, napolitaine dont
   la tierce n'est pas doublée, résolution de b2 hors du duo classique
   (3e diminuée vers la sensible, ou demi-ton chromatique vers 2), italienne
-  dont 1̂ n'est pas la note doublée.
+  dont 1̂ n'est pas la note doublée, quintes/octaves directes entre soprano
+  et basse (arrivée par mouvement similaire sur une consonnance parfaite
+  nouvelle ; rigueur déclarée pour les voix extrêmes, paires intérieures
+  non signalées, quinte diminuée -> parfaite tolérée non signalée).
 
 Limites déclarées : pas de registre instrumental (C05), pas de rythme,
 énumération bornée (`limit`) et déterministe. Les **notes étrangères libres**
@@ -484,6 +487,36 @@ def _parallel_violations(a: Voicing, b: Voicing) -> list[str]:
     return violations
 
 
+def _direct_perfect_warnings(a: Voicing, b: Voicing) -> list[str]:
+    """Quinte/octave directe soprano/basse : avertissement de convention.
+
+    Rigueur déclarée pour le couple de voix extrêmes : les deux voix se
+    meuvent dans le même sens (mouvement similaire, ni contraire ni
+    oblique) depuis une classe d'intervalle différente et arrivent ensemble
+    sur une consonnance parfaite nouvelle (classe 0 : unisson/octave,
+    classe 7 : quinte). Les paires intérieures ne sont pas signalées.
+    Une arrivée déjà parallèle (même classe parfaite au départ) reste la
+    violation dure de `_parallel_violations`, sans double signalement en
+    directe. La quinte diminuée (classe 6) -> parfaite est tolérée selon
+    l'usage déclaré et n'est pas signalée.
+    """
+    move_soprano = b.soprano - a.soprano
+    move_bass = b.bass - a.bass
+    if move_soprano == 0 or move_bass == 0:
+        return []  # mouvement oblique (une voix tenue) : pas de directe
+    if (move_soprano > 0) != (move_bass > 0):
+        return []  # mouvement contraire : pas de directe
+    ic_a = (a.soprano - a.bass) % 12
+    ic_b = (b.soprano - b.bass) % 12
+    if ic_b not in _INTERVAL_NAMES:
+        return []  # arrivée sur tierce/sixte ou autre classe imparfaite
+    if ic_a == ic_b:
+        return []  # parallèle : violation dure déjà signalée, pas de doublon
+    if ic_a == 6 and ic_b == 7:
+        return []  # quinte diminuée -> parfaite : tolérée (usage déclaré)
+    return [f"{_INTERVAL_NAMES[ic_b]} directe soprano/bass (mouvement similaire)"]
+
+
 def _leading_tone_pc(key: Key) -> int:
     """Sensible : degré 7 du mode (relevé en mineur harmonique)."""
     return key.degree_pc(7, 1 if key.mode == "minor" else 0)
@@ -498,7 +531,7 @@ def check_voice_leading(
 ) -> VoiceCheck:
     """Contrôle la conduite a -> b selon la fonction des deux accords."""
     violations = _parallel_violations(a, b)
-    warnings: list[str] = []
+    warnings: list[str] = _direct_perfect_warnings(a, b)
 
     # croisement / égalité entre voix adjacentes aiguës
     for upper, lower, label in (
