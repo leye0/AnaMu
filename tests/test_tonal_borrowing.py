@@ -267,3 +267,87 @@ def test_unsupported_home_keeps_borrowing_as_candidate():
     borrowing = events.of(Phenomenon.BORROWING)
     assert borrowing[0].status == "candidate"
     assert any("non soutenu" in e for e in borrowing[0].evidence)
+
+
+# ---------------------------------------------------------------------------
+# L3 — analyse de progression, rapport, contre-cas
+# ---------------------------------------------------------------------------
+
+from anamu.tonal.borrowing import analyze_borrowings  # noqa: E402
+
+
+def test_analyze_empty_is_no_data():
+    report = analyze_borrowings([])
+    assert report.no_data
+    assert report.summary() == "aucune donnée"
+
+
+def test_analyze_historical_iv_window():
+    """MTE-12042 : C–Fm–G7–C, fenêtre d'emprunt iv sans modulation."""
+    report = analyze_borrowings(["C", "Fm", "G7", "C"], C_MAJOR, "major")
+    assert report.home_name == "0/ionian"
+    counts = report.counts()
+    assert counts.get("borrowing") == 1
+    assert counts.get("modulation", 0) == 0
+    borrowings = report.borrowings()
+    assert borrowings[0].symbol == "Fm"
+    assert borrowings[0].of(Phenomenon.BORROWING)[0].label == "iv"
+    assert borrowings[0].of(Phenomenon.BORROWING)[0].status == "supported"
+
+
+def test_analyze_historical_cm212_window():
+    """CM-212 : C–Ab–D–G–C — bVI emprunté, D appliquée V/V, aucun centre imposé."""
+    report = analyze_borrowings(["C", "Ab", "D", "G", "C"], C_MAJOR, "major")
+    counts = report.counts()
+    assert counts.get("borrowing", 0) >= 1
+    assert counts.get("applied", 0) >= 1
+    assert counts.get("modulation", 0) == 0
+    d_event = next(e for e in report.events if e.symbol == "D")
+    assert d_event.of(Phenomenon.APPLIED)[0].status == "supported"
+    assert d_event.of(Phenomenon.APPLIED)[0].target_pc == 7
+
+
+def test_analyze_minor_home_counts_no_borrowings():
+    """Do mineur : G7 et Ab expliqués par les variantes — pas d'emprunt."""
+    report = analyze_borrowings(["Cm", "Ab", "G7", "Cm"], C_MAJOR, "natural_minor")
+    assert report.counts().get("borrowing", 0) == 0
+    assert report.counts().get("diatonic", 0) == 4
+
+
+def test_analyze_diatonic_only_has_no_borrowings():
+    report = analyze_borrowings(["C", "Am", "F", "G7", "C"], C_MAJOR, "major")
+    assert report.counts().get("borrowing", 0) == 0
+    assert report.counts().get("undetermined", 0) == 0
+
+
+def test_analyze_without_declared_home_uses_context():
+    report = analyze_borrowings(["C", "Fm", "G7", "C"])
+    assert report.home_tonic == C_MAJOR
+    assert report.home_mode == "ionian"
+    assert report.counts().get("borrowing") == 1
+
+
+def test_analyze_indecis_context_forces_nothing():
+    """C–G se lit dans deux centres : aucun centre imposé, aucun emprunt fabriqué."""
+    report = analyze_borrowings(["C", "G"])
+    assert report.home_tonic is None
+    assert report.status in ("inconclusive", "unknown")
+    assert all(e.primary.phenomenon == "undetermined" for e in report.events)
+
+
+def test_report_as_dict_lines_summary_are_deterministic():
+    report = analyze_borrowings(["C", "Fm", "G7", "C"], C_MAJOR, "major")
+    again = analyze_borrowings(["C", "Fm", "G7", "C"], C_MAJOR, "major")
+    assert report == again
+    payload = report.as_dict()
+    assert payload["home"] == "0/ionian"
+    assert isinstance(payload["events"], list)
+    lines = report.lines()
+    assert lines[0].startswith("centre : 0/ionian")
+    assert any("iv" in line for line in lines)
+    assert "emprunts" in report.summary() or "1 emprunts" in report.summary()
+
+
+def test_counter_case_no_forced_borrowing_on_pure_diatonic_minor():
+    report = analyze_borrowings(["Am", "Dm", "E7", "Am"], 9, "natural_minor")
+    assert report.counts().get("borrowing", 0) == 0

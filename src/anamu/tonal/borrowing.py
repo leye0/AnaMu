@@ -291,8 +291,8 @@ class Phenomenon(str, Enum):
 _PHENOMENON_PRIORITY = (
     (Phenomenon.DIATONIC, SUPPORTED),
     (Phenomenon.MODULATION, SUPPORTED),
-    (Phenomenon.BORROWING, SUPPORTED),
     (Phenomenon.APPLIED, SUPPORTED),
+    (Phenomenon.BORROWING, SUPPORTED),
     (Phenomenon.INFLEXION, SUPPORTED),
     (Phenomenon.BORROWING, CANDIDATE),
     (Phenomenon.APPLIED, CANDIDATE),
@@ -563,7 +563,8 @@ def classify_chord(
     # Modulation : seulement si une région étrangère est observée par l'appelant.
     if foreign_region is not None:
         (region_tonic, region_mode), region_status = foreign_region
-        if (region_tonic, region_mode) != (tonic_pc, mode_by_name(home_mode).name):
+        region_key = (region_tonic % 12, mode_by_name(region_mode).name)
+        if region_key != (tonic_pc % 12, mode_by_name(home_mode).name):
             region_label = _home_diatonic_variant(target, region_tonic, region_mode)
             if region_label is not None or is_home_explained(target, region_tonic, region_mode):
                 label = region_label[0] if region_label is not None else "—"
@@ -597,3 +598,196 @@ def classify_chord(
 
 def roman_for_degree_label(degree: int, alteration: int = 0, minor: bool = False) -> str:
     return RomanChord(degree=degree, alteration=alteration, quality="min" if minor else "maj").label()
+
+
+# ---------------------------------------------------------------------------
+# Analyse d'une progression : fenêtres d'emprunt, rapport sérialisable
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class BorrowingReport:
+    """Rapport des phénomènes d'emprunt sur une progression complète."""
+
+    home_tonic: int | None
+    home_mode: str | None
+    home_status: str
+    events: tuple[ChordPhenomena, ...]
+    catalog: ExchangeCatalog | None
+    regions: tuple[object, ...] = ()
+    status: str = UNKNOWN
+
+    @property
+    def no_data(self) -> bool:
+        return self.status == NO_DATA
+
+    @property
+    def home_name(self) -> str:
+        if self.home_tonic is None or self.home_mode is None:
+            return "—"
+        return f"{self.home_tonic}/{self.home_mode}"
+
+    def counts(self) -> dict[str, int]:
+        """Effectif des lectures primaires par phénomène."""
+        out: dict[str, int] = {}
+        for event in self.events:
+            primary = event.primary
+            if primary is None:
+                continue
+            key = str(primary.phenomenon)
+            out[key] = out.get(key, 0) + 1
+        return out
+
+    def borrowings(self) -> tuple[ChordPhenomena, ...]:
+        return tuple(e for e in self.events if e.of(Phenomenon.BORROWING))
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "status": self.status,
+            "home": self.home_name,
+            "home_status": self.home_status,
+            "counts": self.counts(),
+            "events": [e.as_dict() for e in self.events],
+            "catalog": None if self.catalog is None else self.catalog.as_dict(),
+        }
+
+    def lines(self) -> tuple[str, ...]:
+        """Rendu textuel déterministe (sans I/O)."""
+        out: list[str] = [f"centre : {self.home_name} ({self.home_status}) — {self.status}"]
+        for event in self.events:
+            primary = event.primary
+            head = f"{event.index:3d}  {event.symbol:<6}"
+            if primary is None:
+                out.append(head + "  —")
+                continue
+            head += f" {primary.phenomenon} [{primary.status}] {primary.label}"
+            others = " | ".join(
+                f"{r.phenomenon}[{r.status}]"
+                for r in event.readings
+                if r is not primary
+            )
+            if others:
+                head += f"  [{others}]"
+            out.append(head)
+        out.append("-- emprunts retenus --")
+        for event in self.borrowings():
+            for reading in event.of(Phenomenon.BORROWING):
+                out.append(f"@{event.index}  {event.symbol}  {reading.label} ({reading.status})")
+        out.append("-- effectifs --")
+        counts = self.counts()
+        out.append(" ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "—")
+        return tuple(out)
+
+    def summary(self) -> str:
+        if self.no_data:
+            return "aucune donnée"
+        counts = self.counts()
+        return (
+            f"{self.status} — centre {self.home_name} ({self.home_status}), "
+            f"{len(self.events)} accords, {counts.get('borrowing', 0)} emprunts, "
+            f"{counts.get('applied', 0)} appliquées, {counts.get('inflexion', 0)} inflexions, "
+            f"{counts.get('modulation', 0)} modulations, "
+            f"{counts.get('undetermined', 0)} indéterminés"
+        )
+
+
+def analyze_borrowings(
+    chords: list[Chord | str] | tuple[Chord | str, ...],
+    tonic_pc: int | None = None,
+    mode: str | None = None,
+    *,
+    window: int = 4,
+    home_supported: bool | None = None,
+) -> BorrowingReport:
+    """Analyse des emprunts modaux et de l'échange majeur/mineur sur une progression.
+
+    Le centre peut être **déclaré** (``tonic_pc`` + ``mode``) ou **inféré** par
+    `analyze_chords` ; si le contexte est indécis (``best() is None``), aucun
+    centre n'est imposé et les accords restent ``undetermined``. Les régions
+    étrangères viennent de `analyze_work` : une modulation n'est lue que dans
+    une région réellement observée, jamais par simple appliquée.
+    """
+    sequence = [_as_chord(item) for item in chords]
+    if not sequence:
+        return BorrowingReport(
+            home_tonic=None,
+            home_mode=None,
+            home_status=NO_DATA,
+            events=(),
+            catalog=None,
+            status=NO_DATA,
+        )
+
+    from .context import analyze_chords, analyze_work
+
+    context = analyze_chords(sequence)
+    if tonic_pc is not None and mode is not None:
+        home_tonic, home_mode = tonic_pc, mode_by_name(mode).name
+        if home_supported is None:
+            home_status = SUPPORTED
+        else:
+            home_status = SUPPORTED if home_supported else INCONCLUSIVE
+    else:
+        best = context.best()
+        if best is None:
+            events = tuple(
+                ChordPhenomena(
+                    index=index,
+                    chord=chord,
+                    readings=(
+                        PhenomenonReading(
+                            phenomenon=Phenomenon.UNDETERMINED,
+                            status=INCONCLUSIVE,
+                            evidence=("centre indécis ou absent — aucune lecture forcée",),
+                        ),
+                    ),
+                )
+                for index, chord in enumerate(sequence)
+            )
+            return BorrowingReport(
+                home_tonic=None,
+                home_mode=None,
+                home_status=context.status,
+                events=events,
+                catalog=None,
+                status=context.status,
+            )
+        home_tonic, home_mode = best.tonic_pc, mode_by_name(best.mode).name
+        home_status = SUPPORTED if context.status == SUPPORTED else context.status
+
+    catalog = exchange_catalog(home_tonic, home_mode)
+    work = analyze_work(sequence, window=window)
+
+    events: list[ChordPhenomena] = []
+    for index, chord in enumerate(sequence):
+        region = next(
+            (r for r in work.regions if r.start <= index < r.end),
+            None,
+        )
+        foreign = None
+        if region is not None and region.center is not None:
+            region_key = (region.center[0] % 12, mode_by_name(region.center[1]).name)
+            if region_key != (home_tonic % 12, home_mode):
+                foreign = (region.center, region.status)
+        events.append(
+            classify_chord(
+                chord,
+                home_tonic,
+                home_mode,
+                index=index,
+                previous=sequence[index - 1] if index > 0 else None,
+                following=sequence[index + 1] if index + 1 < len(sequence) else None,
+                home_supported=home_status == SUPPORTED,
+                catalog=catalog,
+                foreign_region=foreign,
+            )
+        )
+    return BorrowingReport(
+        home_tonic=home_tonic,
+        home_mode=home_mode,
+        home_status=home_status,
+        events=tuple(events),
+        catalog=catalog,
+        regions=tuple(work.regions),
+        status=context.status,
+    )

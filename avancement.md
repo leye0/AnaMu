@@ -18,7 +18,7 @@ par le travail restant. Chaque agent met à jour **sa ligne** et **ses modules**
 | 06 | Acoustique, synthèse et production | À faire | — | agent C06 | D07 ; rendu et retour analytique. |
 | 07 | Empirique et mémoire | À faire | — | agent C07 | D12 empirique ; disponibilité/droits des corpus. |
 | 08 | API et service applicatif | En cours | — | agent C08 | **Livré sur main** : socle contrat externe (ids, erreurs, documents, révisions, runs) + persistance mémoire/SQLite + idempotence ; façade métier et REST à venir. |
-| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **10 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 en cours (`src/anamu/tonal/borrowing.py`). |
+| 09 | Intégration verticale et clôture (brief livré : **emprunts modaux et échange majeur/mineur** — H09) | En cours | **85 %** | agent 09 | Voir détails ci-dessous : travail C09 antérieur (L1–L6) préservé + brief H09 livré L1–L3 (`src/anamu/tonal/borrowing.py`, 35 tests) ; reste parcours d'exemple + confrontation partition. |
 
 > **Note de coordination (2026-12-19)** : la version riche d'`avancement.md` produite
 > par le planificateur a disparu de l'arbre de travail de `main` pendant ce tour
@@ -147,13 +147,17 @@ branche puis merge `main`).
 
 | Lot | Contenu | Preuve |
 | --- | --- | --- |
+| L3 | `borrowing.analyze_borrowings` : analyse d'une progression complète — centre **déclaré ou inféré** (`analyze_chords`, aucun centre imposé si indécis), classification trame par trame avec voisins, régions étrangères via `analyze_work` (modulation seulement si région observée), `BorrowingReport` sérialisable (`as_dict`, `lines`, `summary`, effectifs par phénomène) ; contre-cas : progression strictement diatonique sans emprunt fabriqué, `G7`/`bVI` en do mineur non comptés comme emprunts, contexte indécis → `undetermined` | `tests/test_tonal_borrowing.py` |
 | L2 | `borrowing.classify_chord` : lectures **concurrentes** d'un accord pour un centre — diatonique (variantes du mineur H08 distinguées), **emprunt** (catalogue L1), **appliquée** (V/x et vii°/x, `supported` seulement si arrivée observée sur la cible, jamais de nouveau centre installé), **inflexion** (fondamentale diatonique, une seule hauteur altérée), **modulation** (seulement si région étrangère observée par l'appelant), **indéterminé** sinon ; états `supported` / `candidate` / `inconclusive` + preuves explicites ; `ChordPhenomena` avec priorité stricte et lectures concurrentes conservées | `tests/test_tonal_borrowing.py` |
 | L1 | `borrowing.exchange_catalog` : catalogue des degrés empruntés d'un centre (tonique + mode) — échange majeur/mineur (ionien ↔ éolien, famille `major_minor`) et emprunts modaux (dorien, phrygien, mixolydien, lydien, famille `modal`) ; une entrée par identité (degré, altération, qualité triadique ou de septième) ; `home_variant_modes` / `is_home_explained` : les degrés variables du mineur (naturel, harmonique, mélodique — H08) **ne sont jamais** des emprunts (`G7` en do mineur reste diatonique du mineur harmonique) ; couverture des degrés déjà attestés (`iv` = Fm, `bVI` = A♭) **et** des autres degrés empruntés (`i`, `ii°`, `iiø7`, `bIII`, `v`, `bVII`, `bII` napolitaine, ...) | `tests/test_tonal_borrowing.py` |
 
-### Reste (lots à venir dans ce tour)
+### Reste
 
-- L3 — analyse de fenêtres sur progression, rapport sérialisable, contre-cas.
-- L4 — API publique `anamu.tonal`, parcours d'exemple, clôture.
+- Parcours d'exemple exécutable (`python -m anamu.tonal` étendu ou script dédié)
+  et export complet dans la surface publique — partiellement fait (imports dans
+  `tonal/__init__.py`), rendu d'exemple à finir.
+- Confrontation « avec partition » : bloquée sur l'absence du moteur historique
+  (voir limite déclarée ci-dessous).
 
 ### Limites déclarées (H09)
 

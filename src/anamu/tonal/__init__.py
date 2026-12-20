@@ -53,6 +53,19 @@ from .degrees import (
     scale_pcs,
     scale_pitches,
 )
+from .borrowing import (
+    BorrowedDegree,
+    BorrowingReport,
+    ChordPhenomena,
+    ExchangeCatalog,
+    Phenomenon,
+    PhenomenonReading,
+    analyze_borrowings,
+    classify_chord,
+    exchange_catalog,
+    home_variant_modes,
+    is_home_explained,
+)
 from .example import (
     WORK_PROGRESSION,
     WalkthroughReport,
@@ -151,4 +164,15 @@ __all__ = [
     "semitones",
     "spellings_for_pc",
     "walkthrough",
+    "BorrowedDegree",
+    "BorrowingReport",
+    "ChordPhenomena",
+    "ExchangeCatalog",
+    "Phenomenon",
+    "PhenomenonReading",
+    "analyze_borrowings",
+    "classify_chord",
+    "exchange_catalog",
+    "home_variant_modes",
+    "is_home_explained",
 ]
