@@ -210,7 +210,7 @@ def analyze_audio(path,spec=None,reference_path=None,midi_features=None):
             partials,excluded=partials_from_harmonic_profile(row['harmonics'],model.get('min_relative_db',-50))
             row['spectral_model']={'status':'no_selected_peaks','excluded_ranks':excluded}
             if partials:
-                model_spec={k:model[k] for k in ('reference_hz','divisions','scan_offsets_cents','second_gain') if k in model}
+                model_spec={k:model[k] for k in ('reference_hz','divisions','scan_offsets_cents','second_gain','microtonal_evidence','reference_semitones') if k in model}
                 model_spec.update(partials=partials,fundamental_hz=row['harmonics']['fundamental_peak_hz'],
                     provenance={'audio_sha256':metadata['sha256'],'sample_span':[a,b],'channel':item.get('channel'),
                                 'kind':'selected local peaks, amplitude relative to targeted fundamental'})
