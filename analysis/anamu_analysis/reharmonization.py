@@ -16,6 +16,40 @@ def _layer(n):
     return f"track:{n['track']}:channel:{n['channel']}"
 
 
+def _reading_key(reading):
+    return (reading['root_pc'],reading['quality'],reading['relative_pc'],reading['role'],
+            tuple(reading['compatible_scales_at_note']))
+
+
+def _dedup_readings(readings):
+    seen=set();result=[]
+    for reading in readings:
+        key=_reading_key(reading)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append({'root_pc':reading['root_pc'],'quality':reading['quality'],
+                       'relative_pc':reading['relative_pc'],'role':reading['role'],
+                       'compatible_scales_at_note':reading['compatible_scales_at_note']})
+    return result
+
+
+def _pair_reading_state(source,response):
+    if not source and not response:
+        return 'absent_on_both_sides'
+    if not source:
+        return 'readings_only_on_response'
+    if not response:
+        return 'readings_only_on_source'
+    source_keys={_reading_key(r) for r in source}
+    response_keys={_reading_key(r) for r in response}
+    if source_keys==response_keys:
+        return 'identical_hypotheses'
+    if source_keys&response_keys:
+        return 'overlapping_hypotheses'
+    return 'disjoint_hypotheses'
+
+
 def _signature(notes):
     t = notes[0]['onset_tick']
     return tuple((n['onset_tick']-t,n['midi_key'],n['release_tick']-n['onset_tick']) for n in notes)
@@ -66,11 +100,14 @@ def _compare_note(a,b,frames,starts,roles):
         else:
             kind='same_registered_background'
         slices.append({'relative_gate_span':[u,v],'kind':kind,'source':left,'response':right})
+    source=_dedup_readings(roles.get(a['id'],[]))
+    response=_dedup_readings(roles.get(b['id'],[]))
     return {'source_note_id':a['id'],'response_note_id':b['id'],'key':a['midi_key'],
             'source_tick':a['onset_tick'],'response_tick':b['onset_tick'],
             'duration_ticks':a['release_tick']-a['onset_tick'],'background_slices':slices,
-            'source_stable_chord_roles':roles.get(a['id'],[]),
-            'response_stable_chord_roles':roles.get(b['id'],[])}
+            'source_stable_chord_roles':source,
+            'response_stable_chord_roles':response,
+            'pair_reading_state':_pair_reading_state(source,response)}
 
 
 def reharmonization(features,lines,melodic):
@@ -139,7 +176,8 @@ def reharmonization(features,lines,melodic):
         if slice_count>MAX_BACKGROUND_SLICES:
             return {'status':'blocked_background_slice_budget','relations':[]}
         counts.update(kinds); counts['paired_notes']+=len(a)
-        counts['paired_notes_with_stable_roles_on_both_sides']+=sum(bool(n['source_stable_chord_roles'] and n['response_stable_chord_roles']) for n in compared)
+        counts.update('paired_note_'+n['pair_reading_state'] for n in compared)
+        counts['paired_notes_with_stable_roles_on_both_sides']+=sum(n['pair_reading_state'] in ('identical_hypotheses','overlapping_hypotheses','disjoint_hypotheses') for n in compared)
         counts['pairs']+=1
         kind=('changed_pitch_class_or_bass_context' if kinds['pitch_class_or_bass_class_change'] else
               'changed_background_presence' if kinds['background_presence_change'] else
