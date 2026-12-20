@@ -150,3 +150,101 @@ def test_raised_sixth_in_descending_run_still_reported():
     assert evidence.state is DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
     assert evidence.in_ascending_runs == ()
     assert len(evidence.occurrences) == 1
+
+
+# --- Résolution de sensible : raison supplémentaire seulement, verdicts inchangés ---
+
+
+def test_leading_tone_resolution_reason_added_without_changing_verdict():
+    """G#->A en contexte mélodique : raison ajoutée, état et concurrentes inchangés."""
+    with_resolution = validate_raised_sixth(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4"], "A"
+    )
+    assert with_resolution.state is DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
+    assert "leading_tone_resolution" in with_resolution.reasons
+    assert with_resolution.has_leading_tone_resolution is True
+    assert "raised_seventh_co_occurs_rules_out_dorian" in with_resolution.reasons
+    assert CompetingExplanation.MELODIC_MINOR_ASC in with_resolution.competing_explanations
+    assert CompetingExplanation.DORIEN not in with_resolution.competing_explanations
+    summary = with_resolution.summary()
+    assert summary["leading_tone_resolution"] is True
+    assert summary["leading_tone_resolution_count"] == 1
+    assert summary["state"] == "distinctive_melodic_minor"
+
+
+def test_no_leading_tone_resolution_reason_or_claim_when_not_observed():
+    """Sans chute immédiate sur la tonique : aucune résolution affirmée, verdicts inchangés."""
+    # Sensible en dernière position (jamais suivie de A) : distinctif inchangé,
+    # raison absente.
+    tail = validate_raised_sixth(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4"], "A"
+    )
+    assert tail.state is DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
+    assert "leading_tone_resolution" not in tail.reasons
+    assert tail.has_leading_tone_resolution is False
+    assert tail.summary()["leading_tone_resolution"] is False
+    # Sixte haussée en descente : sensible observée mais jamais suivie de A.
+    desc = validate_raised_sixth(["A4", "G#4", "F#4", "E4", "D4", "C4", "B3", "A3"], "A")
+    assert desc.state is DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
+    assert "leading_tone_resolution" not in desc.reasons
+    assert desc.summary()["leading_tone_resolution_count"] == 0
+
+
+def test_dorian_and_ambiguous_raised_sixth_verdicts_unchanged_without_resolution():
+    """Les verdicts existants du VI haussé restent inchangés sans résolution observée."""
+    dorian = validate_raised_sixth(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G4", "A4"], "A"
+    )
+    assert dorian.state is DistinctivenessState.COMPATIBLE_DORIEN
+    assert "leading_tone_resolution" not in dorian.reasons
+    assert "lowered_seventh_co_occurs_dorian_compatible" in dorian.reasons
+    assert CompetingExplanation.DORIEN in dorian.competing_explanations
+
+    ambiguous = validate_raised_sixth(["A3", "B3", "C4", "E4", "F#4"], "A")
+    assert ambiguous.state is DistinctivenessState.AMBIGUOUS
+    assert "leading_tone_resolution" not in ambiguous.reasons
+    assert "seventh_not_in_context" in ambiguous.reasons
+    assert "seventh_context_mixed_or_missing_explanations_kept" in ambiguous.reasons
+
+    major = validate_raised_sixth(
+        ["A3", "B3", "C#4", "D4", "E4", "F#4", "G#4", "A4"], "A"
+    )
+    assert major.state is DistinctivenessState.COMPATIBLE_MAJOR
+    assert "no_minor_evidence_major_degree_sixth_still_open" in major.reasons
+    # Résolution observée ici : raison supplémentaire seulement, jamais un nouvel état.
+    assert "leading_tone_resolution" in major.reasons
+
+
+def test_leading_tone_resolution_does_not_change_state_when_sixth_not_observed():
+    """G#->A sans sixte haussée : état NOT_OBSERVED inchangé, fait toujours exposé."""
+    evidence = validate_raised_sixth(["A3", "G#4", "A4"], "A")
+    assert evidence.state is DistinctivenessState.NOT_OBSERVED
+    assert evidence.occurrences == ()
+    assert "raised_sixth_not_observed" in evidence.reasons
+    assert "leading_tone_resolution" in evidence.reasons
+
+    no_sixth = validate_raised_sixth(["A3", "G#4", "E4"], "A")
+    assert no_sixth.state is DistinctivenessState.NOT_OBSERVED
+    assert "leading_tone_resolution" not in no_sixth.reasons
+
+
+def test_variable_degree_report_exposes_leading_tone_resolution_as_extra_reason():
+    """Le rapport combiné expose le fait dans lines et evidence, sans nouvel état."""
+    report = variable_degree_report(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4"], "A"
+    )
+    assert report.analysis.leading_tone_resolution is True
+    assert report.raised_sixth.has_leading_tone_resolution is True
+    summary = report.summary()
+    assert summary["leading_tone_resolution_count"] == 1
+    assert summary["leading_tone_resolutions"] == ["leading_tone_resolution"]
+    assert summary["raised_sixth_evidence"]["leading_tone_resolution"] is True
+    assert summary["raised_sixth_evidence"]["state"] == "distinctive_melodic_minor"
+    assert "leading_tone_resolution" in summary["raised_sixth_evidence"]["reasons"]
+
+    report2 = variable_degree_report(
+        ["A3", "B3", "C4", "D4", "E4", "F#4", "G#4"], "A"
+    )
+    assert report2.analysis.leading_tone_resolution is False
+    assert report2.raised_sixth.has_leading_tone_resolution is False
+    assert "leading_tone_resolution" not in report2.raised_sixth.reasons

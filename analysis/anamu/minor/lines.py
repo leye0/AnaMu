@@ -30,6 +30,13 @@ déterminées restent sans usage nommé (``None``) ; les divergences nommées
 et les explications concurrentes de ``evidence`` sont conservées telles
 quelles, jamais corrigées. Aucune analyse d'accords n'est introduite.
 
+Contexte harmonique observé, sans analyse d'accords : quand une septième
+haussée (intervalle 11) est immédiatement suivie, dans la ligne, d'une hauteur
+de tonique (intervalle 0 depuis la tonique), ce fait mélodique est exposé
+comme ``leading_tone_resolution``. Aucun accord n'est lu ni inféré : ni
+dominante, ni progression. En l'absence de résolution immédiate observée,
+rien n'est affirmé.
+
 Direction : avec octave explicite (``A3``, ``F#4``), la hauteur absolue décide ;
 sans octave, l'intervalle le plus court en classes de hauteur est utilisé.
 Cas limite sans octave : un écart d'exactement 6 demi-tons (triton) n'a pas
@@ -43,7 +50,7 @@ enregistrées ; le résumé sérialisable expose ces pas.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 from .collections import (
@@ -193,6 +200,7 @@ class LineStep:
     variable: InflectionObservation | None
     degree_in_form: dict[MinorForm, int | None]
     outside_inflection: OutsideInflectionObservation | None = None
+    leading_tone_resolution: bool = False
 
     @property
     def pitch(self) -> Pitch:
@@ -209,6 +217,10 @@ class LineStep:
     @property
     def is_raised_seventh(self) -> bool:
         return self.variable is not None and self.variable.is_raised_seventh
+
+    @property
+    def is_leading_tone_resolution(self) -> bool:
+        return self.leading_tone_resolution
 
     @property
     def outside(self) -> OutsideInflectionObservation | None:
@@ -343,6 +355,20 @@ class LineAnalysis:
         return tuple(s for s in self.steps if s.direction is Direction.AMBIGUOUS)
 
     @property
+    def leading_tone_resolutions(self) -> tuple[LineStep, ...]:
+        """Septièmes haussées immédiatement suivies de la tonique dans la ligne.
+
+        Fait mélodique observé uniquement : aucun accord, aucune fonction de
+        dominante ou progression n'en est inférée. Le libellé sérialisé est
+        ``leading_tone_resolution``.
+        """
+        return tuple(s for s in self.steps if s.leading_tone_resolution)
+
+    @property
+    def leading_tone_resolution(self) -> bool:
+        return any(s.leading_tone_resolution for s in self.steps)
+
+    @property
     def raised_sixths(self) -> tuple[InflectionObservation, ...]:
         return tuple(e for e in self.variable_events if e.is_raised_sixth)
 
@@ -386,6 +412,13 @@ class LineAnalysis:
             "divergences": list(self.divergences),
             "ambiguous_step_count": len(self.ambiguous_steps),
             "ambiguous_step_positions": [s.index for s in self.ambiguous_steps],
+            "leading_tone_resolution_count": len(self.leading_tone_resolutions),
+            "leading_tone_resolution_positions": [
+                s.index for s in self.leading_tone_resolutions
+            ],
+            "leading_tone_resolutions": [
+                "leading_tone_resolution" for _ in self.leading_tone_resolutions
+            ],
             "whole_line_forms": [f.value for f in self.whole_line_forms],
             "is_classical_melodic": self.is_classical_melodic,
         }
@@ -422,6 +455,7 @@ def track_line(
     events: list[InflectionObservation] = []
     outside_events: list[OutsideInflectionObservation] = []
     divergences: list[str] = []
+    previous_step: LineStep | None = None
     previous: LineNote | None = None
     for index, note in enumerate(coerced):
         if previous is None:
@@ -441,17 +475,28 @@ def track_line(
             if outside is not None:
                 outside_events.append(outside)
         degrees = _degrees_for_all_forms(root.pc, note.pitch.pc)
-        steps.append(
-            LineStep(
-                index=index,
-                note=note,
-                direction=direction,
-                interval_from_tonic=interval,
-                variable=variable,
-                degree_in_form=degrees,
-                outside_inflection=outside,
-            )
+        step = LineStep(
+            index=index,
+            note=note,
+            direction=direction,
+            interval_from_tonic=interval,
+            variable=variable,
+            degree_in_form=degrees,
+            outside_inflection=outside,
         )
+        # Résolution de sensible observée : septième haussée immédiatement
+        # suivie de la tonique. Le pas se porte sur la septième haussée ;
+        # la note suivante (intervalle 0) ne la porte pas. ``leading_tone_
+        # resolution`` sur une étape non sensible vaut toujours False.
+        if (
+            previous_step is not None
+            and previous_step.is_raised_seventh
+            and interval == 0
+        ):
+            previous_step = replace(previous_step, leading_tone_resolution=True)
+            steps[-1] = previous_step
+        steps.append(step)
+        previous_step = step
         previous = note
 
     segments = _segment_steps(steps)
