@@ -1651,11 +1651,13 @@ def jazz_voicing_context(features, ornament_episodes=()):
         summarize_composite_harmony(composite),[0,features['end_tick']],candidates=composite['relations'],
         limits=composite.get('limits',['bounded source analysis'])))
     contrasts = dominant_contrasts(features)
-    contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell on coattack anchors, active classes and bass concordant',
+    contrast_limits = ['exact root-position dominant seventh or fifth-omitted shell or admitted altered shell (relative 1, 3, 6, 8) on coattack anchors, active classes and bass concordant with fundamental in the bass',
         'adjacent qualifying anchors with two pitch classes minimum, gap at most four quarters; no complete segmentation',
         'prior/later direct target support bounded by 32 quarters and same gap-delimited segment, not key inference',
         'voice tendency and uniform translation need complete singleton partition correspondence',
-        'deceptive and parallel shapes are competing contextual evidence, not cadence, nonfunctional or stylistic verdicts']
+        'deceptive, parallel and tritone-substitute shapes are competing contextual evidence, not cadence, nonfunctional, stylistic or tension-resolution verdicts',
+        'altered sources expose every spelling hypothesis from ALTERATIONS and competing natural degrees (relative 2, 4, 7, 9) present in the collection; no spelling is elected and coexistence is not a decided replacement',
+        'dominant-like coattacks outside the contract (extension outside the admitted alteration set, discordant active classes or non-fundamental bass) are reported as out_of_contract occurrences, never silently classified']
     result.append(finding('jazz_voicing_context','dominant_contrast_scope',[],
         {k:v for k,v in contrasts.items() if k not in ('relations','occurrences')},[0,features['end_tick']],limits=contrast_limits))
     for row in contrasts['occurrences']:
