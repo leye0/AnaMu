@@ -403,10 +403,10 @@ class RevisionCommand:
     def __post_init__(self) -> None:
         if self.op not in COMMAND_TYPES:
             raise ValueError(f"commande de revision inconnue: {self.op!r}")
-        object.__setattr__(self, "data", _freeze_json(dict(self.data)))
+        object.__setattr__(self, "data", dict(_thaw_json(_freeze_json(dict(self.data)))))
 
     def to_dict(self) -> dict[str, Any]:
-        return {"op": self.op, "data": _thaw_json(self.data)}
+        return {"op": self.op, "data": dict(_thaw_json(_freeze_json(self.data)))}
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> RevisionCommand:
@@ -425,13 +425,13 @@ class PatchOp:
     def __post_init__(self) -> None:
         if self.action not in ("create", "update", "delete", "move"):
             raise ValueError(f"action de patch inconnue: {self.action!r}")
-        object.__setattr__(self, "fields", _freeze_json(dict(self.fields)))
+        object.__setattr__(self, "fields", dict(_thaw_json(_freeze_json(dict(self.fields)))))
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "action": self.action,
             "target_id": self.target_id,
-            "fields": _thaw_json(self.fields),
+            "fields": dict(_thaw_json(_freeze_json(self.fields))),
             "derived_from": self.derived_from,
         }
 
