@@ -13,7 +13,7 @@ Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 
 | 03 | Cadences et mélodie verrouillée | En cours | 66 % | 3.3 — Comparer les variantes avec les évaluateurs communs | 2/3 tâches acceptées |
 | 04 | Transformation motivique bornée | Terminé | 100 % | 4.2 — Respecter des frontières déclarées dans un développement motivique | 2/2 tâches acceptées |
 | 05 | Répartition instrumentale explicite | En cours | — | 5.1 — Confronter une partie aux contraintes instrumentales documentées | 0/2 tâches acceptées |
-| 06 | Rendu et retour analytique | En cours | — | 6.1 — Extraire le rendu utile du prototype vers le document courant | 0/2 tâches acceptées |
+| 06 | Rendu et retour analytique | Bloqué | — | 6.1 — Extraire le rendu utile du prototype vers le document courant | 0/2 tâches acceptées |
 | 07 | Mémoire sur corpus autorisé | À faire | 50 % | 7.1 — Extraire des observations contextualisées depuis le corpus déjà disponible | 1/2 tâches acceptées |
 | 08 | Façade et adoption atomique | À faire | — | — | 0/3 tâches acceptées |
 | 09 | Verticale de cocomposition réelle | Bloqué | — | — | 0/2 tâches acceptées |
