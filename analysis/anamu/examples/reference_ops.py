@@ -379,6 +379,7 @@ __all__ = [
     "ProposeVariantsOperation",
     "REFERENCE_OPERATIONS",
     "TransposeFieldOperation",
+    "demo_registry",
     "outcome_to_run_result",
     "register_reference_operations",
 ]

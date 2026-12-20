@@ -16,6 +16,13 @@ plusieurs explications :
 
 La validation rapporte les explications conservées et un verdict distinctif ;
 elle ne supprime jamais une explication concurrente non éliminée par la preuve.
+
+Contexte harmonique observé, sans analyse d'accords : quand la ligne porte une
+septième haussée immédiatement suivie de la tonique (``leading_tone_resolution``,
+voir ``lines``), ce fait mélodique est ajouté comme raison nommée supplémentaire
+à ``RaisedSixthEvidence.reasons`` et au résumé du rapport. Il ne change jamais
+l'état (``DistinctivenessState``), les explications concurrentes ni les autres
+raisons ; aucun accord n'est lu, calculé ou exigé en entrée.
 """
 
 from __future__ import annotations
@@ -96,6 +103,16 @@ class RaisedSixthEvidence:
     def lowered_seventh_count(self) -> int:
         return sum(1 for d in self.seventh_inflections if d.inflection is Inflection.LOWERED)
 
+    @property
+    def has_leading_tone_resolution(self) -> bool:
+        """Septième haussée immédiatement suivie de la tonique dans la ligne.
+
+        Raison supplémentaire seulement : ne change ni ``state`` ni les
+        explications concurrentes. Derivation depuis les raisons nommées,
+        aucun accord lu ou inféré.
+        """
+        return "leading_tone_resolution" in self.reasons
+
     def summary(self) -> dict[str, object]:
         return {
             "tonic": self.tonic.name,
@@ -105,6 +122,8 @@ class RaisedSixthEvidence:
             "minor_evidence": list(self.minor_evidence),
             "competing_explanations": [e.value for e in self.competing_explanations],
             "reasons": list(self.reasons),
+            "leading_tone_resolution": self.has_leading_tone_resolution,
+            "leading_tone_resolution_count": 1 if self.has_leading_tone_resolution else 0,
             "in_ascending_runs": len(self.in_ascending_runs),
         }
 
@@ -148,6 +167,8 @@ def validate_raised_sixth(
 
     if not raised_sixths:
         reasons.append("raised_sixth_not_observed")
+        if analysis.leading_tone_resolution:
+            reasons.append("leading_tone_resolution")
         return RaisedSixthEvidence(
             tonic=analysis.tonic,
             occurrences=(),
@@ -196,6 +217,9 @@ def validate_raised_sixth(
 
     if in_ascending:
         reasons.append("raised_sixth_in_ascending_run_supports_melodic_convention")
+
+    if analysis.leading_tone_resolution:
+        reasons.append("leading_tone_resolution")
 
     if has_minor and has_context_raised_7 and not has_context_lowered_7 and not has_context_missing_7:
         state = DistinctivenessState.DISTINCTIVE_MELODIC_MINOR
