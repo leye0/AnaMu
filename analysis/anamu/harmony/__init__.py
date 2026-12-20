@@ -14,7 +14,9 @@ Sous-modules :
 - `voices`    : réalisation à quatre voix et contrôle de la conduite ;
 - `harmonize` : harmonisation d'une voix verrouillée et propositions de cadence ;
 - `aug6`      : sixtes augmentées (italienne, française, allemande), résolutions
-  et équivalences enharmoniques.
+  et équivalences enharmoniques ;
+- `operations` : publication explicite au registre d'intégration (contrat J1),
+  sans effet de bord à l'import : `register_operations(registry)` uniquement.
 """
 
 from __future__ import annotations
@@ -109,6 +111,17 @@ from anamu.harmony.voices import (
     realize_pair,
     voicings_for,
 )
+from anamu.harmony.operations import (
+    ANALYZE_SPEC,
+    CADENCE_AT_SPEC,
+    CADENCE_PROPOSALS_SPEC,
+    HARMONY_OPERATION_SPECS,
+    HARMONY_OPERATIONS_VERSION,
+    HARMONIZE_SOPRANO_SPEC,
+    PREPARE_V_SPEC,
+    REALIZE_PAIR_SPEC,
+    register_operations,
+)
 
 __all__ = [
     "ALTER_SIGN",
@@ -127,6 +140,14 @@ __all__ = [
     "PC_SHARP",
     "SEVENTHS",
     "TRIADS",
+    "ANALYZE_SPEC",
+    "CADENCE_AT_SPEC",
+    "CADENCE_PROPOSALS_SPEC",
+    "HARMONY_OPERATION_SPECS",
+    "HARMONY_OPERATIONS_VERSION",
+    "HARMONIZE_SOPRANO_SPEC",
+    "PREPARE_V_SPEC",
+    "REALIZE_PAIR_SPEC",
     "Cadence",
     "CadenceKind",
     "Chord",
@@ -183,6 +204,7 @@ __all__ = [
     "prepare_v",
     "realize",
     "realize_pair",
+    "register_operations",
     "recognize",
     "resolution_report",
     "six_four_route",
