@@ -47,9 +47,11 @@ def run_jht():
         except (KeyError,TypeError,ValueError) as ex:
             rejected[str(ex)]+=1;continue
         accepted+=1;chords+=len(symbols)
-        hierarchy.add(e,score,symbols)
-        unsupported.update(s['declaration']['source_symbol'] for s in symbols if s['declaration']['status']!='interpreted_declared_symbol')
         rows=jazz_idiom_context(score,symbols,source='JHT_annotated_grid')
+        # Idiom spans are confronted with the trees inside the comparison;
+        # they are computed once here and never feed hierarchy scores.
+        hierarchy.add(e,score,symbols,idiom_rows=rows)
+        unsupported.update(s['declaration']['source_symbol'] for s in symbols if s['declaration']['status']!='interpreted_declared_symbol')
         counts.update(r['kind'] for r in rows)
         for r in rows:
             k=r['kind']
