@@ -69,3 +69,20 @@ def test_journey_entry_points_are_exported_and_pure():
         [tonal.read_chord(tonal.parse_chord(s), 0, "major") for s in ("C", "G7", "C")]
     )
     assert credits == {2: 1}
+
+
+def test_borrowing_surface_is_complete():
+    from anamu.tonal import borrowing
+
+    assert tonal.EXCHANGE_SOURCES is borrowing.EXCHANGE_SOURCES
+    assert tonal.PARALLEL_MODES is borrowing.PARALLEL_MODES
+    for name in borrowing.__all__:
+        assert name in tonal.__all__, name
+        assert hasattr(tonal, name), name
+    assert len(tonal.__all__) == len(set(tonal.__all__))
+    assert "analyze_borrowings" in (tonal.__doc__ or "")
+
+
+def test_borrowing_combined_public_api():
+    report = tonal.analyze_borrowings(["C", "Fm", "G7", "C"], 0, "major")
+    assert report.counts().get("borrowing") == 1

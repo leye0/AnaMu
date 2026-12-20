@@ -1,10 +1,6 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+.venv/
 .pytest_cache/
-.coverage
-dist/
-build/
-*.sqlite
-*.sqlite3
-.anamu-work/
+analysis/.cache/

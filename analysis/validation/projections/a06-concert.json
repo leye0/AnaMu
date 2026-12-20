@@ -1,0 +1,46 @@
+{
+  "mode": "concert",
+  "midi": "corpus/opera/items/mutopia-259-main/score.mid",
+  "meter": [
+    6,
+    8
+  ],
+  "quarter_boundaries": [
+    "0",
+    "3/2",
+    "9/2",
+    "11/2"
+  ],
+  "selections": [
+    {
+      "declaration": "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/clarinettib.ily",
+      "source": "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+      "voices": [
+        [
+          "clarinettibI",
+          2
+        ],
+        [
+          "clarinettibII",
+          2
+        ]
+      ],
+      "track": 9
+    },
+    {
+      "declaration": "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/cornie.ily",
+      "source": "corpus/opera/sources/mutopia-259/unpacked/magicflute-07-duet-lys/MF7-Duett.ly",
+      "voices": [
+        [
+          "cornieI",
+          2
+        ],
+        [
+          "cornieII",
+          2
+        ]
+      ],
+      "track": 10
+    }
+  ]
+}

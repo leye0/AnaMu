@@ -1,5 +1,12 @@
 # Architecture
 
+## État d’implémentation après consolidation — 20 décembre 2026
+
+Cette architecture reste la cible. Le [bilan de reprise](analysis/recovery/README.md) et [AVANCEMENT.md](AVANCEMENT.md) distinguent les composants présents de cette cible : moteur `analysis/anamu_analysis/`, opérateurs et stockage récupérés sous `analysis/anamu/`, prototype alternatif conservé hors du package actif dans le tag `archive/consolidation-20261220`. Le pont `anamu_analysis.application_bridge` réutilise le lecteur, l’analyseur et les identités historiques. La coexistence de plusieurs types musicaux reste une dette explicite à harmoniser ; l’importabilité des packages ne prouve pas une intelligence intégralement unifiée.
+
+Aucun transport REST complet ni orchestrateur musical général n’est déclaré livré. Les opérateurs de référence C09 restent des démonstrateurs de contrat. Réutiliser les contrats, lecteurs et connaissances présents ; ne pas recréer leur implémentation à partir de cette architecture cible.
+
+
 > Architecture cible d'AnaMu — 14 décembre 2026. Document directeur pour le planificateur et les agents de développement. Les interfaces et chemins nouveaux décrits ici sont des cibles de conception, pas des fonctionnalités déclarées livrées.
 
 Références : [goal.md](goal.md) (décision du propriétaire du 14 décembre, blob `795da16569b9ed0cc09ca31e411ef88ea62a9ae5`), [summary_of_existing_project.md](summary_of_existing_project.md) (audit au commit `19ac7d03416c8c29d334c6e6b7d8cc861dc87905`), [contrat P0](analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md), [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md). Lecture complémentaire des consignes, du manifeste Python et du moteur existant sur main. Aucun résultat d'exécution nouveau n'est revendiqué par ce document.

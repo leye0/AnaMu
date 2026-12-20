@@ -1,0 +1,93 @@
+{
+  "coordinate_system": "midi_ticks",
+  "constraints": [
+    {
+      "id": "iv-v-i",
+      "kind": "formula",
+      "span_ticks": [
+        1920,
+        5760
+      ],
+      "expect": "require",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival"
+      }
+    },
+    {
+      "id": "strict-ii-v-i",
+      "kind": "formula",
+      "span_ticks": [
+        1920,
+        5760
+      ],
+      "expect": "require",
+      "match": {
+        "name": "predominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival"
+      }
+    },
+    {
+      "id": "alternative-slot",
+      "kind": "formula",
+      "span_ticks": [
+        1920,
+        5760
+      ],
+      "expect": "require",
+      "allow_structural_substitution": true,
+      "match": {
+        "name": "predominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival"
+      }
+    },
+    {
+      "id": "avoid-iv-v-i",
+      "kind": "formula",
+      "span_ticks": [
+        1920,
+        5760
+      ],
+      "expect": "avoid",
+      "match": {
+        "name": "subdominant_dominant_tonic",
+        "tonic_pc": 0,
+        "mode": "major",
+        "terminal": "tonic_arrival"
+      }
+    },
+    {
+      "id": "deceptive-arrival",
+      "kind": "cadential_arrival",
+      "span_ticks": [
+        26880,
+        28800
+      ],
+      "expect": "require",
+      "match": {
+        "candidate_tonic_pc": 0,
+        "relation": "major_key_deceptive_motion_compatible",
+        "dominant_quality": "seventh"
+      }
+    },
+    {
+      "id": "unfulfilled-authentic",
+      "kind": "cadential_arrival",
+      "span_ticks": [
+        26880,
+        28800
+      ],
+      "expect": "require",
+      "match": {
+        "candidate_tonic_pc": 0,
+        "mode": "major"
+      }
+    }
+  ]
+}
