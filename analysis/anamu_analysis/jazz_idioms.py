@@ -389,42 +389,132 @@ def cyclic_return_candidates(rows):
                    repeat_performed='not_established')
 
 
+def _tail_start_family(target):
+    """Quality family of a written tail start relative to the first symbol.
+
+    Major/minor first chords keep their decoded quality; a dominant-quality
+    first chord is a blues I7 reference, whose family is major/dominant:
+    a start must stay dominant or major, never silently become a tonic
+    major triad or a minor chord.
+    """
+    if target['quality']=='major_quality':return {'major_quality'}
+    if target['quality']=='minor_quality':return {'minor_quality'}
+    if target['quality']=='dominant_quality':return {'dominant_quality','major_quality'}
+    return set()
+
+
+def _tail_candidate(target,start,tail,family_id,route,route_name,basis,tonic):
+    return {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
+            'target_quality':target['quality'],'dominant_route':route,
+            'dominant_route_name':route_name,'tail_length':len(tail),
+            'tail_family':family_id,
+            'route_witnesses':[route_witness(route_name,[start]+tail,tonic,
+                'cyclic_terminal_tail',basis=basis)],
+            'route_attestation_status':'attested_declared','positions':[start]+tail,
+            'span_ticks':[start['span_ticks'][0],tail[-1]['span_ticks'][1]],
+            'conditional_repeat_target':target,'repeat_performed':'not_established',
+            'function':'candidate_not_certified'}
+
+
+def _tail_rel(row,tonic):
+    return (row['root_pc']-tonic)%12
+
+
 def cyclic_terminal_tail_candidates(rows):
     """Short written tails after a local tonic, conditional on the first chord.
 
     A final dominant alone or a ii–V may serve as a turnaround. Require
     a witnessed tonic before the tail; do not treat every last V as one.
+
+    Extended families (chantier 25, attested JHT tails): the start keeps the
+    root of the first real symbol and stays in its quality family (a
+    dominant-quality first chord counts as a blues I7 reference). Beyond
+    the original V / ii–V / (vi|VI7|bIII7)–ii–V shapes, a written tail may
+    carry a diminished prefix before ii, a bVI prefix before a final V, a
+    VI7|vi prefix before a dominant-quality ii, a bVI/bVII approach before
+    a final V, and a major-quality bIII–bVI–subV chain or a lone major
+    subV ending. The target is always the first real symbol; no projected
+    resolution event is added and repeat stays ``not_established``. Shapes
+    already covered by the original families are yielded once, with the
+    original family id, so prior witnesses are unchanged.
     """
     seq=compress(rows)
     if len(seq)<2:return
     target=seq[0]
-    if target['kind'] not in TONIC_KINDS:return
-    tonic=target['root_pc']
-    family=target['quality']
     final=seq[-1]
-    if final['quality']!='dominant_quality' or relative(final,tonic) not in (7,1):return
-    route='ordinary' if relative(final,tonic)==7 else 'tritone_substitute'
+    tonic=target['root_pc']
+    start_family=_tail_start_family(target)
+    if not start_family:return
+    # Original gate: a non-tonic-kind first chord only counts when it is a
+    # dominant-quality blues reference; other kinds still abstain.
+    if target['kind'] not in TONIC_KINDS and target['quality']!='dominant_quality':return
+    final_rel=_tail_rel(final,tonic)
+    final_is_dom=final['quality']=='dominant_quality' and final_rel in (7,1)
+    final_is_major_subv=final['quality']=='major_quality' and final_rel==1
+    if not final_is_dom and not final_is_major_subv:return
+    route='ordinary' if final_rel==7 else 'tritone_substitute'
+    route_name='V' if final_rel==7 else 'subV'
+    dom_basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
+               'declared_written_tonic_tail_tritone_displaced_dominant_degrees')
     for size in (1,2,3):
         if len(seq)<=size:continue
         start=seq[-size-1]
         tail=seq[-size:]
-        if start['root_pc']!=tonic or start['quality']!=family:continue
-        if size>=2 and (relative(tail[-2],tonic)!=2 or tail[-2]['quality'] not in
-                        ('minor_quality','half_diminished_quality')):continue
-        if size==3 and not ((relative(tail[0],tonic)==9 and tail[0]['quality'] in
-                            ('minor_quality','dominant_quality')) or
-                           (relative(tail[0],tonic)==3 and tail[0]['quality']=='dominant_quality')):continue
-        yield {'kind':'cyclic_terminal_tail_candidate','target_pc':tonic,
-               'target_quality':family,'dominant_route':route,
-               'dominant_route_name':('V' if route=='ordinary' else 'subV'),'tail_length':size,
-               'route_witnesses':[route_witness('V' if route=='ordinary' else 'subV',[start]+tail,tonic,
-                   'cyclic_terminal_tail',
-                   basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
-                          'declared_written_tonic_tail_tritone_displaced_dominant_degrees'))],
-               'route_attestation_status':'attested_declared','positions':[start]+tail,
-               'span_ticks':[start['span_ticks'][0],final['span_ticks'][1]],
-               'conditional_repeat_target':target,'repeat_performed':'not_established',
-               'function':'candidate_not_certified'}
+        if start['root_pc']!=tonic or start['quality'] not in start_family:continue
+        rel0=_tail_rel(tail[0],tonic)
+        if final_is_dom:
+            if size==1:
+                # Original family only under the original exact-quality start.
+                if start['quality']!=target['quality']:continue
+                yield _tail_candidate(target,start,tail,'original_V',route,route_name,dom_basis,tonic)
+                continue
+            if size==2:
+                pred=tail[0]
+                if _tail_rel(pred,tonic)==2 and pred['quality'] in ('minor_quality','half_diminished_quality'):
+                    if start['quality']!=target['quality']:continue
+                    yield _tail_candidate(target,start,tail,'original_ii_V',route,route_name,dom_basis,tonic)
+                    continue
+                if final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
+                    yield _tail_candidate(target,start,tail,'bVI_V',route,route_name,
+                        'declared_written_tonic_tail_bVI_and_final_dominant_degrees',tonic)
+                    continue
+                continue
+            # size == 3; tail = [prefix, predom, final]
+            prefix,predom=tail[0],tail[1]
+            prefix_rel=_tail_rel(prefix,tonic)
+            predom_rel=_tail_rel(predom,tonic)
+            is_original_ii=predom_rel==2 and predom['quality'] in ('minor_quality','half_diminished_quality')
+            if is_original_ii and ((prefix_rel==9 and prefix['quality'] in ('minor_quality','dominant_quality')) or
+                                   (prefix_rel==3 and prefix['quality']=='dominant_quality')):
+                if start['quality']!=target['quality']:continue
+                yield _tail_candidate(target,start,tail,'original_prefix_ii_V',route,route_name,dom_basis,tonic)
+                continue
+            if predom_rel==2 and prefix['quality']=='diminished_quality' and prefix_rel in (1,3):
+                yield _tail_candidate(target,start,tail,'dim_prefix_ii_V',route,route_name,
+                    'declared_written_tonic_tail_diminished_prefix_and_dominant_degrees',tonic)
+                continue
+            if prefix_rel==9 and prefix['quality'] in ('minor_quality','dominant_quality') and predom_rel==2 and predom['quality']=='dominant_quality':
+                yield _tail_candidate(target,start,tail,'prefix_dominant_ii_V',route,route_name,
+                    'declared_written_tonic_tail_prefix_and_dominant_quality_predominant_degrees',tonic)
+                continue
+            if final_rel==7 and predom_rel in (8,10) and predom['quality'] in ('major_quality','dominant_quality','minor_quality'):
+                yield _tail_candidate(target,start,tail,'approach_chain_V',route,route_name,
+                    'declared_written_tonic_tail_bVI_or_bVII_approach_and_final_dominant_degrees',tonic)
+                continue
+            continue
+        # Major-quality final: only the attested subV-major endings.
+        if size==1:
+            yield _tail_candidate(target,start,tail,'major_subV',route,route_name,
+                'declared_written_tonic_tail_major_quality_subV_degrees',tonic)
+            continue
+        if size==3:
+            prefix,predom=tail[0],tail[1]
+            if (_tail_rel(prefix,tonic)==3 and prefix['quality']=='major_quality' and
+                _tail_rel(predom,tonic)==8 and predom['quality']=='major_quality'):
+                yield _tail_candidate(target,start,tail,'major_bIII_bVI_subV',route,route_name,
+                    'declared_written_tonic_tail_major_bIII_bVI_and_subV_degrees',tonic)
+                continue
+        continue
 
 
 def dominant_destination_route(a,b):
@@ -821,7 +911,8 @@ def summarize_jazz_idioms(rows):
             'submediant_label':r.get('submediant_label'),
             'preceding_route':r.get('preceding_route'),'preceding_route_name':r.get('preceding_route_name'),
             'preparation_quality':r.get('preparation_quality'),
-            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length')}
+            'repeat_target_pc':(r.get('conditional_repeat_target') or {}).get('root_pc'),'tail_length':r.get('tail_length'),
+            'tail_family':r.get('tail_family'),'repeat_performed':r.get('repeat_performed')}
     # Distinct-attack counting across competing windows: occurrences repeat
     # whenever sliding/overlapping candidates share a span, so only the
     # deduplicated (note_id, direction_index) union counts as observations,
