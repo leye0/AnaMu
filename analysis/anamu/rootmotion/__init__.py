@@ -41,6 +41,12 @@ de hauteur modulo 12 et éligibilité au calcul de chaîne sont exposés.
   explicite par arête sans effacer les chaînes ; aucun verdict de
   cadence, de centre tonal ou de modulation (`cadence_at` reste
   l'autorité cadentielle).
+- `example` : parcours d'exemple intégré (`python -m anamu.rootmotion [--json]`) :
+  les trois configurations HR-212 en copies construites non-corpus, une rupture
+  par renversement, une arête unique sans chaîne, la chaîne symbolique
+  V7/V–V7–I et la proposition de profondeur 2 vers V réévaluée ; aucune
+  sortie ne certifie fonction tonale, cadence, modulation, voix ni qualité
+  perceptive.
 """
 
 from __future__ import annotations
@@ -117,12 +123,21 @@ from .arrivals import (
     find_dominant_arrivals,
 )
 
+from .example import (
+    CASE_NOTICE,
+    CONSTRUCTED_CASES,
+    ConstructedCase,
+    RootMotionWalkthrough,
+    build_walkthrough,
+    walkthrough,
+)
+
 __all__ = [
     "ARRIVAL_NOTICE",
+    "CASE_NOTICE",
     "COMPOSE_NOTICE",
-    "DESCENDING_FIFTH_CHAIN_KIND",
-    "PARALLEL_CHAIN_KIND",
-    "AnnotatedDescendingFifthChain",
+    "CONSTRUCTED_CASES",
+    "ConstructedCase",
     "AnnotatedParallelChain",
     "DominantArrivalAnalysis",
     "DominantArrivalEdge",
@@ -149,12 +164,14 @@ __all__ = [
     "ResolvedTargetAssessment",
     "RootMotionAnalysis",
     "RootMotionStep",
+    "RootMotionWalkthrough",
     "RuptureReason",
     "analyze_dominant_arrivals",
     "analyze_extended_dominant_paths",
     "analyze_parallel",
     "analyze_root_motion",
     "annotate_chain",
+    "build_walkthrough",
     "annotate_descending_fifth_chain",
     "annotate_descending_fifth_chains",
     "annotate_dominant_arrivals",
@@ -177,4 +194,5 @@ __all__ = [
     "regrouped_root_motion_steps",
     "roman_root_pc",
     "root_motion_step",
+    "walkthrough",
 ]
