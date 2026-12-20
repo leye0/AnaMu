@@ -516,3 +516,41 @@ def closure_profile(
             )
         )
     return tuple(out)
+
+
+def dominant_resolutions(
+    chords: Sequence[TonalChord],
+    key: Key | None = None,
+) -> tuple[PhraseCadence, ...]:
+    """Chaque dominante de la progression et le jugement de sa résolution.
+
+    Couvre les gestes cadentiels y compris en milieu de phrase : une
+    dominante suivie d'un non-résolutif y apparaît comme arrivée évitée,
+    indépendamment des fins de phrase déclarées.
+    """
+    out: list[PhraseCadence] = []
+    for idx in range(len(chords) - 1):
+        prev = chords[idx]
+        if not is_dominant_function(prev, key):
+            continue
+        final = chords[idx + 1]
+        preceded_64 = idx >= 1 and is_cadential_six_four(chords[idx - 1])
+        verdict = classify_cadence(
+            prev, final, key, preceded_by_cadential_six_four=preceded_64
+        )
+        if verdict.kind is CadenceKind.NONE:
+            continue
+        out.append(
+            PhraseCadence(index=idx, verdict=verdict, penultimate=prev, final=final)
+        )
+    return tuple(out)
+
+
+def find_avoided_resolutions(
+    chords: Sequence[TonalChord],
+    key: Key | None = None,
+) -> tuple[PhraseCadence, ...]:
+    """Gestes cadentiels non résolus (arrivée évitée) quel que soit l'index."""
+    return tuple(
+        r for r in dominant_resolutions(chords, key) if r.verdict.kind is CadenceKind.AVOIDED
+    )

@@ -10,6 +10,8 @@ from anamu.domains.harmony.cadences import (
     classify_cadence,
     closure_profile,
     detect_phrase_cadences,
+    dominant_resolutions,
+    find_avoided_resolutions,
     is_cadential_six_four,
     is_dominant_function,
     is_phrygian_six,
@@ -214,3 +216,31 @@ def test_verdict_dict_roundtrip():
     assert again.kind == verdict.kind
     assert again.strength == verdict.strength
     assert again.used_cadential_six_four == verdict.used_cadential_six_four
+
+
+def test_dominant_resolutions_and_avoided():
+    prog = [
+        sym("I"),
+        sym("V"),
+        sym("I", soprano=1),
+        sym("V"),
+        sym("V/V"),
+        sym("V"),
+        sym("vi"),
+        sym("I"),
+    ]
+    resolutions = dominant_resolutions(prog, C)
+    assert len(resolutions) == 4
+    kinds = [r.verdict.kind for r in resolutions]
+    assert kinds[0] is CadenceKind.PERFECT_AUTHENTIC
+    assert kinds[1] is CadenceKind.AVOIDED
+    assert kinds[2] is CadenceKind.AVOIDED
+    assert kinds[3] is CadenceKind.DECEPTIVE
+
+    avoided = find_avoided_resolutions(prog, C)
+    assert [a.index for a in avoided] == [3, 4]
+
+
+def test_dominant_resolutions_empty_on_short():
+    assert dominant_resolutions([], C) == ()
+    assert dominant_resolutions([sym("I")], C) == ()
