@@ -523,3 +523,88 @@ def test_variable_intervals_8_to_11_keep_their_classification_in_lines():
     assert summary["lowered_sixth_count"] == 1
     assert summary["raised_seventh_count"] == 1
     assert summary["lowered_seventh_count"] == 1
+
+
+# --- Résolution de sensible observée : G# -> A, sans analyse d'accords ---
+
+
+def test_raised_seventh_immediately_followed_by_tonic_is_leading_tone_resolution():
+    """G#4 immédiatement suivi de A4 en la mineur : résolution observable."""
+    analysis = track_line(["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "A4"], "A")
+    assert len(analysis.raised_sevenths) == 1
+    assert analysis.leading_tone_resolution is True
+    assert [s.index for s in analysis.leading_tone_resolutions] == [6]
+    assert analysis.steps[6].is_raised_seventh
+    assert analysis.steps[6].leading_tone_resolution is True
+    assert analysis.steps[6].is_leading_tone_resolution is True
+    assert analysis.steps[7].leading_tone_resolution is False
+    assert analysis.steps[7].is_leading_tone_resolution is False
+    assert all(not s.leading_tone_resolution for s in analysis.steps[:6])
+    summary = analysis.summary()
+    assert summary["leading_tone_resolution_count"] == 1
+    assert summary["leading_tone_resolution_positions"] == [6]
+    assert summary["leading_tone_resolutions"] == ["leading_tone_resolution"]
+    json.dumps(summary)
+
+
+def test_raised_seventh_not_immediately_followed_by_tonic_affirms_no_resolution():
+    """G# non suivi immédiatement de A : aucune résolution affirmée."""
+    # G# suivi de F# (descendant) puis fin : pas de tonique après la sensible.
+    analysis = track_line(["A3", "B3", "C4", "D4", "E4", "F#4", "G#4", "F#4"], "A")
+    assert len(analysis.raised_sevenths) == 1
+    assert analysis.leading_tone_resolution is False
+    assert analysis.leading_tone_resolutions == ()
+    summary = analysis.summary()
+    assert summary["leading_tone_resolution_count"] == 0
+    assert summary["leading_tone_resolution_positions"] == []
+    assert summary["leading_tone_resolutions"] == []
+    # Sensible en dernière position : rien après, rien affirmé.
+    tail = track_line(["A3", "B3", "C4", "D4", "E4", "F#4", "G#4"], "A")
+    assert tail.leading_tone_resolution is False
+    # Tonique plus loin mais non immédiate : pas de résolution.
+    delayed = track_line(["A3", "G#4", "F#4", "A4"], "A")
+    assert delayed.leading_tone_resolution is False
+    assert delayed.leading_tone_resolutions == ()
+
+
+def test_leading_tone_resolution_only_for_raised_seventh_not_raised_sixth():
+    """F# immédiatement suivi de A n'est pas une résolution de sensible."""
+    analysis = track_line(["A3", "F#4", "A4"], "A")
+    assert analysis.steps[1].is_raised_sixth
+    assert analysis.leading_tone_resolution is False
+    assert analysis.leading_tone_resolutions == ()
+    # Sous-tonique G suivie de A : intervalle 10, jamais une sensible haussée.
+    sub = track_line(["A3", "G4", "A4"], "A")
+    assert sub.leading_tone_resolution is False
+
+
+def test_leading_tone_resolution_without_octave_uses_tonic_interval_only():
+    """Sans octave : G# -> A est observé par intervalle 0 de la tonique."""
+    analysis = track_line(["A", "G#", "A"], "A")
+    assert analysis.leading_tone_resolution is True
+    assert [s.index for s in analysis.leading_tone_resolutions] == [1]
+    no = track_line(["A", "G#", "B"], "A")
+    assert no.leading_tone_resolution is False
+
+
+def test_leading_tone_resolution_in_c_minor_and_descending_harmonic_line():
+    """Do mineur : B -> C ; mineur harmonique descendant : G#->F sans tonique."""
+    c_minor = track_line(["C4", "D4", "Eb4", "F4", "G4", "A4", "B4", "C5"], "C")
+    assert c_minor.leading_tone_resolution is True
+    assert [s.index for s in c_minor.leading_tone_resolutions] == [6]
+    # Descente avec G#4 suivi de F4 : pas de résolution immédiate, divergence inchangée.
+    desc = track_line(["A4", "G#4", "F4", "E4", "D4", "C4", "B3", "A3"], "A")
+    assert desc.convention is ConventionState.DIVERGES
+    assert desc.leading_tone_resolution is False
+    assert "raised_seventh_in_descending_run" in desc.divergences
+
+
+def test_leading_tone_resolution_repeated_and_only_counted_immediately():
+    """Deux G#->A dans la ligne : deux résolutions, pas une de plus."""
+    analysis = track_line(["A3", "G#4", "A4", "G#4", "A4"], "A")
+    assert [s.index for s in analysis.leading_tone_resolutions] == [1, 3]
+    assert analysis.summary()["leading_tone_resolution_count"] == 2
+    assert analysis.summary()["leading_tone_resolutions"] == [
+        "leading_tone_resolution",
+        "leading_tone_resolution",
+    ]
