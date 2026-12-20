@@ -29,6 +29,17 @@ par la basse, c'est-à-dire en position fondamentale. Toute rupture est
 explicite, avec sa raison, et aucun intervalle de chaîne n'est fabriqué
 pour le pas concerné (`interval_pc=None`) ; les fondamentales candidates
 restent exposées à titre de contexte.
+
+Au-dessus de cette classification, les chaînes de quintes descendantes
+sont détectées : les répétitions contiguës identiques (même fondamentale,
+même qualité, même figure en position fondamentale) sont d'abord
+regroupées en conservant la liste des indices d'origine, puis les runs
+maximaux d'au moins deux déplacements successifs de fondamentale à +5
+demi-tons modulo 12 sont rendus, toutes qualités exactes en position
+fondamentale confondues. Une seule arête +5 n'est pas une chaîne ; un
+changement d'intervalle ou une rupture d'éligibilité coupe le run sans
+fusion au travers du pas fautif. Aucune fonction tonale ni modulation
+n'est déduite de la seule régularité des fondamentales.
 """
 
 from __future__ import annotations
@@ -44,10 +55,18 @@ __all__ = [
     "RuptureReason",
     "RootMotionStep",
     "RootMotionAnalysis",
+    "RegroupedSonority",
+    "DescendingFifthEdge",
+    "DescendingFifthChain",
+    "FUNCTION_MODULATION_NOTICE",
     "lecture_rupture_reasons",
     "root_motion_step",
     "classify_root_motion",
     "analyze_root_motion",
+    "regroup_contiguous_repeats",
+    "regrouped_root_motion_steps",
+    "detect_descending_fifth_chains",
+    "find_descending_fifth_chains",
 ]
 
 
@@ -277,3 +296,265 @@ def classify_root_motion(sequence: SequenceAnalysis) -> RootMotionAnalysis:
 
 
 analyze_root_motion = classify_root_motion
+
+
+# --------------------------------------------------------------------------- #
+# Chaînes de quintes descendantes (runs maximaux d'arêtes +5)
+# --------------------------------------------------------------------------- #
+
+#: Mention portée par chaque chaîne détectée.
+FUNCTION_MODULATION_NOTICE = (
+    "fonction tonale et modulation non établies par la seule régularité "
+    "des fondamentales : chaîne descriptive en classes de hauteur "
+    "modulo 12, sans déduction de fonction, de cadence ni de modulation"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class RegroupedSonority:
+    """Sonorité d'origine, ou groupe de répétitions contiguës identiques.
+
+    Deux sonorités adjacentes n'appartiennent au même groupe que si
+    fondamentale, qualité **et** figure sont identiques (figure brute de
+    la lecture : position fondamentale = ``""``). Les indices d'origine
+    sont conservés tels quels, dans l'ordre.
+    """
+
+    root: int
+    quality: Quality
+    figure: str
+    original_indices: tuple[int, ...]
+
+    @property
+    def representative_index(self) -> int:
+        return self.original_indices[0]
+
+    @property
+    def is_repetition_group(self) -> bool:
+        return len(self.original_indices) > 1
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "root": self.root,
+            "quality": self.quality.value,
+            "figure": self.figure,
+            "original_indices": list(self.original_indices),
+        }
+
+
+def _regroup_sequence(sequence: SequenceAnalysis) -> tuple[RegroupedSonority, ...]:
+    groups: list[RegroupedSonority] = []
+    for step in sequence.steps:
+        root = step.root % 12
+        if (
+            groups
+            and groups[-1].root == root
+            and groups[-1].quality is step.quality
+            and groups[-1].figure == step.figure
+            and step.index == groups[-1].original_indices[-1] + 1
+        ):
+            groups[-1] = RegroupedSonority(
+                root=groups[-1].root,
+                quality=groups[-1].quality,
+                figure=groups[-1].figure,
+                original_indices=groups[-1].original_indices + (step.index,),
+            )
+        else:
+            groups.append(
+                RegroupedSonority(
+                    root=root,
+                    quality=step.quality,
+                    figure=step.figure,
+                    original_indices=(step.index,),
+                )
+            )
+    return tuple(groups)
+
+
+def regroup_contiguous_repeats(sequence: SequenceAnalysis) -> tuple[RegroupedSonority, ...]:
+    """Regroupe les répétitions contiguës de même fondamentale/qualité/figure fondamentale."""
+    return _regroup_sequence(sequence)
+
+
+def _grouped_steps(
+    sequence: SequenceAnalysis,
+) -> tuple[tuple[RegroupedSonority, ...], tuple[RootMotionStep, ...]]:
+    groups = _regroup_sequence(sequence)
+    raw_steps = classify_root_motion(sequence).steps
+    step_by_from_index = {s.from_index: s for s in raw_steps}
+    grouped: list[RootMotionStep] = []
+    for current, nxt in zip(groups, groups[1:]):
+        from_index = current.original_indices[-1]
+        step = step_by_from_index.get(from_index)
+        if step is None:
+            continue
+        grouped.append(
+            RootMotionStep(
+                from_index=from_index,
+                to_index=nxt.original_indices[0],
+                from_root=step.from_root,
+                to_root=step.to_root,
+                from_quality=step.from_quality,
+                to_quality=step.to_quality,
+                from_bass_pc=step.from_bass_pc,
+                to_bass_pc=step.to_bass_pc,
+                from_figure=step.from_figure,
+                to_figure=step.to_figure,
+                from_completeness=step.from_completeness,
+                to_completeness=step.to_completeness,
+                from_root_present=step.from_root_present,
+                to_root_present=step.to_root_present,
+                interval_pc=step.interval_pc,
+                rupture_reasons=step.rupture_reasons,
+            )
+        )
+    return groups, tuple(grouped)
+
+
+def regrouped_root_motion_steps(
+    sequence: SequenceAnalysis,
+) -> tuple[RootMotionStep, ...]:
+    """Pas entre groupes de répétitions : arêtes inter-groupes héritées du pas frontalier.
+
+    Le pas entre deux groupes est celui qui relie la dernière occurrence
+    du groupe source à la première du groupe cible, avec son intervalle
+    recalculé et son éligibilité hérités du module de classification.
+    """
+    return _grouped_steps(sequence)[1]
+
+
+@dataclass(frozen=True, slots=True)
+class DescendingFifthEdge:
+    """Une arête inter-groupes +5 modulo 12 d'une chaîne."""
+
+    from_group_index: int
+    to_group_index: int
+    from_root: int
+    to_root: int
+    from_quality: Quality
+    to_quality: Quality
+    from_original_indices: tuple[int, ...]
+    to_original_indices: tuple[int, ...]
+    interval_pc: int = 5
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "from_group_index": self.from_group_index,
+            "to_group_index": self.to_group_index,
+            "from_root": self.from_root,
+            "to_root": self.to_root,
+            "from_quality": self.from_quality.value,
+            "to_quality": self.to_quality.value,
+            "from_original_indices": list(self.from_original_indices),
+            "to_original_indices": list(self.to_original_indices),
+            "interval_pc": self.interval_pc,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DescendingFifthChain:
+    """Run maximal d'au moins deux arêtes +5 successives entre groupes regroupés."""
+
+    groups: tuple[RegroupedSonority, ...]
+    edges: tuple[DescendingFifthEdge, ...]
+    notice: str = FUNCTION_MODULATION_NOTICE
+
+    @property
+    def edge_count(self) -> int:
+        return len(self.edges)
+
+    @property
+    def roots(self) -> tuple[int, ...]:
+        return tuple(g.root for g in self.groups)
+
+    @property
+    def qualities(self) -> tuple[Quality, ...]:
+        return tuple(g.quality for g in self.groups)
+
+    @property
+    def original_indices(self) -> tuple[tuple[int, ...], ...]:
+        return tuple(g.original_indices for g in self.groups)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "edge_count": self.edge_count,
+            "interval_pc": 5,
+            "roots": list(self.roots),
+            "qualities": [q.value for q in self.qualities],
+            "original_indices": [list(idxs) for idxs in self.original_indices],
+            "groups": [g.to_dict() for g in self.groups],
+            "edges": [e.to_dict() for e in self.edges],
+            "notice": self.notice,
+            "function_established": False,
+            "modulation_established": False,
+        }
+
+
+def detect_descending_fifth_chains(
+    sequence: SequenceAnalysis,
+) -> tuple[DescendingFifthChain, ...]:
+    """Runs maximaux d'au moins deux arêtes +5 entre sonorités regroupées.
+
+    Les répétitions contiguës identiques sont regroupées avant comptage ;
+    chaque arête inter-groupes est héritée du pas frontalier entre la
+    dernière occurrence du groupe source et la première du groupe cible.
+    Un run se termine à la première rupture ou au premier intervalle
+    différent de +5 ; les sous-chaînes maximales sont rendues séparément,
+    sans fusion au travers du pas fautif. Une seule arête n'est pas une
+    chaîne. Toutes qualités exactes en position fondamentale sont
+    confondues. Aucune fonction tonale ni modulation n'est déduite.
+    """
+    groups, steps = _grouped_steps(sequence)
+    chains: list[DescendingFifthChain] = []
+    last_index_to_group = {
+        g.original_indices[-1]: i for i, g in enumerate(groups)
+    }
+    first_index_to_group = {
+        g.original_indices[0]: i for i, g in enumerate(groups)
+    }
+
+    run_groups: list[int] = []
+    run_edges: list[DescendingFifthEdge] = []
+
+    def flush() -> None:
+        if len(run_edges) >= 2:
+            chains.append(
+                DescendingFifthChain(
+                    groups=tuple(groups[i] for i in run_groups),
+                    edges=tuple(run_edges),
+                )
+            )
+        run_groups.clear()
+        run_edges.clear()
+
+    for step in steps:
+        src = last_index_to_group.get(step.from_index)
+        dst = first_index_to_group.get(step.to_index)
+        if src is None or dst is None or dst != src + 1:
+            flush()
+            continue
+        if step.interval_pc == 5:
+            if run_groups and run_groups[-1] != src:
+                flush()
+            if not run_groups:
+                run_groups.append(src)
+            run_groups.append(dst)
+            run_edges.append(
+                DescendingFifthEdge(
+                    from_group_index=src,
+                    to_group_index=dst,
+                    from_root=step.from_root,
+                    to_root=step.to_root,
+                    from_quality=step.from_quality,
+                    to_quality=step.to_quality,
+                    from_original_indices=groups[src].original_indices,
+                    to_original_indices=groups[dst].original_indices,
+                )
+            )
+        else:
+            flush()
+    flush()
+    return tuple(chains)
+
+
+find_descending_fifth_chains = detect_descending_fifth_chains
