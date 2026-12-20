@@ -109,6 +109,7 @@ from .tonal_region_paths import tonal_region_paths
 from .ornamental_harmony import ornamental_harmony_context
 from .diminished_paths import diminished_paths
 from .melodic_harmony import melodic_harmony
+from .melodic_ornament_context import attach_contrapuntal_roles
 from .minor_context import minor_context
 from .dominant_contrasts import dominant_contrasts
 from .altered_dominant import altered_dominant_context
@@ -1435,7 +1436,7 @@ def pitch_paired_context(features):
     return result
 
 
-def jazz_voicing_context(features):
+def jazz_voicing_context(features, ornament_episodes=()):
     result = []
     for observation in jazz_observations(pitched_segments(features), features):
         kind = observation['kind']
@@ -1555,18 +1556,23 @@ def jazz_voicing_context(features):
             row['span_ticks'],candidates=row['readings'],limits=diminished_limits))
     lines, excluded = monophonic_source_lines(features)
     melodic = melodic_harmony(features, lines)
+    melodic_with_roles = attach_contrapuntal_roles(melodic, ornament_episodes)
     melodic_limits = ['stable independent written key activity throughout the entire target note gate',
         'source partition is not inferred melody, bass or voice; below-background targets may change the harmonic reading',
         'at least two background pitch classes; root-at-bass chord candidates plus all four exact diminished readings and rootless guide shells as concurrent hypotheses (root_present False, never bass_is_root)',
         'collection coverage (collection_covered/covered_by_collections) and declared-extension availability (declared_extension_available/tension_status) are separate fields: scale membership is not availability, and a declared extension outside every covering collection remains visible as declared_available_not_covered; no scale is elected',
         'extension model and scale membership are conditional, not availability, ornament, harmonic function or style verdicts',
         'full scale coverage concerns only the covered target notes, not the work or a tonal center']
+    melodic_role_limits = melodic_limits + [
+        'contrapuntal_candidate_roles are joined by patient note_id from pair ornament episodes already produced by contrapuntal_context; candidates are non-exclusive and conditional, with preparation_note_id, resolution_note_id, moves_semitones and partner identifiers preserved',
+        'reported metric accent is the encoded_grid_position from grid_position carried by the episode, labelled non-perceptive; perceived accent is not established',
+        'a note without a matching pair episode keeps contrapuntal_candidate_roles null; no contrapuntal role is invented']
     result.append(finding('jazz_voicing_context','melodic_harmony_scope',[],
         {**{k:v for k,v in melodic.items() if k!='relations'},'excluded_source_lines':excluded},
         [0,features['end_tick']],limits=melodic_limits))
-    for row in melodic['relations']:
+    for row in melodic_with_roles['relations']:
         result.append(finding('jazz_voicing_context','melodic_harmony_roles',['harmony.melodic_role_against_background'],row,
-            row['span_ticks'],candidates=row['comparisons'],limits=melodic_limits))
+            row['span_ticks'],candidates=row['comparisons'],limits=melodic_role_limits))
     altered = altered_dominant_context(features, paths, melodic, lines)
     altered_limits = ['alterations are relative pitch-class spelling hypotheses, not score notation',
         'coattack bass-root readings and independent stable background readings remain distinct',
@@ -2017,6 +2023,7 @@ DETECTORS = {
 
 def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None):
     result, execution = [], []
+    cached_observations, jazz_ornament_episodes = {}, []
     for name, fn in DETECTORS.items():
         if name == "score_motif_context":
             execution.append({"id": name, "status": "blocked", "reason": "Written pitch coordinates require the score-motifs command"})
@@ -2069,6 +2076,12 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
             continue
+        if name == "jazz_voicing_context" and "contrapuntal_context" in DETECTORS and "contrapuntal_context" not in cached_observations:
+            contrapuntal_observations = DETECTORS["contrapuntal_context"](features)
+            cached_observations["contrapuntal_context"] = contrapuntal_observations
+            jazz_ornament_episodes = [episode for observation in contrapuntal_observations
+                if observation.get("kind") == "pair_ornament_episodes"
+                for episode in observation.get("observed", {}).get("episodes", [])]
         if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
             observations = fn(audio_signal)
         elif name == "spectral_voicing_context":
@@ -2081,6 +2094,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             strict_observation = next((o for o in result if o["detector"]=="motif_family_context" and
                 o["kind"] in {"autonomous_motif_families","motif_family_scope"}), None)
             observations = fn(features,strict_observation)
+        elif name == "jazz_voicing_context":
+            observations = fn(features, jazz_ornament_episodes)
+        elif name == "contrapuntal_context" and name in cached_observations:
+            observations = cached_observations.pop(name)
         else:
             observations = fn(features)
         for item in observations:
