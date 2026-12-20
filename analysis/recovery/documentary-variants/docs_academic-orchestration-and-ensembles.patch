@@ -1,0 +1,373 @@
+diff --git a/README.md b/README.md
+index 4a40446c..8aec5f92 100644
+--- a/README.md
++++ b/README.md
+@@ -30,7 +30,7 @@ développement MIDI pendant cette phase**.
+ - **Options voisines :** 30 pistes de savoir supplémentaires, non validées au niveau des contenus.
+ - **Suivi opérationnel :** [332 codes de cours candidats et 5 ensembles
+   d'options encore à détailler](docs/data/course-material-progress.json),
+-  5 avec un syllabus public officiellement équivalent, 27 avec des preuves pédagogiques partielles ou des supports parallèles. Deux autres fiches signalent des ressources de classement sans attribution au cours.
++  5 avec un syllabus public officiellement équivalent, 36 avec des preuves pédagogiques partielles ou des supports parallèles. Le registre distingue aussi les pistes encore au statut catalogue.
+ - [Pistes de recherche et d’accès aux supports](docs/course-material-source-trail.md) pour UdeM, McGill et les options de Berklee.
+ - **Base unifiée :** non construite. **Analyseur MIDI académique :** non construit. **Composition :** verrouillée.
+ 
+diff --git a/docs/courses/berklee/LMSC-xxx.md b/docs/courses/berklee/LMSC-xxx.md
+new file mode 100644
+index 00000000..a279517c
+--- /dev/null
++++ b/docs/courses/berklee/LMSC-xxx.md
+@@ -0,0 +1,12 @@
++# LMSC-xxx — Mathématiques et sciences naturelles
++
++Famille de choix de la grille Composition Berklee 2026F. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- OLMSC-215, syllabus en douze leçons. Propriétés du son, modes, harmoniques, décibels, mesures, acoustique de salle, isolation, petits locaux et vibrations [Consulter la source](https://online.berklee.edu/courses/acoustics).
++- Table du registraire. Donne les conditions d’utilisation de ce cours en ligne dans les catégories du cursus [Consulter la source](https://www.berklee.edu/registrar/online-course-equivalencies).
++
++## Lacunes et reprise
++
++Cette fiche de famille enregistre un candidat documenté. Recenser les autres choix et vérifier l’admissibilité individuelle pour 2026F.
+diff --git a/docs/courses/berklee/LSOC-xxx.md b/docs/courses/berklee/LSOC-xxx.md
+new file mode 100644
+index 00000000..46ad8c7c
+--- /dev/null
++++ b/docs/courses/berklee/LSOC-xxx.md
+@@ -0,0 +1,12 @@
++# LSOC-xxx — Sciences sociales
++
++Famille de choix de la grille Composition Berklee 2026F. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- OLSOC-307, syllabus en douze leçons. Perception, apprentissage, improvisation, émotion, mémoire et préférences. Le plan décrit les travaux de lecture d’articles, d’interprétation de résultats et d’analyse de l’improvisation [Consulter la source](https://online.berklee.edu/courses/music-cognition).
++- Table du registraire. Donne les conditions d’utilisation de ce cours en ligne dans les catégories du cursus [Consulter la source](https://www.berklee.edu/registrar/online-course-equivalencies).
++
++## Lacunes et reprise
++
++Cette fiche de famille enregistre un candidat documenté. Recenser les autres choix et vérifier l’admissibilité individuelle pour 2026F.
+diff --git a/docs/courses/mcgill/MUCO-261.md b/docs/courses/mcgill/MUCO-261.md
+new file mode 100644
+index 00000000..eb27dd74
+--- /dev/null
++++ b/docs/courses/mcgill/MUCO-261.md
+@@ -0,0 +1,12 @@
++# MUCO 261 — Orchestration 1
++
++B. Mus. Composition McGill, édition 2026. Cours obligatoire recensé. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Premier cours de la séquence. Le support d’atelier indique l’existence de plans 261–360–460 dans myCourses, visibles par leur nom dans une capture de MUCO 360. Le document public contient les exemples de MUCO 360, sans afficher le contenu de MUCO 261 [Consulter la source](https://www.cirmmt.org/en/events/workshops/research/orchpay-remote-teaching/orchplay-demo/orchplay-workshop-slides_english).
++- Exigences institutionnelles, entrée MUCO 261. Source d’identification du cours [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Demander le plan et les projets de la section à Schulich. Le support d’atelier est une piste de localisation.
+diff --git a/docs/courses/mcgill/MUCO-360.md b/docs/courses/mcgill/MUCO-360.md
+new file mode 100644
+index 00000000..e7aa492e
+--- /dev/null
++++ b/docs/courses/mcgill/MUCO-360.md
+@@ -0,0 +1,13 @@
++# MUCO 360 — Orchestration 2
++
++B. Mus. Composition McGill, édition 2026. Cours obligatoire recensé. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Sujet officiel, p. 1–3. Orchestrer les mesures 1 à 22 du *Passepied* de Debussy à partir du piano. Le PDF fournit la réduction et le conducteur à compléter. Les indications portent sur l’articulation, le phrasé, le renfort des crescendos, la répartition dans le registre, les doublures, la résonance suggérée par la pédale et l’équilibre entre passages légers et tutti [Consulter la source](https://www.mcgill.ca/music/files/music/orchestration_placement_exam.pdf).
++- Atelier CIRMMT de Denys Bouliane et Félix Baril, juillet 2020. Les captures de la section d’hiver 2020 montrent des exemples pour cuivres au XIXe siècle et en contexte moderne et de l’écoute avec partition de Strauss et Tchaïkovski. La démonstration présente aussi une progression illustrative depuis les réductions pour piano jusqu’au tutti en passant par les bois, cuivres et cordes [Consulter la source](https://www.cirmmt.org/en/events/workshops/research/orchpay-remote-teaching/orchplay-demo/orchplay-workshop-slides_english).
++- Offre d’enseignement pour l’hiver 2025. Confirme une section donnée et les domaines classique, romantique et moderne attendus de la personne chargée du cours [Consulter la source](https://www.mcgill.ca/music/files/music/music_research_mcliu_muco_360-001_orchestration_2_15.06_posting_w25.pdf).
++
++## Lacunes et reprise
++
++Obtenir le plan complet de la section et les sujets de travaux autres que Debussy. Les captures d’une vraie section et la maquette illustrative ont des niveaux de preuve distincts.
+diff --git a/docs/courses/mcgill/MUCO-460.md b/docs/courses/mcgill/MUCO-460.md
+new file mode 100644
+index 00000000..2ef25e72
+--- /dev/null
++++ b/docs/courses/mcgill/MUCO-460.md
+@@ -0,0 +1,12 @@
++# MUCO 460 — Orchestration 3
++
++B. Mus. Composition McGill, édition 2026. Cours obligatoire. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Dernier cours de la séquence. La capture de MUCO 360 montre un dossier commun de plans 261–360–460, sans donner accès au plan du troisième cours [Consulter la source](https://www.cirmmt.org/en/events/workshops/research/orchpay-remote-teaching/orchplay-demo/orchplay-workshop-slides_english).
++- Exigences institutionnelles, entrée MUCO 460. Source d’identification du cours [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Demander le plan et les projets de la section à Schulich. Le support d’atelier est une piste de localisation.
+diff --git a/docs/courses/mcgill/MUEN-572.md b/docs/courses/mcgill/MUEN-572.md
+new file mode 100644
+index 00000000..5eb39031
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-572.md
+@@ -0,0 +1,12 @@
++# MUEN 572 — Cappella Antica
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Programme de concert *Viva Venezia!* avec l’Orchestre baroque. Répertoire vocal et instrumental conjoint, dont des extraits de *L’Orfeo* de Monteverdi [Consulter la source](https://www.mcgill.ca/music/channels/event/mcgill-baroque-orchestra-and-cappella-antica-viva-venezia-373908).
++- Page de l’ensemble. Spécialisation dans les répertoires de la Renaissance et du Baroque et reprise d’œuvres moins connues [Consulter la source](https://www.mcgill.ca/music/ensembles/choral/cappella-antica).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-573.md b/docs/courses/mcgill/MUEN-573.md
+new file mode 100644
+index 00000000..005a208b
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-573.md
+@@ -0,0 +1,12 @@
++# MUEN 573 — Baroque Orchestra
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Programme *Viva Venezia!* avec Cappella Antica. Donne un exemple de répertoire conjoint, avec des extraits de *L’Orfeo* de Monteverdi [Consulter la source](https://www.mcgill.ca/music/channels/event/mcgill-baroque-orchestra-and-cappella-antica-viva-venezia-373908).
++- Page de l’ensemble. Répertoire et collaborations documentés, notamment autour de Bach, Charpentier, Monteverdi et Schütz [Consulter la source](https://www.mcgill.ca/music/ensembles/orchestras/baroque-orchestra).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-590.md b/docs/courses/mcgill/MUEN-590.md
+new file mode 100644
+index 00000000..d1a1725b
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-590.md
+@@ -0,0 +1,12 @@
++# MUEN 590 — McGill Wind Orchestra
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Programme *Foundations and Futures*. Répertoire d’un concert de l’orchestre à vents et renseignements sur la prestation [Consulter la source](https://www.mcgill.ca/music/channels/event/mcgill-wind-orchestra-foundations-and-futures-373912).
++- Page de l’ensemble. Identification du cours et des responsables [Consulter la source](https://www.mcgill.ca/music/ensembles/orchestras/wind).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-592.md b/docs/courses/mcgill/MUEN-592.md
+new file mode 100644
+index 00000000..ee2c03e7
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-592.md
+@@ -0,0 +1,11 @@
++# MUEN 592 — Chamber Jazz Ensemble
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Rubrique Chamber Jazz Ensemble. Petit orchestre de jazz de neuf à treize instrumentistes. Épreuves de lecture à vue, d’improvisation sur blues ou *rhythm changes*, de comping pour la section rythmique et de mise en place de grooves pour les batteurs [Consulter la source](https://www.mcgill.ca/music/ensembles/auditions/jazz-ensembles-auditions).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-593.md b/docs/courses/mcgill/MUEN-593.md
+new file mode 100644
+index 00000000..7cea9644
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-593.md
+@@ -0,0 +1,12 @@
++# MUEN 593 — Choral Ensembles
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Page Schulich Singers. Présente le travail choral a cappella et avec accompagnement de chambre ainsi que les formats de sections [Consulter la source](https://www.mcgill.ca/music/ensembles/choral/schulich-singers).
++- Auditions vocales et chorales. Consignes et exemples d’épreuves de tessiture, de lecture et de chant selon l’ensemble [Consulter la source](https://www.mcgill.ca/music/ensembles/auditions/voice-choir-auditions).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-594.md b/docs/courses/mcgill/MUEN-594.md
+new file mode 100644
+index 00000000..ef536f67
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-594.md
+@@ -0,0 +1,12 @@
++# MUEN 594 — Contemporary Music Ensemble
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Programme du 23 janvier 2026. Répertoire, distributions et conception du programme par Ensemble Amis Plus [Consulter la source](https://www.mcgill.ca/music/files/music/channels/attach/20260123m1930_cme_0.pdf).
++- Page institutionnelle qui identifie le cours et l’ensemble [Consulter la source](https://www.mcgill.ca/music/ensembles/orchestras/mcgill-contemporary-music-ensemble).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-595.md b/docs/courses/mcgill/MUEN-595.md
+new file mode 100644
+index 00000000..496aed7a
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-595.md
+@@ -0,0 +1,12 @@
++# MUEN 595 — Jazz Ensembles
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Programme de Jazz Orchestra I consacré à Mary Lou Williams et Carla Bley. Exemple de répertoire d’une formation de la famille jazz [Consulter la source](https://www.mcgill.ca/music/channels/event/mcgill-jazz-orchestra-i-mary-lou-willams-carla-bley-original-voices-373995).
++- Page du secteur jazz qui distingue orchestres, petits ensembles, combos et sections rythmiques [Consulter la source](https://www.mcgill.ca/music/ensembles/jazz).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUEN-597.md b/docs/courses/mcgill/MUEN-597.md
+new file mode 100644
+index 00000000..1ddbd811
+--- /dev/null
++++ b/docs/courses/mcgill/MUEN-597.md
+@@ -0,0 +1,11 @@
++# MUEN 597 — McGill Symphony Orchestra
++
++Option d’ensemble. B. Mus. Composition McGill, édition 2026. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Programme de concert institutionnel. Répertoire et effectif de la prestation, incluant la percussionniste Meagan Foster, lauréate du concours de concerto 2025–2026 [Consulter la source](https://www.mcgill.ca/music/channels/event/mcgill-symphony-orchestra-373904).
++
++## Lacunes et reprise
++
++Obtenir le calendrier de répétition, le répertoire complet de la section et les critères d’évaluation. La source atteste une activité ou un répertoire précis de l’ensemble.
+diff --git a/docs/courses/mcgill/MUTH-202.md b/docs/courses/mcgill/MUTH-202.md
+new file mode 100644
+index 00000000..859da181
+--- /dev/null
++++ b/docs/courses/mcgill/MUTH-202.md
+@@ -0,0 +1,12 @@
++# MUTH 202 — Modal Counterpoint 1
++
++B. Mus. Composition McGill, édition 2026. Option de théorie. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Exemple de niveau supérieur, partie A. Compléter une texture modale à trois voix dans la tradition Renaissance. Les chapitres 13 et 14 du manuel de Peter Schubert donnent la référence de l’exercice, en complément des analyses de Palestrina annoncées au catalogue du cours [Consulter la source](https://www.mcgill.ca/music/files/music/music_theory_graduate_placement_exam_samples_counterpoint_2016.pdf).
++- Exigences institutionnelles, entrée MUTH 202 ou options recommandées [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Le document est un exercice de classement aux cycles supérieurs. Vérifier le plan de ce cours et les chapitres effectivement prescrits.
+diff --git a/docs/courses/mcgill/MUTH-204.md b/docs/courses/mcgill/MUTH-204.md
+new file mode 100644
+index 00000000..48c89840
+--- /dev/null
++++ b/docs/courses/mcgill/MUTH-204.md
+@@ -0,0 +1,12 @@
++# MUTH 204 — Tonal Counterpoint 1
++
++B. Mus. Composition McGill, édition 2026. Option de théorie. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Exemple de niveau supérieur, partie B. Écrire le début d’une fugue, avec exposition, épisode et entrée intermédiaire. Le document renvoie au chapitre 13 de *Baroque Counterpoint* de Schubert et Neidhöfer. Ce niveau d’exercice ne situe pas la fugue dans la progression de MUTH 204 [Consulter la source](https://www.mcgill.ca/music/files/music/music_theory_graduate_placement_exam_samples_counterpoint_2016.pdf).
++- Exigences institutionnelles, entrée MUTH 204 ou options recommandées [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Le document est un exercice de classement aux cycles supérieurs. Vérifier le plan de ce cours et les chapitres effectivement prescrits.
+diff --git a/docs/courses/mcgill/MUTH-302.md b/docs/courses/mcgill/MUTH-302.md
+new file mode 100644
+index 00000000..9d2062c5
+--- /dev/null
++++ b/docs/courses/mcgill/MUTH-302.md
+@@ -0,0 +1,12 @@
++# MUTH 302 — Modal Counterpoint 2
++
++B. Mus. Composition McGill, édition 2026. Option recommandée. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Exemple de niveau supérieur, partie A. Continuation polyphonique à trois voix sur un matériau donné, en lien avec les chapitres 13 et 14 du manuel de Schubert. La notice historique du cours annonce des analyses et exercices à trois voix ou davantage [Consulter la source](https://www.mcgill.ca/music/files/music/music_theory_graduate_placement_exam_samples_counterpoint_2016.pdf).
++- Exigences institutionnelles, entrée MUTH 302 ou options recommandées [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Le document est un exercice de classement aux cycles supérieurs. Vérifier le plan de ce cours et les chapitres effectivement prescrits.
+diff --git a/docs/courses/mcgill/MUTH-304.md b/docs/courses/mcgill/MUTH-304.md
+new file mode 100644
+index 00000000..b668e072
+--- /dev/null
++++ b/docs/courses/mcgill/MUTH-304.md
+@@ -0,0 +1,12 @@
++# MUTH 304 — Tonal Counterpoint 2
++
++B. Mus. Composition McGill, édition 2026. Option recommandée. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Exemple de niveau supérieur, partie B. Amorce de fugue sur un sujet imposé. Le sujet public permet de consulter le niveau demandé pour l’exposition, le premier épisode et une entrée intermédiaire [Consulter la source](https://www.mcgill.ca/music/files/music/music_theory_graduate_placement_exam_samples_counterpoint_2016.pdf).
++- Exigences institutionnelles, entrée MUTH 304 ou options recommandées [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Le document est un exercice de classement aux cycles supérieurs. Vérifier le plan de ce cours et les chapitres effectivement prescrits.
+diff --git a/docs/courses/mcgill/MUTH-322.md b/docs/courses/mcgill/MUTH-322.md
+new file mode 100644
+index 00000000..25a73d5c
+--- /dev/null
++++ b/docs/courses/mcgill/MUTH-322.md
+@@ -0,0 +1,12 @@
++# MUTH 322 — Topics in Post-Tonal Analysis
++
++B. Mus. Composition McGill, édition 2026. Option recommandée. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Le volet d’analyse post-tonale du test de classement supérieur fournit un extrait à analyser et recommande les chapitres 1, 3, 7 et 10 de Roig-Francolí pour les ensembles de hauteurs et la théorie dodécaphonique [Consulter la source](https://www.mcgill.ca/music/files/music/composition_placement_descriptions1617.pdf).
++- Exigences institutionnelles, entrée MUTH 322 ou options recommandées [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Identifier le thème de la section et vérifier le plan. L’examen supérieur n’attribue pas son exercice au cours.
+diff --git a/docs/courses/mcgill/MUTH-350.md b/docs/courses/mcgill/MUTH-350.md
+new file mode 100644
+index 00000000..361d5bda
+--- /dev/null
++++ b/docs/courses/mcgill/MUTH-350.md
+@@ -0,0 +1,12 @@
++# MUTH 350 — Theory and Analysis 5
++
++B. Mus. Composition McGill, édition 2026. Cours obligatoire. Sources publiques consultées le 10 novembre 2026.
++
++## Sources et matière accessible
++
++- Description du classement supérieur en analyse post-tonale. Analyse des classes de hauteurs, des séries et des relations motiviques avec prise en compte du rythme, du registre, de la texture et du timbre. Chapitres 1, 3, 7 et 10 de Roig-Francolí proposés pour la préparation [Consulter la source](https://www.mcgill.ca/music/files/music/composition_placement_descriptions1617.pdf).
++- Exigences institutionnelles, entrée MUTH 350 ou options recommandées [Consulter la source](https://www.mcgill.ca/music/programs/bmus/music-composition/requirements).
++
++## Lacunes et reprise
++
++Identifier le thème de la section et vérifier le plan. L’examen supérieur n’attribue pas son exercice au cours.
+diff --git a/docs/todo-university-coverage.md b/docs/todo-university-coverage.md
+index 1f0fba40..2793fd86 100644
+--- a/docs/todo-university-coverage.md
++++ b/docs/todo-university-coverage.md
+@@ -94,10 +94,13 @@ de son syllabus ; A13–A15 demeurent ouverts.
+ 
+ ### Collecte des liens — 10 novembre 2026
+ 
++- **Orchestration et ensembles à McGill** — [MUCO 360](courses/mcgill/MUCO-360.md) dispose d’un sujet d’orchestration et de traces d’une section 2020. Huit options d’ensemble disposent de programmes de concert ou de consignes d’audition. Les pistes vers MUCO 261 et MUCO 460 et les exemples de classement supérieur en théorie restent au statut catalogue.
++- **Sciences et sciences sociales à Berklee** — les fiches [LMSC-xxx](courses/berklee/LMSC-xxx.md) et [LSOC-xxx](courses/berklee/LSOC-xxx.md) pointent vers des plans en douze leçons, avec les conditions d’équivalence du registraire. Elles suivent des familles qui restent ouvertes.
++
+ - **UdeM** — quatre cours obligatoires avec exercices d’exemption spécifiques en harmonie et contrepoint. Deux cours optionnels d’analyse ont une piste de classement générale, encore au statut catalogue.
+ - **McGill** — sept cours préparatoires avec des objectifs d’exemption historiques. Chercher les sources des sections actuelles et poursuivre par les cours obligatoires de composition.
+ - **Berklee** — cinq plans publics d’équivalents en ligne reliés par le registraire aux codes du campus. Seize fiches de Boston rattachées au registre signalent aussi des supports parallèles en composition, arrangement, solfège et musique à l’image. Chercher les plans des sections du campus.
+-- **Couverture** — 332 entrées suivies, dont 5 au statut syllabus documenté, 27 au statut partiel et 300 au statut catalogue. Aucune revue de couverture exhaustive effectuée et cinq ensembles d’options restent à déplier.
++- **Couverture** — 332 entrées suivies, dont 5 au statut syllabus documenté, 36 au statut partiel et 291 au statut catalogue. Aucune revue de couverture exhaustive effectuée et cinq ensembles d’options restent à déplier.
+ 
+ ## Phases suivantes — exigences pédagogiques à documenter après la collecte
+ 

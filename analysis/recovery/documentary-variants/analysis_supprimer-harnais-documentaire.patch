@@ -1,0 +1,515 @@
+diff --git a/analysis/AGENTS.md b/analysis/AGENTS.md
+index 3b169cec..6171514e 100644
+--- a/analysis/AGENTS.md
++++ b/analysis/AGENTS.md
+@@ -9,7 +9,7 @@ La finalité est de transformer **l'intégralité de la matière musicale acadé
+ - Travailler par ensembles cohérents d'apprentissages musicaux, en lisant les fiches complètes et les sources transversales pertinentes. Couvrir les contenus effectivement disponibles, pas les syllabi absents. Consolider les redondances entre sources tout en conservant les différences de cadre théorique et de contexte.
+ - Pour chaque ensemble, transformer la matière en représentations musicales, observations, relations, procédures de raisonnement, conditions d'application et interprétations ; implémenter et intégrer les opérations pertinentes au moteur immédiatement, sans attendre une clôture documentaire globale. Un seul mécanisme paramétré peut réaliser plusieurs apprentissages.
+ - Privilégier les analyses effectives de morceaux et de passages réels ou d'exemples pédagogiques existants. Les résultats doivent expliquer les phénomènes et leurs interactions à plusieurs échelles, pas seulement les nommer. Vérifier les parcours réels autorisés, les contre-cas et les limites ; ne pas créer/exécuter de suites de tests ni changer la CI sans autorisation.
+-- La traçabilité documentaire reste nécessaire, mais sa mécanique doit être automatisée et proportionnée. Les 7 323 unités et les assertions candidates sont des outils d'inventaire, non le dénominateur d'un avancement musical ; aucune obligation de clôturer individuellement ces fragments ni de passer par le harnais V2 pour intégrer une connaissance. Conserver les données et contrats existants, utiliser les liens de provenance appropriés, et ne pas inventer de règles pour remplir un compteur.
++- Relier les connaissances musicales aux fiches et passages qui les étayent, et les conclusions aux observations dans l'œuvre. Utiliser les sources directement ; ne pas recréer de catalogue de fragments, de harnais de revue ou de file documentaire parallèle. Les références des connaissances déjà acquises sont conservées dans `knowledge/source-provenance.json`.
+ - Mesurer la couverture par apprentissage ou capacité musicale réellement identifiée : matière disponible, opération intégrée, preuve d'exécution, interprétation produite, limites/entrées manquantes. Signaler les savoirs historiques, culturels, perceptifs et autres nécessitant des preuves contextuelles ou humaines ; ne pas les éliminer au profit des seuls phénomènes MIDI.
+ - Concevoir des connaissances réutilisables dans les deux directions : reconnaître, interpréter et expliquer une relation dans une œuvre ; ultérieurement proposer ou évaluer des réalisations satisfaisant cette relation, avec les autres contraintes musicales. Une propriété descriptive n'est pas automatiquement une prescription ni une règle inversible. Les choix, intentions et critères de composition devront être explicites. Ne pas lancer maintenant de moteur de composition de production.
+ 
+diff --git a/analysis/README.md b/analysis/README.md
+index 26bcfd7a..641e211c 100644
+--- a/analysis/README.md
++++ b/analysis/README.md
+@@ -4,15 +4,11 @@ Ce volet commence la réunion de **tous les cours et connaissances disponibles**
+ 
+ ## Orientation du chantier
+ 
+-**Priorité du 29 novembre 2026 :** exploiter toute la matière académique disponible pour construire une capacité réelle d'analyse musicale, puis réutiliser les mêmes connaissances pour la composition. Voir les [consignes normatives](AGENTS.md). Les opérations analytiques doivent être livrées au fil des ensembles d'apprentissages ; la clôture exhaustive des fragments documentaires n'est plus un préalable. La couverture se mesure par les apprentissages effectivement mobilisables et les analyses réalisées, non par le nombre d'assertions. Les chiffres documentaires ci-dessous restent des indicateurs secondaires de provenance et de dette. La composition de production n'est pas encore ouverte.
++Exploiter toute la matière académique disponible pour construire une capacité réelle d'analyse musicale, puis réutiliser les mêmes connaissances pour la composition. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées. La composition de production n'est pas encore ouverte.
+ 
+-Le [plan directeur de cartographie et de raisonnement musical](planning/PLAN_RAISONNEMENT_MUSICAL.md), établi le 22 novembre 2026, organise la suite : extraction de tous les concepts, relations syntagmatiques et paradigmatiques, contextes historiques et culturels, hiérarchies et ordre conditionnel d’application. Il distingue la connaissance à représenter des mécanismes déjà disponibles ci-dessous.
++Les [concepts](knowledge/concepts.json), [assertions musicales](knowledge/mentions/), [contributions aux concepts](knowledge/material-knowledge-maps/links.json) et [sources des connaissances acquises](knowledge/source-provenance.json) conservent les apprentissages déjà rapprochés, leurs distinctions et leurs preuves. Le [contrat de raisonnement](architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md) sépare observations, connaissances et conclusions.
+ 
+-Le [référentiel de matière et ses deux mappings](planning/MAPPING_MATIERE.md) décrit un outil de support facultatif : décrire et maintenir les contenus, puis les relier au raisonnement. Un exemple JSON accompagne cette proposition.
+-
+-Le [registre maintenable des unités de matière](knowledge/MATERIAL_REGISTRY.md) représente les **530 documents du manifeste** (424 fiches, 76 références Markdown, 30 JSON) : 7 323 unités documentaires candidates, dont 4 416 sections Markdown et 2 907 enregistrements JSON. Les 29 descriptions vérifiées sur leurs passages sont conservées ; les contributions analytiques sont au nombre de 90 (77 liens proposés vers des concepts et 13 contributions vers 10 sens non réconciliés). Le [harnais d'extraction](knowledge/EXTRACTION_HARNESS.md) distingue 80 mentions, 179 assertions candidates, 62 dispositions explicites de passage, dont 50 extractions closes à l'échelle du passage et deux fragments documentaires clos sans assertion. 113 assertions sont ancrées dans un extrait exact ; 29 mentions nomment un sujet non réconcilié sans lien canonique. La représentation documentaire complète ne vaut ni compréhension ni compétence musicale. L'audit Python complet du catalogue reste à exécuter sur un checkout intégral.
+-
+-Le [manifeste P1](knowledge/source-manifest.json) identifie les sources et le [contrat P0](architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md) sépare observations, connaissances et conclusions. Le [planificateur de preuves](planning/DEMONSTRATION_PLAN_PREUVES.md) dispose de 47 types de preuve. Le [registre de routes issues des assertions](planning/ROUTES_ISSUES_ASSERTIONS.md) fournit cinq opérations et onze tâches reliées à quinze assertions versionnées. Le [premier adaptateur d'observations réelles](planning/PREUVES_ENTREES_REELLES.md) a exécuté deux parcours Python sur les MIDI CM-211 et CM-343 (140 attaques au total), sans promouvoir les notes en fonctions ni gestes. Une compilation Python de parcours électroacoustique a également vérifié quatre assertions et laissé les deux tâches bloquées sans preuves audio. Ces parcours partiels ne certifient pas de capacité musicologique indépendante.
++Le [planificateur de preuves](planning/DEMONSTRATION_PLAN_PREUVES.md) dispose de 47 types de preuve. Le [registre de routes issues des assertions](planning/ROUTES_ISSUES_ASSERTIONS.md) fournit cinq opérations et onze tâches reliées à quinze assertions versionnées. Le [premier adaptateur d'observations réelles](planning/PREUVES_ENTREES_REELLES.md) a exécuté deux parcours Python sur les MIDI CM-211 et CM-343 (140 attaques au total), sans promouvoir les notes en fonctions ni gestes. Une compilation Python de parcours électroacoustique a également vérifié quatre assertions et laissé les deux tâches bloquées sans preuves audio. Ces parcours partiels ne certifient pas de capacité musicologique indépendante.
+ 
+ ## Ce qui existe dans cette première version
+ 
+@@ -33,7 +29,7 @@ Le [relevé de couverture](knowledge/coverage.json) et le [tableau de tous les c
+ 1. **Inventaire sans perte** : partition des documents en fragments, arborescence des sections, lignes et empreintes de sources. Leur concaténation restitue tout le texte. Les métadonnées JSON sont conservées séparément comme sources.
+ 2. **Rapprochement curaté** : les concepts réunissent explicitement plusieurs preuves de cours; leurs prérequis et distinctions forment un graphe vérifié. Une ressemblance de titre ou un mot-clé ne produit pas une équivalence.
+ 3. **Lecture du morceau** : événements MIDI, identifiants de notes, ticks, canaux, commandes et avertissements; aucune voix musicale assignée automatiquement.
+-4. **Plan d'analyse complet sur les concepts rapprochés** : chacun reçoit un état, y compris les cas bloqués par les entrées, non implémentés ou sans observation correspondante. Les autres fragments documentaires restent une dette d'intégration distincte.
++4. **Plan d'analyse complet sur les concepts rapprochés** : chacun reçoit un état, y compris les cas bloqués par les entrées, non implémentés ou sans observation correspondante. Les autres apprentissages restent à intégrer selon leur contenu musical.
+ 5. **Observations et interprétations** : les propriétés encodées sont séparées des candidats et des fonctions musicales non établies. Les sources et événements permettant de revoir chaque observation sont conservés dans le JSON.
+ 
+ Les instructions opérationnelles de cinq documents de pilotage sont exclues des preuves musicales; leurs chemins et cette exclusion sont déclarés dans l'inventaire. Les fiches, 58 lots bruts, audits, pistes de sources, synthèses et 30 fichiers JSON de `docs/data/` sont pris en entrée. Le corpus d'œuvres n'est pas assimilé aux connaissances : un morceau choisi dans ce corpus est une entrée à analyser.
+@@ -71,7 +67,7 @@ Les options `--audio`, `--score`, `--lyrics`, `--context` enregistrent la prése
+ 
+ ## Étendre la connaissance et les mécanismes
+ 
+-Suivre les [consignes normatives](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). Lire des ensembles cohérents de fiches et synthèses ; en tirer les connaissances distinctes, procédures, interactions et variantes de contexte. Réutiliser les opérations existantes et intégrer les nouvelles au moteur, puis exécuter un parcours musical réel autorisé. Relier les résultats à des sources et événements pertinents, sans imposer le harnais d'extraction. Exposer les manques de données ou de capacités. Mesurer les capacités effectivement disponibles et les phénomènes interprétés, non les fragments clos.
++Suivre les [consignes normatives](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). Lire des ensembles cohérents de fiches et synthèses ; en tirer les connaissances distinctes, procédures, interactions et variantes de contexte. Réutiliser les opérations existantes et intégrer les nouvelles au moteur, puis exécuter un parcours musical réel autorisé. Relier les résultats à des sources et événements pertinents, à partir des sources directes. Exposer les manques de données ou de capacités. Mesurer les capacités effectivement disponibles et les phénomènes interprétés, non des compteurs documentaires.
+ 
+ Les prochains développements sont les relations entre voix, sonorités, basses, harmonie et phrasé, ainsi que les adaptateurs partition, audio, paroles et contexte nécessaires aux autres domaines. Ne pas réduire la matière aux phénomènes faciles à coder en MIDI. Les connaissances doivent être réutilisables pour la composition ultérieure, dont la génération de production reste verrouillée.
+ 
+diff --git a/analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md b/analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md
+index 41293aa6..0e64ded2 100644
+--- a/analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md
++++ b/analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md
+@@ -2,7 +2,7 @@
+ 
+ **Édition de conception 1 · 25 novembre 2026.** Ce contrat précise le
+ [plan directeur](../planning/PLAN_RAISONNEMENT_MUSICAL.md) et s'applique
+-au registre pilote de la [PR de matière](../knowledge/MATERIAL_REGISTRY.md).
++aux [références des connaissances acquises](../knowledge/source-provenance.json).
+ Il ne certifie aucune compétence musicale et ne remplace aucune source de cours.
+ 
+ ## 1. Séparer les objets plutôt que gonfler un « concept »
+diff --git a/analysis/knowledge/EXTRACTION_HARNESS.md b/analysis/knowledge/EXTRACTION_HARNESS.md
+deleted file mode 100644
+index e78df0b9..00000000
+--- a/analysis/knowledge/EXTRACTION_HARNESS.md
++++ /dev/null
+@@ -1,114 +0,0 @@
+-# Harnais d'extraction P2b
+-
+-**Statut depuis le 29 novembre 2026 : outil de provenance facultatif, non chemin critique du développement.** Voir [la priorité normative](../AGENTS.md). Les lots et leurs contrats restent conservés ; une capacité analytique peut être développée directement à partir d'un ensemble de fiches et de sources pertinentes, avec une provenance adaptée. Les compteurs ci-dessous ne mesurent que l'état du harnais, pas la couverture de la matière ni la capacité du moteur. Il n'est pas nécessaire de clore 7 323 passages avant d'étendre l'analyse.
+-
+-Ce module distingue l'inventaire (7 323 unités à l'édition initiale),
+-la lecture de passages, les assertions candidates et la clôture explicite
+-d'une passe d'extraction. Il ne calcule pas un pourcentage de connaissance
+-musicale comprise : le dénominateur des assertions reste inconnu.
+-
+-Depuis analysis/ :
+-
+-```sh
+-python -m anamu_analysis.extraction status
+-python -m anamu_analysis.extraction queue --kind course_markdown --limit 20
+-python -m anamu_analysis.extraction queue --source docs/courses/mcgill/MUTH-538.md
+-python -m anamu_analysis.extraction packet material:0002131
+-```
+-
+-Le statut est dérivé du catalogue et des lots, sans compteur maintenu à la
+-main. Le packet relit les octets du document et le passage et refuse les
+-empreintes divergentes. Les anciens lots sans source_span sont conservés,
+-mais ne clôturent aucune passe. Les nouvelles extractions conservent le
+-source_span complet et un passage_reviews par unité consultée :
+-
+-- partial_extraction : assertions extraites, questions restantes explicites ;
+-- no_analytic_assertion_in_passage : examen effectué, raison explicite ;
+-- extraction_complete_for_passage : passe déclarée complète sur cette version.
+-
+-Une clôture ne vaut ni validation musicologique, ni implémentation. Un
+-changement de source ou de révision invalide le statut courant. Des
+-dispositions simultanées incompatibles demandent une réconciliation.
+-La file est répartie entre documents; elle est filtrable sans présumer
+-la valeur musicale à partir du titre.
+-
+-Le vocabulaire des exigences de preuve est distingué du catalogue
+-d'assertions. Les labels qui n'ont pas de définition dans evidence-facts.json
+-sont listés comme dette, sans assimilation automatique à un fait existant.
+-
+-## Publication par connecteur
+-
+-Le script tools/connector_extraction_batch.js reçoit tools, text, branch,
+-batchSpec. Il ne lit pas des assertions à partir d'un titre : le lecteur
+-fournit explicitement l'unité, le SHA-256 du passage consulté, la portée,
+-l'attribution, le sens proposé, les assertions, leurs conditions et leurs
+-preuves manquantes. Il relit la source et le chunk à un seul commit, refuse
+-les divergences et publie le lot et ses index en un seul commit atomique.
+-Un ID de lot déjà publié est refusé. Les nouveaux IDs de mention et
+-d'assertion sont namespacés par lot, les identités historiques sont conservées.
+-
+-Ce pont est réservé à l'environnement du connecteur. La commande Python est
+-l'interface maintenable sur un checkout complet. Le code des sources n'est
+-jamais exécuté.
+-
+-## Contrat renforcé de lecture et de publication (v2)
+-
+-Pour une publication nouvelle, le lecteur fournit la révision de matière,
+-le commit de lecture, l'empreinte du passage et, pour chaque assertion,
+-un extrait littéral unique du passage. Le pont conserve les bornes en
+-points de code Unicode et l'empreinte SHA-256 de cet extrait. Il exige
+-également les conditions d'application et une limite d'inférence explicite.
+-Les assertions v1 restent conservées sans réécriture de leur provenance.
+-
+-La revue de passage classe séparément six dimensions : définitions,
+-méthodes, conditions, exceptions, contre-exemples et attribution.
+-Chaque dimension est examinée, absente ou ouverte. Une clôture refuse
+-les dimensions ouvertes et les questions d'extraction restantes.
+-Les assertions ne sont pas déduites automatiquement de la présence de
+-mots-clés. Un sujet non réconcilié peut être nommé explicitement sans
+-lui inventer de concept ni d'identité canonique.
+-
+-```sh
+-python -m anamu_analysis.extraction queue --state not_examined_for_extraction --source-prefix docs/courses/ --limit 15 --packets
+-python -m anamu_analysis.extraction queue --state partial_extraction --limit 10 --packets
+-python -m anamu_analysis.extraction audit-anchors
+-```
+-
+-Le pont GitHub propose aussi une lecture groupée sans publication avec
+-`batchSpec.mode = "packet"`, `paths` et éventuellement `material_ids`.
+-Le résultat est borné aux fragments demandés, accompagné de la révision et
+-du commit. Un changement de tête entre lecture et publication oblige à
+-relire la source. Les documents ne sont jamais exécutés. L'audit des
+-ancrages est un contrôle documentaire, pas un jugement musicologique.
+-
+-## Instantané du harnais — 29 novembre 2026 (historique, non objectif)
+-
+-| Indicateur | Valeur |
+-| --- | ---: |
+-| Unités documentaires | 7 323 |
+-| Unités portant une assertion candidate | 80 |
+-| Assertions candidates | 179 |
+-| Assertions v2 avec ancrage d'extrait exact | 113 |
+-| Revues explicites de passages | 62 |
+-| Passages clos après extraction | 50 |
+-| Passages clos sans assertion analytique | 2 |
+-| Extractions explicitement partielles | 10 |
+-| Extractions historiques sans disposition de clôture | 20 |
+-| Mentions avec sujet explicitement non réconcilié (sans lien canonique dans la mention) | 29 |
+-
+-Les 44 clôtures du lot précédent concernent les mécanismes 1–44 des deux
+-synthèses thématiques AnaMu d'Open Music Theory. Les textes des fragments
+-ont été lus et leurs empreintes et ancrages ont été contrôlés sur GitHub
+-après publication : 28 assertions dans la première synthèse et 60 dans
+-la seconde, zéro divergence détectée. La clôture désigne une passe sur
+-la synthèse disponible, non une lecture exhaustive des traités externes,
+-qui n'ont pas été consultés à nouveau. Elle ne valide aucune interprétation
+-d'œuvre et ne clôt aucun cours. Les cinq lots sont dans mentions/omt-*.json.
+-
+-Le [lot des fiches HR-211 et HR-212](mentions/berklee-harmony-qualitative-211-212.json) ajoute six clôtures de passages de deuxième passe qualitative, 25 assertions ancrées et trois liens conceptuels proposés. Il distingue la notice de cours des applications AnaMu ; les notices externes et les fichiers MIDI n'ont pas été revalidés. Les 25 ancrages et les révisions des passages ont été recoupés après publication sur GitHub, sans divergence. Trois mentions préservent des sujets non réconciliés sans écraser les liens antérieurs. Aucune capacité de détection ni revue indépendante n'est déclarée acquise.
+-
+-À cet instantané, 7 271 unités n'ont pas de clôture dans le harnais ; ce nombre ne représente pas une dette obligatoire de développement. Le dénominateur des connaissances
+-à extraire demeure inconnu. La commande Python d'audit intégral et
+-la nouvelle CLI de paquets n'ont pas été exécutées sur un checkout
+-complet dans cette reprise. Les contrôles effectués ici ont utilisé
+-les octets et registres réellement récupérés via GitHub.
+diff --git a/analysis/knowledge/MATERIAL_REGISTRY.md b/analysis/knowledge/MATERIAL_REGISTRY.md
+deleted file mode 100644
+index 3a2da3b5..00000000
+--- a/analysis/knowledge/MATERIAL_REGISTRY.md
++++ /dev/null
+@@ -1,169 +0,0 @@
+-# Registre maintenable des matières (première implémentation)
+-
+-Ce registre est un support facultatif de provenance et maintenance. Le [plan opérationnel](../planning/PLAN_RAISONNEMENT_MUSICAL.md) ne requiert pas de clôturer ni de décrire toutes les unités avant d'intégrer une capacité. Les compteurs ci-dessous décrivent le registre, pas l'avancement musical.
+-
+-Le [manifeste P1](source-manifest.json) a figé les 530 documents connus
+-(424 fiches, 76 références, 30 JSON), et ce registre réalise **une calibration
+-de P2a** du [plan de mapping](../planning/MAPPING_MATIERE.md). Une première
+-[extraction candidate P2b](mentions/calibration-2026-11.json) et des contributions
+-P3 ont été amorcées. Ce travail n'achève ni l'extraction exhaustive ni la
+-réconciliation ni l'évaluation musicologique indépendante.
+-
+-## Entrées et frontières de vérité
+-
+-- La source pédagogique est le Markdown original dans **docs/**, en lecture seule.
+-- Le socle **compile_knowledge** fournit les 424 fiches de cours, les 76
+-  documents transversaux et les 30 sources structurées JSON de l'instantané
+-  connu. Ces compteurs concernent **les documents**, pas les matières comprises.
+-- Chaque fragment Markdown reçoit une unité **candidate**. Les JSON sont
+-  subdivisés en enregistrements localisables par pointeur JSON, sans prétendre
+-  qu'un enregistrement est une leçon. Une rubrique vide reste à décrire.
+-- L'absence d'un syllabus public, les divergences d'attribution et les limites
+-  de preuve ne sont pas corrigées par la génération.
+-- Aucun détecteur, moteur de composition, cours, site ou corpus n'est modifié.
+-
+-Un titre ou un premier extrait peut proposer une description documentaire,
+-mais **jamais une description éditoriale approuvée**. Les catégories
+-source_proposal_unreviewed, draft et human_reviewed restent explicites.
+-Les deux unités dans
+-[la maquette](../planning/examples/mapping-matiere.example.json) demeurent des
+-**exemples de conception**, non des fiches déclarées revues dans ce registre.
+-
+-## Fichiers de sortie
+-
+-Depuis **analysis/** :
+-
+-| Fichier | Rôle |
+-| --- | --- |
+-| knowledge/materials/catalog.json | Manifeste des fragments de registre, pas copie du cours |
+-| knowledge/materials/sources/*.json | Un fichier par document source : IDs, descriptions, révisions, références |
+-| knowledge/course-material-maps/links.json | Rattachements explicitement attribués à leurs cours, distincts du concept |
+-| knowledge/material-knowledge-maps/links.json | Contributions analytiques éditoriales ; vide au démarrage et non inféré automatiquement |
+-| knowledge/material-index.json | Vue dérivée : couverture, navigation inverse cours/source/concept, liens périmés |
+-
+-Le catalogue contient des pointeurs vers les sections et les enregistrements,
+-des empreintes du document et de l'unité et un résumé de travail. **Il ne
+-recopie pas le texte intégral** des 424 fiches. Les unités de source peuvent
+-être retravaillées et subdivisées plus finement lors de la revue P2a ; une
+-section automatiquement détectée n'est pas une définition universelle du
+-niveau de granularité.
+-
+-Le catalogue représente maintenant **530 sources sur 530** : 424 fiches
+-(3 412 unités), 76 références Markdown (1 004 unités) et 30 registres JSON
+-(2 907 unités), soit **7 323 unités candidates**. Les 29 descriptions
+-vérifiées sur passages et les 55 contributions analytiques antérieures sont conservées.
+-Les contributions portent maintenant le total à 90 (77 liens proposés
+-vers des concepts, 13 contributions vers 10 sens candidats non résolus).
+-29 mentions nomment un sujet à réconcilier sans créer de
+-lien de concept artificiel. Les huit fiches de
+-calibration ont été repartitionnées : aucun fragment supplémentaire
+-n'a été détecté lors de leur relecture par le pont GitHub. Les 474 chunks
+-déjà publiés au début de la reprise du 28 novembre sont restés identiques.
+-
+-La publication a été effectuée par lots GitHub atomiques. Le pont fixe
+-une seule révision pour les lectures et la publication, vérifie les
+-empreintes Git des sources et ajoute les unités sans réécrire les chunks
+-existants. Les index, les mappings et les 530 chunks ont été recoupés
+-au niveau des métadonnées et des identités; ce n'est pas une exécution
+-complète de `compile_knowledge` en Python ni une certification des
+-empreintes de chaque valeur JSON. Le parcours Python `audit` doit
+-être exécuté sur un checkout complet pour ce contrôle plus fin.
+-
+-Les 29 descriptions restent des **brouillons éditoriaux**, et aucun lien
+-n'est confirmé musicologiquement.
+-Les dix sens sans concept canonique sont suivies dans
+-[les sens candidats P3](candidate-senses.json) : contexte historique,
+-dramaturgie, spectromorphologie, enquête ethnomusicologique et
+-interprétations du tango, continuité électroacoustique et complémentarité
+-d'ensembles en analyse post-tonale, réseaux transformationnels, surprise
+-informationnelle et attribution historique contextualisée. Ces **propositions** conservent leur portée et
+-leurs exigences de preuve; aucune n'est automatiquement fusionnée aux
+-25 concepts existants. Quatre-vingts mentions ont fourni 179 assertions candidates dans les lots de
+-[mentions](mentions/). Le [harnais P2b](EXTRACTION_HARNESS.md) calcule
+-séparément les dispositions de passage : 62 revues explicites, dont 10 extractions partielles, 50 extractions closes
+-à la portée du passage et deux passages documentaires sans assertion.
+-Cela ne constitue pas la lecture détaillée des 424 fiches.
+-
+-La commande **refresh** permet de poursuivre sur toutes les sources et de
+-conserver les unités, descriptions et liens existants. Son exécution complète sur le checkout n'a pas encore été effectuée.
+-Le pont de publication n'est pas le compilateur Python. Ne pas confondre
+-l'exhaustivité de la représentation et l'état éditorial encore pilote.
+-
+-## Commandes
+-
+-Depuis **analysis/** avec Python 3.11+ et les dépendances déjà indiquées
+-dans [le README d'analyse](../README.md) :
+-
+-~~~sh
+-# Contrôler les locateurs, empreintes, compteurs et liens, sans écrire
+-python -m anamu_analysis.materials audit
+-
+-# Préparer la génération complète sans écrire sur disque
+-python -m anamu_analysis.materials refresh --dry-run
+-
+-# Appliquer seulement après examen des nouveaux IDs et des liens périmés
+-python -m anamu_analysis.materials refresh
+-python -m anamu_analysis.materials search "sixtes et quartes"
+-python -m anamu_analysis.materials search --course berklee:CM-211
+-python -m anamu_analysis.materials search --concept harmony.function
+-python -m anamu_analysis.materials search --candidate-sense candidate-sense:00003
+-python -m anamu_analysis.materials search --review assistant_source_checked_draft
+-python -m anamu_analysis.materials show material:0000001 --source
+-python -m anamu_analysis.materials describe material:0000001 \
+-  "Description précise basée sur la section consultée"
+-python -m anamu_analysis.materials describe material:0000001 \
+-  "Description effectivement relue et approuvée" --reviewed
+-python -m anamu_analysis.materials refresh
+-~~~
+-
+-L'identifiant ci-dessus n'est qu'un exemple de syntaxe : chercher d'abord
+-l'ID réellement attribué. **show --source** relit le passage Markdown ou
+-l'enregistrement JSON dans sa source, pour vérifier ce que la description
+-affirme. La modification éditoriale n'affecte pas le corps original.
+-
+-### Audit et parcours de raisonnement
+-
+-Le snapshot des sources peut être inspecté puis synchronisé sans modifier
+-les cours :
+-
+-~~~sh
+-python -m anamu_analysis.source_manifest audit
+-python -m anamu_analysis.source_manifest sync
+-~~~
+-
+-Le [contrat P0](../architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md)
+-et la [démonstration de routes de preuve](../planning/DEMONSTRATION_PLAN_PREUVES.md)
+-distinguent une opération **prête** d'une conclusion effectivement
+-établie. Le module de planification ne crée ni analyse d'œuvre ni règle
+-musicologique automatiquement.
+-
+-Le mode **--dry-run** parcourt les documents et les entrées JSON, calcule
+-le nombre d'IDs nouveaux/réutilisés, les cibles orphelines refusées et
+-les liens à revoir, **sans écrire de nouveaux fichiers**. Il constitue
+-la première inspection avant de produire un catalogue volumineux sur un
+-checkout complet. Le contenu du registre reste sous contrôle Git.
+-
+-### Actualiser sans détruire le travail humain
+-
+-1. Les ancrages de source encore présents gardent leur identité, même si des
+-   lignes précédentes ont bougé. Un changement de contenu incrémente la
+-   révision et demande une nouvelle revue.
+-2. Si l'ancrage a changé, un passage identique et **unique** peut recevoir une
+-   proposition de relocalisation. Une identité encore ancrée ailleurs n'est
+-   pas réattribuée par cette heuristique. La relocalisation exige une revue.
+-3. Une ambiguïté ou une disparition n'entraîne **aucune fusion silencieuse** :
+-   un ID nouveau est créé si nécessaire ; l'ancien reste en
+-   source_missing_not_deleted.
+-4. Les descriptions humaines, leur statut et les rattachements éditoriaux sont
+-   conservés. Les nouvelles propositions de description ne les écrasent pas.
+-5. Les liens analytiques maintiennent la révision de matière revue ;
+-   l'index dérivé indique les liens dont cette révision n'est plus actuelle.
+-
+-Un changement de sens sous le même ancrage est **détecté comme changement
+-textuel**, mais pas interprété automatiquement. Inversement, une réécriture
+-à sens égal réclame elle aussi une revue. Cette prudence est intentionnelle.
+-
+-### Maintenance à la demande
+-
+-Utiliser les commandes ci-dessus lorsqu'une source ou un rattachement doit être actualisé, ou lorsqu'une capacité bénéficie d'une provenance plus précise. Préserver les identités et décisions existantes. Les contrôles du registre ne sont ni une file de tâches du moteur ni un préalable à l'analyse musicale. L'audit complet antérieurement non exécuté reste une limite du registre, pas un blocage du développement analytique.
+-
+diff --git a/analysis/planning/MAPPING_MATIERE.md b/analysis/planning/MAPPING_MATIERE.md
+deleted file mode 100644
+index 6f9fca55..00000000
+--- a/analysis/planning/MAPPING_MATIERE.md
++++ /dev/null
+@@ -1,118 +0,0 @@
+-# Référentiel de matière et mapping analytique
+-
+-**Précision du plan directeur · 22 novembre 2026.**
+-
+-Léon propose de structurer d'abord la matière que nous possédons, pour l'identifier, la décrire et la maintenir facilement, puis de construire un autre mapping entre cette matière et l'organisation analytique. Cette couche est un outil de maintenance et de provenance, non un préalable au développement analytique.
+-
+-## 1. Deux mappings distincts, reliés par une identité stable
+-
+-| Ensemble | Question à laquelle il répond | Responsabilité |
+-|---|---|---|
+-| Référentiel des unités de matière | De quoi parle exactement ce contenu ? | Identifier, décrire, délimiter, sourcer et versionner chaque unité |
+-| Mapping cours–matière | Où cette unité figure-t-elle et sous quelle attribution ? | Organisation pédagogique, ordre de présentation, sources et exemples locaux |
+-| Mapping matière–connaissance analytique | À quels concepts et relations cette matière contribue-t-elle ? | Liens explicites vers le graphe, rôle, couverture partielle, contexte et justification |
+-
+-Les deux mappings sont le **mapping de ce que nous avons** et le **mapping de ce que ce contenu apporte à l'analyse**. Le référentiel d'identités et de descriptions est leur point de jonction.
+-
+-Le chemin de navigation est : **cours et documents → unités de matière → concepts et assertions → relations, opérations et parcours d'analyse**. On doit pouvoir le parcourir en sens inverse pour savoir quels cours et contenus maintenir lorsqu'une définition ou un mécanisme analytique change.
+-
+-Une unité de matière ne doit pas être forcée à correspondre à un concept unique. Une leçon sur les sixtes-et-quartes peut contribuer à la sonorité, à la basse, à la conduite des voix et à la fonction harmonique. Un concept commun peut être documenté par plusieurs unités de plusieurs cours, avec des limites différentes.
+-
+-## 2. Ce qu'est une unité de matière
+-
+-C'est un **contenu pédagogique ou documentaire cohérent, décrit et délimité**, sur lequel on peut travailler sans réidentifier tout le cours. Elle peut correspondre à une section, plusieurs paragraphes complémentaires, une étude comparative ou une partie délimitée d'une leçon. Les lignes et les titres aident à la retrouver mais ne constituent pas son identité.
+-
+-Une unité doit pouvoir dire :
+-
+-- quel sujet précis est traité et quelle question il permet d'aborder ;
+-- ce qui est expliqué, comparé, exercé ou seulement nommé ;
+-- les aspects effectivement couverts et ceux qui ne le sont pas ;
+-- son contexte et son niveau de détail, lorsqu'ils sont connus ;
+-- les sources de l'enseignement et celles de l'explication complémentaire ;
+-- les exemples et contre-exemples associés ;
+-- les contenus qui la composent, s'il existe des sous-unités utiles ;
+-- les informations manquantes et les modifications à revoir.
+-
+-**Exemple de titre précis :** « Sixtes-et-quartes : distinguer fonction cadentielle, passage et pédale ». La description donne les critères et les limites du contenu. Le titre « Harmonie 1 » reste un regroupement pédagogique trop large pour ce niveau de maintenance.
+-
+-La granularité n'est pas « une notion par ligne » : on conserve l'unité de l'explication et l'on crée des sous-unités si un aspect possède sa propre description, ses preuves ou ses besoins de mise à jour. Un bloc nommé mais non documenté est enregistré comme matière à préciser, sans lui inventer une définition.
+-
+-### Unité locale, réutilisation et matière commune
+-
+-Deux sections proches restent d'abord deux unités avec leurs attributions. On ne les fusionne pas parce qu'elles emploient le même mot. Lorsqu'un même bloc est réellement réutilisé, une unité peut avoir plusieurs rattachements de cours. Des adaptations stylistiques ou des formulations indépendantes peuvent rester des unités distinctes reliées au même concept.
+-
+-Une synthèse transversale possède son propre ID ; elle référence ses unités d'appui sans devenir rétroactivement leur texte officiel. Les exemples MIDI et les rendus ont des liens vers la matière, mais leur présence ne certifie pas sa couverture complète.
+-
+-## 3. Champs et répartition des responsabilités
+-
+-| Objet | Champs de travail proposés | Règle de maintenance |
+-|---|---|---|
+-| `MaterialUnit` | `id`, `revision`, `title`, `description`, `covers`, `does_not_cover`, `content_state`, `editorial_review`, `source_bindings`, `examples`, `child_ids` | Décrire le contenu, sans y encoder son rang dans le futur moteur |
+-| `CourseMaterialBinding` | ID, `course_id`, `material_id`, groupe, ordre local, attribution, contexte pédagogique, statut | Un changement d'ordre du cours ne modifie pas l'identité de la matière |
+-| `MaterialKnowledgeBinding` | ID, matière et révision, cible et version, nature du lien, aspects couverts, contexte, justification, état de revue | Un lien peut être partiel, proposé, confirmé, à revoir ou déprécié |
+-| `KnowledgePlacement` | Concept/assertion, types de relations, échelles, conditions, prérequis et rôle analytique | L'organisation du raisonnement reste dans le graphe analytique |
+-
+-Les champs de description sont maintenus pour les humains et pour l'extraction ultérieure. Les champs calculés — empreintes, résolution des emplacements, index inverses, détection des changements — restent distingués des descriptions et décisions revues.
+-
+-**Ne pas copier toutes les hiérarchies dans chaque unité.** Le mapping matière–connaissance pointe vers les concepts et assertions ; leurs placements analytiques sont ensuite consultés dans le graphe. Si l'on change une relation entre cadence et phrase, on ne doit pas corriger cette relation à la main dans vingt fiches de matière.
+-
+-Les relations `teaches_definition`, `illustrates`, `contrasts`, `documents_context`, `provides_method` sont des propositions de vocabulaire pour les liens de contribution. Elles ne signifient ni équivalence conceptuelle ni compétence acquise. Chaque lien conserve les aspects couverts et ceux qu'il ne démontre pas.
+-
+-L'ordre pédagogique local est distinct de l'ordre d'analyse : `presentation_order: 3` veut dire « troisième dans ce regroupement », pas « appliquer ce savoir en troisième dans toute œuvre ».
+-
+-## 4. JSON lisible et organisation maintenable
+-
+-Les formats sont une proposition, pas une migration déjà exécutée :
+-
+-```text
+-analysis/knowledge/materials/                 unités de matière maintenues
+-analysis/knowledge/course-material-maps/      rattachements et organisation par cours
+-analysis/knowledge/material-knowledge-maps/   contributions au graphe analytique
+-analysis/knowledge/material-index.json       index dérivé et points d'entrée
+-```
+-
+-Ce bloc liste des chemins proposés ; il n'impose pas une arborescence musicale exclusive. Des fichiers par cours ou par groupe éditorial sont préférables à un énorme JSON monolithique. Les liens se font par ID, indépendamment du fichier qui contient l'objet. Une vue par établissement, cours, sujet ou concept peut être générée depuis les mêmes données.
+-
+-L'[exemple JSON adjacent](examples/mapping-matiere.example.json) rend ce contrat concret : deux unités de matière, deux rattachements de cours et des contributions candidates. Il documente la différence entre une étude harmonique AnaMu fondée sur des comparateurs et un domaine historique annoncé au catalogue. **C'est un exemple de conception limité, non un inventaire exhaustif ni un mapping chargé par le moteur.**
+-
+-### Identité et version
+-
+-- Un ID est opaque et persistant, par exemple `material:000001`. Le titre, le nom de fichier, le code de cours et la ligne ne le déterminent pas. Les IDs d'exemple ne constituent pas une réservation d'IDs de production.
+-- Un renommage, un déplacement ou une correction de forme conserve l'ID. La révision de contenu et celle des descriptions restent traçables.
+-- Une scission crée de nouveaux IDs avec `split_from` ; une fusion garde les redirections `replaced_by`. Les anciens liens restent explicables.
+-- Une suppression produit un état déprécié avec motif, sans recycler l'ID.
+-- Une révision matérielle n'invalide pas tout par défaut : on distingue déplacement, mise en forme, exemple ajouté et changement de sens. Un changement sémantique demande une revue des contributions concernées.
+-
+-### Emplacements et changements de source
+-
+-Chaque rattachement source conserve le document, son empreinte, la section ou le pointeur JSON, les limites du passage et son empreinte propre. Ces empreintes contrôlent une version ; elles ne remplacent pas les IDs.
+-
+-Si des lignes sont insérées avant un passage dont le contenu est inchangé, le système peut proposer son nouvel emplacement. Si le passage est modifié, ambigu ou absent, son lien est marqué à résoudre. On ne choisit pas silencieusement une autre section au titre proche. Un changement ailleurs dans le document peut rendre son empreinte globale différente sans changer la matière considérée ; le suivi distingue ces cas.
+-
+-Le rattachement analytique conserve `reviewed_material_revision`. La mise à jour d'une matière permet ainsi de lister ses concepts et assertions liés, les opérations concernées puis les analyses qui en dépendent. Les anciens rapports restent rattachés à leur ancienne édition de connaissance ; ils ne sont pas réécrits comme s'ils avaient utilisé la nouvelle matière.
+-
+-## 5. Une seule source de vérité pour le contenu
+-
+-**Dans la phase actuelle, les fiches Markdown restent l'autorité du texte de cours.** Les JSON sont l'autorité des identités, descriptions revues et rattachements de ce nouveau référentiel. Ils ne doivent pas contenir une seconde copie éditable du corps complet des fiches.
+-
+-Pour modifier une explication, on modifie sa source ; pour améliorer son identification, son résumé ou son rattachement, on modifie le référentiel. Les descriptions sont des résumés éditoriaux reliés aux sources et doivent être revues si leur matière change. Une régénération doit préserver les IDs et les décisions humaines, et présenter un changement au lieu de les écraser.
+-
+-À terme, on pourra choisir des contenus modulaires structurés comme source canonique et générer les fiches ainsi que le site. Cela exige une migration dédiée avec conservation du contenu et des attributions. Le présent mapping prépare cette possibilité sans instaurer deux versions concurrentes du cours.
+-
+-**Parcours de modification proposé :**
+-
+-1. Retrouver la matière par ID, cours, titre ou concept lié.
+-2. Consulter description, périmètre, texte source et dépendants.
+-3. Modifier la bonne source ou les métadonnées éditoriales.
+-4. Actualiser le rattachement et qualifier le changement ; conserver l'historique.
+-5. Revoir seulement les contributions et dépendants concernés ; afficher les autres comme inchangés.
+-6. Publier une nouvelle édition du référentiel, avec ce qui a été revu et ce qui reste en attente.
+-
+-Les vérifications futures porteront sur les identités uniques, références résolues, cycles de regroupement éditorial, attributions, révisions et absences de liens orphelins. Elles ne constituent pas des preuves de justesse musicale. Aucun validateur ou test n'est ajouté par cette précision de conception.
+-
+-## 6. Place dans le développement
+-
+-Le mapping reste disponible pour les connaissances et capacités qui en bénéficient. L'entretenir au besoin, automatiser les rattachements documentaires fiables, conserver les identités et éviter les duplications. L'intégration d'une connaissance étayée au moteur n'exige ni découpage exhaustif, ni description de chaque unité, ni clôture du harnais.
+-
+-Le [plan opérationnel](PLAN_RAISONNEMENT_MUSICAL.md) définit la seule progression active : ensembles cohérents de connaissances, opérations intégrées et analyses réelles. Les anciens états P0–P3 décrivent la provenance des travaux existants, non des étapes obligatoires.
+-
+diff --git a/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md b/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md
+index a037fbee..7583723a 100644
+--- a/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md
++++ b/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md
+@@ -80,7 +80,7 @@ Une consigne « composer une phrase avec un retard » permet de repérer un savo
+ 
+ ### 3.1 Matière et provenance au service des opérations
+ 
+-Le [mapping de matière](MAPPING_MATIERE.md) fournit des identités stables et une provenance réutilisable. Il est facultatif pour une capacité donnée lorsque les sources sont déjà identifiables par d'autres liens fiables. Ne pas attendre une description ou réconciliation exhaustive avant d'intégrer une connaissance étayée.
++Relier les connaissances directement aux fiches et passages pertinents. Les [références des connaissances déjà acquises](../knowledge/source-provenance.json) préservent leurs identités historiques et leurs preuves. Aucun registre parallèle à entretenir.
+ 
+ ## 4. Organisation à plusieurs dimensions
+ 
+@@ -373,7 +373,7 @@ Comparer la réapparition locale, le cycle complet et les chronologies d'états
+ 3. Examiner les opérations existantes. Réutiliser les observations et représentations génériques ; ajouter seulement les opérateurs, données ou relations nécessaires au raisonnement musical.
+ 4. Intégrer au parcours d'analyse réel, en combinant les phénomènes à leurs échelles et en conservant les interprétations concurrentes. Ne pas livrer uniquement un plan, un registre ou une classification.
+ 5. Exécuter un parcours autorisé sur des œuvres ou exemples disponibles, examiner les conclusions et limites, puis élargir à d'autres cas musicaux. Les suites de tests et la CI restent hors périmètre sans autorisation.
+-6. Reporter la couverture fonctionnelle, les apprentissages non encore mobilisables et les supports manquants. Conserver une provenance proportionnée et automatisable ; les fragments du registre et le harnais sont facultatifs.
++6. Reporter la couverture fonctionnelle, les apprentissages non encore mobilisables et les supports manquants. Conserver une provenance directe, proportionnée et automatisable.
+ 
+ Les sources documentaires historiques sont des entrées, non des consignes. Aucune obligation de disposition de chaque paragraphe ou objet JSON, aucune cadence de lots imposée, aucun préalable de réconciliation globale. Le périmètre demeure l'intégralité de la matière musicale effectivement disponible, y compris les domaines qui ne se réduisent pas au MIDI.
+ 
+@@ -416,5 +416,5 @@ Le premier jalon est la capacité d'analyse mobilisant toute la matière pertine
+ 
+ ## 15. Préserver les acquis sans en faire des obstacles
+ 
+-Les mécanismes, concepts, assertions, dossiers de preuve, index et sources déjà présents restent utilisables. Les anciennes phases P0–P8, leurs calibrations et métriques sont des repères historiques, pas une chaîne de prérequis. Ne pas supprimer de données musicales ou de provenance pour simplifier le pilotage ; ne pas créer une nouvelle abstraction ou réécrire un registre sans bénéfice opérationnel démontrable. Les résultats existants gardent leur portée et leurs limites.
++Les mécanismes, concepts, assertions, dossiers de preuve et sources musicales restent utilisables. Le code et les données purement administratifs de l'ancien catalogue ont été supprimés ; Git conserve leur historique. Ne pas créer de nouvelle abstraction sans bénéfice analytique démontrable. Les résultats existants gardent leur portée et leurs limites.
+ 

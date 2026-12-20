@@ -1,0 +1,60 @@
+diff --git a/AVANCEMENT.md b/AVANCEMENT.md
+index fd964048..dc6651a5 100644
+--- a/AVANCEMENT.md
++++ b/AVANCEMENT.md
+@@ -204,7 +204,7 @@ M09 clôturé le 8 décembre 2026 : [preuve contextuelle native](analysis/exampl
+ | M09 | Figuration, broderies, passages et réduction motivique | 100 % | **Clôturé dans le contrat local documenté** — [Charpentes concurrentes](analysis/examples/motif-reduction-execution.md), [jonction native](analysis/examples/native-rewrite-reduction-closure.md), [preuve contextuelle MIDI et partitions](analysis/examples/contextual-motif-reduction-closure.md) : 80 arêtes contextuelles sur deux fugues et un MIDI, distinction du retard tenu, raccord aux réécritures | Maintenance ; segmentation perceptive et fonction harmonique globale hors contrat. |
+ | M10 | Séquences mélodiques, déplacements de cellules et fragmentation progressive | 100 % | **Clôturé** — [cellules métriques](analysis/examples/adjacent-cell-sequences.md), [continuité](analysis/examples/interrupted-cell-fragmentation-execution.md), [preuve de clôture M10](analysis/examples/motif-sequence-paths-closure.md) : toutes phases et tailles paramétrées, chaînes de sept cellules, fragmentation 5→4→2, 371 arêtes, 275 chemins et 57 liens vérifiés indépendamment | Maintenance dans le contrat exact ; fonctions harmoniques/formelles M18/M19/H34, réécritures non affines M04/M08 et identité perçue M23. |
+ | M11 | Ostinato, rotation cyclique, déphasage et processus graduels | 60 % | [Processus cycliques](analysis/examples/motif-development-execution.md) : OCOMP-485, sept pas et retour ; ambiguïtés de phase conservées | Étendre aux cycles non métriques, déphasage continu, superpositions et transformations de hauteur ; coordonner D04. |
+-| M12 | Délimitation du sujet, amorces, retours entiers et alternatives d'étendue | 60 % | [Couverture](analysis/examples/reference-entry-coverage.md), [étendues d'ouverture](analysis/examples/opening-extent-alternatives.md) | Comparer modèles partagés par plusieurs voix, anacrouses et fins traversant mesures et silences. |
++| M12 | Délimitation du sujet, amorces, retours entiers et alternatives d'étendue | 100 % | **Clôturé dans le contrat descriptif** — [validation native](analysis/examples/native-opening-model-extents-closure.md), 127 modèles, 1 155 comparaisons et 208 liens sur cinq sources. | Maintenance ; choix perceptif d'une frontière unique réservé à M21. |
+ | M13 | Imitation, réponse réelle ou adaptée et entrées avec notes simultanées | 100 % | **Clôturé** — [BWV 846–847](analysis/examples/notated-response-templates.md), [BWV 848](analysis/examples/notated-endpoint-variants.md), [preuve de clôture M13](analysis/examples/imitative-answers-closure.md) : BWV 847, 7/7 reprises avec un seul sujet et sans départ supplémentaire ; Josquin canon 53 attaques ; 2 046 attaques sur quatre entrées musicales | Maintenance du contrat exact ; autres réécritures M03/M04/M07–M09, choix de sujet et fonction tonale/formelle M18/M19/M23 et D01/D05. |
+ | M14 | Variantes thématiques notées : inversion, tête longue et jointure interne | 100 % | **Clôturé dans le contrat descriptif** — [Variantes écrites](analysis/examples/notated-thematic-variants.md), [concordance native](analysis/examples/thematic-rewrite-concordance-execution.md) : 425 liens vérifiés sur trois fugues, seuils explicites et départ trompeur BWV 850 | Maintenance ; identité perceptive M23, fonctions M19, budgets segmentés des patrons longs (BWV 855). |
+ | M15 | Fragmentation interne, tête, queue, réemploi partiel et citations | 100 % | **Clôturé dans le contrat descriptif** — [Fragments](analysis/examples/notated-fragment-lineage-execution.md), [preuve native](analysis/examples/native-fragment-axes-closure.md) : trois citations annotées BWV 855, deux axes, 2 087 noyaux propres et 3 930 alternatives de réécriture sur trois fugues | Maintenance ; attribution historique, segmentation perceptive et budgets des patrons longs non résolus automatiquement. |
+@@ -241,7 +241,7 @@ Les paliers portent sur le périmètre exact de chaque sous-sujet, sans moyenne
+ | M09 | M09.a : Alignement à appuis et matériau intercalaire — 100 % (appuis et arêtes exactes) ; M09.b : Broderies et passages sur témoins notés — 100 % (contrat local documenté) ; M09.c : Charpentes alternatives et contexte métrique — 100 % (contrat local borné) ; M09.d : Réduction motivique fonctionnelle avec D01/D02 — 100 % (épisodes locaux conditionnels, sans verdict harmonique global) |
+ | M10 | M10.a : Cellules adjacentes chromatiques — 100 % ; M10.b : Cellules génériques sous référence cadentielle et graphie écrite — 100 % ; M10.c : Densification et changements de grille — 100 % ; M10.d : Séquences longues interrompues et changement d'étendue (bornes déclarées) — 100 % ; M10.e : Distinction séquence mélodique/harmonique et fragmentation progressive exacte — 100 % |
+ | M11 | M11.a : Ostinato et retour de profil — 60 % ; M11.b : Rotation et processus cyclique mesuré — 60 % ; M11.c : Phases concurrentes et retour exact — 60 % ; M11.d : Déphasage continu et cycles superposés — 40 % |
+-| M12 | M12.a : Étendues concurrentes d'ouverture — 60 % ; M12.b : Retour de sujet complet et patrons explicites — 80 % ; M12.c : Amorces et fins traversant frontières métriques — 40 % ; M12.d : Délimitation autonome validée — 40 % |
++| M12 | M12.a : Étendues concurrentes d'ouverture — 100 % ; M12.b : Retour de sujet complet et patrons explicites — 100 % ; M12.c : Amorces et fins traversant frontières métriques — 100 % ; M12.d : Délimitation autonome validée — 100 % (alternatives structurelles, choix perceptif M21) |
+ | M13 | M13.a : Entrées exactes et réponses réelles (relation descriptive) — 100 % ; M13.b : Réponses adaptées et variantes de tête/fin (contrats explicites) — 100 % ; M13.c : Groupes d'attaques simultanées dans les réponses — 100 % ; M13.d : Généralisation autonome hors Bach (lignes écrites, candidats non classés) — 100 % |
+ | M14 | M14.a : Inversion et tête longue notées — 100 % ; M14.b : Jointures internes et variantes éparses — 100 % ; M14.c : Combinaison des variantes et résidus — 100 % (concordances conditionnelles) ; M14.d : Confrontation au contexte et faux départs — 100 % (contrastes observés, pas de verdict perceptif) |
+ | M15 | M15.a : Fragments internes chromatiques, têtes et queues — 100 % ; M15.b : Occurrences concurrentes et noyaux partagés — 100 % ; M15.c : Fragments génériques et réécriture temporelle — 100 % ; M15.d : Réemploi partiel et citation sur corpus élargi — 100 % (citations annotées, pas de verdict causal) |
+diff --git a/analysis/examples/native-opening-model-extents-closure.md b/analysis/examples/native-opening-model-extents-closure.md
+new file mode 100644
+index 00000000..be22050b
+--- /dev/null
++++ b/analysis/examples/native-opening-model-extents-closure.md
+@@ -0,0 +1,32 @@
++# M12 — Étendues d'ouverture, sujets et amorces : clôture descriptive native
++
++## Contrat
++
++`opening_model_extents` propose, sans longueur de sujet fournie, des modèles aux quatre premières positions d'attaque de chaque ligne encodée. Les longueurs sont les préfixes maximaux distincts soutenus par une comparaison interligne selon le contrat M13 (transposition chromatique ou écrite, variante de tête quarte/quinte, proportion temporelle). Chaque étendue est ensuite réexaminée contre tous les départs compatibles avec sa graine rythmique, y compris les retours dans la même ligne et les départs antérieurs ou simultanés. Les comparaisons distinguent retour complet, préfixe, divergence, événements partagés et véritable retour disjoint. Les liens entre modèles renvoient aux identifiants exacts des événements.
++
++Le contexte conserve les attaques précédentes et suivantes, les intervalles entre touches, les barres écrites traversées et la position métrique si disponible. Une interruption ne fixe pas automatiquement une frontière ; une attaque hors temps n'est pas automatiquement une anacrouse fonctionnelle. Les bornes de départ, longueur, vérification et nombre de résultats sont explicites ; aucun résultat bloqué n'est déclaré exhaustif. La sélection perceptive d'une unique segmentation relève de M21, non de ce contrat.
++
++## Exécution musicale
++
++[GitHub Actions — 48081909968](https://github.com/leye0/AnaMu/actions/runs/48081909968), commit `669a255ae7c3aef6da3fce3aaedf9d0e217c083b`. Les cinq jobs ont réussi. Le script `analysis/validation/m12_opening_models.py` utilise les véritables entrées des cours CP-311 et MUTH-304 et les partitions BWV 847/855, avec contrôle des blobs et passage par les détecteurs natifs. Les comparaisons sont reconstruites à partir des notes, des dates et des paramètres de transformation ; la couverture et les cibles des liens sont également contrôlées. Pour les partitions, les recherches de réécritures indépendantes sont limitées à une tranche de référence, sans modifier la recherche d'ouverture.
++
++| Entrée | Modèles | Comparaisons vérifiées | Liens entre modèles | Divergences de reconstruction |
++|---|---:|---:|---:|---:|
++| CP-311 | 32 | 129 | 84 | 0 |
++| MUTH-304 | 8 | 8 | 8 | 0 |
++| MUTH-304, sujet complet ou amorce | 18 | 82 | 16 | 0 |
++| BWV 847 | 28 | 292 | 64 | 0 |
++| BWV 855 | 41 | 644 | 36 | 0 |
++| Total | 127 | 1 155 | 208 | 0 |
++
++Ces nombres comptent les modèles et comparaisons structurels, non des sujets indépendants.
++
++* CP-311 : étendues de 8 et 12 attaques proposées pour la première ligne ; la quatrième entrée (tick 5760) est complète sous le premier modèle et partielle sous le second (8/12).
++* MUTH-304 : modèle de 7 attaques retrouvé dans les deux lignes, aux ticks 0 et 1920.
++* Sujet complet ou amorce : le départ 6240 est entier pour le modèle de 5 attaques, mais seulement 5/8 pour le modèle de 8 attaques. Un modèle de 13 attaques traverse une interruption de 2410 ticks ; les recouvrements réutilisant des événements du modèle ne sont pas comptés comme retours indépendants.
++* BWV 847 : modèle de 20 attaques proposé à partir de chacune des trois premières entrées. Celui de l'alto au tick 240 traverse les barres 1920 et 3840 et commence hors du temps encodé ; il retrouve sept retours entiers aux ticks 4080, 11760, 19440, 27120, 36720, 49200 et 54960. Les entrées antérieures sont également accessibles depuis le modèle de la basse.
++* BWV 855 : modèle de 25 attaques proposé dans chacune des deux lignes ; sept retours entiers disjoints et un préfixe de 13 attaques au tick 54720, sans requalifier la citation finale en entrée complète. Le modèle initial traverse les barres 1440 et 2880.
++
++## Clôture
++
++M12 est terminé dans son périmètre descriptif : choix concurrents d'étendue, retours entiers et amorces, traversée des frontières métriques et des interruptions, comparaison autonome entre lignes sur les sources musicales et intégration aux parcours MIDI et partition. L'interprétation perceptive, fonctionnelle ou historique unique n'est pas affirmée. Les témoins antérieurs restent disponibles dans [reference-entry-coverage.md](reference-entry-coverage.md), [opening-extent-alternatives.md](opening-extent-alternatives.md) et [imitative-answers-closure.md](imitative-answers-closure.md).

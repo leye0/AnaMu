@@ -1,0 +1,373 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index bfa96a02..6833bfa4 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -2,7 +2,7 @@
+ 
+ ## Mission et organisation
+ 
+-Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser et d'expliquer les œuvres, puis de composer en réutilisant cette même connaissance. Les cours obligatoires, optionnels et voisins pertinents sont tous dans le périmètre. L'objectif n'est ni un catalogue ni un audit de documents : la priorité de développement est la capacité analytique réelle dans `analysis/`, avec la composition fondée sur cette capacité comme deuxième jalon (production après décision dédiée).
++Transformer **toute la matière musicale académique disponible** en une intelligence musicale commune capable d'analyser, composer, critiquer, corriger et transformer. La décision du 14 décembre 2026 ([goal.md](goal.md)) autorise le développement bidirectionnel incrémental, principalement algorithmique et symbolique, dans `analysis/`. L'API musicale indépendante est le produit principal. Tous les cours pertinents restent dans le périmètre ; les [chantiers](avancement.md) et [l'architecture](architecture.md) guident les livraisons.
+ 
+ Le projet contient trois ensembles de sources et un volet d’analyse indépendant :
+ 
+@@ -26,7 +26,7 @@ Les dossiers `raw-batches/`, les audits et les pistes de sources servent de preu
+ 
+ ## Travail autorisé maintenant
+ 
+-**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer d'abord l'analyse, avec une structure réutilisable dès maintenant. La composition de production reste soumise à décision dédiée.
++**Invariant d'architecture : une seule connaissance musicale, deux usages.** Les représentations musicales, relations, transformations, contraintes et méthodes d'évaluation appartiennent au noyau commun ; l'analyse les mobilise pour comprendre une œuvre, la composition pour proposer et évaluer une réalisation selon une intention. Ne pas enfermer le savoir dans des détecteurs jetables ni dupliquer les règles pour la composition. Développer simultanément les usages pertinents par livraisons verticales, y compris les réalisations originales nécessaires à la composition et à sa validation.
+ 
+ **Validation proportionnée :** un résultat musical concret, examiné dans son contexte, vaut mieux qu'un quota de preuves. Aucun nombre obligatoire de sources, assertions, contre-exemples, œuvres, experts, champs ou pourcentage de réussite ne doit être inventé pour bloquer un développement ou le passage à la composition. Les lacunes sont signalées et corrigées au besoin, sans transformer la rigueur en procédure administrative.
+ 
+@@ -49,9 +49,9 @@ L'acquisition de corpus peut se poursuivre en parallèle : MIDI originaux acquis
+ - Réutiliser les études et rendus présents. Choisir les prochaines lacunes dans le TODO au lieu de régénérer les mêmes lots.
+ - Vérifier directement les sources, liens et fichiers modifiés. Préserver les changements d'autrui et les preuves encore utilisées.
+ 
+-## Limites de phase
++## Périmètre et autorisations
+ 
+-**Le développement du volet d’analyse indépendant `analysis/` est explicitement autorisé.** Voir ses [consignes propres](analysis/AGENTS.md). En dehors de ce volet, une simple reprise documentaire n’autorise pas de moteur ni d’expérimentation logicielle. Les portes **L01–L05** restent fermées pour la composition générative de production.
++**Le développement du volet d’analyse indépendant `analysis/` est explicitement autorisé.** Voir ses [consignes propres](analysis/AGENTS.md). En dehors de ce volet, une simple reprise documentaire n’autorise pas de moteur ni d’expérimentation logicielle. La décision du 14 décembre dans goal.md ouvre la composition incrémentale ; les repères L01–L05 ne sont plus des portes préalables. Les autres restrictions de périmètre et de preuve restent applicables.
+ 
+ **Ne pas créer, modifier ou exécuter de suites de tests unitaires**, d'intégration ou de non-régression pour le chantier d'analyse musicale sans autorisation distincte. Ne pas modifier les validateurs, la CI documentaire ou ses workflows pour faire passer une collecte au vert. Les contrôles documentaires existants ne prouvent aucune compétence musicale.
+ 
+diff --git a/AVANCEMENT.md b/AVANCEMENT.md
+index 4a091154..e02cfb35 100644
+--- a/AVANCEMENT.md
++++ b/AVANCEMENT.md
+@@ -1,6 +1,6 @@
+ # AnaMu — Avancement par domaine
+ 
+-Tableau de bord commun des agents pour la phase d'intelligence musicale opérationnelle (analyse d'abord, composition de production fermée). Ce fichier de pilotage n'est pas un nouveau registre de connaissances ni un audit des cours. Les sources, concepts, preuves et contrats restent dans leurs fichiers de référence : [consignes](analysis/AGENTS.md), [registre](analysis/knowledge/concepts.json), [référentiel universitaire](docs/university-curriculum.md) et [rapports musicaux](analysis/examples/).
++Tableau de bord détaillé des sujets analytiques historiques D01–D13. Les acquis et paliers restent valables dans leurs périmètres. Depuis le 14 décembre 2026, [goal.md](goal.md) autorise le développement bidirectionnel incrémental ; [avancement.md](avancement.md) pilote les nouveaux chantiers sans réinitialiser les sujets ci-dessous. Ce fichier de pilotage n'est pas un nouveau registre de connaissances ni un audit des cours. Les sources, concepts, preuves et contrats restent dans leurs fichiers de référence : [consignes](analysis/AGENTS.md), [registre](analysis/knowledge/concepts.json), [référentiel universitaire](docs/university-curriculum.md) et [rapports musicaux](analysis/examples/).
+ 
+ ## Échelle commune
+ 
+diff --git a/DEFINITION_OF_DONE.md b/DEFINITION_OF_DONE.md
+index 940760e1..3c31a903 100644
+--- a/DEFINITION_OF_DONE.md
++++ b/DEFINITION_OF_DONE.md
+@@ -2,7 +2,7 @@
+ 
+ ## 1. Objectif et portée
+ 
+-Ce document fixe les critères communs de clôture des sujets de développement d'AnaMu, indépendamment du domaine musical ou technique et de l'agent responsable. Il complète les consignes du projet ([AGENTS.md](AGENTS.md), [analysis/AGENTS.md](analysis/AGENTS.md)) sans modifier les limites de phase ni les autorisations existantes.
++Ce document fixe les critères communs de clôture des sujets de développement d'AnaMu, indépendamment du domaine musical ou technique et de l'agent responsable. Il complète les consignes du projet ([AGENTS.md](AGENTS.md), [analysis/AGENTS.md](analysis/AGENTS.md)) sans modifier les autorisations existantes. La décision de développement bidirectionnel est inscrite dans [goal.md](goal.md) ; le suivi des nouveaux chantiers est dans [avancement.md](avancement.md).
+ 
+ Notre objectif est de transformer toute la matière musicale académique disponible en une intelligence opérationnelle, capable de comprendre et d'expliquer les œuvres avec profondeur, puis de réinvestir cette même connaissance en composition. Nous cherchons un moteur musical cohérent et utilisable, non une collection de détecteurs superficiels ni une solution définitive à tous les problèmes de recherche en musicologie.
+ 
+@@ -34,7 +34,7 @@ Un sujet peut être déclaré **terminé (100 % dans son périmètre défini)**
+ 1. **Couverture du savoir.** Les apprentissages essentiels attestés par la matière disponible sont pris en compte. Aucun mécanisme central ou distinction indispensable n'est laissé de côté. Les connaissances nécessitant un jugement humain, un contexte ou des données indisponibles sont représentées avec leur statut réel, sans simulation trompeuse.
+ 2. **Capacité opérationnelle.** Le savoir est transformé en représentations, relations, contraintes, transformations ou opérations effectivement utilisables. Pour un sujet analytique, AnaMu sait observer, interpréter et contextualiser le phénomène, et pas seulement le nommer. Pour un sujet technique, la capacité attendue est utilisable par le moteur.
+ 3. **Robustesse musicale essentielle.** Les principales variantes, les ambiguïtés pertinentes, les conditions d'application et les contre-cas déterminants sont traités. Une observation n'est pas présentée comme une certitude lorsque les preuves sont insuffisantes.
+-4. **Intégration.** La capacité est accessible par les parcours pertinents du moteur et exploitable par les autres domaines qui en dépendent. Les primitives communes sont réutilisées ; les interfaces et coordonnées nécessaires sont cohérentes. La connaissance reste réutilisable en composition lorsque cela a un sens musical, sans imposer la génération de production ni dupliquer la théorie.
++4. **Intégration.** La capacité est accessible par les parcours pertinents du moteur et exploitable par les autres domaines qui en dépendent. Les primitives communes sont réutilisées ; les interfaces et coordonnées nécessaires sont cohérentes. La connaissance reste réutilisable en composition lorsque cela a un sens musical, avec démonstration des usages bidirectionnels pertinents dans le périmètre convenu, sans imposer une symétrie artificielle ni dupliquer la théorie.
+ 5. **Preuve musicale ou fonctionnelle.** La capacité a été réellement exécutée sur des entrées appropriées et ses résultats ont été examinés. Les preuves permettent de constater le comportement attendu, les distinctions importantes et les limites significatives. Une compilation, une définition théorique ou un workflow déclenché ne suffit pas.
+ 6. **Livraison et traçabilité.** Le code et les preuves sont intégrés au projet selon le flux de travail convenu. Le suivi d'avancement décrit succinctement les acquis, les sources pertinentes et les limites qui subsistent.
+ 
+@@ -88,7 +88,7 @@ Réexaminer les sujets existants à la lumière de cette définition à partir d
+ 
+ Pour tout sujet encore ouvert, indiquer le manque essentiel restant et le prochain résultat concret à livrer. Pour un sujet terminé, distinguer les limites connues des éventuelles améliorations futures. Un blocage doit être explicite et ne doit pas immobiliser les autres chantiers.
+ 
+-Le 100 % d'un sujet ne déclenche pas automatiquement une nouvelle phase du projet. La composition de production reste soumise à la décision prévue dans les consignes existantes.
++Le 100 % d'un sujet ne constitue ni une mesure de couverture globale ni un préalable à la composition : celle-ci est autorisée incrémentalement par la décision du 14 décembre 2026. Les acquis analytiques clos conservent leur périmètre ; l'extension compositionnelle est suivie séparément.
+ 
+ ## Principe directeur
+ 
+diff --git a/README.md b/README.md
+index 856fb74d..9c844451 100644
+--- a/README.md
++++ b/README.md
+@@ -20,7 +20,7 @@ Le [volet `analysis/`](analysis/README.md) met en commun tous les cours et sourc
+ 
+ ## Travail courant
+ 
+-La priorité est le [moteur d'analyse](analysis/README.md) : transformer la totalité des apprentissages disponibles en capacités musicales mobilisables ensemble, les confronter aux œuvres, puis réutiliser cette même intelligence pour composer. Le [plan opérationnel](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md) organise des livraisons fonctionnelles, sans attendre de clôture documentaire globale. La génération de compositions de production reste un deuxième jalon soumis à décision dédiée.
++La priorité est le [moteur musical commun](analysis/README.md) : analyser, composer, critiquer, corriger et transformer avec les mêmes connaissances, par livraisons bidirectionnelles incrémentales. La décision du 14 décembre 2026 ([goal.md](goal.md)) ouvre la composition et privilégie une API de cocomposition indépendante des interfaces clientes. Voir [architecture.md](architecture.md) et [avancement.md](avancement.md), ainsi que le [plan historique de raisonnement](analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md).
+ 
+ Les fiches, exemples et corpus servent de matière et de cas de confrontation. Le travail pédagogique complémentaire suit les [procédures](docs/course-material-collection.md) et le [référentiel de compétences](docs/todo-university-coverage.md). Une fiche ou un exemple n'atteste ni un syllabus complet ni une capacité du moteur. Les lacunes restent explicites ; les recherches closes ne sont pas relancées sans preuve nouvelle.
+ 
+diff --git a/analysis/AGENTS.md b/analysis/AGENTS.md
+index adc1fbbd..0206e05a 100644
+--- a/analysis/AGENTS.md
++++ b/analysis/AGENTS.md
+@@ -1,17 +1,17 @@
+ # Volet indépendant d'analyse musicale
+ 
+-Décision explicite de Léon du 21 novembre 2026 : mettre en commun **tous les cours disponibles** et commencer ici un système d'analyse de morceau tenant compte de leurs connaissances. Le développement de ce volet est autorisé; les limitations documentaires des autres dossiers ne doivent pas être interprétées comme l'interdiction de ce chantier. La génération de compositions de production reste fermée.
++Décision explicite de Léon du 21 novembre 2026 : mettre en commun **tous les cours disponibles** et commencer ici un système d'analyse de morceau tenant compte de leurs connaissances. Le développement de ce volet est autorisé; les limitations documentaires des autres dossiers ne doivent pas être interprétées comme l'interdiction de ce chantier. La décision explicite du 14 décembre 2026 ([goal.md](../goal.md)) ouvre le développement compositionnel incrémental, sans attendre la clôture analytique globale. Voir [architecture](../architecture.md) et [chantiers](../avancement.md).
+ 
+-## Priorité normative — analyse opérationnelle puis composition fondée sur la même connaissance (29 novembre 2026)
++## Priorité normative — intelligence musicale bidirectionnelle (14 décembre 2026)
+ 
+-La finalité est de transformer **l'intégralité de la matière musicale académique disponible** en connaissances mobilisables par AnaMu pour analyser des œuvres, puis de réutiliser cette même intelligence analytique pour composer. Le référentiel documentaire et le graphe sont des moyens, pas des livrables musicaux suffisants. La capacité d'analyse constitue le premier jalon fonctionnel ; la composition est l'objectif ultérieur, dont la génération de production demeure fermée jusqu'à décision dédiée.
++La finalité est de transformer **l'intégralité de la matière musicale académique disponible** en connaissances mobilisables pour analyser, composer, critiquer, corriger et transformer. Le référentiel documentaire et le graphe sont des moyens, pas des livrables musicaux suffisants. Livrer les usages pertinents ensemble et progressivement ; les difficultés de composition alimentent le développement analytique. L'API externe est le produit principal.
+ 
+ - Travailler par ensembles cohérents d'apprentissages musicaux, en lisant les fiches complètes et les sources transversales pertinentes. Couvrir les contenus effectivement disponibles, pas les syllabi absents. Consolider les redondances entre sources tout en conservant les différences de cadre théorique et de contexte.
+ - Pour chaque ensemble, transformer la matière en représentations musicales, observations, relations, procédures de raisonnement, conditions d'application et interprétations ; implémenter et intégrer les opérations pertinentes au moteur immédiatement, sans attendre une clôture documentaire globale. Un seul mécanisme paramétré peut réaliser plusieurs apprentissages.
+ - Privilégier les analyses effectives de morceaux et de passages réels ou d'exemples pédagogiques existants. Les résultats doivent expliquer les phénomènes et leurs interactions à plusieurs échelles, pas seulement les nommer. Vérifier les parcours musicaux réels, les contre-cas et les limites ; les suites de tests et la CI existante restent hors périmètre, mais les workflows GitHub Actions dédiés à l'exécution musicale sont autorisés.
+ - Relier les connaissances musicales aux fiches et passages qui les étayent, et les conclusions aux observations dans l'œuvre. Utiliser les sources directement ; ne pas recréer de catalogue de fragments, de harnais de revue ou de file documentaire parallèle. Les références des connaissances déjà acquises sont conservées dans `knowledge/source-provenance.json`.
+ - Mesurer la couverture par apprentissage ou capacité musicale réellement identifiée : matière disponible, opération intégrée, preuve d'exécution, interprétation produite, limites/entrées manquantes. Signaler les savoirs historiques, culturels, perceptifs et autres nécessitant des preuves contextuelles ou humaines ; ne pas les éliminer au profit des seuls phénomènes MIDI.
+-- Concevoir des connaissances réutilisables dans les deux directions : reconnaître, interpréter et expliquer une relation dans une œuvre ; ultérieurement proposer ou évaluer des réalisations satisfaisant cette relation, avec les autres contraintes musicales. Une propriété descriptive n'est pas automatiquement une prescription ni une règle inversible. Les choix, intentions et critères de composition devront être explicites. Ne pas lancer maintenant de moteur de composition de production.
++- Concevoir des connaissances réutilisables dans les deux directions : reconnaître, interpréter et expliquer une relation dans une œuvre ; proposer ou évaluer des réalisations satisfaisant cette relation, avec les autres contraintes musicales. Une propriété descriptive n'est pas automatiquement une prescription ni une règle inversible. Les choix, intentions et critères de composition devront être explicites. La construction et la révision sont autorisées dans le même noyau, avec contrôle humain, contraintes explicites et preuves proportionnées.
+ 
+ En cas de divergence, cette priorité remplace le séquencement documentaire antérieur ; les autres règles de provenance, de périmètre et de preuve demeurent applicables.
+ 
+@@ -27,7 +27,7 @@ En cas de divergence, cette priorité remplace le séquencement documentaire ant
+ 
+ Pour une capacité livrée, établir ce qu'elle apporte musicalement, l'utiliser sur un passage ou une œuvre appropriée avec les entrées disponibles, examiner le résultat et signaler les limites importantes. Montrer en quoi la connaissance ou les opérations communes restent réutilisables en composition lorsque cela a un sens musical. Un exemple bien choisi peut suffire à une première livraison ; élargir la confrontation si l'ambiguïté ou un défaut réel le justifie. Une démonstration ne certifie pas la généralisation à tout le répertoire.
+ 
+-Aucun quota de preuves, de citations, de cas, d'experts, de champs, de concepts ou de taux de réussite. Aucun formulaire ni revue exhaustive par aspect. Ne pas attendre une validation externe pour intégrer une capacité étayée. Les preuves nécessaires dépendent du phénomène, et la qualité du résultat musical prime. Les lacunes n'empêchent pas les autres capacités d'avancer. Le passage à la composition de production se décide sur les capacités réellement obtenues et les limites restantes, avec l'accord explicite de Léon.
++Aucun quota de preuves, de citations, de cas, d'experts, de champs, de concepts ou de taux de réussite. Aucun formulaire ni revue exhaustive par aspect. Ne pas attendre une validation externe pour intégrer une capacité étayée. Les preuves nécessaires dépendent du phénomène, et la qualité du résultat musical prime. Les lacunes n'empêchent pas les autres capacités d'avancer. La composition incrémentale est autorisée par goal.md ; les limites réelles guident les lots, et non une porte de phase.
+ 
+ ## Règle de livraison et choix de la prochaine tâche
+ 
+@@ -50,6 +50,6 @@ Lire le code et les rapports avant de créer une abstraction. Choisir une famill
+ 
+ - Exécuter de préférence le moteur du dépôt sur sa branche et ses véritables entrées, localement si possible, sinon dans GitHub Actions. Une restriction DNS ou de clonage de l'environnement de conversation ne prouve pas que le dépôt ou GitHub Actions est inaccessible.
+ - Créer, adapter et déclencher au besoin un workflow dédié aux parcours musicaux, indépendant de la CI existante, avec permissions minimales en lecture, délai borné, sans secrets inutiles, sans publication automatique ni fusion. Privilégier un workflow commun réutilisable et des scripts de parcours spécifiques sous `analysis/`, coordonnés entre agents. Si le connecteur ne permet pas `workflow_dispatch`, un déclenchement par push de la branche et des chemins de validation dédiés est autorisé. Ne pas modifier les workflows existants pour contourner leurs contrôles.
+-- Le runner récupère le véritable checkout de la branche/du commit à examiner, installe les dépendances déclarées et exécute les commandes du moteur sur les œuvres et exemples existants, en lecture seule. Les rapports JSON et journaux utiles peuvent être conservés comme artefacts ; ne pas redistribuer les corpus tiers. Ne pas substituer une suite de tests ni des morceaux fabriqués à l'examen musical.
++- Le runner récupère le véritable checkout de la branche/du commit à examiner, installe les dépendances déclarées et exécute les commandes du moteur sur les œuvres et exemples existants, en lecture seule. Les rapports JSON et journaux utiles peuvent être conservés comme artefacts ; ne pas redistribuer les corpus tiers. Ne pas substituer une suite de tests ni des morceaux fabriqués à l'examen musical. Les réalisations originales produites par le vrai moteur pour démontrer les capacités compositionnelles sont autorisées et doivent être effectivement examinées.
+ - Récupérer les résultats disponibles, examiner réellement les interprétations, contre-cas et limites, et indiquer le commit analysé, les entrées et les commandes. Pour GitHub Actions, fournir le lien du run, son état et les observations tirées des sorties. Un workflow déclenché, une compilation réussie ou un code de retour zéro ne prouvent pas une capacité musicale.
+ - Si le runner ou le connecteur ne permet pas de récupérer les preuves, distinguer clairement exécution complète, exécution partielle sur projections, inspection et exécution non vérifiée. Ne pas reconstituer manuellement le dépôt en premier recours, ne jamais inventer de résultats ni annoncer une clôture sur un run non observé.
+diff --git a/analysis/README.md b/analysis/README.md
+index aedd5f9c..082f5bba 100644
+--- a/analysis/README.md
++++ b/analysis/README.md
+@@ -4,7 +4,7 @@ Ce volet commence la réunion de **tous les cours et connaissances disponibles**
+ 
+ ## Orientation du chantier
+ 
+-Exploiter toute la matière académique disponible pour construire une capacité réelle d'analyse musicale, puis réutiliser les mêmes connaissances pour la composition. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées, sans quota de preuves ni de cas. Le noyau musical (représentations, relations, transformations, contraintes et critères d'évaluation) doit servir aux deux usages dès sa conception : l'analyse interprète une réalisation, la composition pourra en proposer et en évaluer de nouvelles avec les mêmes connaissances. Les stratégies propres à chaque usage restent distinctes, sans duplication du savoir. La composition de production n'est pas encore ouverte.
++Exploiter toute la matière académique disponible pour construire une capacité réelle d'analyse musicale, puis réutiliser les mêmes connaissances pour la composition. Voir les [consignes](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). La couverture se mesure par les apprentissages mobilisables et les analyses réalisées, sans quota de preuves ni de cas. Le noyau musical (représentations, relations, transformations, contraintes et critères d'évaluation) doit servir aux deux usages dès sa conception : l'analyse interprète une réalisation, la composition pourra en proposer et en évaluer de nouvelles avec les mêmes connaissances. Les stratégies propres à chaque usage restent distinctes, sans duplication du savoir. La décision du 14 décembre 2026 ([goal.md](../goal.md)) ouvre la composition incrémentale et les usages bidirectionnels ; voir [architecture](../architecture.md) et [avancement](../avancement.md).
+ 
+ Les [concepts](knowledge/concepts.json), [assertions musicales](knowledge/mentions/), [contributions aux concepts](knowledge/material-knowledge-maps/links.json) et [sources des connaissances acquises](knowledge/source-provenance.json) conservent les apprentissages déjà rapprochés, leurs distinctions et leurs preuves. Le [contrat de raisonnement](architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md) sépare observations, connaissances et conclusions.
+ 
+@@ -251,7 +251,7 @@ Les options `--audio`, `--score`, `--lyrics`, `--context` enregistrent la prése
+ 
+ Suivre les [consignes normatives](AGENTS.md) et le [plan opérationnel](planning/PLAN_RAISONNEMENT_MUSICAL.md). Lire des ensembles cohérents de fiches et synthèses ; en tirer les connaissances distinctes, procédures, interactions et variantes de contexte. Réutiliser les opérations existantes et intégrer les nouvelles au moteur, puis exécuter un parcours musical réel autorisé. Relier les résultats à des sources et événements pertinents, à partir des sources directes. Exposer les manques de données ou de capacités. Mesurer les capacités effectivement disponibles et les phénomènes interprétés, non des compteurs documentaires.
+ 
+-Les prochains développements sont les relations entre voix, sonorités, basses, harmonie et phrasé, ainsi que les adaptateurs partition, audio, paroles et contexte nécessaires aux autres domaines. Ne pas réduire la matière aux phénomènes faciles à coder en MIDI. Les connaissances doivent être réutilisables pour la composition ultérieure, dont la génération de production reste verrouillée.
++Les prochains développements sont les relations entre voix, sonorités, basses, harmonie et phrasé, ainsi que les adaptateurs partition, audio, paroles et contexte nécessaires aux autres domaines. Ne pas réduire la matière aux phénomènes faciles à coder en MIDI. Les connaissances doivent être mobilisables en composition dès que pertinent ; la génération incrémentale est autorisée par goal.md.
+ 
+ Les [rapports de démonstration](examples/) montrent la portée réelle de cette première version ; ils ne constituent pas une expertise indépendante.
+ 
+diff --git a/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md b/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md
+index 1ac1e548..b76b01b1 100644
+--- a/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md
++++ b/analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md
+@@ -6,7 +6,7 @@ Ce document répond à la précision de Léon : réunir **tous les concepts atte
+ 
+ Ce plan ne déclare pas cette extraction accomplie. Il remplace, pour la suite du volet, l'idée d'étendre simplement une petite liste de détecteurs. Les mécanismes MIDI existants deviennent des fournisseurs d'observations dans une architecture de connaissance et de raisonnement plus large. Aucun moteur, registre universitaire, corpus, site de cours ou mécanisme de composition n'est modifié par ce document.
+ 
+-> **Réorientation du 29 novembre 2026.** Les [consignes normatives](../AGENTS.md) priment sur le séquencement initial. La lecture et la mise en commun de toute la matière servent à réaliser des capacités analytiques, livrées de façon incrémentale. Elles ne constituent pas une phase administrative à terminer avant P6. Les connaissances doivent être conçues pour pouvoir être mobilisées ultérieurement en composition, sans présumer qu'une analyse est toujours inversible ni ouvrir la génération de production. Les inventaires et métriques historiques sont conservés comme moyens de vérification.
++> **Réorientation du 29 novembre 2026.** Les [consignes normatives](../AGENTS.md) priment sur le séquencement initial. La lecture et la mise en commun de toute la matière servent à réaliser des capacités analytiques, livrées de façon incrémentale. Elles ne constituent pas une phase administrative à terminer avant P6. Cette orientation historique est actualisée par la décision du 14 décembre 2026 ([goal.md](../../goal.md)) : mobiliser les connaissances dans les deux directions dès que pertinent, y compris pour la construction et la révision de réalisations originales, sans présumer qu'une analyse est toujours inversible. Le pilotage courant est [avancement.md](../../avancement.md). Les inventaires et métriques historiques sont conservés comme moyens de vérification.
+ 
+ ## 1. Résultat à construire
+ 
+@@ -414,7 +414,7 @@ Le noyau commun porte les représentations musicales, concepts, relations, trans
+ 
+ La composition pourra proposer plusieurs réalisations et les évaluer au moyen des capacités analytiques existantes. Une relation descriptive n'est pas nécessairement inversible ni prescriptive ; les choix créatifs, les objectifs, les données contextuelles et les critères esthétiques ne sont pas déduits automatiquement des observations. Ne pas forcer un opérateur de génération à chaque connaissance.
+ 
+-Concevoir les capacités nouvelles dans ce sens dès leur intégration à l'analyse ; ne pas accumuler des détecteurs dont la théorie est inaccessible à la composition. Extraire les primitives communes au moment où elles sont utiles, sans bâtir un framework hypothétique. Le premier jalon est l'analyse mobilisant toute la matière pertinente disponible ; le deuxième est la composition à partir de cette même intelligence, avec décision explicite de Léon avant la génération de production. Pas de seuil administratif automatique entre les deux.
++Concevoir les capacités nouvelles dans ce sens dès leur intégration à l'analyse ; ne pas accumuler des détecteurs dont la théorie est inaccessible à la composition. Extraire les primitives communes au moment où elles sont utiles, sans bâtir un framework hypothétique. Les deux usages se développent désormais simultanément selon goal.md ; les jalons verticaux de l'architecture et des chantiers sont des démonstrations, non des portes de phase.
+ 
+ ## 15. Préserver les acquis sans en faire des obstacles
+ 
+diff --git a/avancement.md b/avancement.md
+new file mode 100644
+index 00000000..da2cf444
+--- /dev/null
++++ b/avancement.md
+@@ -0,0 +1,136 @@
++# Avancement des chantiers
++
++Plan de reprise bidirectionnelle du 14 décembre 2026 — [goal.md](goal.md), [architecture.md](architecture.md), [audit initial](summary_of_existing_project.md), [définition de clôture](DEFINITION_OF_DONE.md).
++
++**Référentiel de suivi :** ce fichier pilote les neuf nouveaux chantiers (01–09 = C01–C09 de l'architecture). [AVANCEMENT.md](AVANCEMENT.md), en majuscules, reste le suivi détaillé des sujets analytiques hérités D01–D13 : leurs IDs, acquis, preuves et paliers sont conservés. Les deux chemins diffèrent par la casse sur GitHub ; ne pas les confondre (sur un système de fichiers insensible à la casse, préférer le connecteur GitHub). Aucun pourcentage historique n'est converti artificiellement en pourcentage du nouveau périmètre bidirectionnel.
++
++| # | Chantier | Statut | Avancement | Agent | Notes |
++|---|----------|--------|------------|-------|-------|
++| 01 | Modèle, représentation et IO | À lancer (reprise) | — | — | D13 ; contrats minimaux prioritaires, acquis à reprendre. |
++| 02 | Savoir, graphe et raisonnement coopératif | À lancer (reprise) | — | — | D12/D13 transversaux ; P0 et évaluateurs existants. |
++| 03 | Harmonie et polyphonie | À lancer (reprise) | — | — | D01/D02 ; H30 et nombreux acquis contrapuntiques. |
++| 04 | Matériau, rythme et architecture musicale | À lancer (reprise) | — | — | D03/D04/D05/D09/D10 ; acquis motiviques et rythmiques. |
++| 05 | Arrangement, voix et interprétation | À lancer (reprise) | — | — | D06/D08/D11 ; état réel à établir. |
++| 06 | Acoustique, synthèse et production | À lancer (reprise) | — | — | D07 ; audio existant, chaîne de production à développer. |
++| 07 | Empirique et mémoire | À lancer (reprise) | — | — | D12 empirique ; Billboard privé, autres corpus disponibles. |
++| 08 | API et service applicatif | À lancer (reprise) | — | — | Nouvelle façade ; fonctions Python et CLI existantes. |
++| 09 | Intégration verticale et clôture | À lancer (reprise) | — | — | D01–D13 transversaux ; préservation et intégration. |
++
++**— = non évalué pour le nouveau périmètre**, et non 0 %. Premier lot de chaque agent : reprendre les sujets/rapports/code existants, fixer le périmètre de clôture et publier le premier pourcentage justifié par les acquis réellement intégrés sur main (pas de moyenne des paliers historiques). Statuts : À lancer, En cours, Bloqué (raison + condition de reprise), Terminé. Aucun lien de conversation des neuf nouveaux agents n'est disponible lors de la création du plan ; inscrire le lien réel dans Agent dès attribution, avec le titre exact de la section correspondante.
++
++## Briefs
++
++### 01 - Modèle, représentation et IO
++
++**Mission :** propriétaire des structures partagées, identités, horloges, alignements, formats et validation structurelle des éditions. Reprendre D13 sans déplacer massivement les modules.
++- Fichiers : `analysis/anamu_analysis/model/`, `adapters/` (cibles), `midi_io.py` et lecteurs existants en coordination ; `analysis/architecture/` pour les contrats de représentation ; preuves sous `analysis/examples/` et `analysis/validation/` à préfixe propre.
++- Lot 01-A, immédiatement : adapter les objets existants vers MusicalDocument, Event, Span, Pitch/Tuning et TimeMap ; IDs stables, fractions exactes, absence de voix/graphie explicite. Publier le contrat Python minimal et codec JSON avec des exemples d'entrées existantes.
++- Lot 01-B : Intent, Constraint/Preference, Lock, Patch et Revision ; contrôle structurel des éditions directes et indirectes, préconditions, scission/duplication traçable. C08 possède l'adoption et la transaction, C02 l'évaluation musicale.
++- Lot 01-C : importer/exporter MIDI et partitions et les formats réellement nécessaires, lier texte, performance et audio sans assimiler leurs horloges ; publier rapports de conversion et pertes. Préserver les capacités non tonales et accordages.
++- Fin : document importé, édité et restitué avec identités préservées, pertes déclarées ; verrouillage structurel respecté, contre-cas de graphie/voix absente, temps irréguliers et cadre non tonal ; contrats consommés par 02/03/05/06/08. D13 et G01/G02/G04/G09/G11 tracés, lacunes essentielles traitées.
++- Parallélisation : aucune dépendance de démarrage ; fournir aux consommateurs des objets minimaux plutôt qu'un modèle exhaustif. 02 possède la sémantique des preuves ; 08 l'état applicatif.
++
++### 02 - Savoir, graphe et raisonnement coopératif
++
++**Mission :** faire coopérer les opérateurs spécialisés et les preuves par un noyau de décision commun, sans LLM ni duplication théorique.
++- Fichiers : `analysis/anamu_analysis/knowledge.py`, `analysis/knowledge/` (coordination des assertions propres aux domaines), `analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md`, `analysis/anamu_analysis/graph/`, `operations/`, `reasoning/` (cibles).
++- Lot 02-A : reprendre P0 ; définir OperationSpec/Result et registre extensible, états d'incertitude, routes ET/OU, scope et provenance ; brancher un évaluateur harmonique existant et publier l'interface minimale.
++- Lot 02-B : projections de savoir, réalisation, preuves et exécution ; dépendances explicites, invalidation ciblée et conservation des alternatives, observation vs interprétation ; agenda de questions et stratégies de proposition bornées.
++- Lot 02-C : arbitrage multi-agents sur snapshots, retour arrière/beam search selon le besoin, déduplication, budgets et seed ; vecteur de critique, contraintes strictes vs préférences/conventions ; distinguer incompatibilité prouvée, non-résolution, données manquantes et arrêt par budget.
++- Fin : une lecture concurrente révisée après preuve nouvelle ; deux modules proposent/contestent et une décision globale évolue après observation locale ; un verrouillage reste intact, un conflit ou un épuisement de budget est expliqué ; réutilisation du même opérateur dans analyse et création, traces reproductibles. G01–G05/G07/G10 ; D12/D13 transversaux.
++- Parallélisation : contrat minimal 01 ; peut démarrer sur évaluateurs actuels et adaptateurs mémoire. 03–07 possèdent leurs algorithmes musicaux ; 07 possède la découverte empirique.
++
++### 03 - Harmonie et polyphonie
++
++**Mission :** rendre la théorie harmonique, contrapuntique et de conduite des voix réellement bidirectionnelle, de la cellule à l'œuvre.
++- Fichiers : modules existants `analysis/anamu_analysis/harmonic_intent.py`, `cadential_relations.py`, `tonal_context.py` et familles harmony/voice-leading/counterpoint à identifier dans l'arbre ; `domains/` pour les opérateurs spécifiques ; preuves et sujets D01 (Hxx), D02 (Cxx) dans AVANCEMENT.md.
++- Lot 03-A : partir de H30 (évaluation d'intentions), des cadences et du contrepoint écrit. Exposer opérations d'observation/évaluation et construire des réalisations paramétrées : cadence, harmonisation de mélodie ou ajout de voix.
++- Lot 03-B : ouvrir réharmonisation, substitution, correction de conduite des voix, traitement des notes étrangères, modulation et trajectoires ; confronter aux critères d'intention littérale et aux conventions contextuelles. Achever les lacunes analytiques essentielles D01/D02 sans refaire les sujets clos.
++- Lot 03-C : élargir aux systèmes tonals/chromatiques/jazz, polyphonie, imitation et interactions formelles ; enregistrer stratégies et critères dans le catalogue, recevoir contraintes de 04/05.
++- Fin : plusieurs solutions d'un passage verrouillé, réanalysées par les mêmes évaluateurs ; substitution autorisée/interdite, conflit explicite, contre-cas, correction expliquée, export symbolique ; couverture essentielle des familles D01/D02 et G01–G05, G08. La première cadence n'est pas la clôture du domaine entier.
++- Parallélisation : démarrer sur primitives existantes ; contrats 01/02 dès publication. Pas de modification privée des règles de 04 ou 05 ; registre partagé via 02.
++
++### 04 - Matériau, rythme et architecture musicale
++
++**Mission :** fournir les opérations de mélodie, motifs, développement, rythme/métrique, forme et réduction, ainsi que cadres modaux/post-tonaux, expérimentaux et stylistiques documentés.
++- Fichiers : modules de motifs, segmentation, rythme, pulsation (notamment `analysis/anamu_analysis/pulse_relations.py`), réduction, forme, tonalité non fonctionnelle et profils dans `analysis/anamu_analysis/` et `domains/` ; D03/D04/D05/D09/D10 dans AVANCEMENT.md, sources de cours en lecture seule.
++- Lot 04-A : reprendre les familles motiviques et transformations déjà validées, cellules rythmiques et repères métriques ; générer, développer et varier un motif en préservant ses invariants déclarés.
++- Lot 04-B : opérations de phrase/section, transitions, hiérarchies concurrentes, réductions et tension multifactorielles ; plan descendant et découverte ascendante, révision du plan en réponse au matériau et aux observations.
++- Lot 04-C : compléter les lacunes essentielles de D03/D04/D05 et établir D09/D10 ; systèmes d'accordage/cadres non tonals, traditions et style conditionnels. Relier aux conventions de 03/05 sans universaliser les règles occidentales.
++- Fin : une même cellule développée selon plusieurs intentions, variations contrôlées, contre-cas métrique ou post-tonal, révision d'un plan après observation locale, explications et preuves localisées. Couverture essentielle D03/D04/D05/D09/D10, G01–G03/G05/G08.
++- Parallélisation : commencer sur transformations pures existantes, modèles 01/registre 02 par adaptateurs, évaluation harmonique 03 par interface publique uniquement.
++
++### 05 - Arrangement, voix et interprétation
++
++**Mission :** transformer le matériau en arrangement, plan vocal/textuel et performance expressive, avec contraintes de faisabilité attestées.
++- Fichiers : modules instrumentation/texture, prosodie/texte, expression et performance existants à cartographier ; `analysis/anamu_analysis/domains/` ; D06/D08/D11 dans AVANCEMENT.md ; exemples et corpus opéra en lecture seule. 06 possède le DSP et le signal, pas le plan de jeu.
++- Lot 05-A : rôles, tessitures, doublures, densité, textures, instruments et contraintes ; proposer répartitions et réorchestrations en conservant la mélodie et les choix verrouillés.
++- Lot 05-B : segmentation syllabique, phonétique, accents, alignement texte-musique, mélismes, souffle, dramaturgie et limites d'entrée ; critique puis révision prosodique, propositions textuelles bornées par les connaissances attestées.
++- Lot 05-C : phrasé, timing, rubato, nuances, articulations et gestes ; produire Performance avec unités, paramètres, provenance et faisabilité explicite ; adapter aux intentions et objections d'autres domaines.
++- Fin : arrangements contrastés du même matériau, conflit de registre/texture identifié et corrigé ou signalé ; parcours vocal avec modification de texte/rythme et révision ; performance expressive reproductible consommée par 06. Aucun proxy MIDI n'est présenté comme preuve d'écoute ou de jouabilité humaine. D06/D08/D11, G05/G07/G08.
++- Parallélisation : travailler sur exemples de partition, MIDI et opéra existants ; contrat Performance 01 avec 06 ; 02 coordonne les conflits et 03/04 exposent leurs contraintes.
++
++### 06 - Acoustique, synthèse et production
++
++**Mission :** permettre une réalisation sonore réelle, mesurable et révisable, de la performance à la production, sans DAW obligatoire.
++- Fichiers : `analysis/anamu_analysis/audio_relations.py`, `spectral_voicing.py` et modules audio existants ; `realization/` (cible) : synthèse, DSP, graphe audio, routing, automation, effets, export PCM ; D07 et production nouvelle.
++- Lot 06-A : reprendre les mesures de signal et limites perceptives ; renderer hors temps réel déterministe sur performance simple, stems/master PCM, métadonnées de fréquence/canaux, alignement et ressources licenciées.
++- Lot 06-B : choix et modification de timbres, synthèse ou SoundFont optionnel, pistes, bus, gains/pan, automation, effets et spatialisation ; validation du graphe, latence, clipping et contrôle des ressources.
++- Lot 06-C : critique du résultat par niveaux, crêtes, spectre, enveloppes, dynamique et proxies d'équilibre/masquage ; comparer traitements et proposer corrections contextualisées. Parcours vocal avec 05 et limites clairement déclarées.
++- Fin : vraie sortie audio d'une performance identifiée, stems et master, comparaison de variantes, défaut mesuré puis correction réévaluée ; chaîne/paramètres versionnés, unités, licences et limites d'écoute. Couvrir savoir D07 et les dimensions essentielles de production G08/G10.
++- Parallélisation : commencer sur PCM et MIDI présents ; contrat Performance/AudioGraph 01/05 ; 08 fournit livraison d'artefacts. Pas de plugin externe non isolé ni dépendance obligatoire à un service neuronal.
++
++### 07 - Empirique et mémoire
++
++**Mission :** enrichir la connaissance avec les œuvres réelles, statistiques, découvertes et solutions abstraites réutilisables.
++- Fichiers : `analysis/anamu_analysis/empirical/` (cible), modules mémoire et extracteurs existants, `corpus/opera/` et `corpus/pop/` en lecture seule, manifestes et dérivés autorisés sous `analysis/` ou stockage externe choisi. D12 empirique ; 02 conserve le raisonnement transversal.
++- Lot 07-A : inventaire des fichiers réellement accessibles, identités/variantes et droits, extraction versionnée via le moteur actuel ; statistiques conditionnelles avec dénominateurs, couverture, données manquantes.
++- Lot 07-B : découverte (séquences, transitions, associations ou clusters selon données), contrôle des variantes et biais, confrontation sur groupes d'œuvres distincts ; conserver contre-cas et statut hypothétique.
++- Lot 07-C : mémoire de solutions abstraites paramétrées, recherche contextuelle, instanciation/transformation via opérateurs communs ; comparaison de proximité, droits et provenance. Préparer ingestion privée Billboard sans republier les œuvres.
++- Fin : statistiques contextualisées sur œuvres identifiées, régularité confrontée hors données de découverte, solution abstraite retrouvée et transformée dans un autre contexte sans simple copie ; intégration aux décisions du moteur. G06/G10. Si fichiers Billboard indisponibles, qualifier ce sous-périmètre comme bloqué et continuer avec les autres corpus ; ne pas attribuer de résultat Billboard sans preuve.
++- Parallélisation : commencer par rapports et corpus disponibles ; 01/02 et domaines fournissent les extracteurs versionnés. 08 expose consultation, pas d'accès privé présumé.
++
++### 08 - API et service applicatif
++
++**Mission :** livrer le produit principal : un moteur consommable par tout client, sans UI propriétaire ni LLM obligatoire.
++- Fichiers : `analysis/anamu_analysis/application/`, `api/` (cibles), contrats de schémas et persistance mémoire/SQLite ; `analysis/pyproject.toml` (extra HTTP facultatif, coordination 09), documentation API.
++- Lot 08-A : façade Python canonique et catalogue d'opérations ; projets/révisions en mémoire, import, analyse fine, patch/lock, propositions et résultats explicables, sans implémenter de règles musicales.
++- Lot 08-B : transactions atomiques, expected_revision_id, adoption/rejet, undo en nouvelle révision, stockage d'artefacts et de traces ; REST/JSON versionné et OpenAPI comme adaptateur facultatif.
++- Lot 08-C : travaux bornés/annulables, persistance SQLite et fichiers, erreurs structurées, concurrence, autorisations, limites d'entrée et ressources, séparation de données privées ; opérations composées et accès aux corpus/audio.
++- Fin : client indépendant crée/importe, verrouille une mélodie, appelle opérations fines, demande variantes, adopte, change une intention, récupère preuves et artefacts ; conflit de révision, annulation et redémarrage sans corruption, schémas/versions documentés. G04/G09/G10. Aucun serveur requis pour la bibliothèque Python.
++- Parallélisation : démarrer sur fonctions/CLI existantes et adaptateur mémoire, intégrer 01/02 minimaux puis verticales ; 09 possède la compatibilité historique.
++
++### 09 - Intégration verticale et clôture
++
++**Mission :** intégrer les capacités de tous les chantiers dans les parcours réels, préserver les acquis et organiser la clôture, sans constituer une équipe d'administration ou de tests.
++- Fichiers : `analysis/anamu_analysis/engine.py`, `detectors.py`, `cli.py` (coordinateur), `analysis/validation/` pour parcours transversaux, `analysis/examples/` pour preuves intégratrices, documents normatifs et ce plan. Changements de registre ou domaines en coordination avec leurs propriétaires.
++- Lot 09-A : harmoniser les restrictions de phase des consignes avec la décision de goal.md ; préserver politique tests/CI. Assurer la correspondance D01–D13 → 01–07 et les preuves existantes, préserver rapports historiques v1 et CLI. Intégrer la première verticale 01/02/03/08 (J1).
++- Lot 09-B : faire fonctionner les interactions forme/rythme/harmonie (J2), arrangement/voix/jeu/audio (J3) et empirique (J4), examiner sorties et contre-cas, préserver indépendance des parcours de domaine.
++- Lot 09-C : scénario intégrateur G01–G11 (J5), depuis client indépendant : mélodie verrouillée, intentions, développement, arrangement, performance, réalisation audio, critique et révision ; complément vocal, empirique, analyse d'œuvre et compatibilité historique.
++- Fin : parcours réels intégrés et examinés, preuve des interactions et limites, couverture essentielle et clôtures des domaines tracées, critères G01–G11 reliés aux rapports/commits ; un seul scénario réussi ne vaut pas couverture de tous les sujets. Aucun test/CI non autorisé modifié.
++- Parallélisation : commencer immédiatement par compatibilité, suivi des interfaces et intégration des primitives disponibles ; intégrer à chaque lot utile, ne pas attendre la fin des autres chantiers.
++
++## Coordination et livraisons
++
++- **Démarrage simultané.** 01 publie modèle/patch/lock et 02 le contrat d'opération minimal au premier besoin de 03 ; 08 branche la façade ; 03–07 travaillent immédiatement sur leurs modules existants. 09 intègre les premiers résultats. Les dépendances sont des contrats, pas des portes de phase.
++- **Propriété.** 01 = modèle/IO ; 02 = opérations, graphe et décision ; 03–07 = théorie et stratégies de leur domaine ; 08 = état applicatif/transport ; 09 = intégration historique. Utiliser des extensions de modules et des interfaces publiques. Modifications de `knowledge.py`, registres, `engine.py`, `detectors.py`, `cli.py`, manifeste et workflows coordonnés avec le propriétaire ; éviter les écritures concurrentes.
++- **Jalons (non bloquants) :** J1 import + réalisation harmonique/contrapuntique et adoption (01/02/03/08/09) ; J2 construction multiscalaire (02/03/04/08/09) ; J3 arrangement/voix/jeu/audio (04/05/06/09) ; J4 statistiques/découverte/mémoire (07 + domaines) ; J5 client externe et scénario intégré (tous). Aucun jalon n'est une autorisation préalable à la composition ni une garantie de couverture exhaustive.
++- **Suivi.** Chaque agent tient sa ligne et son prochain lot, met à jour ses sujets hérités dans AVANCEMENT.md (sans réinitialiser leurs acquis) et inscrit les liens vers ses preuves et PR. Relire main avant chaque mise à jour ; fusionner les lots utiles via GitHub, puis vérifier main. Ne pas écraser les travaux concurrents.
++- **Clôture.** Appliquer DEFINITION_OF_DONE.md avec goal.md : savoir essentiel, opérations réelles, intégration, preuve musicale examinée, robustesse et limites ; usage bidirectionnel lorsque pertinent, sans symétrie artificielle. Aucun quota, pas de validation infinie, ni de pourcentage fondé sur le volume de code. Ne pas modifier/créer/exécuter de suites de tests ou changer la CI documentaire/déploiement sans autorisation distincte ; workflows musicaux dédiés autorisés, avec preuve récupérée et examinée.
++- **Périmètre.** Pas de réécriture générale ni de DAW/interface propriétaire obligatoire. Sources/corpus/site préservés. Les anciens D01–D13 restent le référentiel détaillé du savoir ; les nouveaux 01–09 suivent les livraisons élargies. La décision du 14 décembre autorise la composition incrémentale et les réalisations originales nécessaires sans attendre une clôture analytique globale.
++
++## Traçabilité du goal
++
++| Critère | Responsables principaux | Démonstration |
++|---|---|---|
++| G01 | 02, 03, 04 | Savoir identique mobilisé en analyse, proposition et évaluation. |
++| G02 | 01, 02, 04 | Analyse locale/globale, preuves, alternatives. |
++| G03 | 02, 03, 04 | Construction descendante et révision ascendante. |
++| G04 | 01, 02, 08 | Cocomposition, verrouillages et adoption. |
++| G05 | 02, 03–06 | Critique contextualisée, convention vs contrainte. |
++| G06 | 07 | Statistiques, découverte, mémoire et provenance. |
++| G07 | 02, 09 | Coopération et invalidation inter-domaines. |
++| G08 | 03–06, 09 | Couverture des domaines et réalisation sonore/vocale. |
++| G09 | 08, 09 | API externe fine et composée, état et artefacts. |
++| G10 | 02, 06–08 | Autonomie algorithmique, versions, paramètres et graines. |
++| G11 | 09, tous | Acquis conservés, preuves examinées et livraison. |
+diff --git a/docs/OBJECTIVES.md b/docs/OBJECTIVES.md
+index 48e8a91f..c80ce04a 100644
+--- a/docs/OBJECTIVES.md
++++ b/docs/OBJECTIVES.md
+@@ -2,7 +2,7 @@
+ 
+ ## Finalité
+ 
+-Constituer une vaste connaissance musicale issue de plusieurs programmes universitaires complets de composition, cours obligatoires, options et spécialisations pertinentes compris. Elle doit permettre de reconnaître et d'expliquer des choix dans des œuvres existantes, puis de composer à partir de cette même compréhension analytique. L'analyse est le premier jalon opérationnel ; la composition est le second, pas un moteur de connaissance indépendant.
++Constituer une vaste connaissance musicale issue de plusieurs programmes universitaires complets de composition, cours obligatoires, options et spécialisations pertinentes compris. Elle doit permettre de reconnaître et d'expliquer des choix, composer, critiquer, corriger et transformer à partir du même noyau. Le développement bidirectionnel est autorisé par [goal.md](../goal.md) (14 décembre 2026) ; l'API musicale indépendante est le produit principal. Voir [architecture](../architecture.md) et [chantiers](../avancement.md).
+ 
+ Le [référentiel universitaire](university-curriculum.md) définit les sources de savoir. Le [périmètre musical](music-only-scope.md) exclut les cours sans objet musical. L'admissibilité administrative d'une option et sa pertinence musicale sont deux questions distinctes.
+ 
+@@ -32,8 +32,8 @@ Les recherches publiques bloquées ou closes sont conservées comme telles; les
+ | MIDI pédagogique | Des événements illustrent un mécanisme expliqué | Une audition, la jouabilité ou une intention perceptive validée |
+ | Œuvre acquise | Des fichiers et leur provenance sont disponibles | La bonne partie vocale, l'alignement et l'analyse musicale vérifiés |
+ 
+-## Moteur actuel et composition ultérieure
++## Moteur commun et composition incrémentale
+ 
+ La [base de connaissances](knowledge-base.md) décrit le rapprochement futur des cours, concepts, exceptions et preuves. Le [volet indépendant `analysis/`](../analysis/README.md), explicitement autorisé le 21 novembre 2026, commence la mise en commun des cours et le système d’analyse de morceau. Les entrées pédagogiques restent en lecture seule pour ce volet. Une simple reprise documentaire des cours n’ouvre pas de développement logiciel hors de ce périmètre.
+ 
+-La composition générative de production demeure soumise aux portes **L01–L05** du TODO et à une décision explicite de Léon. Cette limite ne s'applique pas aux exemples MIDI pédagogiques ponctuels autorisés dans les cours.
++La décision du 14 décembre 2026 ouvre la composition incrémentale et les réalisations originales nécessaires. Les repères L01–L05 demeurent utiles pour la couverture et les limites, sans constituer des portes de phase. Les exigences de provenance et de preuve restent applicables.
+diff --git a/docs/todo-university-coverage.md b/docs/todo-university-coverage.md
+index 77e471fd..4909b0c3 100644
+--- a/docs/todo-university-coverage.md
++++ b/docs/todo-university-coverage.md
+@@ -1,6 +1,6 @@
+ # AnaMu — tâches et compétences à approfondir
+ 
+-**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L décrit le passage ultérieur à la composition de production.
++**Référentiel des tâches pédagogiques, lacunes de sources et compétences musicales B–K.** Pour le développement logiciel actif, suivre [les consignes d'analyse](../analysis/AGENTS.md) et [le plan opérationnel](../analysis/planning/PLAN_RAISONNEMENT_MUSICAL.md). Les cases documentaires ne conditionnent pas l'intégration d'une capacité étayée. Les bilans et pistes datés sont des preuves ou cas à réutiliser, non des ordres de reprise. L conserve les repères de couverture de la composition ; [goal.md](../goal.md) autorise son développement incrémental depuis le 14 décembre 2026.
+ 
+ ## Travail par cours et présentation
+ 
+@@ -320,7 +320,7 @@ Les sections suivantes orientent les apprentissages et leurs preuves. Les formul
+ - [ ] K12 — Faire approuver le rapport de **couverture exhaustive** par des experts indépendants ; tant que l'avis est réservé, la porte reste fermée.
+ - [ ] K13 — Auditer l'intégration **base de connaissances → mécanismes d'analyse → explications musicales** sur des œuvres indépendantes, y compris l'apport unique des cours optionnels et les contradictions stylistiques.
+ 
+-## L. Passage à la composition de production (décision dédiée)
++## L. Repères de couverture et de décision (composition incrémentale autorisée)
+ 
+ Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Aucun quota ni obligation d'expertise externe.
+ 
+@@ -328,6 +328,6 @@ Ces repères résument la décision, pas cinq campagnes d'audit à terminer. Auc
+ - L02 — Disposer de capacités analytiques réelles fondées sur un noyau de connaissances réutilisable en composition ; identifier les manques importants.
+ - L03 — Confronter l'analyse intégrée à des œuvres pertinentes, idéalement aussi à des passages nouveaux, lorsque les supports le permettent.
+ - L04 — Expliquer brièvement ce qui est encore incertain, non représenté ou non réalisable et son impact musical.
+-- L05 — Léon décide explicitement de lancer la composition de production sur la base des capacités et limites observées.
++- L05 — Décision explicite prise le 14 décembre 2026 dans [goal.md](../goal.md) : autorisation de la composition incrémentale, sans condition de clôture analytique globale.
+ 
+-Ces repères ne bloquent jamais le développement des capacités analytiques ou des primitives communes. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).
++Ces repères ne bloquent ni le développement des capacités analytiques et primitives communes ni la composition incrémentale. K12 reste une piste d'expertise, pas une porte préalable. La qualité musicale et les besoins réels guident les confrontations, sans seuils chiffrés, rapports imposés ni validation préalable par des experts. Les compétences B–K servent de pistes de couverture, non de formulaire de livraison. Voir les [consignes d'analyse](../analysis/AGENTS.md).

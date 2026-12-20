@@ -1,0 +1,95 @@
+diff --git a/AVANCEMENT.md b/AVANCEMENT.md
+index 0c280ef3..d2aedaf5 100644
+--- a/AVANCEMENT.md
++++ b/AVANCEMENT.md
+@@ -424,7 +424,7 @@ Responsabilité : agent architecture. Mise à jour : 2 décembre 2026, PR [#65](
+ | A04 | Parties, portées, voix et instruments déclarés, ambiguïtés d'adresses | 100 % | [Adresses écrites](analysis/examples/written-address-layout-execution.md) : noyau commun, parcours natifs ciblés MusicXML (MTE-1221, CM-343), kern (BWV 848), lecture de tables DCML (Voiles) ; déclaration de deux portées, quatre voix et un piano, scission de spine, sept instruments sur trois parties, croisements stricts/à travers unisson/contact-retour et liaisons trans-portée candidates. | Clos pour la représentation des adresses et ambiguïtés des sources prises en charge ; pas de reconstruction automatique des voix cachées, ni de preuve d'un divisi instrumental (aucun témoin). Interprétation orchestrale et perceptive dans les domaines concernés ; extensions des formats en A07 et parcours global en A14. |
+ | A05 | Correspondances partition–MIDI, durées, ambiguïtés, recalage et occurrences | 100 % | [Correspondances et preuves natives](analysis/examples/score-midi-temporal-correspondence.md) : 11 paires MusicXML–MIDI, 1 824 attaques concordantes, 1 100 différences de durée ; 3 groupes d'identité ambigus sur Haendel MIDI–MIDI, recalage automatique à trois pentes, 2 occurrences disjointes. | Clos dans le périmètre documenté des formats et recherches bornées ; lecture et dépliage des signes de reprise en A07, parcours intégré global en A14. |
+ | A06 | Transpositions instrumentales et graphies inconnues | 100 % | [Preuves natives et projections MusicXML](analysis/examples/instrument-transposition-execution.md) : 86 attaques distinctes concordantes, dont 12 transposées chez Mozart ; 28/28 observations en quatre vues XML, graphies absentes préservées, 8/8 graphies de parties récupérées. | Clos pour les déclarations explicites 12-TET et les frontières de mesure ; changements intra-mesure, doublures et simulation instrumentale hors contrat. |
+-| A07 | Formats de notation complexes, reprises et ornements | 73 % | [Navigation écrite](analysis/examples/score-navigation-execution.md) et [ornements écrits](analysis/examples/written-ornaments-execution.md) : reprises, fins alternatives, D.C./D.S., coda ; grâces et trilles avec hôtes candidats, 111/111 attaques principales Vinci, deux attaques MIDI supplémentaires compatibles. | A07.a/b clos ; reste attributs intra-mesure et grilles complexes (A07.c). |
++| A07 | Formats de notation complexes, reprises et ornements | 100 % | [Navigation](analysis/examples/score-navigation-execution.md), [ornements](analysis/examples/written-ornaments-execution.md), [attributs datés](analysis/examples/timed-attributes-grid-execution.md), [grilles locales et clôture](analysis/examples/independent-grid-execution.md) : divisions et transpositions datées, signatures additives, grilles de parties et portées, notation non mesurée et barres explicites. Projections sur musique existante : 68/68, 320/320 et 419/419 événements préservés ; contrôle natif MTE 64/64. | Clos dans le périmètre des représentations MusicXML linéaires prises en charge et de la navigation/ornementation déjà démontrées ; aucune métrique globale ni battue inventée. Cas hors contrat : notation graphique sans coordonnées, barres de portée non encodées, déplacements de curseur incompatibles ; exploitation transversale complète en A14. |
+ | A08 | Microtonalité et systèmes de hauteur non 12-TET | 20 % | Lacune identifiée ; hors contrat de A01. | Identifier matière pertinente et témoins, définir les coordonnées sans arrondir. |
+ | A09 | Représentation hiérarchique multi-échelles | 40 % | Relations et portées prévues dans [contrat](analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md), mécanismes locaux existants. | Vérifier liens entre événement, cellule, phrase et section sans imposer une hiérarchie unique. |
+ | A10 | Correspondance entre symbolique et audio | 40 % | Adaptateurs audio et notation existants, horloges distinctes. | Construire correspondances avec incertitude, répétitions et ornements, sur prises documentées. |
+@@ -443,7 +443,7 @@ Responsabilité : agent architecture. Mise à jour : 2 décembre 2026, PR [#65](
+ | A04 | A04.a parties et portées déclarées, distinction valeurs par défaut — 100 % ; A04.b voix encodées, coattaques et ambiguïtés de distribution — 100 % ; A04.c instruments nominaux et percussions, provenance des affectations — 100 % ; A04.d divisions de spine prises en charge, croisements stricts/unisson/contact-retour et candidats trans-portée — 100 % dans le périmètre des adresses écrites. Voix implicites non attribuées ; aucun divisi orchestral certifié faute de témoin, aucune identité d'exécutant déduite. |
+ | A05 | A05.a coordonnées exactes et paires singleton — 100 % ; A05.b différence de durée écrite/MIDI — 100 % ; A05.c cardinalités ambiguës et orphelins — 100 % ; A05.d recalage et occurrences répétées — 100 % dans le périmètre borné de correspondance. Les signes de reprise et leur parcours écrit sont A07 ; l'analyse générale reste A14. |
+ | A06 | A06.a transposition chromatique et diatonique déclarée — 100 % ; A06.b graphie de concert inconnue — 100 % ; A06.c preuve sur instruments transpositeurs — 100 % dans le périmètre documenté (sources LilyPond et MIDI existants, représentations MusicXML temporaires). |
+-| A07 | A07.a parcours de reprises — 100 % ; A07.b ornements et notes de grâce — 100 % (représentation écrite et timing non inventé) ; A07.c attributs intra-mesure, grilles complexes — 20 %. |
++| A07 | A07.a parcours de reprises — 100 % ; A07.b ornements et notes de grâce — 100 % (représentation écrite et timing non inventé) ; A07.c attributs intra-mesure et grilles complexes — 100 % dans le périmètre explicite des formats pris en charge (voir preuves et limites ci-dessus). |
+ | A08 | A08.a hauteurs fractionnaires et systèmes alternatifs — 20 % ; A08.b altérations microtonales et preuve acoustique — 20 %. |
+ | A09 | A09.a portées locales — 60 % ; A09.b emboîtements et chevauchements — 40 % ; A09.c hiérarchies concurrentes — 20 % ; A09.d propagation inter-échelles — 20 %. |
+ | A10 | A10.a distinction horloges audio et symboliques — 60 % ; A10.b alignement de prises et incertitude — 40 % ; A10.c reprises et ornements réalisés — 20 %. |
+diff --git a/analysis/examples/independent-grid-execution.md b/analysis/examples/independent-grid-execution.md
+new file mode 100644
+index 00000000..c94a442e
+--- /dev/null
++++ b/analysis/examples/independent-grid-execution.md
+@@ -0,0 +1,37 @@
++# A07.c — Grilles métriques locales indépendantes
++
++## Capacité et matière
++La lecture de MusicXML distingue désormais les conteneurs de mesures de chaque partie, les signatures datées propres aux portées et les coordonnées temporelles communes. Le chemin explicite `score-notation --independent-grids` utilise le vrai lecteur avec `allow_independent_grids=True`; le chemin historique conserve son contrat de grille commune. Si les grilles divergent, `measures` est vide et `part_measures` conserve les adresses locales; aucun numéro de mesure global n'est inventé. Une déclaration de partie réinitialise les surcharges antérieures; une déclaration de portée à la même date reste prioritaire. Les régions résultantes sont explicites, sans déduction de la battue.
++
++Sources: [OCMUS-105, apprentissages 1 et 3 et leçons 5–7, 11–12](../../docs/courses/berklee-online/OCMUS-105.md), [CM-320, Q1–Q3](../../docs/courses/berklee/CM-320.md). Les groupes et frontières relèvent de l'écriture; la battue ressentie, les accents et les intentions stylistiques demandent des preuves supplémentaires. Les objets locaux sont disponibles pour les futurs raisonnements métriques ou la composition; les consommateurs qui supposent des mesures globales ne sont pas appelés sur ce chemin.
++
++## Exécution musicale examinée
++[Run 48228706912](https://github.com/leye0/AnaMu/actions/runs/48228706912), commit `20e64828756c2b048f3c364630b4a9d09e876e37`, [requête](../validation/requests/architecture-a07-independent-grids.json), trois cas réussis; résultats relevés dans le journal du job 148046797809.
++
++| Parcours | Observations |
++| --- | --- |
++| MTE-1221, projection de signatures locales sur la réduction de piano existante | 17 conteneurs sur 68 noires; portée 1 en 3+1/4, portée 2 en 2+2/4, héritage sur les 17 conteneurs. 68/68 événements conservés (64 attaques); 64/64 attaques et durées MIDI concordantes. Pas de signature globale inventée. |
++| CM-343, projection de barres de partie sur la partition de percussions existante | 16/16/16 conteneurs deviennent 15/16/16; P1 est en 8/4 pour le premier conteneur, P2 et P3 restent en 4/4. À la noire 4, seule P2/P3 ont une frontière. Les trois parties se terminent à la noire 64. 320/320 événements, dont 288 attaques, conservés. |
++| MTE-1221, parcours historique natif sans projection | 64 paires singleton exactes, 64 durées égales, aucun orphelin, aucune ambiguïté de coordonnées. |
++
++Les projections temporaires modifient les déclarations et, pour CM-343, une frontière de conteneur; aucun événement musical n'est créé ou déplacé. La comparaison est un multiensemble (partie, portée, voix, genre, dates rationnelles, hauteurs, instrument, attaque, liaisons); elle ne prétend pas établir la stabilité des identifiants lors d'un rebarage (A02). Aucun témoin natif de polymétrie indépendante n'est revendiqué. Aucune modification du corpus ni de la CI.
++
++## Limites et clôture
++La capacité de distinguer les grilles de parties et les signatures de portées est opérationnelle sur ces projections. La notation sans mesure, les barres internes propres à une seule portée, les interactions complexes entre changements de divisions et backups, et l'interprétation des accents ne sont pas certifiées. L'absence de grille globale ne doit pas être consommée comme l'absence de mesures locales. A07.c ne reçoit pas automatiquement le statut 100 % : le périmètre restant doit être distingué des améliorations marginales lors de l'intégration avec la PR #198.
++
++## Clôture A07.c — intégration et notation non mesurée
++
++Le lecteur distingue maintenant la déclaration explicite `senza-misura` de l'absence de déclaration : signature nulle, durée déterminée par les événements écrits, aucune longueur de mesure nominale. Le rétablissement d'une signature mesurée reprend à la position déclarée. Une barre MusicXML explicite est conservée avec sa partie, sa position left/middle/right, son style et le XML source ; aucune portée d'application supplémentaire n'est inventée. Les adresses métriques de chaque événement indiquent sa partie/portée, son conteneur, le décalage rationnel et le statut de sa région. La route indépendante partage les trames de hauteurs, les relations de graphie et les alignements MIDI du moteur ; les consommateurs exigeant une grille globale restent séparés.
++
++[Run 48230658598](https://github.com/leye0/AnaMu/actions/runs/48230658598), commit `7b6081fc426778f037da2d89abea83002be70901`, job 148053347094 : quatre parcours réellement exécutés sur le dépôt synchronisé avec main c309cc9. Journaux examinés :
++
++| Parcours | Résultat |
++| --- | --- |
++| MTE-1221, deux groupements par portée | 68/68 événements préservés, 68 adresses métriques déclarées, 64/64 attaques et durées MIDI. |
++| CM-343, conteneurs de parties désalignés | 320/320 événements préservés ; 320 adresses déclarées, frontière locale à la noire 4 ; fin commune à 64. |
++| MTE-1221, notation native | 64 paires exactes, 64 durées égales, aucun orphelin. |
++| OMPRD-386, projection sans mesure du premier conteneur | 419/419 événements préservés (416 attaques), 14 événements sans mètre déclaré et 405 mesurés ; barre interne pointillée à la noire 2, retour en 4/4, étendue totale 128 noires. |
++
++L'absence de mètre est un choix de représentation dans cette projection et non une découverte sur l'œuvre originale. Les projections n'ajoutent aucun événement musical. Les deux premières preuves réitèrent les cas précédents sur la branche intégrée ; le dernier démontre la distinction entre conteneur écrit, barre explicite et métrique.
++
++**Clôture 100 % du périmètre A07.c** : les attributs datés, divisions compatibles, métriques additives et locales, barres explicites et régions non mesurées sont utilisables par le moteur et démontrés. Les écritures sans coordonnées temporelles, les barres de portée sans encodage explicite, les déplacements de curseur incompatibles avec les divisions, la perception de la battue et l'intégration de tous les consommateurs ne sont pas revendiqués. A14 porte le parcours intégré général ; aucune obligation de certifier toutes les variantes de MusicXML pour fermer la capacité de représentation décrite. Les études existantes restent en lecture seule. Aucun changement de CI, ni test unitaire, ni composition.
+diff --git a/analysis/examples/timed-attributes-grid-execution.md b/analysis/examples/timed-attributes-grid-execution.md
+new file mode 100644
+index 00000000..f7917ded
+--- /dev/null
++++ b/analysis/examples/timed-attributes-grid-execution.md
+@@ -0,0 +1,24 @@
++# A07.c — Attributs datés et grilles écrites additives
++
++## Apprentissage et contrat
++
++Le cours [OCMUS-105](../../docs/courses/berklee-online/OCMUS-105.md), notamment les apprentissages 3 et C-4, distingue longueur de mesure, groupes internes, relief des accents et battue perçue. [CM-320](../../docs/courses/berklee/CM-320.md) fournit le contexte des changements métriques. Le noyau rejoint les concepts existants `rhythm.notated_grid`, `rhythm.metric_hierarchy`, `notation.written_concert_pitch` et `notation.exact_score_midi_alignment`; aucune nouvelle taxonomie.
++
++Le lecteur MusicXML conserve les blocs d'attributs à leur coordonnée rationnelle, les déclarations de métrique avec leurs groupes littéraux, la signature agrégée et les régions intra-mesure. La signature historique du champ `measures[].signature` est celle du début de la mesure, non une affirmation de constance ; consulter `meter_regions` lorsque présent. Une étendue explicite traversant un changement de métrique n'est pas validée comme une mesure entière de la première signature. Les clefs, armures (XML source), divisions et transpositions ne sont pas des événements de notes. La transposition est résolue suivant la position écrite et la portée, indépendamment de l'ordre documentaire des voix. Les événements conservent leurs identifiants et leurs durées rationnelles ; des backups/forwards qui traversent des changements de divisions sont arrêtés explicitement plutôt que réinterprétés.
++
++## Exécution réelle
++
++[GitHub Actions 48226127844](https://github.com/leye0/AnaMu/actions/runs/48226127844), commit `d07bf6662724d14b17199ae2afe6b140e8aea7ae`, quatre parcours réussis. Les observations ci-dessous proviennent des journaux du vrai moteur, pas d'une suite de tests. Voir [requête](../validation/requests/architecture-a07-grilles.json).
++
++| Parcours | Résultat examiné |
++|---|---|
++| OMPRD-386, partition de batterie 1 et MIDI existants ; re-encodage temporaire | 419/419 événements (dont 416 attaques) conservés à l'identique en dates rationnelles, identités, durées et instruments ; PPQ 480 → 960. 416 paires partition–MIDI avant et après ; 525 événements MIDI non appariés et 416 différences de durée demeurent inchangés. |
++| Mozart, clarinettes et cors, préfixes de La Flûte enchantée, projection A06 | 8/8 attaques, graphies de concert et durées concordantes avec le MIDI pour les coordonnées et durées ; la graphie est comparée au préfixe écrit, pas inférée du MIDI. |
++| MTE-1221, partition native et MIDI | 64/64 attaques et durées concordantes, 64 allers-retours de graphies et de hauteurs. |
++| Mozart, projection temporaire avec déclaration intra-mesure | 8/8 attaques, hauteurs enregistrées, graphies projetées et durées conservées ; changement de la portée 1 à la noire 9/2, portée 2 inchangée. |
++
++Dans la projection de batterie, la première région est écrite 2+2/4 et la seconde 1/4 + 2/8, avec changement de divisions à deux noires ; retour au 4/4 à quatre noires. Il s'agit d'un changement explicite de **représentation**, non d'une découverte de l'intention du compositeur ni d'une nouvelle pièce. Aucun événement musical du corpus n'a été ajouté ou déplacé. Dans la projection Mozart, deux fenêtres sont regroupées dans une seule mesure analytique ; la transposition de la première portée passe de +10 à 0 demi-tons, tandis que le cor garde +3. La barre originale n'est pas supprimée du corpus. Ce parcours démontre la conservation du son de concert sous la nouvelle écriture ; il ne certifie pas un changement d'instrument dans l'œuvre.
++
++## Limites et suite
++
++Les onze MusicXML natifs du dépôt ont uniquement des signatures 4/4 simples et aucun bloc d'attributs interne : les deux témoins positifs ci-dessus sont des projections explicites de musique existante. Les mètres indépendants par portée, barres non alignées entre parties et notation sans mesure restent rejetés ; les backups/forwards traversant une modification de divisions et les changements de déclaration rétroactifs incompatibles sont rejetés. La représentation de blocs d'armure est littérale, pas une analyse de tonalité. La métrique ressentie ne découle pas du chiffrage. Les autres domaines peuvent consommer les régions et groupes déclarés sans imposer une battue ou une fonction harmonique. Le sujet A07.c demeure ouvert pour les grilles indépendantes et les cas complexes non démontrés.
