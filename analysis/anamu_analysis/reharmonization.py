@@ -1,8 +1,19 @@
-"""Exact repeated source lines, compared under their written backgrounds."""
+"""Exact repeated source lines, compared under their written backgrounds.
+
+Repeated lines are matched by their interval and relative-attack signature
+(``interval_signature``), so a directly transposed repetition with a constant
+chromatic offset is admitted alongside the exact repetition (offset 0).
+Inversion remains excluded: only the direct sign is compared. A candidate
+pair is emitted only when ``compare_realizations`` confirms time_scale
+[1, 1] with every key duration preserved exactly, so differing durations
+or relative attacks never yield a transposed pair. Gates are compared
+against the written stable background, never inferred themes.
+"""
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from .melodic_harmony import stable_background
-from .melodic_relations import compare_realizations, split_at_extended_silences
+from .melodic_relations import (compare_realizations, interval_signature,
+                                split_at_extended_silences)
 
 MIN_ATTACKS = 4
 MAX_NOTES = 4096
@@ -16,14 +27,26 @@ def _layer(n):
     return f"track:{n['track']}:channel:{n['channel']}"
 
 
-def _signature(notes):
-    t = notes[0]['onset_tick']
-    return tuple((n['onset_tick']-t,n['midi_key'],n['release_tick']-n['onset_tick']) for n in notes)
+def _seed_signature(notes):
+    """Transposition-invariant seed: interval + relative-attack signature.
+
+    The constant chromatic offset is not part of the signature. Window seeds
+    additionally carry exact relative attacks and durations; final acceptance
+    still requires ``compare_realizations`` with time_scale [1, 1] and every
+    duration preserved, so any attack or duration mismatch rejects.
+    """
+    sig = interval_signature(notes)
+    if sig is None:
+        return None
+    spans = tuple(b['onset_tick']-a['onset_tick'] for a, b in zip(notes, notes[1:]))
+    durations = tuple(n['release_tick']-n['onset_tick'] for n in notes)
+    return sig, spans, durations
 
 
-def _matches(a,b,delay):
+def _matches(a,b,delay,offset):
     return (b['onset_tick']-a['onset_tick']==delay and
-            b['release_tick']-a['release_tick']==delay and a['midi_key']==b['midi_key'])
+            b['release_tick']-a['release_tick']==delay and
+            b['midi_key']-a['midi_key']==offset)
 
 
 def _frame_at(frames,starts,t):
@@ -66,7 +89,8 @@ def _compare_note(a,b,frames,starts,roles):
         else:
             kind='same_registered_background'
         slices.append({'relative_gate_span':[u,v],'kind':kind,'source':left,'response':right})
-    return {'source_note_id':a['id'],'response_note_id':b['id'],'key':a['midi_key'],
+    return {'source_note_id':a['id'],'response_note_id':b['id'],
+            'source_key':a['midi_key'],'response_key':b['midi_key'],
             'source_tick':a['onset_tick'],'response_tick':b['onset_tick'],
             'duration_ticks':a['release_tick']-a['onset_tick'],'background_slices':slices,
             'source_stable_chord_roles':roles.get(a['id'],[]),
@@ -90,8 +114,9 @@ def reharmonization(features,lines,melodic):
         segments=split_at_extended_silences(seq); index=defaultdict(list)
         for si,segment in enumerate(segments):
             for i in range(len(segment)-MIN_ATTACKS+1):
-                index[_signature(segment[i:i+MIN_ATTACKS])].append((si,i))
-        # Flatten only for pairing; segment bounds prevent extension across a rest.
+                index[_seed_signature(segment[i:i+MIN_ATTACKS])].append((si,i))
+        # Flatten only for pairing; each seed signature matches its own
+        # occurrence copies, exact or transposed, independently.
         offsets=[]; cursor=0
         for seg in segments:
             offsets.append(cursor);cursor+=len(seg)
@@ -105,23 +130,24 @@ def reharmonization(features,lines,melodic):
                     seeds.append((offsets[si]+i,offsets[sj]+k))
         # Preserve maximal non-overlapping windows inside their respective segments.
         end_by_index={i:offsets[si]+len(seg) for si,seg in enumerate(segments) for i in range(offsets[si],offsets[si]+len(seg))}
-        by_delay=defaultdict(list)
+        by_delay_offset=defaultdict(list)
         for i,j in seeds:
             if i+MIN_ATTACKS<=j:
-                by_delay[seq[j]['onset_tick']-seq[i]['onset_tick']].append((i,j))
-        for delay, matches in sorted(by_delay.items()):
+                by_delay_offset[(seq[j]['onset_tick']-seq[i]['onset_tick'],
+                                  seq[j]['midi_key']-seq[i]['midi_key'])].append((i,j))
+        for (delay,offset), matches in sorted(by_delay_offset.items()):
             covered_until=0
             for i,j in sorted(matches):
                 if i<covered_until:
                     continue
                 length=MIN_ATTACKS
-                while i+length<min(j,end_by_index[i]) and j+length<end_by_index[j] and _matches(seq[i+length],seq[j+length],delay):
+                while i+length<min(j,end_by_index[i]) and j+length<end_by_index[j] and _matches(seq[i+length],seq[j+length],delay,offset):
                     length+=1
                 a,b=seq[i:i+length],seq[j:j+length]
                 if len({n['midi_key'] for n in a})<2:
                     continue
                 rel=compare_realizations(a,b,1)
-                if rel is None or rel['pitch_affine_offset']!=0 or rel['time_scale']!=[1,1] or not rel['all_key_durations_scale']:
+                if rel is None or rel['pitch_affine_offset']!=offset or rel['time_scale']!=[1,1] or not rel['all_key_durations_scale']:
                     continue
                 covered_until=i+length
                 pairs.append((line,a,b,rel))
