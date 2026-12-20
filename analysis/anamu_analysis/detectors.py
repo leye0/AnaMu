@@ -1582,7 +1582,7 @@ def jazz_voicing_context(features, ornament_episodes=()):
             ['harmony.functional_unit_candidate'],row,span,
             candidates=[row],limits=ush_limits))
     if paths['status'] == 'observed':
-        syntax = harmonic_syntax(functional_anchors, units, features['ticks_per_quarter'])
+        syntax = harmonic_syntax(functional_anchors, units, features['ticks_per_quarter'], include_beaudet=True)
         syntax['anchor_basis'] = units['anchor_basis']
     else:
         syntax = {'status': paths['status'], 'anchor_count': paths['anchor_count'], 'relations': []}
@@ -1593,14 +1593,21 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'sequence models of two to six bass-anchored collections of at least three classes; promoted dyads remain boundaries',
         'fifth-only models require initial rhythmic symmetry and contrasting shapes or a dominant-seventh fifth edge',
         'no inferred voice identity, complete chord segmentation, tonal sequence type, modulation or phrase verdict']
+    beaudet_limits = syntax_limits + [
+        'eleven named catalogue templates (motifs 1, 2, 3, 6, 7, 8, 11, 12, 13, 16) encoded beside the nine generic templates, which are unchanged and keep catalogue_identity not_established',
+        'a beaudet reading leaves not_established only with its named motif and verified source record; motifs needing a secondary dominant, Neapolitan, inversion, optional chord or two-stave counterpoint stay explicitly unencoded',
+        'beaudet kernels are read only on realised tonic arrivals; unwitnessed motifs abstain explicitly (beaudet_motif_report), never a fabricated reading',
+        'combinations (melange) and the twelve marche types are verified at the source but not encoded here']
     result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],
         {k:v for k,v in syntax.items() if k!='relations'},[0,features['end_tick']],limits=syntax_limits))
     for row in syntax['relations']:
         cid = {'multi_sonority_sequence_candidate':'harmony.multi_sonority_sequence',
-               'interpolated_sequence_candidate':'harmony.interpolated_sequence'}.get(
+               'interpolated_sequence_candidate':'harmony.interpolated_sequence',
+               'beaudet_formula_candidate':'harmony.beaudet_catalogue_motifs'}.get(
                    row['kind'],'harmony.formula_variants')
+        row_limits = beaudet_limits if row['kind']=='beaudet_formula_candidate' else syntax_limits
         result.append(finding('jazz_voicing_context',row['kind'],[cid],row,
-            row['span_ticks'],candidates=[row],limits=syntax_limits))
+            row['span_ticks'],candidates=[row],limits=row_limits))
     diminished = diminished_paths(features, paths)
     diminished_limits = limits + ['dyad-inclusive coattack view for diminished destinations only',
         'root-third dyads are weaker than complete core arrivals; inversion kept separate',
