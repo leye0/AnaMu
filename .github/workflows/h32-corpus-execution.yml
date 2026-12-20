@@ -1,0 +1,30 @@
+name: AnaMu - H32 corpus sweep execution (read-only)
+on:
+  push:
+    branches: ['task/*']
+    paths: ['.github/workflows/h32-corpus-execution.yml', 'analysis/validation/h32_corpus_sweep.py',
+            'analysis/validation/h29_convergence_execution.py',
+            'analysis/anamu_analysis/functional_units.py',
+            'analysis/anamu_analysis/harmonic_paths.py',
+            'analysis/anamu_analysis/ush_segmentation.py',
+            'analysis/anamu_analysis/detectors.py', 'analysis/anamu_analysis/midi_io.py', 'docs/courses/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/h32_corpus_sweep.py > h32-corpus-sweep.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h32-corpus-execution
+          path: h32-corpus-sweep.json
