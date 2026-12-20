@@ -313,7 +313,10 @@ def realize(roman: RomanChord, key: Key) -> Chord:
     alter = harmonic_alter(key, roman.degree, roman.alter)
     if roman.secondary:
         target = _ROMAN[roman.secondary.upper()]
-        root = pc(key.degree_pc(target) + 7)
+        if roman.quality is Quality.DIM7:
+            root = pc(key.degree_pc(target) - 1)
+        else:
+            root = pc(key.degree_pc(target) + 7)
         quality = roman.quality if is_seventh(roman.quality) else Quality.MAJ
     else:
         root = key.degree_pc(roman.degree, alter)
