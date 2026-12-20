@@ -19,6 +19,11 @@ de hauteur modulo 12 et éligibilité au calcul de chaîne sont exposés.
   terminale vers la cible racinaire observée, distinguée de la dernière
   dominante et sans verdict cadentiel ; module d'évaluation, il ne
   construit pas la chaîne appliquée.
+- `compose` : proposition bornée de dominantes appliquées vers une cible
+  déclarée (`tonicization.secondary.applied_chain`, jamais reconstruites),
+  racines relues par `harmony.chords.realize` et réévaluées par
+  `symbolic` avant confirmation ; cible déclarée hors comptage et jamais
+  présentée comme résolue, cible résolue éventuelle évaluée séparément.
 - `parallel` : déplacements parallèles de même gabarit, indépendamment
   des quintes (`detect_parallel_chains`) : runs maximaux d'au moins deux
   arêtes où la qualité reste identique et où toutes les touches
@@ -48,6 +53,15 @@ from .core import (
     regrouped_root_motion_steps,
     root_motion_step,
 )
+from .compose import (
+    COMPOSE_NOTICE,
+    DominantChainError,
+    DominantChainProposal,
+    ProposedDominant,
+    ResolvedTargetAssessment,
+    compose_dominant_chain,
+    propose_dominant_chain,
+)
 from .symbolic import (
     NOTICE,
     ExtendedDominantEdge,
@@ -74,12 +88,15 @@ from .parallel import (
 )
 
 __all__ = [
+    "COMPOSE_NOTICE",
     "FUNCTION_MODULATION_NOTICE",
     "GEOMETRY_NOTICE",
     "NOTICE",
     "PARALLEL_NOTICE",
     "DescendingFifthChain",
     "DescendingFifthEdge",
+    "DominantChainError",
+    "DominantChainProposal",
     "ExtendedDominantEdge",
     "ExtendedDominantPath",
     "ExtendedDominantTerminalEdge",
@@ -88,7 +105,9 @@ __all__ = [
     "ParallelEdge",
     "ParallelStep",
     "ParallelStepStatus",
+    "ProposedDominant",
     "RegroupedSonority",
+    "ResolvedTargetAssessment",
     "RootMotionAnalysis",
     "RootMotionStep",
     "RuptureReason",
@@ -97,6 +116,7 @@ __all__ = [
     "analyze_root_motion",
     "classify_parallel_steps",
     "classify_root_motion",
+    "compose_dominant_chain",
     "detect_descending_fifth_chains",
     "detect_parallel_chains",
     "find_descending_fifth_chains",
@@ -104,6 +124,7 @@ __all__ = [
     "find_parallel_chains",
     "lecture_rupture_reasons",
     "maximal_extended_dominant_path",
+    "propose_dominant_chain",
     "regroup_contiguous_repeats",
     "regrouped_root_motion_steps",
     "roman_root_pc",
