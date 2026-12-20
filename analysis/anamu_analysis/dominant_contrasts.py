@@ -29,6 +29,19 @@ zero or non-uniform shift, a non-admitted intermediate or a gap beyond the
 horizon likewise ends the run without fictitious extension. The sequence
 asserts no planing intention, perceived colour, absent function or constant
 structure beyond the reported steps.
+Every occurrence additionally carries a structured functional-evidence
+status (``function_status``, ``tonal_function_established=false``,
+``evidence_status`` and ``functional_evidence_status``), aligned with the
+layered-harmony motif: it separates continuations supported by a direct
+reference arrival in the same segment (immediate or deferred), deceptive
+shapes whose mode is supported by such a reference, observed continuations
+whose own continuation reaches no target arrival in the segment, and
+explicit abstentions when no next anchor is observable within the horizon
+or the next anchor is confounded. Prior/later reference arrivals are
+retained separately and do not by themselves reclassify a non-arriving
+observed continuation. The status describes available evidence only; it
+asserts no absent function, perceived colour, cadence or centre, and
+abstentions are excluded from contrast outcome counts.
 """
 from collections import defaultdict, Counter
 from .harmonic_paths import harmonic_anchors, MAX_ANCHORS, dominant_edge
@@ -290,9 +303,91 @@ def _uniform_translation_sequences(rows_by_anchor, frames):
             'anchor_indices': [r['anchor_index'] for r in group],
             'keys': [list(r['anchor']['keys']) for r in group],
             'span_ticks': [group[0]['anchor']['tick'], group[-1]['anchor']['tick']],
+            'function_status': 'not_established',
+            'tonal_function_established': False,
+            'functional_evidence_status_counts': dict(Counter(r['evidence_status'] for r in group)),
+            'functional_evidence_by_occurrence': [{'anchor_tick': r['anchor']['tick'],
+                                                  'source_kind': r['source_kind'],
+                                                  'outcome': r['outcome'],
+                                                  'evidence_status': r['evidence_status'],
+                                                  'is_abstention': r['functional_evidence_status']['is_abstention']}
+                                                 for r in group],
+            'abstention_count': sum(1 for r in group if r['functional_evidence_status']['is_abstention']),
             'occurrences': group,
         })
     return result
+
+
+def _functional_evidence(row):
+    """Structured evidence status for one occurrence; evidence only.
+
+    ``evidence_status`` classifies the evidence for this occurrence's own
+    observed continuation (immediate, deferred or substitute), in its
+    gap-delimited segment. A prior/later direct reference arrival in the
+    segment is retained in ``prior_target_support`` /
+    ``later_target_support`` whether or not it reclassifies the occurrence:
+    it supports a deceptive mode, or a substitute arrival, but it does not
+    turn a non-arriving observed continuation (for example a uniform
+    translation step) into a supported arrival. Abstentions cover the
+    censored cases -- no next anchor within the horizon, a confounded next
+    anchor, or an out-of-contract shell -- and are distinct from an
+    observed continuation without target-arrival support. Nothing here
+    asserts an absent function, a centre, a cadence or a perceived colour.
+    """
+    deferred = row['deferred_arrival']
+    deferred_outcome = row['deferred_outcome']
+    has_segment_reference = (row['prior_target_support'] is not None
+                             or row['later_target_support'] is not None)
+    abstention_reason = None
+    if row['contract_status'] == 'out_of_contract':
+        evidence_status = 'abstention_out_of_contract_not_classified'
+        abstention_reason = 'out_of_contract'
+        basis = 'out_of_contract_shell_not_classified'
+        is_abstention = True
+    elif row['outcome'] in ('no_next_anchor_within_horizon', 'confounded_next_anchor'):
+        evidence_status = 'not_observable_within_horizon_abstention'
+        abstention_reason = row['outcome']
+        basis = row['outcome']
+        is_abstention = True
+    elif row['outcome'] == 'deceptive_shape_candidate' and row['deceptive_mode_support']:
+        evidence_status = 'deceptive_with_supported_mode'
+        basis = 'deceptive_shape_mode_present_in_segment_reference_arrival_modes'
+        is_abstention = False
+    elif row['outcome'] == 'target_arrival':
+        evidence_status = 'supported_by_direct_reference_arrival_in_segment'
+        basis = 'direct_target_arrival_observed_for_this_occurrence'
+        is_abstention = False
+    elif deferred_outcome == 'deferred_target_arrival':
+        evidence_status = 'supported_by_direct_reference_arrival_in_segment'
+        basis = 'deferred_terminal_target_arrival_observed_for_this_occurrence'
+        is_abstention = False
+    elif row['outcome'] == 'tritone_substitute_arrival_candidate' or deferred_outcome == 'deferred_tritone_substitute_arrival_candidate':
+        if has_segment_reference:
+            evidence_status = 'supported_by_direct_reference_arrival_in_segment'
+            basis = 'substitute_arrival_with_segment_reference_arrival_for_ordinary_target'
+        else:
+            evidence_status = 'observed_continuation_without_segment_target_support'
+            basis = 'substitute_arrival_without_segment_reference_support_for_ordinary_target'
+        is_abstention = False
+    else:
+        evidence_status = 'observed_continuation_without_segment_target_support'
+        basis = 'observed_continuation_without_own_target_or_deferred_target_arrival'
+        is_abstention = False
+    return {'function_status': 'not_established',
+            'tonal_function_established': False,
+            'evidence_status': evidence_status,
+            'segment': row['segment'],
+            'target_pc': row['target_pc'],
+            'is_abstention': is_abstention,
+            'abstention_reason': abstention_reason,
+            'excluded_from_contrast_outcome_counts': bool(is_abstention),
+            'prior_target_support': row['prior_target_support'],
+            'later_target_support': row['later_target_support'],
+            'deceptive_mode_support': list(row['deceptive_mode_support']),
+            'deferred_outcome': deferred_outcome,
+            'deferred_arrival_tick': deferred['arrival_tick'] if deferred else None,
+            'substitute_target_modes': list(row['substitute_target_modes']),
+            'basis': basis}
 
 
 def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
@@ -419,6 +514,11 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
             row['prior_target_support']=None
             row['later_target_support']=None
             row['deceptive_mode_support']=[]
+            evidence=_functional_evidence(row)
+            row['function_status']=evidence['function_status']
+            row['tonal_function_established']=evidence['tonal_function_established']
+            row['evidence_status']=evidence['evidence_status']
+            row['functional_evidence_status']=evidence
             continue
         t=row['anchor']['tick']
         candidates=direct[(row['segment'],row['target_pc'])]
@@ -433,6 +533,11 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
         row['later_target_support']=proof(later[0]) if later else None
         row['deceptive_mode_support']=sorted(set(row['deceptive_modes']) &
             {m for r in (row['prior_target_support'],row['later_target_support']) if r for m in r['modes']})
+        evidence=_functional_evidence(row)
+        row['function_status']=evidence['function_status']
+        row['tonal_function_established']=evidence['tonal_function_established']
+        row['evidence_status']=evidence['evidence_status']
+        row['functional_evidence_status']=evidence
         by_identity[(row['root_pc'],tuple(sorted({k%12 for k in row['anchor']['keys']})))].append(row)
     contrasts=[]
     for (root,pcs),group in sorted(by_identity.items()):
@@ -447,6 +552,15 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
         contrasts.append({'kind':'repeated_dominant_contrast','root_pc':root,'pitch_classes':list(pcs),
                           'span_ticks':[group[0]['anchor']['tick'],max((r['following_anchor'] or r['anchor'])['tick'] for r in group)],
                           'outcomes':dict(outcomes),'registered_shapes_with_different_outcomes':[list(k) for k,v in registered.items() if len(v)>1],
+                          'function_status':'not_established','tonal_function_established':False,
+                          'functional_evidence_status_counts':dict(Counter(r['evidence_status'] for r in group)),
+                          'functional_evidence_by_occurrence':[{'anchor_tick':r['anchor']['tick'],
+                                                                'source_kind':r['source_kind'],
+                                                                'outcome':r['outcome'],
+                                                                'evidence_status':r['evidence_status'],
+                                                                'is_abstention':r['functional_evidence_status']['is_abstention']}
+                                                               for r in group],
+                          'abstention_count':sum(1 for r in group if r['functional_evidence_status']['is_abstention']),
                           'occurrences':group})
     sequences = _uniform_translation_sequences(rows_by_anchor, frames)
     for sequence in sequences:
@@ -459,4 +573,6 @@ def dominant_contrasts(features, gap_quarters=4, support_quarters=32):
             'deferred_arrival_count':sum(1 for r in rows if r['deferred_arrival'] is not None),
             'prolongation_interrupted_count':sum(1 for r in rows if r['prolongation_status']=='interrupted'),
             'uniform_translation_sequence_count':len(sequences),
+            'functional_evidence_status_counts':dict(Counter(r['evidence_status'] for r in rows)),
+            'abstention_count':sum(1 for r in rows if r['functional_evidence_status']['is_abstention']),
             'occurrences':rows,'relations':contrasts,'sequences':sequences}
