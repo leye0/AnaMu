@@ -1,8 +1,10 @@
 """Read a restricted, explicitly voiced Humdrum **kern score.
 
-Independent clocks for fixed spines; labelled sic/ossia branches and a
-synchronized final-spine terminal split are allowed. Other splits are refused. Chords are
-preserved as grouped attacks, including uniform chord ties, not split into voices.
+Independent clocks for fixed spines; labelled sic/ossia branches and synchronized
+unlabelled spine splits, including successive splits, are allowed, and a split of the
+final two spines may be closed by its terminal merge. Asynchronous or unmatched spine
+operations are refused. Chords are preserved as grouped attacks, including uniform
+chord ties, not split into voices.
 """
 from .kern_rhythm import reciprocal_ticks
 from pathlib import Path
@@ -43,8 +45,9 @@ def read_kern(path: Path, ppq=480):
     branch_row = None
     chosen = None
     ended = False
-    terminal_split = False
     terminal_merged = False
+    open_splits = []
+    splits_awaiting_first_data = []
     measures = []
     meters = []
     sections = []
@@ -53,6 +56,62 @@ def read_kern(path: Path, ppq=480):
     staff_labels = []
     spine_topology = []
     part_declarations = []
+    def _shifted_label(label, threshold):
+        if not label.startswith('spine:'):
+            return label
+        number = int(label.split(':',1)[1])
+        return f'spine:{number+1}' if number>=threshold else label
+    def _shifted_id(value, threshold):
+        match = re.match(r'^spine:(\d+):row:', value or '')
+        if not match or int(match[1])<threshold:
+            return value
+        return f'spine:{int(match[1])+1}:row:'+value[match.end():]
+    def _materialise_split(parent, split_row, first_data_row):
+        if len(set(ticks))!=1 or any(ties):
+            raise ValueError('Unsupported unlabelled spine split')
+        insert = parent+1
+        threshold = insert+1
+        tick = ticks[parent]
+        for voice in voices:
+            for event in voice:
+                event['id'] = _shifted_id(event['id'], threshold)
+        for event in written_events:
+            event['line'] = _shifted_label(event['line'], threshold)
+            event['id'] = _shifted_id(event['id'], threshold)
+            event['tie_chain_id'] = _shifted_id(event['tie_chain_id'], threshold)
+        for declaration in part_declarations:
+            declaration['line'] = _shifted_label(declaration['line'], threshold)
+        for entry in spine_topology:
+            for key in ('line','parent'):
+                if key in entry:
+                    entry[key] = _shifted_label(entry[key], threshold)
+            for key in ('children','inputs'):
+                if key in entry:
+                    entry[key] = [_shifted_label(label, threshold) for label in entry[key]]
+        new_line = f'spine:{threshold}'
+        rebuilt = {}
+        for label, start in line_starts.items():
+            rebuilt[_shifted_label(label, threshold)] = start
+            if label == f'spine:{parent+1}':
+                rebuilt[new_line] = tick
+        line_starts.clear()
+        line_starts.update(rebuilt)
+        voices.insert(insert, [])
+        ticks.insert(insert, tick)
+        ties.insert(insert, None)
+        staff_labels.insert(insert, staff_labels[parent])
+        entry = {'kind':'spine_split','tick':tick,'source_row':split_row,
+                 'first_data_row':first_data_row,'parent':f'spine:{parent+1}',
+                 'children':[f'spine:{parent+1}', new_line]}
+        spine_topology.append(entry)
+        open_splits.append(entry)
+        if first_data_row is None:
+            splits_awaiting_first_data.append(entry)
+        return entry
+    def _flush_first_data_row(row):
+        for entry in splits_awaiting_first_data:
+            entry['first_data_row'] = row
+        splits_awaiting_first_data.clear()
     for row,line in enumerate(raw.decode('utf-8').splitlines(),1):
         if line.startswith('!!section:') and voices is not None:
             if len(set(ticks))==1:
@@ -79,32 +138,48 @@ def read_kern(path: Path, ppq=480):
         if ended:
             raise ValueError('Data after spine termination')
         if all(f=='*-' for f in fields):
-            if branch is not None or terminal_split or len(fields)!=len(voices)-int(terminal_merged):
+            if branch is not None or splits_awaiting_first_data or len(fields)!=len(voices)-int(terminal_merged):
                 raise ValueError('Unsupported spine termination')
             ended = True
             continue
         if terminal_merged and not all(f.startswith('=') for f in fields):
             raise ValueError('Data after terminal spine merge')
         if '*^' in fields:
-            if branch is not None or terminal_split or len(fields)!=len(voices) or fields.count('*^')!=1 or any(f not in ('*','*^') for f in fields):
+            if terminal_merged or chosen is not None or fields.count('*^')!=1 or any(f not in ('*','*^') for f in fields):
                 raise ValueError('Unsupported spine split')
+            if branch is not None:
+                if len(fields)!=len(voices)+1:
+                    raise ValueError('Unsupported spine split')
+                _materialise_split(branch, branch_row, None)
+                branch = branch_row = None
+            else:
+                if len(fields)!=len(voices):
+                    raise ValueError('Unsupported spine split')
+                last_two = [f'spine:{len(voices)-1}', f'spine:{len(voices)}']
+                if any(entry['children']==last_two for entry in open_splits):
+                    raise ValueError('Unsupported spine split')
             branch = fields.index('*^')
             branch_row = row
-            chosen = None
             continue
         if '*v' in fields:
-            if terminal_split:
-                if (len(fields)!=len(voices) or fields[-2:]!=['*v','*v'] or any(f!='*' for f in fields[:-2])
-                        or len(set(ticks))!=1 or any(ties)):
-                    raise ValueError('Unsupported terminal spine merge')
-                terminal_split = False
-                terminal_merged = True
-                spine_topology.append({'kind':'terminal_merge','tick':ticks[-1],'source_row':row,
-                    'inputs':[f'spine:{len(voices)-1}',f'spine:{len(voices)}']})
+            if branch is not None and chosen is not None:
+                if (len(fields)!=len(voices)+1 or fields[branch:branch+2]!=['*v','*v'] or any(f!='*' for f in fields[:branch]+fields[branch+2:])):
+                    raise ValueError('Unsupported spine merge')
+                branch = chosen = None
+                branch_row = None
                 continue
-            if branch is None or chosen is None or len(fields)!=len(voices)+1 or fields[branch:branch+2]!=['*v','*v'] or any(f!='*' for f in fields[:branch]+fields[branch+2:]):
+            last_two = [f'spine:{len(voices)-1}', f'spine:{len(voices)}'] if len(voices)>1 else []
+            candidate = next((entry for entry in open_splits if entry['children']==last_two), None)
+            if branch is not None or candidate is None:
                 raise ValueError('Unsupported spine merge')
-            branch = chosen = None
+            if (len(fields)!=len(voices) or fields[-2:]!=['*v','*v'] or any(f!='*' for f in fields[:-2])
+                    or len(set(ticks))!=1 or any(ties)):
+                raise ValueError('Unsupported terminal spine merge')
+            candidate['kind'] = 'terminal_split'
+            open_splits.remove(candidate)
+            terminal_merged = True
+            spine_topology.append({'kind':'terminal_merge','tick':ticks[-1],'source_row':row,
+                'inputs':list(last_two)})
             continue
         if branch is not None and chosen is None:
             if len(fields)==len(voices)+1 and set(fields[branch:branch+2])=={'*S/sic','*S/ossia'}:
@@ -112,18 +187,12 @@ def read_kern(path: Path, ppq=480):
                 spine_topology.append({'kind':'editorial_reading_selected','source_row':row,'split_source_row':branch_row,
                     'line':f'spine:{branch+1}','tick':ticks[branch],'reading':'sic','excluded':'ossia'})
                 continue
-            if (branch!=len(voices)-1 or len(fields)!=len(voices)+1 or len(set(ticks))!=1
+            if (len(fields)!=len(voices)+1 or len(set(ticks))!=1
                     or any(ties) or any(f.startswith(('*','!','=')) for f in fields)):
                 raise ValueError('Unsupported unlabelled spine split')
-            voices.append([])
-            line_starts[f"spine:{len(voices)}"] = ticks[-1]
-            staff_labels.append(staff_labels[-1])
-            spine_topology.append({'kind':'terminal_split','tick':ticks[-1],'source_row':branch_row,'first_data_row':row,
-                'parent':f'spine:{len(voices)-1}','children':[f'spine:{len(voices)-1}',f'spine:{len(voices)}']})
-            ticks.append(ticks[-1])
-            ties.append(None)
-            branch = None
-            terminal_split = True
+            _materialise_split(branch, branch_row, row)
+            branch = branch_row = None
+            _flush_first_data_row(row)
         if any(f in ('*x','*+','*-') or f.startswith('**') for f in fields):
             raise ValueError('Unsupported spine operation')
         columns = list(range(len(fields)))
@@ -162,8 +231,10 @@ def read_kern(path: Path, ppq=480):
             same_number = len({f.rstrip('-') for f in fields})==1 and all(re.fullmatch(r'=\d+-?',f) for f in fields)
             if len(set(ticks))!=1 or (len(set(fields))!=1 and not same_number):
                 raise ValueError('Asynchronous or mismatched barline at row '+str(row))
+            _flush_first_data_row(row)
             measures.append({'label':fields[0], 'tick':ticks[0], 'source_row':row,'source_labels':fields})
             continue
+        _flush_first_data_row(row)
         for i,field in enumerate(fields):
             if field=='.':
                 continue
@@ -243,7 +314,7 @@ def read_kern(path: Path, ppq=480):
             voices[i].append(note)
             if '[' in token:
                 ties[i] = note
-    if not ended or branch is not None or terminal_split or any(ties) or len(set(ticks))!=1:
+    if not ended or branch is not None or splits_awaiting_first_data or any(ties) or len(set(ticks))!=1:
         raise ValueError('Incomplete or asynchronous kern score')
     return {'sha256':sha256(raw).hexdigest(),'ticks_per_quarter':ppq,'end_tick':ticks[0],
             'spines':{f'spine:{i+1}':ns for i,ns in enumerate(voices)},'barlines':measures,

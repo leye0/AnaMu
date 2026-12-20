@@ -1,5 +1,6 @@
 """Independent written-counterpoint route; no subject reference is required."""
 from .kern_io import read_kern
+from .score_tonal_context import written_frames
 from .contrapuntal_relations import grid_position
 from .score_counterpoint import score_counterpoint_context
 from .cadential_suspensions import four_phase_profiles
@@ -104,6 +105,114 @@ def _written_metric_signatures(score):
     return signatures
 
 
+def _kern_reduction_grid(score):
+    """Literal barline spans; a meter-region change interrupts the grid.
+
+    Music always starts at kern tick 0 and ends at ``end_tick``; a first
+    barline after tick 0 therefore yields the literal partial (pickup) span,
+    and a missing terminal barline yields the literal trailing span. Without
+    any barline there is no explicit measure grid and no span is invented.
+    """
+    if not score.get('barlines'):
+        return [], []
+    changes = sorted({r['tick'] for r in score.get('meter_regions', []) if r.get('signature')})
+    ticks = sorted({0, score['end_tick']} | {b['tick'] for b in score['barlines']} | set(changes))
+    return [(a, b) for a, b in zip(ticks, ticks[1:]) if b > a], changes
+
+
+def _kern_expected_measure_ticks(score, tick):
+    """Full-measure length under the literal meter active at ``tick``.
+
+    Mirrors ``_written_metric_signatures`` (``denominator // ratio``);
+    returns ``None`` when the active meter is absent or unsupported, so a
+    span is then never labelled partial by invention.
+    """
+    ppq = score['ticks_per_quarter']
+    region = next((r for r in reversed(score.get('meter_regions', [])) if r['tick'] <= tick), None)
+    sig = region.get('signature') if region else None
+    if not sig or sig[2] <= 0 or sig[1] % sig[2] != 0:
+        return None
+    num, den = sig[0], sig[1] // sig[2]
+    full = 4 * num * ppq
+    return full // den if den and full % den == 0 else None
+
+
+def _kern_phrase_roles(score, frames):
+    """Formal roles only through the written operator, on literal spines.
+
+    The MusicXML ``written_phrase_roles`` contract (``score.notes`` with
+    ``concert_pitch``/``attack``/``tie_chain_id`` and ``measures``) cannot be
+    fabricated from kern spines, and ``chord_barrier`` events are whole-spine
+    barriers, not monophonic line notes. The honest result is therefore the
+    explicit empty role list; ``phrase_hierarchy`` still runs without roles.
+    """
+    return []
+
+
+def _kern_metric_reduction_observations(score, frames=None):
+    """Publish the existing H26 kernels through the native kern route.
+
+    Frames come from ``written_frames`` on the literal spines (a chord stays a
+    single ``chord_barrier`` event; no voice is invented). Attacks and note
+    keys come from the literal spine events (pitched attacks only, rests
+    excluded), preserving ``spine:ligne:rangée`` ids; chord attacks carry the
+    single barrier id once per member. The measure grid
+    is derived from barlines and literal meter regions in kern ticks; partial
+    measures and meter changes interrupt it exactly as on the MIDI/MusicXML
+    routes. ``coordinate_system`` is the explicit ``kern_ticks``, distinct
+    from ``midi_ticks``/``score_ticks``: ticks are never silently converted.
+    ``register_continuity`` is excluded by construction (not called).
+    """
+    frames = written_frames(score['spines']) if frames is None else frames
+    grid, changes = _kern_reduction_grid(score)
+    if not frames or not grid:
+        return []
+    attacks = []
+    note_keys = {}
+    for line_events in score['spines'].values():
+        for note in line_events:
+            if note['kind'] == 'note':
+                note_keys[note['id']] = note['midi_key']
+                attacks.append((note['onset_tick'], note['midi_key'], note['id']))
+            else:  # chord_barrier: one literal event, members never separated
+                for key in note['midi_keys']:
+                    attacks.append((note['onset_tick'], key, note['id']))
+    # Chord barriers are not single-key notes for the reduction kernels, but
+    # their literal id must still be cited by every window surface frame.
+    # The kernels only read a scalar key for note events they can resolve;
+    # leaving the barrier out of note_keys keeps that contract intact while
+    # written_frames already records the barrier id in the surface frames.
+    if not attacks:
+        return []
+    from .detectors import _metric_reduction_finding
+    ppq = score['ticks_per_quarter']
+    extent = [0, score['end_tick']]
+    observations = _metric_reduction_finding(
+        'score_counterpoint_context', 'form.written_harmonic_reduction_metric',
+        frames, attacks, grid, note_keys, ppq, 'kern_ticks',
+        _kern_phrase_roles(score, frames), extent)
+    grid_provenance = {
+        'coordinate_system': 'kern_ticks',
+        'ticks_per_quarter': ppq,
+        'barline_count': len(set(b['tick'] for b in score.get('barlines', []))),
+        'meter_region_ticks': changes,
+        'meter_regions': score.get('meter_regions', []),
+        'grid_span_count': len(grid),
+        'grid_spans': [list(span) for span in grid],
+        'partial_span_count': sum(
+            1 for a, b in grid
+            if _kern_expected_measure_ticks(score, a) is not None
+            and b - a != _kern_expected_measure_ticks(score, a)),
+        'partial_spans': [list(span) for span in grid
+                          if _kern_expected_measure_ticks(score, span[0]) is not None
+                          and span[1] - span[0] != _kern_expected_measure_ticks(score, span[0])],
+        'policy': 'literal barline spans in kern ticks; meter change interrupts; no tick conversion',
+    }
+    for observation in observations:
+        observation['observed']['kern_grid'] = grid_provenance
+    return observations
+
+
 def evaluate_written_subdivided_species(report, cantus_line, mobile_line, **profile):
     score = report['score']
     return evaluate_subdivided_species(score['spines'], cantus_line, mobile_line, basis='written',
@@ -158,8 +267,11 @@ def analyse_counterpoint_score(path):
                            'perceptual voice identity','global contrapuntal correctness']}]
     observations.append(suspension_observation(score,relation))
     observations.extend(modal_section_observations(score,relation))
+    observations.extend(_kern_metric_reduction_observations(score))
     for i,o in enumerate(observations):
         o['id']=f'observation:{i:06d}'
+    metric_reduction = next((o for o in observations if o['kind']=='metric_harmonic_reduction'), None)
+    phrase_hierarchy = next((o for o in observations if o['kind']=='harmonic_phrase_hierarchy'), None)
     return {'schema_version':1,'analysis_scope':'written_counterpoint_without_theme_reference',
             'input_modalities':{'score':{'state':'parsed','sha256':score['sha256'],
                                         'format':'restricted_humdrum_kern'},
@@ -174,6 +286,8 @@ def analyse_counterpoint_score(path):
                        'modal_cadence_counts':{k:relation['modal_cadence_context'][k] for k in ('formula_counts','bassizans_counts','plagal_counts')},
                        'written_section_profiles':[o['observed'] for o in observations
                            if o['kind']=='written_section_proportional_and_modal_evidence'],
+                       'metric_harmonic_reduction':metric_reduction['observed'] if metric_reduction else None,
+                       'harmonic_phrase_hierarchy':phrase_hierarchy['observed'] if phrase_hierarchy else None,
                        'complete_piece_analysis':False}}
 
 

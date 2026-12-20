@@ -332,8 +332,74 @@ def written_harmonic_evidence(report):
         for uid in f['note_ids']:
             n=lookup[uid];lines[n['line']].append(n)
         return lines
-    def following_motion(n,i):
-        """Immediate contiguous singleton correspondence, no fabricated voice."""
+    def _singleton_note(frame_index,line):
+        rows=note_groups(frames[frame_index]).get(line,[])
+        return rows[0] if len(rows)==1 else None
+    def deferred_motion(n,i,expected_moves=None):
+        """Bounded deferred destination on the same singleton line.
+
+        Walks only contiguous frames while the pitch is retained (both
+        written and concert semitone intervals zero); the first pitch change
+        on that line is the destination. Stops explicitly at the first
+        contiguity break, absent or non-singleton line (a staff change away
+        from the source line included), or the end of frames. An immediate
+        pitch change keeps priority and is never relabelled deferred. No
+        destination is projected across a break.
+        """
+        line=n['line']
+        record={'source_note_id':n['id'],'source_span_ticks':list(frames[i]['span']),
+            'source_frame_index':i,'line':line,'destination_note_id':None,
+            'destination_span_ticks':None,'destination_frame_index':None,
+            'intermediate_frame_indices':[],'written_interval':None,
+            'concert_interval':None,'timing':None,'status':'unavailable_line',
+            'reason':'line_not_singleton','expected_chromatic_moves':expected_moves}
+        if _singleton_note(i,line) is None:return record
+        retained=[];j=i
+        while True:
+            if j+1>=len(frames):
+                record.update(reason='no_following_frame',
+                    status='constant_pitch' if retained else 'unavailable_line');break
+            if frames[j]['span'][1]!=frames[j+1]['span'][0]:
+                record.update(reason='noncontiguous_frames',
+                    status='constant_pitch' if retained else 'unavailable_line');break
+            dest=_singleton_note(j+1,line)
+            if dest is None:
+                rows=note_groups(frames[j+1]).get(line,[])
+                record.update(reason='line_not_singleton' if rows else 'line_absent',
+                    status='constant_pitch' if retained else 'unavailable_line');break
+            if (spelled_interval(n['written_pitch'],dest['written_pitch'])['semitones']==0
+                    and spelled_interval(n['concert_pitch'],dest['concert_pitch'])['semitones']==0):
+                retained.append(j+1);j+=1;continue
+            timing='immediate' if j+1==i+1 else 'deferred'
+            wi=spelled_interval(n['written_pitch'],dest['written_pitch'])
+            ci=spelled_interval(n['concert_pitch'],dest['concert_pitch'])
+            compatible=expected_moves is None or ci['semitones'] in expected_moves
+            record.update(destination_note_id=dest['id'],
+                destination_span_ticks=list(frames[j+1]['span']),destination_frame_index=j+1,
+                intermediate_frame_indices=retained,written_interval=wi,concert_interval=ci,
+                timing=timing,reason='first_pitch_change_on_singleton_line',
+                status=timing if compatible else 'other_motion',
+                destination_same_event=dest['id']==n['id'],
+                destination_same_tie_chain=(n.get('tie_chain_id') is not None
+                    and n['tie_chain_id']==dest.get('tie_chain_id')))
+            break
+        if record['destination_note_id'] is None:
+            record['intermediate_frame_indices']=retained[:-1] if retained else retained
+            if retained:
+                last=_singleton_note(retained[-1],line)
+                record.update(destination_note_id=last['id'],
+                    destination_span_ticks=list(frames[retained[-1]]['span']),
+                    destination_frame_index=retained[-1],
+                    written_interval=spelled_interval(n['written_pitch'],last['written_pitch']),
+                    concert_interval=spelled_interval(n['concert_pitch'],last['concert_pitch']))
+        return record
+    def following_motion(n,i,expected_moves=None):
+        """Immediate contiguous singleton correspondence, no fabricated voice.
+
+        The returned motion also carries its bounded deferred record under
+        'deferred_motion'; when no immediate motion exists, callers obtain
+        the explicit deferred abstention from deferred_motion directly.
+        """
         x=frames[i]
         if i+1>=len(frames) or x['span'][1]!=frames[i+1]['span'][0]:
             return None
@@ -346,7 +412,8 @@ def written_harmonic_evidence(report):
             'same_event':n['id']==dest['id'],
             'same_tie_chain':n.get('tie_chain_id') is not None and n['tie_chain_id']==dest.get('tie_chain_id'),
             'written_interval':spelled_interval(n['written_pitch'],dest['written_pitch']),
-            'concert_interval':spelled_interval(n['concert_pitch'],dest['concert_pitch'])}
+            'concert_interval':spelled_interval(n['concert_pitch'],dest['concert_pitch']),
+            'deferred_motion':deferred_motion(n,i,expected_moves)}
     dominants=[];guide_paths=[];respellings=[];rootless=[]
     for i,f in enumerate(frames):
         notes=[lookup[uid] for uid in f['note_ids']]
@@ -359,11 +426,12 @@ def written_harmonic_evidence(report):
                 for n in notes:
                     rel=(n['concert_pitch']['key']-c['root_pc'])%12
                     if rel not in (4,10):continue
-                    m=following_motion(n,i)
                     expected=[1] if rel==4 else [-1,-2]
+                    m=following_motion(n,i,expected)
                     interval=m['concert_interval'] if m else None
                     guide_motion.append({'source_note_id':n['id'],'relative_pc':rel,
                         'expected_chromatic_moves':expected,'motion':m,
+                        'deferred_motion':m['deferred_motion'] if m else deferred_motion(n,i,expected),
                         'status':('unavailable_line' if m is None else
                             'same_registered_pitch' if interval['semitones']==0 else
                             'compatible_chromatic_tendency' if interval['semitones'] in expected
@@ -399,7 +467,10 @@ def written_harmonic_evidence(report):
                         else:contradictions.append(n['id'])
                     if pc in (1,3,6,8):
                         ev['alteration_hypotheses']=alteration_description(root,pc,f['keys'])
-                        ev['next_contiguous_line_motion']=following_motion(n,i)
+                        motion=following_motion(n,i)
+                        ev['next_contiguous_line_motion']=motion
+                        ev['deferred_contiguous_line_motion']=(motion['deferred_motion'] if motion
+                            else deferred_motion(n,i))
                     roles.append(ev)
                 status=('contradicted_core_spelling' if contradictions else
                         'unknown_core_spelling' if unknown else
@@ -433,12 +504,25 @@ def written_harmonic_evidence(report):
             for role,pc,moves,diatonic in specs:
                 for n in notes:
                     if n['concert_pitch']['key']%12!=pc:continue
-                    m=following_motion(n,i)
+                    m=following_motion(n,i,moves)
                     interval=m['concert_interval'] if m else None
                     chromatic=interval['semitones'] in moves if interval else None
                     written=(interval['diatonic_steps']==diatonic if interval and
                              interval['diatonic_steps'] is not None else None)
+                    dm=m['deferred_motion'] if m else deferred_motion(n,i,moves)
+                    if dm['timing']!='deferred':
+                        deferred_status=('immediate' if dm['timing']=='immediate'
+                            else dm['status'])
+                    elif dm['concert_interval']['semitones'] not in moves:
+                        deferred_status='deferred_other_motion'
+                    elif dm['written_interval']['diatonic_steps'] is None:
+                        deferred_status='deferred_chromatic_spelling_unknown'
+                    elif dm['written_interval']['diatonic_steps']==diatonic:
+                        deferred_status='deferred_chromatic_and_written_step'
+                    else:
+                        deferred_status='deferred_chromatic_with_other_spelling'
                     rows.append({'role':role,'source':attack_evidence(n),'motion':m,
+                        'deferred_motion':dm,'deferred_status':deferred_status,
                         'expected_chromatic_moves':moves,'expected_diatonic_steps':diatonic,
                         'chromatic_tendency_compatible':chromatic,
                         'diatonic_step_compatible':written,
@@ -500,12 +584,33 @@ def summarize_written_harmony(row):
                 'guide_motion':[{'relative_pc':g['relative_pc'],'status':g['status'],
                     'motion_semitones':g['motion']['concert_interval']['semitones'] if g['motion'] else None}
                     for g in r['guide_motion']]})
+    deferred_examples=[]
+    for p in paths:
+        for g in p['guide_evidence']:
+            if g.get('deferred_status') not in ('deferred_chromatic_and_written_step',
+                    'deferred_chromatic_with_other_spelling',
+                    'deferred_chromatic_spelling_unknown'):continue
+            dm=g['deferred_motion']
+            deferred_examples.append({'frame_index':p['frame_index'],'relation':p['candidate']['relation'],
+                'role':g['role'],'deferred_status':g['deferred_status'],
+                'source_note_id':dm['source_note_id'],'destination_note_id':dm['destination_note_id'],
+                'source_span_ticks':dm['source_span_ticks'],'destination_span_ticks':dm['destination_span_ticks'],
+                'intermediate_frame_indices':dm['intermediate_frame_indices'],
+                'written_interval':dm['written_interval'],'concert_interval':dm['concert_interval']})
     return {'dominant_reading_count':len(ds),
         'rootless_dominant_reading_count':len(rootless),
         'rootless_guide_status_counts':dict(Counter(h['guide_status'] for r in rootless
             for h in r['root_spelling_hypotheses'])),
         'rootless_written_guide_examples':shell_examples[:5],
         'rootless_guide_motion_counts':dict(Counter(g['status'] for r in rootless for g in r['guide_motion'])),
+        'rootless_deferred_guide_motion_counts':dict(Counter(
+            g['deferred_motion']['status'] for r in rootless for g in r['guide_motion']
+            if g.get('deferred_motion'))),
+        'deferred_alteration_motion_counts':dict(Counter(
+            n['deferred_contiguous_line_motion']['status'] for n in notes
+            if n.get('deferred_contiguous_line_motion'))),
+        'deferred_guide_evidence_counts':dict(Counter(g.get('deferred_status','unavailable_line') for g in guides)),
+        'deferred_guide_examples':deferred_examples[:4],
         'core_conflict_examples':conflicts[:4],
         'chromatic_other_spelling_examples':alternate[:4],
         'core_status_counts':dict(Counter(d['written_core_status'] for d in ds)),
