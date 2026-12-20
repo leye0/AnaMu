@@ -23,9 +23,16 @@ un statut explicite (``indeterminate`` / ``undetermined_junction``) avec
 
 Vocabulaire historique (H06, H35) : *imbrication* (pivot commun), *jonction
 chromatique* (dominante appliquée ou altération à la frontière), *juxtaposition*
-(entrée abrupte sans accord commun). Les types ajoutés pour la lecture multiple
+(entrée abrupte sans accord commun). Ce classement est un vocabulaire
+historique du pivotement, cité par les rapports datés d'après le modèle
+Beaudet ; il n'est **pas certifié** : la certification historique sur
+répertoire n'est pas établie et le typage perceptif n'a pas été évalué
+(`THREE_TYPE_EPISTEMIC_STATUS`). Les types ajoutés pour la lecture multiple
 portent le statut épistémique `EPISTEMIC_STATUS` : vocabulaire historique, non
-certifié.
+certifié. Le contrat structuré `junction_type_contract` expose ce statut, le
+classement des trois types, les frontières de régions, l'alignement de forme
+et les constats de jonction pour H35, sans produire de niveau d'installation
+Beaudet ni de certification perceptive ou historique.
 
 Jonction enharmonique à la frontière (coordination H12, sans production H12) :
 quand un accord de frontière n'a **aucune lecture commune exacte** (pas de pivot
@@ -65,9 +72,11 @@ __all__ = [
     "ENHARMONIC_JUNCTION",
     "EPISTEMIC_STATUS",
     "EXAMPLE_PROGRESSION",
+    "HISTORICAL_CERTIFICATION",
     "IMBRICATION",
     "INCONCLUSIVE",
     "INDETERMINATE",
+    "JUNCTION_TYPE_EPISTEMIC_STATUSES",
     "JUXTAPOSITION",
     "MODULATIONS_TYPED",
     "MULTI_SCALE",
@@ -76,6 +85,8 @@ __all__ = [
     "PARTIAL",
     "PARTIALLY_TYPED",
     "PARTIAL_PIVOT",
+    "PERCEPTUAL_TYPING",
+    "PIVOT_TYPE_EPISTEMIC_STATUSES",
     "SCALES",
     "SCALE_CADENCE",
     "SCALE_FRAME",
@@ -85,6 +96,8 @@ __all__ = [
     "SINGLE_REGION",
     "SINGLE_SCALE",
     "SOURCE_ONLY",
+    "THREE_JUNCTION_TYPES",
+    "THREE_TYPE_EPISTEMIC_STATUS",
     "UNDETERMINED_JUNCTION",
     "UNMATCHED",
     "UNTYPED",
@@ -107,7 +120,10 @@ __all__ = [
     "confirm_center",
     "example_report",
     "junction_kind_label",
+    "junction_type_contract",
+    "junction_type_epistemic_status",
     "pivot_kind_label",
+    "pivot_type_epistemic_status",
 ]
 
 #: L'accord est observé exactement dans les deux centres : pivot commun (imbrication).
@@ -142,6 +158,27 @@ def pivot_kind_label(kind: str) -> str:
 #: historique, non certifié — aucune certification historique ou perceptive
 #: n'est revendiquée.
 EPISTEMIC_STATUS = "vocabulaire historique, non certifié"
+
+#: Statut épistémique complet du typage des jonctions (contrat H35) : le
+#: classement imbrication / jonction chromatique / juxtaposition est un
+#: vocabulaire historique du pivotement, cité par les rapports datés d'après
+#: le modèle Beaudet. La certification historique sur répertoire n'est pas
+#: établie et le typage perceptif n'a pas été évalué ; rien ici ne produit de
+#: niveau d'installation Beaudet, de certification perceptive ou de conclusion
+#: historique.
+THREE_TYPE_EPISTEMIC_STATUS = (
+    "vocabulaire historique des trois types du pivotement "
+    "(imbrication, jonction chromatique, juxtaposition), cité par les "
+    "rapports datés d'après le modèle Beaudet ; "
+    "certification historique : non établie ; typage perceptif : non évalué"
+)
+
+#: Certification historique du classement sur répertoire : non établie (H35
+#: et la confrontation relèvent d'un autre chantier).
+HISTORICAL_CERTIFICATION = "non établie"
+
+#: Typage perceptif du classement : non évalué.
+PERCEPTUAL_TYPING = "non évalué"
 
 #: Typage décidé : concordance des lectures entre les centres concernés.
 ARBITRATED = "arbitrated"
@@ -427,6 +464,10 @@ class PivotReading:
 
     Exemple historique (H06) : ``Am7`` lu ``vi7`` en do majeur et ``ii7`` en sol
     majeur — les deux lectures restent attachées à l'accord, sans trancher.
+
+    Le typage relève du vocabulaire historique du pivotement
+    (`THREE_TYPE_EPISTEMIC_STATUS`) : certification historique non établie,
+    typage perceptif non évalué.
     """
 
     chord: Chord
@@ -438,6 +479,10 @@ class PivotReading:
     target_readings: tuple[DegreeReading, ...]
     kind: str
     enharmonic: EnharmonicReading | None = None
+
+    #: Statut épistémique du typage : vocabulaire historique des trois types
+    #: du pivotement, non certifié (voir `THREE_TYPE_EPISTEMIC_STATUS`).
+    epistemic_status: str = THREE_TYPE_EPISTEMIC_STATUS
 
     @property
     def labels(self) -> tuple[str, str]:
@@ -507,6 +552,7 @@ class PivotReading:
             ],
             "enharmonic": None if self.enharmonic is None else self.enharmonic.as_dict(),
             "evidence": list(self.evidence),
+            "epistemic_status": self.epistemic_status,
         }
 
 
@@ -764,6 +810,59 @@ _KIND_TO_JUNCTION: dict[str, str] = {
     ABRUPT_ENTRY: JUXTAPOSITION,
 }
 
+#: Les trois types du pivotement du vocabulaire historique (contrat H35), dans
+#: l'ordre de priorité de typage décroissant.
+THREE_JUNCTION_TYPES: tuple[str, ...] = (
+    IMBRICATION,
+    CHROMATIC_JUNCTION,
+    JUXTAPOSITION,
+)
+
+#: Types de pivot définis dans ce module.
+_PIVOT_KINDS: tuple[str, ...] = (
+    COMMON_CHORD,
+    PARTIAL_PIVOT,
+    APPLIED_DOMINANT,
+    ABRUPT_ENTRY,
+    SOURCE_ONLY,
+    INDETERMINATE,
+)
+
+#: Types de jonction définis dans ce module.
+_JUNCTION_KINDS: tuple[str, ...] = (
+    IMBRICATION,
+    CHROMATIC_JUNCTION,
+    JUXTAPOSITION,
+    UNDETERMINED_JUNCTION,
+)
+
+#: Statut épistémique de chaque type de pivot défini : vocabulaire historique
+#: des trois types du pivotement, certification historique non établie,
+#: typage perceptif non évalué (`THREE_TYPE_EPISTEMIC_STATUS`).
+PIVOT_TYPE_EPISTEMIC_STATUSES: dict[str, str] = {
+    kind: THREE_TYPE_EPISTEMIC_STATUS for kind in _PIVOT_KINDS
+}
+
+#: Statut épistémique de chaque type de jonction défini, même base historique
+#: non certifiée que les types de pivot.
+JUNCTION_TYPE_EPISTEMIC_STATUSES: dict[str, str] = {
+    kind: THREE_TYPE_EPISTEMIC_STATUS for kind in _JUNCTION_KINDS
+}
+
+
+def pivot_type_epistemic_status(kind: str) -> str:
+    """Statut épistémique explicite d'un type de pivot défini dans le module.
+
+    Tout type connu porte `THREE_TYPE_EPISTEMIC_STATUS` ; un type inconnu
+    reçoit le même statut par défaut, sans affirmation de certification.
+    """
+    return PIVOT_TYPE_EPISTEMIC_STATUSES.get(kind, THREE_TYPE_EPISTEMIC_STATUS)
+
+
+def junction_type_epistemic_status(kind: str) -> str:
+    """Statut épistémique explicite d'un type de jonction défini dans le module."""
+    return JUNCTION_TYPE_EPISTEMIC_STATUSES.get(kind, THREE_TYPE_EPISTEMIC_STATUS)
+
 
 def junction_kind_label(kind: str) -> str:
     """Libellé français d'un type de jonction entre régions."""
@@ -834,6 +933,10 @@ class Junction:
     le kind reste celui des types existants. ``enharmonic_junction`` n'est
     choisi que si aucun type existant ne s'applique dans la zone mais qu'une
     réécriture exacte relie les lectures.
+
+    Le typage relève du vocabulaire historique du pivotement
+    (`THREE_TYPE_EPISTEMIC_STATUS`) : certification historique non établie,
+    typage perceptif non évalué — aucun niveau d'installation n'est produit.
     """
 
     boundary: int
@@ -849,6 +952,10 @@ class Junction:
     center_candidates: tuple[CenterFrameReading, ...] = ()
     arbitration: str | None = None
     enharmonic: EnharmonicReading | None = None
+
+    #: Statut épistémique du typage : vocabulaire historique des trois types
+    #: du pivotement, non certifié (voir `THREE_TYPE_EPISTEMIC_STATUS`).
+    epistemic_status: str = THREE_TYPE_EPISTEMIC_STATUS
 
     @property
     def source_name(self) -> str | None:
@@ -903,7 +1010,7 @@ class Junction:
                 None if self.arbitration is None else arbitration_label(self.arbitration)
             ),
             "enharmonic": None if self.enharmonic is None else self.enharmonic.as_dict(),
-            "epistemic_status": EPISTEMIC_STATUS,
+            "epistemic_status": self.epistemic_status,
         }
 
 
@@ -1579,6 +1686,7 @@ class ModulationReport:
         return {
             "status": self.status,
             "work_status": self.work.status,
+            "epistemic_status": THREE_TYPE_EPISTEMIC_STATUS,
             "junctions": [j.as_dict() for j in self.junctions],
             "confirmations": [c.as_dict() for c in self.confirmations],
             "form_alignment": self.form_alignment.as_dict(),
@@ -1592,6 +1700,7 @@ class ModulationReport:
             f"{len(self.typed_junctions)} jonction(s) typée(s)"
         )
         out: list[str] = [head]
+        out.append(f"statut épistémique — {THREE_TYPE_EPISTEMIC_STATUS}")
         for region in self.work.regions:
             out.append(f"[{region.start}, {region.end}) {region.label} ({region.status})")
         for junction in self.junctions:
@@ -1703,6 +1812,58 @@ def analyze_modulation(
         form_alignment=alignment,
         status=status,
     )
+
+
+def junction_type_contract(report: ModulationReport) -> dict[str, Any]:
+    """Contrat structuré du classement des trois types, pour H35.
+
+    Export stable et consommable sans recopie de la logique de modulation :
+    statut épistémique du typage (vocabulaire historique des trois types du
+    pivotement, certification historique non établie, typage perceptif non
+    évalué), classement des trois types avec leurs types de pivot sources et
+    les frontières où ils sont observés, tables de statut par type de pivot
+    et de jonction, frontières des régions, alignement de forme déclaré et
+    constats de jonction (lectures doubles, candidats, preuves).
+
+    Aucun niveau d'installation Beaudet, aucune certification perceptive et
+    aucune conclusion historique ne sont produits : seuls les constats
+    d'observation et leurs statuts explicites sont exportés. H35 construira
+    ses niveaux d'installation par-dessus ce contrat.
+    """
+    three_types: list[dict[str, Any]] = []
+    for kind in THREE_JUNCTION_TYPES:
+        three_types.append(
+            {
+                "kind": kind,
+                "label": junction_kind_label(kind),
+                "epistemic_status": JUNCTION_TYPE_EPISTEMIC_STATUSES[kind],
+                "pivot_kinds": [
+                    pivot_kind
+                    for pivot_kind, junction_kind in _KIND_TO_JUNCTION.items()
+                    if junction_kind == kind
+                ],
+                "boundaries": [
+                    junction.boundary
+                    for junction in report.junctions
+                    if junction.kind == kind
+                ],
+            }
+        )
+    return {
+        "contract": "three_type_junction_contract",
+        "version": 1,
+        "report_status": report.status,
+        "epistemic_status": THREE_TYPE_EPISTEMIC_STATUS,
+        "historical_certification": HISTORICAL_CERTIFICATION,
+        "perceptual_typing": PERCEPTUAL_TYPING,
+        "three_types": three_types,
+        "pivot_type_statuses": dict(PIVOT_TYPE_EPISTEMIC_STATUSES),
+        "junction_type_statuses": dict(JUNCTION_TYPE_EPISTEMIC_STATUSES),
+        "region_boundaries": list(report.form_alignment.region_boundaries),
+        "regions": [region.as_dict() for region in report.work.regions],
+        "form_alignment": report.form_alignment.as_dict(),
+        "junctions": [junction.as_dict() for junction in report.junctions],
+    }
 
 
 def example_report() -> ModulationReport:
