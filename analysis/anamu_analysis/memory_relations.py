@@ -12,6 +12,29 @@ CONTINUATION_LENGTHS = (1, 3)
 RECENT_QUARTERS = 16
 MAX_EXEMPLARS = 128
 MAX_GROUPS = 4096
+METHOD_ID = 'memory.within_work_continuation'
+
+
+def _normalized_context(context, features):
+    if context is None:
+        return None
+    if not isinstance(context, dict) or not context.get('work_id'):
+        raise ValueError('Context requires a canonical work_id')
+    provenance = dict(context.get('provenance') or {})
+    provenance.setdefault('sha256', features.get('sha256'))
+    provenance.setdefault('locator', features.get('input_path'))
+    return {'work_id': context['work_id'], 'variant_id': context.get('variant_id'),
+            'provenance': provenance}
+
+
+def _apply_context(target, context):
+    if context is None:
+        return target
+    target['work_id'] = context['work_id']
+    target['variant_id'] = context['variant_id']
+    target['method'] = METHOD_ID
+    target['provenance'] = dict(context['provenance'])
+    return target
 
 
 def attack_groups(notes):
@@ -128,15 +151,28 @@ def retrieve_continuations(groups, ppq, context_length, continuation_length,
             'summaries':{name:{k:stats[k] for k in fields} for name,stats in statistics.items()},'queries':rows}
 
 
-def memory_observations(features, source_lines, max_groups=MAX_GROUPS):
-    """Whole pitched attack stream and separately eligible monophonic source lines."""
+def memory_observations(features, source_lines, max_groups=MAX_GROUPS, context=None):
+    """Whole pitched attack stream and separately eligible monophonic source lines.
+
+    With ``context`` (canonical ``work_id``, ``variant_id`` and ``provenance``),
+    every yielded scope row, relation model and query keeps that work identity,
+    the method id and the provenance beside its passage spans and note evidence.
+    Without context the historical output shape is unchanged.
+    """
+    context = _normalized_context(context, features)
     scopes = [('ensemble', [n for n in features['notes'] if n['channel']!=9])]
     scopes.extend(sorted(source_lines.items()))
     for name, notes in scopes:
         groups = attack_groups(notes)
         row = {'scope':name,'attack_groups':len(groups),'attacks':len(notes)}
         if len(groups)>max_groups:
-            yield dict(row,status='blocked_group_budget',max_groups=max_groups)
+            yield _apply_context(dict(row,status='blocked_group_budget',max_groups=max_groups), context)
             continue
-        yield dict(row,status='observed',relations=[retrieve_continuations(groups,features['ticks_per_quarter'],k,h)
-                    for k in CONTEXT_LENGTHS for h in CONTINUATION_LENGTHS])
+        relations = [retrieve_continuations(groups,features['ticks_per_quarter'],k,h)
+                     for k in CONTEXT_LENGTHS for h in CONTINUATION_LENGTHS]
+        if context is not None:
+            for model in relations:
+                _apply_context(model, context)
+                for query in model['queries']:
+                    _apply_context(query, context)
+        yield _apply_context(dict(row,status='observed',relations=relations), context)
