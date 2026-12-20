@@ -4,8 +4,20 @@ from .pitch_class_relations import pitch_classes, collection_relation, transform
 from .tonal_relations import tendency_motion
 from .tonal_context import TONAL_SCALE_VARIANTS
 from .formal_observations import formal_observations
+from anamu.sonority.qualities import SPECS, Quality
 
 # Required shell, optional fifth, possible extensions (pitch classes, not spelling).
+# Historical names map onto SPECS qualities dom7, maj7, min7, minmaj7,
+# halfdim7, maj6, min6, maj and min; those entries already carry the SPECS
+# extensions. Remaining differences from SPECS: SPECS shells always include
+# the root (0), historical seventh shells omit it so rootless candidates
+# remain possible, and historical triad shells include it. For diminished
+# sevenths the diminished fifth (the SPECS fifth) belongs to the required
+# historical shell, as in half_diminished7, so the bare SPECS shell without
+# interval 6 is not read as dim7 here. The SPECS diminished triad (dim) has
+# no historical entry yet; it is not added by this alignment step.
+_dim7_spec = SPECS[Quality.DIM7]
+_augmented_spec = SPECS[Quality.AUG]
 QUALITIES = {
     'dominant7': ((4,10),7,(1,2,3,5,6,8,9)),
     'major7': ((4,11),7,(2,5,6,9)),
@@ -16,6 +28,8 @@ QUALITIES = {
     'minor6': ((3,9),7,(2,5)),
     'major_triad': ((0,4),7,()),
     'minor_triad': ((0,3),7,()),
+    'dim7': (tuple(sorted((set(_dim7_spec.shell)-{0})|{_dim7_spec.fifth})),_dim7_spec.fifth,_dim7_spec.extensions),
+    'augmented_triad': (_augmented_spec.shell,_augmented_spec.fifth,_augmented_spec.extensions),
 }
 SCALES = {
     'ionian': TONAL_SCALE_VARIANTS['major'], 'dorian': (0,2,3,5,7,9,10),
