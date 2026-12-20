@@ -515,7 +515,7 @@ class RevisionCommand:
         object.__setattr__(self, "data", _freeze_mapping(self.data))
 
     def to_dict(self) -> dict[str, Any]:
-        return {"op": self.op, "data": _thaw_json(self.data)}
+        return {"op": self.op, "data": dict(_thaw_json(_freeze_json(self.data)))}
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> RevisionCommand:
@@ -540,7 +540,7 @@ class PatchOp:
         return {
             "action": self.action,
             "target_id": self.target_id,
-            "fields": _thaw_json(self.fields),
+            "fields": dict(_thaw_json(_freeze_json(self.fields))),
             "derived_from": self.derived_from,
         }
 
