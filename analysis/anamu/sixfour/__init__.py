@@ -11,7 +11,12 @@ Module pur (sans DSP ni I/O dans les fonctions pures) ; parcours
 exécutable : ``python -m anamu.sixfour`` ; ingestion des témoins MIDI
 réels H07 : ``python -m anamu.sixfour.witness_midi`` (lecture seule via
 ``git show origin/main:…``, graphie des hauteurs MIDI nues marquée
-``convention``, jamais un fait de source).
+``convention``, jamais un fait de source) ; concordance des routes
+sonante et écrite sur les œuvres à double média :
+``python -m anamu.sixfour.concordance`` (alignement déclaré sur
+attaque, durée et hauteur de concert ; graphies source conservées à
+côté des hauteurs de concert ; témoins sans partition sans graphie
+attribuée).
 """
 
 from __future__ import annotations
