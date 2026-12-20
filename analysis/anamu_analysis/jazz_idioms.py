@@ -23,6 +23,18 @@ witnesses are rewritten to conditional observed candidates
 (``attestation='conditional_observed_candidate'``); a rootless guide
 shell never enters a row and never manufactures a certain root.  The
 written route is untouched.
+
+Symbol/MIDI confrontation (added later): ``confront_idiom_symbols_with_midi``
+aligns the declared symbols that actually occur under a written blues
+window or turnaround formula with the accompaniment sonorities really
+played in a MIDI file the caller explicitly declares paired with the
+score. Alignment is exact quarter coordinates (score tick / score PPQ
+equals MIDI tick / MIDI PPQ); no clock map is discovered or assumed
+silently. Each confronted symbol is classified concordant, discordant
+or non-confrontable, with its MIDI segments cited; an absent
+fundamental, an omitted fifth and the observed bass are stated per
+segment. Without an explicitly paired source the confrontation
+abstains (every symbol non-confrontable) instead of filling the gap.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -1321,3 +1333,313 @@ def midi_idiom_limits():
             'blues windows, turnarounds and dominant chains remain '
             'conditional candidates; no genre, chorus or function verdict',
             'several readings of one anchor stay concurrent; none is elected']
+
+
+# ---------------------------------------------------------------------------
+# Symbol/MIDI confrontation: declared blues/turnaround symbols checked
+# against the accompaniment sonorities really played in a paired MIDI.
+# Reuses jazz_voicings.chord_candidates and voicing_geometry unchanged.
+# ---------------------------------------------------------------------------
+
+EXACT_QUARTER_ALIGNMENT = 'exact_quarter_offset_zero'
+
+# Idiom kinds whose symbols are confronted: blues windows and turnaround
+# formulas only.  Bare dominant destinations/chains are root-motion
+# compatibilities, not blues/turnaround symbols; confronting their
+# compressed reiterations would recount one declaration several times.
+CONFRONTED_IDIOM_KINDS = {
+    'twelve_bar_blues_backbone_candidate',
+    'eight_bar_blues_backbone_candidate',
+    'turnaround_candidate', 'ii_V_arrival',
+    'cyclic_turnaround_candidate', 'cyclic_ii_V_arrival',
+    'cyclic_terminal_tail_candidate',
+}
+
+
+def _quarter_text(value):
+    return int(value) if value.denominator == 1 else str(value)
+
+
+def _midi_active_frames(features):
+    """Stable active-key frames from the MIDI notes themselves.
+
+    Percussion-channel notes and notes without a positive gate are
+    excluded (counted, never repaired).  Silence produces no frame, so a
+    melody-only passage yields single-class frames that the caller
+    records as excluded melody segments rather than accompaniment.
+    """
+    notes = [n for n in features.get('notes') or []
+             if n.get('channel') != 9 and n.get('release_tick') is not None
+             and n['release_tick'] > n['onset_tick']]
+    excluded = len(features.get('notes') or []) - len(notes)
+    ticks = sorted({n['onset_tick'] for n in notes} |
+                   {n['release_tick'] for n in notes})
+    frames = []
+    for start, end in zip(ticks, ticks[1:]):
+        active = [n for n in notes
+                  if n['onset_tick'] < end and n['release_tick'] > start]
+        if active:
+            frames.append({'span_ticks': [start, end],
+                           'keys': sorted(n['midi_key'] for n in active),
+                           'note_ids': [n['id'] for n in active]})
+    return frames, excluded
+
+
+def _declared_expectation(row):
+    """Declared pitch-class expectations of one normalized symbol row."""
+    degrees = [tuple(d) for d in row.get('degree_coordinates') or []]
+    expected = sorted({pc for _, pc in degrees})
+    fifths = sorted({pc for step, pc in degrees if step == 4})
+    bass = row.get('bass')
+    declared_bass_pc = bass['key'] % 12 if isinstance(bass, dict) and 'key' in bass else None
+    return {'expected_relative_pcs': expected,
+            'declared_fifth_relative_pcs': fifths,
+            'declared_root_relative_pc': 0 if (0, 0) in degrees else None,
+            'declared_bass_pc': declared_bass_pc}
+
+
+def confront_declared_symbol_with_midi(row, features=None, *, paired=False,
+                                       alignment=EXACT_QUARTER_ALIGNMENT,
+                                       score_ticks_per_quarter=None,
+                                       frames=None):
+    """Confront one declared symbol with the played MIDI accompaniment.
+
+    ``row`` is a normalized-scope row (or an idiom position of the same
+    shape): ``root_pc``, ``degree_coordinates``, ``span_ticks`` in score
+    ticks, optional ``bass``/``kind``/``quality``/``direction_indices``.
+    ``features`` is a parsed MIDI feature dict.  The caller must
+    explicitly declare the pairing (``paired=True``) and the alignment
+    contract; otherwise the symbol is non-confrontable and the
+    abstention reason is stated, never filled in.
+
+    Segment contract: a cited MIDI segment is a stable active-key frame
+    overlapping the declared span (compared in exact quarter
+    coordinates) with at least two distinct pitch classes.  Single-class
+    frames are melody-only evidence and are cited separately as excluded
+    segments; they never count as accompaniment.  A segment is
+    discordant when it sounds a pitch class outside the declared
+    degrees, when it shares no pitch class with them, or when its
+    observed bass contradicts an explicitly declared bass; it is
+    concordant otherwise.  An absent fundamental (rootless voicing) and
+    an omitted fifth are recorded as omissions on the segment, not
+    silently treated as faults or as presence.
+    """
+    from .jazz_voicings import chord_candidates, voicing_geometry
+    expectation = _declared_expectation(row)
+    declared = {'root_pc': row.get('root_pc'), 'kind': row.get('kind'),
+                'quality': row.get('quality'),
+                'degree_coordinates': [list(d) for d in
+                                       row.get('degree_coordinates') or []],
+                'span_ticks': list(row.get('span_ticks') or []),
+                'direction_indices': list(row.get('direction_indices') or []),
+                **expectation}
+    base = {'declared': declared, 'paired_source_declared': bool(paired),
+            'alignment': alignment,
+            'coordinate_contract': ('score_tick/score_ticks_per_quarter equals '
+                                    'midi_tick/midi_ticks_per_quarter (exact '
+                                    'quarters, offset zero); no clock map '
+                                    'discovered or assumed beyond this contract'),
+            'midi_segments': [], 'excluded_melody_only_segments': [],
+            'fundamental_absent': None, 'fifth_omitted': None,
+            'observed_bass_relative_pcs': [],
+            'observed_bass_matches_declared_bass': None}
+    if not paired or features is None:
+        return dict(base, classification='non_confrontable',
+                    reasons=['no_paired_midi_source_declared'])
+    if alignment != EXACT_QUARTER_ALIGNMENT:
+        return dict(base, classification='non_confrontable',
+                    reasons=['unsupported_alignment:' + str(alignment)])
+    score_ppq = score_ticks_per_quarter or 0
+    midi_ppq = features.get('ticks_per_quarter') or 0
+    if score_ppq <= 0 or midi_ppq <= 0:
+        return dict(base, classification='non_confrontable',
+                    reasons=['missing_declared_ticks_per_quarter'])
+    if row.get('root_pc') is None or not declared['span_ticks'] \
+            or not expectation['expected_relative_pcs']:
+        return dict(base, classification='non_confrontable',
+                    reasons=['declared_symbol_without_root_span_or_degrees'])
+    if frames is None:
+        frames, _excluded_notes = _midi_active_frames(features)
+    root = row['root_pc'] % 12
+    d_start = Fraction(declared['span_ticks'][0], score_ppq)
+    d_end = Fraction(declared['span_ticks'][1], score_ppq)
+    expected = set(expectation['expected_relative_pcs'])
+    fifths = set(expectation['declared_fifth_relative_pcs'])
+    segments, melody_only = [], []
+    for frame in frames:
+        f_start = Fraction(frame['span_ticks'][0], midi_ppq)
+        f_end = Fraction(frame['span_ticks'][1], midi_ppq)
+        if f_start >= d_end or f_end <= d_start:
+            continue
+        keys = list(frame['keys'])
+        rel = sorted({(k - root) % 12 for k in keys})
+        cited = {'span_ticks_midi': list(frame['span_ticks']),
+                 'overlap_quarters': [_quarter_text(max(f_start, d_start)),
+                                      _quarter_text(min(f_end, d_end))],
+                 'note_ids': list(frame['note_ids']), 'keys': keys,
+                 'observed_relative_pcs': rel}
+        if len(rel) < 2:
+            melody_only.append(dict(cited,
+                exclusion_reason='melody_only_single_pitch_class_not_accompaniment'))
+            continue
+        observed_bass_pc = min(keys) % 12
+        declared_bass_pc = expectation['declared_bass_pc']
+        bass_matches = None if declared_bass_pc is None else observed_bass_pc == declared_bass_pc
+        reasons = []
+        if set(rel) - expected:
+            reasons.append('pitch_class_outside_declared_degrees')
+        if not set(rel) & expected:
+            reasons.append('no_observed_pitch_class_in_declared_degrees')
+        if bass_matches is False:
+            reasons.append('observed_bass_differs_from_declared_bass')
+        candidates = [c for c in chord_candidates(keys) if c['root_pc'] == root]
+        segments.append(dict(cited,
+            classification='discordant' if reasons else 'concordant',
+            reasons=reasons,
+            fundamental_present=0 in rel,
+            fundamental_absent=0 not in rel,
+            declared_fifth_relative_pcs=sorted(fifths),
+            fifth_present=bool(fifths & set(rel)),
+            fifth_omitted=bool(fifths) and not fifths & set(rel),
+            missing_declared_relative_pcs=sorted(expected - set(rel)),
+            outside_declared_relative_pcs=sorted(set(rel) - expected),
+            observed_bass_key=min(keys),
+            observed_bass_pc=observed_bass_pc,
+            observed_bass_relative_pc=(observed_bass_pc - root) % 12,
+            observed_bass_is_root=observed_bass_pc == root,
+            declared_bass_pc=declared_bass_pc,
+            observed_bass_matches_declared_bass=bass_matches,
+            chord_candidates_at_declared_root=candidates,
+            voicing_geometry=voicing_geometry(keys)))
+    out = dict(base, midi_segments=segments,
+               excluded_melody_only_segments=melody_only)
+    if not segments:
+        return dict(out, classification='non_confrontable',
+                    reasons=['no_accompaniment_segment_overlapping_declared_span'])
+    out['fundamental_absent'] = any(s['fundamental_absent'] for s in segments)
+    out['fifth_omitted'] = any(s['fifth_omitted'] for s in segments)
+    out['observed_bass_relative_pcs'] = sorted(
+        {s['observed_bass_relative_pc'] for s in segments})
+    matches = [s['observed_bass_matches_declared_bass'] for s in segments
+               if s['observed_bass_matches_declared_bass'] is not None]
+    out['observed_bass_matches_declared_bass'] = all(matches) if matches else None
+    discordant = [s for s in segments if s['classification'] == 'discordant']
+    return dict(out,
+                classification='discordant' if discordant else 'concordant',
+                reasons=sorted({r for s in discordant for r in s['reasons']}))
+
+
+def _idiom_symbol_positions(result):
+    if result.get('positions'):
+        return list(result['positions'])
+    if result.get('bars'):
+        return [chord for bar in result['bars'] for chord in bar['chords']]
+    return []
+
+
+def confront_idiom_symbols_with_midi(score, symbols, features=None, *,
+                                     idiom_rows=None, paired=False,
+                                     alignment=EXACT_QUARTER_ALIGNMENT):
+    """Confront every symbol occurring under the written idioms with MIDI.
+
+    Symbols are collected from the positions/bars of the declared blues
+    windows and turnaround formulas produced by ``jazz_idiom_context``
+    (kinds in ``CONFRONTED_IDIOM_KINDS``; computed here when not
+    supplied), deduplicated by span/root/declared degrees, with every
+    idiom context that cites
+    the symbol preserved.  Without an explicitly paired MIDI source
+    every collected symbol is non-confrontable with the abstention
+    reason stated; no segment is fabricated.
+    """
+    if idiom_rows is None:
+        idiom_rows = jazz_idiom_context(score, symbols)
+    frames = None
+    if paired and features is not None:
+        frames, _excluded = _midi_active_frames(features)
+    collected = {}
+    for result in idiom_rows:
+        if result.get('kind') not in CONFRONTED_IDIOM_KINDS:
+            continue
+        for row in _idiom_symbol_positions(result):
+            key = (tuple(row.get('span_ticks') or []), row.get('root_pc'),
+                   tuple(tuple(d) for d in row.get('degree_coordinates') or []),
+                   tuple(row.get('direction_indices') or []))
+            entry = collected.setdefault(key, {'row': row, 'contexts': []})
+            context = {'kind': result.get('kind'),
+                       'span_ticks': list(result.get('span_ticks') or [])}
+            if context not in entry['contexts']:
+                entry['contexts'].append(context)
+    rows = []
+    for entry in collected.values():
+        confronted = confront_declared_symbol_with_midi(
+            entry['row'], features, paired=paired, alignment=alignment,
+            score_ticks_per_quarter=(score or {}).get('ticks_per_quarter'),
+            frames=frames)
+        confronted['idiom_contexts'] = entry['contexts']
+        rows.append(confronted)
+    rows.sort(key=lambda r: (r['declared']['span_ticks'] or [0],
+                             r['declared']['root_pc'] or 0))
+    if not paired or features is None:
+        status = 'abstained_no_paired_midi_source_declared'
+    elif not rows:
+        status = 'no_declared_symbol_under_blues_or_turnaround_idiom'
+    else:
+        status = 'confronted'
+    return {'status': status, 'source': 'declared_symbol_vs_paired_midi',
+            'paired_source_declared': bool(paired and features is not None),
+            'alignment': alignment,
+            'rows': rows}
+
+
+def summarize_symbol_midi_confrontation(context):
+    """Compact counts for a confrontation context; abstention stays explicit."""
+    rows = context.get('rows', [])
+    by_classification = Counter(r['classification'] for r in rows)
+    examples = {}
+    for classification in ('concordant', 'discordant', 'non_confrontable'):
+        picked = []
+        for r in rows:
+            if r['classification'] != classification or len(picked) >= 3:
+                continue
+            picked.append({
+                'declared': r['declared'],
+                'reasons': r['reasons'],
+                'fundamental_absent': r['fundamental_absent'],
+                'fifth_omitted': r['fifth_omitted'],
+                'observed_bass_relative_pcs': r['observed_bass_relative_pcs'],
+                'midi_segment_spans': [s['span_ticks_midi'] for s in r['midi_segments']],
+                'idiom_contexts': r.get('idiom_contexts', [])})
+        examples[classification] = picked
+    return {'status': context.get('status'),
+            'paired_source_declared': context.get('paired_source_declared'),
+            'alignment': context.get('alignment'),
+            'confronted_symbol_count': len(rows),
+            'classification_counts': dict(by_classification),
+            'fundamental_absent_symbol_count': sum(
+                r['fundamental_absent'] is True for r in rows),
+            'fifth_omitted_symbol_count': sum(
+                r['fifth_omitted'] is True for r in rows),
+            'declared_bass_mismatch_symbol_count': sum(
+                r['observed_bass_matches_declared_bass'] is False for r in rows),
+            'midi_segment_count': sum(len(r['midi_segments']) for r in rows),
+            'melody_only_excluded_segment_count': sum(
+                len(r['excluded_melody_only_segments']) for r in rows),
+            'examples': examples,
+            'limits': symbol_midi_confrontation_limits()}
+
+
+def symbol_midi_confrontation_limits():
+    return ['paired source must be explicitly declared by the caller; '
+            'without it the confrontation abstains instead of aligning silently',
+            'alignment is exact quarter coordinates with zero offset; '
+            'no clock map is discovered and performed timing deviations '
+            'outside that contract are not confronted',
+            'a cited segment is a stable active-key frame with at least two '
+            'pitch classes; melody-only frames are excluded and cited as such',
+            'fundamental absence and fifth omission are recorded voicing '
+            'omissions, not by themselves discordances; pitch classes outside '
+            'the declared degrees, or an observed bass contradicting an '
+            'explicitly declared bass, are discordant',
+            'concordance compares pitch classes with the declared degrees; '
+            'it certifies no spelling, voice identity, function, genre or '
+            'performance intention']
