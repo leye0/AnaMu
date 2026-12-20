@@ -67,6 +67,7 @@ from .lines import (
     LineAnalysis,
     LineSegment,
     LineStep,
+    LineUsage,
     follow_variable_degrees,
     track_line,
 )
@@ -85,6 +86,7 @@ __all__ = [
     "LineAnalysis",
     "LineSegment",
     "LineStep",
+    "LineUsage",
     "MinorError",
     "MinorForm",
     "Pitch",
