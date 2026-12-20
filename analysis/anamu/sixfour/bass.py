@@ -8,9 +8,14 @@ jamais une fin supposée.
 
 L'**arpégiation** regroupe les tranches consécutives qui partagent la même
 triade exacte avec la basse sur ses membres ; la figure 6/4 y est repérée
-sans imposer de lecture cadentielle. Deux **lignes correspondantes** (même
-motif de classes, registres distincts) sont appariées sans fusionner leurs
-identités.
+sans imposer de lecture cadentielle, avec le jugement porté par chaque
+tranche (``SliceRecord.judge`` : sonnant pour les témoins MIDI à graphie
+convention). Deux **lignes correspondantes** (même motif de classes,
+registres distincts) sont appariées sans fusionner leurs identités, et
+des **lignes de voix parallèles** sur un même segment — plusieurs voix
+(identités d'événements, jamais certifiées par le seul registre ou l'ordre
+des pistes) suivant le même motif de classes au-dessus du grave du moment
+— sont regroupées par motif identique, relation de registre déclarée.
 """
 
 from __future__ import annotations
@@ -31,10 +36,12 @@ __all__ = [
     "HeldSpan",
     "Interruption",
     "LineCorrespondence",
+    "VoiceLineCorrespondence",
     "analyze_bass",
     "arpeggio_segments",
     "bass_events_from",
     "corresponding_lines",
+    "corresponding_voice_lines",
 ]
 
 
@@ -77,6 +84,7 @@ class HeldSpan:
     onset: Fraction
     end: Fraction
     covered_slices: int
+    event_id: str = ""
 
     def as_dict(self) -> dict:
         return {
@@ -84,6 +92,7 @@ class HeldSpan:
             "onset": str(self.onset),
             "end": str(self.end),
             "covered_slices": self.covered_slices,
+            "event_id": self.event_id,
         }
 
 
@@ -195,7 +204,7 @@ def analyze_bass(
             for p in trace_events
         )
         if len(crossed) >= 2 and not reattacked:
-            held.append(HeldSpan(e.pitch, e.onset, e.offset, len(crossed)))
+            held.append(HeldSpan(e.pitch, e.onset, e.offset, len(crossed), e.event_id))
 
     interruptions: list[Interruption] = []
     ordered = sorted(trace_events, key=lambda x: (x.onset, x.pitch.midi))
@@ -254,7 +263,7 @@ def arpeggio_segments(records: Sequence[SliceRecord]) -> tuple[ArpeggioSegment, 
                     six_four = tuple(
                         r.onset
                         for r in current
-                        if exact_six_four(r.slice).is_exact
+                        if exact_six_four(r.slice, judge=r.judge).is_exact
                     )
                     segments.append(
                         ArpeggioSegment(
@@ -314,19 +323,130 @@ class LineCorrespondence:
 
 
 def corresponding_lines(records: Sequence[SliceRecord]) -> tuple[LineCorrespondence, ...]:
-    """Paires de segments de même triade et même motif de classes."""
+    """Paires de segments de même triade (fondamentale et qualité) et même motif.
+
+    Le motif doit être **identique**, position par position — un motif
+    renversé n'est pas le même motif et ne fonde aucune correspondance.
+    La relation à l'octave est déclarée sans fusionner les registres.
+    """
     segments = arpeggio_segments(records)
     pairs: list[LineCorrespondence] = []
     for i, first in enumerate(segments):
         for second in segments[i + 1:]:
             if first.triad.root_pc != second.triad.root_pc:
                 continue
-            same = first.pc_pattern == second.pc_pattern
-            reversed_same = first.pc_pattern == tuple(reversed(second.pc_pattern))
-            if same or reversed_same:
-                octave = all(
-                    abs(a.midi - b.midi) % 12 == 0
-                    for a, b in zip(first.bass_pitches, second.bass_pitches)
-                ) and len(first.bass_pitches) == len(second.bass_pitches)
-                pairs.append(LineCorrespondence(first, second, True, octave))
+            if first.triad.quality != second.triad.quality:
+                continue
+            if first.pc_pattern != second.pc_pattern:
+                continue
+            octave = len(first.bass_pitches) == len(second.bass_pitches) and all(
+                abs(a.midi - b.midi) % 12 == 0
+                for a, b in zip(first.bass_pitches, second.bass_pitches)
+            )
+            pairs.append(LineCorrespondence(first, second, True, octave))
     return tuple(pairs)
+
+
+@dataclass(frozen=True, slots=True)
+class VoiceLineCorrespondence:
+    """Lignes de voix parallèles sur un même segment arpégiant.
+
+    Plusieurs voix (``NoteEvent.voice`` — pour les témoins MIDI, piste et
+    canal d'ingestion, jamais une voix musicale certifiée) suivent, aux
+    dates du segment, le même motif de classes avec au moins deux membres
+    distincts, chacune au plus une octave au-dessus du grave sonnant du
+    moment. La relation de registre est déclarée : ``same_register`` si
+    toutes les hauteurs sont identiques position par position,
+    ``octave_related`` sinon (les classes étant identiques, tout écart est
+    nécessairement un multiple de douze demi-tons).
+    """
+
+    segment: ArpeggioSegment
+    voices: tuple[str, ...]
+    pitches_by_voice: tuple[tuple[Pitch, ...], ...]
+    same_register: bool
+    octave_related: bool
+
+    @property
+    def pc_pattern(self) -> tuple[int, ...]:
+        if not self.pitches_by_voice:
+            return ()
+        return tuple(p.pc for p in self.pitches_by_voice[0])
+
+    def as_dict(self) -> dict:
+        return {
+            "segment": self.segment.as_dict(),
+            "voices": list(self.voices),
+            "pitches_by_voice": [
+                [p.full_name for p in pitches] for pitches in self.pitches_by_voice
+            ],
+            "pc_pattern": list(self.pc_pattern),
+            "same_register": self.same_register,
+            "octave_related": self.octave_related,
+        }
+
+
+def corresponding_voice_lines(
+    events: Sequence[NoteEvent],
+    records: Sequence[SliceRecord],
+) -> tuple[VoiceLineCorrespondence, ...]:
+    """Lignes de voix parallèles à motif identique sur chaque segment arpégiant.
+
+    La ligne de grave d'une tranche ne retient qu'une hauteur par date : des
+    voix distinctes (par exemple deux pistes à l'unisson montant ensemble de
+    la fondamentale à la quinte d'une même triade) sont invisibles à
+    ``corresponding_lines``. Cette fonction les regroupe, sur les dates du
+    segment, par motif de classes identique — sans déduire ni fonction ni
+    identité de voix au-delà de l'étiquette d'événement fournie.
+    """
+    segments = arpeggio_segments(records)
+    result: list[VoiceLineCorrespondence] = []
+    voices = sorted({e.voice for e in events if e.voice})
+    for segment in segments:
+        by_pattern: dict[tuple[int, ...], list[tuple[str, tuple[Pitch, ...]]]] = {}
+        for voice in voices:
+            pitches: list[Pitch] = []
+            valid = True
+            for onset, moment_bass in zip(segment.onsets, segment.bass_pitches):
+                sounding = [
+                    e.pitch
+                    for e in events
+                    if e.voice == voice and e.sounds_at(onset)
+                ]
+                if len(sounding) != 1:
+                    valid = False
+                    break
+                pitch = sounding[0]
+                if pitch.pc not in segment.triad.member_pcs:
+                    valid = False
+                    break
+                if pitch.midi > moment_bass.midi + 12:
+                    valid = False
+                    break
+                pitches.append(pitch)
+            if not valid or len({p.pc for p in pitches}) < 2:
+                continue
+            pattern = tuple(p.pc for p in pitches)
+            by_pattern.setdefault(pattern, []).append((voice, tuple(pitches)))
+        for pattern in sorted(by_pattern):
+            group = sorted(by_pattern[pattern], key=lambda item: item[0])
+            if len(group) < 2:
+                continue
+            same_register = all(
+                pitches == group[0][1] for _voice, pitches in group
+            )
+            octave_related = not same_register and all(
+                (a.midi - b.midi) % 12 == 0
+                for _v, pitches in group[1:]
+                for a, b in zip(pitches, group[0][1])
+            )
+            result.append(
+                VoiceLineCorrespondence(
+                    segment=segment,
+                    voices=tuple(voice for voice, _pitches in group),
+                    pitches_by_voice=tuple(pitches for _voice, pitches in group),
+                    same_register=same_register,
+                    octave_related=octave_related,
+                )
+            )
+    return tuple(result)
