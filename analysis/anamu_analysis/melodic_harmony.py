@@ -60,10 +60,19 @@ def _readings(keys):
     return out
 
 
-def _describe(reading, keys, melody, metric_grid=None):
+def _describe(reading, keys, melody, metric_grid=None, source_line=None):
     root = reading['root_pc']
     pcs = {k%12 for k in keys}
     roles = []
+    # The following-note lookup uses the complete source line when the
+    # caller provides it: groups may be singletons per intersected slice,
+    # so the next note of the same line often sits in another group.  The
+    # lookup is by onset order in that line; melody itself still defines
+    # which notes are described (spans and encoded fields unchanged).
+    next_by_id = {}
+    if source_line:
+        ordered = sorted(source_line, key=lambda x: (x['onset_tick'], x['id']))
+        next_by_id = {a['id']: b for a, b in zip(ordered, ordered[1:])}
     for idx, n in enumerate(melody):
         pc = n['midi_key']%12
         rel = (pc-root)%12
@@ -82,11 +91,12 @@ def _describe(reading, keys, melody, metric_grid=None):
         # Encoded context for extension/tension targets (chantier 16):
         # metric_position is the declared-grid position only; unknown stays
         # explicit when the grid is absent.  next_in_source_line is the
-        # following note of the same source line (melody order), with its
+        # following note of the same source line (complete line when
+        # provided, otherwise the described melody itself), with its
         # motion in semitones, tick gap from this note's release, and its
         # membership to this reading's core.  Absence of a following note
-        # in the line/window stays explicit.  Neither field states a
-        # perceived accent nor a required resolution.
+        # in the line stays explicit.  Neither field states a perceived
+        # accent nor a required resolution.
         row = {'note_id':n['id'],'tick':n['onset_tick'],'key':n['midi_key'],
                       'release_tick':n['release_tick'],'relative_pc':rel,'role':role,'pitch_class_in_background':pc in pcs,
                       'bass_relation':('below_background' if n['midi_key']<min(keys) else
@@ -107,7 +117,9 @@ def _describe(reading, keys, melody, metric_grid=None):
                 row['encoded_metric_position'] = grid_position(n['onset_tick'], ticks_per_quarter, signatures)
             row['encoded_metric_status'] = ('observed' if row['encoded_metric_position'] is not None
                                             else 'unknown_no_declared_grid')
-            nxt = melody[idx+1] if idx+1 < len(melody) else None
+            nxt = next_by_id.get(n['id'])
+            if nxt is None and not source_line:
+                nxt = melody[idx+1] if idx+1 < len(melody) else None
             if nxt is not None:
                 nxt_rel = (nxt['midi_key']-root)%12
                 row['next_in_source_line'] = {
@@ -186,7 +198,7 @@ def melodic_harmony(features, lines):
             counts['stable_background_windows'] += 1
             counts['multiple_readings_windows'] += len(readings)>1
             metric_grid = (features['ticks_per_quarter'], features.get('time_signature_events') or [])
-            comparisons = [_describe(c,frame['keys'],group,metric_grid) for c in readings]
+            comparisons = [_describe(c,frame['keys'],group,metric_grid,melody) for c in readings]
             counts['reading_note_comparisons'] += len(readings)*len(group)
             counts['scale_hypotheses_without_full_coverage'] += sum(bool(s['outside_note_ids']) for c in comparisons for s in c['scale_comparison'])
             rows.append({'line':line,'span_ticks':[lo,hi], 'background_span_ticks':frame['span_ticks'],
