@@ -1,130 +1,178 @@
-# Avancement des chantiers
+# Suivi du lot de reprise — 20 décembre 2026
 
-Plan bidirectionnel du 14 décembre, état consolidé le **20 décembre 2026**. Références directrices : [goal.md](goal.md), [architecture.md](architecture.md), [définition de clôture](DEFINITION_OF_DONE.md), [audit historique](summary_of_existing_project.md).
+Les neuf chantiers ci-dessous sont des livrables bornés de la première itération de cocomposition, adossés aux neuf axes de l’architecture cible. Leur achèvement ne clôt pas l’ensemble des objectifs de [goal.md](goal.md). Les acquis restent décrits dans le [bilan consolidé](analysis/recovery/README.md) et le [suivi historique](analysis/progress/HISTORIQUE.md).
+
+Le plan exécutable est [WORK_PLAN.json](analysis/planning/WORK_PLAN.json) : 20 tâches cohérentes, sans quota imposé au développement futur. Les dépendances nomment des tâches précises, y compris entre chantiers, et attendent leur acceptation sur main. Les capacités déjà livrées ne sont pas recréées.
+
+**Aucun agent n’est actuellement en cours.** « Prêt » et « En attente » décrivent l’exécution du nouveau lot, pas la maturité musicale. Les futurs pourcentages comptent les tâches acceptées de ce lot, jamais la couverture de toute la musique.
 
 | # | Chantier | Statut | Avancement | Agent | Notes |
 |---|----------|--------|------------|-------|-------|
-| 01 | Modèle, représentation et IO | En cours | — | — | Modèles applicatifs récupérés ; lecteur historique relié au document, temps exacts, IDs et SQLite vérifiés sur 64 notes. Contrats entre représentations à harmoniser. |
-| 02 | Savoir, graphe et raisonnement coopératif | En cours | — | — | Catalogue historique conservé, aucun concept des anciennes branches manquant. Registres et opérations de référence récupérés ; coopération musicale générale encore incomplète. |
-| 03 | Harmonie et polyphonie | En cours | — | — | Opérateurs harmoniques, sonorités, cadences, mineur, diminutions et guides H13 récupérés. Lectures reliées aux tranches du lecteur historique ; représentations multiples encore à faire converger. |
-| 04 | Matériau, rythme et architecture musicale | En cours | — | — | Mécanismes historiques de motifs, rythme et forme conservés ; grilles locales et notation non mesurée intégrées. Développement compositionnel global incomplet. |
-| 05 | Arrangement, voix et interprétation | En cours | — | — | Capacités historiques de texture, instrumentation et performance préservées. Parcours prosodie–chant et orchestration générale non livrés. |
-| 06 | Acoustique, synthèse et production | En cours | — | — | Prototype de génération/rendu isolé installé : MIDI 24 notes et WAV 5,29 s stéréo à 44,1 kHz exécutés. Parcours audio A08 exécuté sur le MP3 pédagogique existant. Qualité perceptive et AudioGraph de production non établis. |
-| 07 | Empirique et mémoire | En cours | — | — | Catalogues, sources et mémoire existants préservés ; pas de nouvelle ingestion privée Billboard ni de découverte empirique générale annoncée. |
-| 08 | API et service applicatif | En cours | — | — | Contrats applicatifs, stockage mémoire/SQLite et opérations récupérés ; relecture de 64 événements persistés. API Python partielle ; transport HTTP non livré. |
-| 09 | Intégration verticale et clôture | En cours | — | — | Parcours historiques et récupérés exécutés ; traces et archives conservées. J1 vérifie le contrat, ses opérations restent des placeholders ; G01–G11 non clôturés. |
+| 01 | Document stable et conversions MIDI | Prêt | — | — | Contrats applicatifs, lecteur historique et pont MIDI existent ; 64 événements réels relus dans SQLite. |
+| 02 | Opérations musicales et révision de propositions | En attente | — | — | Catalogue de connaissances historique et deux ports d’opérations récupérés ; leur unification reste à faire. |
+| 03 | Cadences et mélodie verrouillée | En attente | — | — | Sonorités, harmonie, cadences, guides H13 et leurs ponts sont présents ; les représentations restent distinctes. |
+| 04 | Transformation motivique bornée | En attente | — | — | Motifs, transformations, rythmes et formes sont déjà implémentés dans le moteur historique. |
+| 05 | Répartition instrumentale explicite | En attente | — | — | Mécanismes historiques de transposition, texture et instrumentation disponibles ; prosodie et chant ne sont pas livrés. |
+| 06 | Rendu et retour analytique | En attente | — | — | Analyse audio opérationnelle ; le prototype de rendu validé est conservé dans le tag archive/consolidation-20261220. |
+| 07 | Mémoire sur corpus autorisé | Prêt | — | — | Corpus d’opéra et manifestes disponibles ; disponibilité du paquet privé Billboard à distinguer du catalogue. |
+| 08 | Façade et adoption atomique | En attente | — | — | Modèles, SQLite et parcours contractuel existent ; transport HTTP absent, opérations de démonstration non productives. |
+| 09 | Verticale de cocomposition réelle | En attente | — | — | 19 parcours historiques rejoués et ponts récupérés ; le démonstrateur J1 n’est pas une verticale musicale complète. |
 
+## Livraison et coordination
 
-## État de reprise consolidé
-
-Le code historique et les apports récupérables des branches ont été réunis. Le [bilan de consolidation](analysis/recovery/README.md) décrit les sources, les choix, les exécutions et les limites. Les anciens tests et commits restent dans leurs historiques ; les suites musicales n’ont pas été copiées ni exécutées pendant la reprise.
-
-Les neuf chantiers sont **partiellement livrés**, pas remis à zéro et pas déclarés terminés. « — » signifie avancement non chiffré : le nombre de fichiers ou la réussite d’un exemple ne donnent pas un pourcentage global. Les agents doivent reprendre les composants présents et les lacunes décrites, sans réécrire le moteur ni refaire les preuves déjà suffisantes.
-
-Composants récupérés : `analysis/anamu/` (opérateurs et objets applicatifs), `analysis/anamu_analysis/application_bridge.py` (lecteur/analyseur historique vers document et lectures de sonorités), `analysis/anamu_pipeline/` (prototype alternatif explicite). Le moteur historique reste l’entrée principale. Les chemins des briefs ci-dessous restent des cibles d’évolution ; ils ne justifient pas de recréer un modèle ou un stockage existant.
-
-## Règles de reprise et coordination
-
-- Le 14 décembre, le propriétaire a explicitement autorisé le développement simultané de l'analyse et de la composition, y compris les réalisations originales nécessaires aux capacités. Les anciennes portes L01–L05 ne bloquent plus cette évolution. Les autres règles (notamment tests/CI, droits, provenance et preuve musicale) restent inchangées. Les documents historiques contradictoires doivent être harmonisés sans perdre leur historique.
-- Les neuf chantiers correspondent exactement à C01–C09 de l'architecture. Les sujets historiques D01–D13 et leurs paliers restent dans [analysis/progress/HISTORIQUE.md](analysis/progress/HISTORIQUE.md), distinct de ce tableau des nouveaux périmètres. Ne pas renommer leurs IDs ni remettre leurs acquis à zéro. La collision de casse a été supprimée pendant la consolidation : un seul AVANCEMENT.md à la racine, historique séparé sous analysis/progress/.
-- « — » signifie non évalué, pas 0 %. Aucun audit de clôture des nouveaux périmètres n'a encore été effectué par le planificateur. Les agents reprennent les preuves existantes et établissent un pourcentage justifié par le travail restant, conformément à la définition de clôture ; aucune moyenne mécanique des anciens paliers. 100 % exige couverture essentielle, opération réelle, robustesse, intégration, preuve examinée et livraison sur main.
-- Chaque agent utilise exactement le titre de son brief comme titre de conversation. Les URL de conversations ne sont pas fournies ni vérifiées : remplacer le tiret par le lien réel dès qu'il existe. Ne pas inventer d'URL. Les statuts possibles sont À faire, En cours, Bloqué, Terminé ; préciser les blocages partiels et avancer sur les capacités indépendantes.
-- Chaque agent modifie ses modules et sa ligne de suivi seulement, ainsi que ses sujets historiques si nécessaire. C01 possède le modèle partagé, C02 le catalogue et le raisonnement, C08 le contrat externe et la transaction, C09 le moteur historique et les preuves transversales. Coordonner les modifications des fichiers communs avec leur propriétaire ; relire main et préserver les modifications concurrentes avant fusion. Lots utiles intégrés à main via GitHub.
-- Les chemins sous `analysis/anamu_analysis/` indiqués ci-dessous sont des zones cibles, non une obligation de déplacer les modules existants. Réutiliser le code et les preuves, n'ajouter des abstractions qu'au besoin. Ne pas créer, modifier ou exécuter de suites de tests sans autorisation distincte ; utiliser les parcours musicaux autorisés et examiner leurs résultats. Aucune dépendance obligatoire à un LLM.
-
-
-- **Un seul propriétaire de développement par chantier :** avant tout lancement, vérifier la colonne Agent et reprendre la conversation attribuée si elle existe. En cas d'attribution concurrente, coordonner le relais avant de modifier les mêmes modules ; ne pas créer de nouveaux identifiants ni écraser les liens existants.
-
-- **Arbitrage des sujets historiques partagés (D12/D13) :** C01 possède les modèles, coordonnées et conversions de D13 ; C02 possède ses contrats de raisonnement, de preuve et d'invalidation. Pour D12, C07 possède les observations de corpus, la découverte et les solutions mémorisées ; C02 possède leur exploitation dans les décisions, les attentes et la révision coopérative. C09 coordonne les preuves transversales et la compatibilité, sans dupliquer ces implémentations. Lorsqu'un sujet historique traverse ces frontières, désigner un seul responsable de sa ligne historique et référencer les contributions des autres, plutôt que clôturer ou compter deux fois le même sujet. Les contrats de production et de consommation sont distincts de la preuve d'intégration.
+- Une tâche produit un petit changement cohérent. L’agent reste sur son worktree ; l’orchestrateur publie une PR courte vers main dès le bilan du lot, puis demande sa fusion immédiatement après les contrôles requis.
+- La tâche reste en attente tant que le commit livré n’est pas effectivement dans origin/main. Pas de branche longue de chantier, de file de PR oubliées, de push forcé ou de contournement des protections. Les dépendances ne sont débloquées qu’après contrôle de la livraison intégrée.
+- Les artefacts de suivi passent eux aussi par une PR courte. Aucun marqueur de saut de CI n’est ajouté aux livraisons. Les validations doivent respecter les AGENTS.md ; les contrôles obligatoires et la validation musicale sont distingués.
+- Les propriétaires sont C01 pour identités/coordonnées/snapshots, C02 pour le port et les dépendances des opérations, C08 pour la façade et l’adoption, C09 pour l’assemblage et la preuve. Les domaines ne créent pas un second stockage ni une seconde théorie pour contourner un contrat manquant.
+- Les documents de cours, corpus et preuves valides restent conservés. Les anciennes variantes de planning, prototypes alternatifs et inventaires de récupération sont archivés dans Git et ne dirigent pas le travail courant.
 
 ## Briefs
 
-### 01 - Modèle, représentation et IO
+### 01 - Document stable et conversions MIDI
 
-**Fichiers :** `analysis/anamu_analysis/model/`, `adapters/`, lecteurs existants dont `midi_io.py`, `analysis/pyproject.toml` (coordonné) ; D13 et contrat P0. Propriété des identités, coordonnées, alignements, schémas d'intention/contrainte/lock/patch et validation structurelle ; C08 possède la transaction.
+**Objectif du lot :** Éditer un document musical sans perdre identités, coordonnées ou provenance.
 
-**Premier lot :** adapter des événements existants en objets à identité stable, temps noté exact, portées et provenance ; ajouter intention, patch et verrouillage consommables par C02/C08. Étendre par besoin vers partition, performance, texte et audio, en préservant les formats historiques.
+**Déjà présent :** Contrats applicatifs, lecteur historique et pont MIDI existent ; 64 événements réels relus dans SQLite.
 
-**Fin :** import/édition/export démontrés, identités et protections directes/indirectes préservées, différences d'horloge et pertes déclarées ; contre-cas de voix/graphie absente et cadre non tonal. Couvrir les formats pertinents et préserver les IDs historiques. G01/G02/G04/G09/G11. Aucune dépendance initiale ; publier le contrat minimal avant extension.
+**Tâches restantes :**
 
-### 02 - Savoir, graphe et raisonnement coopératif
+- `c01-coordinates` — Stabiliser la conversion des événements et coordonnées MIDI. Dépendances : aucune. Étendre les adaptateurs existants pour un aller-retour borné MIDI/document. Aucun nouveau modèle musical général ; métadonnées et pertes explicites.
 
-**Fichiers :** `analysis/anamu_analysis/knowledge.py`, `analysis/knowledge/`, `analysis/architecture/CONTRATS_PREUVES_ET_RAISONNEMENT.md`, `analysis/anamu_analysis/{graph,operations,reasoning}/` ; D12/D13 transversaux.
+- `c01-snapshots` — Garantir la stabilité des révisions utilisées par les opérations. Dépendances : c01-coordinates. Réutiliser Revision, Patch et SQLite ; traiter les mutations imbriquées et l’isolation des snapshots, sans réécrire le stockage.
 
-**Premier lot :** exposer un évaluateur musical existant comme opération commune, distinguer observations/interprétations/contraintes, intégrer routes de preuve ET/OU et invalidation. Agenda et recherche bornée sur patchs, puis objections, alternatives et arbitrage entre agents algorithmiques. Pas de duplication de théorie, pas d'écriture directe dans l'état canonique.
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
 
-**Fin :** lectures concurrentes et révision sur preuve nouvelle, coopération réelle de deux domaines, propagation ascendante/descendante, comparaison stricte/convention/préférence, verrouillages respectés, arrêt reproductible et distinction incompatibilité démontrée/recherche épuisée/donnée manquante. G01–G05/G07/G10. Démarrer sur les modèles/évaluateurs actuels, adopter le contrat C01 progressivement.
+### 02 - Opérations musicales et révision de propositions
 
-### 03 - Harmonie et polyphonie
+**Objectif du lot :** Remplacer les opérations factices par des évaluateurs existants et réviser un résultat lorsque ses données changent.
 
-**Fichiers :** `analysis/anamu_analysis/harmonic_intent.py`, modules existants d'harmonie, contrepoint et conduite des voix ; extensions `domains/` correspondantes, preuves de D01/D02 dans `analysis/examples/` et `analysis/validation/`. Ne pas éditer le registre central sans C02/C09.
+**Déjà présent :** Catalogue de connaissances historique et deux ports d’opérations récupérés ; leur unification reste à faire.
 
-**Premier lot :** réutiliser H30 et les évaluateurs contrapuntiques pour proposer cadences, harmonisations, voicings et voix complémentaires. Traiter les lacunes essentielles D01/D02 plutôt que répéter les preuves des sujets clos.
+**Tâches restantes :**
 
-**Fin :** mêmes relations effectivement employées pour observer, construire, transformer et critiquer ; mélodie verrouillée et plusieurs réalisations, substitution versus intention littérale, conduite des voix, conflit et correction expliqués. Couvrir les savoirs essentiels tonals, chromatiques, jazz et polyphoniques attestés. G01–G05/G08. Opérations pures immédiatement possibles ; intégration par C01/C02.
+- `c02-evaluator` — Exposer un évaluateur musical existant sous un port d’opération unique. Dépendances : c03-cadence-contract. Choisir le port consommé par la façade ; adapter un évaluateur existant avec provenance et limites. Ne pas construire un graphe universel ni créer une nouvelle théorie.
 
-### 04 - Matériau, rythme et architecture musicale
+- `c02-revisit` — Réévaluer une proposition après changement d’intention. Dépendances : c02-evaluator, c08-adoption. Invalider et recalculer seulement le résultat dépendant d’une intention modifiée, sur la verticale du lot.
 
-**Fichiers :** modules existants de motifs, mélodie, rythme, métrique, forme, réduction, systèmes modaux/post-tonals et contexte stylistique dans `analysis/anamu_analysis/`, extensions `domains/` et preuves D03/D04/D05/D09/D10. Les règles harmoniques restent chez C03.
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
 
-**Premier lot :** reprendre segmentation et transformations existantes ; développer une cellule en phrase et variations, représenter plan formel, attentes et tension ; permettre la révision du plan à partir du détail. Auditer les domaines historiques non évalués.
+### 03 - Cadences et mélodie verrouillée
 
-**Fin :** développement ascendant/descendant, variations conservant invariants, opérations métriques précises, formes et hiérarchies concurrentes, trajectoire et révision locale/globale démontrées ; contre-cas hors tonalité conventionnelle et cadres historiques conditionnels. Couvrir les savoirs essentiels attestés. G01–G03/G05/G08. Avancer sur primitives actuelles ; relations C03 via contrat C02.
+**Objectif du lot :** Produire et comparer des réalisations harmoniques respectant une voix imposée.
 
-### 05 - Arrangement, voix et interprétation
+**Déjà présent :** Sonorités, harmonie, cadences, guides H13 et leurs ponts sont présents ; les représentations restent distinctes.
 
-**Fichiers :** modules instrumentation, texture, voix/texte, dramaturgie, performance et geste dans `analysis/anamu_analysis/` et `domains/`, sources `docs/courses/`, couples MIDI–paroles `corpus/opera/` en lecture ; D06/D08/D11. C06 possède le DSP, C05 le plan d'arrangement/performance.
+**Tâches restantes :**
 
-**Premier lot :** recenser capacités et contraintes instrumentales existantes, distribuer des rôles/notes, aligner syllabes et rythmes et produire une performance articulée, nuancée et contextualisée.
+- `c03-cadence-contract` — Relier les réalisations de cadence au document existant. Dépendances : c01-coordinates. Adapter les propositions de cadence existantes aux événements et coordonnées communs ; conserver les conventions des types distincts.
 
-**Fin :** mélodie verrouillée réorchestrée pour effectifs distincts, conflit de registre et faisabilité signalés, parcours texte–prosodie–chant révisable après changement de texte/rythme, phrasé, microtiming et expression reproductibles. Limites du MIDI et du jugement de jouabilité/écoute explicites ; collaborer avec C06 pour la voix sonore. G05/G07/G08. Démarrer sur les matériaux disponibles et publier le contrat de performance avec C01.
+- `c03-locked-line` — Proposer une harmonisation avec soprano verrouillé. Dépendances : c03-cadence-contract, c01-snapshots. Utiliser harmonize_soprano et les contrôles de voix existants ; produire des propositions isolées, pas une mutation de la révision.
 
-### 06 - Acoustique, synthèse et production
+- `c03-compare` — Comparer les variantes avec les évaluateurs communs. Dépendances : c03-locked-line, c02-evaluator. Comparer les réalisations produites et expliquer leurs différences sur le même passage et la même intention.
 
-**Fichiers :** `analysis/anamu_analysis/realization/`, modules existants audio (dont `audio_relations`, `spectral_voicing`), adaptateurs PCM, preuves D07 et nouveaux parcours de rendu. Contrat AudioGraph avec C01/C05 ; ne pas construire de DAW.
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
 
-**Premier lot :** analyser des signaux existants, rendre une performance hors temps réel avec pistes/bus, mesures et alignement ; enrichir synthèse, timbre, effets, automation, mixage et spatialisation selon les besoins et ressources licenciées.
+### 04 - Transformation motivique bornée
 
-**Fin :** audio et stems réels reproductibles, versionnement du plan et des paramètres, comparaison de variantes, défaut mesuré puis correction réévaluée, limites perceptives et de ressources déclarées. Compléter le parcours vocal avec C05. G08/G10. Les entrées audio existantes permettent de travailler indépendamment du rendu compositionnel ; pas de promesse de rendu naturel non démontré.
+**Objectif du lot :** Développer un matériau existant en conservant ses invariants et ses liens à la source.
 
-### 07 - Empirique et mémoire
+**Déjà présent :** Motifs, transformations, rythmes et formes sont déjà implémentés dans le moteur historique.
 
-**Fichiers :** `analysis/anamu_analysis/empirical/`, manifestes `corpus/pop/`, `corpus/opera/`, `docs/data/`, modules de mémoire existants (D12 empirique). C02 possède la logique d'arbitrage ; C07 possède extraction, statistiques, découverte et mémoire.
+**Tâches restantes :**
 
-**Premier lot :** inventorier les fichiers réellement disponibles et droits, grouper variantes par œuvre, extraire via moteur existant et produire distributions conditionnelles avec dénominateurs ; préparer ingestion privée Billboard sans publier les sources.
+- `c04-transform` — Appliquer une transformation motivique existante au document. Dépendances : c01-coordinates. Utiliser les relations et transformations existantes sur une cellule explicitement sélectionnée. Aucun nouvel inventaire des motifs.
 
-**Fin :** statistiques contextualisées et versionnées, découverte de régularité confrontée à des œuvres distinctes, mémoire abstraite paramétrée réinstanciée puis transformée/évaluée dans un nouveau contexte ; provenance, données manquantes, biais, incertitude et proximité avec sources explicités. G06/G10. Catalogue ≠ corpus acquis : si fichiers Billboard absents, poursuivre sur œuvres autorisées, laisser la partie Billboard bloquée et ne pas déclarer G06 entièrement acquis.
+- `c04-boundaries` — Respecter des frontières déclarées dans un développement motivique. Dépendances : c04-transform. Borner le développement par un plan local et confronter le résultat aux observations de forme existantes ; ne pas déduire une forme certaine des seuls motifs.
 
-### 08 - API et service applicatif
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
 
-**Fichiers :** `analysis/anamu_analysis/{application,api}/`, `analysis/pyproject.toml` (coordonné), documentation du contrat, client de référence. Propriété de la façade Python, du REST /v1, du stockage et de l'adoption atomique, pas des règles musicales.
+### 05 - Répartition instrumentale explicite
 
-**Premier lot :** façade Python sur opérations existantes, révisions/patchs/verrouillages et résultats typés ; adapter ensuite REST/JSON OpenAPI, persistance mémoire puis SQLite, fichiers d'artefacts, travaux longs bornés, annulation, concurrence optimiste et sécurité.
+**Objectif du lot :** Répartir un matériau entre parties déclarées en signalant les contraintes et les inconnus.
 
-**Fin :** client indépendant capable d'importer, analyser finement, poser intention et lock, demander/évaluer des variantes, adopter, modifier et réviser, récupérer explications et artefacts. Conflits de révision, annulation, droits et indisponibilité explicites. Opérations composables sans projet persistant lorsque pertinent ; aucun écran ou LLM requis. G04/G09/G10. Démarrer sur fonctions existantes et intégrer les contrats C01/C02 progressivement.
+**Déjà présent :** Mécanismes historiques de transposition, texture et instrumentation disponibles ; prosodie et chant ne sont pas livrés.
 
-### 09 - Intégration verticale et clôture
+**Tâches restantes :**
 
-**Fichiers :** `analysis/anamu_analysis/{engine,detectors,cli}.py` (coordonnés), `analysis/validation/`, `analysis/examples/` pour preuves transversales, documents de pilotage (AGENTS, README, objectifs, plans historiques, définition de clôture). Préserver rapport historique v1, CLI et site pédagogique. C09 ne réimplémente pas les domaines.
+- `c05-ranges` — Confronter une partie aux contraintes instrumentales documentées. Dépendances : c01-coordinates. Réutiliser transpositions et sources instrumentales existantes sur une partie déclarée ; ne pas inférer un instrument réel du seul programme MIDI.
 
-**Premier lot :** vérifier harmonisation normative avec la décision de goal.md, cartographier les D01–D13 existants sans réinitialisation, assembler une première verticale import–lock–proposition–évaluation–adoption depuis client Python. Les parcours historiques peuvent être adaptés dès maintenant.
+- `c05-allocation` — Répartir les rôles en conservant la mélodie verrouillée. Dépendances : c05-ranges, c03-locked-line. Redistribuer une réalisation bornée entre parties explicites en réutilisant rôles et contraintes existants.
 
-**Fin :** parcours externes de référence G01–G11, mélodie verrouillée, développement, arrangement, interprétation, audio, critique, modification d'intention et révision ou conflit explicite ; preuves complémentaires vocales et empiriques, résultats réellement examinés et limites tracées. Compatibilité des anciens parcours préservée ; pas de clôture globale si un domaine essentiel est absent. Dépend des livraisons partielles C01–C08, jamais de leur clôture préalable.
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
+
+### 06 - Rendu et retour analytique
+
+**Objectif du lot :** Relier un rendu sonore borné au document et examiner ses mesures.
+
+**Déjà présent :** Analyse audio opérationnelle ; le prototype de rendu validé est conservé dans le tag archive/consolidation-20261220.
+
+**Tâches restantes :**
+
+- `c06-render` — Extraire le rendu utile du prototype vers le document courant. Dépendances : c01-coordinates. Récupérer uniquement synthèse, enveloppe, mixage et rendu depuis le tag d’archive. Adapter le document courant ; ne pas réinstaller les anciens modèles Score, la génération Markov ou le pipeline MIR.
+
+- `c06-feedback` — Analyser le rendu et comparer une variante explicite. Dépendances : c06-render. Réutiliser analyze_audio sur le rendu et une modification contrôlée des paramètres ; distinguer mesures et jugement d’écoute.
+
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
+
+### 07 - Mémoire sur corpus autorisé
+
+**Objectif du lot :** Relier des observations de corpus existantes à une solution musicale réutilisable.
+
+**Déjà présent :** Corpus d’opéra et manifestes disponibles ; disponibilité du paquet privé Billboard à distinguer du catalogue.
+
+**Tâches restantes :**
+
+- `c07-observations` — Extraire des observations contextualisées depuis le corpus déjà disponible. Dépendances : aucune. Réutiliser les manifestes et lecteurs existants sur des œuvres autorisées. Pas de nouvelle collecte ni de nouvel audit exhaustif des fichiers.
+
+- `c07-reuse` — Retrouver puis réinstancier une solution abstraite. Dépendances : c07-observations, c04-transform. Utiliser la mémoire existante et une transformation de matériau pour réemployer une relation contextualisée, avec provenance.
+
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
+
+### 08 - Façade et adoption atomique
+
+**Objectif du lot :** Donner accès aux opérations réelles et adopter leurs propositions sans violer les révisions ni les locks.
+
+**Déjà présent :** Modèles, SQLite et parcours contractuel existent ; transport HTTP absent, opérations de démonstration non productives.
+
+**Tâches restantes :**
+
+- `c08-facade` — Exposer la façade Python sur les opérations réelles. Dépendances : c01-snapshots, c02-evaluator. Réutiliser modèle, stockage et port retenu ; rendre l’opération réelle accessible à un client Python sans connaissance des modules internes.
+
+- `c08-adoption` — Adopter atomiquement une proposition avec contrôle de révision et de locks. Dépendances : c08-facade, c03-locked-line. Brancher la proposition musicale réelle sur le mécanisme d’adoption existant, avec concurrence optimiste et idempotence.
+
+- `c08-http` — Fournir un transport HTTP minimal de la façade validée. Dépendances : c08-adoption. Transport local borné pour découverte et exécution des opérations du lot ; ne pas annoncer une API complète de tout AnaMu.
+
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
+
+### 09 - Verticale de cocomposition réelle
+
+**Objectif du lot :** Assembler les composants du lot pour une modification musicale révisable, sans placeholders.
+
+**Déjà présent :** 19 parcours historiques rejoués et ponts récupérés ; le démonstrateur J1 n’est pas une verticale musicale complète.
+
+**Tâches restantes :**
+
+- `c09-musical-vertical` — Exécuter import, lock, proposition, évaluation et adoption sur un passage. Dépendances : c08-adoption, c03-compare. Assembler les opérations réelles livrées, depuis un client Python indépendant. Ne pas accepter le scénario de référence placeholder comme preuve.
+
+- `c09-rendered-vertical` — Relier transformation, répartition, rendu et retour analytique. Dépendances : c09-musical-vertical, c06-feedback, c04-boundaries, c05-allocation. Étendre le parcours borné aux composants du lot, avec sorties musicales et limites examinées. Pas de clôture de l’intégralité du projet.
+
+Les critères, fichiers et validations autorisées sont définis dans le plan exécutable. La fin du lot exige des livraisons réelles intégrées et acceptées, pas un nouveau bilan de promesses.
 
 ## Contrats de passage entre chantiers
+
 
 Ces échanges sont les premiers incréments du contrat cible d'architecture, non des capacités déjà livrées. Chaque producteur publie des exemples d'entrées/sorties et les limites connues ; les consommateurs peuvent utiliser des adaptateurs locaux tant que le contrat minimal est en cours de livraison.
 
 | Producteur | Contrat / livrable de passage | Consommateurs |
 |---|---|---|
-| 01 | Identités stables, snapshot en lecture seule, coordonnées, portée, intention, verrouillages directs/indirects et patch isolé | En cours | — | — | Modèles applicatifs récupérés ; lecteur historique relié au document, temps exacts, IDs et SQLite vérifiés sur 64 notes. Contrats entre représentations à harmoniser. |
-| 02 | Catalogue versionné, TaskRequest, ObservationResult, ProposalResult, Objection, RevisitRequest ; routes de preuve et invalidation | En cours | — | — | Catalogue historique conservé, aucun concept des anciennes branches manquant. Registres et opérations de référence récupérés ; coopération musicale générale encore incomplète. |
+| 01 | Identités stables, snapshot en lecture seule, coordonnées, portée, intention, verrouillages directs/indirects et patch isolé | 02–08 |
+| 02 | Catalogue versionné, TaskRequest, ObservationResult, ProposalResult, Objection, RevisitRequest ; routes de preuve et invalidation | 03–09 |
 | 03 / 04 | Opérations pures de réalisation harmonique, développement motivique et contraintes de forme, sans import privé réciproque | 02, 05, 08, 09 |
-| 05 | Plan d'arrangement et performance versionnés, alignement texte/temps, objections de faisabilité | En cours | — | — | Capacités historiques de texture, instrumentation et performance préservées. Parcours prosodie–chant et orchestration générale non livrés. |
-| 06 | Plan de production AudioGraph, mesures, artefacts audio/stems et limites perceptives | En cours | — | — | Prototype de génération/rendu isolé installé : MIDI 24 notes et WAV 5,29 s stéréo à 44,1 kHz exécutés. Parcours audio A08 exécuté sur le MP3 pédagogique existant. Qualité perceptive et AudioGraph de production non établis. |
-| 07 | Statistiques contextualisées et mémoire abstraite avec édition du corpus, provenance et incertitude | En cours | — | — | Catalogues, sources et mémoire existants préservés ; pas de nouvelle ingestion privée Billboard ni de découverte empirique générale annoncée. |
-| 08 | Adoption atomique, façade Python/REST, révisions, idempotence, état des runs et manifestes d'artefacts | En cours | — | — | Contrats applicatifs, stockage mémoire/SQLite et opérations récupérés ; relecture de 64 événements persistés. API Python partielle ; transport HTTP non livré. |
-| 09 | Parcours d'intégration réellement exécutés et examinés ; écarts G01–G11 et compatibilité historique | En cours | — | — | Parcours historiques et récupérés exécutés ; traces et archives conservées. J1 vérifie le contrat, ses opérations restent des placeholders ; G01–G11 non clôturés. |
+| 05 | Plan d'arrangement et performance versionnés, alignement texte/temps, objections de faisabilité | 01, 02, 06, 08 |
+| 06 | Plan de production AudioGraph, mesures, artefacts audio/stems et limites perceptives | 02, 05, 08, 09 |
+| 07 | Statistiques contextualisées et mémoire abstraite avec édition du corpus, provenance et incertitude | 02–05, 08, 09 |
+| 08 | Adoption atomique, façade Python/REST, révisions, idempotence, état des runs et manifestes d'artefacts | 01, 02, 09 |
+| 09 | Parcours d'intégration réellement exécutés et examinés ; écarts G01–G11 et compatibilité historique | Tous |
 
 À chaque livraison : préciser les capacités réellement utilisables, le commit sur main, les preuves musicales examinées, les limites et le prochain lot. Un résultat calculé sur une ancienne révision n'est pas une preuve courante sans vérification de ses dépendances. Une absence de donnée ou un budget de recherche épuisé n'est pas une preuve d'incompatibilité. Les agents ne modifient jamais directement l'état canonique. En cas de blocage d'un contrat, poursuivre les opérations pures ou les parcours historiques pertinents, sans déclarer l'intégration acquise.
 
@@ -148,15 +196,15 @@ Référence historique : [summary_of_existing_project.md](summary_of_existing_pr
 
 | Chantier | Acquis historiques à reprendre | Première preuve nouvelle à intégrer |
 |---|---|---|
-| 01 | D13 : 5/14 ; lecteurs et coordonnées existants | En cours | — | — | Modèles applicatifs récupérés ; lecteur historique relié au document, temps exacts, IDs et SQLite vérifiés sur 64 notes. Contrats entre représentations à harmoniser. |
-| 02 | P0, compilateur de savoir ; D12 non évalué | En cours | — | — | Catalogue historique conservé, aucun concept des anciennes branches manquant. Registres et opérations de référence récupérés ; coopération musicale générale encore incomplète. |
-| 03 | D01 : 5/39 ; D02 : 27/28 | En cours | — | — | Opérateurs harmoniques, sonorités, cadences, mineur, diminutions et guides H13 récupérés. Lectures reliées aux tranches du lecteur historique ; représentations multiples encore à faire converger. |
-| 04 | D03 : 18/30 ; D04 : 17/33 ; D05/D09/D10 non évalués | En cours | — | — | Mécanismes historiques de motifs, rythme et forme conservés ; grilles locales et notation non mesurée intégrées. Développement compositionnel global incomplet. |
-| 05 | D06/D08/D11 non évalués ; corpus opéra et paroles | En cours | — | — | Capacités historiques de texture, instrumentation et performance préservées. Parcours prosodie–chant et orchestration générale non livrés. |
-| 06 | D07 non évalué ; relations audio existantes | En cours | — | — | Prototype de génération/rendu isolé installé : MIDI 24 notes et WAV 5,29 s stéréo à 44,1 kHz exécutés. Parcours audio A08 exécuté sur le MP3 pédagogique existant. Qualité perceptive et AudioGraph de production non établis. |
-| 07 | D12 empirique non évalué ; catalogue pop et corpus opéra | En cours | — | — | Catalogues, sources et mémoire existants préservés ; pas de nouvelle ingestion privée Billboard ni de découverte empirique générale annoncée. |
-| 08 | CLI et fonctions Python ; service HTTP non identifié par l'audit | En cours | — | — | Contrats applicatifs, stockage mémoire/SQLite et opérations récupérés ; relecture de 64 événements persistés. API Python partielle ; transport HTTP non livré. |
-| 09 | Moteur, CLI et validations historiques | En cours | — | — | Parcours historiques et récupérés exécutés ; traces et archives conservées. J1 vérifie le contrat, ses opérations restent des placeholders ; G01–G11 non clôturés. |
+| 01 | D13 : 5/14 ; lecteurs et coordonnées existants | Import, identité stable, patch et verrouillage utilisables par un autre module |
+| 02 | P0, compilateur de savoir ; D12 non évalué | Un évaluateur existant exposé comme opération, avec alternative et invalidation |
+| 03 | D01 : 5/39 ; D02 : 27/28 | Réalisation harmonique proposée et évaluée par H30 et les relations de voix |
+| 04 | D03 : 18/30 ; D04 : 17/33 ; D05/D09/D10 non évalués | Développement d'une cellule et révision motivée d'un plan |
+| 05 | D06/D08/D11 non évalués ; corpus opéra et paroles | Attribution instrumentale et alignement prosodique avec conflit explicite |
+| 06 | D07 non évalué ; relations audio existantes | Rendu PCM et retour analytique sur un défaut mesuré |
+| 07 | D12 empirique non évalué ; catalogue pop et corpus opéra | Statistique traçable sur fichiers autorisés et solution abstraite réutilisée |
+| 08 | CLI et fonctions Python ; service HTTP non identifié par l'audit | Client indépendant adoptant une proposition sur révision attendue |
+| 09 | Moteur, CLI et validations historiques | Première verticale J1 et préservation du parcours historique |
 
 ### Passage de relais entre agents
 
@@ -231,15 +279,15 @@ Les neuf conversations peuvent être ouvertes simultanément, avec exactement le
 
 | Chantier | Travail réalisable sans attendre un autre chantier | Passage de relais minimal |
 |---|---|---|
-| 01 | Adapter un événement MIDI existant et vérifier ses coordonnées, son identité et ses protections. | En cours | — | — | Modèles applicatifs récupérés ; lecteur historique relié au document, temps exacts, IDs et SQLite vérifiés sur 64 notes. Contrats entre représentations à harmoniser. |
-| 02 | Envelopper un évaluateur existant dans une opération de lecture seule et documenter ses dépendances. | En cours | — | — | Catalogue historique conservé, aucun concept des anciennes branches manquant. Registres et opérations de référence récupérés ; coopération musicale générale encore incomplète. |
-| 03 | Réaliser plusieurs harmonisations d'une voix à partir des primitives existantes, puis les évaluer. | En cours | — | — | Opérateurs harmoniques, sonorités, cadences, mineur, diminutions et guides H13 récupérés. Lectures reliées aux tranches du lecteur historique ; représentations multiples encore à faire converger. |
-| 04 | Développer et transformer une cellule avec les opérateurs existants. | En cours | — | — | Mécanismes historiques de motifs, rythme et forme conservés ; grilles locales et notation non mesurée intégrées. Développement compositionnel global incomplet. |
-| 05 | Construire une attribution instrumentale et un alignement texte/rythme sur des données existantes. | En cours | — | — | Capacités historiques de texture, instrumentation et performance préservées. Parcours prosodie–chant et orchestration générale non livrés. |
-| 06 | Analyser un signal PCM disponible et produire un rendu instrumental borné. | En cours | — | — | Prototype de génération/rendu isolé installé : MIDI 24 notes et WAV 5,29 s stéréo à 44,1 kHz exécutés. Parcours audio A08 exécuté sur le MP3 pédagogique existant. Qualité perceptive et AudioGraph de production non établis. |
-| 07 | Vérifier les manifestes, droits et identités d'œuvres, puis extraire une caractéristique avec le moteur existant. | En cours | — | — | Catalogues, sources et mémoire existants préservés ; pas de nouvelle ingestion privée Billboard ni de découverte empirique générale annoncée. |
-| 08 | Exposer une opération existante derrière la façade Python sans transport obligatoire. | En cours | — | — | Contrats applicatifs, stockage mémoire/SQLite et opérations récupérés ; relecture de 64 événements persistés. API Python partielle ; transport HTTP non livré. |
-| 09 | Identifier les restrictions historiques devenues obsolètes et les parcours existants à préserver. | En cours | — | — | Parcours historiques et récupérés exécutés ; traces et archives conservées. J1 vérifie le contrat, ses opérations restent des placeholders ; G01–G11 non clôturés. |
+| 01 | Adapter un événement MIDI existant et vérifier ses coordonnées, son identité et ses protections. | Exemple de snapshot et de patch avec refus motivé d'une modification verrouillée. |
+| 02 | Envelopper un évaluateur existant dans une opération de lecture seule et documenter ses dépendances. | Contrat d'échange minimal et résultat localisé, versionné, avec état inconnu explicite. |
+| 03 | Réaliser plusieurs harmonisations d'une voix à partir des primitives existantes, puis les évaluer. | Candidats, preuves H30 et objections de conduite des voix, sans dépendre d'un serveur. |
+| 04 | Développer et transformer une cellule avec les opérateurs existants. | Matériau, invariants préservés et propositions de structure révisables. |
+| 05 | Construire une attribution instrumentale et un alignement texte/rythme sur des données existantes. | Plan de performance, contraintes de faisabilité et limites d'alignement. |
+| 06 | Analyser un signal PCM disponible et produire un rendu instrumental borné. | Artefact audio, paramètres, mesures et correction réévaluée ; distinguer la voix chantée. |
+| 07 | Vérifier les manifestes, droits et identités d'œuvres, puis extraire une caractéristique avec le moteur existant. | Distribution traçable, dénominateur et couverture ; indisponibilité Billboard explicite si pertinente. |
+| 08 | Exposer une opération existante derrière la façade Python sans transport obligatoire. | Appel de référence, résultat typé, erreur structurée et contrat de révision attendue. |
+| 09 | Identifier les restrictions historiques devenues obsolètes et les parcours existants à préserver. | Cartographie des écarts normatifs, intégration progressive de J1 et références des preuves historiques. |
 
 Pour les points de composition partagés, C02 coordonne l'enregistrement des opérations, C08 l'adoption atomique et l'exposition externe, et C09 l'adaptation du registre de détecteurs et de la CLI historiques. Si un contrat manque, documenter l'adaptateur provisoire, le consommateur concerné et la migration attendue ; ne pas créer un second contrat canonique. Une fois le lot intégré, l'agent renseigne son état réel et les références de preuve dans le tableau, sans modifier les statuts des autres chantiers.
 

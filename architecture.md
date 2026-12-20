@@ -2,7 +2,7 @@
 
 ## État d’implémentation après consolidation — 20 décembre 2026
 
-Cette architecture reste la cible. Le [bilan de reprise](analysis/recovery/README.md) et [AVANCEMENT.md](AVANCEMENT.md) distinguent les composants présents de cette cible : moteur `analysis/anamu_analysis/`, opérateurs et stockage récupérés sous `analysis/anamu/`, prototype alternatif sous `analysis/anamu_pipeline/`. Le pont `anamu_analysis.application_bridge` réutilise le lecteur, l’analyseur et les identités historiques. La coexistence de plusieurs types musicaux reste une dette explicite à harmoniser ; l’importabilité des packages ne prouve pas une intelligence intégralement unifiée.
+Cette architecture reste la cible. Le [bilan de reprise](analysis/recovery/README.md) et [AVANCEMENT.md](AVANCEMENT.md) distinguent les composants présents de cette cible : moteur `analysis/anamu_analysis/`, opérateurs et stockage récupérés sous `analysis/anamu/`, prototype alternatif conservé hors du package actif dans le tag `archive/consolidation-20261220`. Le pont `anamu_analysis.application_bridge` réutilise le lecteur, l’analyseur et les identités historiques. La coexistence de plusieurs types musicaux reste une dette explicite à harmoniser ; l’importabilité des packages ne prouve pas une intelligence intégralement unifiée.
 
 Aucun transport REST complet ni orchestrateur musical général n’est déclaré livré. Les opérateurs de référence C09 restent des démonstrateurs de contrat. Réutiliser les contrats, lecteurs et connaissances présents ; ne pas recréer leur implémentation à partir de cette architecture cible.
 

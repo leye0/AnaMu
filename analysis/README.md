@@ -2,7 +2,7 @@
 
 ## Base récupérée — 20 décembre 2026
 
-Le [bilan de reprise](recovery/README.md) décrit la consolidation des branches. Le moteur `anamu_analysis` conserve ses lecteurs, ses concepts et ses parcours. Les opérateurs récupérés sont dans `anamu`, le prototype alternatif est isolé dans `anamu_pipeline`. Les appels de `anamu_analysis.application_bridge` exposent les données réelles du moteur sous les contrats applicatifs récupérés.
+Le [bilan de reprise](recovery/README.md) décrit la consolidation des branches. Le moteur `anamu_analysis` conserve ses lecteurs, ses concepts et ses parcours. Les opérateurs récupérés sont dans `anamu`, le prototype alternatif est conservé dans le tag d’archive, hors du package actif. Les appels de `anamu_analysis.application_bridge` exposent les données réelles du moteur sous les contrats applicatifs récupérés.
 
 Le suivi courant est [AVANCEMENT.md](../AVANCEMENT.md), les paliers historiques sont dans [progress/HISTORIQUE.md](progress/HISTORIQUE.md). Un seul fichier de suivi est présent à la racine ; aucun redémarrage ne doit assimiler « non chiffré » à « aucun existant ».
 
