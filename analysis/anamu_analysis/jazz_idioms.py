@@ -890,9 +890,36 @@ MIDI_QUALITY_MAP = {
 MIDI_SOURCE = 'observed_midi_coattack'
 
 
-def _midi_witness_position(row, tonic_pc):
+def _midi_witness_position(row, tonic_pc, projected=False, projected_source_tick=None):
+    """Observed witness position, or an explicitly projected repeat target.
+
+    ``projected`` marks the cyclic-return endpoint: it is not a sounding
+    event at that tick.  The position keeps the source row's identity
+    (root/quality/candidate) but carries no anchor provenance of its own
+    (``note_ids=[]``, ``root_present=None``) and names the real source
+    tick it derives from, so a projected target is never read as an
+    observed coattack.
+    """
+    if projected:
+        return {'note_ids': [],
+                'anchor_tick': None,
+                'projected': True,
+                'projected_source_tick': projected_source_tick,
+                'root_present': None,
+                'bass_is_root': None,
+                'evidence_status': 'projected_repeat_target_not_observed',
+                'symbol_status': 'not_a_declared_symbol',
+                'relative_pc': relative(row, tonic_pc),
+                'root_pc': row['root_pc'],
+                'quality': row['quality'],
+                'kind': row['kind'],
+                'span_ticks': list(row['span_ticks']),
+                'candidate_quality': row.get('candidate_quality'),
+                'shell_intervals': list(row.get('shell_intervals', [])),
+                'extension_intervals': list(row.get('extension_intervals', [])),
+                'missing_core_intervals': list(row.get('missing_core_intervals', []))}
     return {'note_ids': list(row.get('note_ids', [])),
-            'anchor_tick': row['span_ticks'][0],
+            'anchor_tick': row.get('anchor_tick', row['span_ticks'][0]),
             'relative_pc': relative(row, tonic_pc),
             'root_pc': row['root_pc'],
             'quality': row['quality'],
@@ -965,6 +992,21 @@ def _retarget_witnesses(result, rows_by_tick):
         for pos in witness.get('positions', []):
             tick = pos['span_ticks'][0]
             row = rows_by_tick.get((tick, pos['root_pc'], pos.get('quality')))
+            if row is None and pos['span_ticks'][0] == pos['span_ticks'][1]:
+                # Projected cyclic endpoint: link the real source row
+                # (keyed by its own anchor tick) and mark it projected.
+                for cand in rows_by_tick.values():
+                    if cand['root_pc'] == pos['root_pc'] and cand['quality'] == pos.get('quality'):
+                        projected_row = dict(cand, span_ticks=[tick, tick])
+                        positions.append(_midi_witness_position(
+                            projected_row, tonic_pc, projected=True,
+                            projected_source_tick=cand['span_ticks'][0]))
+                        break
+                else:
+                    positions.append(_midi_witness_position(
+                        pos, tonic_pc, projected=True,
+                        projected_source_tick=None))
+                continue
             if row is None:
                 row = pos
             positions.append(_midi_witness_position(row, tonic_pc))
@@ -990,6 +1032,44 @@ def _retarget_witnesses(result, rows_by_tick):
                 new['route_witness'] = rebuild(ctx['route_witness'], tonic)
             contexts.append(new)
         out['dominant_quality_contexts'] = contexts
+    # Blues-window attestation dicts/statuses are written-route fields:
+    # convert every declared attestation to an observed conditional
+    # candidate, and the singular attested status likewise.  Routes
+    # absent stay not_attested; competing routes keep their status.
+    for key in ('ninth_bar_attestation', 'dominant_bar_attestation'):
+        if isinstance(result.get(key), dict):
+            out[key] = {route: ('conditional_observed_candidate'
+                                if value == 'attested_declared' else value)
+                        for route, value in result[key].items()}
+    for key in ('ninth_bar_route_status', 'dominant_bar_route_status'):
+        if result.get(key) == 'single_route_attested':
+            out[key] = 'single_route_conditional_candidate'
+    if result.get('ending_attestation') == 'attested_declared':
+        out['ending_attestation'] = 'conditional_observed_candidate'
+    if result.get('route_attestation_status') == 'attested_declared':
+        out['route_attestation_status'] = 'conditional_observed_candidate'
+    # Bars carry the converted rows themselves (kernel copies); rewrite
+    # each chord to its observed position and drop declared-only slots.
+    if result.get('bars'):
+        bars = []
+        for bar in result['bars']:
+            chords = []
+            for chord in bar['chords']:
+                row = rows_by_tick.get((chord['span_ticks'][0],
+                                        chord['root_pc'], chord.get('quality')))
+                if row is None:
+                    row = chord
+                chords.append(_midi_witness_position(row, tonic))
+            bars.append(dict(bar, chords=chords))
+        out['bars'] = bars
+    # Cyclic projected target: the kernel stores the raw first row.
+    # Rewrite it as an observed position of the real source row.
+    if result.get('conditional_repeat_target') is not None:
+        target = result['conditional_repeat_target']
+        row = rows_by_tick.get((target['span_ticks'][0],
+                                target['root_pc'], target.get('quality')))
+        if row is not None:
+            out['conditional_repeat_target'] = _midi_witness_position(row, tonic)
     return out
 
 
@@ -1176,6 +1256,8 @@ def midi_idiom_context(features, anchors=None):
                 'conditional_observed_candidate'
                 if result.get('route_attestation_status') == 'attested_declared'
                 else result.get('route_attestation_status', 'not_attested'))
+            if retargeted['route_attestation_status'] == 'attested_declared':
+                retargeted['route_attestation_status'] = 'conditional_observed_candidate'
             if 'positions' in retargeted:
                 retargeted['positions'] = [
                     _midi_witness_position(p, retargeted.get(
