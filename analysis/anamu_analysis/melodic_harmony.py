@@ -155,6 +155,151 @@ def _describe(reading, keys, melody, metric_grid=None, source_line=None):
                                               if r['collection_covered'] and not r['declared_extension_available']]}
 
 
+def _reading_for_candidate(reading):
+    if isinstance(reading, dict) and 'root_pc' not in reading and isinstance(reading.get('reading'), dict):
+        reading = reading['reading']
+    if not isinstance(reading, dict):
+        raise ValueError('reading must be a declared reading mapping')
+    if 'core_intervals' not in reading:
+        if not {'quality', 'fifth_interval', 'root_present', 'compatible_scales'} <= set(reading):
+            raise ValueError('reading must declare root_pc, quality, core_intervals and compatible_scales, or the shell fields needed to derive the core')
+        shell = reading.get('shell_intervals') or QUALITIES[reading['quality']][0]
+        core = sorted(set(shell) | {reading['fifth_interval']} | ({0} if reading['root_present'] else set()))
+        reading = dict(reading, core_intervals=core)
+    missing = {'root_pc', 'quality', 'core_intervals', 'compatible_scales'} - set(reading)
+    if missing:
+        raise ValueError(f'reading missing declared fields: {sorted(missing)}')
+    return reading
+
+
+def _background_keys_and_span(background):
+    span = None
+    while isinstance(background, dict) and 'keys' not in background and isinstance(background.get('background'), dict):
+        background = background['background']
+    if isinstance(background, dict):
+        if 'keys' in background:
+            keys, span = list(background['keys']), background.get('span_ticks')
+        elif 'background_keys' in background:
+            keys, span = list(background['background_keys']), background.get('span_ticks')
+        else:
+            raise ValueError('background mapping must declare keys (a stable frame) or background_keys')
+    else:
+        try:
+            keys = list(background)
+        except TypeError:
+            raise ValueError('background must be a stable frame, a relation row, or an iterable of midi keys') from None
+    if not keys or any(isinstance(k, bool) or not isinstance(k, int) for k in keys):
+        raise ValueError('background must contain at least one integer midi key')
+    return keys, span
+
+
+def _candidate_detached_note(candidate, onset_tick, release_tick, candidate_id):
+    defaulted = []
+    if isinstance(candidate, bool):
+        raise ValueError('candidate must be a note mapping or an integer midi key')
+    if isinstance(candidate, int):
+        note = {'id': candidate_id, 'midi_key': candidate,
+                'onset_tick': onset_tick, 'release_tick': release_tick}
+        if note['release_tick'] is None and note['onset_tick'] is not None:
+            note['release_tick'] = note['onset_tick']
+        defaulted = [field for field in ('id', 'onset_tick', 'release_tick') if note[field] is None or (field == 'release_tick' and release_tick is None and onset_tick is not None)]
+        return note, defaulted
+    if not isinstance(candidate, dict):
+        raise ValueError('candidate must be a note mapping or an integer midi key')
+    pitch = None
+    for name in ('midi_key', 'key', 'pitch', 'midi'):
+        if name in candidate:
+            pitch = candidate[name]
+            break
+    if pitch is None or isinstance(pitch, bool) or not isinstance(pitch, int):
+        raise ValueError('candidate note must declare an integer midi_key (or key/pitch)')
+    note = dict(candidate)
+    note['midi_key'] = pitch
+    if note.get('id') is None:
+        note['id'] = candidate_id if candidate_id is not None else note.get('note_id')
+        if note['id'] is None:
+            defaulted.append('id')
+    if note.get('onset_tick') is None:
+        note['onset_tick'] = next((note[name] for name in ('tick', 'onset') if note.get(name) is not None), onset_tick)
+        if note['onset_tick'] is None:
+            defaulted.append('onset_tick')
+    if note.get('release_tick') is None:
+        note['release_tick'] = next((note[name] for name in ('release', 'end_tick') if note.get(name) is not None), release_tick)
+        if note['release_tick'] is None:
+            note['release_tick'] = note['onset_tick']
+            defaulted.append('release_tick')
+    return note, defaulted
+
+
+def _declared_metric_grid(metric_grid):
+    if metric_grid is None:
+        return None
+    if isinstance(metric_grid, dict):
+        if 'ticks_per_quarter' not in metric_grid:
+            raise ValueError('declared metric grid mapping must declare ticks_per_quarter')
+        return (metric_grid['ticks_per_quarter'],
+                metric_grid.get('time_signature_events', metric_grid.get('signatures', [])))
+    try:
+        ticks_per_quarter, signatures = metric_grid
+    except (TypeError, ValueError):
+        raise ValueError('metric_grid must be a (ticks_per_quarter, signatures) pair or a mapping declaring them') from None
+    return (ticks_per_quarter, signatures)
+
+
+def evaluate_candidate_note(reading, background, candidate, metric_grid=None, source_line=None, *, onset_tick=None, release_tick=None, candidate_id=None):
+    """Evaluate a proposed note against one declared reading, without observing it.
+
+    The candidate is detached (copied) and described by ``_describe``
+    itself, so its role -- core member / completes a missing core
+    interval / modeled extension / outside the declared chord model --
+    its compatible scales at the note, and, for non-core intervals, the
+    separate collection-coverage vs declared-extension-availability
+    classification are exactly those the same pitch, tick and
+    background would receive if the note were observed in the source
+    line. Nothing is written back: reading, background, candidate and
+    source_line are left untouched, no line is generated and no scale
+    is elected. The result is conditional on the single declared
+    reading passed in; every concurrent reading of the same background
+    remains evaluable by calling this function again with that reading.
+
+    ``background`` may be a ``stable_background`` frame, a
+    ``melodic_harmony`` relation row, or a plain iterable of midi keys.
+    ``candidate`` may be a note mapping (``midi_key``/``key``, ``id``,
+    ``onset_tick``, ``release_tick``) or a bare midi key, with
+    ``onset_tick``/``release_tick``/``candidate_id`` supplying missing
+    event fields; synthesized fields are listed in
+    ``candidate_fields_defaulted``. A declared ``metric_grid`` -- a
+    ``(ticks_per_quarter, signatures)`` pair or a mapping with
+    ``ticks_per_quarter`` and ``time_signature_events``/``signatures``
+    -- requires a declared candidate tick; its encoded position is
+    carried in the row exactly as ``_describe`` reports it (for
+    non-core targets, as there).
+
+    Following-note context is reported only when the candidate id is
+    found in the supplied ``source_line`` -- the note that would
+    actually follow a substitution; otherwise it stays explicitly
+    unknown for the candidate instead of being asserted absent. The
+    caller declares that the background applies at the candidate tick:
+    a supplied frame span is returned for that check but not enforced.
+    """
+    reading_used = _reading_for_candidate(reading)
+    keys, span = _background_keys_and_span(background)
+    note, defaulted = _candidate_detached_note(candidate, onset_tick, release_tick, candidate_id)
+    grid = _declared_metric_grid(metric_grid)
+    if grid is not None and note['onset_tick'] is None:
+        raise ValueError('a declared metric grid requires a declared candidate onset_tick')
+    following_declared = source_line is not None and note['id'] in {n.get('id') for n in source_line}
+    row = _describe(reading_used, keys, [note], grid, source_line)['notes'][0]
+    if row['tension_classification'] is not None and not following_declared:
+        prefix = '' if row['encoded_metric_position'] is not None else 'unknown_encoded_grid_'
+        row['observed_context_status'] = prefix + 'unknown_candidate_following_note'
+    return {'candidate_note': row, 'reading': reading_used, 'background_keys': keys,
+            'background_span_ticks': span, 'observed_in_source': False,
+            'following_note_context': ('from_supplied_source_line' if following_declared
+                                       else 'not_declared_for_candidate'),
+            'candidate_fields_defaulted': defaulted, 'scale_election': None}
+
+
 def melodic_harmony(features, lines):
     notes = [n for n in features['notes'] if n['channel']!=9 and n['release_tick'] is not None
              and n['release_tick']>n['onset_tick']]
