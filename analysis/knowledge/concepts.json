@@ -5820,7 +5820,7 @@
       ],
       "limits": [
         "Modèle opérationnel partiel inspiré des U.S.H., pas application exhaustive de leurs règles, ni découpage de Bach ou d'une œuvre entière. Ancrages de trois classes au moins, sauf arrivée cadentielle fondamentale-tierce explicitement alignée; accord exact des classes et basse entre notes actives et coattaques; au plus douze arêtes, quatre noires par écart et 4096 ancrages. Bornes locales concurrentes, sans preuve de phrase ni de tonalité.",
-        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Geste plagal limité aux trois ancrages I–IV/II–I, sans exemple positif validé dans ce lot.",
+        "Dominantes en position fondamentale; triades admises uniquement avec appui de référence ou chromaticité dans une fenêtre étayée. Une fin sur dominante septième exige un appui tonique antérieur et un dernier ancrage ou écart hors horizon. Une rupture temporelle ne prouve pas une demi-cadence. Gestes plagaux candidats bornés, jamais cadence, phrase ou clôture : ancrage entouré tonique–IV/ii–tonique validé sur CM-211 (trois candidats localisés aux ticks 24960–28800, 42240–46080 et 46080–48000, parcours h29 4+3 inchangé) et ancrage isolé IV/ii–tonique (tonique au grave, cible explicite, aucune dominante vers la cible à la préparation) validé sur OLART-234 (F–C en do majeur à 11520–12000 et 21120–21600 dans meme-retour-autre-destination ; IV en première inversion vers ré majeur à 18240–20160 et 29760–31680 dans le-second-theme-revient-dabord) ; paire supprimée si l'ancre tonique appartient à une unité d'un autre centre ou se lit comme prédominante vers la dominante suivante d'un autre centre (CM-211 11520–12480, OLART-234 cadencer-sans-conclure 13920–14400).",
         "Une arrivée incomplète peut entrer dans la voie fonctionnelle seulement après concordance des preuves actives et coattaquées, dominante et tonique au grave. La quinte non observée reste absente, aucun autre degré dyadique n'est inventé."
       ],
       "detectors": [
@@ -5868,7 +5868,7 @@
       ],
       "limits": [
         "Ordre de degrés plutôt que seules quintes parfaites chromatiques. Sous-ensemble des interventions : IV pour II, arrivée détournée, dominante appliquée remplaçant le degré précédent ou s'intercalant après ce degré, juxtaposition de ii/IV et saut vers V. Aucune généralisation aux quatre types de déviation ni catalogue de formules.",
-        "Les slots candidats ne modifient ni les notes ni le degré observé. Dominantes appliquées triadiques diatoniques exclues de cette lecture prudente; le rôle local est distinct de la modulation. Interpolations positives et cas plagal non démontrés par les neuf MIDI du lot."
+        "Les slots candidats ne modifient ni les notes ni le degré observé. Dominantes appliquées triadiques diatoniques exclues de cette lecture prudente; le rôle local est distinct de la modulation. Interpolations positives non démontrées par les neuf MIDI du lot ; cas plagaux examinés sur CM-211 et OLART-234 dans le lot h32 (voir harmony.functional_unit_candidate), sans candidat plagal dans les neuf MIDI du lot fonctionnel historique."
       ],
       "detectors": [
         "jazz_voicing_context"
