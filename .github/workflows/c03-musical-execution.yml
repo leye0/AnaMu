@@ -1,0 +1,20 @@
+name: AnaMu - C03 interval musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c03-*']
+    paths: ['.github/workflows/c03-musical-execution.yml','analysis/validation/c03_native.py','analysis/anamu_analysis/vertical_consonance.py','analysis/anamu_analysis/score_counterpoint.py','analysis/anamu_analysis/detectors.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c03_native.py

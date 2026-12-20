@@ -1,0 +1,20 @@
+name: AnaMu - C11 native musical execution
+on:
+  push:
+    branches: ['agent/contrepoint-c11-cadences']
+    paths: ['.github/workflows/c11-musical-execution.yml', 'analysis/validation/c11_native.py', 'analysis/anamu_analysis/modal_cadences.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ./analysis
+      - run: python analysis/validation/c11_native.py

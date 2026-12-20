@@ -1,0 +1,18 @@
+{
+  "purpose": "Reprendre la validation audio A08.b dans un environnement équipé de FFmpeg/FFprobe ; échec environnemental documenté du run 48231770414",
+  "cases": [
+    {
+      "id": "existing-clarinet-audio",
+      "args": [
+        "audio-study",
+        "docs/courses/udem/MUS-3322X/attaque-courte-longue.mp3",
+        "--spec",
+        "analysis/validation/projections/a08-existing-clarinet-audio.json"
+      ],
+      "report_fields": [
+        "windows.short_attack_sustain.spectral_model.microtonal_tuning.summary",
+        "windows.long_attack_sustain.spectral_model.microtonal_tuning.summary"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "schema_version": 1,
+  "iteration": {
+    "id": "reprise-20261220",
+    "title": "Première verticale de cocomposition sur la base consolidée",
+    "not_product_complete": true
+  },
+  "chantiers": [
+    {
+      "number": 1,
+      "title": "Document stable et conversions MIDI",
+      "objective": "Éditer un document musical sans perdre identités, coordonnées ou provenance.",
+      "baseline": "Contrats applicatifs, lecteur historique et pont MIDI existent ; 64 événements réels relus dans SQLite.",
+      "priority": 1,
+      "tasks": [
+        {
+          "key": "c01-coordinates",
+          "title": "Stabiliser la conversion des événements et coordonnées MIDI",
+          "objective": "Stabiliser la conversion des événements et coordonnées MIDI",
+          "scope": "Étendre les adaptateurs existants pour un aller-retour borné MIDI/document. Aucun nouveau modèle musical général ; métadonnées et pertes explicites.",
+          "files": [
+            "analysis/anamu_analysis/application_bridge.py",
+            "analysis/anamu/integration/adaptateurs.py",
+            "analysis/anamu/application/model.py"
+          ],
+          "acceptance_criteria": [
+            "Les IDs source et les dates rationnelles sont conservés sur le passage existant.",
+            "Une durée, une voix ou une graphie absente reste inconnue ; toute perte est signalée.",
+            "Le retour MIDI préserve les événements représentables et refuse les transformations temporelles non prises en charge."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": []
+        },
+        {
+          "key": "c01-snapshots",
+          "title": "Garantir la stabilité des révisions utilisées par les opérations",
+          "objective": "Garantir la stabilité des révisions utilisées par les opérations",
+          "scope": "Réutiliser Revision, Patch et SQLite ; traiter les mutations imbriquées et l’isolation des snapshots, sans réécrire le stockage.",
+          "files": [
+            "analysis/anamu/application/model.py",
+            "analysis/anamu/application/store.py"
+          ],
+          "acceptance_criteria": [
+            "Une opération ne modifie pas la révision source ni une révision déjà persistée.",
+            "La sérialisation des commandes et patchs conserve les données et les types autorisés.",
+            "Une nouvelle révision reste distincte et traçable."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c01-coordinates"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Opérations musicales et révision de propositions",
+      "objective": "Remplacer les opérations factices par des évaluateurs existants et réviser un résultat lorsque ses données changent.",
+      "baseline": "Catalogue de connaissances historique et deux ports d’opérations récupérés ; leur unification reste à faire.",
+      "priority": 4,
+      "tasks": [
+        {
+          "key": "c02-evaluator",
+          "title": "Exposer un évaluateur musical existant sous un port d’opération unique",
+          "objective": "Exposer un évaluateur musical existant sous un port d’opération unique",
+          "scope": "Choisir le port consommé par la façade ; adapter un évaluateur existant avec provenance et limites. Ne pas construire un graphe universel ni créer une nouvelle théorie.",
+          "files": [
+            "analysis/anamu/integration/ports.py",
+            "analysis/anamu/application/operations.py",
+            "analysis/anamu_analysis/harmonic_intent.py"
+          ],
+          "acceptance_criteria": [
+            "L’opération appelle réellement l’évaluateur musical existant.",
+            "Entrées manquantes, observations et interprétations sont distinguées.",
+            "Le catalogue de production ne propose aucune opération placeholder par défaut."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c03-cadence-contract"
+          ]
+        },
+        {
+          "key": "c02-revisit",
+          "title": "Réévaluer une proposition après changement d’intention",
+          "objective": "Réévaluer une proposition après changement d’intention",
+          "scope": "Invalider et recalculer seulement le résultat dépendant d’une intention modifiée, sur la verticale du lot.",
+          "files": [
+            "analysis/anamu/integration/parcours.py",
+            "analysis/anamu/application/model.py"
+          ],
+          "acceptance_criteria": [
+            "La provenance relie proposition, intention, révision et opération.",
+            "Une intention modifiée produit une réévaluation ou une donnée manquante explicite.",
+            "Une proposition devenue obsolète ne peut pas être adoptée silencieusement."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c02-evaluator",
+            "c08-adoption"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Cadences et mélodie verrouillée",
+      "objective": "Produire et comparer des réalisations harmoniques respectant une voix imposée.",
+      "baseline": "Sonorités, harmonie, cadences, guides H13 et leurs ponts sont présents ; les représentations restent distinctes.",
+      "priority": 2,
+      "tasks": [
+        {
+          "key": "c03-cadence-contract",
+          "title": "Relier les réalisations de cadence au document existant",
+          "objective": "Relier les réalisations de cadence au document existant",
+          "scope": "Adapter les propositions de cadence existantes aux événements et coordonnées communs ; conserver les conventions des types distincts.",
+          "files": [
+            "analysis/anamu/harmony/harmonize.py",
+            "analysis/anamu/domains/harmony/planning.py",
+            "analysis/anamu_analysis/application_bridge.py"
+          ],
+          "acceptance_criteria": [
+            "Une réalisation utilise les opérateurs récupérés plutôt qu’une seconde règle de cadence.",
+            "Les événements produits possèdent des temps, identités et provenance explicites.",
+            "Les hypothèses de tonalité, graphie et fonction restent déclarées."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c01-coordinates"
+          ]
+        },
+        {
+          "key": "c03-locked-line",
+          "title": "Proposer une harmonisation avec soprano verrouillé",
+          "objective": "Proposer une harmonisation avec soprano verrouillé",
+          "scope": "Utiliser harmonize_soprano et les contrôles de voix existants ; produire des propositions isolées, pas une mutation de la révision.",
+          "files": [
+            "analysis/anamu/harmony/harmonize.py",
+            "analysis/anamu/harmony/voices.py",
+            "analysis/anamu/application/model.py"
+          ],
+          "acceptance_criteria": [
+            "La mélodie verrouillée conserve ses hauteurs, dates et identités.",
+            "Les propositions exposent les contraintes satisfaites et les conflits éventuels.",
+            "Une impossibilité ou une recherche épuisée ne devient pas une réussite inventée."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c03-cadence-contract",
+            "c01-snapshots"
+          ]
+        },
+        {
+          "key": "c03-compare",
+          "title": "Comparer les variantes avec les évaluateurs communs",
+          "objective": "Comparer les variantes avec les évaluateurs communs",
+          "scope": "Comparer les réalisations produites et expliquer leurs différences sur le même passage et la même intention.",
+          "files": [
+            "analysis/anamu/harmony/voices.py",
+            "analysis/anamu_analysis/harmonic_intent.py",
+            "analysis/anamu/integration/ports.py"
+          ],
+          "acceptance_criteria": [
+            "Les variantes sont évaluées par les mécanismes communs déjà exposés.",
+            "Le rapport distingue résultat musical, convention et préférence.",
+            "Les contre-cas et limites observés sont conservés."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c03-locked-line",
+            "c02-evaluator"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Transformation motivique bornée",
+      "objective": "Développer un matériau existant en conservant ses invariants et ses liens à la source.",
+      "baseline": "Motifs, transformations, rythmes et formes sont déjà implémentés dans le moteur historique.",
+      "priority": 5,
+      "tasks": [
+        {
+          "key": "c04-transform",
+          "title": "Appliquer une transformation motivique existante au document",
+          "objective": "Appliquer une transformation motivique existante au document",
+          "scope": "Utiliser les relations et transformations existantes sur une cellule explicitement sélectionnée. Aucun nouvel inventaire des motifs.",
+          "files": [
+            "analysis/anamu_analysis/motif_development.py",
+            "analysis/anamu_analysis/motif_rewrites.py",
+            "analysis/anamu/application/model.py"
+          ],
+          "acceptance_criteria": [
+            "La transformation conserve les invariants déclarés.",
+            "Les événements dérivés restent reliés aux événements sources.",
+            "Le résultat est une proposition explicite et laisse le matériau verrouillé intact."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c01-coordinates"
+          ]
+        },
+        {
+          "key": "c04-boundaries",
+          "title": "Respecter des frontières déclarées dans un développement motivique",
+          "objective": "Respecter des frontières déclarées dans un développement motivique",
+          "scope": "Borner le développement par un plan local et confronter le résultat aux observations de forme existantes ; ne pas déduire une forme certaine des seuls motifs.",
+          "files": [
+            "analysis/anamu_analysis/formal_relations.py",
+            "analysis/anamu_analysis/motif_development.py"
+          ],
+          "acceptance_criteria": [
+            "Les limites de la zone sélectionnée sont respectées.",
+            "Une contradiction avec le plan produit une objection contextualisée.",
+            "Les frontières déclarées et les hypothèses analytiques restent distinctes."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c04-transform"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Répartition instrumentale explicite",
+      "objective": "Répartir un matériau entre parties déclarées en signalant les contraintes et les inconnus.",
+      "baseline": "Mécanismes historiques de transposition, texture et instrumentation disponibles ; prosodie et chant ne sont pas livrés.",
+      "priority": 8,
+      "tasks": [
+        {
+          "key": "c05-ranges",
+          "title": "Confronter une partie aux contraintes instrumentales documentées",
+          "objective": "Confronter une partie aux contraintes instrumentales documentées",
+          "scope": "Réutiliser transpositions et sources instrumentales existantes sur une partie déclarée ; ne pas inférer un instrument réel du seul programme MIDI.",
+          "files": [
+            "analysis/anamu_analysis/instrument_transposition.py",
+            "analysis/anamu_analysis/orchestral_material.py"
+          ],
+          "acceptance_criteria": [
+            "La transposition conserve hauteur de concert et graphie déclarée.",
+            "Les dépassements de registre documentés sont signalés.",
+            "La jouabilité inconnue reste inconnue ; aucune certification perceptive ou instrumentale inventée."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c01-coordinates"
+          ]
+        },
+        {
+          "key": "c05-allocation",
+          "title": "Répartir les rôles en conservant la mélodie verrouillée",
+          "objective": "Répartir les rôles en conservant la mélodie verrouillée",
+          "scope": "Redistribuer une réalisation bornée entre parties explicites en réutilisant rôles et contraintes existants.",
+          "files": [
+            "analysis/anamu_analysis/orchestral_material.py",
+            "analysis/anamu/application/model.py"
+          ],
+          "acceptance_criteria": [
+            "La mélodie et les éléments verrouillés sont inchangés.",
+            "Les rôles et choix de parties sont explicites et révisables.",
+            "Les conflits et limites instrumentales apparaissent dans le résultat."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c05-ranges",
+            "c03-locked-line"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Rendu et retour analytique",
+      "objective": "Relier un rendu sonore borné au document et examiner ses mesures.",
+      "baseline": "Analyse audio opérationnelle ; le prototype de rendu validé est conservé dans le tag archive/consolidation-20261220.",
+      "priority": 6,
+      "tasks": [
+        {
+          "key": "c06-render",
+          "title": "Extraire le rendu utile du prototype vers le document courant",
+          "objective": "Extraire le rendu utile du prototype vers le document courant",
+          "scope": "Récupérer uniquement synthèse, enveloppe, mixage et rendu depuis le tag d’archive. Adapter le document courant ; ne pas réinstaller les anciens modèles Score, la génération Markov ou le pipeline MIR.",
+          "files": [
+            "analysis/anamu_analysis/realization/",
+            "analysis/anamu/application/model.py"
+          ],
+          "acceptance_criteria": [
+            "Le rendu utilise les événements et temps déclarés du document.",
+            "Aucun ancien modèle musical parallèle n’est réintroduit.",
+            "Le fichier audio est produit avec paramètres, provenance et limites explicites ; une horloge non prise en charge est signalée."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c01-coordinates"
+          ]
+        },
+        {
+          "key": "c06-feedback",
+          "title": "Analyser le rendu et comparer une variante explicite",
+          "objective": "Analyser le rendu et comparer une variante explicite",
+          "scope": "Réutiliser analyze_audio sur le rendu et une modification contrôlée des paramètres ; distinguer mesures et jugement d’écoute.",
+          "files": [
+            "analysis/anamu_analysis/audio_relations.py",
+            "analysis/anamu_analysis/realization/"
+          ],
+          "acceptance_criteria": [
+            "Les mesures sont reliées au rendu et à ses paramètres.",
+            "La comparaison présente les différences effectivement mesurées.",
+            "Aucune qualité perceptive ou fidélité instrumentale générale n’est déduite des seules mesures."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c06-render"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Mémoire sur corpus autorisé",
+      "objective": "Relier des observations de corpus existantes à une solution musicale réutilisable.",
+      "baseline": "Corpus d’opéra et manifestes disponibles ; disponibilité du paquet privé Billboard à distinguer du catalogue.",
+      "priority": 7,
+      "tasks": [
+        {
+          "key": "c07-observations",
+          "title": "Extraire des observations contextualisées depuis le corpus déjà disponible",
+          "objective": "Extraire des observations contextualisées depuis le corpus déjà disponible",
+          "scope": "Réutiliser les manifestes et lecteurs existants sur des œuvres autorisées. Pas de nouvelle collecte ni de nouvel audit exhaustif des fichiers.",
+          "files": [
+            "analysis/anamu_analysis/memory_relations.py",
+            "analysis/anamu_analysis/relational_memory.py"
+          ],
+          "acceptance_criteria": [
+            "Chaque observation conserve œuvre, passage, méthode et provenance.",
+            "Les variantes d’une même œuvre ne sont pas comptées comme œuvres indépendantes.",
+            "L’absence éventuelle des fichiers privés Billboard est signalée sans bloquer le corpus disponible."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": []
+        },
+        {
+          "key": "c07-reuse",
+          "title": "Retrouver puis réinstancier une solution abstraite",
+          "objective": "Retrouver puis réinstancier une solution abstraite",
+          "scope": "Utiliser la mémoire existante et une transformation de matériau pour réemployer une relation contextualisée, avec provenance.",
+          "files": [
+            "analysis/anamu_analysis/relational_memory.py",
+            "analysis/anamu_analysis/motif_development.py"
+          ],
+          "acceptance_criteria": [
+            "La solution mémorisée distingue structure et notes de l’œuvre source.",
+            "La nouvelle réalisation est évaluée dans son contexte déclaré.",
+            "Provenance, limites et proximité avec la source sont exposées."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c07-observations",
+            "c04-transform"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Façade et adoption atomique",
+      "objective": "Donner accès aux opérations réelles et adopter leurs propositions sans violer les révisions ni les locks.",
+      "baseline": "Modèles, SQLite et parcours contractuel existent ; transport HTTP absent, opérations de démonstration non productives.",
+      "priority": 3,
+      "tasks": [
+        {
+          "key": "c08-facade",
+          "title": "Exposer la façade Python sur les opérations réelles",
+          "objective": "Exposer la façade Python sur les opérations réelles",
+          "scope": "Réutiliser modèle, stockage et port retenu ; rendre l’opération réelle accessible à un client Python sans connaissance des modules internes.",
+          "files": [
+            "analysis/anamu/application/",
+            "analysis/anamu/integration/ports.py",
+            "analysis/anamu_analysis/application_bridge.py"
+          ],
+          "acceptance_criteria": [
+            "Le client Python peut importer et appeler une opération réelle.",
+            "Les schémas, limites, erreurs et références d’opération sont explicites.",
+            "Les démonstrateurs ne sont pas inscrits comme capacités de production."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c01-snapshots",
+            "c02-evaluator"
+          ]
+        },
+        {
+          "key": "c08-adoption",
+          "title": "Adopter atomiquement une proposition avec contrôle de révision et de locks",
+          "objective": "Adopter atomiquement une proposition avec contrôle de révision et de locks",
+          "scope": "Brancher la proposition musicale réelle sur le mécanisme d’adoption existant, avec concurrence optimiste et idempotence.",
+          "files": [
+            "analysis/anamu/integration/parcours.py",
+            "analysis/anamu/application/store.py"
+          ],
+          "acceptance_criteria": [
+            "Une proposition valide crée une nouvelle révision et conserve la source.",
+            "Révision obsolète et lock violé produisent des conflits explicites.",
+            "La répétition idempotente ne crée pas de seconde adoption."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c08-facade",
+            "c03-locked-line"
+          ]
+        },
+        {
+          "key": "c08-http",
+          "title": "Fournir un transport HTTP minimal de la façade validée",
+          "objective": "Fournir un transport HTTP minimal de la façade validée",
+          "scope": "Transport local borné pour découverte et exécution des opérations du lot ; ne pas annoncer une API complète de tout AnaMu.",
+          "files": [
+            "analysis/anamu/application/",
+            "analysis/pyproject.toml"
+          ],
+          "acceptance_criteria": [
+            "Un client externe peut appeler le parcours documenté.",
+            "Les erreurs, limites de requête et conflits restent explicites.",
+            "Le transport ne duplique pas les règles musicales et n’exige ni UI ni LLM."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c08-adoption"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Verticale de cocomposition réelle",
+      "objective": "Assembler les composants du lot pour une modification musicale révisable, sans placeholders.",
+      "baseline": "19 parcours historiques rejoués et ponts récupérés ; le démonstrateur J1 n’est pas une verticale musicale complète.",
+      "priority": 9,
+      "tasks": [
+        {
+          "key": "c09-musical-vertical",
+          "title": "Exécuter import, lock, proposition, évaluation et adoption sur un passage",
+          "objective": "Exécuter import, lock, proposition, évaluation et adoption sur un passage",
+          "scope": "Assembler les opérations réelles livrées, depuis un client Python indépendant. Ne pas accepter le scénario de référence placeholder comme preuve.",
+          "files": [
+            "analysis/validation/",
+            "analysis/examples/",
+            "analysis/anamu_analysis/application_bridge.py"
+          ],
+          "acceptance_criteria": [
+            "Un passage réel est importé avec provenance et identités.",
+            "La mélodie verrouillée est préservée pendant proposition et adoption.",
+            "Une modification d’intention ou une révision obsolète donne une réévaluation ou un conflit explicite."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c08-adoption",
+            "c03-compare"
+          ]
+        },
+        {
+          "key": "c09-rendered-vertical",
+          "title": "Relier transformation, répartition, rendu et retour analytique",
+          "objective": "Relier transformation, répartition, rendu et retour analytique",
+          "scope": "Étendre le parcours borné aux composants du lot, avec sorties musicales et limites examinées. Pas de clôture de l’intégralité du projet.",
+          "files": [
+            "analysis/validation/",
+            "analysis/examples/"
+          ],
+          "acceptance_criteria": [
+            "Les étapes utilisent les composants communs et les mêmes références de révision.",
+            "MIDI et audio produits correspondent au parcours et sont réanalysés.",
+            "Le bilan distingue le lot livré des domaines et objectifs encore hors de ce lot."
+          ],
+          "validation": [
+            "Valider par un parcours musical ou contractuel autorisé dans AGENTS.md, puis relire les résultats et les limites ; ne pas créer ni exécuter de suite de tests interdite."
+          ],
+          "depends_on": [
+            "c09-musical-vertical",
+            "c06-feedback",
+            "c04-boundaries",
+            "c05-allocation"
+          ]
+        }
+      ]
+    }
+  ]
+}

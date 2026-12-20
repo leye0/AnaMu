@@ -1,0 +1,20 @@
+name: AnaMu - R13 musical execution
+on:
+  push:
+    branches: ['agent/rythme-r13']
+    paths: ['.github/workflows/r13-musical-execution.yml', 'analysis/validation/r13_native.py', 'analysis/anamu_analysis/pulse_relations.py', 'analysis/anamu_analysis/pulse_observations.py']
+permissions:
+  contents: read
+jobs:
+  musical-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './analysis[audio]'
+      - run: python analysis/validation/r13_native.py
