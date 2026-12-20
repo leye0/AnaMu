@@ -45,6 +45,25 @@ déclarées, hauteurs écrites dérivées, confrontation par partie, conflits,
 limites) et dans l'objet retourné. Réviser une répartition consiste à
 rappeler la fonction sur le même document de base avec d'autres parties
 déclarées (`PartAssignment.from_dict`/`to_dict` pour les transporter).
+
+Extension chantier 19 (`confront_four_voice_registers`) : la même
+confrontation est offerte pour une répartition déjà enregistrée
+(`anamu.sonority.four_voice.FourVoiceLayout` — rôles, omissions,
+doublures, touches excédentes) sans passer par un `MusicalDocument`. Un
+mapping **déclaré** rôle -> partie documentée (`DeclaredInstrumentPart` :
+`instrument_key` et relation de transposition fournies par l'appelant)
+donne, pour chaque rôle couvert, le statut du registre écrit documenté,
+la hauteur de concert projetée par la relation déclarée et la provenance
+du registre (`register_source`). Un rôle sans partie déclarée ou une clé
+non documentée reste en statut `unknown` explicite. Par défaut la touche
+enregistrée est lue comme **hauteur écrite** (voicing lu tel quel) ;
+`recorded_pitch_kind="concert"` déclare au contraire une touche sonnante
+et récupère l'écrit (`recover_written_pitch`, même convention que
+`instrumental_distribution`). Le layout ne porte aucune graphie : le
+diatonique reste inconnu, le contrôle diatonique est sauté par note, et
+la jouabilité reste `unknown` dans tous les cas. Les bornes SATB de
+`four_voice` (`in_declared_range`) restent un bloc distinct des bornes
+instrumentales documentées, jamais fusionnées.
 """
 
 from __future__ import annotations
@@ -246,6 +265,303 @@ class InstrumentalDistributionOutcome:
             "limits": list(self.limits),
             "unassigned_event_ids": list(self.unassigned_event_ids),
             "not_pitched_event_ids": list(self.not_pitched_event_ids),
+            "playability": "unknown",
+        }
+
+
+@dataclass(frozen=True)
+class DeclaredInstrumentPart:
+    """Partie documentée déclarée pour un rôle d'un layout enregistré.
+
+    `instrument_key` est la clé documentaire déclarée par l'appelant (table
+    Brooks, voir `documented_register`) ; elle n'est jamais déduite d'un
+    programme MIDI, d'un nom de piste ou d'une clef. Une clé absente de la
+    table est conservée et confrontée en statut `unknown`.
+
+    La relation de transposition est **déclarée** : chromatique et
+    diatonique (déplacements écrit -> concert, convention de
+    `instrument_transposition.transposition`) ; `(0, 0)` = partie en Do
+    déclarée ; `diatonic=None` = déplacement diatonique non déclaré, donc
+    hauteur de concert exacte en touches mais graphie inconnue.
+    """
+
+    instrument_key: str
+    transposition_chromatic: int = 0
+    transposition_diatonic: int | None = 0
+    label: str = ""
+    rationale: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.instrument_key, str) or not self.instrument_key.strip():
+            raise InstrumentationContractError(
+                "instrument_key vide : la clé documentaire est déclarée par l'appelant"
+            )
+        object.__setattr__(self, "instrument_key", self.instrument_key.strip())
+        if not _is_int(self.transposition_chromatic):
+            raise InstrumentationContractError(
+                f"transposition chromatique non entière {self.transposition_chromatic!r}"
+            )
+        if self.transposition_diatonic is not None and not _is_int(self.transposition_diatonic):
+            raise InstrumentationContractError(
+                f"transposition diatonique non entière {self.transposition_diatonic!r}"
+            )
+        object.__setattr__(self, "label", str(self.label))
+        object.__setattr__(self, "rationale", str(self.rationale))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "instrument_key": self.instrument_key,
+            "transposition_chromatic": self.transposition_chromatic,
+            "transposition_diatonic": self.transposition_diatonic,
+            "label": self.label,
+            "rationale": self.rationale,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> DeclaredInstrumentPart:
+        if not isinstance(data, Mapping):
+            raise InstrumentationContractError(f"partie documentée déclarée illisible : {data!r}")
+        relation = data.get("transposition")
+        if not isinstance(relation, Mapping):
+            relation = {}
+        chromatic = data.get(
+            "transposition_chromatic", data.get("chromatic", relation.get("chromatic", 0))
+        )
+        if "transposition_diatonic" in data:
+            diatonic = data.get("transposition_diatonic")
+        elif "diatonic" in data:
+            diatonic = data.get("diatonic")
+        else:
+            diatonic = relation.get("diatonic", 0)
+        return cls(
+            instrument_key=str(data.get("instrument_key", "")),
+            transposition_chromatic=chromatic,  # type: ignore[arg-type]
+            transposition_diatonic=diatonic,  # type: ignore[arg-type]
+            label=str(data.get("label") or ""),
+            rationale=str(data.get("rationale") or ""),
+        )
+
+
+def _normalize_layout_role(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise InstrumentationContractError(f"rôle de layout illisible : {value!r}")
+    role = value.strip().lower()
+    return "basse" if role == "bass" else role
+
+
+def _coerce_declared_part(role: str, value: Any) -> DeclaredInstrumentPart:
+    if isinstance(value, DeclaredInstrumentPart):
+        return value
+    if isinstance(value, PartAssignment):
+        if value.event_ids:
+            raise InstrumentationContractError(
+                f"rôle {role!r} : un PartAssignment avec event_ids ne décrit pas un rôle "
+                "de layout ; déclarer instrument_key et transposition pour ce rôle"
+            )
+        if value.voices and tuple(_normalize_layout_role(v) for v in value.voices) != (role,):
+            raise InstrumentationContractError(
+                f"rôle {role!r} : les voices du PartAssignment fourni "
+                f"({list(value.voices)!r}) contredisent le mapping rôle -> partie"
+            )
+        return DeclaredInstrumentPart(
+            instrument_key=value.instrument_key,
+            transposition_chromatic=value.transposition_chromatic,
+            transposition_diatonic=value.transposition_diatonic,
+            label=value.label,
+            rationale=value.rationale,
+        )
+    if isinstance(value, Mapping):
+        return DeclaredInstrumentPart.from_dict(value)
+    raise InstrumentationContractError(
+        f"rôle {role!r} : partie déclarée illisible {value!r} "
+        "(DeclaredInstrumentPart, mapping ou PartAssignment attendu)"
+    )
+
+
+def _plain_entry(value: Any) -> Any:
+    to_dict = getattr(value, "to_dict", None)
+    if callable(to_dict):
+        return _thaw_json(to_dict())
+    return _thaw_json(value)
+
+
+@dataclass(frozen=True)
+class RoleRegisterConfrontation:
+    """Un rôle enregistré confronté (ou non) à une partie documentée déclarée."""
+
+    role: str
+    recorded_key: int
+    recorded_pitch_kind: str
+    member: str = "inconnu"
+    pitch_class: int | None = None
+    interval: int | None = None
+    four_voice_declared_range: tuple[int, int] | None = None
+    in_declared_range: bool | None = None
+    declared_part: DeclaredInstrumentPart | None = None
+    transposition_relation: Mapping[str, Any] | None = None
+    written_pitch: Mapping[str, Any] | None = None
+    concert_pitch: Mapping[str, Any] | None = None
+    written_label: str | None = None
+    concert_label: str | None = None
+    concert_spelling_status: str = "unknown"
+    register_status: str = "unknown"
+    register_detail: str | None = None
+    documented_register: Mapping[str, Any] | None = None
+    register_source: Mapping[str, Any] | None = None
+
+    @property
+    def instrument_key_declared(self) -> str | None:
+        return None if self.declared_part is None else self.declared_part.instrument_key
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "role": self.role,
+            "recorded_key": self.recorded_key,
+            "recorded_pitch_kind": self.recorded_pitch_kind,
+            "member": self.member,
+            "pitch_class": self.pitch_class,
+            "interval": self.interval,
+            "four_voice_declared_range": (
+                list(self.four_voice_declared_range) if self.four_voice_declared_range is not None else None
+            ),
+            "in_declared_range": self.in_declared_range,
+            "declared_part": None if self.declared_part is None else self.declared_part.to_dict(),
+            "instrument_key_declared": self.instrument_key_declared,
+            "transposition_relation": (
+                None if self.transposition_relation is None else copy.deepcopy(dict(self.transposition_relation))
+            ),
+            "written_pitch": None if self.written_pitch is None else _thaw_json(self.written_pitch),
+            "written_key": None if self.written_pitch is None else self.written_pitch.get("key"),
+            "concert_pitch": None if self.concert_pitch is None else _thaw_json(self.concert_pitch),
+            "concert_key": None if self.concert_pitch is None else self.concert_pitch.get("key"),
+            "written_label": self.written_label,
+            "concert_label": self.concert_label,
+            "concert_spelling_status": self.concert_spelling_status,
+            "register_status": self.register_status,
+            "register_detail": self.register_detail,
+            "documented_register": (
+                None if self.documented_register is None else _thaw_json(self.documented_register)
+            ),
+            "register_source": None if self.register_source is None else _thaw_json(self.register_source),
+            "playability": "unknown",
+        }
+
+
+@dataclass(frozen=True)
+class FourVoiceRegisterConfrontation:
+    """Rôles d'un layout enregistré confrontés aux registres documentés déclarés."""
+
+    roles: tuple[RoleRegisterConfrontation, ...] = ()
+    declared_parts: Mapping[str, DeclaredInstrumentPart] = field(default_factory=dict)
+    recorded_pitch_kind: str = "written"
+    layout_state: str | None = None
+    layout_keys: tuple[int, ...] = ()
+    missing_roles: tuple[str, ...] = ()
+    extra_keys: tuple[Any, ...] = ()
+    doublings: tuple[Any, ...] = ()
+    has_crossing: bool | None = None
+    crossing_pairs: tuple[Any, ...] = ()
+    conflicts: tuple[dict[str, Any], ...] = ()
+    limits: tuple[str, ...] = ()
+
+    @property
+    def status(self) -> str:
+        return "confronted" if not self.conflicts else "confronted_with_conflicts"
+
+    @property
+    def ok(self) -> bool:
+        return not self.conflicts
+
+    @property
+    def summary(self) -> dict[str, Any]:
+        exceeding = [
+            role.role
+            for role in self.roles
+            if role.register_status
+            in (
+                "below_documented_written_register",
+                "above_documented_written_register",
+                "below_documented_written_register_diatonic",
+                "above_documented_written_register_diatonic",
+            )
+        ]
+        return {
+            "playability": "unknown",
+            "recorded_pitch_kind": self.recorded_pitch_kind,
+            "layout_state": self.layout_state,
+            "role_count": len(self.roles),
+            "declared_role_count": sum(1 for role in self.roles if role.declared_part is not None),
+            "undeclared_role_count": sum(1 for role in self.roles if role.declared_part is None),
+            "inside_documented_written_register": sum(
+                1 for role in self.roles if role.register_status == "inside_documented_written_register"
+            ),
+            "exceeding_documented_register": len(exceeding),
+            "exceeding_roles": exceeding,
+            "unknown_register_status": sum(
+                1 for role in self.roles if role.register_status == "unknown"
+            ),
+            "unknown_register_roles": [
+                role.role for role in self.roles if role.register_status == "unknown"
+            ],
+            "unknown_concert_spelling": sum(
+                1 for role in self.roles if role.concert_spelling_status == "unknown"
+            ),
+            "concert_not_midi_representable": sum(
+                1
+                for role in self.roles
+                if role.concert_pitch is not None and not 0 <= int(role.concert_pitch.get("key", -1)) <= 127
+            ),
+            "documented_bounds_by_role": {
+                role.role: (
+                    None if role.documented_register is None else _thaw_json(role.documented_register)
+                )
+                for role in self.roles
+            },
+            "four_voice_declared_ranges_by_role": {
+                role.role: (
+                    list(role.four_voice_declared_range)
+                    if role.four_voice_declared_range is not None
+                    else None
+                )
+                for role in self.roles
+            },
+            "in_four_voice_declared_range_count": sum(
+                1 for role in self.roles if role.in_declared_range is True
+            ),
+            "out_of_four_voice_declared_range_roles": [
+                role.role for role in self.roles if role.in_declared_range is False
+            ],
+            "declared_part_without_voice_roles": [
+                conflict.get("role")
+                for conflict in self.conflicts
+                if conflict.get("kind") == "declared_part_without_voice"
+            ],
+            "missing_roles": list(self.missing_roles),
+            "extra_keys": [_plain_entry(entry) for entry in self.extra_keys],
+            "extra_key_count": len(self.extra_keys),
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "ok": self.ok,
+            "recorded_pitch_kind": self.recorded_pitch_kind,
+            "layout": {
+                "state": self.layout_state,
+                "keys": list(self.layout_keys),
+                "missing_roles": list(self.missing_roles),
+                "extra_keys": [_plain_entry(entry) for entry in self.extra_keys],
+                "doublings": [_plain_entry(entry) for entry in self.doublings],
+                "has_crossing": self.has_crossing,
+                "crossing_pairs": [_plain_entry(entry) for entry in self.crossing_pairs],
+            },
+            "roles": [role.to_dict() for role in self.roles],
+            "declared_parts": {
+                role: part.to_dict() for role, part in self.declared_parts.items()
+            },
+            "conflicts": copy.deepcopy(list(self.conflicts)),
+            "limits": list(self.limits),
+            "summary": self.summary,
             "playability": "unknown",
         }
 
@@ -612,11 +928,323 @@ def instrumental_distribution(
     )
 
 
+def _layout_voice_value(voice: Any, field_name: str) -> Any:
+    if isinstance(voice, Mapping):
+        return voice.get(field_name)
+    return getattr(voice, field_name, None)
+
+
+def _normalize_layout(layout: Any) -> dict[str, Any]:
+    """Normalise un `FourVoiceLayout` (objet ou mapping `to_dict`) sans rien inventer."""
+    if isinstance(layout, Mapping):
+        raw_voices = layout.get("voices")
+        state = layout.get("state")
+        keys = layout.get("keys") or ()
+        missing_roles = layout.get("missing_roles") or ()
+        extra_keys = layout.get("extra_keys") or ()
+        doublings = layout.get("doublings") or ()
+        has_crossing = layout.get("has_crossing")
+        crossing_pairs = layout.get("crossing_pairs") or ()
+    else:
+        raw_voices = getattr(layout, "voices", None)
+        state = getattr(layout, "state", None)
+        keys = getattr(layout, "keys", ()) or ()
+        missing_roles = getattr(layout, "missing_roles", ()) or ()
+        extra_keys = getattr(layout, "extra_keys", ()) or ()
+        doublings = getattr(layout, "doublings", ()) or ()
+        has_crossing = getattr(layout, "has_crossing", None)
+        crossing_pairs = getattr(layout, "crossing_pairs", ()) or ()
+    if not isinstance(raw_voices, (list, tuple)) or not raw_voices:
+        raise InstrumentationContractError(
+            "répartition enregistrée sans voix : FourVoiceLayout ou mapping avec voices attendu"
+        )
+    voices: list[dict[str, Any]] = []
+    seen_roles: set[str] = set()
+    for raw in raw_voices:
+        role = _normalize_layout_role(_layout_voice_value(raw, "role"))
+        if role in seen_roles:
+            raise InstrumentationContractError(f"rôle {role!r} présent deux fois dans le layout")
+        seen_roles.add(role)
+        key = _layout_voice_value(raw, "key")
+        if not _is_int(key) or not 0 <= int(key) <= 127:
+            raise InstrumentationContractError(f"rôle {role!r} : touche enregistrée illisible {key!r}")
+        key = int(key)
+        declared_range = _layout_voice_value(raw, "declared_range")
+        normalized_range: tuple[int, int] | None = None
+        if declared_range is not None:
+            if (
+                not isinstance(declared_range, (list, tuple))
+                or len(declared_range) != 2
+                or not all(_is_int(bound) for bound in declared_range)
+            ):
+                raise InstrumentationContractError(
+                    f"rôle {role!r} : borne déclarée four_voice illisible {declared_range!r}"
+                )
+            normalized_range = (int(declared_range[0]), int(declared_range[1]))
+        in_declared_range = _layout_voice_value(raw, "in_declared_range")
+        if in_declared_range is None and normalized_range is not None:
+            in_declared_range = normalized_range[0] <= key <= normalized_range[1]
+        elif in_declared_range is not None and not isinstance(in_declared_range, bool):
+            raise InstrumentationContractError(
+                f"rôle {role!r} : in_declared_range illisible {in_declared_range!r}"
+            )
+        member = _layout_voice_value(raw, "member")
+        pitch_class = _layout_voice_value(raw, "pitch_class")
+        interval = _layout_voice_value(raw, "interval")
+        voices.append(
+            {
+                "role": role,
+                "key": key,
+                "member": member if isinstance(member, str) and member.strip() else "inconnu",
+                "pitch_class": int(pitch_class) if _is_int(pitch_class) else key % 12,
+                "interval": int(interval) if _is_int(interval) else None,
+                "declared_range": normalized_range,
+                "in_declared_range": in_declared_range,
+            }
+        )
+    normalized_keys: list[int] = []
+    for key in keys if isinstance(keys, (list, tuple)) else ():
+        if not _is_int(key):
+            raise InstrumentationContractError(f"touche de layout illisible : {key!r}")
+        normalized_keys.append(int(key))
+    return {
+        "voices": voices,
+        "state": str(state) if isinstance(state, str) and state.strip() else None,
+        "keys": tuple(normalized_keys) or tuple(voice["key"] for voice in voices),
+        "missing_roles": tuple(
+            _normalize_layout_role(role) for role in missing_roles if isinstance(role, str) and role.strip()
+        )
+        if isinstance(missing_roles, (list, tuple))
+        else (),
+        "extra_keys": tuple(extra_keys) if isinstance(extra_keys, (list, tuple)) else (),
+        "doublings": tuple(doublings) if isinstance(doublings, (list, tuple)) else (),
+        "has_crossing": has_crossing if isinstance(has_crossing, bool) else None,
+        "crossing_pairs": tuple(crossing_pairs) if isinstance(crossing_pairs, (list, tuple)) else (),
+    }
+
+
+def confront_four_voice_registers(
+    layout: Any,
+    role_parts: Mapping[str, Any] | None = None,
+    *,
+    recorded_pitch_kind: str = "written",
+) -> FourVoiceRegisterConfrontation:
+    """Confronte les rôles d'un layout enregistré aux registres documentés déclarés.
+
+    `layout` est un `FourVoiceLayout` de `anamu.sonority.four_voice` (ou son
+    mapping `to_dict()`). `role_parts` déclare explicitement, rôle par rôle,
+    la partie documentée reçue : `DeclaredInstrumentPart`, mapping
+    (`instrument_key`, `transposition_chromatic`/`transposition_diatonic` ou
+    `transposition: {chromatic, diatonic}`) ou `PartAssignment` dont la
+    clé et la relation sont reprises. Les rôles du layout sont ceux de
+    `four_voice` (`basse`, `tenor`, `alto`, `soprano` ; `bass` est lu
+    `basse`).
+
+    `recorded_pitch_kind` déclare la nature des touches du layout, que le
+    layout ne code pas lui-même : `"written"` (défaut) lit la touche
+    enregistrée comme hauteur écrite confrontée au registre documenté, la
+    hauteur de concert étant projetée par la relation déclarée ;
+    `"concert"` lit une touche sonnante et récupère l'écrit avant
+    confrontation (`recover_written_pitch`, convention de
+    `instrumental_distribution`).
+
+    Pour chaque rôle couvert, le résultat donne le statut
+    `inside/below/above_documented_written_register` de la touche (écrite),
+    la hauteur de concert par la relation, et la provenance du registre
+    (`documented_register`/`register_source` de la table Brooks via
+    IntMus 12a, réutilisés tels quels). Un rôle sans partie déclarée ou
+    une clé non documentée produit un statut `unknown` explicite, jamais
+    une tessiture supposée. Le layout ne porte aucune graphie : le
+    diatonique reste inconnu et le contrôle diatonique est sauté par
+    note. Les bornes SATB de `four_voice` (`in_declared_range`, bloc
+    `four_voice_declared_ranges_by_role` du résumé) restent distinctes
+    des bornes instrumentales documentées (`documented_bounds_by_role`),
+    sans fusion. La jouabilité reste `unknown` dans tous les cas.
+
+    Erreurs structurelles (layout sans voix, rôle ou touche illisible,
+    `instrument_key` vide, transposition non entière, `recorded_pitch_kind`
+    inconnu) : `InstrumentationContractError`, rien n'est produit. Les
+    conflits musicaux (rôle non déclaré, clé non documentée, dépassement
+    du registre documenté, partie déclarée sans voix dans le layout) sont
+    listés dans `conflicts`, jamais rejetés ni corrigés en silence. Le
+    layout, ses rôles manquants, ses touches excédentes et ses doublures
+    sont conservés tels quels dans le résultat.
+    """
+    # import paresseux : anamu ne depend pas de anamu_analysis a l'import
+    # (meme convention que instrumental_distribution ci-dessus).
+    from anamu_analysis.instrument_transposition import (
+        confront_part_register,
+        documented_register,
+        recover_written_pitch,
+        transposition as declared_transposition,
+    )
+    from anamu_analysis.pitch_coordinates import pitch_coordinates
+
+    if recorded_pitch_kind not in ("written", "concert"):
+        raise InstrumentationContractError(
+            f"recorded_pitch_kind illisible {recorded_pitch_kind!r} : 'written' ou 'concert' attendu"
+        )
+    context = _normalize_layout(layout)
+    voices: list[dict[str, Any]] = context["voices"]
+
+    declared: dict[str, DeclaredInstrumentPart] = {}
+    if role_parts is not None:
+        if not isinstance(role_parts, Mapping):
+            raise InstrumentationContractError("mapping rôle -> partie déclarée attendu")
+        for raw_role, raw_part in role_parts.items():
+            role = _normalize_layout_role(raw_role)
+            if role in declared:
+                raise InstrumentationContractError(f"rôle {role!r} déclaré deux fois")
+            declared[role] = _coerce_declared_part(role, raw_part)
+
+    conflicts: list[dict[str, Any]] = []
+    voice_roles = {voice["role"] for voice in voices}
+    for role, part in declared.items():
+        if role not in voice_roles:
+            conflicts.append({
+                "kind": "declared_part_without_voice",
+                "role": role,
+                "instrument_key": part.instrument_key,
+                "detail": "partie déclarée pour un rôle absent du layout enregistré : aucune voix confrontée",
+            })
+
+    limits: list[str] = [
+        "layout enregistré inchangé ; rôles manquants, touches excédentes et doublures conservés tels quels",
+        f"touches enregistrées lues comme hauteurs {recorded_pitch_kind} (déclarées par recorded_pitch_kind) ; "
+        "aucun instrument, aucune transposition ni aucun registre inférés d'un programme MIDI, d'un nom de piste ou d'une clef",
+        "registres écrits documentés Brooks via IntMus 12a (confront_part_register/documented_register) : "
+        "tessiture de référence, extensions non encodées ; à l'intérieur des bornes ne prouve ni jouabilité, ni confort, ni doigté, ni timbre",
+        "jouabilité inconnue dans tous les cas ; dépassements signalés par rôle, jamais rejetés ni corrigés",
+        "graphie inconnue conservée : le layout ne porte aucune graphie, le diatonique reste inconnu "
+        "et le contrôle diatonique du registre est sauté par note ; aucune enharmonie n'est choisie",
+        "bornes SATB déclarées de four_voice (in_declared_range) et bornes instrumentales documentées "
+        "gardées dans des blocs distincts du résumé, jamais fusionnées",
+    ]
+    if context["extra_keys"]:
+        limits.append(
+            "touches excédentes du layout conservées dans extra_keys : sans rôle, elles ne sont confrontées à aucune partie"
+        )
+
+    roles: list[RoleRegisterConfrontation] = []
+    for voice in voices:
+        role: str = voice["role"]
+        recorded_key: int = voice["key"]
+        part = declared.get(role)
+        shared: dict[str, Any] = {
+            "role": role,
+            "recorded_key": recorded_key,
+            "recorded_pitch_kind": recorded_pitch_kind,
+            "member": voice["member"],
+            "pitch_class": voice["pitch_class"],
+            "interval": voice["interval"],
+            "four_voice_declared_range": voice["declared_range"],
+            "in_declared_range": voice["in_declared_range"],
+        }
+        if part is None:
+            conflicts.append({
+                "kind": "undeclared_role",
+                "role": role,
+                "recorded_key": recorded_key,
+                "detail": "aucune partie documentée déclarée pour ce rôle : registre unknown, aucune borne supposée",
+            })
+            roles.append(
+                RoleRegisterConfrontation(
+                    **shared,
+                    register_status="unknown",
+                    register_detail="aucune partie déclarée pour ce rôle : registre unknown, aucune borne supposée",
+                )
+            )
+            continue
+
+        relation = declared_transposition(
+            part.transposition_chromatic,
+            part.transposition_diatonic,
+            origin="declared_by_caller",
+            declaration_id=role,
+        )
+        if recorded_pitch_kind == "written":
+            written = pitch_coordinates(None, recorded_key)
+        else:
+            written = recover_written_pitch(pitch_coordinates(None, recorded_key), relation)
+        documented = documented_register(part.instrument_key)
+        if documented is None:
+            conflicts.append({
+                "kind": "undocumented_instrument_key",
+                "role": role,
+                "instrument_key": part.instrument_key,
+                "detail": "aucune borne écrite documentée pour la clé déclarée : registre unknown, aucune borne inventée",
+            })
+        report = confront_part_register(
+            [{"note_id": role, "written_pitch": written}], part.instrument_key, relation
+        )
+        row = (report.get("notes") or [{}])[0]
+        status = str(row.get("register_status") or "unknown")
+        roles.append(
+            RoleRegisterConfrontation(
+                **shared,
+                declared_part=part,
+                transposition_relation=_thaw_json(relation),
+                written_pitch=_thaw_json(row.get("written_pitch") or written),
+                concert_pitch=_thaw_json(row.get("concert_pitch")),
+                written_label=row.get("written_label"),
+                concert_label=row.get("concert_label"),
+                concert_spelling_status=str(row.get("concert_spelling_status") or "unknown"),
+                register_status=status,
+                register_detail=row.get("register_detail"),
+                documented_register=_thaw_json(documented),
+                register_source=_thaw_json(report.get("register_source")),
+            )
+        )
+        if status in (
+            "below_documented_written_register",
+            "above_documented_written_register",
+            "below_documented_written_register_diatonic",
+            "above_documented_written_register_diatonic",
+        ):
+            conflicts.append({
+                "kind": "register_exceeding",
+                "role": role,
+                "instrument_key": part.instrument_key,
+                "recorded_key": recorded_key,
+                "written_pitch": _thaw_json(row.get("written_pitch")),
+                "written_label": row.get("written_label"),
+                "concert_pitch": _thaw_json(row.get("concert_pitch")),
+                "register_status": status,
+                "detail": row.get("register_detail"),
+            })
+        if row.get("concert_midi_representable") is False:
+            conflicts.append({
+                "kind": "concert_not_midi_representable",
+                "role": role,
+                "instrument_key": part.instrument_key,
+                "detail": "hauteur de concert projetée hors 0..127",
+            })
+
+    return FourVoiceRegisterConfrontation(
+        roles=tuple(roles),
+        declared_parts=dict(declared),
+        recorded_pitch_kind=recorded_pitch_kind,
+        layout_state=context["state"],
+        layout_keys=tuple(context["keys"]),
+        missing_roles=tuple(context["missing_roles"]),
+        extra_keys=tuple(context["extra_keys"]),
+        doublings=tuple(context["doublings"]),
+        has_crossing=context["has_crossing"],
+        crossing_pairs=tuple(context["crossing_pairs"]),
+        conflicts=tuple(conflicts),
+        limits=tuple(limits),
+    )
+
+
 __all__ = [
     "DISTRIBUTION_KEY",
+    "DeclaredInstrumentPart",
+    "FourVoiceRegisterConfrontation",
     "InstrumentationContractError",
     "InstrumentalDistributionOutcome",
     "PartAssignment",
     "PartDistribution",
+    "RoleRegisterConfrontation",
+    "confront_four_voice_registers",
     "instrumental_distribution",
 ]

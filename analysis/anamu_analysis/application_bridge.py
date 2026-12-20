@@ -578,6 +578,7 @@ _HARMONIC_EVIDENCE_KINDS = frozenset({
     'extended_dominant_chain',
     'cadential_shape',
     'tonal_installation_comparison',
+    'composite_harmony_profile',
     'harmonic_syntax_scope',
     'harmonic_path_scope',
 })
