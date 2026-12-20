@@ -40,4 +40,63 @@ Les quatre destinations donnent quatre chemins de sensible diminuée et huit che
 
 ## Limites et suite H27
 
-La première passe étaye les degrés de noyau et les notes-guides adjacentes sur les six comparateurs pédagogiques, pas sur un corpus de répertoire indépendant. Aucun de ces six MusicXML ne contient de symbole d'accord structuré ni de dominante avec les classes d'altération 1, 3, 6 ou 8 reconnues dans le contrat de voicing retenu. Aucun témoin positif de réorthographie sur deux attaques adjacentes de même touche n'est ressorti. Ces branches ne sont donc pas déclarées validées musicalement. Le suivi des tensions altérées écrites, la lecture des symboles, les racines absentes, les trajectoires différées, les autres familles chromatiques et la confrontation sur œuvres réelles restent prioritaires ; ne pas convertir les résultats de A06 sur la transposition instrumentale en preuve de cette itération. H27 passe au palier 60 % et demeure ouvert.
+La première passe étaye les degrés de noyau et les notes-guides adjacentes sur les six comparateurs pédagogiques, pas sur un corpus de répertoire indépendant. Aucun de ces six MusicXML ne contient de symbole d'accord structuré ni de dominante avec les classes d'altération 1, 3, 6 ou 8 reconnues dans le contrat de voicing retenu. Aucun témoin positif de réorthographie sur deux attaques adjacentes de même touche n'est ressorti. Ces branches ne sont donc pas déclarées validées musicalement. Le suivi des tensions altérées écrites (extension ci-dessous, limitée à la classe 6), la lecture des symboles, les racines absentes, les trajectoires différées, les autres familles chromatiques et la confrontation sur œuvres réelles restent prioritaires ; ne pas convertir les résultats de A06 sur la transposition instrumentale en preuve de cette itération. H27 passe au palier 60 % et demeure ouvert.
+
+## Extension — Quinte diminuée écrite (4,6) contre onzième augmentée (3,6)
+
+`written_alteration_witnesses` réutilise `DOMINANT_DEGREES`, `root_relative_role` et `alteration_description` pour les classes relatives 1, 3, 6 et 8. Un témoin n'est émis que si la même tranche porte simultanément les coordonnées écrites exactes (0,0), (2,4) et (6,10) contre une graphie de racine réellement présente, sans contradiction ni graphie inconnue au noyau (`compatible_written_core`) ; la position de basse est enregistrée (`bass_is_root`) sans être exigée, et la fonction harmonique reste `not_established`. Pour la classe chromatique 6, `alteration_description` conserve les deux hypothèses (`flat_fifth`, `sharp_eleventh`), mais le rôle et les coordonnées écrits décident : (4,6) est `flat_fifth`, (3,6) est `sharp_eleventh`, jamais fusionnés. Un témoin est **complet** seulement si son mouvement de ligne contigu singleton existe (`next_contiguous_line_motion` non nul, règle inchangée) ; l'intervalle suivant écrit et de concert est alors rapporté, y compris l'unisson de continuation (0 demi-ton). Aucun voicing enrichi complet n'est revendiqué sans fondamentale, tierce et septième écrites compatibles simultanées : cette condition est constitutive de l'extraction, et le résumé l'expose (`complete_voicing_without_simultaneous_written_core: 0`).
+
+Sur la route des symboles déclarés, `compare_symbol` expose désormais les coordonnées de noyau écrites effectivement présentes et `simultaneous_written_core_present` ; le résumé compte séparément les notes `flat_fifth` au statut `written_member` (membre écrit), avec ou sans noyau simultané. Les comptes de classe 6 y restent distincts par rôle.
+
+### Source ajoutée
+
+Les 26 sources initiales ne produisaient aucun témoin ♭5 complet (zéro classe 6 sur noyau compatible en route écrite, et aucun membre écrit ♭5 en route symboles). Une source publique épinglée a donc été ajoutée, comme prévu : **Chopin, Étude op. 10 n°4** (`scores_xml/Chopin_Etude_op_10_4.musicxml`, blob `36d936c14139130839cad17dffa68fd7942e16e8`, révision `e9aae6e57c3aca110d3e5f4eaeae6d4a307821ad`, dépôt `mac-marg-pianist/chopin_piano_score_dataset`, licence MIT, collection MuseScore). Elle ne contient aucun symbole déclaré (0 déclaration) : ses témoins relèvent uniquement de la route écrite. Sa recherche a aussi rencontré des tranches ♭5/#11 chez les op. 10 n°2 et n°10, non retenues ici car leur note ♭5 n'a pas de ligne suivante singleton (accord dans la même ligne) ou est exclue par ce même critère borné.
+
+### Témoins ♭5 écrits complets (Chopin, op. 10 n°4)
+
+| Span (ticks) | Racine écrite | Note ♭5 écrite (4,6) | Basse = racine | Intervalle suivant (écrit / concert) |
+|---|---|---|---|---|
+| [384, 385] | Do4 (60) | Sol♭3 (54) | non | Sol♭3 → La♭3 : seconde majeure écrite, +2 demi-tons |
+| [408, 409] | La4 (69) | Mi♭4 (63) | non | Mi♭4 → Mi♭4 : unisson parfait, 0 demi-ton (continuation) |
+
+Ce sont des tranches de texture pianistique chromatique, pas des étiquettes fonctionnelles : la lecture « dominante ♭5 » reste une sonorité sur noyau compatible, fonction non établie. Le premier témoin a sa ♭5 au plus grave de la tranche ; le second a la septième (Sol3) au plus grave. La route intégrée historique (`dominant_readings`, porte « basse racine ou V7 exact ») ne les admet pas et affiche donc 0 pour `flat_fifth@(4,6)` sur noyau compatible, tandis que `written_alteration_witnesses` les retient avec `bass_is_root=false` explicite. Pour la classe 6 en route intégrée, les comptes restent séparés (`written_pc6_compatible_core_role_counts` : `flat_fifth@(4,6)` et `sharp_eleventh@(3,6)`, zéros explicites par défaut).
+
+### Contraste symbole / mélodie — *Fascinating Rhythm*
+
+La source OpenEWLD déjà épinglée illustre la non-fusion sans témoin complet : sur le symbole déclaré Si♭7 avec degré 5 abaissé ([1028160, 1033200] en ticks de la source ; coordonnées déclarées (4,6)), la note mélodique Mi5 est un rôle `sharp_eleventh` (3,6) au statut `pitch_class_member_other_spelling` — la classe chromatique 6 déclarée est réalisée mélodiquement comme onzième augmentée, pas comme membre écrit ♭5. Une autre note, Fa4 sur Si9 ([937440, 967680]), est `flat_fifth` (4,6) mais `outside_declared_collection` (la quinte déclarée est naturelle). Comptes symboles de cette source : `flat_fifth@(4,6)=1`, `sharp_eleventh@(3,6)=1`, membres écrits ♭5 = 0. Un balayage des 502 fichiers OpenEWLD de la même révision (98 avec un bloc ♭5, dont 38 déclarations dominantes avec degré 5 altéré) n'a produit aucune mélodie `written_member` en (4,6) sous symbole dominant ♭5 parmi les fichiers lisibles ; ce résultat de recherche n'est pas promu en propriété du répertoire.
+
+### Rapport par source (exécution locale du script h27)
+
+Commande du workflow `h27-written-repertoire.yml` exécutée localement sur les sources épinglées (branche de tâche, sans push : le workflow n'a pas été déclenché pour cette itération et son filtre de branche vise `agent/harmonie-h27-symboles`). Le script termine sans erreur et conserve `execution.json` dans le répertoire temporaire du lanceur. « ♭5 écrits » = témoins `written_alteration_witnesses` en (4,6) ; « complets » = avec mouvement suivant. « #11 écrits » = témoins de noyau compatible en (3,6) sur la même route (les notes mélodiques #11 sous symbole, sans noyau simultané, apparaissent seulement dans les comptes symboles). Les zéros des sources en abstention signifient « aucun témoin établi », pas une absence prouvée.
+
+| Source | État | ♭5 écrits (complets) | #11 écrits (complets) | Symbole : ♭5 membre écrit |
+|---|---|---:|---:|---:|
+| berlin | exécutée | 0 (0) | 0 (0) | 0 |
+| foster | exécutée | 0 (0) | 0 (0) | 0 |
+| bach66 | exécutée | 0 (0) | 0 (0) | 0 |
+| mozart545 | exécutée | 0 (0) | 0 (0) | 0 |
+| beethoven18-2 | abstention | 0 (0) | 0 (0) | — |
+| mozart458-2 | exécutée | 0 (0) | 0 (0) | 0 |
+| schubert-lindenbaum | abstention | 0 (0) | 0 (0) | — |
+| schumann-dichterliebe2 | abstention | 0 (0) | 0 (0) | — |
+| joplin-maple-leaf | exécutée | 0 (0) | 0 (0) | 0 |
+| beach-prayer | abstention | 0 (0) | 0 (0) | — |
+| sweet-georgia-brown | abstention | 0 (0) | 0 (0) | — |
+| west-end-blues | exécutée | 0 (0) | 0 (0) | 0 |
+| limehouse-blues | exécutée | 0 (0) | 0 (0) | 0 |
+| honeysuckle-rose | exécutée | 0 (0) | 0 (0) | 0 |
+| after-youve-gone | abstention | 0 (0) | 0 (0) | — |
+| misbehavin | abstention | 0 (0) | 0 (0) | — |
+| i-got-rhythm | abstention | 0 (0) | 0 (0) | — |
+| tin-roof-blues | exécutée | 0 (0) | 0 (0) | 0 |
+| see-see-rider | exécutée | 0 (0) | 0 (0) | 0 |
+| trouble-in-mind | exécutée | 0 (0) | 0 (0) | 0 |
+| lady-be-good | exécutée | 0 (0) | 0 (0) | 0 |
+| dinah | abstention | 0 (0) | 0 (0) | — |
+| squeeze-me | exécutée | 0 (0) | 0 (0) | 0 |
+| nobody-knows | abstention | 0 (0) | 0 (0) | — |
+| fascinating-rhythm | exécutée | 0 (0) | 0 (0) | 0 |
+| black-and-blue | exécutée | 0 (0) | 0 (0) | 0 |
+| chopin-etude-op10-4 | exécutée | **2 (2)** | 0 (0) | 0 |
+
+Limites : les témoins de Chopin sont renversés et sans symbole déclaré ; la route symboles ne produit aucun ♭5 membre écrit simultané sur l'ensemble balayé ; les notes de classe 6 mélodiques isolées (#11 chez Berlin/Limehouse/Fascinating Rhythm) ne deviennent pas des témoins complets faute de noyau écrit simultané. Aucune fonction, aucune résolution de tension et aucune graphie élue au-delà du rôle écrit observé ne sont affirmées.
