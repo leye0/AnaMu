@@ -581,8 +581,10 @@ _HARMONIC_EVIDENCE_KINDS = frozenset({
     'composite_harmony_profile',
     'persistent_bass_support',
     'persistent_interior_support',
+    'constant_layer_structure',
     'harmonic_syntax_scope',
     'harmonic_path_scope',
+    'layered_harmony_scope',
 })
 
 
