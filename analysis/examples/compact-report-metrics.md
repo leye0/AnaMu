@@ -57,13 +57,34 @@ volume vient des références répétées, pas des définitions uniques.
    doctoral ; 2,0 / 0,39 Mo v1, tous ≤ 25 Mio) — rejeté : la spec vise le
    rapport JSON d'analyse, et substituer le résumé lisible au rapport
    complet masquerait le dépassement au lieu de le mesurer.
+5. **Encodages binaires/compresseurs modernes** (escalade round 3, mesurée
+   hors dépôt sur le rapport v1 Hippolyte régénéré, 78 824 568 o) :
+   zstd-19 → 957 987 o et brotli-11 → 885 746 o, tous deux ≪ 25 Mio. Mais
+   aucun des deux n'est une dépendance du dépôt (ni `zstandard` ni `brotli`
+   en `pip list`, seul `gzip` stdlib est utilisé — et uniquement par
+   `inventory` pour `knowledge.json.gz`, jamais pour un rapport) et aucun
+   lecteur du dépôt ne saurait les lire : les adopter comme « le rapport »
+   changerait le format produit et exigerait un chantier codec tiers.
+   **Refus comme verdict budget** (conservés comme mesure d'information :
+   le rapport compresse à ~1–3 Mo selon le compresseur, le volume brut est
+   de la redondance JSON, pas de l'information nouvelle).
+6. **Dictionnaire de chaînes partagé** (interning des chaînes répétées,
+   prototype v4 hors dépôt, aller-retour exact vérifié) : 6 241 chaînes
+   internées (3 769 685 occurrences) → 45 209 273 o (×1,74), gzip-9
+   1 607 218 o. **Refus attesté : 45,2 Mo > 25 Mio**, et moins efficace
+   que l'interning listes+dicts du round 2 (40,1 Mo) — les clés répétées
+   (`tick` ×191 822, `status` ×153 127…) dominent déjà la compression
+   générique, pas l'interning explicite.
 
 Choix constructif (adopté) : mesurer les deux produits réellement livrés par
 le CLI (doctoral + v1), publier les métriques des deux avec le profil des
 octets et les tailles gzip à titre d'information, maintenir l'échec explicite,
-et consigner le refus mesuré de la compression structurelle par interning
-(40,1 Mo > 25 Mio sur Hippolyte v1, aller-retour exact) au lieu de la déclarer
-« piste » non vérifiée.
+et consigner les refus mesurés des compressions sans perte — interning
+structurel (40,1 Mo, round 2), dictionnaire de chaînes (45,2 Mo, round 3),
+compresseurs tiers zstd/brotli (0,96/0,89 Mo mais format non produit ni lu
+par le dépôt) — au lieu de les déclarer « pistes » non vérifiées. Toute voie
+restante exige de changer ce que les détecteurs émettent ou le format du
+rapport : chantier distinct, tranché par ce repli documenté.
 
 ## Entrées désignées
 
