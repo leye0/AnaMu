@@ -1,6 +1,9 @@
 """Diatonic mode compatibility under recurring observed bass support.
 
 Do not infer a mode from a collection alone or reconstruct an unheard pedal.
+A bass-free variant below evaluates the same collections on a declared
+active-frame window without any recurring-bass condition; it likewise
+elects no centre and does not reconstruct a pedal.
 """
 from collections import Counter
 from .bass_support_relations import persistent_bass_support
@@ -83,6 +86,166 @@ def modal_bass_context(segments, notes, ppq):
     if ppq<=0:raise ValueError('Positive PPQ required')
     for group in bass_support_groups(segments,notes,ppq):
         result=compare_bass_modes(group,notes,ppq)
+        if result:yield result
+
+
+def bass_free_modal_window(frames, notes, ppq, segment_gap_ticks=(),
+                           window_source='declared_active_frames'):
+    """Seven diatonic rotations on a declared window, with no bass condition.
+
+    The window is declared only by its active/stable frames (``span`` +
+    ``ids`` per frame, as built by ``pitched_segments``). No recurring or
+    persistent bass, lowest pitch, source partition or pedal is required,
+    assumed or reconstructed: every active pitch class in the window,
+    lowest included, is evidence on the same footing. Unique attacks and
+    clipped active-note ticks follow ``compare_bass_modes`` exactly. At
+    least five distinct pitch classes are required (inherited threshold);
+    fewer yields an explicit abstention with the observed evidence, never
+    a centre. Equivalent centres of the same collection are listed for
+    every rotation; none is elected, and
+    ``center_and_modal_function`` stays ``not_established``.
+    """
+    if ppq<=0:raise ValueError('Positive PPQ required')
+    frames=list(frames)
+    duration=Counter(); ids=set(); attack_ids=set()
+    for frame in frames:
+        a,b=frame['span']
+        for uid in set(frame['ids']):
+            n=notes[uid]
+            release=n['release_tick'] if n['release_tick'] is not None else b
+            ticks=min(b,release)-max(a,n['onset_tick'])
+            if ticks<=0:continue
+            duration[n['midi_key']%12]+=ticks;ids.add(uid)
+            if a<=n['onset_tick']<b:attack_ids.add(uid)
+    observed=set(duration)
+    attack_counts=Counter(notes[i]['midi_key']%12 for i in attack_ids)
+    template=SCALES['major']
+    evaluations=[]
+    for major_base in range(12):
+        pcs=collection(major_base,template);outside=observed-pcs;missing=pcs-observed
+        equivalent=[{'mode_rotation':name,'center_pc':(major_base+d)%12}
+                    for name,d in zip(MODE_NAMES,template)]
+        rotations=[]
+        for mode,offset in zip(MODE_NAMES,template):
+            center=(major_base+offset)%12
+            rotations.append({'mode_rotation':mode,'center_pc':center,
+                              'equivalent_ionian_center_pc':major_base,
+                              'collection':sorted(pcs),
+                              'observed_degree_intervals':sorted((p-center)%12 for p in observed&pcs),
+                              'missing_pitch_classes':sorted(missing),
+                              'complete_collection_observed':observed==pcs,
+                              'exact_compatible':not outside,
+                              'outside_pitch_classes':sorted(outside),
+                              'outside_attack_count':sum(attack_counts[p] for p in outside),
+                              'outside_note_ticks':sum(duration[p] for p in outside),
+                              'outside_note_ids':sorted(i for i in ids if notes[i]['midi_key']%12 in outside),
+                              'equivalent_mode_centers':equivalent,
+                              'center_established':False})
+        evaluations.append({'equivalent_ionian_center_pc':major_base,
+                            'collection':sorted(pcs),
+                            'missing_pitch_classes':sorted(missing),
+                            'complete_collection_observed':observed==pcs,
+                            'exact_compatible':not outside,
+                            'outside_pitch_classes':sorted(outside),
+                            'outside_attack_count':sum(attack_counts[p] for p in outside),
+                            'outside_note_ticks':sum(duration[p] for p in outside),
+                            'equivalent_mode_centers':equivalent,
+                            'rotations':rotations})
+    if evaluations:
+        best_attacks=min(e['outside_attack_count'] for e in evaluations)
+        best_ticks=min(e['outside_note_ticks'] for e in evaluations)
+        for evaluation in evaluations:
+            evaluation['best_by_both_observation_counts']=(
+                evaluation['outside_attack_count']==best_attacks
+                and evaluation['outside_note_ticks']==best_ticks)
+    abstained=len(observed)<5
+    retained=[];selection_basis=None
+    if not abstained:
+        exact=[e for e in evaluations if e['exact_compatible']]
+        if exact:
+            retained=exact
+            selection_basis='exact_compatible_collections_retained_without_election'
+        else:
+            both=[e for e in evaluations if e['best_by_both_observation_counts']]
+            if both:
+                retained=both
+                selection_basis='collections_minimal_by_both_outside_attacks_and_ticks_retained_without_election'
+            else:
+                lowest=min((e['outside_attack_count'],e['outside_note_ticks']) for e in evaluations)
+                retained=[e for e in evaluations
+                          if (e['outside_attack_count'],e['outside_note_ticks'])==lowest]
+                selection_basis='collections_lexicographically_minimal_outside_attacks_then_ticks_retained_without_election'
+    candidates=[dict(rotation,retained_collection_ionian_center_pc=evaluation['equivalent_ionian_center_pc'],
+                       collection_selection_basis=selection_basis)
+                for evaluation in retained for rotation in evaluation['rotations']]
+    span_ticks=([min(f['span'][0] for f in frames),max(f['span'][1] for f in frames)]
+                if frames else None)
+    return {'relation':'diatonic_mode_compatibility_without_recurring_bass_candidate',
+            'status':('abstention' if abstained else 'candidates'),
+            'abstention_reason':('fewer_than_five_distinct_pitch_classes' if abstained else None),
+            'minimum_distinct_pitch_classes':5,
+            'distinct_pitch_class_count':len(observed),
+            'span_ticks':span_ticks,
+            'window_source':window_source,
+            'frame_count':len(frames),
+            'frame_spans_ticks':[list(f['span']) for f in frames],
+            'segment_gap_ticks':[int(g) for g in segment_gap_ticks],
+            'active_frame_ticks':sum(f['span'][1]-f['span'][0] for f in frames),
+            'bass_condition':'none_no_recurring_bass_required_or_assumed',
+            'bass_condition_required':False,
+            'observed_pitch_classes':sorted(observed),
+            'attack_count':len(attack_ids),
+            'attack_counts_by_pc':dict(sorted(attack_counts.items())),
+            'note_ticks_by_pc':dict(sorted(duration.items())),
+            'note_ids':sorted(ids),
+            'collection_evaluations':evaluations,
+            'retained_collection_ionian_center_pcs':[e['equivalent_ionian_center_pc'] for e in retained],
+            'collection_selection_basis':selection_basis,
+            'equivalent_centers_by_retained_collection':[
+                {'equivalent_ionian_center_pc':e['equivalent_ionian_center_pc'],
+                 'collection':e['collection'],
+                 'equivalent_mode_centers':e['equivalent_mode_centers']} for e in retained],
+            'candidates':candidates,
+            'candidate_rotation_count':len(candidates),
+            'exact_compatible_collections':[e['equivalent_ionian_center_pc'] for e in evaluations if e['exact_compatible']],
+            'complete_observed_collections':[e['equivalent_ionian_center_pc'] for e in evaluations if e['complete_collection_observed']],
+            'elected_center_pc':None,
+            'elected_mode_rotation':None,
+            'center_and_modal_function':'not_established'}
+
+
+def bass_free_modal_windows(segments, notes, ppq):
+    """Yield bass-free windows joining adjacent segments over short gaps only.
+
+    Adjacent pitched segments join only when the silence between them is at
+    most a quarter of a quarter note (the tolerance inherited from
+    ``bass_support_groups``); the gap stays explicit and no acoustic
+    sustain through it is claimed. A joined window is yielded only once it
+    reaches four quarter notes of active frames, the inherited support
+    bound; shorter windows are not findings at all. Within a yielded
+    window, fewer than five distinct pitch classes yield the motivated
+    abstention of ``bass_free_modal_window`` rather than silence.
+    """
+    if ppq<=0:raise ValueError('Positive PPQ required')
+    window=[];gaps=[];last_end=None
+    def finish():
+        result=bass_free_modal_window(
+            window,notes,ppq,segment_gap_ticks=gaps,
+            window_source='joined_adjacent_pitched_segments_short_explicit_gaps_only')
+        if result['active_frame_ticks']>=4*ppq:
+            return result
+    for segment in segments:
+        if not segment:continue
+        start=segment[0]['span'][0];end=segment[-1]['span'][1]
+        if window and start-last_end>ppq/4:
+            result=finish()
+            if result:yield result
+            window=[];gaps=[]
+        elif window:
+            gaps.append(start-last_end)
+        window.extend(segment);last_end=end
+    if window:
+        result=finish()
         if result:yield result
 
 
