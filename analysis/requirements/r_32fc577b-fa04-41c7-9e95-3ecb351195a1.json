@@ -1224,7 +1224,7 @@
    "chantier_id": "c_mxuzfs45_41",
    "title": "Contrat d'intention depuis un prompt (LLM optionnel, noyau autonome préservé)",
    "objective": "Traduire une demande en langage naturel en Intent compositionnel validé par le noyau, sans rendre le LLM indispensable (G10 préservé).",
-   "scope": "Schéma Intent (style/cadre, forme, instrumentation, durée, tonalité/mode, motifs/traits souhaités, contraintes, verrouillages, critères d'acceptation). Deux voies : (a) paramètres structurés déterministes sans LLM ; (b) adaptateur LLM optionnel qui remplit le même schéma, validé champ par champ par le noyau, rejet explicite si invalide. Configuration par variables d'environnement (noms seuls dans .env.example) ; un .env local initial copié depuis ~/projects/devagent est accepté par le propriétaire mais .env est gitignoré, jamais commité ni journalisé (valeurs, prompts sensibles non loggés).",
+   "scope": "Schéma Intent (style/cadre, forme, instrumentation, durée, tonalité/mode, motifs/traits souhaités, contraintes, verrouillages, critères d'acceptation). Deux voies : (a) paramètres structurés déterministes sans LLM ; (b) adaptateur LLM optionnel qui remplit le même schéma, validé champ par champ par le noyau, rejet explicite si invalide. Configuration par variables d'environnement (noms seuls dans .env.example) ; un .env local à la racine du dépôt, initialement copié par l'opérateur depuis ~/projects/devagent (copie locale acceptée par le propriétaire, pas une opération du code commité ; ordre de recherche racine du dépôt puis répertoire courant, documenté dans .env.example sans valeurs), est gitignoré, jamais commité ni journalisé (valeurs, prompts sensibles non loggés). Sans .env ni variables définies, l'adaptateur LLM est absent et seul le chemin structuré fonctionne.",
    "files": [
     "analysis/anamu/composition_intent.py",
     ".gitignore",
@@ -1234,7 +1234,8 @@
     "Sans aucun LLM configuré, le parcours structuré produit le même Intent et fonctionne hors ligne.",
     "Toute sortie LLM hors schéma est rejetée avec motif, jamais exécutée comme notes musicales brutes.",
     "Aucune valeur de secret n'apparaît dans le dépôt, les rapports ou les logs ; .env est dans .gitignore.",
-    "Le rapport de run enregistre fournisseur/modèle/version et haché du prompt si LLM utilisé, graine sinon."
+    "Le rapport de run enregistre fournisseur/modèle/version et haché du prompt si LLM utilisé, graine sinon.",
+    "Sans .env configuré, le système signale l'absence de LLM et exige l'Intent structuré, sans échouer silencieusement."
    ],
    "validation": [
     "Parcours sans LLM puis, si configuré localement, un appel borné réel ; vérification `git status` sans .env et absence de secrets dans les sorties. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
@@ -1250,7 +1251,7 @@
    "chantier_id": "c_mxuzfs45_41",
    "title": "Repérer les traits pertinents et analyser les morceaux inspirants",
    "objective": "À partir de l'Intent, retrouver dans les analyses produites par l'outil 1 les traits et morceaux pertinents dont s'inspirer.",
-   "scope": "Index de rapports de traits (dossiers produits par r32-cli-analyse-piece) : recherche par critères Intent (domaine, échelle, fonction, forme, instrumentation déclarée), classement explicable, provenance par trait. Alerte de proximité/similarité avec les œuvres sources ; aucune copie de passage par défaut, seulement des abstractions (plans, motifs transformables, textures). Le LLM peut proposer une reformulation de recherche, le classement reste déterministe et auditable.",
+   "scope": "Index de rapports de traits (dossiers produits par r32-cli-analyse-piece) : recherche par critères Intent (domaine, échelle, fonction, forme, instrumentation déclarée), classement explicable, provenance par trait. Si un morceau pertinent fourni n'est pas encore indexé, analyse à la demande via l'outil 1 (r32-cli-analyse-piece) après vérification de l'accès licite au fichier, puis indexation du rapport produit ; à défaut de droit ou de fichier lisible, refus explicite. Alerte de proximité/similarité avec les œuvres sources ; aucune copie de passage par défaut, seulement des abstractions (plans, motifs transformables, textures). Le LLM peut proposer une reformulation de recherche, le classement reste déterministe et auditable.",
    "files": [
     "analysis/anamu/trait_index.py",
     "analysis/anamu_analysis/traits.py"
@@ -1258,6 +1259,7 @@
    "acceptance_criteria": [
     "Chaque suggestion cite les traits et pièces sources (IDs, empreintes, droits/limites).",
     "Une alerte de similarité est émise quand les traits retenus proviennent d'une seule œuvre source identifiable.",
+    "Une pièce inspirante absente de l'index déclenche une analyse à la demande par l'outil 1 (droits vérifiés) avant indexation, ou un refus explicite motivé.",
     "Recherche impossible (index vide) : échec explicite, pas d'invention de références."
    ],
    "validation": [
