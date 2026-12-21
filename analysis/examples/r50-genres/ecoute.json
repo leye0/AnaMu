@@ -1,0 +1,7306 @@
+{
+ "task": "r50-validation-ecoute-genres",
+ "mode": "rejeu_lecture_seule_sans_nouveau_run_musical_sans_reseau",
+ "statut": "proposed",
+ "acceptation_musicale_revendiquee": false,
+ "delivery_only": true,
+ "verdict_attendu": "ListeningReview par pièce enregistré par le relecteur (devagent), jamais par la commande",
+ "commande": "python3 analysis/validation/r50_validation_ecoute_genres.py",
+ "commande_spec_verify_only": "timeout 300 python3 analysis/validation/r50_campaign_genres.py --verify-only : argument absent (code 2 constaté), remplacée par ce rejeu",
+ "commande_spec_promotion_guard": "timeout 300 python3 analysis/validation/r50_promotion_guard.py (rejouée séparément)",
+ "fichiers_ecoute": [
+  {
+   "chemin": "analysis/examples/r50-genres/samba/samba-mix.wav",
+   "present": false,
+   "sha256": null,
+   "octets": null,
+   "duree_secondes": null
+  },
+  {
+   "chemin": "analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav",
+   "present": true,
+   "sha256": "3d47c8de3f627a1c0e6922e7cee43f04e7003ef36577dd13334c99f327b3c56e",
+   "octets": 9330416,
+   "duree_secondes": 52.893265
+  },
+  {
+   "chemin": "analysis/examples/r50-genres/rock/rock-mix.wav",
+   "present": false,
+   "sha256": null,
+   "octets": null,
+   "duree_secondes": null
+  },
+  {
+   "chemin": "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav",
+   "present": true,
+   "sha256": "431e8bbe06da59b627449e0d77fdaa1505b1b08c4476c522696eed4e65a5dab0",
+   "octets": 13960912,
+   "duree_secondes": 79.143243
+  },
+  {
+   "chemin": "analysis/examples/r50-genres/campagne.md",
+   "present": true,
+   "sha256": "4e70bbe934040435ddae256967980f8e93e82596835695125f6de26cb38ce202",
+   "octets": 21355,
+   "duree_secondes": null
+  }
+ ],
+ "decisions_genres": {
+  "samba": {
+   "promu": false,
+   "motif_r50": "lacune.samba_bossa_clave_montuno_mh252_ar111 = sans_preuve / d_detecteur_nouveau_requis_gel_r43 (aucun concept samba/bossa/clave/montuno dans concepts.json ni les 16 nouveaux r49 ; MHIS-252 lacune_nommee sans syllabus propre, AR-111 bossa en contre-cas d'ecoute hors programme) ; piano.latin_cycle_hand_role_split = sans_preuve / d_main_non_encodee_midi (OPIAN-300 clave/son/montuno/timba/samba/6-8 au programme, mains non encodees en MIDI). Aucun patron samba/clave/bossa dans le generateur (seuls backbeat/charleston/backbeat_charleston, batterie canal 9 au sens etroit). Renvoi campagne r50-campagne-genres : preuve nouvelle = detecteur nouveau gel r43, hors perimetre de cette campagne sans invention.",
+   "promu_sens_etroit": null,
+   "concepts_non_promus": [
+    "lacune.samba_bossa_clave_montuno_mh252_ar111",
+    "piano.latin_cycle_hand_role_split"
+   ],
+   "piece_promue": false
+  },
+  "jazz-blues": {
+   "promu": true,
+   "motif_r50": null,
+   "promu_sens_etroit": "Pièce produite et promue UNIQUEMENT pour les unités prouvées citées par position et relues (harmony.jazz_guide_arrivals via r50_jazz_guides_prouves ; subdivisions/metrique/horloge grille r50 ; batterie canal 9 r50_batterie_canal9_dispersion ; alternance r50_echanges_reciproques_alternance_prouvee). Le label « jazz-blues » est celui de la demande du chantier 50 ; il ne prouve ni grille blues 12 mesures, ni comping, ni alignement de section rythmique.",
+   "concepts_non_promus": [
+    "jazz.blues_comping_coordination",
+    "jazz.rhythm_section_entry_alignment",
+    "jazz.vocal_four_part_rhythm",
+    "jazz.aaba_form_development",
+    "jazz.extended_chords_ninth_to_thirteenth",
+    "jazz.orchestra_vertical_chord_arrangement_function"
+   ],
+   "piece_promue": true
+  },
+  "rock": {
+   "promu": false,
+   "motif_r50": "lacune.rock_funk = sans_preuve / c_sans_fondement_fragmentaire (recherche fermee : aucun concept_id rock/funk dans concepts.json (220), les 16 nouveaux r49, ni la couverture r50 ; aucun cours ne nomme rock/funk dans un heading d'apprentissage). lacune.formes_chanson_intro_couplet_refrain_bridge = sans_preuve / d_detecteur_nouveau_requis_gel_r43 : les formes chanson (intro/couplet/refrain/bridge) ne sont pas prouvees r50. Le patron batterie backbeat (GM38 temps 2/4, canal 9 prouve au sens etroit : percussion.attack_layout) ne prouve aucun groove rock/funk (promotion par analogie interdite). Aucune piece fabriquee.",
+   "promu_sens_etroit": null,
+   "concepts_non_promus": [
+    "lacune.rock_funk",
+    "lacune.formes_chanson_intro_couplet_refrain_bridge"
+   ],
+   "piece_promue": false
+  },
+  "piece-moderne": {
+   "promu": true,
+   "motif_r50": null,
+   "promu_sens_etroit": "Pièce moderne complète promue au sens étroit prouvé (rondo déclaré, métriques par section, silences écrits, alternance de rôles générique prouvée). Concepts modernes sans preuve (AABA, relais vocal, doigté guitare, mains piano, tessiture vocale, electroacoustique) publiés en reste nommé par ligne ; role solo nommé et formes chanson restent lacunes r50 (jamais promus sections/rôles détectés).",
+   "concepts_non_promus": [
+    "jazz.aaba_form_development",
+    "arranging.vocal_groove_relay_across_voices",
+    "guitar.idiomatic_voicings",
+    "piano.two_hand_keyboard_writing",
+    "voice.writing_tessitura_and_breath",
+    "lacune.formes_chanson_intro_couplet_refrain_bridge",
+    "lacune.role_solo_nomme"
+   ],
+   "piece_promue": true
+  }
+ },
+ "pieces": {
+  "jazz-blues": {
+   "genre": "jazz-blues",
+   "run_status": "proposed",
+   "slots": 24,
+   "metrics": {
+    "slots": 24,
+    "total_events": 537,
+    "skeleton_events": 95,
+    "figured_events": 442,
+    "events_by_part": {
+     "double_bass_1": 96,
+     "drums_1": 240,
+     "piano_1": 120,
+     "trumpet_1": 81
+    },
+    "events_by_pattern": {
+     "arpege": 144,
+     "backbeat_charleston": 132,
+     "charleston": 108,
+     "passage": 33,
+     "plaque": 24,
+     "pulsation": 96
+    },
+    "distinct_onsets": 214,
+    "duration_partition": {
+     "checked_slot_part_voice_lines": 95,
+     "failures": [],
+     "ok": true,
+     "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes) ; les lignes au patron 'silence' (repos écrits publiés dans rests/silences_by_section) sont exclues du contrôle et leurs durées valent repos déclaré, jamais des événements inventés"
+    },
+    "drum_patterns": {
+     "drums_1": {
+      "canal": 9,
+      "patterns_by_section": {
+       "S1": {
+        "hits": [
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           0,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           1,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           1,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           3,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           2,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           5,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           3,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           7,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           0,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           4,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           9,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           5,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           11,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           6,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           13,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           7,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           15,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           4,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           8,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           17,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           9,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           19,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           10,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           21,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           11,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           23,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           8,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           12,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           25,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           13,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           27,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           14,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           29,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           15,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           31,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           12,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           16,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           131,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           67,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           137,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           35,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           143,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           73,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           149,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           16,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           19,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           39,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           20,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           41,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           21,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           43,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           22,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           45,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           19,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           23,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           47,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           24,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           49,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           25,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           51,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           26,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           53,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           23,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           27,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           55,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           28,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           57,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           29,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           59,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           30,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           61,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           27,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           31,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           63,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           32,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           65,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           33,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           67,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           34,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           69,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           31,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           35,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           71,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           36,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           73,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           37,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           75,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           38,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           77,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           35,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           39,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           79,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           40,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           81,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           41,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           83,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           42,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           85,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           39,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           43,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           87,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           44,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           89,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           45,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           91,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           46,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           93,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           43,
+           1
+          ],
+          "touch": 44
+         }
+        ],
+        "pattern": "charleston",
+        "slot_ids": [
+         "S1-1",
+         "S1-2",
+         "S1-3",
+         "S1-4",
+         "S1-5",
+         "S1-6",
+         "S1-7",
+         "S1-8",
+         "S1-9",
+         "S1-10",
+         "S1-11",
+         "S1-12"
+        ],
+        "touches_gm1": [
+         42,
+         44
+        ]
+       },
+       "S2": {
+        "hits": [
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           47,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           95,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           48,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           97,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           49,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           99,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           50,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           101,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           47,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           48,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           50,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           51,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           103,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           52,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           105,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           53,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           107,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           54,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           109,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           51,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           52,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           54,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           55,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           111,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           56,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           113,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           57,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           115,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           58,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           117,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           55,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           56,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           58,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           59,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           119,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           60,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           121,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           61,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           123,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           62,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           125,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           59,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           60,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           62,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           63,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           127,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           64,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           129,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           65,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           131,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           66,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           133,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           63,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           64,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           66,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           67,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           135,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           68,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           137,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           69,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           139,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           70,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           141,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           67,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           68,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           70,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           71,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           143,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           72,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           145,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           73,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           147,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           74,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           149,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           71,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           72,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           74,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           75,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           151,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           76,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           153,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           77,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           155,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           78,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           157,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           75,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           76,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           78,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           79,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           159,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           80,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           161,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           81,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           163,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           82,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           165,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           79,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           80,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           82,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           83,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           167,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           84,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           169,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           85,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           171,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           86,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           173,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           83,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           84,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           86,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           87,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           175,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           88,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           177,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           89,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           179,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           90,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           181,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           87,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           88,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           90,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           91,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           183,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           92,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           185,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           93,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           187,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           94,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           189,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           91,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           92,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           94,
+           1
+          ],
+          "touch": 38
+         }
+        ],
+        "pattern": "backbeat_charleston",
+        "slot_ids": [
+         "S2-1",
+         "S2-2",
+         "S2-3",
+         "S2-4",
+         "S2-5",
+         "S2-6",
+         "S2-7",
+         "S2-8",
+         "S2-9",
+         "S2-10",
+         "S2-11",
+         "S2-12"
+        ],
+        "touches_gm1": [
+         38,
+         42,
+         44
+        ]
+       }
+      },
+      "touches_gm1": [
+       38,
+       42,
+       44
+      ]
+     }
+    },
+    "figuration_patterns_by_section": {
+     "S1": {
+      "double_bass": "arpege",
+      "drums": "charleston",
+      "piano": "plaque",
+      "trumpet": "passage"
+     },
+     "S2": {
+      "double_bass": "arpege",
+      "drums": "backbeat_charleston",
+      "piano": "pulsation",
+      "trumpet": "arpege"
+     }
+    }
+   },
+   "generic_unproven": {
+    "slots": 24,
+    "generic": 2,
+    "generic_share": 0.0833,
+    "par_section": {
+     "S1": [
+      0
+     ],
+     "S2": [
+      0
+     ]
+    }
+   },
+   "rests_n": 1,
+   "plan_parameters": {
+    "bars_per_chord": 1,
+    "tempo_bpm": 112,
+    "meter_at_slot": {
+     "S1": {
+      "4": {
+       "numerator": 6,
+       "denominator": 8
+      }
+     }
+    },
+    "silences_at_slot": {
+     "S1": {
+      "trumpet": [
+       2
+      ]
+     }
+    },
+    "roles_by_section": {
+     "S1": {
+      "trumpet": "soliste",
+      "piano": "accompagnement"
+     }
+    },
+    "figuration_by_section": {
+     "S1": {
+      "trumpet": "passage",
+      "double_bass": "arpege",
+      "piano": "plaque",
+      "drums": "charleston"
+     },
+     "S2": {
+      "trumpet": "arpege",
+      "double_bass": "arpege",
+      "piano": "pulsation",
+      "drums": "backbeat_charleston"
+     }
+    }
+   },
+   "timings": {
+    "intent": {
+     "status": "ok",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "within_budget": null
+    },
+    "traits": {
+     "status": "skipped",
+     "wall_seconds": 0.003,
+     "budget_seconds": null,
+     "within_budget": null
+    },
+    "plan": {
+     "status": "ok",
+     "wall_seconds": 0.057,
+     "budget_seconds": 10.0,
+     "within_budget": true
+    },
+    "symbolic": {
+     "status": "ok",
+     "wall_seconds": 0.799,
+     "budget_seconds": 5.0,
+     "within_budget": true
+    },
+    "reanalyse": {
+     "status": "skipped",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "within_budget": null
+    },
+    "facade": {
+     "status": "skipped",
+     "wall_seconds": 0.01,
+     "budget_seconds": 60.0,
+     "within_budget": true
+    },
+    "critique": {
+     "status": "ok",
+     "wall_seconds": 0.116,
+     "budget_seconds": 30.0,
+     "within_budget": true
+    },
+    "audio": {
+     "status": "ok",
+     "wall_seconds": 2.952,
+     "budget_seconds": 20.0,
+     "within_budget": true
+    },
+    "review": {
+     "status": "ok",
+     "wall_seconds": 0.141,
+     "budget_seconds": null,
+     "within_budget": null
+    }
+   },
+   "depasseurs_budget_nommes": [],
+   "midi_relu_independant": {
+    "type": 1,
+    "nb_pistes": 4,
+    "pistes": [
+     {
+      "index": 0,
+      "nom": "double_bass_1",
+      "programmes": [
+       {
+        "canal": 0,
+        "programme": 43
+       }
+      ],
+      "note_on": 96,
+      "canaux": [
+       0
+      ],
+      "touches": [
+       43,
+       47,
+       48,
+       50,
+       52,
+       53,
+       55,
+       57,
+       59,
+       60,
+       62,
+       67
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 7680,
+        "numerator": 6,
+        "denominator": 8
+       },
+       {
+        "tick": 22560,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 45600
+     },
+     {
+      "index": 1,
+      "nom": "drums_1",
+      "programmes": [],
+      "note_on": 240,
+      "canaux": [
+       9
+      ],
+      "touches": [
+       38,
+       42,
+       44
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 7680,
+        "numerator": 6,
+        "denominator": 8
+       },
+       {
+        "tick": 22560,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 45600
+     },
+     {
+      "index": 2,
+      "nom": "piano_1",
+      "programmes": [
+       {
+        "canal": 1,
+        "programme": 0
+       }
+      ],
+      "note_on": 120,
+      "canaux": [
+       1
+      ],
+      "touches": [
+       48,
+       50,
+       52,
+       53,
+       55,
+       57,
+       59,
+       62,
+       64
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 7680,
+        "numerator": 6,
+        "denominator": 8
+       },
+       {
+        "tick": 22560,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 45600
+     },
+     {
+      "index": 3,
+      "nom": "trumpet_1",
+      "programmes": [
+       {
+        "canal": 2,
+        "programme": 56
+       }
+      ],
+      "note_on": 81,
+      "canaux": [
+       2
+      ],
+      "touches": [
+       64,
+       65,
+       67,
+       69,
+       71,
+       72,
+       74,
+       76,
+       77,
+       79,
+       81
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 7680,
+        "numerator": 6,
+        "denominator": 8
+       },
+       {
+        "tick": 22560,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 45600
+     }
+    ],
+    "ticks_per_beat": 480,
+    "tempos_us_par_noire": [
+     535714
+    ],
+    "tempo_bpm_relu": 112.0,
+    "duree_midi_secondes": 50.892830000000004,
+    "fin_tick_piste0": 45600
+   },
+   "wav": {
+    "frequence_hz": 44100,
+    "canaux": 2,
+    "frames": 2332593,
+    "duree_secondes": 52.893265
+   },
+   "ecart_duree_wav_moins_midi_s": 2.000435,
+   "artefacts": {
+    "jazz-blues.mid": {
+     "present": true,
+     "sha256_reel": "c1ff72dd38922da853c8c95a5c0244432492b2b53ba184b4382ce7127b4c0d0a",
+     "sha256_conforme": true,
+     "octets_reel": 4757
+    },
+    "jazz-blues-mix.wav": {
+     "present": true,
+     "sha256_reel": "3d47c8de3f627a1c0e6922e7cee43f04e7003ef36577dd13334c99f327b3c56e",
+     "sha256_conforme": true,
+     "octets_reel": 9330416
+    }
+   },
+   "sections_annoncees": [
+    {
+     "section_id": "S1",
+     "cle": "A",
+     "role": "exposition",
+     "debut_s": 0.0,
+     "fin_s": 25.178558,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "plan_default"
+     },
+     "meter_at_slot": {
+      "4": {
+       "denominator": 8,
+       "numerator": 6,
+       "source": "llm_parameter"
+      }
+     },
+     "silences_dates": [
+      {
+       "bar_in_section": 2,
+       "part": "trumpet",
+       "position": 2,
+       "section_id": "S1",
+       "section_key": "A",
+       "source": "llm_parameter"
+      }
+     ],
+     "roles": {
+      "piano": "accompagnement",
+      "trumpet": "soliste"
+     },
+     "figuration": {
+      "double_bass": "arpege",
+      "drums": "charleston",
+      "piano": "plaque",
+      "trumpet": "passage"
+     },
+     "events_by_part": {
+      "trumpet_1": 33,
+      "piano_1": 24,
+      "double_bass_1": 48,
+      "drums_1": 108
+     },
+     "generic_unproven_slots": [
+      0
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V"
+     ],
+     "cadence_finale": "half",
+     "closing": "open"
+    },
+    {
+     "section_id": "S2",
+     "cle": "B",
+     "role": "developpement",
+     "debut_s": 25.178558,
+     "fin_s": 50.89283,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "plan_default"
+     },
+     "meter_at_slot": null,
+     "silences_dates": [],
+     "roles": null,
+     "figuration": {
+      "double_bass": "arpege",
+      "drums": "backbeat_charleston",
+      "piano": "pulsation",
+      "trumpet": "arpege"
+     },
+     "events_by_part": {
+      "trumpet_1": 48,
+      "piano_1": 96,
+      "double_bass_1": 48,
+      "drums_1": 132
+     },
+     "generic_unproven_slots": [
+      0
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "ii",
+      "V",
+      "I"
+     ],
+     "cadence_finale": "authentic",
+     "closing": "final"
+    }
+   ],
+   "batterie": {
+    "canaux": [
+     9
+    ],
+    "touches": [
+     38,
+     42,
+     44
+    ],
+    "note_on": 240,
+    "programmes": []
+   },
+   "notes_on_par_section_relus": {},
+   "signatures_rels": [
+    {
+     "tick": 0,
+     "numerator": 4,
+     "denominator": 4
+    },
+    {
+     "tick": 7680,
+     "numerator": 6,
+     "denominator": 8
+    },
+    {
+     "tick": 22560,
+     "numerator": 4,
+     "denominator": 4
+    }
+   ],
+   "signatures_attendues": [
+    [
+     0,
+     4,
+     4
+    ],
+    [
+     7680,
+     6,
+     8
+    ],
+    [
+     22560,
+     4,
+     4
+    ]
+   ],
+   "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "backend": "midi-reel",
+    "mix_sha_entree_midi": "c1ff72dd38922da853c8c95a5c0244432492b2b53ba184b4382ce7127b4c0d0a",
+    "conversions": [
+     {
+      "label": "stem:double_bass_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.487,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 52.893265,
+      "ecart_duree_secondes": 2.000435
+     },
+     {
+      "label": "stem:drums_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.427,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 52.893265,
+      "ecart_duree_secondes": 2.000435
+     },
+     {
+      "label": "stem:piano_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.583,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 52.893265,
+      "ecart_duree_secondes": 2.000435
+     },
+     {
+      "label": "stem:trumpet_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.426,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 52.893265,
+      "ecart_duree_secondes": 2.000435
+     },
+     {
+      "label": "mix",
+      "statut": "converti",
+      "temps_mural_secondes": 0.725,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 52.893265,
+      "ecart_duree_secondes": 2.000435
+     }
+    ]
+   },
+   "ecarts_unites_nommes": {
+    "harmony.jazz_guide_arrivals_non_instancie": "harmony.jazz_guide_arrivals (prouve a_prouve_localise, unite r50_jazz_guides_prouves) non cite par position dans cette demande : la piece est promue pour les unites relues ci-dessus, pas pour les guides d'arrivee",
+    "unites_r50_corps_non_instanciees": null,
+    "batterie_citee_par_figuration": [
+     "evenement_attaque_duree",
+     "ligne_tons_etrangers",
+     "r49_percussion_dispositions",
+     "r50_batterie_canal9_dispersion",
+     "sonorite_classes_hauteurs",
+     "texture_couches_synchrones"
+    ]
+   },
+   "unites_citees_par_position": [
+    "cadence_schema_arrivee",
+    "grille_notation_metrique",
+    "r49_collections_hauteurs_regions",
+    "r49_continuation_retour_contextuels",
+    "r49_metrique_hierarchie_groupement",
+    "r49_rythme_periodes_subdivisions",
+    "r50_echanges_reciproques_alternance_prouvee",
+    "r50_grille_notation_alignement_temoin",
+    "r50_horloge_metrique_ticks",
+    "r50_rythme_swing_subdivisions_ticks",
+    "schema_predominant_dominante",
+    "sonorite_classes_hauteurs"
+   ],
+   "concepts_cites_par_position": [
+    "form.harmonic_return_context",
+    "harmony.cadential_arrival_shape",
+    "harmony.dominant_continuation",
+    "harmony.predominant_path",
+    "harmony.sonority",
+    "memory.relational_continuation",
+    "notation.grouped_attack_positions",
+    "orchestration.reciprocal_exchange",
+    "pitch.collection_class",
+    "rhythm.encoded_grouping",
+    "rhythm.measure_period_recurrence",
+    "rhythm.metric_clock_relation",
+    "rhythm.metric_grouping_change",
+    "rhythm.metric_hierarchy",
+    "rhythm.notated_grid"
+   ]
+  },
+  "piece-moderne": {
+   "genre": "piece-moderne",
+   "run_status": "proposed",
+   "slots": 40,
+   "metrics": {
+    "slots": 40,
+    "total_events": 696,
+    "skeleton_events": 128,
+    "figured_events": 568,
+    "events_by_part": {
+     "drums_1": 248,
+     "flute_1": 112,
+     "guitar_1": 256,
+     "piano_1": 80
+    },
+    "events_by_pattern": {
+     "arpege": 224,
+     "backbeat": 16,
+     "backbeat_charleston": 88,
+     "charleston": 144,
+     "passage": 48,
+     "plaque": 16,
+     "pulsation": 160
+    },
+    "distinct_onsets": 264,
+    "duration_partition": {
+     "checked_slot_part_voice_lines": 128,
+     "failures": [],
+     "ok": true,
+     "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes) ; les lignes au patron 'silence' (repos écrits publiés dans rests/silences_by_section) sont exclues du contrôle et leurs durées valent repos déclaré, jamais des événements inventés"
+    },
+    "drum_patterns": {
+     "drums_1": {
+      "canal": 9,
+      "patterns_by_section": {
+       "S1": {
+        "hits": [
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           0,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           1,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           1,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           3,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           2,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           5,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           3,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           7,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           0,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           4,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           9,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           5,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           11,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           6,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           13,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           7,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           15,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           4,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           8,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           17,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           9,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           19,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           10,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           21,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           11,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           23,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           8,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           12,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           25,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           13,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           27,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           14,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           29,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           15,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           31,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           12,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           16,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           33,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           17,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           35,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           18,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           37,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           19,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           39,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           16,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           20,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           41,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           21,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           43,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           22,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           45,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           23,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           47,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           20,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           24,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           49,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           25,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           51,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           26,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           53,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           27,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           55,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           24,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           28,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           57,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           29,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           59,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           30,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           61,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           31,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           63,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           28,
+           1
+          ],
+          "touch": 44
+         }
+        ],
+        "pattern": "charleston",
+        "slot_ids": [
+         "S1-1",
+         "S1-2",
+         "S1-3",
+         "S1-4",
+         "S1-5",
+         "S1-6",
+         "S1-7",
+         "S1-8"
+        ],
+        "touches_gm1": [
+         42,
+         44
+        ]
+       },
+       "S3": {
+        "hits": [
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           56,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           113,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           57,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           115,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           58,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           117,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           59,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           119,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           56,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           57,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           59,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           60,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           121,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           61,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           123,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           62,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           125,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           63,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           127,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           60,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           61,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           63,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           64,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           129,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           65,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           131,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           66,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           133,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           67,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           135,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           64,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           65,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           67,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           68,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           137,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           69,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           139,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           70,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           141,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           71,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           143,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           68,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           69,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           71,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           72,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           145,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           73,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           147,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           74,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           149,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           75,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           151,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           72,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           73,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           75,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           76,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           153,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           77,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           155,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           78,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           157,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           79,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           159,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           76,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           77,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           79,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           80,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           161,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           81,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           163,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           82,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           165,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           83,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           167,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           80,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           81,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           83,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           84,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           169,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           85,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           171,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           86,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           173,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           87,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           175,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           1,
+           2
+          ],
+          "start": [
+           84,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           85,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           87,
+           1
+          ],
+          "touch": 38
+         }
+        ],
+        "pattern": "backbeat_charleston",
+        "slot_ids": [
+         "S3-1",
+         "S3-2",
+         "S3-3",
+         "S3-4",
+         "S3-5",
+         "S3-6",
+         "S3-7",
+         "S3-8"
+        ],
+        "touches_gm1": [
+         38,
+         42,
+         44
+        ]
+       },
+       "S4": {
+        "hits": [
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           88,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           707,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           355,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           713,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           179,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           719,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           361,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           725,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           88,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           91,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           731,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           367,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           737,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           185,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           743,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           373,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           749,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           91,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           94,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           755,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           379,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           761,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           191,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           767,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           385,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           773,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           94,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           97,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           779,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           391,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           785,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           197,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           791,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           397,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           797,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           97,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           100,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           803,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           403,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           809,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           203,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           815,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           409,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           821,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           100,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           103,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           827,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           415,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           833,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           209,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           839,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           421,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           845,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           103,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           106,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           851,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           427,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           857,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           215,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           863,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           433,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           869,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           106,
+           1
+          ],
+          "touch": 44
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           109,
+           1
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           875,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           439,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           881,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           221,
+           2
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           887,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           445,
+           4
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           893,
+           8
+          ],
+          "touch": 42
+         },
+         {
+          "duration": [
+           3,
+           8
+          ],
+          "start": [
+           109,
+           1
+          ],
+          "touch": 44
+         }
+        ],
+        "pattern": "charleston",
+        "slot_ids": [
+         "S4-1",
+         "S4-2",
+         "S4-3",
+         "S4-4",
+         "S4-5",
+         "S4-6",
+         "S4-7",
+         "S4-8"
+        ],
+        "touches_gm1": [
+         42,
+         44
+        ]
+       },
+       "S5": {
+        "hits": [
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           113,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           115,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           117,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           119,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           121,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           123,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           125,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           127,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           129,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           131,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           133,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           135,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           137,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           139,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           141,
+           1
+          ],
+          "touch": 38
+         },
+         {
+          "duration": [
+           1,
+           1
+          ],
+          "start": [
+           143,
+           1
+          ],
+          "touch": 38
+         }
+        ],
+        "pattern": "backbeat",
+        "slot_ids": [
+         "S5-1",
+         "S5-2",
+         "S5-3",
+         "S5-4",
+         "S5-5",
+         "S5-6",
+         "S5-7",
+         "S5-8"
+        ],
+        "touches_gm1": [
+         38
+        ]
+       }
+      },
+      "touches_gm1": [
+       38,
+       42,
+       44
+      ]
+     }
+    },
+    "figuration_patterns_by_section": {
+     "S1": {
+      "drums": "charleston",
+      "flute": "arpege",
+      "guitar": "pulsation",
+      "piano": "plaque"
+     },
+     "S2": {
+      "drums": "silence",
+      "flute": "passage",
+      "guitar": "silence",
+      "piano": "silence"
+     },
+     "S3": {
+      "drums": "backbeat_charleston",
+      "flute": "arpege",
+      "guitar": "pulsation",
+      "piano": "plaque"
+     },
+     "S4": {
+      "drums": "charleston",
+      "flute": "silence",
+      "guitar": "arpege",
+      "piano": "pulsation"
+     },
+     "S5": {
+      "drums": "backbeat",
+      "flute": "passage",
+      "guitar": "arpege",
+      "piano": "arpege"
+     }
+    }
+   },
+   "generic_unproven": {
+    "slots": 40,
+    "generic": 6,
+    "generic_share": 0.15,
+    "par_section": {
+     "S1": [
+      0
+     ],
+     "S2": [
+      0
+     ],
+     "S3": [
+      0
+     ],
+     "S4": [
+      0
+     ],
+     "S5": [
+      0,
+      4
+     ]
+    }
+   },
+   "rests_n": 32,
+   "plan_parameters": {
+    "bars_per_chord": 1,
+    "tempo_bpm": 112,
+    "meter_by_section": {
+     "S2": {
+      "numerator": 3,
+      "denominator": 4
+     },
+     "S3": {
+      "numerator": 4,
+      "denominator": 4
+     },
+     "S4": {
+      "numerator": 3,
+      "denominator": 4
+     },
+     "S5": {
+      "numerator": 4,
+      "denominator": 4
+     }
+    },
+    "figuration_by_section": {
+     "S1": {
+      "flute": "arpege",
+      "guitar": "pulsation",
+      "piano": "plaque",
+      "drums": "charleston"
+     },
+     "S2": {
+      "flute": "passage",
+      "guitar": "silence",
+      "piano": "silence",
+      "drums": "silence"
+     },
+     "S3": {
+      "flute": "arpege",
+      "guitar": "pulsation",
+      "piano": "plaque",
+      "drums": "backbeat_charleston"
+     },
+     "S4": {
+      "flute": "silence",
+      "guitar": "arpege",
+      "piano": "pulsation",
+      "drums": "charleston"
+     },
+     "S5": {
+      "flute": "passage",
+      "guitar": "arpege",
+      "piano": "arpege",
+      "drums": "backbeat"
+     }
+    }
+   },
+   "timings": {
+    "intent": {
+     "status": "ok",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "within_budget": null
+    },
+    "traits": {
+     "status": "skipped",
+     "wall_seconds": 0.003,
+     "budget_seconds": null,
+     "within_budget": null
+    },
+    "plan": {
+     "status": "ok",
+     "wall_seconds": 0.118,
+     "budget_seconds": 10.0,
+     "within_budget": true
+    },
+    "symbolic": {
+     "status": "ok",
+     "wall_seconds": 1.493,
+     "budget_seconds": 5.0,
+     "within_budget": true
+    },
+    "reanalyse": {
+     "status": "skipped",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "within_budget": null
+    },
+    "facade": {
+     "status": "skipped",
+     "wall_seconds": 0.01,
+     "budget_seconds": 60.0,
+     "within_budget": true
+    },
+    "critique": {
+     "status": "ok",
+     "wall_seconds": 0.155,
+     "budget_seconds": 30.0,
+     "within_budget": true
+    },
+    "audio": {
+     "status": "ok",
+     "wall_seconds": 4.0,
+     "budget_seconds": 20.0,
+     "within_budget": true
+    },
+    "review": {
+     "status": "ok",
+     "wall_seconds": 0.12,
+     "budget_seconds": null,
+     "within_budget": null
+    }
+   },
+   "depasseurs_budget_nommes": [],
+   "midi_relu_independant": {
+    "type": 1,
+    "nb_pistes": 4,
+    "pistes": [
+     {
+      "index": 0,
+      "nom": "drums_1",
+      "programmes": [],
+      "note_on": 248,
+      "canaux": [
+       9
+      ],
+      "touches": [
+       38,
+       42,
+       44
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 15360,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 26880,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 42240,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 53760,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 69120
+     },
+     {
+      "index": 1,
+      "nom": "flute_1",
+      "programmes": [
+       {
+        "canal": 0,
+        "programme": 73
+       }
+      ],
+      "note_on": 112,
+      "canaux": [
+       0
+      ],
+      "touches": [
+       71,
+       72,
+       74,
+       76,
+       78,
+       79,
+       81,
+       83,
+       84,
+       86
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 15360,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 26880,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 42240,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 53760,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 69120
+     },
+     {
+      "index": 2,
+      "nom": "guitar_1",
+      "programmes": [
+       {
+        "canal": 1,
+        "programme": 24
+       }
+      ],
+      "note_on": 256,
+      "canaux": [
+       1
+      ],
+      "touches": [
+       57,
+       59,
+       60,
+       62,
+       64,
+       66,
+       67,
+       69,
+       71,
+       72,
+       74,
+       76,
+       78,
+       79
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 15360,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 26880,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 42240,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 53760,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 69120
+     },
+     {
+      "index": 3,
+      "nom": "piano_1",
+      "programmes": [
+       {
+        "canal": 2,
+        "programme": 0
+       }
+      ],
+      "note_on": 80,
+      "canaux": [
+       2
+      ],
+      "touches": [
+       50,
+       54,
+       55,
+       57,
+       59,
+       60,
+       62,
+       64,
+       67,
+       69
+      ],
+      "signatures_metriques": [
+       {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 15360,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 26880,
+        "numerator": 4,
+        "denominator": 4
+       },
+       {
+        "tick": 42240,
+        "numerator": 3,
+        "denominator": 4
+       },
+       {
+        "tick": 53760,
+        "numerator": 4,
+        "denominator": 4
+       }
+      ],
+      "fin_tick": 69120
+     }
+    ],
+    "ticks_per_beat": 480,
+    "tempos_us_par_noire": [
+     535714
+    ],
+    "tempo_bpm_relu": 112.0,
+    "duree_midi_secondes": 77.142816,
+    "fin_tick_piste0": 69120
+   },
+   "wav": {
+    "frequence_hz": 44100,
+    "canaux": 2,
+    "frames": 3490217,
+    "duree_secondes": 79.143243
+   },
+   "ecart_duree_wav_moins_midi_s": 2.000427,
+   "artefacts": {
+    "piece-moderne-r50.mid": {
+     "present": true,
+     "sha256_reel": "ef99eb7f6effa8f69163ea6f727ad31d581d7889972883e3778cec5cfdcf8d1d",
+     "sha256_conforme": true,
+     "octets_reel": 6084
+    },
+    "piece-moderne-r50-mix.wav": {
+     "present": true,
+     "sha256_reel": "431e8bbe06da59b627449e0d77fdaa1505b1b08c4476c522696eed4e65a5dab0",
+     "sha256_conforme": true,
+     "octets_reel": 13960912
+    }
+   },
+   "sections_annoncees": [
+    {
+     "section_id": "S1",
+     "cle": "refrain",
+     "role": "refrain",
+     "debut_s": 0.0,
+     "fin_s": 17.142848,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "plan_default"
+     },
+     "meter_at_slot": null,
+     "silences_dates": [],
+     "roles": null,
+     "figuration": {
+      "drums": "charleston",
+      "flute": "arpege",
+      "guitar": "pulsation",
+      "piano": "plaque"
+     },
+     "events_by_part": {
+      "flute_1": 32,
+      "guitar_1": 64,
+      "piano_1": 8,
+      "drums_1": 72
+     },
+     "generic_unproven_slots": [
+      0
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "V"
+     ],
+     "cadence_finale": "half",
+     "closing": "open"
+    },
+    {
+     "section_id": "S2",
+     "cle": "episode-1",
+     "role": "episode",
+     "debut_s": 17.142848,
+     "fin_s": 29.999984,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 3,
+      "source": "llm_parameter"
+     },
+     "meter_at_slot": null,
+     "silences_dates": [],
+     "roles": null,
+     "figuration": {
+      "drums": "silence",
+      "flute": "passage",
+      "guitar": "silence",
+      "piano": "silence"
+     },
+     "events_by_part": {
+      "flute_1": 24
+     },
+     "generic_unproven_slots": [
+      0
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii"
+     ],
+     "cadence_finale": null,
+     "closing": "middle"
+    },
+    {
+     "section_id": "S3",
+     "cle": "refrain",
+     "role": "refrain",
+     "debut_s": 29.999984,
+     "fin_s": 47.142832,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "llm_parameter"
+     },
+     "meter_at_slot": null,
+     "silences_dates": [],
+     "roles": null,
+     "figuration": {
+      "drums": "backbeat_charleston",
+      "flute": "arpege",
+      "guitar": "pulsation",
+      "piano": "plaque"
+     },
+     "events_by_part": {
+      "flute_1": 32,
+      "guitar_1": 64,
+      "piano_1": 8,
+      "drums_1": 88
+     },
+     "generic_unproven_slots": [
+      0
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "V"
+     ],
+     "cadence_finale": null,
+     "closing": null
+    },
+    {
+     "section_id": "S4",
+     "cle": "episode-2",
+     "role": "episode",
+     "debut_s": 47.142832,
+     "fin_s": 59.999968,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 3,
+      "source": "llm_parameter"
+     },
+     "meter_at_slot": null,
+     "silences_dates": [],
+     "roles": null,
+     "figuration": {
+      "drums": "charleston",
+      "flute": "silence",
+      "guitar": "arpege",
+      "piano": "pulsation"
+     },
+     "events_by_part": {
+      "guitar_1": 64,
+      "piano_1": 32,
+      "drums_1": 72
+     },
+     "generic_unproven_slots": [
+      0
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii"
+     ],
+     "cadence_finale": null,
+     "closing": "middle"
+    },
+    {
+     "section_id": "S5",
+     "cle": "refrain",
+     "role": "refrain",
+     "debut_s": 59.999968,
+     "fin_s": 77.142816,
+     "meter_plan": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "llm_parameter"
+     },
+     "meter_at_slot": null,
+     "silences_dates": [],
+     "roles": null,
+     "figuration": {
+      "drums": "backbeat",
+      "flute": "passage",
+      "guitar": "arpege",
+      "piano": "arpege"
+     },
+     "events_by_part": {
+      "flute_1": 24,
+      "guitar_1": 64,
+      "piano_1": 32,
+      "drums_1": 16
+     },
+     "generic_unproven_slots": [
+      0,
+      4
+     ],
+     "chord_labels": [
+      "I",
+      "ii",
+      "V",
+      "I",
+      "ii",
+      "ii",
+      "V",
+      "I"
+     ],
+     "cadence_finale": "authentic",
+     "closing": "final"
+    }
+   ],
+   "batterie": {
+    "canaux": [
+     9
+    ],
+    "touches": [
+     38,
+     42,
+     44
+    ],
+    "note_on": 248,
+    "programmes": []
+   },
+   "notes_on_par_section_relus": {
+    "drums_1": {
+     "S1": 72,
+     "S3": 88,
+     "S4": 72,
+     "S5": 16
+    },
+    "flute_1": {
+     "S1": 32,
+     "S2": 24,
+     "S3": 32,
+     "S5": 24
+    },
+    "guitar_1": {
+     "S1": 64,
+     "S3": 64,
+     "S4": 64,
+     "S5": 64
+    },
+    "piano_1": {
+     "S1": 8,
+     "S3": 8,
+     "S4": 32,
+     "S5": 32
+    }
+   },
+   "signatures_rels": [
+    {
+     "tick": 0,
+     "numerator": 4,
+     "denominator": 4
+    },
+    {
+     "tick": 15360,
+     "numerator": 3,
+     "denominator": 4
+    },
+    {
+     "tick": 26880,
+     "numerator": 4,
+     "denominator": 4
+    },
+    {
+     "tick": 42240,
+     "numerator": 3,
+     "denominator": 4
+    },
+    {
+     "tick": 53760,
+     "numerator": 4,
+     "denominator": 4
+    }
+   ],
+   "signatures_attendues": [
+    [
+     0,
+     4,
+     4
+    ],
+    [
+     15360,
+     3,
+     4
+    ],
+    [
+     26880,
+     4,
+     4
+    ],
+    [
+     42240,
+     3,
+     4
+    ],
+    [
+     53760,
+     4,
+     4
+    ]
+   ],
+   "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "backend": "midi-reel",
+    "mix_sha_entree_midi": "ef99eb7f6effa8f69163ea6f727ad31d581d7889972883e3778cec5cfdcf8d1d",
+    "conversions": [
+     {
+      "label": "stem:drums_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.614,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 78.090249,
+      "ecart_duree_secondes": 0.947433
+     },
+     {
+      "label": "stem:flute_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.691,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 79.143243,
+      "ecart_duree_secondes": 2.000427
+     },
+     {
+      "label": "stem:guitar_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.659,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 79.143243,
+      "ecart_duree_secondes": 2.000427
+     },
+     {
+      "label": "stem:piano_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.723,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 79.143243,
+      "ecart_duree_secondes": 2.000427
+     },
+     {
+      "label": "mix",
+      "statut": "converti",
+      "temps_mural_secondes": 0.956,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 79.143243,
+      "ecart_duree_secondes": 2.000427
+     }
+    ]
+   },
+   "ecarts_unites_nommes": {
+    "harmony.jazz_guide_arrivals_non_instancie": null,
+    "unites_r50_corps_non_instanciees": [
+     "r50_rythme_swing_subdivisions_ticks",
+     "r50_grille_notation_alignement_temoin",
+     "r50_echanges_reciproques_alternance_prouvee"
+    ],
+    "batterie_citee_par_figuration": [
+     "evenement_attaque_duree",
+     "grille_notation_metrique",
+     "ligne_tons_etrangers",
+     "r49_familles_motif_variations",
+     "r49_percussion_dispositions",
+     "r50_batterie_canal9_dispersion",
+     "sonorite_classes_hauteurs",
+     "texture_couches_synchrones"
+    ]
+   },
+   "unites_citees_par_position": [
+    "cadence_schema_arrivee",
+    "grille_notation_metrique",
+    "r49_collections_hauteurs_regions",
+    "r49_continuation_retour_contextuels",
+    "r49_metrique_hierarchie_groupement",
+    "r49_rythme_periodes_subdivisions",
+    "schema_predominant_dominante",
+    "sonorite_classes_hauteurs"
+   ],
+   "concepts_cites_par_position": [
+    "form.harmonic_return_context",
+    "harmony.cadential_arrival_shape",
+    "harmony.dominant_continuation",
+    "harmony.predominant_path",
+    "harmony.sonority",
+    "memory.relational_continuation",
+    "notation.grouped_attack_positions",
+    "pitch.collection_class",
+    "rhythm.measure_period_recurrence",
+    "rhythm.metric_hierarchy"
+   ]
+  }
+ },
+ "jazz_silence_trompette": {
+  "debut_tick": 3840,
+  "fin_tick": 5760,
+  "debut_s": 4.285712,
+  "fin_s": 6.428568,
+  "duree_noires": 4.0,
+  "gaps_ge_1_noire": 1
+ },
+ "contre_cas": {
+  "moteur_absent": {
+   "status": "echec",
+   "motif": "moteur_midi_absent:timidity+fluidsynth",
+   "wall_seconds": 0.359,
+   "exit_code": 0,
+   "stderr_tail": "",
+   "aucun_wav": true,
+   "mix_statut": "echec"
+  },
+  "palier_depasse": {
+   "status": "refused_over_symbolic_limit",
+   "motif": "symbolic_refused_over_limit: plan de 128 créneaux > 120 créneaux budgétés",
+   "slots": 128,
+   "max_slots": 120,
+   "budget_symbolique": null,
+   "refus_palier_nommes": true
+  },
+  "instrument_sans_programme": {
+   "refus_nommes": true,
+   "ecarts": [],
+   "pertes_programme": [
+    {
+     "champ": "programme",
+     "raison": "partie 'refusee' : instrument 'instrument_inconnu_r50' sans programme GM declare dans la table unique anamu.midi_programs : refusee, aucun programme par defaut"
+    }
+   ],
+   "conflits": [
+    "declared_part_without_line"
+   ]
+  }
+ },
+ "criteres_par_genre": {
+  "samba": [
+   "Groove/clave samba-bossa identifiable aux sections annoncées (aucune pièce committée : critère injugeable, écart nommé, genre non promu).",
+   "Batterie/percussion distinguée comme percussion latine (aucun patron samba/clave/bossa au générateur r50).",
+   "Densité conforme aux comptes publiés (aucun compte : pièce absente)."
+  ],
+  "jazz-blues": [
+   "Grille blues/comping et rythme swing-texte identifiables (unités citées r50_rythme_swing_subdivisions_ticks, subdivisions/métrique/horloge ; grille blues 12 mesures et comping NON prouvés r50).",
+   "Section rythmique dont batterie canal 9 (S1 charleston, S2 backbeat_charleston) distinguée des lignes mélodiques (trompette/piano/contrebasse).",
+   "Métrique intra-section 6/8 audible à la position annoncée (S1 slot 4, tick 7680) et silence daté trompette (S1 bar 2 position 2).",
+   "Densité conforme aux comptes publiés (24 slots, 537 événements) et rôles S1 (trompette soliste, piano accompagnement)."
+  ],
+  "rock": [
+   "Backbeat/batterie et forme annoncée audibles (aucune pièce committée : genre non promu, motif r50 ; le patron backbeat batterie seul ne prouve aucun groove rock)."
+  ],
+  "piece-moderne": [
+   "Structure rondo audible aux sections annoncées (refrain S1/S3/S5, épisodes S2/S4) avec métriques changeantes 4/4↔3/4 aux signatures annoncées.",
+   "Silences écrits perceptibles (S2 : seule flûte ; S4 : flûte silencieuse) et solo flûte S2 aux positions annoncées.",
+   "Batterie canal 9 par section (charleston S1/S4, backbeat_charleston S3, backbeat S5) distinguée des lignes mélodiques ; densité conforme aux comptes publiés (40 slots, 696 événements)."
+  ]
+ },
+ "ecarts_avant_ecoute": [
+  "samba : genre NON promu et pièce absente (aucun WAV/MIDI committé aux chemins spec) ; motif r50 : lacune.samba_bossa_clave_montuno_mh252_ar111 = sans_preuve / d_detecteur_nouveau_requis_gel_r43 (aucun concept samba/bossa/clave/montuno dans concepts.json ni les 16 nouveaux r49 ; MHIS-252 lacune_nommee sans syllabus propre, AR-111 bossa en contre-cas d'ecoute hors programme) ; piano.latin_cycle_ha… Concepts non promus : ['lacune.samba_bossa_clave_montuno_mh252_ar111', 'piano.latin_cycle_hand_role_split']. À nommer au verdict comme écart, jamais accepté silencieusement.",
+  "jazz-blues : pièce promue au sens étroit uniquement — concepts annoncés NON prouvés/non promus : ['jazz.blues_comping_coordination', 'jazz.rhythm_section_entry_alignment', 'jazz.vocal_four_part_rhythm', 'jazz.aaba_form_development', 'jazz.extended_chords_ninth_to_thirteenth', 'jazz.orchestra_vertical_chord_arrangement_function']. Sens étroit : Pièce produite et promue UNIQUEMENT pour les unités prouvées citées par position et relues (harmony.jazz_guide_arrivals via r50_jazz_guides_prouves ; subdivisions/metrique/horloge grille r50 ; batterie canal 9 r50_batterie_canal9_dispersion ; alternance r50_ec…",
+  "rock : genre NON promu et pièce absente (aucun WAV/MIDI committé aux chemins spec) ; motif r50 : lacune.rock_funk = sans_preuve / c_sans_fondement_fragmentaire (recherche fermee : aucun concept_id rock/funk dans concepts.json (220), les 16 nouveaux r49, ni la couverture r50 ; aucun cours ne nomme rock/funk dans un heading d'apprentissage). lacune.formes_chanson_intro_couplet_refrain_bridge = sa… Concepts non promus : ['lacune.rock_funk', 'lacune.formes_chanson_intro_couplet_refrain_bridge']. À nommer au verdict comme écart, jamais accepté silencieusement.",
+  "piece-moderne : pièce promue au sens étroit uniquement — concepts annoncés NON prouvés/non promus : ['jazz.aaba_form_development', 'arranging.vocal_groove_relay_across_voices', 'guitar.idiomatic_voicings', 'piano.two_hand_keyboard_writing', 'voice.writing_tessitura_and_breath', 'lacune.formes_chanson_intro_couplet_refrain_bridge', 'lacune.role_solo_nomme']. Sens étroit : Pièce moderne complète promue au sens étroit prouvé (rondo déclaré, métriques par section, silences écrits, alternance de rôles générique prouvée). Concepts modernes sans preuve (AABA, relais vocal, doigté guitare, mains piano, tessiture vocale, electroacousti…",
+  "jazz-blues écart-unité `harmony.jazz_guide_arrivals_non_instancie` : harmony.jazz_guide_arrivals (prouve a_prouve_localise, unite r50_jazz_guides_prouves) non cite par position dans cette demande : la piece est promue pour les unites relues ci-dessus, pas pour les guides d'arrivee",
+  "jazz-blues écart-unité `batterie_citee_par_figuration` : ['evenement_attaque_duree', 'ligne_tons_etrangers', 'r49_percussion_dispositions', 'r50_batterie_canal9_dispersion', 'sonorite_classes_hauteurs', 'texture_couches_synchrones']",
+  "jazz-blues S1 : slots generic_unproven [0] (à juger comme limites, pas comme succès).",
+  "jazz-blues S2 : slots generic_unproven [0] (à juger comme limites, pas comme succès).",
+  "piece-moderne écart-unité `unites_r50_corps_non_instanciees` : ['r50_rythme_swing_subdivisions_ticks', 'r50_grille_notation_alignement_temoin', 'r50_echanges_reciproques_alternance_prouvee']",
+  "piece-moderne écart-unité `batterie_citee_par_figuration` : ['evenement_attaque_duree', 'grille_notation_metrique', 'ligne_tons_etrangers', 'r49_familles_motif_variations', 'r49_percussion_dispositions', 'r50_batterie_canal9_dispersion', 'sonorite_classes_hauteurs', 'texture_couches_synchrones']",
+  "piece-moderne S1 : slots generic_unproven [0] (à juger comme limites, pas comme succès).",
+  "piece-moderne S2 : slots generic_unproven [0] (à juger comme limites, pas comme succès).",
+  "piece-moderne S3 : slots generic_unproven [0] (à juger comme limites, pas comme succès).",
+  "piece-moderne S4 : slots generic_unproven [0] (à juger comme limites, pas comme succès).",
+  "piece-moderne S5 : slots generic_unproven [0, 4] (à juger comme limites, pas comme succès).",
+  "jazz-blues : les chord_labels relus (I/ii/V répétés, 12 par section) ne constituent pas une grille blues 12 mesures prouvée ; comping et alignement de section rythmique non promus (voir concepts_non_promus ci-dessus) — écart nommé."
+ ],
+ "verdict_humain": {
+  "relecteur": null,
+  "date_ecoute": null,
+  "par_genre": {
+   "samba": null,
+   "jazz-blues": null,
+   "rock": null,
+   "piece-moderne": null
+  },
+  "note": "à remplir uniquement par le relecteur après écoute humaine des WAV déclarés"
+ },
+ "checks": [
+  {
+   "check": "campagne_ok_34_checks",
+   "ok": true,
+   "detail": "ok=True failures=[] checks=34"
+  },
+  {
+   "check": "verify_only_absent_nommes",
+   "ok": true,
+   "detail": "r50_campaign_genres.py n'accepte pas --verify-only (--keep/--worker/--genre) : la commande spec échoue en usage (code 2 constaté), remplacée par ce rejeu"
+  },
+  {
+   "check": "promotion_guard_present",
+   "ok": true,
+   "detail": "validation r50_promotion_guard.py rejouée séparément (timeout 300)"
+  },
+  {
+   "check": "samba_non_promu_sans_piece_nommes",
+   "ok": true,
+   "detail": "concepts_non_promus=['lacune.samba_bossa_clave_montuno_mh252_ar111', 'piano.latin_cycle_hand_role_split']"
+  },
+  {
+   "check": "rock_non_promu_sans_piece_nommes",
+   "ok": true,
+   "detail": "concepts_non_promus=['lacune.rock_funk', 'lacune.formes_chanson_intro_couplet_refrain_bridge']"
+  },
+  {
+   "check": "jazz-blues_artefacts_sha_conformes",
+   "ok": true,
+   "detail": "{'jazz-blues.mid': {'present': True, 'sha256_reel': 'c1ff72dd38922da853c8c95a5c0244432492b2b53ba184b4382ce7127b4c0d0a', 'sha256_conforme': True, 'octets_reel': 4757}, 'jazz-blues-mix.wav': {'present': True, 'sha256_reel': '3d47c8de3f627a1c0e6922e7cee43f04e7003ef36577dd13334c99f327b3c56e', 'sha256_conforme': True, 'octets_reel': 9330416}}"
+  },
+  {
+   "check": "jazz-blues_midi_type1_programmes_relus",
+   "ok": true,
+   "detail": "relus={'double_bass_1': [(0, 43)], 'drums_1': [], 'piano_1': [(1, 0)], 'trumpet_1': [(2, 56)]}"
+  },
+  {
+   "check": "jazz-blues_batterie_canal9_seule",
+   "ok": true,
+   "detail": "canaux=[9] touches=[38, 42, 44] notes=240"
+  },
+  {
+   "check": "jazz-blues_canal9_absent_melodiques",
+   "ok": true,
+   "detail": "aucune piste mélodique sur canal 9"
+  },
+  {
+   "check": "jazz-blues_signatures_metriques_relues",
+   "ok": true,
+   "detail": "relus=[(0, 4, 4), (7680, 6, 8), (22560, 4, 4)] attendus=[(0, 4, 4), (7680, 6, 8), (22560, 4, 4)]"
+  },
+  {
+   "check": "jazz-blues_mix_conversion_midi_identique",
+   "ok": true,
+   "detail": "moteur=midi-reel-timidity"
+  },
+  {
+   "check": "jazz-blues_conversions_bornees",
+   "ok": true,
+   "detail": "5 conversions"
+  },
+  {
+   "check": "jazz-blues_duree_wav_midi_queue",
+   "ok": true,
+   "detail": "wav-moins-midi=2.000435s wav={'frequence_hz': 44100, 'canaux': 2, 'frames': 2332593, 'duree_secondes': 52.893265}"
+  },
+  {
+   "check": "jazz-blues_notes_on_relus_egaux_publies",
+   "ok": true,
+   "detail": "relus={'double_bass_1': 96, 'drums_1': 240, 'piano_1': 120, 'trumpet_1': 81} publiés={'double_bass_1': 96, 'drums_1': 240, 'piano_1': 120, 'trumpet_1': 81}"
+  },
+  {
+   "check": "jazz-blues_aucun_budget_depasse",
+   "ok": true,
+   "detail": "dépasseurs=[] nommés=[]"
+  },
+  {
+   "check": "piece-moderne_artefacts_sha_conformes",
+   "ok": true,
+   "detail": "{'piece-moderne-r50.mid': {'present': True, 'sha256_reel': 'ef99eb7f6effa8f69163ea6f727ad31d581d7889972883e3778cec5cfdcf8d1d', 'sha256_conforme': True, 'octets_reel': 6084}, 'piece-moderne-r50-mix.wav': {'present': True, 'sha256_reel': '431e8bbe06da59b627449e0d77fdaa1505b1b08c4476c522696eed4e65a5dab0', 'sha256_conforme': True, 'octets_reel': 13960912}}"
+  },
+  {
+   "check": "piece-moderne_midi_type1_programmes_relus",
+   "ok": true,
+   "detail": "relus={'drums_1': [], 'flute_1': [(0, 73)], 'guitar_1': [(1, 24)], 'piano_1': [(2, 0)]}"
+  },
+  {
+   "check": "piece-moderne_batterie_canal9_seule",
+   "ok": true,
+   "detail": "canaux=[9] touches=[38, 42, 44] notes=248"
+  },
+  {
+   "check": "piece-moderne_canal9_absent_melodiques",
+   "ok": true,
+   "detail": "aucune piste mélodique sur canal 9"
+  },
+  {
+   "check": "piece-moderne_signatures_metriques_relues",
+   "ok": true,
+   "detail": "relus=[(0, 4, 4), (15360, 3, 4), (26880, 4, 4), (42240, 3, 4), (53760, 4, 4)] attendus=[(0, 4, 4), (15360, 3, 4), (26880, 4, 4), (42240, 3, 4), (53760, 4, 4)]"
+  },
+  {
+   "check": "piece-moderne_mix_conversion_midi_identique",
+   "ok": true,
+   "detail": "moteur=midi-reel-timidity"
+  },
+  {
+   "check": "piece-moderne_conversions_bornees",
+   "ok": true,
+   "detail": "5 conversions"
+  },
+  {
+   "check": "piece-moderne_duree_wav_midi_queue",
+   "ok": true,
+   "detail": "wav-moins-midi=2.000427s wav={'frequence_hz': 44100, 'canaux': 2, 'frames': 3490217, 'duree_secondes': 79.143243}"
+  },
+  {
+   "check": "piece-moderne_notes_on_relus_egaux_publies",
+   "ok": true,
+   "detail": "relus={'drums_1': 248, 'flute_1': 112, 'guitar_1': 256, 'piano_1': 80} publiés={'drums_1': 248, 'flute_1': 112, 'guitar_1': 256, 'piano_1': 80}"
+  },
+  {
+   "check": "piece-moderne_aucun_budget_depasse",
+   "ok": true,
+   "detail": "dépasseurs=[] nommés=[]"
+  },
+  {
+   "check": "jazz_silence_trompette_relu",
+   "ok": true,
+   "detail": "gap MIDI relu (S1 bar2 pos2 publié) : {'debut_tick': 3840, 'fin_tick': 5760, 'debut_s': 4.285712, 'fin_s': 6.428568, 'duree_noires': 4.0, 'gaps_ge_1_noire': 1}"
+  },
+  {
+   "check": "moderne_s2_solo_flute_relu",
+   "ok": true,
+   "detail": "notes par section relues={'drums_1': {'S1': 72, 'S3': 88, 'S4': 72, 'S5': 16}, 'flute_1': {'S1': 32, 'S2': 24, 'S3': 32, 'S5': 24}, 'guitar_1': {'S1': 64, 'S3': 64, 'S4': 64, 'S5': 64}, 'piano_1': {'S1': 8, 'S3': 8, 'S4': 32, 'S5': 32}}"
+  },
+  {
+   "check": "fichier_spec_absent_nommes:samba-mix.wav",
+   "ok": true,
+   "detail": "analysis/examples/r50-genres/samba/samba-mix.wav ABSENT (genre non promu, aucun WAV fabriqué)"
+  },
+  {
+   "check": "fichier_ecoute_present:jazz-blues-mix.wav",
+   "ok": true,
+   "detail": "sha256=3d47c8de3f627a1c… octets=9330416"
+  },
+  {
+   "check": "fichier_spec_absent_nommes:rock-mix.wav",
+   "ok": true,
+   "detail": "analysis/examples/r50-genres/rock/rock-mix.wav ABSENT (genre non promu, aucun WAV fabriqué)"
+  },
+  {
+   "check": "fichier_ecoute_present:piece-moderne-r50-mix.wav",
+   "ok": true,
+   "detail": "sha256=431e8bbe06da59b6… octets=13960912"
+  },
+  {
+   "check": "fichier_ecoute_present:campagne.md",
+   "ok": true,
+   "detail": "sha256=4e70bbe934040435… octets=21355"
+  }
+ ],
+ "ok_rejeu_lecture_seule": true
+}
