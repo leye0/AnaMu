@@ -31,8 +31,14 @@ répertoire n'est pas établie et le typage perceptif n'a pas été évalué
 portent le statut épistémique `EPISTEMIC_STATUS` : vocabulaire historique, non
 certifié. Le contrat structuré `junction_type_contract` expose ce statut, le
 classement des trois types, les frontières de régions, l'alignement de forme
-et les constats de jonction pour H35, sans produire de niveau d'installation
-Beaudet ni de certification perceptive ou historique.
+et les constats de jonction pour H35, sans produire — dans le contrat v1 —
+de niveau d'installation Beaudet ni de certification perceptive ou historique.
+La fonction séparée `installation_levels` (H35, niveau par région ancrée)
+construit ses degrés **par-dessus** ce contrat : retour au centre de
+référence, étendue de support en ticks, concordance formelle déclarée et
+jonctions typées alimentent le niveau, aucun seuil numérique de cadences
+ne suffit seul, et toute preuve manquante laisse le statut explicite
+``not_established`` / ``non_établi`` plutôt qu'un niveau inventé.
 
 Jonction enharmonique à la frontière (coordination H12, sans production H12) :
 quand un accord de frontière n'a **aucune lecture commune exacte** (pas de pivot
@@ -101,6 +107,17 @@ __all__ = [
     "UNDETERMINED_JUNCTION",
     "UNMATCHED",
     "UNTYPED",
+    "AFFILIATED_ZONE",
+    "INSTALLATION_EPISTEMIC_STATUS",
+    "INSTALLATION_LEVEL_NOT_ESTABLISHED",
+    "INSTALLATION_LEVELS",
+    "MAIN_ZONE",
+    "SECONDARY_REAL_ZONE",
+    "TRANSIT_ZONE",
+    "InstallationComparison",
+    "InstallationLevel",
+    "installation_level_label",
+    "installation_levels",
     "CenterConfirmation",
     "CenterFrameReading",
     "CenterReading",
@@ -1865,3 +1882,516 @@ def example_report() -> ModulationReport:
         span=4,
         form_boundaries=(3, 8, 14, 21),
     )
+
+
+
+# --------------------------------------------------------------------------- #
+# Niveaux d'installation par région (H35, par-dessus le contrat v1)
+# --------------------------------------------------------------------------- #
+#
+# Vocabulaire Beaudet (figure 7 de la page « installation » du modèle,
+# lue le 20 décembre 2026) :
+#
+# - ``MAIN_ZONE`` — zone principale : « toujours fermement installée (même
+#   si très brèvement et du seul fait de la place qu'elle occupe) » ;
+# - ``SECONDARY_REAL_ZONE`` — zone secondaire réelle : « fermement installée » ;
+# - ``TRANSIT_ZONE`` — zone secondaire de transit : « zone relais permettant
+#   seulement de passer d'une autre [zone] à une autre » ;
+# - ``AFFILIATED_ZONE`` — zone secondaire affiliée : perçue comme se
+#   rapportant (en tant que degré constitutif) à la zone principale ou à
+#   une zone secondaire importante, compte tenu du lieu formel où elle se
+#   présente.
+#
+# La source subordonne les degrés aux éléments structurels — cadre formel,
+# relations des parties entre elles et au tout (proportions dans le temps
+# et dans l'espace), nature de l'événement, intensité, attaque et surtout
+# durée — et non à un nombre mécanique de cadences.  Le niveau produit
+# ici est donc une **lecture motivée par la continuation observée** d'une
+# comparaison entre deux centres ancrés : retour au centre de référence,
+# étendue de support en ticks, concordance formelle déclarée
+# (`align_form_boundaries`) et jonctions typées (`junction_type_contract`
+# v1, inchangé) ; les cinq échelles de `confirm_center` (trame, fenêtre,
+# cadence, région, œuvre) entrent comme preuves, jamais comme seuil
+# numérique suffisant seul — en particulier l'échelle cadence du noyau
+# symbolique ne crédite une cadence qu'après un degré 1 déjà observé,
+# ce qui la rend structurellement absente des séquences sourcées courtes.
+#
+# Entrée principale : `installation_levels_from_comparisons`, qui lit les
+# comparaisons de centres déjà produites par le moteur historique
+# (`tonal_region_paths` : arrivées ancrées, ticks, étendue de support,
+# continuation, lectures doubles, jonctions chromatiques étroites, gaps)
+# enrichies, côté noyau symbolique, des confirmations multi-échelles et
+# des jonctions typées du contrat v1.  Aucune région ni frontière n'est
+# inventée : une comparaison sans centre de référence ancré (CM-227 : une
+# seule arrivée, aucune région initiale), une arrivée unique non résolue
+# au-delà d'une rupture (OLART-234 : continuité non établie, aucun niveau
+# déduit du silence) ou toute preuve structurante manquante laissent le
+# statut explicite ``not_established`` (« non_établi ») et ne produisent
+# **aucun** `InstallationLevel`.  Le statut
+# ``installation_degree_and_modulation`` cesse donc d'être uniformément
+# ``not_established`` uniquement aux comparaisons où ces preuves existent.
+#
+# Pont symbolique : `installation_levels` applique la même lecture à un
+# `ModulationReport` du noyau seul.  Faute de régions ancrées distinctes
+# dans le rapport (cas CM-212 A/B, où `analyze_work` fusionne les deux
+# centres voisins), elle s'abstient — niveau ``not_established`` —
+# plutôt que d'inventer une zone principale à partir du seul gagnant de
+# hiérarchie.  Les niveaux distincts CM-212 A/B sont établis sur les
+# comparaisons MIDI réelles et les constats sourcés de `confrontation`.
+
+#: Zone principale, toujours fermement installée (Beaudet, figure 7).
+MAIN_ZONE = "main_zone"
+#: Zone secondaire réelle, fermement installée (Beaudet, figure 7).
+SECONDARY_REAL_ZONE = "secondary_real_zone"
+#: Zone secondaire de transit, relais entre deux zones (Beaudet, figure 7).
+TRANSIT_ZONE = "transit_zone"
+#: Zone secondaire affiliée, rapportée comme degré constitutif à la zone
+#: principale ou à une zone secondaire importante (Beaudet, figure 7).
+AFFILIATED_ZONE = "affiliated_zone"
+
+#: Les quatre niveaux d'installation du vocabulaire Beaudet, dans l'ordre
+#: de la figure 7 (principale, puis secondaire réelle / transit / affiliée).
+INSTALLATION_LEVELS: tuple[str, ...] = (
+    MAIN_ZONE,
+    SECONDARY_REAL_ZONE,
+    TRANSIT_ZONE,
+    AFFILIATED_ZONE,
+)
+
+#: Statut porté quand aucun niveau ne peut être établi faute de preuve :
+#: « non_établi » (valeur explicite, jamais un niveau inventé).
+INSTALLATION_LEVEL_NOT_ESTABLISHED = "not_established"
+
+#: Statut épistémique des niveaux d'installation H35 : vocabulaire Beaudet
+#: appliqué aux observations du noyau, sans certification historique du
+#: modèle complet ni typage perceptif.  Le contrat v1
+#: (`junction_type_contract`) garde son propre statut
+#: `THREE_TYPE_EPISTEMIC_STATUS`, inchangé.
+INSTALLATION_EPISTEMIC_STATUS = (
+    "niveaux d'installation Beaudet (zone principale, secondaire réelle, "
+    "transit, affiliée) lus sur les observations du noyau ; "
+    "certification historique du modèle complet : non établie ; "
+    "typage perceptif : non évalué"
+)
+
+_INSTALLATION_LEVEL_LABELS: dict[str, str] = {
+    MAIN_ZONE: "zone principale (fermement installée)",
+    SECONDARY_REAL_ZONE: "zone secondaire réelle (fermement installée)",
+    TRANSIT_ZONE: "zone secondaire de transit (relais)",
+    AFFILIATED_ZONE: "zone secondaire affiliée (degré constitutif rapporté)",
+}
+
+
+def installation_level_label(level: str) -> str:
+    """Libellé français d'un niveau d'installation Beaudet."""
+    return _INSTALLATION_LEVEL_LABELS.get(level, level)
+
+
+@dataclass(frozen=True, slots=True)
+class InstallationComparison:
+    """Comparaison de centres ancrés, entrée de la couche d'installation.
+
+    Forme minimale consommée par `installation_levels_from_comparisons` :
+    les champs sont ceux déjà publiés par le moteur historique
+    (`tonal_region_paths`), lus sans les modifier — centre de référence et
+    centre de destination (pc/mode), ticks des arrivées de référence et de
+    destination, étendue de support de destination en ticks, lecture de
+    continuation observée, et statut du bloc (``new_block`` / rupture).
+    """
+
+    reference_center: tuple[int, str]
+    destination_center: tuple[int, str]
+    continuation: str
+    reference_arrival_tick: int | None = None
+    destination_arrival_ticks: tuple[int, ...] = ()
+    support_span_ticks: tuple[int, int] | None = None
+    reference_arrival_frame: int | None = None
+    destination_anchor_frame: int | None = None
+    new_block: bool = False
+    dual_role_frames: tuple[int, ...] = ()
+    chromatic_junction_count: int = 0
+    gap_frames: tuple[int, ...] = ()
+    source: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class InstallationLevel:
+    """Niveau d'installation Beaudet d'une destination ancrée, avec preuves.
+
+    Produit uniquement là où les preuves existent ; sinon la comparaison
+    reste en ``not_established`` explicite dans le rapport de la couche.
+    Chaque niveau cite ses preuves : arrivées (ticks de référence et de
+    destination), étendue de support en ticks, alignement de forme
+    déclaré, jonctions typées aux frontières, confirmations multi-échelles
+    du noyau, et la continuation observée qui motive la lecture — jamais
+    un comptage de cadences seul.
+    """
+
+    center: tuple[int, str]
+    level: str
+    reference_center: tuple[int, str] | None = None
+    reference_arrival_tick: int | None = None
+    arrival_ticks: tuple[int, ...] = ()
+    support_span_ticks: tuple[int, int] | None = None
+    continuation: str = ""
+    form_alignment: dict[str, Any] | None = None
+    junctions: tuple[dict[str, Any], ...] = ()
+    confirmations: tuple[dict[str, Any], ...] = ()
+    evidence: tuple[str, ...] = ()
+    missing: tuple[str, ...] = ()
+    region_start: int | None = None
+    region_end: int | None = None
+
+    epistemic_status: str = INSTALLATION_EPISTEMIC_STATUS
+
+    @property
+    def center_name(self) -> str:
+        return center_name(*self.center)
+
+    @property
+    def level_label(self) -> str:
+        return installation_level_label(self.level)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "center": self.center_name,
+            "level": self.level,
+            "level_label": self.level_label,
+            "reference_center": (
+                None
+                if self.reference_center is None
+                else center_name(*self.reference_center)
+            ),
+            "reference_arrival_tick": self.reference_arrival_tick,
+            "arrival_ticks": list(self.arrival_ticks),
+            "support_span_ticks": (
+                list(self.support_span_ticks)
+                if self.support_span_ticks is not None
+                else None
+            ),
+            "continuation": self.continuation,
+            "form_alignment": self.form_alignment,
+            "junctions": [dict(j) for j in self.junctions],
+            "confirmations": [dict(c) for c in self.confirmations],
+            "evidence": list(self.evidence),
+            "missing": list(self.missing),
+            "installation_degree_and_modulation": self.level,
+            "epistemic_status": self.epistemic_status,
+        }
+
+
+def _comparison_level(comp: InstallationComparison) -> tuple[str | None, str, tuple[str, ...]]:
+    """Niveau motivé par la continuation observée, ou ``(None, motif, manques)``.
+
+    Aucun seuil numérique seul : la lecture combine continuation,
+    étendue de support observée en ticks, présence d'arrivées ancrées des
+    deux côtés et statut de bloc.  Rupture (``new_block``) ou arrivée
+    unique non résolue laissent le niveau ``not_established``.
+    """
+    if comp.reference_arrival_tick is None and not comp.destination_arrival_ticks:
+        return None, "aucune arrivée ancrée d'un côté ni de l'autre", ()
+    if comp.new_block:
+        return (
+            None,
+            "rupture au-delà du bloc : continuité non établie, "
+            "aucun niveau déduit du silence",
+            ("continuité au-delà du bloc",),
+        )
+    support = comp.support_span_ticks
+    has_support = support is not None and support[1] > support[0]
+    repeated = len(comp.destination_arrival_ticks) >= 2
+    if comp.continuation == "repeated_target_then_reference_return":
+        return (
+            TRANSIT_ZONE,
+            "appuis répétés de la cible puis retour observé au centre "
+            "de référence : zone relais",
+            (),
+        )
+    if comp.continuation == "repeated_target_support":
+        if has_support and (comp.reference_arrival_tick is not None or comp.destination_arrival_ticks):
+            return (
+                SECONDARY_REAL_ZONE,
+                "appuis répétés sans retour au centre de référence dans "
+                "la continuation observée, étendue de support "
+                f"[{support[0]}, {support[1]}) ticks",
+                (),
+            )
+        return None, "appuis répétés sans étendue de support observée", ("étendue de support en ticks",)
+    if repeated and has_support:
+        return (
+            SECONDARY_REAL_ZONE,
+            "appuis répétés sans retour au centre de référence",
+            (),
+        )
+    if comp.continuation == "single_target_then_reference_return":
+        return (
+            TRANSIT_ZONE,
+            "arrivée unique de la cible puis retour observé au centre "
+            "de référence à "
+            + (str(comp.destination_arrival_ticks[0]) if comp.destination_arrival_ticks else "—"),
+            ("installation ferme propre de la cible",),
+        )
+    if comp.continuation == "single_target_unresolved":
+        return (
+            None,
+            "arrivée unique non résolue : la continuation au-delà du bloc "
+            "n'est pas établie, aucun niveau déduit du silence",
+            ("continuation établie au-delà de l'arrivée unique",),
+        )
+    return None, f"continuation non qualifiée pour un niveau : {comp.continuation!r}", ()
+
+
+def installation_levels_from_comparisons(
+    comparisons: list[InstallationComparison] | tuple[InstallationComparison, ...],
+    *,
+    junctions: tuple[dict[str, Any], ...] = (),
+    confirmations: tuple[CenterConfirmation, ...] = (),
+    form_boundaries: tuple[int, ...] | list[int] = (),
+    region_boundary_frames: tuple[int, ...] = (),
+    sequence: list[Chord | str] | tuple[Chord | str, ...] | None = None,
+    source: str = "",
+) -> dict[str, Any]:
+    """Niveaux d'installation par comparaison de centres ancrés (H35).
+
+    Lit les `InstallationComparison` (arrivées ancrées, ticks, étendue de
+    support, continuation) en les enrichissant des jonctions typées du
+    contrat v1 et des confirmations multi-échelles `confirm_center`
+    (cinq échelles) lorsque `sequence` est fourni ; la concordance
+    formelle est déléguée à `align_form_boundaries` sur les frontières
+    déclarées, jamais inférée.  Le niveau est motivé par la continuation
+    observée — retour au centre de référence, étendue de support en
+    ticks, jonctions typées — jamais par un comptage de cadences seul.
+
+    Toute comparaison sans preuve structurante (rupture, arrivée unique
+    non résolue, support non observé) reste ``not_established`` explicite
+    et ne produit aucun niveau ; une entrée sans aucune comparaison
+    (centre unique, CM-227) ne reçoit ni niveau ni région inventée.
+    Chaque niveau produit cite ses preuves et porte
+    ``installation_degree_and_modulation`` à son niveau.
+    """
+    declared_form = tuple(form_boundaries)
+    alignment = align_form_boundaries(
+        tuple(region_boundary_frames), declared_form
+    ).as_dict()
+
+    # Confirmations noyau par centre, calculées une fois si séquence fournie.
+    conf_by_center: dict[tuple[int, str], CenterConfirmation] = {}
+    if sequence is not None:
+        seq = [_as_chord(item) for item in sequence]
+        seen: set[tuple[int, str]] = set()
+        for comp in comparisons:
+            for ctr in (comp.reference_center, comp.destination_center):
+                if ctr not in seen:
+                    seen.add(ctr)
+                    conf_by_center[ctr] = confirm_center(seq, ctr, 0, len(seq))
+    for conf in confirmations:
+        conf_by_center.setdefault(conf.center, conf)
+
+    levels: list[InstallationLevel] = []
+    not_established: list[dict[str, Any]] = []
+    for comp in comparisons:
+        level, motif, missing = _comparison_level(comp)
+        junction_records = tuple(
+            {
+                "boundary": j.get("boundary"),
+                "source": j.get("source"),
+                "target": j.get("target"),
+                "kind": j.get("kind"),
+                "kind_label": j.get("kind_label"),
+            }
+            for j in junctions
+            if j.get("target") == center_name(*comp.destination_center)
+            or j.get("source") == center_name(*comp.reference_center)
+        )
+        conf_records = tuple(
+            conf_by_center[c].as_dict()
+            for c in (comp.destination_center,)
+            if c in conf_by_center
+        )
+        if level is None:
+            not_established.append(
+                {
+                    "reference_center": center_name(*comp.reference_center),
+                    "destination_center": center_name(*comp.destination_center),
+                    "status": INSTALLATION_LEVEL_NOT_ESTABLISHED,
+                    "reason": motif,
+                    "missing": list(missing),
+                    "arrival_ticks": list(comp.destination_arrival_ticks),
+                    "support_span_ticks": (
+                        list(comp.support_span_ticks)
+                        if comp.support_span_ticks is not None
+                        else None
+                    ),
+                    "continuation": comp.continuation,
+                }
+            )
+            continue
+
+        evidence: list[str] = [f"continuation observée : {motif}"]
+        if comp.reference_arrival_tick is not None:
+            evidence.append(f"arrivée de référence ancrée au tick {comp.reference_arrival_tick}")
+        if comp.destination_arrival_ticks:
+            evidence.append(
+                "arrivées de destination aux ticks "
+                + ", ".join(str(t) for t in comp.destination_arrival_ticks)
+            )
+        if comp.support_span_ticks is not None:
+            evidence.append(
+                f"étendue de support de destination "
+                f"[{comp.support_span_ticks[0]}, {comp.support_span_ticks[1]}) ticks"
+            )
+        if junction_records:
+            evidence.append(
+                "jonctions typées (contrat v1) : "
+                + "; ".join(
+                    f"@{j['boundary']} {j['source']}→{j['target']} {j['kind']}"
+                    for j in junction_records
+                )
+            )
+        for record in conf_records:
+            scales = ", ".join(record.get("confirmed_scales") or []) or "—"
+            evidence.append(
+                f"confirmations multi-échelles {record['center']} : "
+                f"{record['status']} (échelles confirmées : {scales}) — "
+                "échelle cadence lue parmi les cinq, sans seuil seul"
+            )
+        if declared_form:
+            evidence.append(
+                f"alignement de forme déclaré : statut {alignment['status']} "
+                f"(accordées {alignment['matched']}, sans appui "
+                f"{alignment['unbacked']}, sans région "
+                f"{alignment['unmatched_form']}) via align_form_boundaries"
+            )
+        else:
+            evidence.append(
+                "alignement de forme : no_data (aucune frontière déclarée) — "
+                "le niveau ne s'appuie pas sur une forme inférée"
+            )
+        if comp.dual_role_frames:
+            evidence.append(
+                "lectures doubles observées aux trames "
+                + ", ".join(str(f) for f in comp.dual_role_frames)
+                + " (compatibles, jamais pivot certain)"
+            )
+
+        levels.append(
+            InstallationLevel(
+                center=comp.destination_center,
+                level=level,
+                reference_center=comp.reference_center,
+                reference_arrival_tick=comp.reference_arrival_tick,
+                arrival_ticks=tuple(comp.destination_arrival_ticks),
+                support_span_ticks=comp.support_span_ticks,
+                continuation=comp.continuation,
+                form_alignment=alignment,
+                junctions=junction_records,
+                confirmations=conf_records,
+                evidence=tuple(evidence),
+                missing=tuple(missing),
+            )
+        )
+
+    return {
+        "contract": "installation_levels",
+        "version": 1,
+        "base_contract": "three_type_junction_contract",
+        "base_contract_version": 1,
+        "source": source or "comparisons",
+        "epistemic_status": INSTALLATION_EPISTEMIC_STATUS,
+        "levels": [level.as_dict() for level in levels],
+        "not_established": not_established,
+        "form_alignment": alignment,
+    }
+
+
+def installation_levels(
+    report: ModulationReport,
+    *,
+    ticks: tuple[int | None, ...] | list[int | None] | None = None,
+    form_boundaries: tuple[int, ...] | list[int] = (),
+    ruptured_after_frame: int | None = None,
+) -> dict[str, Any]:
+    """Pont noyau : niveaux depuis un `ModulationReport` seul (H35).
+
+    Applique la même lecture que `installation_levels_from_comparisons`
+    aux régions ancrées distinctes du rapport.  Faute de deux centres
+    ancrés distincts adjacents — cas des séquences sourcées CM-212 A/B,
+    où `analyze_work` fusionne les centres voisins en une région
+    indécise — la couche s'abstient : aucun niveau, statut explicite
+    ``not_established`` par région, aucune zone principale inventée à
+    partir du seul gagnant de hiérarchie.  Les lectures distinctes A/B
+    vivent sur les comparaisons sourcées/MIDI.  Une rupture déclarée
+    (``ruptured_after_frame``, convention de `confrontation` : événement
+    hors bloc) coupe la continuité : les régions à partir de la rupture
+    restent ``not_established``, aucun niveau déduit d'un silence.
+    """
+    contract = junction_type_contract(report)
+    regions = report.work.regions
+    declared_form = tuple(form_boundaries)
+    alignment = align_form_boundaries(
+        tuple(r.start for r in regions[1:]), declared_form
+    )
+
+    # Comparaisons adjacentes de régions ancrées distinctes, mêmes ticks.
+    tick_tuple = tuple(ticks) if ticks is not None else None
+    anchored = [(i, r) for i, r in enumerate(regions) if r.center is not None and r.status == "supported"]
+    comparisons: list[InstallationComparison] = []
+    for (i, prev), (j, nxt) in pairwise(anchored):
+        if prev.center is None or nxt.center is None or prev.center == nxt.center:
+            continue
+        support: tuple[int, int] | None = None
+        if tick_tuple is not None and nxt.start < len(tick_tuple):
+            start_tick = tick_tuple[nxt.start]
+            end_tick = tick_tuple[nxt.end] if nxt.end < len(tick_tuple) else None
+            if start_tick is not None:
+                support = (start_tick, end_tick if end_tick is not None else start_tick)
+        ruptured = (
+            ruptured_after_frame is not None and nxt.start >= ruptured_after_frame
+        )
+        comparisons.append(
+            InstallationComparison(
+                reference_center=prev.center,
+                destination_center=nxt.center,
+                continuation=(
+                    "single_target_unresolved" if ruptured else "repeated_target_support"
+                ),
+                reference_arrival_tick=(
+                    tick_tuple[prev.start]
+                    if tick_tuple is not None and prev.start < len(tick_tuple)
+                    else None
+                ),
+                destination_arrival_ticks=(
+                    (tick_tuple[nxt.start],)
+                    if tick_tuple is not None and nxt.start < len(tick_tuple)
+                    and tick_tuple[nxt.start] is not None
+                    else ()
+                ),
+                support_span_ticks=support,
+                new_block=ruptured,
+            )
+        )
+
+    layer = installation_levels_from_comparisons(
+        comparisons,
+        junctions=tuple(contract.get("junctions", [])),
+        confirmations=report.confirmations,
+        form_boundaries=declared_form,
+        region_boundary_frames=tuple(r.start for r in regions[1:]),
+        source="modulation_report",
+    )
+    layer["form_alignment"] = alignment.as_dict()
+    layer["report_status"] = report.status
+    if not comparisons:
+        layer["not_established"] = [
+            {
+                "region": [region.start, region.end],
+                "center": region.label,
+                "status": INSTALLATION_LEVEL_NOT_ESTABLISHED,
+                "reason": (
+                    "aucune paire de régions ancrées distinctes adjacentes : "
+                    "aucun niveau ni région inventée"
+                ),
+            }
+            for region in regions
+        ]
+    return layer
