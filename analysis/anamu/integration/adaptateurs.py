@@ -1052,6 +1052,33 @@ def midi_file_bytes(
     has_meter = isinstance(num, int) and isinstance(den, int) and num > 0 and den > 0
     tempo_bpm = document.payload.get("tempo_bpm") if document is not None else None
     has_tempo = isinstance(tempo_bpm, (int, float)) and not isinstance(tempo_bpm, bool) and tempo_bpm > 0
+    meter_change_ticks: list[tuple[int, int, int]] = []
+    _raw_changes = meter.get("meter_changes") if isinstance(meter, Mapping) else None
+    if isinstance(_raw_changes, (list, tuple)):
+        from fractions import Fraction as _Fraction
+
+        for _chg in _raw_changes:
+            if not isinstance(_chg, Mapping):
+                continue
+            _sq = _chg.get("start_quarters")
+            _cn, _cd = _chg.get("numerator"), _chg.get("denominator")
+            if not (isinstance(_cn, int) and isinstance(_cd, int) and _cn > 0 and _cd > 0):
+                continue
+            try:
+                _tick_frac = _Fraction(int(_sq[0]), int(_sq[1])) * int(ppq) \
+                    if isinstance(_sq, (list, tuple)) and len(_sq) == 2 else None
+            except (TypeError, ValueError, ZeroDivisionError):
+                _tick_frac = None
+            if _tick_frac is None or _tick_frac.denominator != 1:
+                pertes[f"midi:meter_change:{_chg.get('section_id')}"] = Perte(
+                    champ="meter_change",
+                    raison=f"changement de metre {_chg!r} non entier en ticks "
+                           f"(ppq={ppq}) : non ecrit au MIDI, absence declaree",
+                    cible="midi")
+                continue
+            _tick = int(_tick_frac)
+            if _tick > 0:
+                meter_change_ticks.append((_tick, _cn, _cd))
 
     def _write_track_meta(track: Any) -> None:
         if has_meter:
@@ -1072,6 +1099,10 @@ def midi_file_bytes(
             sequence += 1
             timed.append((note["release_tick"], 0, sequence, mido.Message(
                 "note_off", note=note["pitch"], velocity=64, channel=channel, time=0)))
+            sequence += 1
+        for _tick, _cn, _cd in meter_change_ticks:
+            timed.append((_tick, -1, sequence, mido.MetaMessage(
+                "time_signature", numerator=_cn, denominator=_cd, time=0)))
             sequence += 1
         timed.sort(key=lambda item: (item[0], item[1], item[2]))
         cursor = 0

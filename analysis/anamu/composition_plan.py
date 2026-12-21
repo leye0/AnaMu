@@ -118,6 +118,7 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     "meter_denominator": {"type": "enum", "values": (2, 3, 4, 6, 8, 12), "default": 4},
     "tempo_bpm": {"type": "number", "min": 20, "max": 240, "default": None},
     "figuration_by_section": {"type": "figuration", "default": None},
+    "meter_by_section": {"type": "meter_by_section", "default": None},
 }
 
 FIGURATION_PARAMETER = "figuration_by_section"
@@ -125,8 +126,8 @@ FIGURATION_PARAMETER_ALIAS = "figuration"
 #: Patrons de figuration/texture (jamais de notes) : mélodique (une ligne)
 #: et piano (plusieurs lignes du même instrument). ``none`` = squelette
 #: homorythmique historique, conservé par défaut quand le paramètre absent.
-FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage")
-FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation")
+FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence")
+FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
 FIGURATION_PATTERN_ALIASES = {
     "squelette": "none", "homorythmique": "none", "homorythmic": "none",
     "arpeggio": "arpege", "arpège": "arpege", "arpegio": "arpege",
@@ -134,6 +135,8 @@ FIGURATION_PATTERN_ALIASES = {
     "neighbor": "passage", "broderie": "passage",
     "plaque": "plaque", "plaqué": "plaque", "blocked": "plaque", "chord": "plaque",
     "pulsation": "pulsation", "pulse": "pulsation",
+    "silence": "silence", "rest": "silence", "soupir": "silence",
+    "tacet": "silence", "repos": "silence",
 }
 FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
 
@@ -194,6 +197,44 @@ def _figuration_parameter_problem(value: Any) -> Optional[str]:
     return None
 
 
+def _meter_by_section_problem(value: Any) -> Optional[str]:
+    """Contrôle structurel {section: {numerator, denominator}} (aucune note)."""
+    if not isinstance(value, Mapping) or not value:
+        return ("meter_by_section : objet non vide {section_id|section_key: "
+                "{numerator, denominator}} attendu")
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"meter_by_section : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or set(entry) != {"numerator", "denominator"}:
+            return (f"meter_by_section.{section_key} : objet "
+                    "{numerator, denominator} exactement attendu (aucune note)")
+        num, den = entry.get("numerator"), entry.get("denominator")
+        if not isinstance(num, int) or isinstance(num, bool) or not 2 <= num <= 12:
+            return f"meter_by_section.{section_key}.numerator : entier dans [2, 12] attendu"
+        if den not in (2, 3, 4, 6, 8, 12):
+            return (f"meter_by_section.{section_key}.denominator : valeur dans "
+                    "[2, 3, 4, 6, 8, 12] attendue")
+    return None
+
+
+def _section_meter(section_id: str, section_key: str, accepted: Mapping[str, Any],
+                   default_numerator: int, default_denominator: int) -> dict[str, Any]:
+    """Métrique effective d'une section : override déclaré ou défaut global."""
+    raw = accepted.get("meter_by_section") or {}
+    entry = None
+    if isinstance(raw, Mapping):
+        if section_id in raw:
+            entry = raw[section_id]
+        elif section_key in raw:
+            entry = raw[section_key]
+    if isinstance(entry, Mapping):
+        return {"numerator": int(entry["numerator"]),
+                "denominator": int(entry["denominator"]), "source": "llm_parameter"}
+    return {"numerator": int(default_numerator), "denominator": int(default_denominator),
+            "source": "llm_parameter" if "meter_numerator" in accepted
+            or "meter_denominator" in accepted else "plan_default"}
+
+
 def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     """Valide les paramètres de plan contre la liste blanche.
 
@@ -233,6 +274,12 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
         kind = spec["type"]
         if kind == "figuration":
             problem = _figuration_parameter_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "meter_by_section":
+            problem = _meter_by_section_problem(value)
             if problem:
                 reject(problem)
             else:
@@ -1912,6 +1959,9 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         }
         _figuration_block = _figuration_block_for_section(
             f"S{index + 1}", section_key, accepted, list(intent.instrumentation))
+        _sec_meter = _section_meter(
+            f"S{index + 1}", section_key, accepted,
+            int(params["meter_numerator"]), int(params["meter_denominator"]))
         for _ferr in _figuration_block.get("errors") or []:
             conflicts.append({"kind": _ferr.get("kind") or "figuration_pattern_refused",
                               "detail": _ferr.get("detail"),
@@ -1920,6 +1970,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             labels, reused = list(first_by_key[section_key][0]), first_by_key[section_key][1]
             prior = sections[next(i for i, s in enumerate(sections) if s.get("key") == section_key)]
             section_record: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                                              "meter": _sec_meter,
                                               "bars": bars, "reuse_of_section_key": section_key,
                                               "chord_labels": labels, "realization": reused,
                                               "label_origins": list(prior.get("label_origins") or []),
@@ -1957,6 +2008,26 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     reprise_extra["vocabulary_citations"] = section_citations
             add_decision("reprise_section", f"section {section_key} : trajectoire reprise de sa première occurrence (forme {intent.form})",
                          reprise_sources, "declared", section_id=f"S{index + 1}", **reprise_extra)
+            _reuse_generic = list(prior.get("generic_unproven_slots") or [])
+            _reuse_motifs = {
+                str(_e.get("position")): str(_e.get("motif_generique") or "")
+                for _e in (prior.get("corps_par_position") or [])
+                if isinstance(_e, Mapping)
+                and int(_e.get("position")) in _reuse_generic}
+            _prior_citations = list(prior.get("vocabulary_citations") or [])
+            _prior_units = list(prior.get("vocabulary_units") or [])
+            add_decision(
+                "section_vocabulaire" if _prior_citations else "section_generic_unproven",
+                f"section {section_key} (S{index + 1}, reprise) : emplacements "
+                f"generic_unproven {sorted(_reuse_generic)} repris de la première "
+                "occurrence, motifs publiés par emplacement (corps_par_position)",
+                [_intent_source("tonality")]
+                + [_vocabulary_source(_c) for _c in _prior_citations],
+                "declared", section_id=f"S{index + 1}",
+                vocabulary_units=_prior_units,
+                vocabulary_citations=_prior_citations,
+                generic_unproven_slots=sorted(_reuse_generic),
+                generic_unproven_motifs=_reuse_motifs)
             continue
         if chord_count < 2:
             conflicts.append({"kind": "insufficient_section_bars",
@@ -2104,10 +2175,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             vocab_obj, chord_labels=labels, label_origins=label_origins,
             generic_slots=generic_slots, generic_motifs=generic_motifs,
             bars_per_chord=bars_per_chord,
-            meter_numerator=int(params["meter_numerator"]),
-            meter_denominator=int(params["meter_denominator"]))
+            meter_numerator=int(_sec_meter["numerator"]),
+            meter_denominator=int(_sec_meter["denominator"]))
         evaluation = _evaluate_section(labels, harmony_key, stack, intent)
         section_block: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                                         "meter": _sec_meter,
                                          "bars": bars, "closing": closing, "chord_labels": labels,
                                          "evaluation": evaluation,
                                          "label_origins": label_origins,
@@ -2221,6 +2293,17 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                   "résolu en unités prouvées du vocabulaire versionné ; absent = "
                   "squelette homorythmique historique inchangé ; patron sans preuve "
                   "ou unité hypothèse refusé nommément au plan.")
+    limits.append("meter_by_section (additif, liste blanche) : métrique declarée par "
+                  "section (override du defaut global meter_numerator/denominator, "
+                  "jamais de notes) ; le corps par position cite la metrique effective "
+                  "de sa section (unites grille + r49_metrique), la generation date les "
+                  "creaneaux avec la metrique de leur section et publie les changements "
+                  "de metrique aux frontieres de section. Patron de figuration "
+                  "'silence' : partie tacet sur toute la section (repos ecrit, aucun "
+                  "evenement emis pour cette partie/section), resolu par les unites "
+                  "prouvees grille_notation_metrique et r49_familles_motif_variations "
+                  "(motif.measured_block_returns) ; une partie silencieuse partout "
+                  "reste signalee par la critique (declared_part_without_event).")
     limits.append("vocabulaire consomme par section (registre versionne par defaut, "
                   "etendu /2 depuis r49) : chaque section cite ses unites "
                   "prouvees avec concept_id+evidence_ref ; provenances honnetes par "
@@ -2342,8 +2425,17 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     tempo = params.get("tempo_bpm")
     duration_estimate: dict[str, Any] = {"status": "unknown_no_tempo"}
     if tempo is not None:
-        beats_per_bar = float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
-        seconds = total_bars * beats_per_bar * 60.0 / float(tempo)
+        if "meter_by_section" in accepted:
+            _total_quarters = sum(
+                float(_s.get("bars") or 0)
+                * float(((_s.get("meter") or {}).get("numerator") or params["meter_numerator"]))
+                * (4.0 / float(((_s.get("meter") or {}).get("denominator") or params["meter_denominator"])))
+                for _s in sections)
+            beats_per_bar = _total_quarters / float(total_bars) if total_bars else 0.0
+        else:
+            _total_quarters = float(total_bars) * float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
+            beats_per_bar = float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
+        seconds = _total_quarters * 60.0 / float(tempo)
         duration_estimate = {"status": "estimated_from_declared_parameters", "tempo_bpm": float(tempo),
                              "estimated_seconds": round(seconds, 3)}
         target = intent.duration.get("target_seconds")
@@ -2355,15 +2447,28 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                   "sources": [_intent_source("duration"), param_source("tempo_bpm")]})
     rhythm = {"meter": {"numerator": int(params["meter_numerator"]), "denominator": int(params["meter_denominator"]),
                         "source": "llm_parameter" if "meter_numerator" in accepted or "meter_denominator" in accepted else "plan_default"},
+              "meters_by_section": {
+                  str(_s.get("section_id")): {"numerator": int((_s.get("meter") or {}).get("numerator") or params["meter_numerator"]),
+                                              "denominator": int((_s.get("meter") or {}).get("denominator") or params["meter_denominator"]),
+                                              "source": (_s.get("meter") or {}).get("source", "plan_default")}
+                  for _s in sections},
               "harmonic_rhythm_bars_per_chord": bars_per_chord,
               "total_bars": total_bars,
               "tempo_bpm": tempo,
               "duration_estimate": duration_estimate}
+    _meters_summary = ""
+    if "meter_by_section" in accepted:
+        _meters_summary = (" ; métriques par section déclarées : " + ", ".join(
+            f"{_sid}={_m['numerator']}/{_m['denominator']}"
+            for _sid, _m in sorted(rhythm["meters_by_section"].items())))
     add_decision("rythme_metrique",
                  f"mesure déclarée {params['meter_numerator']}/{params['meter_denominator']}, "
-                 f"1 accord / {bars_per_chord} mesure(s)" + (f", tempo déclaré {tempo}" if tempo else ", tempo inconnu (durée non convertie)"),
+                 f"1 accord / {bars_per_chord} mesure(s)" + _meters_summary + (f", tempo déclaré {tempo}" if tempo else ", tempo inconnu (durée non convertie)"),
                  [param_source("meter_numerator"), param_source("meter_denominator"),
-                  param_source("bars_per_chord"), _intent_source("duration")], "declared")
+                  param_source("bars_per_chord"), _intent_source("duration")]
+                 + ([param_source("meter_by_section")] if "meter_by_section" in accepted else []),
+                 "declared",
+                 meters_by_section=rhythm["meters_by_section"] if "meter_by_section" in accepted else None)
 
     # --- texture et rôles instrumentaux déclarés ------------------------------ #
     instruments = list(intent.instrumentation)

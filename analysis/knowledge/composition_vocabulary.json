@@ -5633,6 +5633,13 @@
         "texture_couches_synchrones"
       ],
       "note": "pulsation de couche (rhythm.layer_pulse_relation) sur les hauteurs du voicing"
+    },
+    "silence": {
+      "unites": [
+        "grille_notation_metrique",
+        "r49_familles_motif_variations"
+      ],
+      "note": "repos ecrit : partie tacet sur la section entiere (aucun evenement emis) ; grille_notation_metrique (rhythm.notated_grid : attaques et silences releves par rapport a la grille declaree) + motif.measured_block_returns (bloc mesure sans attaque, dans les unites r49_familles_motif_variations)"
     }
   },
   "extension_r49": {

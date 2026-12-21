@@ -25,7 +25,7 @@
   "intent": {
     "schema_version": "1.0",
     "style_frame": "r49 piece moderne, cadence finale authentique",
-    "form": "through_composed",
+    "form": "rondo",
     "instrumentation": [
       "flute",
       "guitar",
@@ -50,6 +50,24 @@
   "plan_parameters": {
     "bars_per_chord": 1,
     "tempo_bpm": 112,
+    "meter_by_section": {
+      "S2": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "S3": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "S4": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "S5": {
+        "numerator": 4,
+        "denominator": 4
+      }
+    },
     "figuration_by_section": {
       "S1": {
         "flute": "arpege",
@@ -58,23 +76,36 @@
       },
       "S2": {
         "flute": "passage",
-        "guitar": "arpege",
-        "piano": "pulsation"
+        "guitar": "silence",
+        "piano": "silence"
       },
       "S3": {
-        "flute": "none",
+        "flute": "arpege",
         "guitar": "pulsation",
         "piano": "plaque"
       },
       "S4": {
+        "flute": "silence",
+        "guitar": "arpege",
+        "piano": "pulsation"
+      },
+      "S5": {
         "flute": "passage",
         "guitar": "arpege",
         "piano": "arpege"
       }
     }
   },
+  "sonde_forme": {
+    "form_tentative": "rondo",
+    "statut": "proposed",
+    "erreur": null,
+    "wall_seconds": 5.84,
+    "choix": "rondo",
+    "motif_choix": "sonde rondo proposed (correctif faisceau sections reprises commité) : forme rondo retenue"
+  },
   "seed": 42,
-  "wall_seconds": 6.594,
+  "wall_seconds": 6.045,
   "run_status": "proposed",
   "run_error": null,
   "sources_vocabulary": {
@@ -90,22 +121,21 @@
   "slots": 40,
   "metrics": {
     "slots": 40,
-    "total_events": 530,
-    "skeleton_events": 160,
-    "figured_events": 370,
+    "total_events": 448,
+    "skeleton_events": 128,
+    "figured_events": 320,
     "events_by_part": {
-      "flute_1": 110,
-      "guitar_1": 320,
-      "piano_1": 100
+      "flute_1": 112,
+      "guitar_1": 256,
+      "piano_1": 80
     },
     "events_by_pattern": {
-      "arpege": 240,
-      "none": 10,
-      "passage": 60,
-      "plaque": 20,
-      "pulsation": 200
+      "arpege": 224,
+      "passage": 48,
+      "plaque": 16,
+      "pulsation": 160
     },
-    "distinct_onsets": 200,
+    "distinct_onsets": 168,
     "figuration_patterns_by_section": {
       "S1": {
         "flute": "arpege",
@@ -114,25 +144,605 @@
       },
       "S2": {
         "flute": "passage",
-        "guitar": "arpege",
-        "piano": "pulsation"
+        "guitar": "silence",
+        "piano": "silence"
       },
       "S3": {
-        "flute": "none",
+        "flute": "arpege",
         "guitar": "pulsation",
         "piano": "plaque"
       },
       "S4": {
+        "flute": "silence",
+        "guitar": "arpege",
+        "piano": "pulsation"
+      },
+      "S5": {
         "flute": "passage",
         "guitar": "arpege",
         "piano": "arpege"
       }
     },
     "duration_partition": {
-      "checked_slot_part_voice_lines": 160,
+      "checked_slot_part_voice_lines": 128,
       "failures": [],
       "ok": true,
-      "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+      "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes) ; les lignes au patron 'silence' (repos écrits publiés dans rests/silences_by_section) sont exclues du contrôle et leurs durées valent repos déclaré, jamais des événements inventés"
+    },
+    "rests": [
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-1",
+        "start": [
+          32,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-1",
+        "start": [
+          32,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-1",
+        "start": [
+          32,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-2",
+        "start": [
+          35,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-2",
+        "start": [
+          35,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-2",
+        "start": [
+          35,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-3",
+        "start": [
+          38,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-3",
+        "start": [
+          38,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-3",
+        "start": [
+          38,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-4",
+        "start": [
+          41,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-4",
+        "start": [
+          41,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-4",
+        "start": [
+          41,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-5",
+        "start": [
+          44,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-5",
+        "start": [
+          44,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-5",
+        "start": [
+          44,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-6",
+        "start": [
+          47,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-6",
+        "start": [
+          47,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-6",
+        "start": [
+          47,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-7",
+        "start": [
+          50,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-7",
+        "start": [
+          50,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-7",
+        "start": [
+          50,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-8",
+        "start": [
+          53,
+          1
+        ],
+        "voice": "alto"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "guitar",
+        "part_id": "guitar_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-8",
+        "start": [
+          53,
+          1
+        ],
+        "voice": "tenor"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "piano",
+        "part_id": "piano_1",
+        "pattern": "silence",
+        "section_id": "S2",
+        "slot_id": "S2-8",
+        "start": [
+          53,
+          1
+        ],
+        "voice": "bass"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-1",
+        "start": [
+          88,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-2",
+        "start": [
+          91,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-3",
+        "start": [
+          94,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-4",
+        "start": [
+          97,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-5",
+        "start": [
+          100,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-6",
+        "start": [
+          103,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-7",
+        "start": [
+          106,
+          1
+        ],
+        "voice": "soprano"
+      },
+      {
+        "duration": [
+          3,
+          1
+        ],
+        "instrument_key": "flute",
+        "part_id": "flute_1",
+        "pattern": "silence",
+        "section_id": "S4",
+        "slot_id": "S4-8",
+        "start": [
+          109,
+          1
+        ],
+        "voice": "soprano"
+      }
+    ],
+    "silences_by_section": {
+      "S2": {
+        "parts": {
+          "guitar_1": {
+            "instrument_key": "guitar",
+            "slot_ids": [
+              "S2-1",
+              "S2-2",
+              "S2-3",
+              "S2-4",
+              "S2-5",
+              "S2-6",
+              "S2-7",
+              "S2-8"
+            ],
+            "voices": [
+              "alto",
+              "tenor"
+            ]
+          },
+          "piano_1": {
+            "instrument_key": "piano",
+            "slot_ids": [
+              "S2-1",
+              "S2-2",
+              "S2-3",
+              "S2-4",
+              "S2-5",
+              "S2-6",
+              "S2-7",
+              "S2-8"
+            ],
+            "voices": [
+              "bass"
+            ]
+          }
+        },
+        "slot_part_voice_lines": 24
+      },
+      "S4": {
+        "parts": {
+          "flute_1": {
+            "instrument_key": "flute",
+            "slot_ids": [
+              "S4-1",
+              "S4-2",
+              "S4-3",
+              "S4-4",
+              "S4-5",
+              "S4-6",
+              "S4-7",
+              "S4-8"
+            ],
+            "voices": [
+              "soprano"
+            ]
+          }
+        },
+        "slot_part_voice_lines": 8
+      }
     }
   },
   "midi_relu": {
@@ -148,7 +758,34 @@
             "programme": 73
           }
         ],
-        "note_on": 110
+        "note_on": 112,
+        "signatures_metriques": [
+          {
+            "tick": 0,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 15360,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 26880,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 42240,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 53760,
+            "numerator": 4,
+            "denominator": 4
+          }
+        ]
       },
       {
         "index": 1,
@@ -159,7 +796,34 @@
             "programme": 24
           }
         ],
-        "note_on": 320
+        "note_on": 256,
+        "signatures_metriques": [
+          {
+            "tick": 0,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 15360,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 26880,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 42240,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 53760,
+            "numerator": 4,
+            "denominator": 4
+          }
+        ]
       },
       {
         "index": 2,
@@ -170,11 +834,66 @@
             "programme": 0
           }
         ],
-        "note_on": 100
+        "note_on": 80,
+        "signatures_metriques": [
+          {
+            "tick": 0,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 15360,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 26880,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 42240,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 53760,
+            "numerator": 4,
+            "denominator": 4
+          }
+        ]
       }
     ],
-    "sha256": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
-    "octets": 4428
+    "ticks_per_beat": 480,
+    "signatures_piste0": [
+      {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+      },
+      {
+        "tick": 15360,
+        "numerator": 3,
+        "denominator": 4
+      },
+      {
+        "tick": 26880,
+        "numerator": 4,
+        "denominator": 4
+      },
+      {
+        "tick": 42240,
+        "numerator": 3,
+        "denominator": 4
+      },
+      {
+        "tick": 53760,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "sha256": "c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827",
+    "octets": 3885
   },
   "rendu": {
     "statut": "ok",
@@ -185,41 +904,41 @@
       "taille_octets": 148398306,
       "licence": "MIT"
     },
-    "midi_entree_sha256": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
-    "mix_sha256_entree_midi": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
-    "mix_sha256_sortie": "e6d8d2793df368328c8591390a509c576696c168089cf3d7ff14516ef76f8f18",
+    "midi_entree_sha256": "c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827",
+    "mix_sha256_entree_midi": "c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827",
+    "mix_sha256_sortie": "7a0a59c6e24c37b79a41acf89f0ecc7af8e4dc546a64a26068c5fb800a810002",
     "conversions": [
       {
         "label": "stem:flute_1",
         "statut": "converti",
-        "temps_mural_secondes": 0.913,
+        "temps_mural_secondes": 0.778,
         "budget_secondes": 20.0,
-        "duree_wav_secondes": 87.714671,
-        "ecart_duree_secondes": 2.000431
+        "duree_wav_secondes": 79.143243,
+        "ecart_duree_secondes": 2.000427
       },
       {
         "label": "stem:guitar_1",
         "statut": "converti",
-        "temps_mural_secondes": 0.735,
+        "temps_mural_secondes": 0.712,
         "budget_secondes": 20.0,
-        "duree_wav_secondes": 87.714671,
-        "ecart_duree_secondes": 2.000431
+        "duree_wav_secondes": 79.143243,
+        "ecart_duree_secondes": 2.000427
       },
       {
         "label": "stem:piano_1",
         "statut": "converti",
-        "temps_mural_secondes": 0.825,
+        "temps_mural_secondes": 0.768,
         "budget_secondes": 20.0,
-        "duree_wav_secondes": 87.714671,
-        "ecart_duree_secondes": 2.000431
+        "duree_wav_secondes": 79.143243,
+        "ecart_duree_secondes": 2.000427
       },
       {
         "label": "mix",
         "statut": "converti",
-        "temps_mural_secondes": 1.213,
+        "temps_mural_secondes": 1.203,
         "budget_secondes": 20.0,
-        "duree_wav_secondes": 87.714671,
-        "ecart_duree_secondes": 2.000431
+        "duree_wav_secondes": 79.143243,
+        "ecart_duree_secondes": 2.000427
       }
     ],
     "pistes": [
@@ -228,10 +947,10 @@
         "part_id": "flute_1",
         "programme_gm": 73,
         "canal": 0,
-        "evenements_note_on": 110,
-        "sha256": "8797ce7ab0741f9a3ab50550eca549cc48660c6d68e06b131585a8e7ca9c408a",
-        "octets": 15472912,
-        "duree_wav_secondes": 87.714671,
+        "evenements_note_on": 112,
+        "sha256": "f9d8d859b17427228f27cc1ba53816f0119157a55f03b8e45f5c3e8329a30303",
+        "octets": 13960912,
+        "duree_wav_secondes": 79.143243,
         "statut": "converti"
       },
       {
@@ -239,10 +958,10 @@
         "part_id": "guitar_1",
         "programme_gm": 24,
         "canal": 1,
-        "evenements_note_on": 320,
-        "sha256": "de98dea8cd9d43dca1554f569c5d641def4fd141136fe3d16f206d9ae6c053dd",
-        "octets": 15472912,
-        "duree_wav_secondes": 87.714671,
+        "evenements_note_on": 256,
+        "sha256": "9894a08ed9543b3dfa1e84510278864e9c87ab3c1da1f1995fea5dc6bf72df75",
+        "octets": 13960912,
+        "duree_wav_secondes": 79.143243,
         "statut": "converti"
       },
       {
@@ -250,10 +969,10 @@
         "part_id": "piano_1",
         "programme_gm": 0,
         "canal": 2,
-        "evenements_note_on": 100,
-        "sha256": "f3c281bb0eaffc44dd3651ee6466c3ab402035696399243459776bdc274ee4fc",
-        "octets": 15472912,
-        "duree_wav_secondes": 87.714671,
+        "evenements_note_on": 80,
+        "sha256": "50066421e0f1b1cc16cfb441fddc840920d70c7853c0a54943db691a44631886",
+        "octets": 13960912,
+        "duree_wav_secondes": 79.143243,
         "statut": "converti"
       }
     ]
@@ -273,13 +992,13 @@
     },
     "plan": {
       "status": "ok",
-      "wall_seconds": 0.084,
+      "wall_seconds": 0.103,
       "budget_seconds": 10.0,
       "within_budget": true
     },
     "symbolic": {
       "status": "ok",
-      "wall_seconds": 1.779,
+      "wall_seconds": 1.465,
       "budget_seconds": 5.0,
       "within_budget": true
     },
@@ -291,25 +1010,25 @@
     },
     "facade": {
       "status": "skipped",
-      "wall_seconds": 0.011,
+      "wall_seconds": 0.014,
       "budget_seconds": 60.0,
       "within_budget": true
     },
     "critique": {
       "status": "ok",
-      "wall_seconds": 0.136,
+      "wall_seconds": 0.16,
       "budget_seconds": 30.0,
       "within_budget": true
     },
     "audio": {
       "status": "ok",
-      "wall_seconds": 4.038,
+      "wall_seconds": 3.748,
       "budget_seconds": 20.0,
       "within_budget": true
     },
     "review": {
       "status": "ok",
-      "wall_seconds": 0.135,
+      "wall_seconds": 0.094,
       "budget_seconds": null,
       "within_budget": null
     }
@@ -318,8 +1037,8 @@
   "generic_unproven": {
     "piece": {
       "slots": 40,
-      "generic": 12,
-      "generic_share": 0.3,
+      "generic": 15,
+      "generic_share": 0.375,
       "par_section": {
         "S1": [
           0,
@@ -340,6 +1059,11 @@
           0,
           3,
           6
+        ],
+        "S5": [
+          0,
+          3,
+          4
         ]
       }
     },
@@ -360,9 +1084,18 @@
   "relecture_sections": [
     {
       "section_id": "S1",
-      "key": "section-1",
-      "role": "sequence",
-      "bars": 10,
+      "key": "refrain",
+      "role": "refrain",
+      "meter_plan": {
+        "denominator": 4,
+        "numerator": 4,
+        "source": "plan_default"
+      },
+      "metriques_slots_numerators": [
+        4
+      ],
+      "silences_repos": null,
+      "bars": 8,
       "closing": "open",
       "chord_labels": [
         "I",
@@ -372,8 +1105,6 @@
         "ii",
         "V",
         "I",
-        "ii",
-        "V",
         "V"
       ],
       "obtained_labels": [
@@ -384,8 +1115,6 @@
         "ii",
         "V",
         "I",
-        "ii",
-        "V",
         "V"
       ],
       "slots_match_plan": true,
@@ -395,7 +1124,7 @@
         6
       ],
       "chord_label_fill": "mixte_3_generic_unproven",
-      "label_origins_vocabulaire": 7,
+      "label_origins_vocabulaire": 5,
       "unites_citees_par_position": [
         "cadence_schema_arrivee",
         "grille_notation_metrique",
@@ -414,10 +1143,6 @@
         [
           4,
           5
-        ],
-        [
-          7,
-          8
         ]
       ],
       "figuration_patterns_by_part": {
@@ -426,9 +1151,9 @@
         "piano": "plaque"
       },
       "events_by_part": {
-        "flute_1": 40,
-        "guitar_1": 80,
-        "piano_1": 10
+        "flute_1": 32,
+        "guitar_1": 64,
+        "piano_1": 8
       },
       "parties_sans_evenement_sur_tous_les_creaneaux": [],
       "evaluation_cadence_at_final": "half",
@@ -454,9 +1179,55 @@
     },
     {
       "section_id": "S2",
-      "key": "section-2",
-      "role": "sequence",
-      "bars": 10,
+      "key": "episode-1",
+      "role": "episode",
+      "meter_plan": {
+        "denominator": 4,
+        "numerator": 3,
+        "source": "llm_parameter"
+      },
+      "metriques_slots_numerators": [
+        3
+      ],
+      "silences_repos": {
+        "parts": {
+          "guitar_1": {
+            "instrument_key": "guitar",
+            "slot_ids": [
+              "S2-1",
+              "S2-2",
+              "S2-3",
+              "S2-4",
+              "S2-5",
+              "S2-6",
+              "S2-7",
+              "S2-8"
+            ],
+            "voices": [
+              "alto",
+              "tenor"
+            ]
+          },
+          "piano_1": {
+            "instrument_key": "piano",
+            "slot_ids": [
+              "S2-1",
+              "S2-2",
+              "S2-3",
+              "S2-4",
+              "S2-5",
+              "S2-6",
+              "S2-7",
+              "S2-8"
+            ],
+            "voices": [
+              "bass"
+            ]
+          }
+        },
+        "slot_part_voice_lines": 24
+      },
+      "bars": 8,
       "closing": "middle",
       "chord_labels": [
         "I",
@@ -466,8 +1237,6 @@
         "ii",
         "V",
         "I",
-        "ii",
-        "V",
         "ii"
       ],
       "obtained_labels": [
@@ -478,8 +1247,6 @@
         "ii",
         "V",
         "I",
-        "ii",
-        "V",
         "ii"
       ],
       "slots_match_plan": true,
@@ -489,7 +1256,7 @@
         6
       ],
       "chord_label_fill": "mixte_3_generic_unproven",
-      "label_origins_vocabulaire": 7,
+      "label_origins_vocabulaire": 5,
       "unites_citees_par_position": [
         "cadence_schema_arrivee",
         "grille_notation_metrique",
@@ -508,21 +1275,15 @@
         [
           4,
           5
-        ],
-        [
-          7,
-          8
         ]
       ],
       "figuration_patterns_by_part": {
         "flute": "passage",
-        "guitar": "arpege",
-        "piano": "pulsation"
+        "guitar": "silence",
+        "piano": "silence"
       },
       "events_by_part": {
-        "flute_1": 30,
-        "guitar_1": 80,
-        "piano_1": 40
+        "flute_1": 24
       },
       "parties_sans_evenement_sur_tous_les_creaneaux": [],
       "evaluation_cadence_at_final": null,
@@ -550,10 +1311,19 @@
     },
     {
       "section_id": "S3",
-      "key": "section-3",
-      "role": "sequence",
-      "bars": 10,
-      "closing": "middle",
+      "key": "refrain",
+      "role": "refrain",
+      "meter_plan": {
+        "denominator": 4,
+        "numerator": 4,
+        "source": "llm_parameter"
+      },
+      "metriques_slots_numerators": [
+        4
+      ],
+      "silences_repos": null,
+      "bars": 8,
+      "closing": null,
       "chord_labels": [
         "I",
         "ii",
@@ -562,9 +1332,7 @@
         "ii",
         "V",
         "I",
-        "ii",
-        "V",
-        "ii"
+        "V"
       ],
       "obtained_labels": [
         "I",
@@ -574,9 +1342,7 @@
         "ii",
         "V",
         "I",
-        "ii",
-        "V",
-        "ii"
+        "V"
       ],
       "slots_match_plan": true,
       "generic_unproven_slots": [
@@ -585,7 +1351,7 @@
         6
       ],
       "chord_label_fill": "mixte_3_generic_unproven",
-      "label_origins_vocabulaire": 7,
+      "label_origins_vocabulaire": 5,
       "unites_citees_par_position": [
         "cadence_schema_arrivee",
         "grille_notation_metrique",
@@ -604,21 +1370,114 @@
         [
           4,
           5
-        ],
-        [
-          7,
-          8
         ]
       ],
       "figuration_patterns_by_part": {
-        "flute": "none",
+        "flute": "arpege",
         "guitar": "pulsation",
         "piano": "plaque"
       },
       "events_by_part": {
-        "flute_1": 10,
-        "guitar_1": 80,
-        "piano_1": 10
+        "flute_1": 32,
+        "guitar_1": 64,
+        "piano_1": 8
+      },
+      "parties_sans_evenement_sur_tous_les_creaneaux": [],
+      "evaluation_cadence_at_final": null,
+      "readback_concepts": {},
+      "ecarts_concepts": []
+    },
+    {
+      "section_id": "S4",
+      "key": "episode-2",
+      "role": "episode",
+      "meter_plan": {
+        "denominator": 4,
+        "numerator": 3,
+        "source": "llm_parameter"
+      },
+      "metriques_slots_numerators": [
+        3
+      ],
+      "silences_repos": {
+        "parts": {
+          "flute_1": {
+            "instrument_key": "flute",
+            "slot_ids": [
+              "S4-1",
+              "S4-2",
+              "S4-3",
+              "S4-4",
+              "S4-5",
+              "S4-6",
+              "S4-7",
+              "S4-8"
+            ],
+            "voices": [
+              "soprano"
+            ]
+          }
+        },
+        "slot_part_voice_lines": 8
+      },
+      "bars": 8,
+      "closing": "middle",
+      "chord_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii"
+      ],
+      "slots_match_plan": true,
+      "generic_unproven_slots": [
+        0,
+        3,
+        6
+      ],
+      "chord_label_fill": "mixte_3_generic_unproven",
+      "label_origins_vocabulaire": 5,
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "citation_anomalies": [],
+      "paires_gouvernees_predominant_dominante": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "figuration_patterns_by_part": {
+        "flute": "silence",
+        "guitar": "arpege",
+        "piano": "pulsation"
+      },
+      "events_by_part": {
+        "guitar_1": 64,
+        "piano_1": 32
       },
       "parties_sans_evenement_sur_tous_les_creaneaux": [],
       "evaluation_cadence_at_final": null,
@@ -645,10 +1504,19 @@
       ]
     },
     {
-      "section_id": "S4",
-      "key": "section-4",
-      "role": "sequence",
-      "bars": 10,
+      "section_id": "S5",
+      "key": "refrain",
+      "role": "refrain",
+      "meter_plan": {
+        "denominator": 4,
+        "numerator": 4,
+        "source": "llm_parameter"
+      },
+      "metriques_slots_numerators": [
+        4
+      ],
+      "silences_repos": null,
+      "bars": 8,
       "closing": "final",
       "chord_labels": [
         "I",
@@ -656,8 +1524,6 @@
         "V",
         "I",
         "ii",
-        "V",
-        "I",
         "ii",
         "V",
         "I"
@@ -668,8 +1534,6 @@
         "V",
         "I",
         "ii",
-        "V",
-        "I",
         "ii",
         "V",
         "I"
@@ -678,10 +1542,10 @@
       "generic_unproven_slots": [
         0,
         3,
-        6
+        4
       ],
       "chord_label_fill": "mixte_3_generic_unproven",
-      "label_origins_vocabulaire": 7,
+      "label_origins_vocabulaire": 5,
       "unites_citees_par_position": [
         "cadence_schema_arrivee",
         "grille_notation_metrique",
@@ -696,10 +1560,6 @@
         [
           1,
           2
-        ],
-        [
-          4,
-          5
         ]
       ],
       "figuration_patterns_by_part": {
@@ -708,9 +1568,9 @@
         "piano": "arpege"
       },
       "events_by_part": {
-        "flute_1": 30,
-        "guitar_1": 80,
-        "piano_1": 40
+        "flute_1": 24,
+        "guitar_1": 64,
+        "piano_1": 32
       },
       "parties_sans_evenement_sur_tous_les_creaneaux": [],
       "evaluation_cadence_at_final": "authentic",
@@ -738,7 +1598,7 @@
   "ecarts_relecture_nommes": {
     "cadential_arrival_shape_sections_intermediaires": [
       "S2",
-      "S3"
+      "S4"
     ],
     "note": "cadence_at_final=None sur S2/S3 (sections non finales open/final) : harmonie.cadential_arrival_shape annoncée par citation de section mais sans articulation finale relue — écart nommé, slots == plan néanmoins"
   },
@@ -746,59 +1606,1105 @@
     "S1": {
       "parties_partiellement_silencieuses": [],
       "evenements_par_partie": {
-        "flute_1": 40,
-        "guitar_1": 80,
-        "piano_1": 10
+        "flute_1": 32,
+        "guitar_1": 64,
+        "piano_1": 8
       }
     },
     "S2": {
       "parties_partiellement_silencieuses": [],
       "evenements_par_partie": {
-        "flute_1": 30,
-        "guitar_1": 80,
-        "piano_1": 40
+        "flute_1": 24
       }
     },
     "S3": {
       "parties_partiellement_silencieuses": [],
       "evenements_par_partie": {
-        "flute_1": 10,
-        "guitar_1": 80,
-        "piano_1": 10
+        "flute_1": 32,
+        "guitar_1": 64,
+        "piano_1": 8
       }
     },
     "S4": {
       "parties_partiellement_silencieuses": [],
       "evenements_par_partie": {
-        "flute_1": 30,
-        "guitar_1": 80,
-        "piano_1": 40
+        "guitar_1": 64,
+        "piano_1": 32
+      }
+    },
+    "S5": {
+      "parties_partiellement_silencieuses": [],
+      "evenements_par_partie": {
+        "flute_1": 24,
+        "guitar_1": 64,
+        "piano_1": 32
       }
     }
   },
   "n_creaneaux_entiereent_vides": 0,
-  "ecarts_moderne_nommes": {
-    "noms_sections_chanson": {
-      "annonce": "intro/couplet/refrain/bridge",
-      "trouve": "section-1..4 / sequence (forme through_composed)",
-      "preuve_statut": "hypothèse hyp_structures_chanson_actuelle (d_detecteur_nouveau_requis_gel_r43) : aucun concept_id de chanson dans les 236 concepts r49",
-      "sonde_rondo_refrain": "forme rondo essayée en sonde bornée préalable : generation_infeasible, non rejouée"
+  "instanciation_moderne": {
+    "forme_choisie": "rondo",
+    "sonde_forme": {
+      "form_tentative": "rondo",
+      "statut": "proposed",
+      "erreur": null,
+      "wall_seconds": 5.84,
+      "choix": "rondo",
+      "motif_choix": "sonde rondo proposed (correctif faisceau sections reprises commité) : forme rondo retenue"
     },
-    "metriques_changeantes": {
-      "annonce": "métriques changeantes ou silences écrits",
-      "trouve": "métrique unique globale {'denominator': 4, 'numerator': 4, 'source': 'plan_default'} sur les 4 sections",
-      "preuve_statut": "rhythm.metric_grouping_change prouvé (registre r49-concept-proofs) mais aucun changement écrit : le paramètre de métrique du plan est global"
+    "equivalence_structure_chanson": [
+      {
+        "annonce_chanson": "refrain",
+        "section_generee": "S1",
+        "cle_moteur": "refrain",
+        "role": "refrain",
+        "equivalence": "identique (section nommée refrain du gabarit rondo)",
+        "retrouve": true
+      },
+      {
+        "annonce_chanson": "couplet",
+        "section_generee": "S2",
+        "cle_moteur": "episode-1",
+        "role": "episode",
+        "equivalence": "équivalent prouvé : episode-1 (section contrastée du rondo, rôle episode)",
+        "retrouve": true
+      },
+      {
+        "annonce_chanson": "refrain (retour)",
+        "section_generee": "S3",
+        "cle_moteur": "refrain",
+        "role": "refrain",
+        "equivalence": "identique : reprise exacte du refrain (reuse_of_section_key)",
+        "retrouve": true
+      },
+      {
+        "annonce_chanson": "bridge",
+        "section_generee": "S4",
+        "cle_moteur": "episode-2",
+        "role": "episode",
+        "equivalence": "équivalent prouvé : episode-2 contrasté avant retour final du refrain",
+        "retrouve": true
+      },
+      {
+        "annonce_chanson": "refrain final",
+        "section_generee": "S5",
+        "cle_moteur": "refrain",
+        "role": "refrain",
+        "equivalence": "identique : refrain final, tête commune avec S1 relue par position",
+        "retrouve": true
+      },
+      {
+        "annonce_chanson": "intro (section dédiée)",
+        "section_generee": null,
+        "cle_moteur": null,
+        "role": null,
+        "equivalence": "non instanciée comme section dédiée : S1 refrain ouvre la pièce (reste nommé, jamais promu intro)",
+        "retrouve": false
+      }
+    ],
+    "metriques_par_section": {
+      "plan": {
+        "S1": {
+          "denominator": 4,
+          "numerator": 4,
+          "source": "plan_default"
+        },
+        "S2": {
+          "denominator": 4,
+          "numerator": 3,
+          "source": "llm_parameter"
+        },
+        "S3": {
+          "denominator": 4,
+          "numerator": 4,
+          "source": "llm_parameter"
+        },
+        "S4": {
+          "denominator": 4,
+          "numerator": 3,
+          "source": "llm_parameter"
+        },
+        "S5": {
+          "denominator": 4,
+          "numerator": 4,
+          "source": "llm_parameter"
+        }
+      },
+      "lignes_relectures": [
+        {
+          "section_id": "S1",
+          "metrique_plan": [
+            4,
+            4
+          ],
+          "numerators_slots": [
+            4
+          ],
+          "tick_debut_section": 0
+        },
+        {
+          "section_id": "S2",
+          "metrique_plan": [
+            3,
+            4
+          ],
+          "numerators_slots": [
+            3
+          ],
+          "tick_debut_section": 15360
+        },
+        {
+          "section_id": "S3",
+          "metrique_plan": [
+            4,
+            4
+          ],
+          "numerators_slots": [
+            4
+          ],
+          "tick_debut_section": 26880
+        },
+        {
+          "section_id": "S4",
+          "metrique_plan": [
+            3,
+            4
+          ],
+          "numerators_slots": [
+            3
+          ],
+          "tick_debut_section": 42240
+        },
+        {
+          "section_id": "S5",
+          "metrique_plan": [
+            4,
+            4
+          ],
+          "numerators_slots": [
+            4
+          ],
+          "tick_debut_section": 53760
+        }
+      ],
+      "signatures_midi_piste0": [
+        [
+          0,
+          4,
+          4
+        ],
+        [
+          15360,
+          3,
+          4
+        ],
+        [
+          26880,
+          4,
+          4
+        ],
+        [
+          42240,
+          3,
+          4
+        ],
+        [
+          53760,
+          4,
+          4
+        ]
+      ],
+      "signatures_attendues": [
+        [
+          0,
+          4,
+          4
+        ],
+        [
+          15360,
+          3,
+          4
+        ],
+        [
+          26880,
+          4,
+          4
+        ],
+        [
+          42240,
+          3,
+          4
+        ],
+        [
+          53760,
+          4,
+          4
+        ]
+      ],
+      "concept": "rhythm.metric_grouping_change (prouvé r49, unité r49_metrique_hierarchie_groupement citée au corps par position)"
     },
     "silences_ecrits": {
-      "annonce": "silences comme événements",
-      "trouve": "aucun créneau vide ; aucune partie silencieuse sur un créneau entier au-delà de sa figuration (voir silences_mesures)",
-      "preuve_statut": "motif.measured_block_returns prouvé mais non instancié : le générateur n'émet aucun repos"
+      "rests": [
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-1",
+          "start": [
+            32,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-1",
+          "start": [
+            32,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-1",
+          "start": [
+            32,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-2",
+          "start": [
+            35,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-2",
+          "start": [
+            35,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-2",
+          "start": [
+            35,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-3",
+          "start": [
+            38,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-3",
+          "start": [
+            38,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-3",
+          "start": [
+            38,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-4",
+          "start": [
+            41,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-4",
+          "start": [
+            41,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-4",
+          "start": [
+            41,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-5",
+          "start": [
+            44,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-5",
+          "start": [
+            44,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-5",
+          "start": [
+            44,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-6",
+          "start": [
+            47,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-6",
+          "start": [
+            47,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-6",
+          "start": [
+            47,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-7",
+          "start": [
+            50,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-7",
+          "start": [
+            50,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-7",
+          "start": [
+            50,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-8",
+          "start": [
+            53,
+            1
+          ],
+          "voice": "alto"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "guitar",
+          "part_id": "guitar_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-8",
+          "start": [
+            53,
+            1
+          ],
+          "voice": "tenor"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "piano",
+          "part_id": "piano_1",
+          "pattern": "silence",
+          "section_id": "S2",
+          "slot_id": "S2-8",
+          "start": [
+            53,
+            1
+          ],
+          "voice": "bass"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-1",
+          "start": [
+            88,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-2",
+          "start": [
+            91,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-3",
+          "start": [
+            94,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-4",
+          "start": [
+            97,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-5",
+          "start": [
+            100,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-6",
+          "start": [
+            103,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-7",
+          "start": [
+            106,
+            1
+          ],
+          "voice": "soprano"
+        },
+        {
+          "duration": [
+            3,
+            1
+          ],
+          "instrument_key": "flute",
+          "part_id": "flute_1",
+          "pattern": "silence",
+          "section_id": "S4",
+          "slot_id": "S4-8",
+          "start": [
+            109,
+            1
+          ],
+          "voice": "soprano"
+        }
+      ],
+      "silences_by_section": {
+        "S2": {
+          "parts": {
+            "guitar_1": {
+              "instrument_key": "guitar",
+              "slot_ids": [
+                "S2-1",
+                "S2-2",
+                "S2-3",
+                "S2-4",
+                "S2-5",
+                "S2-6",
+                "S2-7",
+                "S2-8"
+              ],
+              "voices": [
+                "alto",
+                "tenor"
+              ]
+            },
+            "piano_1": {
+              "instrument_key": "piano",
+              "slot_ids": [
+                "S2-1",
+                "S2-2",
+                "S2-3",
+                "S2-4",
+                "S2-5",
+                "S2-6",
+                "S2-7",
+                "S2-8"
+              ],
+              "voices": [
+                "bass"
+              ]
+            }
+          },
+          "slot_part_voice_lines": 24
+        },
+        "S4": {
+          "parts": {
+            "flute_1": {
+              "instrument_key": "flute",
+              "slot_ids": [
+                "S4-1",
+                "S4-2",
+                "S4-3",
+                "S4-4",
+                "S4-5",
+                "S4-6",
+                "S4-7",
+                "S4-8"
+              ],
+              "voices": [
+                "soprano"
+              ]
+            }
+          },
+          "slot_part_voice_lines": 8
+        }
+      },
+      "concepts": [
+        "motif.measured_block_returns (prouvé r49)",
+        "rhythm.notated_grid (grille_notation_metrique)"
+      ]
     },
-    "role_soliste_nomme": {
-      "annonce": "rôles alternés/solo",
-      "trouve": "alternance de figuration par partie et par section (patterns publiés) ; aucun solo : toutes les parties jouent dans chaque section",
-      "preuve_statut": "hypothèse hyp_roles_solo_nommes (d_detecteur_nouveau_requis_gel_r43) ; les alternances prouvées orchestration.* ne sont pas revendiquées comme solo"
-    }
+    "roles_alternes_solo": {
+      "lignes_par_section": [
+        {
+          "section_id": "S1",
+          "patterns_annonces": {
+            "flute": "arpege",
+            "guitar": "pulsation",
+            "piano": "plaque"
+          },
+          "events_by_part": {
+            "flute_1": 32,
+            "guitar_1": 64,
+            "piano_1": 8
+          },
+          "repos": {
+            "flute_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 32
+            },
+            "guitar_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 64
+            },
+            "piano_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 8
+            }
+          },
+          "soliste": null
+        },
+        {
+          "section_id": "S2",
+          "patterns_annonces": {
+            "flute": "passage",
+            "guitar": "silence",
+            "piano": "silence"
+          },
+          "events_by_part": {
+            "flute_1": 24
+          },
+          "repos": {
+            "flute_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 24
+            },
+            "guitar_1": {
+              "slot_ids_en_repos": 8,
+              "evenements": 0
+            },
+            "piano_1": {
+              "slot_ids_en_repos": 8,
+              "evenements": 0
+            }
+          },
+          "soliste": "flute_1"
+        },
+        {
+          "section_id": "S3",
+          "patterns_annonces": {
+            "flute": "arpege",
+            "guitar": "pulsation",
+            "piano": "plaque"
+          },
+          "events_by_part": {
+            "flute_1": 32,
+            "guitar_1": 64,
+            "piano_1": 8
+          },
+          "repos": {
+            "flute_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 32
+            },
+            "guitar_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 64
+            },
+            "piano_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 8
+            }
+          },
+          "soliste": null
+        },
+        {
+          "section_id": "S4",
+          "patterns_annonces": {
+            "flute": "silence",
+            "guitar": "arpege",
+            "piano": "pulsation"
+          },
+          "events_by_part": {
+            "guitar_1": 64,
+            "piano_1": 32
+          },
+          "repos": {
+            "flute_1": {
+              "slot_ids_en_repos": 8,
+              "evenements": 0
+            },
+            "guitar_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 64
+            },
+            "piano_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 32
+            }
+          },
+          "soliste": null
+        },
+        {
+          "section_id": "S5",
+          "patterns_annonces": {
+            "flute": "passage",
+            "guitar": "arpege",
+            "piano": "arpege"
+          },
+          "events_by_part": {
+            "flute_1": 24,
+            "guitar_1": 64,
+            "piano_1": 32
+          },
+          "repos": {
+            "flute_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 24
+            },
+            "guitar_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 64
+            },
+            "piano_1": {
+              "slot_ids_en_repos": 0,
+              "evenements": 32
+            }
+          },
+          "soliste": null
+        }
+      ],
+      "soliste_par_section": {
+        "S2": "flute_1"
+      },
+      "relais_de_patrons": [
+        {
+          "pattern": "arpege",
+          "usages": [
+            {
+              "section": "S1",
+              "partie": "flute"
+            },
+            {
+              "section": "S3",
+              "partie": "flute"
+            },
+            {
+              "section": "S4",
+              "partie": "guitar"
+            },
+            {
+              "section": "S5",
+              "partie": "guitar"
+            },
+            {
+              "section": "S5",
+              "partie": "piano"
+            }
+          ],
+          "parties_distinctes": [
+            "flute",
+            "guitar",
+            "piano"
+          ]
+        },
+        {
+          "pattern": "pulsation",
+          "usages": [
+            {
+              "section": "S1",
+              "partie": "guitar"
+            },
+            {
+              "section": "S3",
+              "partie": "guitar"
+            },
+            {
+              "section": "S4",
+              "partie": "piano"
+            }
+          ],
+          "parties_distinctes": [
+            "guitar",
+            "piano"
+          ]
+        }
+      ],
+      "concepts": [
+        "arranging.vocal_groove_relay_across_voices (attesté OCWPR-334 ; relais de figuration, pas de voix)",
+        "orchestration.reciprocal_exchange / register_anchor_exchange (unités prouvées r49_echanges_*)"
+      ]
+    },
+    "concepts_modernes": [
+      {
+        "concept_id": "jazz.aaba_form_development",
+        "source_cours": "docs/courses/berklee/CM-371.md (couverture r49)",
+        "preuve_r49": "sans_preuve / d_detecteur_nouveau_requis_gel_r43 (r49-concept-proofs)",
+        "instanciation": "forme rondo : retours de refrain relus (S3==S1 étiquettes ; S5 tête commune) — voir structure_rows",
+        "relecture": "structure_equivalence_relue ci-dessus",
+        "reste": "détecteur de développement AABA par comparaison de phrases absent : équivalence de forme prouvée, pas le concept détecté"
+      },
+      {
+        "concept_id": "rhythm.metric_grouping_change",
+        "source_cours": "registre r49 (concept prouvé a_prouve_localise)",
+        "preuve_r49": "prouve / a_prouve_localise ; unité r49_metrique_hierarchie_groupement citée par position au corps",
+        "instanciation": "meter_by_section 4/4↔3/4 à chaque frontière de section",
+        "relecture": "signatures MIDI piste 0 [(0, 4, 4), (15360, 3, 4), (26880, 4, 4), (42240, 3, 4), (53760, 4, 4)] == attendues [(0, 4, 4), (15360, 3, 4), (26880, 4, 4), (42240, 3, 4), (53760, 4, 4)]",
+        "reste": "aucun changement intra-section (frontières de section seulement, publié)"
+      },
+      {
+        "concept_id": "rhythm.notated_grid",
+        "source_cours": "registre r49 (declare_seul / d_moderne_sans_span_localise_detecteur_declare)",
+        "preuve_r49": "unité prouvée grille_notation_metrique (concept porté)",
+        "instanciation": "repos écrits relevés sur la grille déclarée par section (rests datés en quarts exacts)",
+        "relecture": "32 lignes de repos publiées (section/partie/voix/start/duration)",
+        "reste": "le concept détecteur reste declare_seul au registre r49 ; l'instanciation génératrice est relue position par position"
+      },
+      {
+        "concept_id": "motif.measured_block_returns",
+        "source_cours": "registre r49 (prouvé a_prouve_localise)",
+        "preuve_r49": "prouve ; unité r49_familles_motif_variations citée par le patron silence",
+        "instanciation": "blocs mesurés tacets (sections entières sans attaque pour les parties en silence)",
+        "relecture": "{\"S2\": {\"parts\": {\"guitar_1\": {\"instrument_key\": \"guitar\", \"slot_ids\": [\"S2-1\", \"S2-2\", \"S2-3\", \"S2-4\", \"S2-5\", \"S2-6\", \"S2-7\", \"S2-8\"], \"voices\": [\"alto\", \"tenor\"]}, \"piano_1\": {\"instrument_key\": \"piano\", \"slot_ids\": [\"S2-1\", \"S2-2\", \"S2-3\", \"S2-4\", \"S2-5\", \"S2-6\", \"S2-7\", \"S2-8\"], \"voices\": [\"bass",
+        "reste": "retour du bloc sonnant après silence relu par les événements des sections suivantes"
+      },
+      {
+        "concept_id": "arranging.vocal_groove_relay_across_voices",
+        "source_cours": "docs/courses/berklee-online/OCWPR-334.md (couverture r49)",
+        "preuve_r49": "sans_preuve / d_detecteur_nouveau_requis_gel_r43",
+        "instanciation": "relais de patron de figuration entre parties d'une section à l'autre (table relay ci-dessous)",
+        "relecture": "[{\"pattern\": \"arpege\", \"usages\": [{\"section\": \"S1\", \"partie\": \"flute\"}, {\"section\": \"S3\", \"partie\": \"flute\"}, {\"section\": \"S4\", \"partie\": \"guitar\"}, {\"section\": \"S5\", \"partie\": \"guitar\"}, {\"section\": \"S5\", \"partie\": \"piano\"}], \"parties_distinctes\": [\"flute\", \"guitar\", \"piano\"]}, {\"pattern\": \"pulsati",
+        "reste": "aucune partie vocale ni texte : relais de figuration entre instruments, pas de voix chantées (jamais promu vocal)"
+      },
+      {
+        "concept_id": "guitar.idiomatic_voicings",
+        "source_cours": "docs/courses/berklee/CM-225.md (couverture r49)",
+        "preuve_r49": "sans_preuve / d_doigte_non_encode_midi",
+        "instanciation": "guitare en arpège (densité augmentée) sur le cycle harmonique inchangé I–ii–V des sections concernées",
+        "relecture": "patterns_by_section guitar=arpege + étiquettes inchangées relues section par section",
+        "reste": "doigté, résonance et relâchement non encodés au MIDI (d_doigte_non_encode_midi) ; seul le patron arpège est instancié"
+      },
+      {
+        "concept_id": "voice.writing_tessitura_and_breath",
+        "source_cours": "docs/courses/berklee/CM-355.md (couverture r49)",
+        "preuve_r49": "sans_preuve / d_contexte_vocal_requis",
+        "instanciation": "ligne mélodique flûte (partie soprano) avec bloc de respiration écrit (flûte tacet sur sa section silencieuse) ; tessiture relue",
+        "relecture": "flute_1 pitches min=71 max=86 ; repos flûte publiés au rests",
+        "reste": "aucune voix chantée ni texte : la respiration est instanciée comme repos de la ligne mélodique, pas comme écriture vocale"
+      },
+      {
+        "concept_id": "electroacoustic.sound_to_form_abstraction",
+        "source_cours": "docs/courses/mit/21M.361.md (couverture r49)",
+        "preuve_r49": "sans_preuve / d_hors_perimetre_midi_actuel",
+        "instanciation": "textures horizontale (passage/arpege mélodique) vs verticale (plaque) alternées par section",
+        "relecture": "patterns_by_section relus par section (table de relecture)",
+        "reste": "association électronique fixée/live non instanciée (rendu fixe Timidity seul) ; electroacoustic.fixed_vs_live_association reste hors périmètre MIDI actuel"
+      },
+      {
+        "concept_id": "piano.two_hand_keyboard_writing / piano.latin_cycle_hand_role_split",
+        "source_cours": "docs/courses/berklee/CM-261.md et berklee-online/OPIAN-300.md (couverture r49)",
+        "preuve_r49": "sans_preuve / d_main_non_encodee_midi",
+        "instanciation": "non instanciée en deux mains : l'allocation déclarée donne au piano la ligne de basse seule (repli multi-lignes) ; patrons plaque/pulsation/arpege sur cette ligne",
+        "relecture": "declared_parts piano_1 voices=[bass] (realisation.json) ; événements piano_1 relus par section",
+        "reste": "répartition des mains non encodée au MIDI (d_main_non_encodee_midi) : jamais promue piano à deux mains"
+      }
+    ],
+    "correctifs_moteur": [
+      "composition_generation._choose_soprano : hauteurs d'origine resynchronisées sur le chemin de faisceau élu (avant : chimera de chemins, rondo generation_infeasible S3-4 sur 7 seeds)",
+      "composition_plan : paramètre meter_by_section + patron de figuration silence (unités grille_notation_metrique + r49_familles_motif_variations), décision section_vocabulaire pour les sections reprises",
+      "composition_generation : créneaux datés par métrique de section, rests publiés, critique consciente des repos déclarés",
+      "adaptateurs.midi_file_bytes : changements de signature écrits aux ticks de frontière de section"
+    ]
   },
   "roles_declares_texture": [
     {
@@ -816,12 +2722,12 @@
   ],
   "artefacts_publies": {
     "piece-moderne.mid": {
-      "sha256": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
-      "octets": 4428
+      "sha256": "c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827",
+      "octets": 3885
     },
     "piece-moderne-mix.wav": {
-      "sha256": "e6d8d2793df368328c8591390a509c576696c168089cf3d7ff14516ef76f8f18",
-      "octets": 15472912
+      "sha256": "7a0a59c6e24c37b79a41acf89f0ecc7af8e4dc546a64a26068c5fb800a810002",
+      "octets": 13960912
     }
   },
   "critique_status": "ok",
@@ -829,7 +2735,7 @@
   "contre_cas_moteur_absent": {
     "status": "echec",
     "motif": "moteur_midi_absent:timidity+fluidsynth",
-    "wall_seconds": 0.484,
+    "wall_seconds": 0.385,
     "exit_code": 0,
     "stderr_tail": "",
     "aucun_wav": true,
@@ -842,9 +2748,14 @@
       "detail": "{\"<=16_slots_seconds\": 2.0, \"17-32_slots_seconds\": 5.0, \"33-64_slots_seconds\": 5.0, \"65-120_slots_seconds\": 16.0, \"max_slots\": 120, \"slots\": 40, \"published_budget_seconds\": 5.0, \"benchmark_provenance\": {\"source\": \"analysis/examples/r46-benchmark-echelle.md\", \"machine\": \"Linux-6.17.0-35-generic-x86_6"
     },
     {
+      "check": "sonde_forme_rondo_ou_repli_nommes",
+      "ok": true,
+      "detail": "{\"form_tentative\": \"rondo\", \"statut\": \"proposed\", \"erreur\": null, \"wall_seconds\": 5.84, \"choix\": \"rondo\", \"motif_choix\": \"sonde rondo proposed (correctif faisceau sections reprises commité) : forme rondo retenue\"}"
+    },
+    {
       "check": "piece_proposed_dans_budgets",
       "ok": true,
-      "detail": "status=proposed sym=ok budget={'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 40, 'step': 'symbolic', 'wall_seconds': 1.662, 'within_budget': True} critique=ok audio=ok err=None"
+      "detail": "status=proposed sym=ok budget={'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 40, 'step': 'symbolic', 'wall_seconds': 1.343, 'within_budget': True} critique=ok audio=ok err=None"
     },
     {
       "check": "vocabulaire_etendu_charge_par_defaut",
@@ -869,7 +2780,7 @@
     {
       "check": "mix_sha_entree_identique",
       "ok": true,
-      "detail": "mix_entree=8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77 midi=8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77"
+      "detail": "mix_entree=c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827 midi=c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827"
     },
     {
       "check": "conversions_dans_budget",
@@ -884,12 +2795,32 @@
     {
       "check": "relecture_sections_slots_concepts",
       "ok": true,
-      "detail": "match=[True, True, True, True] ecarts_nommes_cadence_sections_intermediaires=['S2', 'S3'] autres_ecarts=[] anomalies=[[], [], [], []]"
+      "detail": "match=[True, True, True, True, True] ecarts_nommes_cadence_sections_intermediaires=['S2', 'S4'] autres_ecarts=[] anomalies=[[], [], [], [], []]"
     },
     {
       "check": "densite_publiee",
       "ok": true,
-      "detail": "{\"slots\": 40, \"total_events\": 530, \"events_by_part\": {\"flute_1\": 110, \"guitar_1\": 320, \"piano_1\": 100}, \"distinct_onsets\": 200}"
+      "detail": "{\"slots\": 40, \"total_events\": 448, \"events_by_part\": {\"flute_1\": 112, \"guitar_1\": 256, \"piano_1\": 80}, \"distinct_onsets\": 168}"
+    },
+    {
+      "check": "structure_equivalence_relue",
+      "ok": true,
+      "detail": "[{\"annonce_chanson\": \"refrain\", \"section_generee\": \"S1\", \"cle_moteur\": \"refrain\", \"role\": \"refrain\", \"equivalence\": \"identique (section nommée refrain du gabarit rondo)\", \"retrouve\": true}, {\"annonce_chanson\": \"couplet\", \"section_generee\": \"S2\", \"cle_moteur\": \"episode-1\", \"role\": \"episode\", \"equivalence\": \"équivalent prouvé : episode-1 (section contrastée du rondo, rôle episode)\", \"retrouve\": true"
+    },
+    {
+      "check": "metriques_changeantes_relues_midi",
+      "ok": true,
+      "detail": "attendu=[(0, 4, 4), (15360, 3, 4), (26880, 4, 4), (42240, 3, 4), (53760, 4, 4)] midi=[(0, 4, 4), (15360, 3, 4), (26880, 4, 4), (42240, 3, 4), (53760, 4, 4)] lignes=[{'section_id': 'S1', 'metrique_plan': [4, 4], 'numerators_slots': [4], 'tick_debut_section': 0}, {'section_id': 'S2', 'metrique_plan': [3, 4], 'numerators_slots': [3], 'tick_debut_section': 15360}, {'section_id': 'S3', 'metrique_plan': [4, 4], 'numerators_slots': [4], 'tick_debut_section': 26880}, {'section_id': 'S4', 'metrique_plan': [3, 4], 'numerators_slots': [3], 'tick_debut_section': 42240}, {'section_id': 'S5', 'metrique_plan': [4, 4], 'numerators_slots': [4], 'tick_debut_section': 53760}]"
+    },
+    {
+      "check": "silences_ecrits_et_solo_relus",
+      "ok": true,
+      "detail": "solo_sections=[('S2', 'flute_1')] lignes=[{'section_id': 'S1', 'patterns_annonces': {'flute': 'arpege', 'guitar': 'pulsation', 'piano': 'plaque'}, 'events_by_part': {'flute_1': 32, 'guitar_1': 64, 'piano_1': 8}, 'repos': {'flute_1': {'slot_ids_en_repos': 0, 'evenements': 32}, 'guitar_1': {'slot_ids_en_repos': 0, 'evenements': 64}, 'piano_1': {'slot_ids_en_repos': 0, 'evenements': 8}}, 'soliste': None}, {'section_id': 'S2', 'patterns_annonces': {'flute': 'passage', 'guitar': 'silence', 'piano': 'silence'}, 'events_by_part': {'flute_1': 24}, 'repos': {'flute_1': {'slot_ids_en_repos': 0, 'evenements': 24}, 'guitar_1': {'slot_ids_en_repos': 8, 'evenements': 0}, 'piano_1': {'slot_ids_en_repos': 8, 'evenements': 0}}, 'soliste': 'flute_1'}, {'section_id': 'S3', 'patterns_annonces': {'flute': 'arpege', 'guitar': 'pulsation', 'piano': 'plaque'}, 'events_by_part': {'flute_1': 32, 'guitar_1': 64, 'piano_1': 8}, 'repos': {'flute_1': {'slot_ids_en_repos': 0, 'evenements': 32}, 'guitar_1': {'slot_ids_en_repos': 0, 'evenements': 64}, 'piano_1': {'slot_ids_en_repos': 0, 'evenements': 8}}, 'soliste': None}, {'section_id': 'S4', 'patterns_annonces': {'flute': 'silence', 'guitar': 'arpege', 'piano': 'pulsation'}, 'events_by_part': {'guitar_1': 64, 'piano_1': 32}, 'repos': {'flute_1': {'slot_ids_en_repos': 8, 'evenements': 0}, 'guitar_1': {'slot_ids_en_repos': 0, 'evenements': 64}, 'piano_1': {'slot_ids_en_repos': 0, 'evenements': 32}}, 'soliste': None}, {'section_id': 'S5', 'patterns_annonces': {'flute': 'passage', 'guitar': 'arpege', 'piano': 'arpege'}, 'events_by_part': {'flute_1': 24, 'guitar_1': 64, 'piano_1': 32}, 'repos': {'flute_1': {'slot_ids_en_repos': 0, 'evenements': 24}, 'guitar_1': {'slot_ids_en_repos': 0, 'evenements': 64}, 'piano_1': {'slot_ids_en_repos': 0, 'evenements': 32}}, 'soliste': None}]"
+    },
+    {
+      "check": "concepts_modernes_instancies_relus",
+      "ok": true,
+      "detail": "9 concepts publiés avec relecture (reste nommé par ligne)"
     },
     {
       "check": "contre_moteur_absent_refus_nomme",

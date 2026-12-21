@@ -276,17 +276,41 @@ def chord_pcs(plan: CompositionPlan, label: str) -> tuple[tuple[int, ...], int, 
 
 
 def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Aplatit les sections en créneaux d'accords datés (fractions exactes)."""
+    """Aplatit les sections en créneaux d'accords datés (fractions exactes).
+
+    Métrique par section (``meter_by_section`` du plan, r49 campagne moderne) :
+    chaque section porte sa métrique effective ; les créneaux sont datés avec
+    la métrique de leur section, et les changements de métrique aux frontières
+    de section sont publiés (``meter_changes``, quarts exacts) pour l'export
+    MIDI. Sans override, comportement historique inchangé (métrique globale).
+    """
     params = plan.parameters.get("effective") or {}
     bars_per_chord = int(params.get("bars_per_chord") or 1)
     meter = (plan.rhythm.get("meter") or {})
-    num = int(meter.get("numerator") or 4)
-    den = int(meter.get("denominator") or 4)
-    quarters_per_bar = Fraction(num * 4, den)
-    slot_quarters = quarters_per_bar * bars_per_chord
+    global_num = int(meter.get("numerator") or 4)
+    global_den = int(meter.get("denominator") or 4)
     slots: list[dict[str, Any]] = []
     cursor = Fraction(0)
+    meters_by_section: dict[str, Any] = {}
+    meter_changes: list[dict[str, Any]] = []
+    prev_meter: Optional[tuple[int, int]] = None
+    effective_num, effective_den = global_num, global_den
     for section in plan.sections:
+        sec_meter = section.get("meter") if isinstance(section.get("meter"), Mapping) else {}
+        num = int(sec_meter.get("numerator") or global_num)
+        den = int(sec_meter.get("denominator") or global_den)
+        if prev_meter is None:
+            effective_num, effective_den = num, den
+        elif (num, den) != prev_meter:
+            meter_changes.append({
+                "section_id": str(section.get("section_id")),
+                "start_quarters": [cursor.numerator, cursor.denominator],
+                "numerator": num, "denominator": den})
+        meters_by_section[str(section.get("section_id"))] = {
+            "numerator": num, "denominator": den}
+        prev_meter = (num, den)
+        quarters_per_bar = Fraction(num * 4, den)
+        slot_quarters = quarters_per_bar * bars_per_chord
         labels = list(section.get("chord_labels") or [])
         for index, label in enumerate(labels):
             pcs, root_pc, quality, evaluator = chord_pcs(plan, str(label))
@@ -300,6 +324,7 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
                 "root_pc": root_pc,
                 "quality": quality,
                 "evaluator": evaluator,
+                "meter": {"numerator": num, "denominator": den},
                 "start": [cursor.numerator, cursor.denominator],
                 "duration": [slot_quarters.numerator, slot_quarters.denominator],
             })
@@ -307,7 +332,12 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
     if len(slots) > MAX_SLOTS:
         raise GenerationRejected(
             f"plan trop grand pour une réalisation bornée : {len(slots)} créneaux > {MAX_SLOTS}")
-    return slots, {"numerator": num, "denominator": den, "bars_per_chord": bars_per_chord,
+    quarters_per_bar = Fraction(effective_num * 4, effective_den)
+    return slots, {"numerator": effective_num, "denominator": effective_den,
+                   "global_numerator": global_num, "global_denominator": global_den,
+                   "meters_by_section": meters_by_section,
+                   "meter_changes": meter_changes,
+                   "bars_per_chord": bars_per_chord,
                    "quarters_per_bar": [quarters_per_bar.numerator, quarters_per_bar.denominator],
                    "total_quarters": [cursor.numerator, cursor.denominator]}
 
@@ -403,6 +433,9 @@ def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
         romans = tuple(romans_list)
         _LAST_BEAM_ROMANS.clear()
         _LAST_BEAM_ROMANS.update({(key, _lbl): _r for _lbl, _r in _roman_by_label.items()})
+    _sec_start: dict[str, int] = {}
+    for _i, _s in enumerate(slots):
+        _sec_start.setdefault(str(_s.get("section_id")), _i)
     for index, slot in enumerate(slots):
         section_id = slot.get("section_id")
         if section_id != current_section:
@@ -524,8 +557,10 @@ def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
 
         new_beams.sort(key=lambda item: _cost(item.soprano))
         beams = new_beams[:4]
-        originals.setdefault(str(slot.get("section_key")), []).append(beams[0].soprano[-1]) \
-            if not slot.get("reuse_of_section_key") else None
+        if not slot.get("reuse_of_section_key"):
+            _sk = str(slot.get("section_key"))
+            _start = _sec_start.get(str(slot.get("section_id")), 0)
+            originals[_sk] = list(beams[0].soprano[_start:index + 1])
     elected = beams[0]
     voicings: list[dict[str, int]] = []
     if not modal and elected.chains and elected.chains[0]:
@@ -901,6 +936,7 @@ def generate_realisation(
     events = [json.loads(json.dumps(e, ensure_ascii=False, default=str))
               for e in locked_events]
     _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
+    _rests: list[dict[str, Any]] = []
     if status != "infeasible":
         from anamu.application.harmonization import _produced_spelling
         _slot_roman_cache: dict[tuple[Any, str], Any] = dict(_LAST_BEAM_ROMANS)
@@ -924,6 +960,7 @@ def generate_realisation(
         _partition_sums: dict[tuple[str, str, str], Fraction] = {}
         _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
         _line_sequences: dict[tuple[str, str], dict[str, list[Any]]] = {}
+        _rests: list[dict[str, Any]] = []
 
         for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
             label = str(slot["chord_label"])
@@ -954,6 +991,21 @@ def generate_realisation(
                     if isinstance(_patterns, Mapping) else None
                 _pattern = str((_resolved or {}).get("pattern") or "none") \
                     if isinstance(_resolved, Mapping) else "none"
+                if _pattern == "silence":
+                    _rests.append({
+                        "section_id": str(slot.get("section_id")),
+                        "slot_id": str(slot["slot_id"]),
+                        "part_id": str(_part["part_id"]),
+                        "instrument_key": str(_part["instrument_key"]),
+                        "voice": voice_name,
+                        "start": [_slot_start.numerator, _slot_start.denominator],
+                        "duration": ([_slot_duration.numerator, _slot_duration.denominator]
+                                     if _slot_duration is not None else slot.get("duration")),
+                        "pattern": "silence",
+                    })
+                    _partition_expected.pop(
+                        (str(slot["slot_id"]), _part["part_id"], voice_name), None)
+                    continue
                 if _pattern == "passage" and modal:
                     conflicts.append({
                         "kind": "figuration_pattern_unsupported_modal",
@@ -1084,6 +1136,18 @@ def generate_realisation(
         sid: {str(k): (v.get("pattern") if isinstance(v, Mapping) else None)
               for k, v in sorted(((blk.get("patterns_by_part") or {}).items()))}
         for sid, blk in _fig_by_section.items()}
+    _silences_by_section: dict[str, Any] = {}
+    for _rest in _rests:
+        _entry = _silences_by_section.setdefault(str(_rest.get("section_id")), {
+            "slot_part_voice_lines": 0, "parts": {}})
+        _entry["slot_part_voice_lines"] += 1
+        _part_entry = _entry["parts"].setdefault(str(_rest.get("part_id")), {
+            "instrument_key": str(_rest.get("instrument_key")),
+            "slot_ids": [], "voices": []})
+        if str(_rest.get("slot_id")) not in _part_entry["slot_ids"]:
+            _part_entry["slot_ids"].append(str(_rest.get("slot_id")))
+        if str(_rest.get("voice")) not in _part_entry["voices"]:
+            _part_entry["voices"].append(str(_rest.get("voice")))
     generation_metrics.update({
         "skeleton_events": _skeleton_event_count,
         "total_events": len(events),
@@ -1093,12 +1157,17 @@ def generate_realisation(
         "distinct_onsets": len(_onsets),
         "declared_parts": [dict(p) for p in declared_parts],
         "figuration_patterns_by_section": _figuration_patterns_by_section,
+        "rests": [dict(r) for r in _rests],
+        "silences_by_section": _silences_by_section,
         "duration_partition": {
             "ok": not _partition_failures_final and status != "infeasible",
             "checked_slot_part_voice_lines": len(_partition_expected) if status != "infeasible" else 0,
             "failures": _partition_failures_final,
             "scope": "somme exacte des durées figurées par créneau, partie et voix "
-                     "du squelette = durée du créneau (fractions exactes)",
+                     "du squelette = durée du créneau (fractions exactes) ; les lignes "
+                     "au patron 'silence' (repos écrits publiés dans rests/"
+                     "silences_by_section) sont exclues du contrôle et leurs durées "
+                     "valent repos déclaré, jamais des événements inventés",
         },
     })
 
@@ -1126,6 +1195,8 @@ def generate_realisation(
                         "figured_events": generation_metrics.get("figured_events"),
                         "events_by_part": generation_metrics.get("events_by_part"),
                         "distinct_onsets": generation_metrics.get("distinct_onsets"),
+                        "rests": generation_metrics.get("rests"),
+                        "silences_by_section": generation_metrics.get("silences_by_section"),
                         "duration_partition_ok": generation_metrics["duration_partition"]["ok"]},
         },
     }
@@ -1371,6 +1442,17 @@ def critique_realisation(realisation: Realisation,
                                 int((meter.get("quarters_per_bar") or [4, 1])[1])) \
         if meter.get("quarters_per_bar") else Fraction(4)
     total_bars = total_bars_quarters / quarters_per_bar if quarters_per_bar else Fraction(0)
+    if genesis_slots and any(isinstance(s.get("meter"), Mapping) for s in genesis_slots):
+        _bars_by_slot_meter = Fraction(0)
+        for _s in genesis_slots:
+            _sm = _s.get("meter") if isinstance(_s.get("meter"), Mapping) else {}
+            _qpb = Fraction(int(_sm.get("numerator") or 4) * 4,
+                            int(_sm.get("denominator") or 4))
+            _dur = _fraction_value(_s.get("duration"))
+            if _qpb and _dur is not None:
+                _bars_by_slot_meter += _dur / _qpb
+        if _bars_by_slot_meter:
+            total_bars = _bars_by_slot_meter
 
     _skeleton_doc_events = _skeleton_events(realisation)
     if _skeleton_doc_events and len(_skeleton_doc_events) != len(events):
@@ -1389,6 +1471,30 @@ def critique_realisation(realisation: Realisation,
         obtained, conv_report = _obtained_chords(realisation)
     expected = [{"root_pc": int(s["root_pc"]), "quality": str(s["quality"])}
                 for s in genesis_slots]
+    _expected_indices = list(range(len(expected)))
+    _declared_rests = ((realisation.metrics or {}).get("rests")
+                       or (((realisation.document.payload.get("figuration") or {})
+                            .get("metrics") or {}).get("rests"))
+                       or [])
+    if _declared_rests and _skeleton_doc_events:
+        _pcs_by_slot: dict[str, set[int]] = {}
+        for _ev in _skeleton_doc_events:
+            _sid = _ev.get("derived_from_slot")
+            if _sid is not None and isinstance(_ev.get("pitch"), int):
+                _pcs_by_slot.setdefault(str(_sid), set()).add(int(_ev["pitch"]) % 12)
+        _expected_indices = [
+            _i for _i, _s in enumerate(genesis_slots)
+            if len(_pcs_by_slot.get(str(_s.get("slot_id")), set())) >= 3]
+        expected = [_expected_all for _expected_all in
+                    ({"root_pc": int(s["root_pc"]), "quality": str(s["quality"])}
+                     for s in genesis_slots)]
+        expected = [expected[_i] for _i in _expected_indices]
+        notes.append(
+            f"repos écrits déclarés ({len(_declared_rests)} lignes créneau/partie/voix) : "
+            f"relecture des accords restreinte aux {len(expected)} créneaux dont le "
+            "squelette sounding porte au moins 3 classes (les créneaux solo/tacet "
+            "sont sautés par document_to_tonal_chords et publiés comme rests, "
+            "jamais promus accords relus)")
     if len(obtained) != len(expected):
         gap("obtained_chord_count_mismatch",
             f"relecture document_to_tonal_chords : {len(obtained)} accords retenus pour "
@@ -1397,10 +1503,11 @@ def critique_realisation(realisation: Realisation,
     else:
         for index, (got, want) in enumerate(zip(obtained, expected)):
             if got != want:
+                _slot_index = _expected_indices[index] if index < len(_expected_indices) else index
                 gap("obtained_chord_mismatch",
-                    f"créneau {index} ({genesis_slots[index].get('slot_id')}) : obtenu "
-                    f"{got} ≠ attendu {want} (étiquette {genesis_slots[index].get('chord_label')!r})",
-                    slot_index=index)
+                    f"créneau {_slot_index} ({genesis_slots[_slot_index].get('slot_id')}) : obtenu "
+                    f"{got} ≠ attendu {want} (étiquette {genesis_slots[_slot_index].get('chord_label')!r})",
+                    slot_index=_slot_index)
     # Cadence finale des étiquettes vs plan (dernier créneau du plan).
     labels = [str(s.get("chord_label")) for s in genesis_slots]
     final_section = None
