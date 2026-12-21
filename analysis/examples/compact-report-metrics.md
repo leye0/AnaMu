@@ -134,9 +134,14 @@ d'un facteur ~450 pour ces pièces, sans conséquence sur le budget de taille.
 ## Exécution (sérialisée, après codec compact)
 
 Une analyse à la fois, jamais en parallèle, jamais relancée en cas d'échec ;
-`--allow-parallel-heavy` jamais passé. Les entrées (~50 Ko) sont sous le seuil
-heavy du CLI (512 Kio) : la sérialisation est donc assurée par ce script
-(sous-processus séquentiel), pas par le verrou CLI.
+`--allow-parallel-heavy` jamais passé. Depuis l'intégration r42 au CLI,
+`analyse`/`analyse-piece` sont lourds **par nature** (pièce complète) : les
+56 171 / 48 404 octets MIDI ne les exemptent plus du verrou ni de
+l'enveloppe — seul un `--explicit-light-piece` déclaré par l'appelant pour
+une petite pièce pédagogique, restant sous le seuil de taille, reste
+léger. Chaque lancement du script de budget passe sous l'enveloppe
+`resource_caps` (RAM/CPU ≤ 50 %) et le CLI prend le verrou heavy ; voir la
+section « Intégration des plafonds » ci-dessous pour les mesures enveloppées.
 
 ```bash
 export TMPDIR=/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp
@@ -183,6 +188,44 @@ actuel n'inerne pas. L'interning généralisé de ces répétitions, prototypé
 hors dépôt sur le rapport v1 Hippolyte avec aller-retour exact vérifié, ne
 descend qu'à 40 067 035 o (> 25 Mio, refus consigné — approche 3).
 
+## Intégration des plafonds RAM/CPU au CLI et au script de budget (21 décembre 2026)
+
+`analyse`/`analyse-piece` ne démarrent plus jamais hors enveloppe : le CLI
+parent ré-exécute le CLI marqué dans un scope `systemd-run --user`
+(`MemoryMax` = 50 % de `MemTotal` détectée, `MemorySwapMax=0`,
+`CPUQuota=50 %` échelle systemd, soit 0,5 cœur), l'enfant prend le verrou
+`flock` heavy et écrit en staging sous la racine imposée ; promotion vers
+`--out` seulement en succès. `--allow-parallel-heavy` ne lève que la
+sérialisation (avertissement stderr), jamais les plafonds ; fractions
+> 0,5 refusées avant lancement (code 127). Échec par cap : code nommé
+distinct (124 temps, 125 RAM, 126 CPU, 137 OOM du scope), pics publiés sur
+stderr et dans `resource-caps.json`, aucun rapport partiel promu.
+`compact_report_budget.py` lance ses CLI via le même `run_bounded` et
+publie, par produit et par entrée, la RAM pic en octets et % de `MemTotal`
+et le CPU moyen/pic en % de la capacité totale (`sched_getaffinity`),
+en plus de taille/temps. Machine de mesure : `MemTotal` 8 249 626 624 o,
+4 cœurs, mécanisme `systemd-run-scope` (`kernel_enforced`). Runs
+sérialisés bornés, produits inchangés en contenu (tailles doctorales
+identiques aux mesures historiques ci-dessus ; v1 à +86 o près, chemin de
+sortie embarqué au rapport) :
+
+| Entrée | Produit | JSON (octets) | Temps mural | RAM pic (octets) | RAM pic % totale | CPU moyen % capacité | CPU pic intervalle % capacité |
+|--------|---------|---------------|-------------|------------------|------------------|----------------------|--------------------------------|
+| DavidEtJonathas-26 | doctoral | **119 571 286** | 132,0 s | 1 652 736 000 | 20,03 % | 12,47 % | 19,00 % |
+| HippolyteEtAricie-60 | doctoral | **90 730 487** | 119,7 s | 1 270 890 496 | 15,41 % | 12,40 % | 18,18 % |
+| DavidEtJonathas-26 | v1 | **101 095 495** | 76,9 s | 1 074 618 368 | 13,03 % | 12,46 % | 22,73 % |
+| HippolyteEtAricie-60 | v1 | **78 824 654** | 44,3 s | 839 282 688 | 10,17 % | 12,43 % | 26,77 % |
+
+Le CPU moyen plafonne à ~12,5 % de la capacité des 4 cœurs : c'est le
+`CPUQuota=50 %` systemd (0,5 cœur) appliqué par le noyau. Le pic
+d'intervalle est l'échantillonnage du superviseur entre sondages, publié
+tel quel. Vérifications jointes (même session, sérialisées) : contention —
+un second `analyse-piece` pendant le premier est refusé par le verrou
+(`heavy_run_already_active`, code 2) sans rapport promu ; dépassement
+forcé (`--resource-ram-fraction 0.02` sur Hippolyte) — OOM du scope
+(code 137, pic 164 990 976 o = 2,00 % mesurés au plafond forcé), aucun
+fichier promu, staging purgé, machine utilisable.
+
 ## Hygiène de stockage
 
 Sorties sous la racine imposée (`$TMPDIR/r42-compact-budget/run-…/…` pour le
@@ -200,7 +243,9 @@ touché (mesuré, non évincé).
   le dépassement sur les deux plus grosses entrées suffit à bloquer le verdict
   budget pour ces entrées (et, par la règle du script, le contrôle échoue dès
   qu'une entrée dépasse, sur l'un ou l'autre produit mesuré).
-- RAM pic = `ru_maxrss` de `/usr/bin/time -v` (Ko, Linux) du processus CLI
-  enfant, une mesure par pièce et par produit en exécution sérialisée.
+- RAM pic historique = `ru_maxrss` de `/usr/bin/time -v` (Ko, Linux) ;
+  depuis l'intégration r42 ci-dessus, RAM pic et CPU viennent de
+  l'enveloppe `resource_caps` (scope `memory.peak`, sinon échantillonnage
+  de l'arbre), publiés en % de `MemTotal` et % de capacité CPU.
 - Les tailles gzip-9 sont une mesure d'information sur les fichiers produits,
   pas un format livré par le CLI : elles ne changent pas le verdict.

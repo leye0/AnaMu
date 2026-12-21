@@ -25,11 +25,18 @@ space.
 #
 # Policy
 # ------
-# * A run is *heavy* when the total size of its declared inputs exceeds
-#   ``light_max_bytes`` (default 512 KiB).  The size is a plain ``stat``
-#   of the inputs, available before any analysis; no detector runs for
-#   the estimate.  Smaller inputs are *light* and never touch the lock,
-#   so small pieces and reading/expanding existing reports stay free.
+# * A run is *heavy* when its route is heavy by nature (a full-piece
+#   ``analyse``/``analyse-piece`` run, or a caller route explicitly
+#   declared heavy such as a confrontation/equivalence script) OR when
+#   the total size of its declared inputs exceeds ``light_max_bytes``
+#   (default 512 KiB).  ``heavy_by_nature`` runs are never exempted by
+#   size alone: the two largest operas of the repository weigh only
+#   48-56 KiB as MIDI yet expand to ~1.5 GiB of analysis, so the input
+#   thresholds can no longer clear a complete work.  Nature-heavy runs
+#   are only made light by an explicit caller declaration (small
+#   pedagogical piece declared as such by the caller); reading/
+#   expanding existing reports and such explicitly light pieces stay
+#   free of the lock and of the envelope.
 # * Estimated memory is ``input_bytes * expansion_factor`` (default
 #   factor 64, a crude expansion heuristic for the in-memory report
 #   radically larger than the MIDI input).  If the estimate exceeds the
@@ -47,8 +54,9 @@ space.
 #   ``--heavy-wait-timeout`` seconds elapse, then refuses the same way.
 # * ``--allow-parallel-heavy`` is the explicit documented override: it
 #   skips the lock (with one stderr warning) but the per-run memory
-#   budget still applies.  ``--heavy-max-concurrent N`` raises the slot
-#   count instead of bypassing serialisation entirely.
+#   budget still applies and the RAM/CPU envelope still applies: it
+#   lifts serialisation only, never the caps.  ``--heavy-max-concurrent N``
+#   raises the slot count instead of bypassing serialisation entirely.
 #
 # Configuration (CLI flag > environment > default)
 # -------------------------------------------------
@@ -96,6 +104,22 @@ class HeavyRunRefused(ValueError):
     """A heavy run was refused: budget exceeded or every slot held."""
 
 
+HEAVY_BY_NATURE_COMMANDS = frozenset({"analyse", "analyse-piece"})
+
+
+def is_heavy_by_nature(command, declared_heavy=False):
+    """Heavy by route nature, independently of any input size.
+
+    ``analyse``/``analyse-piece`` analyse a complete piece; a caller may
+    additionally declare its own route heavy (``declared_heavy=True``,
+    e.g. a confrontation/equivalence script).  Only an explicit light
+    declaration by the caller (see the CLI ``--explicit-light-piece``)
+    demotes a nature-heavy route, and then only when the size estimate
+    also stays light.
+    """
+    return bool(declared_heavy) or str(command) in HEAVY_BY_NATURE_COMMANDS
+
+
 def env_int(name, default):
     raw = os.environ.get(name, "").strip()
     if not raw:
@@ -131,8 +155,13 @@ def lock_dir(explicit=None):
     return path
 
 
-def estimate_run(inputs, light_max_bytes, expansion_factor):
-    """Estimate from input sizes only; no parsing or analysis is done."""
+def estimate_run(inputs, light_max_bytes, expansion_factor, heavy_by_nature=False):
+    """Estimate from input sizes only; no parsing or analysis is done.
+
+    ``heavy_by_nature`` forces the heavy classification regardless of
+    the input size (see :func:`is_heavy_by_nature`); the size estimate
+    is still reported for the budget check and the refusal records.
+    """
     total = 0
     for supplied in inputs:
         if supplied is None:
@@ -141,9 +170,13 @@ def estimate_run(inputs, light_max_bytes, expansion_factor):
             total += Path(supplied).stat().st_size
         except OSError:
             continue
+    by_nature = bool(heavy_by_nature)
+    by_size = total > light_max_bytes
     return {
         "input_bytes": total,
-        "is_heavy": total > light_max_bytes,
+        "is_heavy": by_nature or by_size,
+        "heavy_by_nature": by_nature,
+        "classification": "nature" if by_nature else ("size" if by_size else "light"),
         "estimated_memory_bytes": total * expansion_factor,
     }
 
@@ -269,17 +302,27 @@ def acquire_heavy_lock(*, command, primary_input, estimate, max_concurrent,
 
 def guard_heavy_run(command, primary_input, inputs, *, light_max_bytes,
                     expansion_factor, memory_budget_mb, max_concurrent,
-                    policy, wait_timeout, lock_directory, allow_parallel):
+                    policy, wait_timeout, lock_directory, allow_parallel,
+                    heavy_by_nature=None, declared_heavy=False):
     """Return a HeavyLock for a heavy run, or None for light/bypassed runs.
 
     Budget refusal applies to heavy runs even under --allow-parallel-heavy.
-    Light runs return None before the budget check, the lock-dir
-    resolution and the lock itself: their estimate is by construction
-    below the heavy threshold's expansion, and they must never be
-    blocked by the heavy guard -- not even when no run space is imposed.
-    The missing-run-space refusal therefore targets heavy runs only.
+    ``--allow-parallel-heavy`` lifts only the lock: the RAM/CPU envelope
+    (``resource_caps``) is applied by the CLI parent around this whole
+    run and is never lifted by it.  Light runs return None before the
+    budget check, the lock-dir resolution and the lock itself: their
+    estimate is by construction below the heavy threshold's expansion,
+    and they must never be blocked by the heavy guard -- not even when
+    no run space is imposed.  Nature-heavy runs (``heavy_by_nature`` or
+    a route declared heavy via ``declared_heavy``) are heavy whatever
+    their input size, so a complete work is never exempted by the
+    ``light_max_bytes``/expansion thresholds alone.  The
+    missing-run-space refusal therefore targets heavy runs only.
     """
-    estimate = estimate_run(inputs, light_max_bytes, expansion_factor)
+    by_nature = bool(declared_heavy) or (
+        is_heavy_by_nature(command) if heavy_by_nature is None else bool(heavy_by_nature))
+    estimate = estimate_run(inputs, light_max_bytes, expansion_factor,
+                            heavy_by_nature=by_nature)
     if not estimate["is_heavy"]:
         return None
     directory = lock_dir(lock_directory)
@@ -289,7 +332,9 @@ def guard_heavy_run(command, primary_input, inputs, *, light_max_bytes,
         print("heavy_run_parallel_allowed: --allow-parallel-heavy given; "
               f"serialisation bypassed for {primary_input} "
               f"(input_bytes={estimate['input_bytes']}, "
-              f"estimated_memory_bytes={estimate['estimated_memory_bytes']})",
+              f"estimated_memory_bytes={estimate['estimated_memory_bytes']}); "
+              "the RAM/CPU envelope (<=50% RAM, <=50% CPU) still applies and "
+              "is never lifted by --allow-parallel-heavy",
               file=sys.stderr, flush=True)
         return None
     return acquire_heavy_lock(
@@ -301,11 +346,12 @@ __all__ = [
     "DEFAULT_EXPANSION_FACTOR", "DEFAULT_LIGHT_MAX_BYTES",
     "DEFAULT_MAX_CONCURRENT", "DEFAULT_MEMORY_BUDGET_MB",
     "DEFAULT_POLICY", "DEFAULT_WAIT_TIMEOUT_SECONDS",
-    "DEFAULT_QUOTA_BYTES", "KEEP_PROOF_NAME", "KEEP_PROOF_SUFFIX",
+    "DEFAULT_QUOTA_BYTES", "HEAVY_BY_NATURE_COMMANDS", "KEEP_PROOF_NAME",
+    "KEEP_PROOF_SUFFIX",
     "REJECTED_ROOTS", "REFUSAL_LOG_MAX_BYTES", "HeavyLock",
     "HeavyRunRefused", "RunWorkspace", "acquire_heavy_lock",
     "check_budget", "dated_run_dir", "default_quota_bytes", "enforce_quota",
-    "env_float", "env_int", "estimate_run", "guard_heavy_run",
+    "env_float", "env_int", "estimate_run", "guard_heavy_run", "is_heavy_by_nature",
     "keep_requested", "lock_dir", "mandated_root", "measure_runs", "purge_run",
     "resolve_run_root", "run_tempdir", "sanitize_label",
 ]
