@@ -597,12 +597,18 @@ def render_document_stems(
             place_signal(target, sig, int(round(start_s * sample_rate)), gain=1.0, pan=float(synth["pan"]))
         gain = float(synth["gain"])
         ecretement = "aucun"
+        pic_avant_ecretement = float(np.max(np.abs(target))) if target.size else 0.0
         if gain != 1.0:
             target = (target * gain).astype(np.float32)
+            pic_avant_ecretement = float(np.max(np.abs(target))) if target.size else 0.0
         if target.size and float(np.max(np.abs(target))) > 1.0:
             target = soft_clip(target, drive=1.0)
             ecretement = "tanh (pic superieur a 1 apres gain de piste)"
         synth["ecretement"] = ecretement
+        # Crête mesurée AVANT tout écrêtement (traçabilité mixage, chantier 41.mixage-effets) :
+        # un stem peut porter un depassement que le soft-clip historique masquerait.
+        synth["pic_avant_ecretement"] = round(pic_avant_ecretement, 6)
+        synth["depasse_plafond_avant_ecretement"] = bool(pic_avant_ecretement > 1.0)
         buffer = AudioBuffer(target, fmt)
         buffers[part_id] = buffer
         row["rendus"] = len(notes)
@@ -653,6 +659,7 @@ def render_document_stems(
             mix_target = np.zeros((max(0, n_frames), channels), dtype=np.float32)
             for buffer in buffers.values():
                 mix_target[: buffer.n_frames] += buffer.samples[: max(0, n_frames)]
+            pic_somme_avant_ecretement = float(np.max(np.abs(mix_target))) if mix_target.size else 0.0
             mix_target = soft_clip(mix_target, drive=1.0)
             mix_buffer = AudioBuffer(mix_target, fmt)
             if mix_normalize and mix_buffer.peak() > 0:
@@ -665,6 +672,14 @@ def render_document_stems(
                 "pistes_mixees": sorted(buffers),
                 "normalisation_pic": MIX_PEAK if mix_normalize else None,
                 "ecretement": "tanh avant normalisation declaree",
+                # Mesure avant écrêtement, jamais écrasée par le tanh/normalisation ci-dessus.
+                "pic_somme_avant_ecretement": round(pic_somme_avant_ecretement, 6),
+                "depasse_plafond_avant_ecretement": bool(pic_somme_avant_ecretement > 1.0),
+                "ajustable_sans_rerendu": ("le mix ci-dessus est le defaut historique ; pour un "
+                                          "mixage ajuste (gains/pan/fondus/effet/master mesure, "
+                                          "clipping signale), utiliser anamu.mixdown.MixGraph "
+                                          "+ mix_graph sur les stems produits, sans regenerer "
+                                          "le symbolique"),
             })
             if out_dir is not None:
                 mix_path = out_dir / "mix.wav"
@@ -788,6 +803,14 @@ def rendering_capabilities() -> dict[str, Any]:
             "banque_verifiee": "FluidR3_GM.sf2",
             "licence_banque": "MIT",
             "statut": "non retenu par defaut (portabilite) ; licence verifiee, qualite d'ecoute superieure par famille",
+        },
+        "mixage_ajustable": {
+            "fonction": "anamu.mixdown.mix_graph / MixGraph (graphe serialise : gain_db, pan, fade, reverb bornes par piste ; master)",
+            "schema_version": "anamu.mixdown-graph/1",
+            "clipping": "mesure par etage (pic/dBFS/RMS/nombre d'echantillons > +-1, premiere occurrence), "
+                        "aucun soft-clip ni limiteur cache ; aucun objectif de loudness",
+            "effet_simple": "reverbération algorithmique peignes/all-passes fixes bornes (decay/wet/pre_delay/damping par piste)",
+            "sans_rerendu": "modifier le graphe et re-mixer ne regenere ni le symbolique ni les stems",
         },
         "ressources_non_verifiees": "ecartees (aucune banque ni sample externe reference)",
     }
