@@ -1092,3 +1092,28 @@ reste au-dessus par le coût intrinsèque du codec `/2` sur 7,1 M de
 nœuds (51 s) et par sa taille inhérente (33–49 Mio). La fusion,
 seule voie créative restante à sortie identique, est refusée sur
 mesure. Gel maintenu pour le v1 complet ; plafonds non desserrés.**
+
+### Revérification (21 décembre 2026, commit `13c82be8`)
+
+Revérification sérialisée bornée sur HEAD `13c82be8` (aucun changement du
+moteur, du scan, du codec ou de `resource_caps` depuis `6344c86b` — diff
+limité à la documentation) : défaut doctoral léger toujours tenu —
+David **57,44 s, 24 389 184 o, RAM 12,52 %, CPU 24,86 % / 28,64 %,
+`within_ceiling`** (sonde pendant le run : latence `true` max 2,0 ms,
+load1 max 1,40, pswpin 0 / pswpout 0) ; Hippolyte profilé **44,34 s,
+16 528 247 o, RAM 9,60 %, CPU 24,81 % / 30,39 %, `within_ceiling`**,
+timings joints (`rhythmic_context` 11,05 s / 8 745 obs. en tête).
+Équivalence : empreintes pré-scan figées reproduites à l'identique
+(light_scan, traits 13 829 / 9 429, `midi_reads=1`), expansion à la
+demande de traits `rhythmic_context` sans divergence ; timings moteur
+profilés : wall 22,61 / 18,11 s, détecteurs 15,84 / 13,30 s dont
+`rhythmic_context` 14,46 s (91,3 %) / 12,94 s (97,3 %). Volet v1
+inchangé : David arrêté à 60,22 s (`time_ceiling_exceeded`, RAM
+12,11 %), Hippolyte terminé en 50,98 s mais `size_ceiling_exceeded`
+(33 169 818 o). Cas forcés reproduits : synthétique 64 Mio →
+`scope_oom` 137 (0,11 s) ; tronqué 256 Mio → échec explicite code 2
+(pic 0,66 %) ; relevage 90 s → refus 127 avant lancement. **Verdict
+inchangé : porte tenue sur le défaut doctoral léger (les deux
+opéras), non tenue sur le v1 complet — gel maintenu pour le v1,
+plafonds non desserrés, refus créatifs du passage précédent
+consignés sans réouverture.**
