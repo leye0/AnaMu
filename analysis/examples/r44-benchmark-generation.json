@@ -1,0 +1,1138 @@
+{
+  "task": "r44-benchmark-reference-generation",
+  "generated_by": "analysis/validation/r44_benchmark_generation.py",
+  "serialisation": "un sous-processus à la fois, timeout explicite par étape consigné ; réanalyse via reanalyse_bounded (enveloppe RAM/CPU 50 %, 60 s, 25 Mio) ; aucune parallélisation, aucune relance",
+  "reference_figee_bilan_r5c11a61f": {
+    "intent_secondes": "~0",
+    "plan_secondes": 0.162,
+    "modal_symbolique_secondes": 0.009,
+    "majeur_libre": "> 240 s tuée par timeout explicite, aucun résultat",
+    "appels_infaisables_secondes": [
+      4.639,
+      19.39,
+      "> 37 (tué)"
+    ],
+    "appels_harmonize_creaneau_11": 197,
+    "espace_brut_prefixe_fautif_11_pas": 75937500,
+    "audio_modal_secondes": 1.694,
+    "reanalyse_minuscule_secondes": 3.484
+  },
+  "mesures_ce_run": {
+    "intent-plan": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds": 0.422,
+      "timeout_seconds": 30,
+      "result": {
+        "majeur": {
+          "intent_secondes": 0.0,
+          "plan_secondes": 0.164,
+          "plan_status": "proposed",
+          "executable": true,
+          "slots": 12,
+          "labels": [
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "I",
+            "V",
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "V",
+            "I"
+          ],
+          "sections": 2
+        },
+        "modal": {
+          "intent_secondes": 0.0,
+          "plan_secondes": 0.076,
+          "plan_status": "proposed",
+          "executable": true,
+          "slots": 12,
+          "labels": [
+            "i",
+            "vi°",
+            "i",
+            "IV",
+            "i",
+            "v",
+            "i",
+            "vi°",
+            "i",
+            "IV",
+            "v",
+            "i"
+          ],
+          "sections": 2
+        }
+      },
+      "stderr_tail": ""
+    },
+    "modal-symbolique": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds": 0.436,
+      "timeout_seconds": 30,
+      "result": {
+        "plan_secondes": 0.069,
+        "generation_secondes": 0.008,
+        "critique_secondes": 0.003,
+        "exports_secondes": 0.025,
+        "status": "proposed",
+        "slots": [
+          "i",
+          "vi°",
+          "i",
+          "IV",
+          "i",
+          "v",
+          "i",
+          "vi°",
+          "i",
+          "IV",
+          "v",
+          "i"
+        ],
+        "critique": {
+          "status": "ok",
+          "blocking_kinds": []
+        },
+        "midi": {
+          "bytes": 358,
+          "produits": 48,
+          "chemin_tmp": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r44-benchmark-generation/modal-minuscule.mid"
+        },
+        "musicxml": {
+          "bytes": 396,
+          "produits": 0
+        }
+      },
+      "stderr_tail": ""
+    },
+    "majeur-libre": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds": 0.524,
+      "timeout_seconds": 30.0,
+      "result": {
+        "generation_secondes": 0.185,
+        "status": "proposed",
+        "compteurs": {
+          "harmonize_soprano": 0,
+          "voicings_for": 21,
+          "check_voice_leading": 2606,
+          "harmonize_par_longueur": {},
+          "harmonize_secondes_cumulees": 0.0,
+          "parse_roman": 32,
+          "key_parse": 2,
+          "parse_roman_generation": 8,
+          "key_parse_generation": 1,
+          "baseline_parse_roman_plan": 24,
+          "baseline_key_parse_plan": 1
+        }
+      },
+      "stderr_tail": "",
+      "compteurs_finaux": {
+        "harmonize_soprano": 0,
+        "voicings_for": 21,
+        "check_voice_leading": 2606,
+        "harmonize_par_longueur": {},
+        "harmonize_secondes_cumulees": 0.0,
+        "parse_roman": 32,
+        "key_parse": 2,
+        "parse_roman_generation": 8,
+        "key_parse_generation": 1,
+        "baseline_parse_roman_plan": 24,
+        "baseline_key_parse_plan": 1
+      },
+      "appels_cumules_jusqua_longueur_11": 0,
+      "temps_harmonize_cumule": 0.0
+    },
+    "melodie-verrouillee-infaisable": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds": 0.377,
+      "timeout_seconds": 30,
+      "result": {
+        "generation_secondes": 0.003,
+        "status": "infeasible",
+        "conflits": [
+          "locked_pitch_not_in_chord"
+        ]
+      },
+      "stderr_tail": ""
+    },
+    "corpus_dore": {
+      "resultats": [
+        {
+          "id": "fautif-11",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "I",
+            "V",
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "V"
+          ],
+          "melody": [
+            64,
+            64,
+            64,
+            65,
+            67,
+            67,
+            64,
+            64,
+            64,
+            69,
+            74
+          ],
+          "note": "préfixe fautif de référence : () en 19,390 s (bilan) ; espace brut 75 937 500",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.304,
+              "timeout_seconds": 90,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.005,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.299,
+              "timeout_seconds": 90,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.005,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            9,
+            5,
+            5,
+            5,
+            3,
+            5,
+            9,
+            5,
+            5,
+            4
+          ],
+          "espace_brut": 75937500
+        },
+        {
+          "id": "fautif-prefixe-10",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "I",
+            "V",
+            "I",
+            "vi",
+            "I",
+            "ii"
+          ],
+          "melody": [
+            64,
+            64,
+            64,
+            65,
+            67,
+            67,
+            64,
+            64,
+            64,
+            69
+          ],
+          "note": "préfixe fautif tronqué à 10 pas : faisable",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.289,
+              "timeout_seconds": 15,
+              "nb_candidats": 1,
+              "attendu_ancien_code": 1,
+              "secondes_harmonize": 0.002,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  65,
+                  62,
+                  57,
+                  50
+                ],
+                [
+                  67,
+                  55,
+                  52,
+                  48
+                ],
+                [
+                  67,
+                  59,
+                  50,
+                  43
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  69,
+                  62,
+                  53,
+                  50
+                ]
+              ],
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.299,
+              "timeout_seconds": 15,
+              "nb_candidats": 16,
+              "attendu_ancien_code": 16,
+              "secondes_harmonize": 0.004,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  65,
+                  62,
+                  57,
+                  50
+                ],
+                [
+                  67,
+                  55,
+                  52,
+                  48
+                ],
+                [
+                  67,
+                  59,
+                  50,
+                  43
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  69,
+                  62,
+                  53,
+                  50
+                ]
+              ],
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            9,
+            5,
+            5,
+            5,
+            3,
+            5,
+            9,
+            5,
+            5
+          ],
+          "espace_brut": 18984375
+        },
+        {
+          "id": "fautif-prefixe-8",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "I",
+            "V",
+            "I",
+            "vi"
+          ],
+          "melody": [
+            64,
+            64,
+            64,
+            65,
+            67,
+            67,
+            64,
+            64
+          ],
+          "note": "préfixe fautif tronqué à 8 pas : faisable",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.293,
+              "timeout_seconds": 15,
+              "nb_candidats": 1,
+              "attendu_ancien_code": 1,
+              "secondes_harmonize": 0.002,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  65,
+                  62,
+                  57,
+                  50
+                ],
+                [
+                  67,
+                  55,
+                  52,
+                  48
+                ],
+                [
+                  67,
+                  59,
+                  50,
+                  43
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ]
+              ],
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.316,
+              "timeout_seconds": 15,
+              "nb_candidats": 16,
+              "attendu_ancien_code": 16,
+              "secondes_harmonize": 0.004,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  65,
+                  62,
+                  57,
+                  50
+                ],
+                [
+                  67,
+                  55,
+                  52,
+                  48
+                ],
+                [
+                  67,
+                  59,
+                  50,
+                  43
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  60,
+                  60,
+                  57
+                ]
+              ],
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            9,
+            5,
+            5,
+            5,
+            3,
+            5,
+            9
+          ],
+          "espace_brut": 759375
+        },
+        {
+          "id": "faisable-1-pas",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I"
+          ],
+          "melody": [
+            64
+          ],
+          "note": "un seul pas, 5 voicings disponibles",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.362,
+              "timeout_seconds": 15,
+              "nb_candidats": 1,
+              "attendu_ancien_code": 1,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ]
+              ],
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.309,
+              "timeout_seconds": 15,
+              "nb_candidats": 5,
+              "attendu_ancien_code": 5,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ]
+              ],
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5
+          ],
+          "espace_brut": 5
+        },
+        {
+          "id": "faisable-2-pas",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "I"
+          ],
+          "melody": [
+            64,
+            64
+          ],
+          "note": "répétition de tonique faisable",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.282,
+              "timeout_seconds": 15,
+              "nb_candidats": 1,
+              "attendu_ancien_code": 1,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ]
+              ],
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.287,
+              "timeout_seconds": 15,
+              "nb_candidats": 16,
+              "attendu_ancien_code": 16,
+              "secondes_harmonize": 0.001,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ]
+              ],
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            5
+          ],
+          "espace_brut": 25
+        },
+        {
+          "id": "faisable-3-pas",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "ii",
+            "V"
+          ],
+          "melody": [
+            64,
+            65,
+            71
+          ],
+          "note": "montée faisable vers la dominante",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.28,
+              "timeout_seconds": 15,
+              "nb_candidats": 1,
+              "attendu_ancien_code": 1,
+              "secondes_harmonize": 0.001,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  65,
+                  62,
+                  57,
+                  50
+                ],
+                [
+                  71,
+                  62,
+                  55,
+                  55
+                ]
+              ],
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.324,
+              "timeout_seconds": 15,
+              "nb_candidats": 16,
+              "attendu_ancien_code": 16,
+              "secondes_harmonize": 0.002,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  65,
+                  62,
+                  57,
+                  50
+                ],
+                [
+                  71,
+                  62,
+                  55,
+                  55
+                ]
+              ],
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            5,
+            10
+          ],
+          "espace_brut": 250
+        },
+        {
+          "id": "faisable-4-pas",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "vi",
+            "ii",
+            "V"
+          ],
+          "melody": [
+            64,
+            69,
+            65,
+            71
+          ],
+          "note": "quatre pas faisables",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.341,
+              "timeout_seconds": 15,
+              "nb_candidats": 1,
+              "attendu_ancien_code": 1,
+              "secondes_harmonize": 0.001,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  69,
+                  60,
+                  52,
+                  45
+                ],
+                [
+                  65,
+                  57,
+                  50,
+                  50
+                ],
+                [
+                  71,
+                  67,
+                  62,
+                  55
+                ]
+              ],
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.34,
+              "timeout_seconds": 15,
+              "nb_candidats": 16,
+              "attendu_ancien_code": 16,
+              "secondes_harmonize": 0.003,
+              "premier_candidat": [
+                [
+                  64,
+                  55,
+                  48,
+                  48
+                ],
+                [
+                  69,
+                  60,
+                  52,
+                  45
+                ],
+                [
+                  65,
+                  57,
+                  50,
+                  50
+                ],
+                [
+                  71,
+                  67,
+                  62,
+                  55
+                ]
+              ],
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            3,
+            5,
+            10
+          ],
+          "espace_brut": 750
+        },
+        {
+          "id": "infaisable-sensible",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "V",
+            "I"
+          ],
+          "melody": [
+            71,
+            71
+          ],
+          "note": "sensible non résolue à la tonique au soprano",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.381,
+              "timeout_seconds": 15,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.33,
+              "timeout_seconds": 15,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            10,
+            1
+          ],
+          "espace_brut": 10
+        },
+        {
+          "id": "infaisable-etrangere",
+          "tonic": "C",
+          "mode": "major",
+          "labels": [
+            "I",
+            "I"
+          ],
+          "melody": [
+            64,
+            65
+          ],
+          "note": "hauteur étrangère non classée à la tonique suivante",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.335,
+              "timeout_seconds": 15,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.365,
+              "timeout_seconds": 15,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.0,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            2
+          ],
+          "espace_brut": 10
+        },
+        {
+          "id": "verrouillee-style-dmineur",
+          "tonic": "D",
+          "mode": "minor",
+          "labels": [
+            "i",
+            "iv",
+            "i",
+            "V",
+            "i"
+          ],
+          "melody": [
+            69,
+            62,
+            69,
+            73,
+            74
+          ],
+          "note": "mélodie du contre-cas verrouillé r32 sous ses étiquettes de plan",
+          "limites": {
+            "1": {
+              "status": "ok",
+              "wall_seconds": 0.345,
+              "timeout_seconds": 15,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.001,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            },
+            "16": {
+              "status": "ok",
+              "wall_seconds": 0.285,
+              "timeout_seconds": 15,
+              "nb_candidats": 0,
+              "attendu_ancien_code": 0,
+              "secondes_harmonize": 0.001,
+              "premier_candidat": null,
+              "stderr_tail": ""
+            }
+          },
+          "voicings_par_pas": [
+            5,
+            7,
+            5,
+            6,
+            1
+          ],
+          "espace_brut": 1050
+        }
+      ]
+    },
+    "reanalyse-minuscule": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds": 2.645,
+      "timeout_seconds": 90,
+      "result": {
+        "status": "ok",
+        "wall_seconds_caller": 2.212,
+        "report_bytes": 121733,
+        "detail": null,
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds": 1.768,
+          "wall_seconds_caller": 2.212,
+          "peak_ram_bytes": 59715584,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.7239,
+          "peak_interval_cpu_cores": 1.2143,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 30.3575,
+          "mean_cpu_cores": 0.8541,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 121733,
+          "exit_code": 0
+        }
+      },
+      "stderr_tail": ""
+    },
+    "compose-modal-audio": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds": 1.178,
+      "timeout_seconds": 120,
+      "result": {
+        "wall_secondes": 0.736,
+        "status": "proposed",
+        "steps": [
+          {
+            "step": "intent",
+            "status": "ok",
+            "wall_seconds": 0.001
+          },
+          {
+            "step": "traits",
+            "status": "skipped",
+            "wall_seconds": 0.005
+          },
+          {
+            "step": "plan",
+            "status": "ok",
+            "wall_seconds": 0.076
+          },
+          {
+            "step": "symbolic",
+            "status": "ok",
+            "wall_seconds": 0.035
+          },
+          {
+            "step": "reanalyse",
+            "status": "skipped",
+            "wall_seconds": 0.0
+          },
+          {
+            "step": "facade",
+            "status": "skipped",
+            "wall_seconds": 0.032
+          },
+          {
+            "step": "critique",
+            "status": "ok",
+            "wall_seconds": 0.004
+          },
+          {
+            "step": "audio",
+            "status": "ok",
+            "wall_seconds": 0.563
+          },
+          {
+            "step": "review",
+            "status": "ok",
+            "wall_seconds": 0.013
+          }
+        ]
+      },
+      "stderr_tail": ""
+    }
+  },
+  "compteurs_majeur_tues_ou_finaux": {
+    "harmonize_soprano": 0,
+    "voicings_for": 21,
+    "check_voice_leading": 2606,
+    "harmonize_par_longueur": {},
+    "harmonize_secondes_cumulees": 0.0,
+    "parse_roman": 32,
+    "key_parse": 2,
+    "parse_roman_generation": 8,
+    "key_parse_generation": 1,
+    "baseline_parse_roman_plan": 24,
+    "baseline_key_parse_plan": 1
+  },
+  "checks": {
+    "intent_plan_majeur_12_creneaux": true,
+    "modal_plan_12_creneaux": true,
+    "modal_symbolique_rapide": true,
+    "modal_exports_presents": true,
+    "majeur_libre_reproduit_ou_corrige": true,
+    "majeur_libre_incremental_corrige": true,
+    "verrouillee_infaisable_nommee": true,
+    "corpus_dore_conforme_ancien_code": true,
+    "corpus_dore_conforme": true,
+    "espace_brut_fautif_75937500": true,
+    "voicings_par_pas_fautif": true,
+    "reanalyse_bornee_ok": true,
+    "compose_modal_audio_ok": true
+  },
+  "wall_seconds": 11.954,
+  "limits": [
+    "Le timeout majeur libre de ce run (--major-timeout, défaut 240 s) borne la reproduction : un statut timeout est le symptôme figé reproduit, pas un échec du benchmark ; après correction par les tâches DP/incrémental, le même rejeu doit terminer vite avec les mêmes verdicts dorés.",
+    "Les temps dorés du préfixe fautif sont ceux de l'ancien code sur cette machine au run de dépôt ; la référence du bilan (19,390 s) reste citée comme chiffre figé indépendant.",
+    "Réanalyse et audio sont chronométrés séparément, hors budget symbolique : coût par nature (analyse complète 41+ détecteurs, rendu proportionnel à la durée), distinct du défaut algorithmique de preuve d'infaisabilité.",
+    "LLM non exercé (Intent structuré, aucun réseau) ; son coût éventuel (timeout transport 30 s/120 s existant) est externe et jamais imputé au budget symbolique."
+  ]
+}

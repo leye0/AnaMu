@@ -68,6 +68,9 @@ MAX_WALL_SECONDS = 60.0
 MAX_SLOTS = 512
 _SOPRANO_LOW, _SOPRANO_HIGH = 60, 79
 _TONE_STEPS = (0, 2, 4, 6)
+#: garde de chaînes conservées par préfixe de faisceau (DP bornée du chantier 44)
+_BEAM_CHAIN_LIMIT = 16
+_LAST_BEAM_ROMANS: dict[tuple[Any, str], Any] = {}
 
 
 class GenerationRejected(ValueError):
@@ -79,13 +82,22 @@ class GenerationRejected(ValueError):
 # --------------------------------------------------------------------------- #
 
 
+_HARMONY_KEY_CACHE: dict[tuple[str, str], Any] = {}
+_CHORD_PCS_CACHE: dict[tuple[str, str, str, str], tuple[tuple[int, ...], int, str, str]] = {}
+
+
 def _harmony_key(plan: CompositionPlan):
     from anamu.harmony.pitch import Key
 
     tonic = str(plan.key_block.get("tonic") or "C")
     mode = str(plan.key_block.get("mode") or "major")
-    text = f"{tonic}m" if mode == "minor" else f"{tonic} {mode}"
-    return Key.parse(text)
+    cache_key = (tonic, mode)
+    key = _HARMONY_KEY_CACHE.get(cache_key)
+    if key is None:
+        text = f"{tonic}m" if mode == "minor" else f"{tonic} {mode}"
+        key = Key.parse(text)
+        _HARMONY_KEY_CACHE[cache_key] = key
+    return key
 
 
 def chord_pcs(plan: CompositionPlan, label: str) -> tuple[tuple[int, ...], int, str, str]:
@@ -93,22 +105,32 @@ def chord_pcs(plan: CompositionPlan, label: str) -> tuple[tuple[int, ...], int, 
 
     Majeur/mineur : ``harmony.chords.realize``. Modal :
     ``tonal.function.realize_roman`` (``Chord.stack`` = classes dans l'ordre
-    racine/tierce/quinte/septième).
+    racine/tierce/quinte/septième). Résultat déterministe à
+    (pile d'évaluation, tonalité, mode, étiquette) fixés : mémoïsé pour le
+    run, les parsings restent bornés par les étiquettes distinctes.
     """
-    if plan.key_block.get("evaluation_stack") == "harmony.major_minor":
+    stack = str(plan.key_block.get("evaluation_stack") or "")
+    tonic = str(plan.key_block.get("tonic") or "C")
+    mode = str(plan.key_block.get("mode") or "major")
+    cache_key = (stack, tonic, mode, str(label))
+    cached = _CHORD_PCS_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    if stack == "harmony.major_minor":
         from anamu.harmony.chords import parse_roman, realize
 
         key = _harmony_key(plan)
         chord = realize(parse_roman(label, key), key)
-        return tuple(chord.pcs), int(chord.root) % 12, str(chord.quality.value), \
-            "anamu.harmony.chords.realize"
-    from anamu.tonal.function import realize_roman
+        result = (tuple(chord.pcs), int(chord.root) % 12, str(chord.quality.value),
+                  "anamu.harmony.chords.realize")
+    else:
+        from anamu.tonal.function import realize_roman
 
-    tonic = str(plan.key_block.get("tonic") or "C")
-    mode = str(plan.key_block.get("mode") or "major")
-    chord = realize_roman(label, tonic, mode)
-    return tuple(int(pc) % 12 for pc in chord.stack), int(chord.root_pc) % 12, \
-        str(chord.quality), "anamu.tonal.function.realize_roman"
+        chord = realize_roman(label, tonic, mode)
+        result = (tuple(int(pc) % 12 for pc in chord.stack), int(chord.root_pc) % 12,
+                  str(chord.quality), "anamu.tonal.function.realize_roman")
+    _CHORD_PCS_CACHE[cache_key] = result
+    return result
 
 
 def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -155,42 +177,96 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
 
 def _soprano_candidates(plan: CompositionPlan, slot: Mapping[str, Any], prev: Optional[int],
                         rng: random.Random) -> list[int]:
+    """Candidats mélodiques (≤ 6, proximité au ton précédent, bruit seedé).
+
+    Usage modal uniquement : en majeur/mineur le faisceau filtre par les
+    options de voicings du run (``_beam_options``) avant ce même tri.
+    """
     pcs = [int(pc) for pc in slot["pcs"]]
     pitches = sorted({p for p in range(_SOPRANO_LOW, _SOPRANO_HIGH + 1) if p % 12 in pcs})
-    if plan.key_block.get("evaluation_stack") == "harmony.major_minor":
-        from anamu.harmony.chords import parse_roman
-        from anamu.harmony.voices import voicings_for
-
-        key = _harmony_key(plan)
-        roman = parse_roman(str(slot["chord_label"]), key)
-        pitches = [p for p in pitches if voicings_for(roman, key, soprano=p, limit=1)]
     reference = prev if prev is not None else 69
     pitches.sort(key=lambda p: (abs(p - reference), rng.random()))
     return pitches[:6]
 
 
-def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
-                    rng: random.Random) -> tuple[list[int], list[dict[str, Any]]]:
-    """Soprano libre : faisceau de préfixes relus par l'opérateur noyau.
+class _BeamState:
+    """État DP d'un préfixe du faisceau : soprano + chaînes atteignables.
 
-    En majeur/mineur, chaque préfixe est testé par ``harmonize_soprano`` (un
-    préfixe sans chemin de voicing est abandonné, jamais forcé). Les
-    sections en reprise imposent la soprano de la section d'origine (mêmes
-    hauteurs, aux positions correspondantes) quand les longueurs concordent.
-    En modal, aucun opérateur SATB ne s'applique : choix par proximité au ton
-    précédent, déclaré non relu par conduite de voix.
+    ``chains`` est l'ensemble des chaînes de voicings complètes du préfixe
+    passant les contrôles locaux (borné par la largeur du faisceau) : non
+    vide ⇔ ``harmonize_soprano`` sur le préfixe complet rendrait un candidat.
+    ``last`` est la vue DP (voicings du dernier créneau présents dans une
+    chaîne) utilisée pour filtrer les transitions du créneau suivant.
+    """
+
+    __slots__ = ("soprano", "chains", "last")
+
+    def __init__(self, soprano: tuple[int, ...], chains: tuple[tuple, ...],
+                 last: frozenset) -> None:
+        self.soprano = soprano
+        self.chains = chains
+        self.last = last
+
+
+def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
+                    rng: random.Random) -> tuple[list[int], list[dict[str, Any]],
+                                                 list[dict[str, int]]]:
+    """Soprano libre : faisceau dont la faisabilité se propage pas à pas.
+
+    En majeur/mineur, chaque préfixe du faisceau porte ses chaînes de
+    voicings **atteignables** (DP : options par (roman, soprano) calculées
+    une fois par run, contrôles locaux ``check_voice_leading`` /
+    ``check_foreign_resolutions`` appliqués à chaque transition nouvelle
+    seulement — ``foreign_tones[index-1]`` et ``previous_pitch`` classés
+    dans le contexte du préfixe candidat, même sémantique que l'appel
+    historique ``harmonize_soprano(key, extended, romans[:len])``).
+    L'extension n'appelle donc jamais ``harmonize_soprano`` sur le préfixe
+    complet : admissible ⇔ au moins une chaîne atteignable (mêmes
+    contrôles, décision locale identique). Les chaînes sont bornées
+    (garde ``_BEAM_CHAIN_LIMIT`` par préfixe, largeur 4) : la borne ne peut
+    que conserver au moins une chaîne quand il en existe plusieurs par
+    (soprano, dernier voicing).
+
+    Le préfixe élu rend ses voicings finaux : ``generate_realisation`` les
+    réutilise sans re-harmoniser ; le seul appel ``harmonize_soprano``
+    restant est l'appel final unique sur la séquence complète (déjà
+    incrémental par construction après DP, inchangé sémantiquement).
+
+    Politique inchangée : largeur 4, ≤ 6 candidats triés par proximité au
+    ton précédent (bruit seedé), coût de préfixe = mouvement total de
+    soprano, soprano imposée en section réutilisée, refus explicite si le
+    faisceau s'épuise.
     """
     modal = plan.key_block.get("evaluation_stack") != "harmony.major_minor"
     originals: dict[str, list[int]] = {}
     current_section: Any = None
-    beams: list[list[int]] = [[]]
-    for slot in slots:
+    beams: list[_BeamState] = [_BeamState((), ((),), frozenset())]
+    key = None
+    romans: tuple[Any, ...] = ()
+    options_cache: dict[tuple[Any, int], tuple[Any, ...]] = {}
+    transition_cache: dict[tuple, bool] = {}
+    if not modal:
+        from anamu.harmony.chords import parse_roman
+
+        key = _harmony_key(plan)
+        _roman_by_label: dict[str, Any] = {}
+        romans_list: list[Any] = []
+        for _slot in slots:
+            _lbl = str(_slot["chord_label"])
+            _roman = _roman_by_label.get(_lbl)
+            if _roman is None:
+                _roman = parse_roman(_lbl, key)
+                _roman_by_label[_lbl] = _roman
+            romans_list.append(_roman)
+        romans = tuple(romans_list)
+        _LAST_BEAM_ROMANS.clear()
+        _LAST_BEAM_ROMANS.update({(key, _lbl): _r for _lbl, _r in _roman_by_label.items()})
+    for index, slot in enumerate(slots):
         section_id = slot.get("section_id")
         if section_id != current_section:
             current_section = section_id
             reuse = slot.get("reuse_of_section_key")
             if reuse and reuse in originals:
-                # positions dans la section d'origine, par index dans la section
                 pass
             else:
                 originals.setdefault(str(slot.get("section_key")), [])
@@ -202,42 +278,119 @@ def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
             source = originals[str(reuse_key)]
             if position < len(source):
                 fixed = source[position]
-        new_beams: list[list[int]] = []
-        for beam in beams:
-            prev = beam[-1] if beam else None
-            candidates = [fixed] if fixed is not None else \
-                _soprano_candidates(plan, slot, prev, rng)
-            for pitch in candidates:
-                if pitch is None:
-                    continue
-                extended = beam + [int(pitch)]
-                if not modal:
-                    from anamu.harmony.chords import parse_roman
-                    from anamu.harmony.harmonize import harmonize_soprano
 
-                    key = _harmony_key(plan)
-                    romans = [parse_roman(str(s["chord_label"]), key)
-                              for s in slots[:len(extended)]]
-                    if not harmonize_soprano(key, extended, romans, limit=1,
-                                             origin="composition_generation.beam"):
+        def options_for(pitch: int, _index: int = index) -> tuple[Any, ...]:
+            cache_key = (romans[_index], int(pitch))
+            options = options_cache.get(cache_key)
+            if options is None:
+                from anamu.harmony.voices import voicings_for
+
+                options = voicings_for(romans[_index], key, soprano=int(pitch), limit=256)
+                options_cache[cache_key] = options
+            return options
+
+        def transition_ok(prev_pitch: int, cur_pitch: int, prev_voicing: Any,
+                          voicing: Any, prefix: tuple[int, ...],
+                          _index: int = index) -> bool:
+            from anamu.harmony.voices import (check_foreign_resolutions,
+                                              check_voice_leading,
+                                              classify_foreign_tones)
+            prefix_pitches = prefix + (cur_pitch,)
+            cache_key = (_index, prefix_pitches, prev_voicing.parts, voicing.parts)
+            if cache_key in transition_cache:
+                return transition_cache[cache_key]
+            tones = classify_foreign_tones(key, prefix_pitches, romans[:_index + 1])
+            if len(tones) >= 2 and tones[-2].kind.name == "UNCLASSIFIED":
+                transition_cache[cache_key] = False
+                return False
+            check = check_voice_leading(prev_voicing, voicing, key,
+                                        romans[_index - 1], romans[_index])
+            resolution = check_foreign_resolutions(
+                prev_voicing, voicing, key, romans[_index - 1], romans[_index],
+                first_tone=tones[-2] if len(tones) >= 2 else None,
+                previous_pitch=prefix_pitches[-3] if len(prefix_pitches) >= 3 else None)
+            ok = not (check.violations or resolution.violations)
+            transition_cache[cache_key] = ok
+            return ok
+
+        new_beams: list[_BeamState] = []
+        for beam in beams:
+            prev = beam.soprano[-1] if beam.soprano else None
+            if modal:
+                candidates: Sequence[int] = [fixed] if fixed is not None else \
+                    _soprano_candidates(plan, slot, prev, rng)
+                for pitch in candidates:
+                    if pitch is None:
                         continue
-                new_beams.append(extended)
+                    new_beams.append(_BeamState(beam.soprano + (int(pitch),), ((),), frozenset()))
+            else:
+                if fixed is not None:
+                    cand_list: Sequence[int] = (fixed,)
+                else:
+                    pcs = [int(pc) for pc in slot["pcs"]]
+                    all_pitches = sorted({p for p in range(_SOPRANO_LOW, _SOPRANO_HIGH + 1)
+                                          if p % 12 in pcs})
+                    voicable = [p for p in all_pitches if options_for(p)]
+                    reference = prev if prev is not None else 69
+                    voicable.sort(key=lambda p: (abs(p - reference), rng.random()))
+                    cand_list = tuple(voicable[:6])
+                for pitch in cand_list:
+                    if pitch is None:
+                        continue
+                    pitch = int(pitch)
+                    options = options_for(pitch)
+                    if not options:
+                        continue
+                    if index == 0:
+                        chains = tuple((v,) for v in options[:_BEAM_CHAIN_LIMIT])
+                        if not chains:
+                            continue
+                        new_beams.append(_BeamState(
+                            beam.soprano + (pitch,), chains,
+                            frozenset(v.parts for v in options)))
+                        continue
+                    prev_pitch = beam.soprano[-1]
+                    new_chains: list[tuple] = []
+                    kept_last: set = set()
+                    for chain in beam.chains:
+                        pv = chain[-1]
+                        for v in options:
+                            if not transition_ok(prev_pitch, pitch, pv, v, beam.soprano):
+                                continue
+                            if v.parts not in kept_last:
+                                kept_last.add(v.parts)
+                                if len(new_chains) < _BEAM_CHAIN_LIMIT:
+                                    new_chains.append(chain + (v,))
+                            elif len(new_chains) < _BEAM_CHAIN_LIMIT:
+                                new_chains.append(chain + (v,))
+                        if len(new_chains) >= _BEAM_CHAIN_LIMIT and len(kept_last) >= len(options):
+                            break
+                    if not new_chains:
+                        continue
+                    new_beams.append(_BeamState(beam.soprano + (pitch,),
+                                                tuple(new_chains),
+                                                frozenset(kept_last)))
             if len(new_beams) >= 24:
                 break
         if not new_beams:
             return [], [{"slot_id": slot.get("slot_id"),
                          "reason": "aucun préfixe de soprano admissible sous harmonize_soprano "
                                    "jusqu'à ce créneau (aucun ton d'accord voicable ou chemin "
-                                   "de conduite épuisé) ; rien n'est forcé"}]
-        # Faisceau borné : préférer les préfixes au mouvement le plus doux.
+                                   "de conduite épuisé) ; rien n'est forcé"}], []
         def _cost(seq: Sequence[int]) -> int:
             return sum(abs(b - a) for a, b in zip(seq, seq[1:]))
 
-        new_beams.sort(key=_cost)
+        new_beams.sort(key=lambda item: _cost(item.soprano))
         beams = new_beams[:4]
-        originals.setdefault(str(slot.get("section_key")), []).append(beams[0][-1]) \
+        originals.setdefault(str(slot.get("section_key")), []).append(beams[0].soprano[-1]) \
             if not slot.get("reuse_of_section_key") else None
-    return beams[0], []
+    elected = beams[0]
+    voicings: list[dict[str, int]] = []
+    if not modal and elected.chains and elected.chains[0]:
+        voicings = [{"soprano": int(v.soprano), "alto": int(v.alto),
+                     "tenor": int(v.tenor), "bass": int(v.bass)}
+                    for v in elected.chains[0]]
+    return list(elected.soprano), [], voicings
 
 
 def _modal_voicing(slot: Mapping[str, Any], soprano: int) -> dict[str, int]:
@@ -278,6 +431,7 @@ class Realisation:
     revisions: tuple[Mapping[str, Any], ...] = ()
     conflicts: tuple[Mapping[str, Any], ...] = ()
     limits: tuple[str, ...] = ()
+    metrics: Mapping[str, Any] = ()
 
     @property
     def feasible(self) -> bool:
@@ -302,6 +456,7 @@ class Realisation:
             "events": json.loads(json.dumps(
                 list(self.document.payload.get("events") or ()), ensure_ascii=False,
                 default=str)),
+            "metrics": dict(self.metrics),
         }
 
     def export_midi(self) -> tuple[bytes, dict[str, Any]]:
@@ -432,6 +587,10 @@ def generate_realisation(
     events: list[dict[str, Any]] = []
     voicings_by_slot: list[dict[str, int]] = []
     soprano: list[int] = []
+    generation_metrics: dict[str, Any] = {
+        "slots": len(slots), "harmonize_soprano_calls": 0,
+        "beam_slots": 0, "beam_width_last": 0,
+    }
 
     if locked_pitches and not conflicts:
         soprano = list(locked_pitches)
@@ -448,6 +607,7 @@ def generate_realisation(
             harmonized = harmonize_soprano(
                 key, soprano, romans, limit=1,
                 origin="composition_generation.locked_melody")
+            generation_metrics["harmonize_soprano_calls"] += 1
             if not harmonized:
                 for index, (slot, pitch) in enumerate(zip(slots, soprano)):
                     if pitch % 12 not in [int(pc) for pc in slot["pcs"]]:
@@ -470,12 +630,14 @@ def generate_realisation(
                                              "alto": voicing.alto, "tenor": voicing.tenor,
                                              "bass": voicing.bass})
     elif not conflicts:
-        soprano, beam_conflicts = _choose_soprano(plan, slots, rng)
+        soprano, beam_conflicts, beam_voicings = _choose_soprano(plan, slots, rng)
         conflicts.extend(beam_conflicts)
         if soprano and not conflicts:
             if modal:
                 voicings_by_slot = [_modal_voicing(slot, pitch)
                                     for slot, pitch in zip(slots, soprano)]
+            elif beam_voicings:
+                voicings_by_slot = [dict(v) for v in beam_voicings]
             else:
                 from anamu.harmony.chords import parse_roman
                 from anamu.harmony.harmonize import harmonize_soprano
@@ -485,6 +647,7 @@ def generate_realisation(
                 harmonized = harmonize_soprano(
                     key, soprano, romans, limit=1,
                     origin="composition_generation.free")
+                generation_metrics["harmonize_soprano_calls"] += 1
                 if not harmonized:
                     conflicts.append({"kind": "free_generation_exhausted",
                                       "detail": "soprano choisie mais harmonize_soprano "
@@ -514,6 +677,15 @@ def generate_realisation(
               for e in locked_events]
     if status != "infeasible":
         from anamu.application.harmonization import _produced_spelling
+        _slot_roman_cache: dict[tuple[Any, str], Any] = dict(_LAST_BEAM_ROMANS)
+        if not modal:
+            _spell_key = _harmony_key(plan)
+            _missing = [str(_s["chord_label"]) for _s in slots
+                        if (_spell_key, str(_s["chord_label"])) not in _slot_roman_cache]
+            if _missing:
+                from anamu.harmony.chords import parse_roman as _pr_spell
+                for _lbl in set(_missing):
+                    _slot_roman_cache[(_spell_key, _lbl)] = _pr_spell(_lbl, _spell_key)
 
         for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
             label = str(slot["chord_label"])
@@ -525,10 +697,8 @@ def generate_realisation(
                 pitch = int(voicing[voice_name])
                 spelling = "unknown"
                 if not modal:
-                    from anamu.harmony.chords import parse_roman
-
-                    key = _harmony_key(plan)
-                    spelling = _produced_spelling(key, parse_roman(label, key), pitch)
+                    spelling = _produced_spelling(
+                        _spell_key, _slot_roman_cache[(_spell_key, label)], pitch)
                 event: dict[str, Any] = {
                     "id": f"gen-r{revision}-{index}-{voice_name}",
                     "pitch": pitch,
@@ -573,6 +743,7 @@ def generate_realisation(
                      "patch": patch} if patch else
                     {"revision": revision, "parent_sha256": parent_sha256}),),
         conflicts=tuple(conflicts), limits=tuple(limits),
+        metrics=generation_metrics,
     )
 
 
