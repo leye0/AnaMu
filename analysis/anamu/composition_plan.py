@@ -900,6 +900,33 @@ def evaluate_plan_harmonization(plan: CompositionPlan, document: Any,
             "limits": list(outcome.limits)}
 
 
+VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/1"
+
+
+def select_vocabulary_units(unit_ids: Sequence[str], vocabulary: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Selection prouvee du vocabulaire r47 : refuse nomination explicite.
+
+    Seules les ``units_prouvees`` du registre ``composition_vocabulary.json``
+    sont selectionnables ; une unite hypothese, inconnue ou sans preuve leve
+    ``PlanRejected``. Aucune regle musicale n'est dupliquee ici.
+    """
+    if not isinstance(vocabulary, Mapping) or vocabulary.get("schema_version") != VOCABULARY_SCHEMA_VERSION:
+        raise PlanRejected(f"vocabulaire r47 invalide : schema_version != {VOCABULARY_SCHEMA_VERSION!r}")
+    prouvees = {str(u.get("id")): u for u in vocabulary.get("units_prouvees") or []}
+    hypothese = {str(u.get("id")) for u in vocabulary.get("unites_hypotheses") or []}
+    selected: list[dict[str, Any]] = []
+    for uid in unit_ids:
+        if uid in hypothese:
+            raise PlanRejected(f"unite hypothese_a_verifier non selectionnable comme prouvee : {uid}")
+        unit = prouvees.get(uid)
+        if unit is None:
+            raise PlanRejected(f"unite de vocabulaire inconnue : {uid}")
+        if not unit.get("preuves"):
+            raise PlanRejected(f"unite sans preuve refusee en selection prouvee : {uid}")
+        selected.append(unit)
+    return selected
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     import argparse
     from pathlib import Path
