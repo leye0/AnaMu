@@ -3,6 +3,13 @@
 Root movement, quality, written measure location and melody evidence are
 separate. These operators accept normalized declarations, not MIDI guesses,
 and can also evaluate proposed harmonic plans without generating music.
+The ii-dominant and turnaround slot definitions are the shared
+``harmonic_syntax.JAZZ_FORMULAS`` registry (also registered in
+``FORMULAS`` beside the generic templates); this module is the single
+matcher of those slots and builds every route witness through
+``route_witness``/``submediant_label``, so a proposed plan and a played
+realisation are judged by the same witnesses. Root-motion compatibility
+without formula positions stays ``compatible_only_not_attested``.
 Declared formal boundaries (rehearsals, section markers, navigation sound
 commands, repeat barlines, or caller-supplied ticks) are matched exactly to
 blues-window endpoints; absent such a boundary the evidence stays explicitly
@@ -38,6 +45,7 @@ abstains (every symbol non-confrontable) instead of filling the gap.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
+from .harmonic_syntax import JAZZ_FORMULAS
 
 NAVIGATION_SOUND_KEYS = ('dacapo', 'dalsegno', 'tocoda', 'fine', 'segno', 'coda')
 DECLARED_BAR_STYLES = {'heavy', 'heavy-light', 'light-heavy', 'heavy-heavy'}
@@ -132,42 +140,67 @@ def compress(rows):
     return out
 
 
+def _jazz_slot_label(row,tonic_pc,slot):
+    """Label of the first registry option a row satisfies in this slot, else None.
+
+    The slot options are the single substitute definitions of
+    ``harmonic_syntax.JAZZ_FORMULAS``: relative pitch class of the root
+    against the candidate tonic plus the quality family actually
+    decoded from the row (the literal 'TONIC_KINDS' resolves against
+    this module's own set). No note, voicing or substitution intention
+    is read or produced here.
+    """
+    _role,options=slot
+    rel=relative(row,tonic_pc)
+    for label,relative_pc,allowed,_degree in options:
+        if rel!=relative_pc:continue
+        if allowed=='TONIC_KINDS':
+            if row['kind'] in TONIC_KINDS:return label
+        elif row['quality'] in allowed:
+            return label
+    return None
+
+
 def turnaround_candidates(rows):
-    """Local return formulas; a bare ii-V-I is not called a turnaround."""
+    """Local return formulas; a bare ii-V-I is not called a turnaround.
+
+    Matched on the shared ``JAZZ_FORMULAS`` registry slots (preparation
+    minor or half-diminished, dominant ordinary or subV, start I or iii,
+    submediant vi/VI7/bIII7, tonic arrival); every emitted candidate
+    carries its ``jazz_template`` name and the same route witnesses,
+    submediant label and attestation status as before. Root-motion
+    compatibility alone never attests a formula position here (see
+    ``dominant_chain_candidates``).
+    """
     rows=compress(rows)
+    ii_slots=JAZZ_FORMULAS['jazz_ii_dominant_tonic']
+    turnaround_slots=JAZZ_FORMULAS['jazz_turnaround']
     for i in range(len(rows)-2):
         a,b,c=rows[i:i+3]
         tonic=c['root_pc']
-        if c['kind'] not in TONIC_KINDS:
-            continue
-        if a['quality'] not in ('minor_quality','half_diminished_quality') or b['quality']!='dominant_quality':
-            continue
-        if relative(a,tonic)!=2 or relative(b,tonic) not in (7,1):
-            continue
+        if _jazz_slot_label(a,tonic,ii_slots[0]) is None:continue
+        dominant_route_name=_jazz_slot_label(b,tonic,ii_slots[1])
+        if dominant_route_name is None:continue
+        if _jazz_slot_label(c,tonic,ii_slots[2]) is None:continue
         dominant_rel=relative(b,tonic)
         dominant_label='ordinary' if dominant_rel==7 else 'tritone_substitute'
-        dominant_route_name='V' if dominant_rel==7 else 'subV'
         base={'target_pc':tonic,'dominant_route':dominant_label,'dominant_route_name':dominant_route_name,
               'target_quality':c['quality'],'preparation_quality':a['quality'],'function':'candidate_not_certified',
+              'jazz_template':'jazz_ii_dominant_tonic',
               'route_witnesses':[route_witness(dominant_route_name,[a,b,c],tonic,'ii_dominant_arrival',
                 basis=('declared_ii_and_dominant_degrees' if dominant_rel==7 else
                        'declared_ii_and_tritone_displaced_dominant_degrees'))],
               'route_attestation_status':'attested_declared' if dominant_rel in (7,1) else 'not_attested'}
         yield dict(base,kind='ii_V_arrival',span_ticks=[a['span_ticks'][0],c['span_ticks'][1]],positions=[a,b,c])
-        if i<1:continue
+        if i<2:continue
         prev=rows[i-1]
-        if relative(prev,tonic) not in (9,3) or prev['quality'] not in ('minor_quality','dominant_quality'):
-            continue
-        if relative(prev,tonic)==3 and prev['quality']!='dominant_quality':continue
+        start=rows[i-2]
+        start_label=_jazz_slot_label(start,tonic,turnaround_slots[0])
+        if start_label is None:continue
+        if _jazz_slot_label(prev,tonic,turnaround_slots[1]) is None:continue
         # VI7/vi or tritone substitute bIII7 before ii; require prior I or iii
         # to distinguish a return formula from a generic applied-dominant chain.
-        if i<2:continue
-        start=rows[i-2]
-        if relative(start,tonic)==0 and start['kind'] in TONIC_KINDS:
-            label='I_vi_ii_V_I'
-        elif relative(start,tonic)==4 and start['quality']=='minor_quality':
-            label='iii_vi_ii_V_I'
-        else:continue
+        label='I_vi_ii_V_I' if start_label=='I' else 'iii_vi_ii_V_I'
         sub_label=submediant_label(prev,tonic)
         sub_route='tritone_substitute' if relative(prev,tonic)==3 else prev['quality']
         turnaround_witnesses=list(base['route_witnesses'])
@@ -175,7 +208,7 @@ def turnaround_candidates(rows):
             turnaround_witnesses.append(route_witness(sub_label,[start,prev,a,b,c],tonic,
                 'turnaround_submediant',
                 basis='declared_formula_positions_I_or_iii_vi_or_VI7_or_bIII7_ii_dominant_I'))
-        yield dict(base,kind='turnaround_candidate',formula=label,
+        yield dict(base,kind='turnaround_candidate',jazz_template='jazz_turnaround',formula=label,
                    submediant_route=sub_route,submediant_label=sub_label,
                    route_witnesses=turnaround_witnesses,
                    route_attestation_status='attested_declared',

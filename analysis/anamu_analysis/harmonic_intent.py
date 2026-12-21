@@ -4,7 +4,11 @@ No new theory rules, generation, or scalar aesthetic ranking. A missing
 witness is not a refutation, and a matching structural slot is not a literal
 degree. Coordinates are the spec's own system, either MIDI ticks on the
 supplied realization or score ticks on the written route; the two systems
-never mix within one report.
+never mix within one report. The formula kind also reads the jazz
+templates of the shared ``JAZZ_FORMULAS`` registry as emitted on the
+observed-MIDI route (``observed_midi_idiom_candidate``), carrying their
+route witnesses and attestation verbatim; no note, voicing or substitution
+intention is generated or asserted by that reading.
 """
 from .harmonic_syntax import FORMULAS
 
@@ -29,7 +33,9 @@ _DETECTOR_BY_SYSTEM={
 }
 
 FIELDS={
-    'formula':('name','tonic_pc','mode','terminal','intervention_kind'),
+    'formula':('name','tonic_pc','mode','terminal','intervention_kind',
+               'dominant_route_name','preparation_quality','submediant_label',
+               'route_attestation_status'),
     'associated_ii':('target_pc','dominant_relation','destination_status'),
     'dominant_chain':('target_pc','dominant_count'),
     'cadential_arrival':('candidate_tonic_pc','dominant_quality','mode','relation'),
@@ -54,7 +60,7 @@ FIELDS={
     'plagal_unit':('target_pc','mode','start_degree','preparation_degrees',
                   'preparation_families','neapolitan_preparation','anchor_shape'),
 }
-KINDS={'harmonic_formula_candidate':'formula','associated_ii_path':'associated_ii',
+KINDS={'harmonic_formula_candidate':'formula','observed_midi_idiom_candidate':'formula','associated_ii_path':'associated_ii',
        'extended_dominant_chain':'dominant_chain','cadential_shape':'cadential_arrival',
        'tonal_installation_comparison':'tonal_installation','composite_harmony_profile':'composite_layer',
        'persistent_bass_support':'persistent_support','persistent_interior_support':'persistent_support',
@@ -305,6 +311,29 @@ def _extract(o,index):
               else [x['anchor']['tick'],(x.get('following_anchor') or x['anchor'])['tick']])
         return [dict(x,span_ticks=span,observation_index=index)]
     if kind=='formula':
+        if o['kind']=='observed_midi_idiom_candidate':
+            # Jazz templates (JAZZ_FORMULAS) on the observed-MIDI route:
+            # only the candidates attested in formula position
+            # (ii_V_arrival, turnaround_candidate) become formula rows,
+            # carrying the candidate's own jazz_template name, target
+            # tonic, dominant route, preparation quality, submediant
+            # label and route attestation verbatim. Dominant
+            # destinations/chains (compatible_only_not_attested),
+            # blues windows and cyclic projected returns are never
+            # formula rows: motion compatibility and projected repeats
+            # stay distinct from attestation in formula position, and
+            # no mode is derived here (mode stays None).
+            x=o['observed']
+            if x.get('kind') not in ('turnaround_candidate','ii_V_arrival'):
+                return []
+            name=x.get('jazz_template') or (
+                'jazz_turnaround' if x['kind']=='turnaround_candidate'
+                else 'jazz_ii_dominant_tonic')
+            return [dict(x,name=name,tonic_pc=x.get('target_pc'),mode=None,
+                         terminal='tonic_arrival',
+                         span_ticks=list(x.get('span_ticks') or o.get('span_ticks')),
+                         intervention_kinds=[],intervention_anchors={},
+                         _position_ticks={},observation_index=index)]
         # One row per formula candidate at its exact span. The candidate
         # carries its unit's interventions verbatim (anchor indices, not
         # ticks) and, for an extended suffix, one interpolated position
@@ -534,6 +563,21 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
             # this MIDI-only predicate never reaches a score row.
             if match['intervention_kind'] not in _INTERVENTION_KINDS:
                 raise ValueError('unknown formula intervention kind')
+        if kind=='formula':
+            # Jazz route predicates, bounded to the vocabularies the
+            # jazz_idioms kernel emits in formula position (registry
+            # JAZZ_FORMULAS slot labels and attestation statuses).
+            # Generic formula rows carry none of these fields, so a
+            # jazz predicate never matches a generic row silently.
+            if match.get('dominant_route_name') not in (None,'V','subV'):
+                raise ValueError('unknown jazz dominant route')
+            if match.get('preparation_quality') not in (None,'minor_quality','half_diminished_quality'):
+                raise ValueError('unknown jazz preparation quality')
+            if match.get('submediant_label') not in (None,'vi','VI7','bIII7'):
+                raise ValueError('unknown jazz submediant label')
+            if match.get('route_attestation_status') not in (None,'attested_declared',
+                    'conditional_observed_candidate','compatible_only_not_attested','not_attested'):
+                raise ValueError('unknown route attestation status')
         if kind=='composite_layer':
             if match.get('basis') not in (None,'source_partition','registered_cut'):
                 raise ValueError('unknown composite basis')
@@ -726,7 +770,7 @@ def evaluate_harmonic_intent(observations,execution,spec,end_tick,profile):
         scoped=[x for x in rows[kind] if x['span_ticks']==span]
         def basis(x):
             return ('structural_substitution' if kind=='formula' and
-                    any(p['basis']=='structural_substitution' for p in x['positions']) else 'observed_candidate')
+                    any(p.get('basis')=='structural_substitution' for p in x['positions']) else 'observed_candidate')
         def witness(x):
             w={'observation_index':x['observation_index'],'span_ticks':x['span_ticks'],
                'reading':{k:x.get(k) for k in FIELDS[kind]},'basis':basis(x)}

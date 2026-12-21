@@ -2,7 +2,29 @@
 
 The nine generic templates of ``FORMULAS`` (consumed by harmonic_intent)
 are an operational small vocabulary, not a transcription of Beaudet's
-catalogue. ``BEAUDET_MOTIFS`` additionally encodes, under their Beaudet
+catalogue. Beside them, in the same ``FORMULAS`` registry but separated
+as a distinct family (``JAZZ_FORMULAS``), the jazz templates of
+chantier 39 encode explicit substitution slots -- preparation (minor
+or half-diminished ii), dominant (ordinary V or tritone substitute),
+submediant (vi, VI7 or bIII7), start (I or iii) and tonic arrival --
+in relative pitch classes and in the quality families decoded by
+``jazz_idioms.quality`` (``minor_quality``, ``half_diminished_quality``,
+``dominant_quality``; the tonic slot names the ``TONIC_KINDS`` set),
+each option carrying the label a ``jazz_idioms.route_witness`` route
+takes ('V'/'subV', 'vi'/'VI7'/'bIII7'). The jazz slots are matched by
+the single row matcher of ``jazz_idioms.turnaround_candidates`` (the
+written declared-symbol route and, through its converted rows, the
+observed-MIDI route), never by the functional-unit degree matcher
+below: a unit is centred on an ordinary principal dominant, so a
+subV arrival forms no such unit, and no second slot rule is kept here.
+A proposed harmonic plan is therefore evaluated against the same
+registry and the same route witnesses on both routes, without
+generating notes or voicings and without affirming a substitution
+intention: root-motion compatibility (dominant chains) stays
+``compatible_only_not_attested``, while attestation follows only the
+degrees actually present in formula position. The nine generic
+templates keep their plain degree patterns and readings unchanged,
+and the Beaudet motifs below stay a separate registry. ``BEAUDET_MOTIFS`` additionally encodes, under their Beaudet
 numbers, only the catalogue motifs whose schematic figure renames without
 invention into a plain degree pattern (each position a single degree of
 the unit's tonic, no "V de X", no N, no inversion, no optional or
@@ -100,6 +122,46 @@ FORMULAS = {
     'tonic_double_predominant_return': (1,4,2,5,1),
     'submediant_to_dominant': (6,5,1),
 }
+# The nine plain-degree templates above are the generic family; their
+# names, patterns and readings are unchanged by the jazz family below.
+GENERIC_FORMULA_NAMES = (
+    'predominant_dominant_tonic', 'subdominant_dominant_tonic',
+    'tonic_subdominant_return', 'tonic_supertonic_return',
+    'tonic_submediant_cycle', 'submediant_cycle',
+    'double_predominant_return', 'tonic_double_predominant_return',
+    'submediant_to_dominant',
+)
+# Jazz templates (chantier 39), registered in FORMULAS beside -- never
+# merged into -- the nine generic templates. Each template is a tuple
+# of slots; a slot is (role, options) and each option is
+# (label, relative_pc, allowed, degree) with ``allowed`` a tuple of
+# jazz_idioms quality families or the literal 'TONIC_KINDS' (resolved
+# by the jazz_idioms matcher against its own TONIC_KINDS set), and
+# ``degree`` the diatonic degree number in the tonic frame where one
+# exists (None for the chromatic subV / bIII7 roots, whose relative
+# pitch class and decoded dominant degrees are the witness).
+_JAZZ_TONIC_SLOT = ('tonic', (('I', 0, 'TONIC_KINDS', 1),))
+_JAZZ_PREPARATION_SLOT = ('preparation', (
+    ('ii', 2, ('minor_quality', 'half_diminished_quality'), 2),))
+_JAZZ_DOMINANT_SLOT = ('dominant', (
+    ('V', 7, ('dominant_quality',), 5),
+    ('subV', 1, ('dominant_quality',), None)))
+_JAZZ_SUBMEDIANT_SLOT = ('submediant', (
+    ('vi', 9, ('minor_quality',), 6),
+    ('VI7', 9, ('dominant_quality',), 6),
+    ('bIII7', 3, ('dominant_quality',), None)))
+_JAZZ_START_SLOT = ('start', (
+    ('I', 0, 'TONIC_KINDS', 1),
+    ('iii', 4, ('minor_quality',), 3)))
+JAZZ_FORMULAS = {
+    'jazz_ii_dominant_tonic': (
+        _JAZZ_PREPARATION_SLOT, _JAZZ_DOMINANT_SLOT, _JAZZ_TONIC_SLOT),
+    'jazz_turnaround': (
+        _JAZZ_START_SLOT, _JAZZ_SUBMEDIANT_SLOT, _JAZZ_PREPARATION_SLOT,
+        _JAZZ_DOMINANT_SLOT, _JAZZ_TONIC_SLOT),
+}
+JAZZ_FORMULA_NAMES = tuple(JAZZ_FORMULAS)
+FORMULAS.update(JAZZ_FORMULAS)
 MAX_ANCHORS = 4096
 MAX_OCCURRENCES = 4096
 MAX_SEQUENCE_LENGTH = 6
@@ -837,6 +899,10 @@ def formula_match(unit, name, pattern, beaudet=None, allow_jump=False):
     terminal = unit.get('terminal')
     if terminal not in ('tonic_arrival','deceptive','open_dominant'):
         return None
+    if pattern and not isinstance(pattern[0], int):
+        # Jazz slot templates are not degree patterns: they are matched
+        # on jazz rows by jazz_idioms (see JAZZ_FORMULAS), never here.
+        return None
     expected = pattern[:-1] if terminal=='open_dominant' else pattern
     if beaudet is None and len(expected)<3:
         return None
@@ -989,6 +1055,9 @@ def formula_candidates(units, include_beaudet=False, allow_jump=False):
     found={}
     for u in units['relations']:
         for name,pattern in FORMULAS.items():
+            if name in JAZZ_FORMULAS:
+                # Separated family, matched by jazz_idioms on rows.
+                continue
             r=formula_match(u,name,pattern,allow_jump=allow_jump)
             if r:
                 key=(name,r['tonic_pc'],r['mode'],r['terminal'],tuple(p['anchor_index'] for p in r['positions']))
@@ -1513,7 +1582,7 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
         return {'status':'blocked_formula_budget','anchor_count':len(anchors),'relations':[]}
     beaudet_readings=[dict(f, kind='beaudet_formula_candidate')
                       for f in formulas if f['name'] in BEAUDET_MOTIFS]
-    generic_formulas=[f for f in formulas if f['name'] in FORMULAS]
+    generic_formulas=[f for f in formulas if f['name'] in GENERIC_FORMULA_NAMES]
     relations=list(generic_formulas)
     sequences=[]
     diatonic_sequence_count=0
