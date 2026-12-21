@@ -23,6 +23,13 @@ from typing import Any
 from anamu.application.errors import ValidationFailed
 from anamu.application.ids import new_id
 from anamu.application.model import MusicalDocument
+from anamu.midi_programs import (
+    MAX_MELODIC_PARTS,
+    PERCUSSION_CHANNEL,
+    gm_program_for,
+    is_percussion_key,
+    normalize_instrument_key,
+)
 
 DEFAULT_TICKS_PER_QUARTER = 480
 DEFAULT_CLOCK = "score-qn"
@@ -342,11 +349,185 @@ def _event_tick(value: Any, ticks_par_noire: int) -> int | None:
     return ticks.numerator if ticks.denominator == 1 else None
 
 
+def _resolve_declared_parts(
+    parties: Sequence[Mapping[str, Any]],
+    pertes: dict[str, Perte],
+) -> tuple[list[dict[str, Any]], bool]:
+    """Resout les parties declarees en {part_id, canal, programme, nom, ...}.
+
+    Chaque probleme (partie illisible, canal 9 percussion, cle percussion,
+    instrument sans programme GM declare, doublon de canal, >15 parties
+    melodiques) est declare dans `pertes` et la partie fautive est exclue :
+    aucun programme par defaut silencieux en mode parties. Le canal declare
+    prime ; a defaut, le canal melodique libre le plus bas est alloue dans
+    l'ordre de declaration. Le programme declare (``programme`` /
+    ``program``) prime sur ``instrument_key`` via la table unique
+    ``anamu.midi_programs``.
+    """
+    resolved: list[dict[str, Any]] = []
+    exact = True
+    seen_part_ids: set[str] = set()
+    used_channels: set[int] = set()
+    for index, raw in enumerate(parties):
+        if not isinstance(raw, Mapping):
+            pertes[f"partie_decl:{index}"] = Perte(
+                champ="partie", raison=f"partie declaree #{index} non structure : refusee",
+                cible="midi")
+            exact = False
+            continue
+        part_id = str(raw.get("part_id") or "").strip()
+        if not part_id:
+            pertes[f"partie_decl:{index}"] = Perte(
+                champ="part_id", raison=f"partie declaree #{index} sans part_id : refusee",
+                cible="midi")
+            exact = False
+            continue
+        if part_id in seen_part_ids:
+            pertes[f"partie_decl:{part_id}"] = Perte(
+                champ="part_id", raison=f"partie {part_id!r} declaree deux fois : doublon refuse",
+                cible="midi")
+            exact = False
+            continue
+        seen_part_ids.add(part_id)
+        instrument_key = normalize_instrument_key(raw.get("instrument_key", ""))
+        programme_raw = raw.get("programme", raw.get("program"))
+        programme: int | None = None
+        if isinstance(programme_raw, int) and not isinstance(programme_raw, bool) \
+                and 0 <= programme_raw <= 127:
+            programme = int(programme_raw)
+        elif programme_raw is not None:
+            pertes[f"programme_decl:{part_id}"] = Perte(
+                champ="programme",
+                raison=f"partie {part_id!r} : programme GM declare illisible "
+                f"{programme_raw!r} (0..127 attendu) : refuse, aucun programme invente",
+                cible="midi")
+            exact = False
+            continue
+        elif is_percussion_key(instrument_key):
+            pertes[f"programme_percussion:{part_id}"] = Perte(
+                champ="programme",
+                raison=f"partie {part_id!r} ({instrument_key!r}) : cle percussion sans "
+                "programme melodique alloue (canal 9 non alloue) : refusee, "
+                "aucun programme par defaut",
+                cible="midi")
+            exact = False
+            continue
+        elif instrument_key:
+            programme = gm_program_for(instrument_key)
+            if programme is None:
+                pertes[f"programme_inconnu:{part_id}"] = Perte(
+                    champ="programme",
+                    raison=f"partie {part_id!r} : instrument {instrument_key!r} sans programme "
+                    "GM declare dans la table unique anamu.midi_programs : refusee, "
+                    "aucun programme par defaut",
+                    cible="midi")
+                exact = False
+                continue
+        else:
+            pertes[f"programme_absent:{part_id}"] = Perte(
+                champ="programme",
+                raison=f"partie {part_id!r} : ni programme declare ni instrument_key "
+                "pour la table GM : refusee, aucun programme invente",
+                cible="midi")
+            exact = False
+            continue
+        canal_raw = raw.get("canal", raw.get("channel"))
+        canal: int | None = None
+        if canal_raw is not None:
+            if isinstance(canal_raw, int) and not isinstance(canal_raw, bool) \
+                    and 0 <= canal_raw <= 15:
+                canal = int(canal_raw)
+            else:
+                pertes[f"canal_decl:{part_id}"] = Perte(
+                    champ="canal",
+                    raison=f"partie {part_id!r} : canal declare illisible {canal_raw!r} "
+                    "(0..15 attendu) : refuse",
+                    cible="midi")
+                exact = False
+                continue
+        if canal == PERCUSSION_CHANNEL:
+            pertes[f"canal_percussion:{part_id}"] = Perte(
+                champ="canal",
+                raison=f"partie {part_id!r} : canal 9 percussion non alloue "
+                "(15 canaux melodiques) : refusee, aucun programme par defaut",
+                cible="midi")
+            exact = False
+            continue
+        if canal is None:
+            canal = next(
+                (c for c in range(16) if c != PERCUSSION_CHANNEL and c not in used_channels),
+                None)
+            if canal is None:
+                pertes[f"canal_libre:{part_id}"] = Perte(
+                    champ="canal",
+                    raison=f"partie {part_id!r} : aucun canal melodique libre "
+                    f"(maximum {MAX_MELODIC_PARTS} parties) : refusee",
+                    cible="midi")
+                exact = False
+                continue
+        if canal in used_channels:
+            pertes[f"canal_doublon:{part_id}"] = Perte(
+                champ="canal",
+                raison=f"partie {part_id!r} : canal {canal} deja alloue a une autre "
+                "partie declaree : refusee, aucune reallocation silencieuse",
+                cible="midi")
+            exact = False
+            continue
+        if len(resolved) >= MAX_MELODIC_PARTS:
+            pertes[f"trop_de_parties:{part_id}"] = Perte(
+                champ="parties",
+                raison=f"partie {part_id!r} : plus de {MAX_MELODIC_PARTS} parties "
+                "melodiques declarees (15 canaux GM hors percussion) : refusee",
+                cible="midi")
+            exact = False
+            continue
+        used_channels.add(canal)
+        voices_raw = raw.get("voices") or ()
+        if isinstance(voices_raw, str):
+            voices_raw = (voices_raw,)
+        voices = tuple(
+            str(v).strip().lower() for v in voices_raw
+            if isinstance(v, str) and str(v).strip())
+        event_ids_raw = raw.get("event_ids") or ()
+        if isinstance(event_ids_raw, str):
+            event_ids_raw = (event_ids_raw,)
+        event_ids = tuple(str(e) for e in event_ids_raw if isinstance(e, str) and e)
+        nom = str(raw.get("nom") or raw.get("name") or part_id)
+        resolved.append({
+            "part_id": part_id, "instrument_key": instrument_key,
+            "canal": canal, "programme": programme, "nom": nom,
+            "voices": voices, "event_ids": event_ids,
+        })
+    if len(parties) > MAX_MELODIC_PARTS and len(resolved) > MAX_MELODIC_PARTS:
+        pertes["trop_de_parties"] = Perte(
+            champ="parties",
+            raison=f"{len(parties)} parties declarees : plus de {MAX_MELODIC_PARTS} "
+            "parties melodiques (15 canaux GM hors percussion) : au-dela refuse",
+            cible="midi")
+        exact = False
+    return resolved, exact
+
+
+def _part_for_event(
+    resolved: list[dict[str, Any]], raw: Mapping[str, Any], event_id: str,
+) -> list[dict[str, Any]]:
+    """Parties declarees revendiquant cet evenement (ids explicites ou voix portee)."""
+    voice = raw.get("voice")
+    voice_key = voice.strip().lower() if isinstance(voice, str) and voice.strip() else None
+    matched: list[dict[str, Any]] = []
+    for part in resolved:
+        if (event_id and event_id in part["event_ids"]) or (
+                voice_key is not None and voice_key in part["voices"]):
+            matched.append(part)
+    return matched
+
+
 def export_midi_notes(
     document: MusicalDocument | None,
     *,
     ticks_par_noire: int | None = None,
     horloge_attendue: str = DEFAULT_CLOCK,
+    parties: Sequence[Mapping[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], RapportConversion]:
     """Retour borne document -> evenements note-on/note-off (contrat MIDI).
 
@@ -357,6 +538,18 @@ def export_midi_notes(
     refuse et declare dans le rapport, jamais arrondi ni invente. Le canal
     d'origine est conserve quand il est connu ; aucun canal n'est invente et
     aucune voix n'est deduite du canal ou de la graphie.
+
+    Parametre additif ``parties`` (chantier 46) : liste explicite de
+    parties declarees ``{part_id, instrument_key, voices, event_ids,
+    canal, programme, nom}``. Quand il est fourni, chaque evenement n'est
+    exporte que dans sa partie declaree (selection par ``event_ids`` et/ou
+    voix portee ``voices``) et porte le canal et le programme GM declares
+    (ou derives de ``instrument_key`` via la table unique
+    ``anamu.midi_programs``) ; tout evenement sans partie, revendique par
+    plusieurs parties, d'une partie sans programme GM declare, sur le
+    canal 9 percussion ou au-dela de 15 parties melodiques est refuse et
+    declare dans le rapport — aucun programme par defaut silencieux en mode
+    parties. Sans ``parties``, comportement historique inchange.
     """
     pertes: dict[str, Perte] = {}
     rejets: list[Rejet] = []
@@ -375,6 +568,12 @@ def export_midi_notes(
     ppq_doc = document.payload.get("ticks_per_quarter")
     if isinstance(ppq_doc, int) and ppq_doc > 0:
         ppq = ppq_doc
+    # Mode parties declarees (additif) : resolu avant la boucle, chaque
+    # evenement n'est exporte que dans sa partie declaree.
+    resolved_parts: list[dict[str, Any]] | None = None
+    if parties is not None:
+        resolved_parts, parts_exact = _resolve_declared_parts(parties, pertes)
+        exact = exact and parts_exact
     raw_events = document.payload.get("events") or ()
     entries = len(raw_events)
     for raw in raw_events:
@@ -419,6 +618,37 @@ def export_midi_notes(
             continue
         channel = raw.get("source_channel")
         velocity = raw.get("velocity")
+        if resolved_parts is not None:
+            matched = _part_for_event(resolved_parts, raw, event_id)
+            if not matched:
+                pertes[f"hors_partie:{event_id}"] = Perte(
+                    champ="partie",
+                    raison="evenement sans partie declaree (event_ids/voices) : "
+                    "refuse, aucune partie deduite du canal ou du nom de piste",
+                    cible="midi", evenements=(event_id,) if event_id else (),
+                )
+                exact = False
+                continue
+            if len(matched) > 1:
+                pertes[f"parties_multiples:{event_id}"] = Perte(
+                    champ="partie",
+                    raison="evenement revendique par plusieurs parties declarees "
+                    f"({', '.join(p['part_id'] for p in matched)}) : refuse, "
+                    "jamais duplique ni arbitre",
+                    cible="midi", evenements=(event_id,) if event_id else (),
+                )
+                exact = False
+                continue
+            part = matched[0]
+            notes.append({
+                "id": event_id, "pitch": pitch, "onset_tick": onset,
+                "release_tick": onset + length,
+                "channel": part["canal"],
+                "velocity": int(velocity) if isinstance(velocity, int) and 1 <= velocity <= 127 else 64,
+                "part_id": part["part_id"], "programme": part["programme"],
+                "nom": part["nom"],
+            })
+            continue
         notes.append({
             "id": event_id, "pitch": pitch, "onset_tick": onset, "release_tick": onset + length,
             "channel": int(channel) if isinstance(channel, int) and 0 <= channel <= 15 else None,
@@ -787,63 +1017,111 @@ def midi_file_bytes(
     document: MusicalDocument | None,
     *,
     horloge_attendue: str = DEFAULT_CLOCK,
+    parties: Sequence[Mapping[str, Any]] | None = None,
 ) -> tuple[bytes, RapportConversion]:
-    """Ecrit les notes representables en fichier SMF type 0 (pertes declarees).
+    """Ecrit les notes representables en fichier SMF (pertes declarees).
 
-    Reutilise :func:`export_midi_notes` sans rien ajouter : seuls les
-    evenements acceptes deviennent des couples note-on/note-off en ticks
-    entiers ; tout evenement refuse (hors grille, duree inconnue, horloge
-    differente, hauteur invalide) reste declare dans le rapport, jamais
-    quantifie ni invente. Le canal d'origine est conserve quand il est
-    connu ; aucun canal n'est invente et aucune voix n'est deduite du canal
-    ou de la graphie. La signature metrique et le tempo du document ne sont
-    restitues que s'ils figurent explicitement dans le payload
-    (``meter`` / ``tempo_bpm``) ; sinon leur absence est une perte declaree.
+    Sans ``parties`` : chemin historique inchange, SMF type 0 sur une piste,
+    canal source ou 0, aucun ``program_change``. La signature metrique et le
+    tempo du document ne sont restitues que s'ils figurent explicitement
+    dans le payload (``meter`` / ``tempo_bpm``) ; sinon leur absence est une
+    perte declaree.
+
+    Avec ``parties`` declarees (chantier 46, additif) : SMF type 1, une
+    piste par partie declaree resolue, un ``program_change`` GM en tete de
+    piste (programme declare explicite, ou ``instrument_key`` via la table
+    unique ``anamu.midi_programs``), nom de piste declare, notes de la
+    partie triees par ticks sans quantisation. Aucun programme n'est deduit
+    d'un canal ou d'un nom de piste : la source est uniquement la
+    declaration de parties. Tout evenement hors partie, partie sans
+    programme GM, percussion non allouee ou au-dela de 15 parties est
+    refuse et declare (voir :func:`export_midi_notes`) ; jamais quantifie
+    ni invente, jamais de programme par defaut silencieux.
     """
     import io
 
     import mido
 
-    notes, report = export_midi_notes(document, horloge_attendue=horloge_attendue)
+    notes, report = export_midi_notes(
+        document, horloge_attendue=horloge_attendue, parties=parties)
     pertes = {f"midi:{p.champ}:{i}": p for i, p in enumerate(report.pertes)}
     ppq = report.ticks_par_noire
-    midi = mido.MidiFile(type=0, ticks_per_beat=ppq)
-    track = mido.MidiTrack()
-    midi.tracks.append(track)
     meter = (document.payload.get("meter") if document is not None else None) or {}
     num = meter.get("numerator") if isinstance(meter, Mapping) else None
     den = meter.get("denominator") if isinstance(meter, Mapping) else None
-    if isinstance(num, int) and isinstance(den, int) and num > 0 and den > 0:
-        track.append(mido.MetaMessage(
-            "time_signature", numerator=num, denominator=den, time=0))
-    else:
-        pertes["midi:meter"] = Perte(
-            champ="meter",
-            raison="metre absent du document : aucune signature metrique ecrite au MIDI, "
-            "absence declaree (aucun 4/4 invente)",
-            cible="midi",
-        )
+    has_meter = isinstance(num, int) and isinstance(den, int) and num > 0 and den > 0
     tempo_bpm = document.payload.get("tempo_bpm") if document is not None else None
-    if isinstance(tempo_bpm, (int, float)) and not isinstance(tempo_bpm, bool) and tempo_bpm > 0:
-        track.append(mido.MetaMessage(
-            "set_tempo", tempo=int(round(60_000_000 / float(tempo_bpm))), time=0))
-    timed: list[tuple[int, int, int, Any]] = []
-    sequence = 0
-    for note in notes:
-        channel = note["channel"] if note["channel"] is not None else 0
-        timed.append((note["onset_tick"], 1, sequence, mido.Message(
-            "note_on", note=note["pitch"], velocity=note["velocity"], channel=channel, time=0)))
-        sequence += 1
-        timed.append((note["release_tick"], 0, sequence, mido.Message(
-            "note_off", note=note["pitch"], velocity=64, channel=channel, time=0)))
-        sequence += 1
-    timed.sort(key=lambda item: (item[0], item[1], item[2]))
-    cursor = 0
-    for tick, _order, _seq, message in timed:
-        message.time = tick - cursor
-        cursor = tick
-        track.append(message)
-    track.append(mido.MetaMessage("end_of_track", time=0))
+    has_tempo = isinstance(tempo_bpm, (int, float)) and not isinstance(tempo_bpm, bool) and tempo_bpm > 0
+
+    def _write_track_meta(track: Any) -> None:
+        if has_meter:
+            track.append(mido.MetaMessage(
+                "time_signature", numerator=num, denominator=den, time=0))
+        if has_tempo:
+            track.append(mido.MetaMessage(
+                "set_tempo", tempo=int(round(60_000_000 / float(tempo_bpm))), time=0))
+
+    def _append_notes(track: Any, track_notes: list[dict[str, Any]]) -> None:
+        timed: list[tuple[int, int, int, Any]] = []
+        sequence = 0
+        for note in track_notes:
+            channel = note["channel"] if note["channel"] is not None else 0
+            timed.append((note["onset_tick"], 1, sequence, mido.Message(
+                "note_on", note=note["pitch"], velocity=note["velocity"],
+                channel=channel, time=0)))
+            sequence += 1
+            timed.append((note["release_tick"], 0, sequence, mido.Message(
+                "note_off", note=note["pitch"], velocity=64, channel=channel, time=0)))
+            sequence += 1
+        timed.sort(key=lambda item: (item[0], item[1], item[2]))
+        cursor = 0
+        for tick, _order, _seq, message in timed:
+            message.time = tick - cursor
+            cursor = tick
+            track.append(message)
+        track.append(mido.MetaMessage("end_of_track", time=0))
+
+    if parties is None:
+        midi = mido.MidiFile(type=0, ticks_per_beat=ppq)
+        track = mido.MidiTrack()
+        midi.tracks.append(track)
+        _write_track_meta(track)
+        _append_notes(track, notes)
+        if not has_meter:
+            pertes["midi:meter"] = Perte(
+                champ="meter",
+                raison="metre absent du document : aucune signature metrique ecrite au MIDI, "
+                "absence declaree (aucun 4/4 invente)",
+                cible="midi",
+            )
+    else:
+        if not has_meter:
+            pertes["midi:meter"] = Perte(
+                champ="meter",
+                raison="metre absent du document : aucune signature metrique ecrite au MIDI, "
+                "absence declaree (aucun 4/4 invente)",
+                cible="midi",
+            )
+        _ignored: dict[str, Perte] = {}
+        resolved, _parts_exact = _resolve_declared_parts(parties, _ignored)
+        midi = mido.MidiFile(type=1, ticks_per_beat=ppq)
+        by_part: dict[str, list[dict[str, Any]]] = {}
+        for note in notes:
+            by_part.setdefault(str(note.get("part_id", "")), []).append(note)
+        if not resolved:
+            track = mido.MidiTrack()
+            _write_track_meta(track)
+            track.append(mido.MetaMessage("end_of_track", time=0))
+            midi.tracks.append(track)
+        for part in resolved:
+            track = mido.MidiTrack()
+            midi.tracks.append(track)
+            track.append(mido.MetaMessage("track_name", name=part["nom"], time=0))
+            _write_track_meta(track)
+            track.append(mido.Message(
+                "program_change", program=part["programme"],
+                channel=part["canal"], time=0))
+            _append_notes(track, by_part.get(part["part_id"], []))
     buffer = io.BytesIO()
     midi.save(file=buffer)
     ordered = tuple(pertes[k] for k in sorted(pertes))
@@ -852,7 +1130,6 @@ def midi_file_bytes(
         produits=report.produits, pertes=ordered, rejets=report.rejets,
         horloge=report.horloge, ticks_par_noire=ppq, exact=report.exact,
     )
-
 
 _NATURAL_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
