@@ -870,3 +870,27 @@ de traits `rhythmic_context` sans divergence ; timings moteur profilés :
 wall 23,40 / 19,16 s, détecteurs 15,42 / 13,28 s dont `rhythmic_context`
 14,05 s (91,1 %) / 12,93 s (97,3 %). Verdict inchangé : la porte ≤ 60 s
 n'est pas tenue — gel et blocage aval maintenus, plafonds non desserrés.
+
+### Revérification (21 décembre 2026, commit `b6425ff0`)
+
+Troisième revérification sérialisée bornée sur HEAD `b6425ff0` (aucun
+changement du moteur, du scan, du codec ou de `resource_caps` depuis
+`4657e229` — diff limité au script budget, à la sonde et à cette section) :
+les 4 runs complets sont de nouveau arrêtés `time_ceiling_exceeded`
+(code 124, aucun rapport promu) — David doctoral 60,23 s (RAM pic
+872 243 200 o = 10,57 %, CPU moyen 12,47 %, pic intervalle 18,50 %), David
+v1 60,16 s (685 154 304 o = 8,31 %, 12,48 % / 17,92 %), Hippolyte doctoral
+60,13 s (681 398 272 o = 8,26 %, 12,49 % / 19,40 %), Hippolyte v1 60,29 s
+(569 155 584 o = 6,90 %, 12,49 % / 23,35 %) — tous sous l'enveloppe ≤ 50 %/≤ 50 %,
+scope systemd `kernel_enforced`. Sonde pendant le run David doctoral : 4
+échantillons, latence `true` max 2,3 ms, load1 max 1,64, pswpin 0 / pswpout 0.
+Dépassements forcés reproduits : allocateur synthétique 64 Mio →
+`scope_oom` 137 (pic 42 680 320 o, 0,16 s) ; entrée tronquée 256 Mio →
+échec explicite code 2 (`heavy_run_failed_under_caps`, pic 0,65 %, staging
+jeté) ; relevage 90 s → refus 127 avant lancement. Équivalence : empreintes
+pré-scan figées reproduites à l'identique (light_scan, traits 13 829 / 9 429,
+`midi_reads=1`), expansion à la demande de traits `rhythmic_context` sans
+divergence ; timings moteur profilés : wall 23,51 / 19,16 s, détecteurs
+15,52 / 13,28 s dont `rhythmic_context` 14,14 s (91,1 %) / 12,93 s (97,4 %).
+Verdict inchangé : la porte ≤ 60 s n'est pas tenue — gel et blocage aval
+maintenus, plafonds non desserrés.
