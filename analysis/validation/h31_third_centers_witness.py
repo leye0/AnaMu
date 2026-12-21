@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 MIDI_OLART234 = "docs/courses/berklee-online/OLART-234/la-tonique-avant-le-theme.mid"
@@ -108,7 +109,7 @@ def run_cli(spec: Path | None, out: Path) -> tuple[dict, subprocess.CompletedPro
     cmd += ["--out", str(out)]
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600, env=ENV)
     report_path = out / "report.json"
-    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+    report = read_report_value(report_path) if report_path.is_file() else {}
     return report, proc
 
 
