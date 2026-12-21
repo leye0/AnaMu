@@ -150,12 +150,22 @@ def compact_value(value) -> dict:
         raise TypeError("compact_value expects a report dict")
     encoder = _Encoder()
     payload = encoder.walk(value)
-    return {
+    level = value.get("evidence_level")
+    if level is None and isinstance(value.get("provenance"), dict):
+        level = value["provenance"].get("evidence_level")
+    if level is None and value.get("schema_version") == "anamu.doctoral-analysis/2":
+        level = "traits"
+    if level is None and value.get("schema_version") == "anamu.doctoral-analysis/1":
+        level = "full"
+    envelope = {
         "schema_version": COMPACT_SCHEMA_VERSION,
         "source_schema_version": value.get("schema_version"),
         "tables": {"notes": encoder.notes, "contexts": encoder.contexts},
         "payload": payload,
     }
+    if level is not None:
+        envelope["evidence_level"] = level
+    return envelope
 
 
 def is_compact(value) -> bool:
@@ -163,6 +173,22 @@ def is_compact(value) -> bool:
             and value.get("schema_version") == COMPACT_SCHEMA_VERSION
             and "payload" in value
             and isinstance(value.get("tables"), dict))
+
+
+def evidence_level_of(value):
+    """Declared evidence level of a report value (``traits``/``full``/None)."""
+    if not isinstance(value, dict):
+        return None
+    if isinstance(value.get("evidence_level"), str):
+        return value["evidence_level"]
+    prov = value.get("provenance")
+    if isinstance(prov, dict) and isinstance(prov.get("evidence_level"), str):
+        return prov["evidence_level"]
+    if value.get("schema_version") == "anamu.doctoral-analysis/2":
+        return "traits"
+    if value.get("schema_version") == "anamu.doctoral-analysis/1":
+        return "full"
+    return None
 
 
 def expand_value(value):
@@ -196,7 +222,14 @@ def expand_value(value):
             return [expand(item) for item in node]
         return node
 
-    return expand(value["payload"])
+    expanded = expand(value["payload"])
+    declared = value.get("evidence_level")
+    actual = evidence_level_of(expanded)
+    if declared is not None and actual is not None and declared != actual:
+        raise ValueError(
+            "compact_report: evidence_level mismatch between envelope "
+            f"({declared!r}) and payload ({actual!r})")
+    return expanded
 
 
 def dumps_compact(value, *, pretty=False) -> str:

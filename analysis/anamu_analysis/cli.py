@@ -299,6 +299,12 @@ def main(argv=None):
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
     piece.add_argument("--format", choices=["json", "md", "both"], default="both",
                        help="Report files to write: traits JSON, markdown report, or both (default)")
+    piece.add_argument("--evidence", choices=["traits", "full"], default="traits",
+                       help="Evidence level of the traits report: 'traits' (default, light traits only, <=25 Mio targeted, no full relations/continuations/rhythmic_context) or 'full' (explicit full evidence, identical to the historical expanded reading)")
+    piece.add_argument("--expand-trait", action="append", default=[], metavar="TRAIT_ID",
+                       help="Targeted lazy expansion of this trait identifier (repeatable); also implies materializing only the listed traits' evidence in the written report")
+    piece.add_argument("--expand-detector", help="Targeted lazy expansion of every trait of this detector")
+    piece.add_argument("--expand-kind", help="Targeted lazy expansion of every trait of this kind")
     piece.add_argument("--pretty", action="store_true",
                        help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
     piece.add_argument("--out", type=Path, default=default_out("analyse-piece"))
@@ -427,6 +433,17 @@ def main(argv=None):
     jazz_grid.add_argument("grid", type=Path, help="Local JSON file: one grid entry object or a list of entries {meter:{numerator,denominator},chords,measures,beats}")
     jazz_grid.add_argument("--source-label", help="Declared source of the local grid file (required unless every entry declares an identical source)")
     jazz_grid.add_argument("--out", type=Path, default=default_out("jazz-grid-study"))
+    expand_cmd = commands.add_parser("expand-traits", help="Out-of-session targeted lazy expansion of a traits report (r43): re-read the MIDI source once, then resolve the stored expansion references")
+    expand_cmd.add_argument("report", type=Path, help="Traits report JSON (light /2 or historical /1)")
+    expand_cmd.add_argument("--midi", type=Path, required=True, help="Source MIDI to re-read once")
+    expand_cmd.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    expand_cmd.add_argument("--evidence", choices=["traits", "full"], default="full",
+                            help="Output evidence level (default full, explicit); 'traits' keeps the light report")
+    expand_cmd.add_argument("--expand-trait", action="append", default=[], metavar="TRAIT_ID",
+                            help="Targeted expansion of this trait identifier (repeatable)")
+    expand_cmd.add_argument("--expand-detector", help="Targeted expansion of every trait of this detector")
+    expand_cmd.add_argument("--expand-kind", help="Targeted expansion of every trait of this kind")
+    expand_cmd.add_argument("--out", type=Path, default=default_out("expand-traits"))
     args = parser.parse_args(argv)
     # Heavy full-piece runs never start in this process: the parent CLI
     # re-executes itself inside the RAM/CPU envelope (resource_caps)
@@ -466,7 +483,8 @@ def main(argv=None):
     _ws_root = resolve_run_root()
     _default_labels = {
         "inventory": "inventory", "analyse": "analysis",
-        "analyse-piece": "analyse-piece", "posttonal-study": "posttonal-study",
+        "analyse-piece": "analyse-piece", "expand-traits": "expand-traits",
+        "posttonal-study": "posttonal-study",
         "counterpoint-compare": "counterpoint-compare",
         "score-counterpoint": "score-counterpoint", "score-entries": "score-entries",
         "score-motifs": "score-motifs", "score-collections": "score-collections",
@@ -809,9 +827,49 @@ def main(argv=None):
                               "rejected": rejected, "declaration_count": declaration_count,
                               "unsupported_symbol_count": unsupported_count,
                               "kind_counts": dict(aggregate)}, ensure_ascii=False, indent=2))
+        elif args.command == "expand-traits":
+            from .traits import read_report, expand_report, to_json_value as _tjv
+            from .midi_io import read_midi as _read_midi
+            from .detectors import run_detectors as _run_detectors
+            from .scan import ExpansionCache as _ECache
+            if not args.report.exists():
+                raise ValueError(f"input_missing[report]: {args.report}")
+            if not args.midi.exists():
+                raise ValueError(f"input_missing[midi]: {args.midi}")
+            source = read_report(args.report)
+            features = _read_midi(args.midi, args.midi_profile)
+            cache = _ECache()
+            try:
+                observations, _execution = _run_detectors(features)
+                cache.put("__pass__", observations)
+                selectors = {}
+                if args.expand_trait:
+                    selectors["trait_ids"] = args.expand_trait
+                if args.expand_detector:
+                    selectors["detector"] = args.expand_detector
+                if args.expand_kind:
+                    selectors["kind"] = args.expand_kind
+                expanded = expand_report(source, observations=observations,
+                                         detector_execution=_execution,
+                                         **selectors)
+            finally:
+                cache.close()
+            level = args.evidence
+            out = output_directory(args.out, args.repo)
+            if level == "traits":
+                write_json(out / "traits.json", _tjv(source), pretty=False)
+                written = "traits.json"
+            else:
+                write_json(out / "traits.json", _tjv(expanded), pretty=False)
+                written = "traits.json"
+            print(json.dumps({"command": "expand-traits", "evidence_level": level,
+                              "traits": len(expanded.traits),
+                              "expanded_traits": sum(1 for t in expanded.traits if t.evidence_state.value == "available"),
+                              "out": str(out / written)}, ensure_ascii=False, indent=2))
         elif args.command == "analyse-piece":
             from .engine import analyse as run_engine
-            from .traits import report_from_v1, to_json_value
+            from .traits import report_from_v1, to_json_value, expand_report as _expand_report
+            from .scan import ExpansionCache as _ECache, ExpansionError as _ScanExpansionError
             if args.midi_profile not in {"unknown", "gm1"}:
                 raise ValueError(f"profile_incompatible: {args.midi_profile!r} (supported: unknown, gm1)")
             for label, supplied in (("midi", args.midi), ("score", args.score),
@@ -830,14 +888,42 @@ def main(argv=None):
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()
-            traits_report = report_from_v1(v1_report)
+            level = getattr(args, "evidence", "traits") or "traits"
+            targeted = bool(getattr(args, "expand_trait", None)
+                            or getattr(args, "expand_detector", None)
+                            or getattr(args, "expand_kind", None))
+            if targeted and level == "traits":
+                base = report_from_v1(v1_report, evidence_level="traits")
+                cache = _ECache()
+                try:
+                    selectors = {}
+                    if args.expand_trait:
+                        selectors["trait_ids"] = args.expand_trait
+                    if args.expand_detector:
+                        selectors["detector"] = args.expand_detector
+                    if args.expand_kind:
+                        selectors["kind"] = args.expand_kind
+                    try:
+                        traits_report = _expand_report(
+                            base, observations=v1_report["observations"],
+                            source_report=v1_report,
+                            detector_execution=v1_report.get("detector_execution"),
+                            harmonic_overviews=v1_report.get("harmonic_overviews"),
+                            **selectors)
+                    except ValueError as exc:
+                        raise _ScanExpansionError(str(exc)) from exc
+                finally:
+                    cache.close()
+            else:
+                traits_report = report_from_v1(v1_report, evidence_level=level)
             out = output_directory(args.out, args.repo)
             outputs = []
             if args.format in ("json", "both"):
                 write_json(out / "traits.json", to_json_value(traits_report), pretty=args.pretty)
                 outputs.append("traits.json")
             if args.format in ("md", "both"):
-                (out / "report.md").write_text(traits_markdown(traits_report), encoding="utf-8")
+                md_report = traits_report if (targeted or level == "full") else report_from_v1(v1_report, evidence_level="full")
+                (out / "report.md").write_text(traits_markdown(md_report), encoding="utf-8")
                 outputs.append("report.md")
             traits_summary = traits_report.summary
             assemblage = traits_report.provenance.get("assemblage") if isinstance(traits_report.provenance, dict) else None
@@ -848,6 +934,7 @@ def main(argv=None):
                 "input": args.midi.name,
                 "midi_profile": args.midi_profile,
                 "format": args.format,
+                "evidence_level": level,
                 "traits": traits_summary["traits"],
                 "observations": traits_summary["observations"],
                 "traits_by_kind": traits_summary["traits_by_kind"],
