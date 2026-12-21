@@ -122,6 +122,8 @@ __all__ = [
     "read_report",
     "expand_report",
     "ExpansionError",
+    "trait_facets",
+    "report_trait_facets",
 ]
 
 
@@ -1214,6 +1216,42 @@ def write_report(path, report: DoctoralAnalysisReport, *, pretty: bool = False) 
 
 def read_report(path) -> DoctoralAnalysisReport:
     return loads(Path(path).read_text(encoding="utf-8"))
+
+
+def trait_facets(trait: Trait) -> dict:
+    """Lightweight searchable facets of one trait (r32 trait index).
+
+    Deliberately excludes ``observed``/``alternatives`` payloads: the
+    trait index (and any search over it) consumes the traits-only level
+    by default, and cites these facets plus provenance.  Full evidence
+    is materialized on demand only, via :func:`expand_report`.
+    """
+    return {
+        "trait_id": trait.trait_id,
+        "kind": trait.kind,
+        "kind_state": Availability(trait.kind_state).value,
+        "detector": trait.detector,
+        "detector_state": Availability(trait.detector_state).value,
+        "claim_level": trait.claim_level,
+        "scope_kind": trait.scope.scope_kind
+        if isinstance(getattr(trait, "scope", None), Scope) else "unknown",
+        "concept_ids": list(trait.concept_ids),
+        "evidence_observation_ids": list(trait.evidence_observation_ids),
+        "source_observation_id": trait.source_observation_id,
+        "source_observation_index": trait.source_observation_index,
+        "input_fingerprint": trait.input_fingerprint,
+        "limits": list(trait.limits),
+        "limits_state": Availability(trait.limits_state).value,
+        "evidence_state": Availability(trait.evidence_state).value,
+        "expansion_ref_mode": (trait.expansion_ref or {}).get("mode"),
+    }
+
+
+def report_trait_facets(report: DoctoralAnalysisReport) -> list:
+    """Facets of every trait of a report, traits-only (see :func:`trait_facets`)."""
+    if not isinstance(report, DoctoralAnalysisReport):
+        raise TypeError("report_trait_facets expects a DoctoralAnalysisReport")
+    return [trait_facets(t) for t in report.traits]
 
 
 def expand_report(report: DoctoralAnalysisReport, *, observations=None,
