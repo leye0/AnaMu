@@ -81,6 +81,11 @@ import r48_consumption_guard  # noqa: E402
 
 SCHEMA_UNIT = "schema_predominant_dominante"
 CADENCE_UNIT = "cadence_schema_arrivee"
+# r50 (extension additive stricte) : retour harmonique gouverné — admis
+# seulement sur la tonique suivant immédiatement une dominante gouvernée.
+RETURN_UNIT = "r49_continuation_retour_contextuels"
+RETURN_CONCEPT = "form.harmonic_return_context"
+RETURN_COMBINATOIRE = "retour_dominante_tonique"
 PRED_CONCEPT = "harmony.predominant_path"
 DOM_CONCEPT = "harmony.dominant_continuation"
 EXTENDED_BODY_UNITS = {
@@ -241,6 +246,22 @@ def check_corps(plan: dict, vocab) -> list[str]:
                                   and prv_label == roles.get("predominant"))
                     if not prv_ok:
                         incongruent("aucun prédominant gouverné ne précède immédiatement")
+                elif unit_id == RETURN_UNIT and concept_id == RETURN_CONCEPT:
+                    if comb != RETURN_COMBINATOIRE:
+                        errors.append(f"CORPS_COMBINATOIRE_SANS_PREUVE: section {sid} position {pos} "
+                                      f"combinatoire_gouvernante={comb!r} != '{RETURN_COMBINATOIRE}'")
+                    if label != roles.get("tonic"):
+                        incongruent(f"retour harmonique exige l'étiquette tonique "
+                                    f"{roles.get('tonic')!r}")
+                    prv = origins[pos - 1] if pos > 0 else None
+                    prv_label = labels[pos - 1] if pos > 0 else None
+                    prv_ok = bool(prv and prv.get("origin") == "vocabulary"
+                                  and prv.get("unit_id") == SCHEMA_UNIT
+                                  and prv.get("concept_id") == DOM_CONCEPT
+                                  and prv.get("combinatoire_gouvernante") == "continuation_dominante"
+                                  and prv_label == roles.get("dominant"))
+                    if not prv_ok:
+                        incongruent("aucune dominante gouvernée ne précède immédiatement le retour")
                 elif unit_id == CADENCE_UNIT:
                     if comb != "queue_de_cadence":
                         errors.append(f"CORPS_COMBINATOIRE_SANS_PREUVE: section {sid} position {pos} "
