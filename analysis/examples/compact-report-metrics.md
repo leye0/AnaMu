@@ -381,3 +381,48 @@ touché (mesuré, non évincé).
   de l'arbre), publiés en % de `MemTotal` et % de capacité CPU.
 - Les tailles gzip-9 sont une mesure d'information sur les fichiers produits,
   pas un format livré par le CLI : elles ne changent pas le verdict.
+
+
+## Scan léger en une passe — r43 (21 décembre 2026)
+
+Couche `analysis/anamu_analysis/scan.py` au-dessus de `run_detectors`
+(une passe, ordre `DETECTORS` et statuts inchangés, `read_midi` unique dans
+`engine.analyse` — compteur vérifié par enveloppe `engine.read_midi` dans le
+script). Chaque observation retenue est projetée en trait léger
+(detector/version, kind, concept_ids, span via la dérivation de scope de
+`traits.py`, claim_level, limites, id d'observation stable inchangé,
+empreinte par trait, référence d'expansion paresseuse) ; `observed` et
+`candidate_interpretations` ne sont pas copiés dans l'émission et la couche
+scan ne retient aucun graphe d'évidence complet (`run_scan` supprime les
+observations pleines avant retour). Consommateurs internes inventoriés dans
+l'en-tête de `scan.py` : `concept_plan` (compte `concept_ids` — désormais
+alimenté par les traits légers dans `engine.analyse`) et les comptes du
+summary (`detector`/`kind`/`concept_ids`) ; `harmonic_overview` et
+`evaluate_harmonic_intent` exigent des champs `observed`/candidates précis
+par famille et restent, dans le même appel `analyse`, sur les observations
+pleines (expansion ciblée, aucune copie retenue par le scan). Aucun détecteur
+ni opérateur modifié (`detectors.py`, `traits.py` intacts ; kinds,
+concept_ids, versions inchangés — empreintes gelées ci-dessous identiques).
+
+Script : `analysis/validation/r43_scan_light.py` (une passe `analyse` par
+pièce, sérialisée sous `resource_caps` RAM/CPU ≤ 50 %, sorties sous
+`$TMPDIR/r43-scan/`). Projection scan == projection traits de
+`traits.report_from_v1` sur les 5 pièces du corpus déclaré (3 petites + les
+2 opéras) ; empreintes `detector_execution` et `concept_plan` égales aux
+valeurs pré-scan gelées du tableau ci-dessus ; `midi_reads == 1` partout.
+
+| Pièce | Traits | Projection égale | Lourd (o) | Léger (o) | Ratio | Temps moteur (s) |
+|---|---:|---|---:|---:|---:|---:|
+| MUTH-151/exemple (gm1) | 245 | oui | 1 308 565 | 375 239 | 0,287 | 2,0 |
+| CM-343 ensemble (gm1) | 1 655 | oui | 10 354 197 | 1 858 524 | 0,179 | 5,6 |
+| CM-221 trois-voix (unknown) | 770 | oui | 5 131 684 | 850 837 | 0,166 | 3,5 |
+| DavidEtJonathas-26 (unknown) | 13 829 | oui | 98 541 246 | 15 184 226 | 0,154 | 42,7 |
+| HippolyteEtAricie-60 (unknown) | 9 429 | oui | 76 507 763 | 10 630 530 | 0,139 | 28,5 |
+
+Sur David, `rhythmic_context` passe de 89 352 334 o lourds à 13 868 135 o
+légers (131 635 clés `observed` et 1 177 candidates supprimées de l'émission
+sur l'ensemble) ; sur Hippolyte, 74 702 162 → 10 010 874 o (92 700 clés).
+Limite honnête : les détecteurs construisent toujours leurs charges utiles
+dans la passe unique (aucune sémantique modifiée) ; le gain mesuré est sur
+l'émission et la rétention par la couche scan, pas sur le coût interne des
+détecteurs dominants, inchangé.
