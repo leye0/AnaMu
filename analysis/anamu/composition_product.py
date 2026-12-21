@@ -400,7 +400,11 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
             keep_reanalyse: bool = True,
             skip_reanalyse: bool = False,
             symbolic_budget_seconds: Optional[float] = None,
-            audio_budget_seconds: Optional[float] = None) -> dict[str, Any]:
+            audio_budget_seconds: Optional[float] = None,
+            audio_engine: str = "midi",
+            midi_engine: str = "auto",
+            soundfont_path: Optional[Path] = None,
+            midi_conversion_timeout_seconds: Optional[float] = None) -> dict[str, Any]:
     """Orchestre le parcours produit complet ; retourne le rapport de run.
 
     Étapes (chacune bornée, séquentielle, motif explicite en cas
@@ -423,6 +427,13 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
     run-report.json (métriques par étape).
     """
     started_all = time.monotonic()
+    if audio_engine not in ("midi", "numpy"):
+        raise ProductRejected(f"--audio-engine inconnu : {audio_engine!r} (midi|numpy attendu)")
+    if str(midi_engine).lower() not in ("auto", "timidity", "fluidsynth"):
+        raise ProductRejected(f"--midi-engine inconnu : {midi_engine!r} "
+                              "(auto|timidity|fluidsynth attendu)")
+    audio_engine = str(audio_engine).lower()
+    midi_engine = str(midi_engine).lower()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     steps: list[dict[str, Any]] = []
@@ -574,7 +585,32 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                                   "generation_metrics": dict(realisation.metrics or {})}))
         return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
                        started_all, extra={"time_budgets": _time_budgets_public(plan_slots)})
-    midi_bytes, midi_info = realisation.export_midi()
+    if audio_engine == "midi":
+        # Chemin produit de reference (chantier 46) : composition.mid est
+        # exporte AVEC les parties declarees (type 1, un programme GM par
+        # partie via la table unique anamu.midi_programs) ; c'est la conversion
+        # de CE fichier complet qui produira le mix de reference. Le chemin
+        # historique sans parties reste celui du mode numpy explicite.
+        try:
+            midi_parts = _declared_parts(parts_data, intent_doc)
+        except ProductRejected as exc:
+            error = str(exc)
+            steps.append(_step("symbolic", "failed", started=t0, detail=error))
+            return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                           started_all)
+        from anamu.integration.adaptateurs import midi_file_bytes as _midi_file_bytes
+
+        midi_bytes, midi_report = _midi_file_bytes(realisation.document, parties=midi_parts)
+        midi_info = {"sha256": "sha256:" + _sha256_bytes(midi_bytes),
+                     "bytes": len(midi_bytes), "report": midi_report.to_dict(),
+                     "audio_engine": "midi",
+                     "parties_declared": midi_parts,
+                     "export": "type 1 par parties declarees (programmes GM)"}
+    else:
+        midi_bytes, midi_info = realisation.export_midi()
+        midi_info = dict(midi_info)
+        midi_info["audio_engine"] = "numpy"
+        midi_info["export"] = "historique sans parties (type 0)"
     xml_bytes, xml_info = realisation.export_musicxml()
     midi_rel, xml_rel = "composition.mid", "composition.musicxml"
     (out_dir / midi_rel).write_bytes(midi_bytes)
@@ -679,12 +715,18 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
     t0 = time.monotonic()
     audio_status, audio_detail, stems, mix, measures = _render_audio(
         realisation, out_dir, parts_data, intent_doc, seed=seed,
-        sample_rate=sample_rate, tempo_bpm=tempo_bpm)
+        sample_rate=sample_rate, tempo_bpm=tempo_bpm,
+        audio_engine=audio_engine, midi_engine=midi_engine,
+        soundfont_path=soundfont_path,
+        conversion_timeout_seconds=midi_conversion_timeout_seconds)
     audio_wall = time.monotonic() - t0
     audio_budget = (AUDIO_BUDGET_SECONDS if audio_budget_seconds is None
                     else float(audio_budget_seconds))
     audio_over = _check_step_budget("audio", audio_wall, audio_budget)
     audio_extra: dict[str, Any] = {"stems": stems, "mix": mix,
+                                   "audio_engine": audio_engine,
+                                   "backend": ("midi-reel" if audio_engine == "midi"
+                                               else "synthese-numpy-locale"),
                                    "budget": _budget_row("audio", audio_wall, audio_budget)}
     if audio_over is not None:
         audio_status = BUDGET_STATUS_EXCEEDED
@@ -795,6 +837,115 @@ def _slim_reanalyse(result: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _render_audio(realisation: Any, out_dir: Path,
+                  parts_data: Optional[Mapping[str, Any]],
+                  intent_doc: Mapping[str, Any], *, seed: int,
+                  sample_rate: int, tempo_bpm: Optional[float],
+                  audio_engine: str = "midi", midi_engine: str = "auto",
+                  soundfont_path: Optional[Path] = None,
+                  conversion_timeout_seconds: Optional[float] = None):
+    """Branche sur le backend audio choisi (jamais de repli silencieux)."""
+    if audio_engine == "midi":
+        return _render_audio_midi(
+            realisation, out_dir, parts_data, intent_doc, seed=seed,
+            sample_rate=sample_rate, tempo_bpm=tempo_bpm, midi_engine=midi_engine,
+            soundfont_path=soundfont_path,
+            conversion_timeout_seconds=conversion_timeout_seconds)
+    if audio_engine == "numpy":
+        return _render_audio_numpy(realisation, out_dir, parts_data, intent_doc,
+                                   seed=seed, sample_rate=sample_rate,
+                                   tempo_bpm=tempo_bpm)
+    return ("failed", f"audio_engine inconnu : {audio_engine!r} (midi|numpy attendu)",
+            [], None, {})
+
+
+def _render_audio_midi(realisation: Any, out_dir: Path,
+                       parts_data: Optional[Mapping[str, Any]],
+                       intent_doc: Mapping[str, Any], *, seed: int,
+                       sample_rate: int, tempo_bpm: Optional[float],
+                       midi_engine: str = "auto",
+                       soundfont_path: Optional[Path] = None,
+                       conversion_timeout_seconds: Optional[float] = None):
+    """Backend MIDI reel : mix = conversion du composition.mid publie, stems solo.
+
+    Echec nomme (moteur/SoundFont absent, timeout, code de sortie) : aucun
+    WAV de reference promu, aucun repli numpy. Le rapport de rendu complet
+    est ecrit dans ``rapport-rendu.json`` du run dans tous les cas.
+    """
+    del seed  # le rendu MIDI reel n'utilise aucune graine de synthese
+    from anamu.rendering import render_midi_stems
+
+    midi_path = out_dir / "composition.mid"
+    if not midi_path.is_file():
+        motif = "midi_reel_echec: composition.mid publie introuvable dans le dossier de run"
+        return ("failed", motif, [], None, {"backend": "midi-reel", "motif_echec": motif})
+    stem_dir = out_dir / "stems"
+    kwargs: dict[str, Any] = {"engine": midi_engine, "mix": True}
+    if soundfont_path is not None:
+        kwargs["soundfont_path"] = Path(soundfont_path)
+    if conversion_timeout_seconds is not None:
+        kwargs["conversion_timeout_seconds"] = float(conversion_timeout_seconds)
+    # sample_rate n'est transmis qu'au rendu fluidsynth ; timidity garde son
+    # defaut et la frequence reelle du WAV est relue au rapport.
+    kwargs["sample_rate"] = int(sample_rate)
+    try:
+        rep = render_midi_stems(midi_path, stem_dir, **kwargs)
+    except Exception as exc:
+        motif = f"midi_reel_echec: {type(exc).__name__}: {str(exc)[:300]}"
+        return ("failed", motif, [], None, {"backend": "midi-reel", "motif_echec": motif})
+    (out_dir / "rapport-rendu.json").write_text(_json_text(rep), encoding="utf-8")
+    measures: dict[str, Any] = {
+        "backend": "midi-reel",
+        "moteur": rep.get("moteur"),
+        "moteur_detail": rep.get("moteur_detail"),
+        "soundfont": rep.get("soundfont"),
+        "midi_entree": rep.get("midi_entree"),
+        "compteurs": rep.get("compteurs"),
+        "statut": rep.get("statut"),
+        "motif_echec": rep.get("motif_echec"),
+    }
+    if tempo_bpm is not None:
+        measures["note_tempo"] = (
+            "tempo_bpm explicite non applique au backend MIDI reel : le tempo "
+            "relu est celui inscrit dans le MIDI d'entree publie")
+    if rep.get("statut") != "ok":
+        detail = str(rep.get("motif_echec") or "rendu MIDI reel en echec nomme")
+        return ("failed", detail, [], None, measures)
+    stems: list[dict[str, Any]] = []
+    par_piste: dict[str, Any] = {}
+    for row in rep.get("pistes") or []:
+        if row.get("statut") != "converti" or not row.get("fichier"):
+            continue
+        track_id = str(row.get("part_id") or row.get("nom_piste") or "")
+        stems.append({"track_id": track_id, "fichier": row["fichier"],
+                      "instrument": str(row.get("nom_piste") or track_id),
+                      "role": "stem", "programme_gm": row.get("programme_gm"),
+                      "canal": row.get("canal")})
+        par_piste[track_id] = {
+            "programme_gm": row.get("programme_gm"), "canal": row.get("canal"),
+            "evenements_note_on": row.get("evenements_note_on"),
+            "sha256": row.get("sha256"), "duree_wav_secondes": row.get("duree_wav_secondes"),
+            "temps_mural_secondes": (row.get("conversion") or {}).get("temps_mural_secondes"),
+        }
+    mix_row = rep.get("mix") or {}
+    if not stems or mix_row.get("statut") != "converti" or not mix_row.get("fichier"):
+        motif = str(rep.get("motif_echec") or
+                    "aucun stem/mix converti : rendu MIDI reel incomplet, rien n'est promu")
+        return ("failed", motif, [], None, measures)
+    mix_measures = {
+        "sha256": mix_row.get("sha256"),
+        "sha256_entree_midi": mix_row.get("sha256_entree_midi"),
+        "duree_wav_secondes": mix_row.get("duree_wav_secondes"),
+        "duree_midi_attendue_secondes": mix_row.get("duree_midi_attendue_secondes"),
+        "ecart_duree_secondes": mix_row.get("ecart_duree_secondes"),
+    }
+    mix = {"fichier": mix_row["fichier"], "mesures_finales": mix_measures}
+    measures.update({"mix_final": mix_measures, "par_piste": par_piste})
+    return ("ok", f"{len(stems)} stem(s) solo + mix convertis "
+                  f"({rep.get('moteur')} ; mix = conversion du MIDI complet publie)",
+            stems, mix, measures)
+
+
+def _render_audio_numpy(realisation: Any, out_dir: Path,
                   parts_data: Optional[Mapping[str, Any]],
                   intent_doc: Mapping[str, Any], *, seed: int,
                   sample_rate: int, tempo_bpm: Optional[float]):
@@ -944,6 +1095,18 @@ def _add_compose_arguments(parser: Any) -> None:
                         help="Budget temps symbolique force explicite (garde-fou r44)")
     parser.add_argument("--audio-budget-seconds", type=float, default=None,
                         help="Budget temps audio force explicite (garde-fou r44)")
+    parser.add_argument("--audio-engine", choices=("midi", "numpy"), default="midi",
+                        help="Backend audio : midi = conversion MIDI reel "
+                             "Timidity/SoundFont GM (defaut, chemin de reference) ; "
+                             "numpy = synthese-numpy-locale explicite uniquement")
+    parser.add_argument("--midi-engine", choices=("auto", "timidity", "fluidsynth"),
+                        default="auto",
+                        help="Moteur MIDI reel (defaut auto : timidity puis fluidsynth)")
+    parser.add_argument("--soundfont", type=Path, default=None,
+                        help="Chemin declare d'un SoundFont GM local (jamais telecharge ; "
+                             "defaut : config systeme Timidity)")
+    parser.add_argument("--midi-conversion-timeout-seconds", type=float, default=None,
+                        help="Budget publie par conversion MIDI (defaut backend : 20 s)")
     parser.add_argument("--sample-rate", type=int, default=22050,
                         help="Frequence d'echantillonnage des stems (defaut 22050)")
     parser.add_argument("--tempo-bpm", type=float, default=None,
@@ -1013,7 +1176,10 @@ def compose_main(argv: Optional[Sequence[str]] = None) -> int:
             tempo_bpm=args.tempo_bpm, prepared_by=str(args.prepared_by),
             skip_reanalyse=bool(args.skip_reanalyse),
             symbolic_budget_seconds=args.symbolic_budget_seconds,
-            audio_budget_seconds=args.audio_budget_seconds)
+            audio_budget_seconds=args.audio_budget_seconds,
+            audio_engine=str(args.audio_engine), midi_engine=str(args.midi_engine),
+            soundfont_path=args.soundfont,
+            midi_conversion_timeout_seconds=args.midi_conversion_timeout_seconds)
     except ProductRejected as exc:
         print(json.dumps({"status": "failed", "error": str(exc)},
                          ensure_ascii=False), file=sys.stderr)

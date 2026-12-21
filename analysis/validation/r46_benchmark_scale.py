@@ -166,7 +166,7 @@ def _worker_scale(args: list[str]) -> dict:
         kwargs["audio_budget_seconds"] = PROBE_AUDIO_BUDGET_SECONDS
     t0 = time.monotonic()
     report = compose(intent_data=intent_data, no_llm=True, seed=SEED,
-                     out_dir=out_dir,
+                     out_dir=out_dir, audio_engine="numpy",
                      plan_parameters={"bars_per_chord": 1}, **kwargs)
     flush()
     return {"slots_cible": slots_target, "mode": mode,
@@ -454,7 +454,7 @@ def main() -> int:
         "chemin": ("Intent structuré sans réseau (no_llm) -> plan "
                    "(duration.bars=N, bars_per_chord=1) -> symbolique -> "
                    "critique -> exports MIDI/MusicXML -> réanalyse bornée "
-                   "-> audio numpy actuel (compose) ; seed 42"),
+                   "-> audio numpy explicite (--audio-engine numpy, repli mesuré) ; seed 42"),
         "budgets_moteur_avant": budgets_avant,
         "budgets_moteur_apres": budgets_apres,
         "budgets_inchanges": budgets_avant == budgets_apres == {
