@@ -1,0 +1,387 @@
+{
+  "task": "r46-longueur-plan-sonate-budgets",
+  "machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4
+  },
+  "benchmark_machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4,
+    "loadavg_1_5_15": [
+      1.53,
+      1.6,
+      2.0
+    ],
+    "ram_total_kib": 8056276,
+    "numpy": "2.5.5"
+  },
+  "budgets": {
+    "version": "anamu.composition-time-budgets/2",
+    "max_slots": 120,
+    "tiers": {
+      "0-16": 2.0,
+      "17-32": 5.0,
+      "33-64": 5.0,
+      "65-120": 16.0
+    }
+  },
+  "benchmark": {
+    "33-64": {
+      "palier": "33-64",
+      "statut": "propose_sur_mesures",
+      "echelle_mesuree_la_plus_haute": 64,
+      "mur_symbolique_mesure_secondes": 3.158,
+      "formule": "ceil(mur_mesure × 1,5 × 2) / 2",
+      "budget_propose_secondes": 5.0,
+      "detail": "mur symbolique de l'étape compose « symbolic » (génération + exports) au worker de cette échelle"
+    },
+    "65-120": {
+      "palier": "65-120",
+      "statut": "propose_sur_mesures",
+      "echelle_mesuree_la_plus_haute": 120,
+      "mur_symbolique_mesure_secondes": 10.589,
+      "formule": "ceil(mur_mesure × 1,5 × 2) / 2",
+      "budget_propose_secondes": 16.0,
+      "detail": "mur symbolique de l'étape compose « symbolic » (génération + exports) au worker de cette échelle"
+    }
+  },
+  "cases": [
+    {
+      "case": "sonate96",
+      "exit_code": 0,
+      "worker_ok": true,
+      "wall_seconds": 19.424,
+      "timeout_seconds": 360.0,
+      "stderr_tail": "",
+      "midi_present": true,
+      "run_status": "proposed",
+      "run_error": null,
+      "steps": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.001,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.004,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.092,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.092,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 11.009,
+          "budget": {
+            "budget_seconds": 16.0,
+            "budget_status": "within_budget",
+            "slots": 96,
+            "step": "symbolic",
+            "wall_seconds": 10.914,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 3.048,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 3.048,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.383,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.383,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.123,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.123,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 4.249,
+          "budget": {
+            "budget_seconds": 20.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 4.249,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.086,
+          "budget": null
+        }
+      }
+    },
+    {
+      "case": "depasse_budget",
+      "exit_code": 0,
+      "worker_ok": true,
+      "wall_seconds": 1.462,
+      "timeout_seconds": 180.0,
+      "stderr_tail": "",
+      "midi_present": false,
+      "run_status": "failed",
+      "run_error": "symbolic_budget_exceeded: étape symbolique 0.295 s > budget 0.001 s pour 12 créneaux ; aucun artefact promu, aucune relance parallèle",
+      "steps": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.034,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.009,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.009,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "budget_exceeded",
+          "wall_seconds": 0.295,
+          "budget": {
+            "budget_seconds": 0.001,
+            "budget_status": "budget_exceeded",
+            "step": "symbolic",
+            "wall_seconds": 0.295,
+            "within_budget": false
+          }
+        }
+      }
+    },
+    {
+      "case": "depasse_palier",
+      "exit_code": 0,
+      "worker_ok": true,
+      "wall_seconds": 0.535,
+      "timeout_seconds": 180.0,
+      "stderr_tail": "",
+      "midi_present": false,
+      "run_status": "failed",
+      "run_error": "symbolic_refused_over_limit: plan de 123 créneaux > 120 créneaux budgétés (≤16: ≤2,0 s ; 17-32: ≤5,0 s ; 33-64: ≤5,0 s ; 65-120: ≤16,0 s) ; refus explicite, aucun artefact promu, aucune attente non bornée ; hors budget nommés : réanalyse ≤60 s, audio, réseau LLM",
+      "steps": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.001,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.005,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.11,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.11,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "refused_over_symbolic_limit",
+          "wall_seconds": 0.0,
+          "budget": {
+            "budget_seconds": null,
+            "budget_status": "refused_over_symbolic_limit",
+            "slots": 123,
+            "step": "symbolic",
+            "within_budget": false
+          }
+        }
+      }
+    }
+  ],
+  "sonate_sections": [
+    {
+      "section_id": "S1",
+      "key": "exposition",
+      "role": "exposition",
+      "slots": 32,
+      "chord_label_fill": "generic_unproven",
+      "vocabulary_units": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee"
+      ],
+      "citations": 11
+    },
+    {
+      "section_id": "S2",
+      "key": "developpement",
+      "role": "developpement",
+      "slots": 32,
+      "chord_label_fill": "generic_unproven",
+      "vocabulary_units": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee",
+        "region_tonale_installation_pivot",
+        "motif_transformation_ordonnee"
+      ],
+      "citations": 19
+    },
+    {
+      "section_id": "S3",
+      "key": "reexposition",
+      "role": "reprise",
+      "slots": 32,
+      "chord_label_fill": "generic_unproven",
+      "vocabulary_units": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee",
+        "motif_reprise_exacte"
+      ],
+      "citations": 12
+    }
+  ],
+  "modulation": {
+    "declared_target_harmony_label": null,
+    "harmony_labels": [
+      "V7/II"
+    ],
+    "notice": "proposition bornée : nœuds issus de tonicization.secondary.applied_chain, racines relues par harmony.chords.realize et chaîne réévaluée par rootmotion.symbolic ; la cible déclarée n'est incluse ni dans les dominantes ni présentée comme résolue, aucun verdict cadentiel, conduite des voix hors périmètre",
+    "proposed_labels_source": [
+      "V7/ii"
+    ],
+    "reevaluation_confirmed": true
+  },
+  "checks": [
+    {
+      "check": "benchmark_present",
+      "ok": true,
+      "detail": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r46-longueur-plan-sonate-budgets/analysis/examples/r46-benchmark-echelle.json"
+    },
+    {
+      "check": "palier_33_64",
+      "ok": true,
+      "detail": "5.0 vs benchmark 5.0"
+    },
+    {
+      "check": "palier_65_120",
+      "ok": true,
+      "detail": "16.0 vs benchmark 16.0"
+    },
+    {
+      "check": "paliers_historiques_inchanges",
+      "ok": true,
+      "detail": "{(0, 16): 2.0, (17, 32): 5.0, (33, 64): 5.0, (65, 120): 16.0}"
+    },
+    {
+      "check": "plafond_prouve_120",
+      "ok": true,
+      "detail": "max=120 bench=120"
+    },
+    {
+      "check": "budgets_publies_v2",
+      "ok": true,
+      "detail": "{\"<=16_slots_seconds\": 2.0, \"17-32_slots_seconds\": 5.0, \"33-64_slots_seconds\": 5.0, \"65-120_slots_seconds\": 16.0, \"max_slots\": 120, \"slots\": 96, \"published_budget_seconds\": 16.0, \"benchmark_provenance\": {\"source\": \"analysis/examples/r46-benchmark-echelle.md\", \"machine\": \"Linux-6.17.0-35-generic-x86_64-with-glibc2.39, python 3.14.6, 4 cpus, numpy 2.5.5\", \"envelope\": \"un worker sequentiel a la fois,"
+    },
+    {
+      "check": "sonate_run_proposed",
+      "ok": true,
+      "detail": "run=proposed error=None worker_ok=True"
+    },
+    {
+      "check": "sonate_symbolic_dans_budget",
+      "ok": true,
+      "detail": "{\"budget_seconds\": 16.0, \"budget_status\": \"within_budget\", \"slots\": 96, \"step\": \"symbolic\", \"wall_seconds\": 10.914, \"within_budget\": true}"
+    },
+    {
+      "check": "sonate_midi_present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "sonate_critique_reanalyse_presentes",
+      "ok": true,
+      "detail": "critique=ok reanalyse=ok"
+    },
+    {
+      "check": "sonate_runreport_paliers",
+      "ok": true,
+      "detail": "{\"17-32_slots_seconds\": 5.0, \"33-64_slots_seconds\": 5.0, \"65-120_slots_seconds\": 16.0, \"<=16_slots_seconds\": 2.0, \"benchmark_provenance\": {\"envelope\": \"un worker sequentiel a la fois, threads bornes a 1, reanalyse bornee chantier 42/43 interne\", \"formula\": \"ceil(mur_mesure x 1,5 x 2) / 2\", \"machine\""
+    },
+    {
+      "check": "sonate_sections_nommes",
+      "ok": true,
+      "detail": "['exposition', 'developpement', 'reexposition']"
+    },
+    {
+      "check": "sonate_96_creneaux",
+      "ok": true,
+      "detail": "slots=96"
+    },
+    {
+      "check": "sonate_modulation_confirmee_ou_refus_nomme",
+      "ok": true,
+      "detail": "{\"declared_target_harmony_label\": null, \"harmony_labels\": [\"V7/II\"], \"notice\": \"proposition bornée : nœuds issus de tonicization.secondary.applied_chain, racines relues par harmony.chords.realize et chaîne réévaluée par rootmotion.symbolic ; la cible déclarée n'est incluse ni dans les dominantes ni "
+    },
+    {
+      "check": "sonate_vocabulaire_r47_par_section",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "depasse_budget_refus_nomme",
+      "ok": true,
+      "detail": "status=failed error=symbolic_budget_exceeded: étape symbolique 0.295 s > budget 0.001 s pour 12 créneaux ; aucun artefact promu, aucune relance parallèle midi=False"
+    },
+    {
+      "check": "depasse_palier_refus_nomme",
+      "ok": true,
+      "detail": "status=failed error=symbolic_refused_over_limit: plan de 123 créneaux > 120 créneaux budgétés (≤16: ≤2,0 s ; 17-32: ≤5,0 s ; 33-64: ≤5,0 s ; 65-120: ≤16,0 s) ; refus explicite, aucun artefact promu, aucune attente non bo midi=False"
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
