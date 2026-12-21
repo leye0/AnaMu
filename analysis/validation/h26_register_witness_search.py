@@ -63,6 +63,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analysis"))
 
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.detectors import CHORD_TEMPLATES, pitched_segments  # noqa: E402
 from anamu_analysis.kern_io import read_kern  # noqa: E402
 from anamu_analysis.midi_io import read_midi  # noqa: E402
@@ -318,7 +319,7 @@ def main() -> int:
 
     register_raw = (ROOT / "analysis/anamu_analysis/register_continuity.py").read_bytes()
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h26-register-witness-search') as tmp:
         written = written_entries(Path(tmp))
 
     pedagogical = []

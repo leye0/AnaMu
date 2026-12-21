@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json, subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.kern_io import read_kern
 
 FUGUES_REV = '5095752e0503c63663f28f4b8d21a5b6ea081a08'
@@ -40,7 +41,7 @@ def fetch(tmp, url, name, digest):
     return path, verify(path, digest)
 
 def expect_error(label, text, message):
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('h26-double-split') as tmp:
         path = Path(tmp) / 'case.krn'
         path.write_text(text)
         try:
@@ -53,7 +54,7 @@ def expect_error(label, text, message):
     raise ValueError(f'{label}: expected ValueError {message!r}, score was accepted')
 
 emit({'checkout': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('h26-double-split') as tmp:
     for name in ('wtc1f03.krn', 'wtc1f01.krn', 'wtc1f04.krn'):
         path, digest = fetch(tmp,
             f'https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/{FUGUES_REV}/kern/{name}',

@@ -6,6 +6,7 @@ from urllib.request import urlopen
 from hashlib import sha1
 from collections import Counter
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 
 sources=[('josquin-research-project/jrp-scores',REV,n,h) for n,h in CASES]
@@ -14,7 +15,7 @@ sources.append(('humdrum-tools/bach-wtc-fugues','5095752e0503c63663f28f4b8d21a5b
 sources.extend([('josquin-research-project/jrp-scores',REV,'Jos/Jos0902e-Missa_Mon_seul_plaisir-Agnus.krn','b114a2557181b68ffdce490177f32fb30381be9c'),
                 ('josquin-research-project/jrp-scores',REV,'Jos/Jos0403e-Missa_Pange_lingua-Agnus.krn','055a6ee029cef613f14effa72a9bc333e007eb6b')])
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'scope':'C12 modal walkthrough'})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c12') as tmp:
     for repo,rev,name,expected in sources:
         try:
             with urlopen('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+name,timeout=30) as response:

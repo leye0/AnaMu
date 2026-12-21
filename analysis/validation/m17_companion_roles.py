@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json
 import sys
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_entries import analyse_score_entries
 from anamu_analysis.grouped_entry_relations import attack_positions
 from anamu_analysis.midi_io import read_midi
@@ -49,7 +50,7 @@ else:
         '846':('wtc1f01','3070752d4acc73f654f21e44ce11b4c9831e07b9','spine:3',14,('spine:2@0',)),
         '847':('wtc1f02','4d273662cf70443b94392e69cc95c5d731e1e507','spine:2',20,('spine:3@0',)),
         '851':('wtc1f06','573e2113a30397d17acc760ec4b8b8ed22705d6e','spine:3',12,())}[case]
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('m17-companion-roles') as tmp:
         path=Path(tmp)/(name+'.krn')
         url='https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/'+name+'.krn'
         with urlopen(url,timeout=30) as stream:raw=stream.read()
