@@ -44,8 +44,17 @@ concepts ``harmony.predominant_path`` / ``harmony.dominant_continuation``),
 ou queue de cadence aux articulations (``cadence_schema_arrivee``,
 ``harmony.cadential_arrival_shape`` / ``form.cadential_trajectory``), la
 forme finale restant soumise comme avant à l'évaluateur de cadence du
-domaine. L'alternance intérieure résiduelle est ``generic_unproven`` même
-vocabulaire chargé ; ``chord_label_fill`` ∈ {``vocabulary_prouve``,
+domaine. Depuis r49 (registre étendu ``/2`` consommé par défaut), le
+corps entier des sections est composé en cycles fonctionnels répétés
+tonique→prédominant→dominante (ancres toniques génériques nommées,
+paires prédominant→dominante enchaînées par le schéma prouvé, queue de
+cadence aux articulations) : chaque emplacement du corps porte sa
+combinatoire gouvernante nommée ou son motif ``generic_unproven`` publié,
+et ``instanciation_hv.corps_par_position`` cite par position les unités
+instanciées (étiquette gouvernée, collection verticale de la sonorité,
+position groupée/hiérarchie métrique du créneau, récurrence de période
+harmonique — unités étendues r49 comprises, citations vérifiables au
+registre). ``chord_label_fill`` ∈ {``vocabulary_prouve``,
 ``mixte_<n>_generic_unproven``, ``generic_unproven``}. Chaque section cite
 ses unités choisies (``concept_id`` + ``evidence_ref`` vérifiables au
 garde-fou ``r47_plan_guard``). Le cycle générique historique
@@ -109,6 +118,7 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     "meter_denominator": {"type": "enum", "values": (2, 3, 4, 6, 8, 12), "default": 4},
     "tempo_bpm": {"type": "number", "min": 20, "max": 240, "default": None},
     "figuration_by_section": {"type": "figuration", "default": None},
+    "meter_by_section": {"type": "meter_by_section", "default": None},
 }
 
 FIGURATION_PARAMETER = "figuration_by_section"
@@ -116,8 +126,8 @@ FIGURATION_PARAMETER_ALIAS = "figuration"
 #: Patrons de figuration/texture (jamais de notes) : mélodique (une ligne)
 #: et piano (plusieurs lignes du même instrument). ``none`` = squelette
 #: homorythmique historique, conservé par défaut quand le paramètre absent.
-FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage")
-FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation")
+FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence")
+FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
 FIGURATION_PATTERN_ALIASES = {
     "squelette": "none", "homorythmique": "none", "homorythmic": "none",
     "arpeggio": "arpege", "arpège": "arpege", "arpegio": "arpege",
@@ -125,6 +135,8 @@ FIGURATION_PATTERN_ALIASES = {
     "neighbor": "passage", "broderie": "passage",
     "plaque": "plaque", "plaqué": "plaque", "blocked": "plaque", "chord": "plaque",
     "pulsation": "pulsation", "pulse": "pulsation",
+    "silence": "silence", "rest": "silence", "soupir": "silence",
+    "tacet": "silence", "repos": "silence",
 }
 FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
 
@@ -185,6 +197,44 @@ def _figuration_parameter_problem(value: Any) -> Optional[str]:
     return None
 
 
+def _meter_by_section_problem(value: Any) -> Optional[str]:
+    """Contrôle structurel {section: {numerator, denominator}} (aucune note)."""
+    if not isinstance(value, Mapping) or not value:
+        return ("meter_by_section : objet non vide {section_id|section_key: "
+                "{numerator, denominator}} attendu")
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"meter_by_section : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or set(entry) != {"numerator", "denominator"}:
+            return (f"meter_by_section.{section_key} : objet "
+                    "{numerator, denominator} exactement attendu (aucune note)")
+        num, den = entry.get("numerator"), entry.get("denominator")
+        if not isinstance(num, int) or isinstance(num, bool) or not 2 <= num <= 12:
+            return f"meter_by_section.{section_key}.numerator : entier dans [2, 12] attendu"
+        if den not in (2, 3, 4, 6, 8, 12):
+            return (f"meter_by_section.{section_key}.denominator : valeur dans "
+                    "[2, 3, 4, 6, 8, 12] attendue")
+    return None
+
+
+def _section_meter(section_id: str, section_key: str, accepted: Mapping[str, Any],
+                   default_numerator: int, default_denominator: int) -> dict[str, Any]:
+    """Métrique effective d'une section : override déclaré ou défaut global."""
+    raw = accepted.get("meter_by_section") or {}
+    entry = None
+    if isinstance(raw, Mapping):
+        if section_id in raw:
+            entry = raw[section_id]
+        elif section_key in raw:
+            entry = raw[section_key]
+    if isinstance(entry, Mapping):
+        return {"numerator": int(entry["numerator"]),
+                "denominator": int(entry["denominator"]), "source": "llm_parameter"}
+    return {"numerator": int(default_numerator), "denominator": int(default_denominator),
+            "source": "llm_parameter" if "meter_numerator" in accepted
+            or "meter_denominator" in accepted else "plan_default"}
+
+
 def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     """Valide les paramètres de plan contre la liste blanche.
 
@@ -224,6 +274,12 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
         kind = spec["type"]
         if kind == "figuration":
             problem = _figuration_parameter_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "meter_by_section":
+            problem = _meter_by_section_problem(value)
             if problem:
                 reject(problem)
             else:
@@ -748,6 +804,101 @@ def _hv_entry_generic(level: str, *, detail: str,
                              detail=detail)
 
 
+# --- Corps entier par position (r49 planificateur-corps-entier) ------------ #
+# Dimensions réellement déterminées par les paramètres déclarés du plan à
+# chaque créneau harmonique : l'étiquette choisie détermine la collection
+# verticale de la sonorité (sonorite_classes_hauteurs + unité étendue r49
+# collections) ; le début de créneau dans la section détermine sa position
+# groupée et son niveau de hiérarchie métrique (grille + unité étendue
+# métrique r49) ; le rythme harmonique déclaré détermine la récurrence de
+# période d'un créneau à l'autre (unité étendue r49 rythmes, positions ≥ 1).
+_BODY_SONORITY_UNITS = (
+    ("sonorite_classes_hauteurs", "harmony.sonority"),
+    ("r49_collections_hauteurs_regions", "pitch.collection_class"),
+)
+_BODY_METRIC_UNITS = (
+    ("grille_notation_metrique", "notation.grouped_attack_positions"),
+    ("r49_metrique_hierarchie_groupement", "rhythm.metric_hierarchy"),
+)
+_BODY_PERIOD_UNITS = (
+    ("r49_rythme_periodes_subdivisions", "rhythm.measure_period_recurrence"),
+)
+
+
+def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
+                          label_origins: Sequence[Mapping[str, Any]],
+                          generic_slots: Sequence[int],
+                          generic_motifs: Mapping[int, str],
+                          bars_per_chord: int,
+                          meter_numerator: int,
+                          meter_denominator: int) -> list[dict[str, Any]]:
+    """Citations par position du corps d'une section (r49).
+
+    Chaque créneau cite les unités prouvées réellement instanciées par le
+    choix d'étiquette et les paramètres déclarés (dimension nommée +
+    combinatoire), avec citation concept+preuve vérifiable au registre
+    étendu ; un créneau générique cite ses dimensions verticales/métriques
+    déterminées mais porte ``statut_etiquette=generic_unproven`` et son
+    motif publié — jamais d'étiquette promue sans combinatoire gouvernante.
+    Sans vocabulaire chargé, aucune citation n'est inventée.
+    """
+    def dimension_citations(pairs: Sequence[tuple[str, str]], dimension: str,
+                            combinatoire: str) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        if vocabulary is None:
+            return out
+        for unit_id, concept_id in pairs:
+            for cit in _hv_citations_for(vocabulary, unit_id, [concept_id]):
+                out.append({**cit, "dimension": dimension,
+                            "combinatoire": combinatoire})
+        return out
+
+    sonority = dimension_citations(_BODY_SONORITY_UNITS, "sonorite_verticale",
+                                   "collection_verticale")
+    metric = dimension_citations(_BODY_METRIC_UNITS, "groupement_metrique",
+                                 "position_groupee_hierarchie")
+    period = dimension_citations(_BODY_PERIOD_UNITS, "periode_harmonique",
+                                 "recurrence_periode")
+    generic = {int(g) for g in generic_slots or ()}
+    out: list[dict[str, Any]] = []
+    for pos, label in enumerate(chord_labels or ()):
+        origin = (label_origins[pos] if pos < len(label_origins or ())
+                  and isinstance(label_origins[pos], Mapping) else {})
+        is_vocab = origin.get("origin") == "vocabulary"
+        unites: list[dict[str, Any]] = []
+        if is_vocab and origin.get("unit_id") and origin.get("concept_id") \
+                and isinstance(origin.get("evidence_ref"), Mapping):
+            unites.append({"unit_id": str(origin["unit_id"]),
+                           "concept_id": str(origin["concept_id"]),
+                           "evidence_ref": dict(origin["evidence_ref"]),
+                           "dimension": "etiquette_harmonique",
+                           "combinatoire": str(origin.get("combinatoire_gouvernante")
+                                                or "combinatoire_vocabulary")})
+        unites.extend(dict(c) for c in sonority)
+        unites.extend(dict(c) for c in metric)
+        if pos >= 1:
+            unites.extend(dict(c) for c in period)
+        out.append({
+            "position": pos,
+            "chord_label": str(label),
+            "statut_etiquette": "prouve" if is_vocab else "generic_unproven",
+            "combinatoire_gouvernante": (str(origin.get("combinatoire_gouvernante"))
+                                         if is_vocab and origin.get("combinatoire_gouvernante")
+                                         else None),
+            "unites_instanciees": unites,
+            "motif_generique": (str(generic_motifs.get(pos) or
+                                    "emplacement sans combinatoire gouvernante prouvee : "
+                                    "etiquette libellee generic_unproven, jamais presentee prouvee")
+                                if pos in generic or not is_vocab else None),
+            "bar_in_section": pos * int(bars_per_chord),
+            "metric_position": {"numerator": int(meter_numerator),
+                                "denominator": int(meter_denominator),
+                                "bar_in_section": pos * int(bars_per_chord),
+                                "harmonic_rhythm_bars_per_chord": int(bars_per_chord)},
+        })
+    return out
+
+
 def build_instanciation_hv(*, vocabulary: Any,
                             vocabulary_unit_details: Sequence[Mapping[str, Any]],
                             label_origins: Sequence[Mapping[str, Any]],
@@ -759,7 +910,8 @@ def build_instanciation_hv(*, vocabulary: Any,
                             chain_labels: Sequence[str],
                             contamination_origin: Optional[str] = None,
                             figuration_block: Optional[Mapping[str, Any]] = None,
-                            motifs_for_section: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
+                            motifs_for_section: Sequence[Mapping[str, Any]] = (),
+                            corps_positions: Optional[Sequence[Mapping[str, Any]]] = None) -> dict[str, Any]:
     """Bloc additif ``instanciation_hv`` d'une section (r48 hv-niveaux).
 
     Distingue strictement :
@@ -836,9 +988,10 @@ def build_instanciation_hv(*, vocabulary: Any,
 
     levels["accord_fonction"] = _level_from_pilots(
         "accord_fonction", combinatory="enchainement", orientation="horizontal",
-        detail=("adjacence predominant->dominant et continuation dominante gouvernees "
-                "(label_origins d'origine vocabulary, schema_predominant_dominante) ; "
-                "l'alternance interieure residuelle est generic_unproven"
+        detail=("corps entier en cycles repetes predominant->dominant gouvernes "
+                "(label_origins d'origine vocabulary, schema_predominant_dominante, "
+                "combinatoire_gouvernante par emplacement) ; "
+                "l'ancre initiale et la parite isolee sont generic_unproven motives"
                 if pilot_by_level.get("accord_fonction") else
                 "aucun emplacement gouverne par schema_predominant_dominante"))
     levels["phrase_cadence"] = _level_from_pilots(
@@ -1073,9 +1226,19 @@ def build_instanciation_hv(*, vocabulary: Any,
         {"niveau": lvl, "statut": levels[lvl]["statut"]}
         for lvl in HV_LEVELS if levels[lvl]["statut"] != "prouve"
     ]
+    corps = [dict(c) for c in (corps_positions or ()) if isinstance(c, Mapping)]
     return {
         "schema_version": "anamu.instanciation-hv/1",
         "niveaux": {lvl: levels[lvl] for lvl in HV_LEVELS},
+        "corps_par_position": corps,
+        "compteur_corps_prouve": sum(
+            1 for c in corps if c.get("statut_etiquette") == "prouve"),
+        "compteur_corps_generique": sum(
+            1 for c in corps if c.get("statut_etiquette") != "prouve"),
+        "unites_citees_par_position": sorted({
+            str(u.get("unit_id") or "")
+            for c in corps for u in (c.get("unites_instanciees") or [])
+            if isinstance(u, Mapping) and u.get("unit_id")}),
         "unites_de_contexte": [dict(u) for u in vocabulary_unit_details or []],
         "points_de_contact": [dict(c) for c in contacts],
         "zones_generiques": generic_zones,
@@ -1096,6 +1259,8 @@ def build_instanciation_hv(*, vocabulary: Any,
         **({"modulation": modulation_detail} if modulation_detail else {}),
         "jeu_ferme_combinatoires": list(HV_COMBINATORIES_CLOSED),
         "detail": ("chaque niveau non prouve est nomme generic_unproven/declare_only/refuse_nom ; "
+                   "corps_par_position (r49) cite les unites instanciees par emplacement avec motif "
+                   "publie pour tout emplacement generique ; "
                    "les unites de contexte ne sont jamais comptees instanciees"),
     }
 
@@ -1105,11 +1270,17 @@ def _hv_piece_summary(sections: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     zones_par_statut: dict[str, int] = {s: 0 for s in HV_STATUSES}
     zones_generiques_total = 0
     zones_non_prouvees_total = 0
+    corps_prouve_total = 0
+    corps_generique_total = 0
+    corps_unites: set[str] = set()
     for section in sections:
         hv = section.get("instanciation_hv") or {}
         niveaux = hv.get("niveaux") or {}
         zones_generiques_total += int(hv.get("compteur_zones_generiques") or 0)
         zones_non_prouvees_total += int(hv.get("compteur_zones_non_prouvees") or 0)
+        corps_prouve_total += int(hv.get("compteur_corps_prouve") or 0)
+        corps_generique_total += int(hv.get("compteur_corps_generique") or 0)
+        corps_unites.update(str(u) for u in (hv.get("unites_citees_par_position") or []) if u)
         for lvl in HV_LEVELS:
             entry = niveaux.get(lvl) or {}
             statut = str(entry.get("statut") or "generic_unproven")
@@ -1127,6 +1298,9 @@ def _hv_piece_summary(sections: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "zones_non_prouvees_total": zones_non_prouvees_total,
         "compteur_zones_generiques": zones_generiques_total,
         "compteur_zones_non_prouvees": zones_non_prouvees_total,
+        "corps_prouve_total": corps_prouve_total,
+        "corps_generique_total": corps_generique_total,
+        "unites_citees_par_position": sorted(corps_unites),
         "detail": ("resume piece : unites pilotantes par niveau (seules citees avec "
                    "concept+preuve), zones generiques/declarees/refusees nommees par niveau"),
     }
@@ -1176,15 +1350,18 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
     """Choisit les étiquettes d'une section depuis des unités prouvées r47.
 
     Retourne (étiquettes, citations des unités consommatrices, concepts
-    couverts, indices génériques). Seuls sont gouvernés par une
-    combinatoire prouvée (r48, provenance honnête) : l'adjacence
-    prédominant→dominant, la continuation dominante pré-terminale
-    (``schema_predominant_dominante``) et la queue de cadence aux
-    articulations (``cadence_schema_arrivee``). L'alternance intérieure
-    résiduelle, les queues sans citation de cadence et les têtes sans
-    schéma citable sont retournées dans les indices génériques pour
-    libellage ``generic_unproven`` par l'appelant — jamais de choix
-    silencieux ni de repli repeint en prouvé.
+    couverts, indices génériques). Chaque emplacement n'est gouverné que si
+    une combinatoire prouvée détermine son choix (r49 corps entier) :
+    cycles répétés prédominant→dominante sur tout le corps
+    (``schema_predominant_dominante`` : adjacence prédominant→dominant et
+    continuation dominante, y compris franchissant la frontière
+    tête→queue quand la queue ouvre par la dominante) et queue de cadence
+    aux articulations (``cadence_schema_arrivee``). L'ancre tonique
+    initiale (position 0), le prédominant de parité isolé et toute tête
+    sans schéma citable restent des indices génériques libellés
+    ``generic_unproven`` par l'appelant — jamais de choix silencieux ni
+    de repli repeint en prouvé : la baisse des zones génériques ne vient
+    que de la répétition gouvernée du schéma, jamais d'un relabeling.
     """
     schema_citations = _vocabulary_citations(vocabulary, _VOCAB_SCHEMA_UNIT, _VOCAB_SCHEMA_CONCEPTS)
     cadence_citations = _vocabulary_citations(vocabulary, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
@@ -1216,30 +1393,26 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
         body = [head[i % len(head)] for i in range(head_room)]
         generic.extend(range(head_room))
     else:
-        # Corps alternant (choix mécanique résiduel) ; seuls l'adjacence
-        # prédominant→dominant et la continuation dominante (position
-        # immédiatement avant la queue, quand elle est prédominante) sont
-        # gouvernés. Tout le reste de la tête est générique (r48).
+        # Corps entier (r49) : cycles fonctionnels répétés
+        # tonique→prédominant→dominante. Seules les paires
+        # prédominant→dominante du cycle sont gouvernées par le schéma
+        # prouvé (y compris franchissant tête→queue quand la queue ouvre
+        # par la dominante) ; les ancres toniques de cycle restent
+        # génériques nommées (aucune résolution intérieure n'est libellée
+        # cadence hors queue dans ce planificateur).
         body: list[str] = []
-        for i in range(head_room):
-            slot_from_tail = head_room - i
-            if slot_from_tail == 1 and head_room >= 2:
-                body.append(roles["dominant"])          # continuation dominante
-            elif i % 2 == 0:
-                body.append(roles["tonic"])
-            else:
-                body.append(roles["predominant"])       # alternance résiduelle
-        for i in range(head_room):
-            slot_from_tail = head_room - i
-            if slot_from_tail == 1 and head_room >= 2:
-                governed.add(i)  # continuation dominante pré-terminale
-            if body[i] == roles["predominant"] and i + 1 < head_room and body[i + 1] == roles["dominant"]:
-                governed.add(i); governed.add(i + 1)  # adjacence prédominant→dominant
-            # Adjacence prédominant→dominant franchissant la frontière
-            # tête→queue (prédominant en fin de tête, queue dominée par la
-            # dominante de cadence) : gouvernée par le schéma prédominant.
-            if i == head_room - 1 and body[i] == roles["predominant"] and tail and tail[0] == roles["dominant"]:
-                governed.add(i)
+        for pos in range(head_room):
+            phase = pos % 3
+            body.append(roles["tonic"] if phase == 0
+                        else roles["predominant"] if phase == 1
+                        else roles["dominant"])
+        for pos in range(head_room):
+            if pos % 3 != 1:
+                continue
+            if pos + 1 < head_room and body[pos + 1] == roles["dominant"]:
+                governed.add(pos); governed.add(pos + 1)
+            elif pos + 1 == head_room and tail and tail[0] == roles["dominant"]:
+                governed.add(pos)  # adjacence prédominant→dominante de queue
         generic.extend(i for i in range(head_room) if i not in governed)
     # Queue gouvernée seulement si le schéma de cadence est citable ;
     # queue de clôture finale dont le prédominant d'ouverture est aussi
@@ -1293,12 +1466,13 @@ def _vocab_fill_detail(generic_slots: Sequence[int], chord_count: int,
                  "alternance residuale integralement libelle generic_unproven"))
     if fill == "vocabulary_prouve":
         return ("tous les emplacements gouvernes par une combinatoire prouvee "
-                "(adjacence predominant->dominant, continuation dominante ou queue "
+                "(cycles repetes predominant->dominant sur le corps entier ou queue "
                 "de cadence aux articulations) ; relus par les evaluateurs communs")
-    return (f"remplissage {fill} (r48) : seuls l'adjacence predominant->dominant, la "
-            "continuation dominante pre-terminale et la queue de cadence aux "
-            "articulations sont libelles vocabulary ; l'alternance interieure "
-            "residuelle est generic_unproven")
+    return (f"remplissage {fill} (r49) : cycles repetes predominant->dominant "
+            "gouvernes sur le corps entier et queue de cadence aux articulations "
+            "libelles vocabulary ; tout emplacement residuel (ancre initiale, "
+            "parite isolee, repli explicite) est generic_unproven avec motif "
+            "publie dans corps_par_position")
 
 
 def _load_default_vocabulary_cached(load_vocabulary: Any) -> Any:
@@ -1785,6 +1959,9 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         }
         _figuration_block = _figuration_block_for_section(
             f"S{index + 1}", section_key, accepted, list(intent.instrumentation))
+        _sec_meter = _section_meter(
+            f"S{index + 1}", section_key, accepted,
+            int(params["meter_numerator"]), int(params["meter_denominator"]))
         for _ferr in _figuration_block.get("errors") or []:
             conflicts.append({"kind": _ferr.get("kind") or "figuration_pattern_refused",
                               "detail": _ferr.get("detail"),
@@ -1793,6 +1970,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             labels, reused = list(first_by_key[section_key][0]), first_by_key[section_key][1]
             prior = sections[next(i for i, s in enumerate(sections) if s.get("key") == section_key)]
             section_record: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                                              "meter": _sec_meter,
                                               "bars": bars, "reuse_of_section_key": section_key,
                                               "chord_labels": labels, "realization": reused,
                                               "label_origins": list(prior.get("label_origins") or []),
@@ -1803,10 +1981,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                "chord_label_fill": _chord_label_fill(
                                                    list(prior.get("generic_unproven_slots") or []),
                                                    len(labels)),
-                                               "fill_detail": _vocab_fill_detail(
-                                                   list(prior.get("generic_unproven_slots") or []),
-                                                   len(labels), vocab_obj is not None),
-                                              "figuration": _figuration_block,
+                                                "fill_detail": _vocab_fill_detail(
+                                                    list(prior.get("generic_unproven_slots") or []),
+                                                    len(labels), vocab_obj is not None),
+                                               "corps_par_position": list(prior.get("corps_par_position") or []),
+                                               "figuration": _figuration_block,
                                               "instanciation_hv": build_instanciation_hv(
                                                   vocabulary=vocab_obj,
                                                   vocabulary_unit_details=_vocab_block["vocabulary_units"],
@@ -1817,7 +1996,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                   role=role, is_reuse=True,
                                                   is_modulation_section=False,
                                                   chain_labels=(),
-                                                  figuration_block=_figuration_block)}
+                                                  figuration_block=_figuration_block,
+                                                  corps_positions=list(prior.get("corps_par_position") or []))}
             sections.append(section_record); flat_labels.extend(labels)
             reprise_sources = [_intent_source("form")]
             reprise_extra: dict[str, Any] = {}
@@ -1828,12 +2008,33 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     reprise_extra["vocabulary_citations"] = section_citations
             add_decision("reprise_section", f"section {section_key} : trajectoire reprise de sa première occurrence (forme {intent.form})",
                          reprise_sources, "declared", section_id=f"S{index + 1}", **reprise_extra)
+            _reuse_generic = list(prior.get("generic_unproven_slots") or [])
+            _reuse_motifs = {
+                str(_e.get("position")): str(_e.get("motif_generique") or "")
+                for _e in (prior.get("corps_par_position") or [])
+                if isinstance(_e, Mapping)
+                and int(_e.get("position")) in _reuse_generic}
+            _prior_citations = list(prior.get("vocabulary_citations") or [])
+            _prior_units = list(prior.get("vocabulary_units") or [])
+            add_decision(
+                "section_vocabulaire" if _prior_citations else "section_generic_unproven",
+                f"section {section_key} (S{index + 1}, reprise) : emplacements "
+                f"generic_unproven {sorted(_reuse_generic)} repris de la première "
+                "occurrence, motifs publiés par emplacement (corps_par_position)",
+                [_intent_source("tonality")]
+                + [_vocabulary_source(_c) for _c in _prior_citations],
+                "declared", section_id=f"S{index + 1}",
+                vocabulary_units=_prior_units,
+                vocabulary_citations=_prior_citations,
+                generic_unproven_slots=sorted(_reuse_generic),
+                generic_unproven_motifs=_reuse_motifs)
             continue
         if chord_count < 2:
             conflicts.append({"kind": "insufficient_section_bars",
                               "detail": f"section {section_key} : {bars} mesure(s) pour bars_per_chord={bars_per_chord}, cadence illisible",
                               "sources": [_intent_source("form"), param_source("bars_per_chord")]})
             chord_count = 2
+        generic_motifs: dict[int, str] = {}
         if vocab_obj is not None:
             labels, vocab_citations, _covered, generic_from_fill = _fill_labels_from_vocabulary(
                 roles, chord_count, closing, final_cadence, vocab_obj)
@@ -1862,7 +2063,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     cit = next((c for c in schema_cits if c["concept_id"] == wanted), schema_cits[0])
                     label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
                                           "concept_id": cit["concept_id"],
-                                          "evidence_ref": cit["evidence_ref"]})
+                                          "evidence_ref": cit["evidence_ref"],
+                                          "combinatoire_gouvernante": (
+                                              "continuation_dominante"
+                                              if cit["concept_id"] == "harmony.dominant_continuation"
+                                              else "adjacence_predominant_dominant")})
                 elif governed_queue:
                     # Queue d'articulation gouvernée par le schéma de cadence.
                     if not cadence_cits:
@@ -1872,7 +2077,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     cit = cadence_cits[0]
                     label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
                                           "concept_id": cit["concept_id"],
-                                          "evidence_ref": cit["evidence_ref"]})
+                                          "evidence_ref": cit["evidence_ref"],
+                                          "combinatoire_gouvernante": "queue_de_cadence"})
                 elif pos >= head_len and schema_cits and closing == "final" and final_cadence != "plagal":
                     # Queue finale sans citation de cadence mais dont
                     # l'ouverture est l'adjacence prédominant→dominant.
@@ -1883,7 +2089,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                         cit = next((c for c in schema_cits if c["concept_id"] == wanted), schema_cits[0])
                         label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
                                               "concept_id": cit["concept_id"],
-                                              "evidence_ref": cit["evidence_ref"]})
+                                              "evidence_ref": cit["evidence_ref"],
+                                              "combinatoire_gouvernante": (
+                                                  "continuation_dominante"
+                                                  if cit["concept_id"] == "harmony.dominant_continuation"
+                                                  else "adjacence_predominant_dominant")})
                     else:
                         label_origins.append({"origin": "generic_unproven"})
                         generic_set.add(pos)
@@ -1892,20 +2102,84 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     generic_set.add(pos)
             generic_slots = sorted(generic_set)
             vocabulary_units = sorted({c["unit_id"] for c in vocab_citations})
+            for _pos in generic_slots:
+                if _pos == 0:
+                    generic_motifs[_pos] = (
+                        "ancre tonique d'ouverture du cycle fonctionnel : aucun schema "
+                        "prouve ne gouverne l'etiquette initiale hors adjacence "
+                        "predominant->dominant et queues de cadence ; defaut declare, "
+                        "jamais presente prouve")
+                elif labels[_pos] == roles.get("tonic"):
+                    generic_motifs[_pos] = (
+                        "ancre tonique de cycle fonctionnel : la resolution "
+                        "dominante->tonique interieure n'est libellee ni schema "
+                        "predominant ni cadence de queue ; etiquette generique nommee, "
+                        "jamais presentee prouvee")
+                elif not schema_cits:
+                    generic_motifs[_pos] = (
+                        "tete sans schema predominant->dominant citable au vocabulaire "
+                        "charge : cycle residuel libelle generic_unproven, jamais prouve")
+                else:
+                    generic_motifs[_pos] = (
+                        "emplacement de parite isole en fin de corps : aucune "
+                        "dominante gouvernee ne le suit dans cette section ; "
+                        "libelle generic_unproven, jamais presente prouve")
         else:
             labels = _fill_labels(roles, chord_count, closing, final_cadence)
             vocab_citations = []
             generic_slots = list(range(len(labels)))
             label_origins = [{"origin": "generic_unproven"} for _ in labels]
             vocabulary_units = []
+            _fb_reason = _generic_fallback_reason or "vocabulaire indisponible"
+            generic_motifs = {
+                _pos: (f"repli generique explicite nomme ({_fb_reason}) : cycle "
+                       "_fill_labels integralement libelle generic_unproven, "
+                       "aucun choix presente comme prouve")
+                for _pos in generic_slots}
         if index == modulation_section_index and chain_labels:
             keep = max(1, chord_count - len(chain_labels) - 1)
             tail = labels[-(1 if closing != "final" else 2):]
             labels = (labels[:keep] + chain_labels + tail)[:chord_count]
             while len(labels) < chord_count:
                 labels.insert(-len(tail) if tail else None, roles["tonic"])
+            # Les étiquettes insérées viennent de l'opérateur de chaîne, pas
+            # du schéma prédominant : origines/motifs du corps alignés dessus
+            # (la gouvernance de modulation reste citée au niveau section).
+            # Le prédominant juste avant l'insertion, quand sa dominante
+            # gouvernée (partenaire de paire) est remplacée par la chaîne,
+            # perd son adjacence gouvernée : dégradé générique motivé.
+            if 0 < keep <= len(label_origins):
+                _prev = label_origins[keep - 1]
+                if _prev.get("origin") == "vocabulary" \
+                        and _prev.get("concept_id") == "harmony.predominant_path":
+                    label_origins[keep - 1] = {"origin": "generic_unproven"}
+                    if keep - 1 not in generic_slots:
+                        generic_slots.append(keep - 1)
+                    generic_motifs[keep - 1] = (
+                        "predominant precedant la chaine de modulation : la "
+                        "dominante gouvernee qui le suivait est remplacee par "
+                        "l'etiquette inseree ; adjacence perdue, libelle "
+                        "generic_unproven motive")
+            for _pos in range(keep, min(chord_count, keep + len(chain_labels))):
+                if _pos < len(label_origins):
+                    label_origins[_pos] = {"origin": "generic_unproven"}
+                if _pos not in generic_slots:
+                    generic_slots.append(_pos)
+                generic_motifs[_pos] = (
+                    "etiquette inseree par la chaine de dominantes appliquees "
+                    "(compose_dominant_chain, modulation) : gouvernee au niveau "
+                    "section par region_tonale_installation_pivot, non libellee "
+                    "schema_predominant_dominante au corps")
+            generic_slots = sorted(set(generic_slots))
+        _corps = _corps_par_position(
+            vocab_obj, chord_labels=labels, label_origins=label_origins,
+            generic_slots=generic_slots, generic_motifs=generic_motifs,
+            bars_per_chord=bars_per_chord,
+            meter_numerator=int(_sec_meter["numerator"]),
+            meter_denominator=int(_sec_meter["denominator"]))
         evaluation = _evaluate_section(labels, harmony_key, stack, intent)
         section_block: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                                         "meter": _sec_meter,
                                          "bars": bars, "closing": closing, "chord_labels": labels,
                                          "evaluation": evaluation,
                                          "label_origins": label_origins,
@@ -1916,8 +2190,9 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                          "vocabulary_status": _vocab_block["vocabulary_status"],
                                           "chord_label_fill": _chord_label_fill(generic_slots, len(labels)),
                                           "fill_detail": _vocab_fill_detail(generic_slots, len(labels), vocab_obj is not None),
-                                         "figuration": _figuration_block,
-                                         "instanciation_hv": build_instanciation_hv(
+                                          "corps_par_position": _corps,
+                                          "figuration": _figuration_block,
+                                          "instanciation_hv": build_instanciation_hv(
                                              vocabulary=vocab_obj,
                                              vocabulary_unit_details=_vocab_block["vocabulary_units"],
                                              label_origins=label_origins,
@@ -1926,8 +2201,9 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                              closing=closing, final_cadence=final_cadence,
                                              role=role, is_reuse=False,
                                              is_modulation_section=(index == modulation_section_index and bool(chain_labels)),
-                                             chain_labels=tuple(chain_labels) if index == modulation_section_index else (),
-                                             figuration_block=_figuration_block)}
+                                              chain_labels=tuple(chain_labels) if index == modulation_section_index else (),
+                                              figuration_block=_figuration_block,
+                                              corps_positions=_corps)}
         sections.append(section_block)
         if vocab_citations:
             section_sources = [_intent_source("tonality")] + [_vocabulary_source(c) for c in vocab_citations]
@@ -1935,18 +2211,22 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                          f"section {section_key} ({section_block['section_id']}) : unités prouvées "
                          f"{vocabulary_units} ({len(vocab_citations)} citations concept+preuve)"
                          + (f" ; {len(generic_slots)} emplacement(s) generic_unproven explicite(s)" if generic_slots else ""),
-                         section_sources, "declared", section_id=section_block["section_id"],
-                         vocabulary_units=vocabulary_units, vocabulary_citations=vocab_citations,
-                         generic_unproven_slots=sorted(generic_slots))
+                          section_sources, "declared", section_id=section_block["section_id"],
+                          vocabulary_units=vocabulary_units, vocabulary_citations=vocab_citations,
+                          generic_unproven_slots=sorted(generic_slots),
+                          generic_unproven_motifs={str(p): generic_motifs[p]
+                                                   for p in sorted(generic_motifs)})
         elif generic_slots:
             add_decision("section_generic_unproven",
                          f"section {section_key} ({section_block['section_id']}) : "
                          f"{len(generic_slots)} emplacement(s) issu(s) du cycle générique, "
                          f"libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
-                         [{"source_kind": "plan_default", "parameter": "generic_fallback", "value": "generic_unproven"},
-                          _intent_source("tonality")], "declared",
-                         section_id=section_block["section_id"],
-                         generic_unproven_slots=sorted(generic_slots))
+                          [{"source_kind": "plan_default", "parameter": "generic_fallback", "value": "generic_unproven"},
+                           _intent_source("tonality")], "declared",
+                          section_id=section_block["section_id"],
+                          generic_unproven_slots=sorted(generic_slots),
+                          generic_unproven_motifs={str(p): generic_motifs[p]
+                                                   for p in sorted(generic_motifs)})
         first_by_key[section_key] = (labels, evaluation["realization"])
         flat_labels.extend(labels)
         if labels and forbidden_labels:
@@ -2013,13 +2293,25 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                   "résolu en unités prouvées du vocabulaire versionné ; absent = "
                   "squelette homorythmique historique inchangé ; patron sans preuve "
                   "ou unité hypothèse refusé nommément au plan.")
-    limits.append("vocabulaire r47 consomme par section (analysis/knowledge/"
-                  "composition_vocabulary.json) : chaque section cite ses unites "
+    limits.append("meter_by_section (additif, liste blanche) : métrique declarée par "
+                  "section (override du defaut global meter_numerator/denominator, "
+                  "jamais de notes) ; le corps par position cite la metrique effective "
+                  "de sa section (unites grille + r49_metrique), la generation date les "
+                  "creaneaux avec la metrique de leur section et publie les changements "
+                  "de metrique aux frontieres de section. Patron de figuration "
+                  "'silence' : partie tacet sur toute la section (repos ecrit, aucun "
+                  "evenement emis pour cette partie/section), resolu par les unites "
+                  "prouvees grille_notation_metrique et r49_familles_motif_variations "
+                  "(motif.measured_block_returns) ; une partie silencieuse partout "
+                  "reste signalee par la critique (declared_part_without_event).")
+    limits.append("vocabulaire consomme par section (registre versionne par defaut, "
+                  "etendu /2 depuis r49) : chaque section cite ses unites "
                   "prouvees avec concept_id+evidence_ref ; provenances honnetes par "
-                  "emplacement (r48) : seuls adjacence predominant->dominant, "
-                  "continuation dominante et queue de cadence sont libelles "
-                  "vocabulary, l'alternance interieure residuelle et le repli "
-                  "_fill_labels sont generic_unproven nommes, jamais silencieux.")
+                  "emplacement : cycles repetes predominant->dominant sur le corps "
+                  "entier et queue de cadence sont libelles vocabulary avec "
+                  "combinatoire_gouvernante nommee, tout emplacement residuel "
+                  "(ancre initiale, parite isolee, repli _fill_labels explicite) est "
+                  "generic_unproven motive dans corps_par_position, jamais silencieux.")
 
     # --- motifs : abstractions des traits retenus, jamais des passages ------- #
     motifs: list[dict[str, Any]] = []
@@ -2133,8 +2425,17 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     tempo = params.get("tempo_bpm")
     duration_estimate: dict[str, Any] = {"status": "unknown_no_tempo"}
     if tempo is not None:
-        beats_per_bar = float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
-        seconds = total_bars * beats_per_bar * 60.0 / float(tempo)
+        if "meter_by_section" in accepted:
+            _total_quarters = sum(
+                float(_s.get("bars") or 0)
+                * float(((_s.get("meter") or {}).get("numerator") or params["meter_numerator"]))
+                * (4.0 / float(((_s.get("meter") or {}).get("denominator") or params["meter_denominator"])))
+                for _s in sections)
+            beats_per_bar = _total_quarters / float(total_bars) if total_bars else 0.0
+        else:
+            _total_quarters = float(total_bars) * float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
+            beats_per_bar = float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
+        seconds = _total_quarters * 60.0 / float(tempo)
         duration_estimate = {"status": "estimated_from_declared_parameters", "tempo_bpm": float(tempo),
                              "estimated_seconds": round(seconds, 3)}
         target = intent.duration.get("target_seconds")
@@ -2146,15 +2447,28 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                   "sources": [_intent_source("duration"), param_source("tempo_bpm")]})
     rhythm = {"meter": {"numerator": int(params["meter_numerator"]), "denominator": int(params["meter_denominator"]),
                         "source": "llm_parameter" if "meter_numerator" in accepted or "meter_denominator" in accepted else "plan_default"},
+              "meters_by_section": {
+                  str(_s.get("section_id")): {"numerator": int((_s.get("meter") or {}).get("numerator") or params["meter_numerator"]),
+                                              "denominator": int((_s.get("meter") or {}).get("denominator") or params["meter_denominator"]),
+                                              "source": (_s.get("meter") or {}).get("source", "plan_default")}
+                  for _s in sections},
               "harmonic_rhythm_bars_per_chord": bars_per_chord,
               "total_bars": total_bars,
               "tempo_bpm": tempo,
               "duration_estimate": duration_estimate}
+    _meters_summary = ""
+    if "meter_by_section" in accepted:
+        _meters_summary = (" ; métriques par section déclarées : " + ", ".join(
+            f"{_sid}={_m['numerator']}/{_m['denominator']}"
+            for _sid, _m in sorted(rhythm["meters_by_section"].items())))
     add_decision("rythme_metrique",
                  f"mesure déclarée {params['meter_numerator']}/{params['meter_denominator']}, "
-                 f"1 accord / {bars_per_chord} mesure(s)" + (f", tempo déclaré {tempo}" if tempo else ", tempo inconnu (durée non convertie)"),
+                 f"1 accord / {bars_per_chord} mesure(s)" + _meters_summary + (f", tempo déclaré {tempo}" if tempo else ", tempo inconnu (durée non convertie)"),
                  [param_source("meter_numerator"), param_source("meter_denominator"),
-                  param_source("bars_per_chord"), _intent_source("duration")], "declared")
+                  param_source("bars_per_chord"), _intent_source("duration")]
+                 + ([param_source("meter_by_section")] if "meter_by_section" in accepted else []),
+                 "declared",
+                 meters_by_section=rhythm["meters_by_section"] if "meter_by_section" in accepted else None)
 
     # --- texture et rôles instrumentaux déclarés ------------------------------ #
     instruments = list(intent.instrumentation)
@@ -2256,6 +2570,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             chain_labels=tuple(chain_labels) if (_sid == f"S{modulation_section_index + 1}" and chain_labels) else (),
             figuration_block=_section.get("figuration") or {},
             motifs_for_section=tuple(_motifs_by_section.get(_sid) or ()),
+            corps_positions=list(_section.get("corps_par_position") or []),
         )
     _hv_piece = _hv_piece_summary(sections)
     limits.append("instanciation hv par niveau (r48 hv-niveaux) : chaque section publie "

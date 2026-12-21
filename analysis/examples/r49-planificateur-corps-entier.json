@@ -1,0 +1,553 @@
+{
+  "task": "r49-planificateur-corps-entier",
+  "generated_by": "analysis/validation/r49_body_consumption_guard.py --campaign",
+  "benchmark_fige_source": "analysis/examples/r49-benchmark-avant-promotion.json",
+  "demands": {
+    "benchmark32": {
+      "label": "Benchmark r48 — sonate violon-piano, 32 créneaux",
+      "slots": 32,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.099,
+        "symbolic_seconds": 1.055,
+        "critique_seconds": 0.108,
+        "exports_seconds": 0.023
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 5.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "plan_status": "proposed",
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "avant": {
+        "generic": 23,
+        "slots": 32,
+        "generic_share": 0.7188,
+        "timings": {
+          "intent_seconds": 0.0,
+          "plan_seconds": 1.037,
+          "symbolic_seconds": 1.247,
+          "critique_seconds": 0.9,
+          "exports_seconds": 0.027
+        }
+      },
+      "apres": {
+        "generic": 11,
+        "slots": 32,
+        "generic_share": 0.3438,
+        "generic_positions_global": [
+          0,
+          3,
+          6,
+          9,
+          11,
+          14,
+          17,
+          20,
+          22,
+          25,
+          28
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "corps_prouve_total": 21,
+        "corps_generique_total": 11,
+        "sections": [
+          {
+            "section_id": "S1",
+            "key": "exposition",
+            "generic": 4,
+            "slots": 11,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "V"
+            ]
+          },
+          {
+            "section_id": "S2",
+            "key": "developpement",
+            "generic": 4,
+            "slots": 11,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "V7/II",
+              "ii"
+            ]
+          },
+          {
+            "section_id": "S3",
+            "key": "reexposition",
+            "generic": 3,
+            "slots": 10,
+            "positions_generiques": [
+              0,
+              3,
+              6
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I"
+            ]
+          }
+        ]
+      },
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "corps_errors": []
+    },
+    "trio36": {
+      "label": "Trio r46 — violon/violoncelle/piano, 36 créneaux",
+      "slots": 36,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.043,
+        "symbolic_seconds": 1.272,
+        "critique_seconds": 0.112,
+        "exports_seconds": 0.019
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 5.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "plan_status": "proposed",
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "avant": {
+        "generic": 25,
+        "slots": 36,
+        "generic_share": 0.6944,
+        "timings": {
+          "intent_seconds": 0.0,
+          "plan_seconds": 0.042,
+          "symbolic_seconds": 0.825,
+          "critique_seconds": 0.104,
+          "exports_seconds": 0.019
+        }
+      },
+      "apres": {
+        "generic": 12,
+        "slots": 36,
+        "generic_share": 0.3333,
+        "generic_positions_global": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          22,
+          24,
+          27,
+          30
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "corps_prouve_total": 24,
+        "corps_generique_total": 12,
+        "sections": [
+          {
+            "section_id": "S1",
+            "key": "A",
+            "generic": 4,
+            "slots": 12,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V"
+            ]
+          },
+          {
+            "section_id": "S2",
+            "key": "B",
+            "generic": 5,
+            "slots": 12,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9,
+              10
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "ii"
+            ]
+          },
+          {
+            "section_id": "S3",
+            "key": "A",
+            "generic": 3,
+            "slots": 12,
+            "positions_generiques": [
+              0,
+              3,
+              6
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "ii",
+              "V",
+              "I"
+            ]
+          }
+        ]
+      },
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "corps_errors": []
+    },
+    "sonate96": {
+      "label": "Sonate r48/r46 — violon-piano, 96 créneaux (palier prouvé)",
+      "slots": 96,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.106,
+        "symbolic_seconds": 7.259,
+        "critique_seconds": 0.21,
+        "exports_seconds": 0.079
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 16.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "plan_status": "proposed",
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "avant": {
+        "generic": 85,
+        "slots": 96,
+        "generic_share": 0.8854,
+        "timings": {
+          "intent_seconds": 0.0,
+          "plan_seconds": 0.095,
+          "symbolic_seconds": 8.209,
+          "critique_seconds": 0.19,
+          "exports_seconds": 0.079
+        }
+      },
+      "apres": {
+        "generic": 33,
+        "slots": 96,
+        "generic_share": 0.3438,
+        "generic_positions_global": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24,
+          27,
+          30,
+          32,
+          35,
+          38,
+          41,
+          44,
+          47,
+          50,
+          53,
+          56,
+          59,
+          62,
+          64,
+          67,
+          70,
+          73,
+          76,
+          79,
+          82,
+          85,
+          88,
+          91,
+          92
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "corps_prouve_total": 63,
+        "corps_generique_total": 33,
+        "sections": [
+          {
+            "section_id": "S1",
+            "key": "exposition",
+            "generic": 11,
+            "slots": 32,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              24,
+              27,
+              30
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "V"
+            ]
+          },
+          {
+            "section_id": "S2",
+            "key": "developpement",
+            "generic": 11,
+            "slots": 32,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              24,
+              27,
+              30
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "V7/II",
+              "ii"
+            ]
+          },
+          {
+            "section_id": "S3",
+            "key": "reexposition",
+            "generic": 11,
+            "slots": 32,
+            "positions_generiques": [
+              0,
+              3,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              24,
+              27,
+              28
+            ],
+            "labels": [
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "V",
+              "I",
+              "ii",
+              "ii",
+              "V",
+              "I"
+            ]
+          }
+        ]
+      },
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "corps_errors": []
+    }
+  },
+  "depasseurs_nommes": [],
+  "wall_seconds_total": 11.808,
+  "conclusion": "baisse des generiques uniquement par cycles gouvernes verifies (check_plan_r49 vert sur chaque demande), jamais par relabeling"
+}
