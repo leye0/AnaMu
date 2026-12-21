@@ -384,6 +384,52 @@ def _worker_compose_modal() -> dict:
             "steps": steps}
 
 
+def _slim_steps(report: dict) -> list[dict]:
+    out = []
+    for s in report.get("steps") or []:
+        row = {"step": s.get("step"), "status": s.get("status"),
+               "wall_seconds": s.get("wall_seconds")}
+        if isinstance(s.get("budget"), dict):
+            row["budget"] = s["budget"]
+        if isinstance(s.get("generation_metrics"), dict):
+            row["generation_metrics"] = s["generation_metrics"]
+        out.append(row)
+    return out
+
+
+def _worker_compose_assert(args: list[str]) -> dict:
+    from anamu.composition_product import compose
+    mode = args[0] if args else "bounded"
+    bars = int(args[1]) if len(args) > 1 else 6
+    intent_data = {
+        "schema_version": "1.0",
+        "style_frame": "binary, cadence finale authentique", "form": "binary",
+        "instrumentation": ["piano"], "duration": {"target_seconds": 60},
+        "tonality": {"tonic": "C", "mode": "major"},
+        "desired_motifs_traits": ["cadence_authentique"], "constraints": [],
+        "acceptance_criteria": ["cadence finale authentique relue sans écart"]}
+    out_dir = TMP / f"compose-assert-{mode}"
+    kwargs: dict = {}
+    if mode == "forced-symbolic":
+        kwargs["symbolic_budget_seconds"] = 0.001
+        kwargs["skip_reanalyse"] = True
+    elif mode == "forced-audio":
+        kwargs["audio_budget_seconds"] = 0.001
+        kwargs["skip_reanalyse"] = True
+    elif mode == "over32":
+        kwargs["skip_reanalyse"] = True
+    report = compose(intent_data=intent_data, no_llm=True, seed=42,
+                     out_dir=out_dir,
+                     plan_parameters={"bars_per_section": bars,
+                                      "bars_per_chord": 1}, **kwargs)
+    return {"mode": mode, "status": report.get("status"),
+            "error": report.get("error"),
+            "artifacts": sorted((report.get("artifacts") or {}).keys()),
+            "time_budgets": report.get("time_budgets"),
+            "steps": _slim_steps(report),
+            "out_dir": str(out_dir)}
+
+
 WORKERS = {
     "intent-plan": lambda a: _worker_intent_plan(),
     "modal-symbolic": lambda a: _worker_modal_symbolic(),
@@ -392,6 +438,7 @@ WORKERS = {
     "golden": lambda a: _worker_golden(a[0], int(a[1])),
     "reanalyse": lambda a: _worker_reanalyse(),
     "compose-modal": lambda a: _worker_compose_modal(),
+    "compose-assert": lambda a: _worker_compose_assert(a),
 }
 
 # ------------------------------------------------------------------------ parent
@@ -424,16 +471,107 @@ def run_step(name: str, worker_args: list[str], timeout: float,
                 "timeout_seconds": timeout, "result": None}
 
 
+def _assert_budgets() -> int:
+    TMP.mkdir(parents=True, exist_ok=True)
+    failures: list[str] = []
+    evidence: dict[str, Any] = {}
+
+    def step_by(result: dict, name: str) -> dict:
+        return next((s for s in result.get("steps") or []
+                     if s.get("step") == name), {})
+
+    bounded = run_step("compose-assert", ["bounded", "6"], timeout=180)
+    b = bounded.get("result") or {}
+    evidence["bounded"] = b
+    sym = step_by(b, "symbolic")
+    rea = step_by(b, "reanalyse")
+    aud = step_by(b, "audio")
+    if bounded["status"] != "ok" or b.get("status") != "proposed":
+        failures.append(f"bounded: statut={b.get('status')} step={bounded['status']}")
+    if sym.get("status") != "ok" or not (sym.get("budget") or {}).get("within_budget"):
+        failures.append(f"bounded symbolic hors budget/ok: {sym}")
+    if (sym.get("generation_metrics") or {}).get("harmonize_soprano_calls") != 0:
+        failures.append("bounded: compteur harmonize_soprano_calls != 0 en libre incrémental")
+    if rea.get("status") != "ok" or rea.get("wall_seconds") is None:
+        failures.append(f"bounded reanalyse: {rea.get('status')} wall={rea.get('wall_seconds')}")
+    if aud.get("status") != "ok" or aud.get("wall_seconds") is None:
+        failures.append(f"bounded audio: {aud.get('status')} wall={aud.get('wall_seconds')}")
+    if not (b.get("time_budgets") or {}).get("version"):
+        failures.append("bounded: time_budgets absent du rapport")
+    rp = Path(str(b.get("out_dir") or "")) / "run-report.json"
+    if not rp.is_file():
+        failures.append(f"bounded: run-report.json absent {rp}")
+    else:
+        rep = json.loads(rp.read_text(encoding="utf-8"))
+        evidence["bounded_run_report_steps"] = [
+            {"step": s.get("step"), "status": s.get("status"),
+             "wall_seconds": s.get("wall_seconds"),
+             "budget": s.get("budget")} for s in rep.get("steps") or []]
+        if "time_budgets" not in rep:
+            failures.append("bounded: time_budgets absent de run-report.json publié")
+
+    for mode in ("forced-symbolic", "forced-audio"):
+        st = run_step("compose-assert", [mode, "6"], timeout=180)
+        r = st.get("result") or {}
+        evidence[mode] = r
+        out = Path(str(r.get("out_dir") or ""))
+        arts = set(r.get("artifacts") or [])
+        if mode == "forced-symbolic":
+            s = step_by(r, "symbolic")
+            if r.get("status") != "failed" or s.get("status") != "budget_exceeded":
+                failures.append(f"{mode}: statut={r.get('status')} symbolic={s.get('status')}")
+            if "realisation" in arts or "mix" in arts:
+                failures.append(f"{mode}: artefact promu malgré dépassement {sorted(arts)}")
+            if (out / "realisation.json").is_file() or (out / "mix.wav").is_file():
+                failures.append(f"{mode}: realisation.json/mix.wav présent malgré dépassement")
+        else:
+            s = step_by(r, "audio")
+            if r.get("status") != "failed" or s.get("status") != "budget_exceeded":
+                failures.append(f"{mode}: statut={r.get('status')} audio={s.get('status')}")
+            if "mix" in arts or "fiche" in arts:
+                failures.append(f"{mode}: mix/fiche promus malgré dépassement {sorted(arts)}")
+
+    over = run_step("compose-assert", ["over32", "18"], timeout=180)
+    o = over.get("result") or {}
+    evidence["over32"] = o
+    s = step_by(o, "symbolic")
+    if o.get("status") != "failed" or s.get("status") != "refused_over_symbolic_limit":
+        failures.append(f"over32: statut={o.get('status')} symbolic={s.get('status')}")
+
+    synth = {"task": "r44-budgets-temps-etape-gardefous", "mode": "--assert-budgets",
+             "failures": failures, "evidence": evidence,
+             "limits": [
+                 "réanalyse ≤60 s/25 Mio (chantier 43), audio ≤20 s et LLM timeout "
+                 "30 s/120 s sont publiés hors budget symbolique ; aucun n'est "
+                 "agrégé au symbolique ni contourné (skip_reanalyse explicite "
+                 "seulement en forçages symbolique/audio ; le run borné complet "
+                 "réanalyse réellement).",
+                 "Forçage = paramètre explicite de compose (--symbolic-budget-seconds/"
+                 "--audio-budget-seconds), jamais une réduction silencieuse de "
+                 "limite de candidats ni de faisceau."]}
+    out_json = TMP / "r44-assert-budgets.json"
+    out_json.write_text(json.dumps(synth, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"assert_budgets": "FAIL" if failures else "PASS",
+                      "failures": failures,
+                      "synthese_tmp": str(out_json)}, ensure_ascii=False))
+    return 1 if failures else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--major-timeout", type=float, default=240.0)
     ap.add_argument("--worker", nargs="+")
+    ap.add_argument("--assert-budgets", action="store_true",
+                    help="Garde-fou budgets r44 : run borné complet + forçages "
+                         "symbolique/audio + refus >32 créneaux ; sortie !=0 si dépassé")
     args = ap.parse_args()
     if args.worker:
         name, rest = args.worker[0], args.worker[1:]
         _emit(WORKERS[name](rest))
         return 0
+    if args.assert_budgets:
+        return _assert_budgets()
 
     started = time.monotonic()
     TMP.mkdir(parents=True, exist_ok=True)
