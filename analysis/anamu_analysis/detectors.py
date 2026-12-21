@@ -79,7 +79,7 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
-from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation, attach_neighbor_to_ornamental
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, confront_tonal_region_hierarchy, attach_resolution_evidence
@@ -1928,7 +1928,7 @@ def score_notation_context(report, features=None):
                     "insufficient simultaneous written guides are not a certified rootless shell",
                     "idiom and hierarchy links are co-location witnesses, not proof of function or voicing",
                     "MIDI spelling not inferred"]))
-    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
+    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling","common_tone_diminished_neighbors")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
             dict(summarize_written_harmony(written_harmony),coordinate_system="score_ticks",
@@ -1998,6 +1998,9 @@ def score_notation_context(report, features=None):
         score["ticks_per_quarter"],"score_ticks",
         list(written_phrase_roles(score,reduction_frames,SCALES)), [0,score["end_tick"]]))
     phrase = next((f for f in result if f['kind']=='harmonic_phrase_hierarchy'),None)
+    written_ornamental_rows = attach_neighbor_to_ornamental(
+        list(ornamental_harmony_context(reduction_frames)),
+        written_harmony.get("common_tone_diminished_neighbors") or [])
     declared = next((f for f in result if f['kind']=='declared_harmonic_hierarchy'),None)
     if phrase and declared:
         confront_phrase_hierarchy(hierarchies,phrase['candidate_interpretations'][0])
@@ -2015,6 +2018,13 @@ def score_notation_context(report, features=None):
         result.append(finding("score_notation_context","notated_percussion_layout",
             ["notation.unpitched_part_layout"],dict(row,coordinate_system="score_ticks",
                 ticks_per_quarter=score["ticks_per_quarter"]),limits=["physical performer count","playing gesture","acoustic decay"]))
+    for row in written_ornamental_rows:
+        result.append(finding("score_notation_context","written_chromatic_elaboration_comparison",
+            ["harmony.chromatic_elaboration_context","harmony.notated_enharmonic_context"],
+            row,row["span_ticks"],candidates=[row],
+            limits=limits+["written neighbor evidence is joined on exact middle frame_index and score_ticks span only; no candidate is fabricated at a leading-tone slice",
+                "written_spelling_certified is false and harmonic_function is not_established on the joined neighbor block",
+                "local neighbor return and enclosing return do not establish ornamental function or structural rank"]))
     if report["midi_alignment"] is not None:
         result.append(finding("score_notation_context","exact_score_midi_comparison",
             ["notation.exact_score_midi_alignment"],report["midi_alignment"],
