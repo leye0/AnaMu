@@ -1214,6 +1214,8 @@ def _write_ecoute_page(run_dir: Path, fiche: Mapping[str, Any]) -> None:
         rows.append(
             f'<section><h2>{name}</h2>'
             f'<audio controls preload="metadata" src="{name}"></audio>'
+            f'<div><button type="button" class="region" data-debut="0">Début (0–8 s)</button> '
+            f'<button type="button" class="region" data-debut="8">Suite (8 s–fin)</button></div>'
             f'<div class="v" data-file="{name}">'
             + "".join(
                 f'<button type="button" data-verdict="{v}">{v}</button>'
@@ -1231,7 +1233,8 @@ textarea{{width:100%}}</style></head><body>
 <p>Écoutez chaque pièce, cliquez un verdict, remplissez identité et date
 d'écoute, puis exportez <code>SIGNATURE.md</code> et remettez-le à
 l'opérateur (<code>import_humaine_signature</code>). Aucune donnée n'est
-envoyée ; rien n'est pré-rempli par l'agent.</p>
+envoyée ; rien n'est pré-rempli par l'agent. Boutons « Début »/« Suite »
+par pièce : lecture par région de 8 s, sans rechargement.</p>
 <p>Statut fiche : <strong>{_html.escape(str(fiche.get('statut') or ''))}</strong>
 — fiche_sha256_attendu : <code id="sha">{_html.escape(str(fiche.get('fiche_sha256') or ''))}</code></p>
 <section><h2>Extrait d'écoute rapide (≤ 8 s du mix — aide, pas une pièce à verdict)</h2>
@@ -1245,6 +1248,9 @@ envoyée ; rien n'est pré-rempli par l'agent.</p>
 <p><button type="button" id="exporter">Exporter SIGNATURE.md</button></p>
 <pre id="apercu"></pre>
 <script>
+document.querySelectorAll('.region').forEach(b=>b.addEventListener('click',()=>{{
+ const a=b.closest('section').querySelector('audio');
+ a.currentTime=parseFloat(b.dataset.debut); a.play().catch(()=>{{}}); }}));
 const choix={{}};
 document.querySelectorAll('.v button').forEach(b=>b.addEventListener('click',()=>{{
  const box=b.parentElement; box.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));

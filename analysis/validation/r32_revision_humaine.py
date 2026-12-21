@@ -472,6 +472,7 @@ def main() -> int:
         page and "http://" not in page and "https://" not in page
         and page.count("<audio controls") == len(fiche_livree["pieces"]) + 1
         and "extrait-ecoute.wav" in page
+        and page.count('class="region"') == 2 * len(fiche_livree["pieces"])
         and "import_humaine_signature" in page
         and 'data-verdict="accepte"' in page)
     extrait_path = OUTDIR / "extrait-ecoute.wav"

@@ -9,9 +9,10 @@ textarea{width:100%}</style></head><body>
 <p>Écoutez chaque pièce, cliquez un verdict, remplissez identité et date
 d'écoute, puis exportez <code>SIGNATURE.md</code> et remettez-le à
 l'opérateur (<code>import_humaine_signature</code>). Aucune donnée n'est
-envoyée ; rien n'est pré-rempli par l'agent.</p>
+envoyée ; rien n'est pré-rempli par l'agent. Boutons « Début »/« Suite »
+par pièce : lecture par région de 8 s, sans rechargement.</p>
 <p>Statut fiche : <strong>en_attente</strong>
-— fiche_sha256_attendu : <code id="sha">192e3d93f085a02bdb4889f0e460f6f1a7a9dc901a236359cb85093bd0485b0c</code></p>
+— fiche_sha256_attendu : <code id="sha">a1bbe79020fecfa59a78c2527faf55a6dd6e9cf59fae6cfb8a963867b8a1d092</code></p>
 <section><h2>Extrait d'écoute rapide (≤ 8 s du mix — aide, pas une pièce à verdict)</h2>
 <audio controls preload="metadata" src="extrait-ecoute.wav"></audio>
 <p>Les verdicts ci-dessous portent sur les pièces complètes.</p></section>
@@ -19,13 +20,16 @@ envoyée ; rien n'est pré-rempli par l'agent.</p>
 <label>Date d'écoute (ISO) <input id="ecoute" placeholder="2026-12-21T08:00:00Z"></label>
 <label>Commentaire libre <textarea id="libre"></textarea></label>
 <label>Commentaire par instrument (ex. flute_1: trop fort) <textarea id="instr"></textarea></label>
-<section><h2>flute_1.wav</h2><audio controls preload="metadata" src="flute_1.wav"></audio><div class="v" data-file="flute_1.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
-<section><h2>alto_1.wav</h2><audio controls preload="metadata" src="alto_1.wav"></audio><div class="v" data-file="alto_1.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
-<section><h2>cello_1.wav</h2><audio controls preload="metadata" src="cello_1.wav"></audio><div class="v" data-file="cello_1.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
-<section><h2>mix.wav</h2><audio controls preload="metadata" src="mix.wav"></audio><div class="v" data-file="mix.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
+<section><h2>flute_1.wav</h2><audio controls preload="metadata" src="flute_1.wav"></audio><div><button type="button" class="region" data-debut="0">Début (0–8 s)</button> <button type="button" class="region" data-debut="8">Suite (8 s–fin)</button></div><div class="v" data-file="flute_1.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
+<section><h2>alto_1.wav</h2><audio controls preload="metadata" src="alto_1.wav"></audio><div><button type="button" class="region" data-debut="0">Début (0–8 s)</button> <button type="button" class="region" data-debut="8">Suite (8 s–fin)</button></div><div class="v" data-file="alto_1.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
+<section><h2>cello_1.wav</h2><audio controls preload="metadata" src="cello_1.wav"></audio><div><button type="button" class="region" data-debut="0">Début (0–8 s)</button> <button type="button" class="region" data-debut="8">Suite (8 s–fin)</button></div><div class="v" data-file="cello_1.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
+<section><h2>mix.wav</h2><audio controls preload="metadata" src="mix.wav"></audio><div><button type="button" class="region" data-debut="0">Début (0–8 s)</button> <button type="button" class="region" data-debut="8">Suite (8 s–fin)</button></div><div class="v" data-file="mix.wav"><button type="button" data-verdict="ecoute">ecoute</button><button type="button" data-verdict="accepte">accepte</button><button type="button" data-verdict="a_reviser">a_reviser</button><button type="button" data-verdict="rejete">rejete</button></div></section>
 <p><button type="button" id="exporter">Exporter SIGNATURE.md</button></p>
 <pre id="apercu"></pre>
 <script>
+document.querySelectorAll('.region').forEach(b=>b.addEventListener('click',()=>{
+ const a=b.closest('section').querySelector('audio');
+ a.currentTime=parseFloat(b.dataset.debut); a.play().catch(()=>{}); }));
 const choix={};
 document.querySelectorAll('.v button').forEach(b=>b.addEventListener('click',()=>{
  const box=b.parentElement; box.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
