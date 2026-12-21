@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 CM212_MIDI = "docs/courses/berklee/CM-212/tonicisation-ou-region-en-sol.mid"
@@ -136,15 +137,7 @@ def main() -> int:
     emit({"checkout": commit, "cm212_midi": CM212_MIDI, "cm212_score": CM212_SCORE,
           "olart234_midi": OLART234_MIDI})
 
-    mandated_tmp = Path("/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/opencode")
-    if mandated_tmp.is_dir():
-        tmp_parent = mandated_tmp
-    elif os.environ.get("TMPDIR"):
-        tmp_parent = Path(os.environ["TMPDIR"])
-    else:
-        tmp_parent = None
-
-    with tempfile.TemporaryDirectory(dir=str(tmp_parent) if tmp_parent else None) as tmp_name:
+    with _run_tempdir('h31-written-thirds') as tmp_name:
         tmp = Path(tmp_name)
 
         # --- CM-212 MIDI + score ---
