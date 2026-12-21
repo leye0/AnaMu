@@ -20,6 +20,7 @@ def ornamental_harmony_context(frames):
         if not diminished:continue
         reduction=by_middle.get(i)
         neighbor=[r for r in diminished if r['relation']=='common_tone_diminished_neighbor_candidate']
+        collection_neighbor=[r for r in diminished if r['relation']=='diminished_neighbor_collection_candidate']
         arrivals=[r for r in diminished if r.get('arrival_modes')]
         stable=[]
         if a.get('lines') and b.get('lines') and c.get('lines'):
@@ -33,10 +34,23 @@ def ornamental_harmony_context(frames):
                     'prior_anchor_indices':r['prior_anchor_indices'],'dominant_index':r['dominant_index'],
                     'arrival_index':r['arrival_index'],'dominant_tendency_evidence':r['dominant_tendency_evidence']}
                    for r in wider if r['prior_anchor_indices'][0]<=i-1 and i+1<=r['arrival_index']]
-        yield {'relation':'chromatic_elaboration_function_comparison','span_ticks':[a['span'][0],c['span'][1]],
+        if neighbor and arrivals: pattern='both_neighbor_and_target'
+        elif neighbor: pattern='neighbor_return'
+        elif collection_neighbor and arrivals: pattern='both_neighbor_and_target_collection_level'
+        elif collection_neighbor: pattern='neighbor_return_collection_level'
+        elif arrivals: pattern='different_target'
+        else: pattern='unresolved'
+        row={'relation':'chromatic_elaboration_function_comparison','span_ticks':[a['span'][0],c['span'][1]],
                'middle_frame_index':i,'frame_evidence':[a,b,c],
                'common_pitch_classes_all_three':sorted(set(k%12 for k in a['keys']) & set(k%12 for k in b['keys']) & set(k%12 for k in c['keys'])),
                'stable_registered_lines':stable,'diminished_readings':diminished,'local_reduction':reduction,
                'neighbor_evidence':neighbor,'immediate_target_evidence':arrivals,'enclosing_returns':enclosing,
-               'local_evidence_pattern':('both_neighbor_and_target' if neighbor and arrivals else 'neighbor_return' if neighbor else 'different_target' if arrivals else 'unresolved'),
+               'local_evidence_pattern':pattern,
                'ornamental_function_and_structural_rank':'not_established'}
+        if collection_neighbor:
+            # Separate from the exact line return: no voice correspondence
+            # is asserted at collection level.
+            row['neighbor_evidence_collection_level']=collection_neighbor
+        if any(f.get('lines') is None for f in (a,b,c)) and not stable:
+            row['stable_registered_lines_status']='unavailable_line'
+        yield row

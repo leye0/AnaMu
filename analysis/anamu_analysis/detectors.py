@@ -471,13 +471,18 @@ def chromatic_context(features):
         for row in ornamental_harmony_context(segment):
             last = max([row["span_ticks"][1]] + [r["span_ticks"][1] for r in row["enclosing_returns"]])
             first = min([row["span_ticks"][0]] + [r["span_ticks"][0] for r in row["enclosing_returns"]])
-            result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
-                ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
-                limits=["linked evidence over the same events, not independent confirmation",
+            elaboration_limits=["linked evidence over the same events, not independent confirmation",
                         "exact diminished seventh collection, contiguous three-frame local context",
                         "one source-line event differs from pitch reattack; source lines are not inferred voices",
                         "local return and enclosing tonal return do not establish structural rank",
-                        "ornamental function, spelling and global key not established"]))
+                        "ornamental function, spelling and global key not established"]
+            if row.get("neighbor_evidence_collection_level"):
+                elaboration_limits.append(
+                    "collection-level neighbor return: lines unavailable (unavailable_line); "
+                    "no voice correspondence, stable line or voice identity established")
+            result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
+                ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
+                limits=elaboration_limits))
         for row in augmented_triad_context(segment):
             result.append(finding("chromatic_context", "augmented_triad_context",
                 ["harmony.augmented_symmetry", "harmony.augmented_triad_destinations"],
@@ -505,13 +510,18 @@ def chromatic_context(features):
                 if prior is not None and concept == "harmony.enharmonic_sixth_context":
                     indices.update((prior, prior+1))
                 evidence = [{"segment_frame_index": j, **segment[j]} for j in sorted(indices)]
+                chromatic_limits=["notated enharmonic spelling", "established key", "phrase closure",
+                             "non-chord-tone reduction", "independent voice identity"]
+                if any(c.get("relation") == "diminished_neighbor_collection_candidate" for c in candidates):
+                    chromatic_limits.append(
+                        "collection-level neighbor return only: lines unavailable (unavailable_line); "
+                        "no voice correspondence or stable line established")
                 result.append(finding("chromatic_context", "chromatic_context", [concept],
                     {"chord_span_ticks": current["span"], "evidence": evidence,
                      "provisional_reference_pc": ref.get("reference_center_pc"),
                      "line_contract": "one active key per track/channel; source-line correspondence only"},
                     [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=candidates,
-                    limits=["notated enharmonic spelling", "established key", "phrase closure",
-                            "non-chord-tone reduction", "independent voice identity"]))
+                    limits=chromatic_limits))
     return result
 
 
