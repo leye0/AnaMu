@@ -1,0 +1,27 @@
+# Fiche de révision humaine — realisation-67a20ae7709c924d
+
+- Statut : **en_attente** (en_attente = aucune écoute humaine encore enregistrée)
+- Préparée par l'agent le 2026-12-21T12:33:03Z (agent-preparateur-r32) — l'agent ne signe pas.
+- Paquet : `paquet-ecoute.json` (sha256 `4d5de8d5972111dc…`), fiche sha256 `9b086d48ce15c2a5…`
+
+## Pièces à écouter
+- `flute_1.wav` — flute_1 (stem), sha256 `76d0bac8ac5c0116…`
+- `alto_1.wav` — alto_1 (stem), sha256 `212ccbf023e055f8…`
+- `cello_1.wav` — cello_1 (stem), sha256 `ed89e1a55edb7a30…`
+- `mix.wav` — mix (mix), sha256 `d1eab4679f2ee067…`
+
+## Verdicts (à signer par un humain)
+- (aucun verdict encore)
+
+Verdicts possibles par pièce : `ecoute` (écouté, pas d'avis), `accepte`, `a_reviser`, `rejete`.
+Un rendu n'est accepté que si la pièce mix *et* chaque stem portent `accepte`
+signé par un humain distinct du préparateur, avec la date d'écoute.
+
+## Chaîne d'audit
+- 2026-12-21T12:33:03Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
+
+## Limites
+- fiche de revision = artefact date dans le dossier de run ; pas un score automatique : les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict
+- l'agent prepare et mesure ; seul un humain identifie (distinct du preparateur) signe ecoute/accepte/a_reviser/rejete et redige les commentaires
+- un verdict negatif motive au plus une revision bornee proposee, enregistree dans la chaine d'audit ; aucune revision n'est appliquee automatiquement
+- l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore

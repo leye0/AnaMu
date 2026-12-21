@@ -38,9 +38,11 @@ import hashlib
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -884,7 +886,13 @@ def apply_revision(realisation: Realisation, patch: Mapping[str, Any], plan: Com
 
 def adopt_realisation(realisation: Realisation,
                       critique: Optional[Mapping[str, Any]] = None) -> Realisation:
-    """Adoption explicite : exige une critique sans écart bloquant."""
+    """Adoption symbolique explicite : exige une critique sans écart bloquant.
+
+    Adoption du *document symbolique* seulement — pas une acceptation du
+    rendu sonore écouté : celle-ci passe par
+    :func:`adopt_after_human_review`, qui exige en plus un verdict humain
+    ``accepte`` enregistré dans la fiche de révision du run.
+    """
     if critique is None:
         critique = critique_realisation(realisation)
     if realisation.status == "infeasible" or critique.get("status") == "blocked":
@@ -900,6 +908,449 @@ def adopt_realisation(realisation: Realisation,
                        locked_events=realisation.locked_events,
                        revisions=realisation.revisions,
                        conflicts=realisation.conflicts, limits=realisation.limits)
+
+
+# --------------------------------------------------------------------------- #
+# Révision humaine des sons produits (r32-revision-humaine-sons)
+# --------------------------------------------------------------------------- #
+#
+# L'agent prépare un *paquet d'écoute* et mesure ; il ne signe jamais la
+# révision. La fiche est un artefact daté dans le dossier de run
+# (``fiche-revision.json`` + ``fiche-revision.md``) : préparée par l'agent
+# avec ``verdicts`` vides et ``statut="en_attente"``, signée uniquement par
+# un humain via :func:`record_human_verdict` — qui exige une identité
+# humaine explicite, distincte de ``preparateur``. Aucun code ne remplit le
+# verdict à la place de l'humain : ``record_human_verdict`` est l'appel que
+# l'humain (ou un opérateur le représentant après écoute) déclenche, et
+# l'agent ne doit pas l'invoquer lui-même (voir bilan de tâche).
+# Un verdict négatif (``a_reviser``/``rejete``) motive au plus *une*
+# révision bornée proposée (:func:`propose_bounded_revision_from_review`),
+# enregistrée dans la chaîne d'audit de la fiche ; aucune révision n'est
+# appliquée automatiquement.
+
+REVIEW_SCHEMA_VERSION = "anamu.composition-review/1"
+REVIEW_VERSION = "1.0"
+FICHE_FILENAME = "fiche-revision.json"
+FICHE_MD_FILENAME = "fiche-revision.md"
+PAQUET_LISTING = "paquet-ecoute.json"
+MAX_REPLIES_PER_RUN = 1  # au plus une révision bornée proposée par verdict négatif
+
+VERDICTS = ("ecoute", "accepte", "a_reviser", "rejete")
+NEGATIVE_VERDICTS = ("a_reviser", "rejete")
+REVIEW_LIMITATIONS = (
+    "fiche de revision = artefact date dans le dossier de run ; pas un score automatique : "
+    "les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict",
+    "l'agent prepare et mesure ; seul un humain identifie (distinct du preparateur) signe "
+    "ecoute/accepte/a_reviser/rejete et redige les commentaires",
+    "un verdict negatif motive au plus une revision bornee proposee, enregistree dans la "
+    "chaine d'audit ; aucune revision n'est appliquee automatiquement",
+    "l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; "
+    "l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore",
+)
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _fiche_sha256(fiche: Mapping[str, Any]) -> str:
+    body = {k: v for k, v in fiche.items() if k != "fiche_sha256"}
+    raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+                     default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _check_human_identity(value: Any, *, field: str) -> str:
+    text = str(value or "").strip()
+    if len(text) < 3 or not re.search(r"[A-Za-zÀ-ÖØ-öø-ÿ]", text):
+        raise GenerationRejected(
+            f"{field} : identite humaine explicite requise (min. 3 caracteres, une lettre "
+            f"au moins) ; recu {value!r} — l'agent ne signe pas la revision a la place "
+            "de l'humain")
+    if text.lower() in ("agent", "ia", "ai", "bot", "opencode", "muse", "systeme", "system"):
+        raise GenerationRejected(
+            f"{field} : {text!r} designe l'agent, pas un humain ; seul un humain ecoute "
+            "et signe la fiche")
+    return text
+
+
+def _validate_comment_entry(entry: Any, *, allowed_instruments: Optional[set[str]] = None) -> dict[str, Any]:
+    if not isinstance(entry, Mapping):
+        raise GenerationRejected(f"commentaire : mapping attendu, recu {type(entry).__name__}")
+    unknown = set(entry) - {"instrument", "general", "texte", "piece"}
+    if unknown:
+        raise GenerationRejected(f"commentaire : cle(s) inconnue(s) {sorted(unknown)}")
+    text = str(entry.get("texte") or "").strip()
+    if not text:
+        raise GenerationRejected("commentaire : texte vide refuse (commentaire libre requis)")
+    out: dict[str, Any] = {"texte": text}
+    instrument = str(entry.get("instrument") or "").strip()
+    if instrument:
+        if allowed_instruments is not None and allowed_instruments \
+                and instrument not in allowed_instruments:
+            raise GenerationRejected(
+                f"commentaire : instrument {instrument!r} hors paquet "
+                f"({sorted(allowed_instruments)})")
+        out["instrument"] = instrument
+    if entry.get("piece"):
+        out["piece"] = str(entry["piece"])
+    return out
+
+
+def prepare_review_packet(run_dir: Any, *, realisation: "Realisation",
+                          plan: Optional[CompositionPlan] = None,
+                          critique: Optional[Mapping[str, Any]] = None,
+                          stems: Sequence[Mapping[str, Any]] = (),
+                          mix: Optional[Mapping[str, Any]] = None,
+                          prepared_by: str,
+                          audio_measures: Optional[Mapping[str, Any]] = None,
+                          created_at: Optional[str] = None) -> dict[str, Any]:
+    """Prépare le paquet d'écoute + une fiche vierge ``en_attente`` (agent).
+
+    Écrit dans ``run_dir`` (créé) : copie/hachage des stems du mix et du mix
+    final s'ils sont dans ``stems``/``mix``, ``paquet-ecoute.json`` (listing :
+    fichiers, sha256, rôle, mesures audio jointes telles quelles), snapshot
+    du plan Intent/plan et de la critique, et ``fiche-revision.json``
+    (``statut="en_attente"``, verdicts vides) + sa vue Markdown. Aucune
+    écoute n'est revendiquée et aucun verdict n'est pré-rempli : un rendu
+    dont les fichiers sont absents refuse le paquet (jamais ‘accepté’ à
+    l’aveugle).
+    """
+    run_dir = Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    preparer = _check_human_identity(prepared_by, field="prepared_by")
+    if critique is None:
+        critique = critique_realisation(realisation)
+    if critique.get("status") == "blocked":
+        raise GenerationRejected(
+            "paquet de revision refuse : critique bloquante "
+            f"{critique.get('blocking_kinds')} ; aucun rendu a ecouter ne doit passer pour "
+            "acceptable")
+    if not stems:
+        raise GenerationRejected(
+            "paquet de revision refuse : aucun stem verse au paquet (WAV stems+mix requis)")
+    rows: list[dict[str, Any]] = []
+    for stem in stems:
+        path = Path(str(stem.get("fichier") or stem.get("path") or ""))
+        if not path.is_file():
+            raise GenerationRejected(f"stem absent du paquet : {stem.get('fichier')!r}")
+        rows.append({
+            "track_id": str(stem.get("track_id") or path.stem),
+            "instrument": str(stem.get("instrument") or stem.get("instrument_key")
+                              or stem.get("track_id") or path.stem),
+            "fichier": path.name, "sha256": _sha256_file(path),
+            "octets": path.stat().st_size,
+            "role": str(stem.get("role") or "stem"),
+            **({"mesures": stem["mesures"]} if isinstance(stem.get("mesures"), Mapping)
+               else {}),
+        })
+    mix_row = None
+    if mix:
+        mix_path = Path(str(mix.get("fichier") or mix.get("path") or "")) \
+            if isinstance(mix, Mapping) else Path(str(mix))
+        if not mix_path.is_file():
+            raise GenerationRejected(f"mix absent du paquet : {mix_path}")
+        mix_row = {"track_id": "mix", "instrument": "mix", "fichier": mix_path.name,
+                   "sha256": _sha256_file(mix_path), "octets": mix_path.stat().st_size,
+                   "role": "mix",
+                   **({"mesures": mix.get("mesures_finales") or mix.get("mesures")}
+                      if isinstance(mix, Mapping)
+                      and isinstance(mix.get("mesures_finales") or mix.get("mesures"),
+                                     Mapping) else {})}
+        rows.append(mix_row)
+    instruments = sorted({r["instrument"] for r in rows if r["role"] != "mix"})
+    listing = {
+        "schema_version": REVIEW_SCHEMA_VERSION,
+        "genere_par": preparer,
+        "genere_le": created_at or _utc_now(),
+        "document_id": realisation.document.document_id,
+        "realisation_sha256": realisation.canonical_sha256(),
+        "status_realisation": realisation.status,
+        "pieces": rows,
+        "mix_sha256": mix_row["sha256"] if mix_row else None,
+        "instruments": instruments,
+        "mesures_audio": json.loads(json.dumps(audio_measures or {},
+                                                 ensure_ascii=False, default=str)),
+        "critique": json.loads(json.dumps(dict(critique), ensure_ascii=False, default=str)),
+        "intent": plan.intent_dict if plan is not None else realisation.genesis.get("intent"),
+        "plan_executable": plan.executable if plan is not None else None,
+        "plan_sha256": plan.canonical_sha256() if plan is not None else None,
+        "ecarts": critique.get("gaps") or [],
+        "ecoute_humaine": "aucune (paquet prepare par l'agent ; verdict humain en attente)",
+        "limites": list(REVIEW_LIMITATIONS),
+    }
+    (run_dir / PAQUET_LISTING).write_text(
+        json.dumps(listing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fiche: dict[str, Any] = {
+        "schema_version": REVIEW_SCHEMA_VERSION,
+        "version": REVIEW_VERSION,
+        "statut": "en_attente",
+        "run_dir": str(run_dir),
+        "paquet_sha256": hashlib.sha256(
+            (run_dir / PAQUET_LISTING).read_bytes()).hexdigest(),
+        "document_id": realisation.document.document_id,
+        "realisation_sha256": realisation.canonical_sha256(),
+        "preparateur": preparer,
+        "prepare_le": listing["genere_le"],
+        "instruments": instruments,
+        "pieces": rows,
+        "verdicts": {},
+        "commentaires": {"libres": [], "par_instrument": {}},
+        "revisions_proposees": [],
+        "chaine_audit": [{"evenement": "fiche_preparee", "par": preparer,
+                           "horodatage": listing["genere_le"],
+                           "detail": "paquet d'ecoute prepare ; aucun verdict pre-rempli"}],
+        "limites": list(REVIEW_LIMITATIONS),
+    }
+    fiche["fiche_sha256"] = _fiche_sha256(fiche)
+    _write_fiche(run_dir, fiche)
+    return fiche
+
+
+def _write_fiche(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    body = dict(fiche)
+    (run_dir / FICHE_FILENAME).write_text(
+        json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pieces = "\n".join(
+        f"- `{p.get('fichier')}` — {p.get('instrument')} ({p.get('role')}), "
+        f"sha256 `{str(p.get('sha256'))[:16]}…`" for p in fiche.get("pieces") or ())
+    audit = "\n".join(
+        f"- {a.get('horodatage')} — {a.get('evenement')} par {a.get('par')} : "
+        f"{a.get('detail')}" for a in fiche.get("chaine_audit") or ())
+    verdicts = fiche.get("verdicts") or {}
+    verdict_lines = "\n".join(
+        f"- {k} : {v}" for k, v in verdicts.items()) or "- (aucun verdict encore)"
+    md = f"""# Fiche de révision humaine — {fiche.get('document_id')}
+
+- Statut : **{fiche.get('statut')}** (en_attente = aucune écoute humaine encore enregistrée)
+- Préparée par l'agent le {fiche.get('prepare_le')} ({fiche.get('preparateur')}) — l'agent ne signe pas.
+- Paquet : `{PAQUET_LISTING}` (sha256 `{str(fiche.get('paquet_sha256'))[:16]}…`), fiche sha256 `{str(fiche.get('fiche_sha256'))[:16]}…`
+
+## Pièces à écouter
+{pieces}
+
+## Verdicts (à signer par un humain)
+{verdict_lines}
+
+Verdicts possibles par pièce : `ecoute` (écouté, pas d'avis), `accepte`, `a_reviser`, `rejete`.
+Un rendu n'est accepté que si la pièce mix *et* chaque stem portent `accepte`
+signé par un humain distinct du préparateur, avec la date d'écoute.
+
+## Chaîne d'audit
+{audit}
+
+## Limites
+""" + "\n".join(f"- {lim}" for lim in fiche.get("limites") or ())
+    (run_dir / FICHE_MD_FILENAME).write_text(md + "\n", encoding="utf-8")
+
+
+def load_fiche(run_dir: Any) -> dict[str, Any]:
+    path = Path(run_dir) / FICHE_FILENAME
+    if not path.is_file():
+        raise GenerationRejected(f"fiche absente : {path} (aucun verdict ne peut etre lu)")
+    fiche = json.loads(path.read_text(encoding="utf-8"))
+    if fiche.get("fiche_sha256") != _fiche_sha256(fiche):
+        raise GenerationRejected(
+            "fiche alteree : fiche_sha256 ne correspond plus au contenu — verdict ignore")
+    return fiche
+
+
+def record_human_verdict(run_dir: Any, *, piece: str, verdict: str,
+                         human_identity: str, listened_at: str,
+                         comments_free: Sequence[Any] = (),
+                         comments_by_instrument: Optional[Mapping[str, Any]] = None,
+                         ) -> dict[str, Any]:
+    """Enregistre le verdict d'un humain sur une pièce du paquet (auditée).
+
+    À appeler par/l'humain qui a écouté (pas par l'agent préparateur) :
+    identité explicite, différente du préparateur, horodatage d'écoute
+    requis. ``piece`` = nom de fichier du paquet ou ``mix``/``tout``.
+    Commentaires libres et par instrument datés. Un second verdict sur la
+    même pièce s'ajoute à la chaîne (jamais d'écrasement silencieux) ; le
+    dernier fait foi pour l'acceptation.
+    """
+    run_dir = Path(run_dir)
+    fiche = load_fiche(run_dir)
+    human = _check_human_identity(human_identity, field="human_identity")
+    if human.lower() == fiche["preparateur"].lower():
+        raise GenerationRejected(
+            "verdict refuse : l'humain signataire doit etre distinct du preparateur "
+            f"({fiche['preparateur']!r}) — nul ne s'auto-valide")
+    if verdict not in VERDICTS:
+        raise GenerationRejected(f"verdict inconnu : {verdict!r} (attendus {VERDICTS})")
+    pieces_names = {p["fichier"] for p in fiche.get("pieces") or []}
+    if piece == "mix":
+        piece_name = next((p["fichier"] for p in fiche["pieces"]
+                           if p.get("role") == "mix"), "mix")
+    elif piece == "tout":
+        piece_name = "tout"
+    else:
+        piece_name = str(piece)
+        if piece_name not in pieces_names:
+            raise GenerationRejected(
+                f"piece inconnue du paquet : {piece_name!r} (fichiers : {sorted(pieces_names)})")
+    if not str(listened_at or "").strip():
+        raise GenerationRejected("record_human_verdict : listened_at requis (date d'ecoute)")
+    allowed = set(fiche.get("instruments") or ())
+    free = [_validate_comment_entry(c, allowed_instruments=allowed)
+            for c in comments_free or ()]
+    by_inst: dict[str, Any] = {}
+    for instrument, entries in (comments_by_instrument or {}).items():
+        entries = list(entries) if isinstance(entries, Sequence) \
+            and not isinstance(entries, (str, bytes)) else []
+        validated = [_validate_comment_entry(
+            {"instrument": instrument, **(e if isinstance(e, Mapping) else {"texte": str(e)})},
+            allowed_instruments=allowed) for e in entries]
+        if validated:
+            by_inst[str(instrument)] = validated
+    fiche["verdicts"][piece_name] = {
+        "verdict": verdict, "par": human, "ecoute_le": str(listened_at),
+        "historique": [*(fiche["verdicts"].get(piece_name, {}).get("historique") or []),
+                       {"verdict": verdict, "par": human,
+                        "ecoute_le": str(listened_at),
+                        "precedent": (fiche["verdicts"].get(piece_name) or {}).get("verdict")}],
+    }
+    fiche["commentaires"]["libres"].extend(
+        {**c, "par": human, "date": str(listened_at)} for c in free)
+    for instrument, entries in by_inst.items():
+        fiche["commentaires"]["par_instrument"].setdefault(instrument, []).extend(
+            {**c, "par": human, "date": str(listened_at)} for c in entries)
+    fiche["statut"] = ("revise" if any(v["verdict"] in NEGATIVE_VERDICTS
+                                       for v in fiche["verdicts"].values())
+                       else "en_attente")
+    fiche["chaine_audit"].append({
+        "evenement": "verdict_humain", "par": human, "horodatage": str(listened_at),
+        "detail": f"piece={piece_name} verdict={verdict} "
+                  f"commentaires_libres={len(free)} par_instrument={list(by_inst)}"})
+    fiche["fiche_sha256"] = _fiche_sha256(fiche)
+    _write_fiche(run_dir, fiche)
+    return fiche
+
+
+def require_human_acceptance(fiche: Mapping[str, Any]) -> dict[str, Any]:
+    """Lève GenerationRejected sauf verdict ``accepte`` humain complet.
+
+    Complet = fiche non altérée (sha vérifié si relue), ``statut`` non
+    négatif, pièce mix *et* chaque stem ``accepte`` par un humain distinct
+    du préparateur, avec ``ecoute_le``. Aucun score automatique ne
+    supplée un verdict manquant.
+    """
+    if fiche.get("fiche_sha256") and fiche["fiche_sha256"] != _fiche_sha256(fiche):
+        raise GenerationRejected("acceptation refusee : fiche alteree (sha invalide)")
+    negatives = [k for k, v in (fiche.get("verdicts") or {}).items()
+                 if v.get("verdict") in NEGATIVE_VERDICTS]
+    if negatives:
+        raise GenerationRejected(
+            f"acceptation refusee : verdict negatif enregistre sur {negatives} "
+            "(a_reviser/rejete) — revision bornee a proposer, jamais accepte en silence")
+    verdicts = fiche.get("verdicts") or {}
+    pieces = fiche.get("pieces") or []
+    missing = []
+    preparateur = str(fiche.get("preparateur") or "").lower()
+    for p in pieces:
+        entry = verdicts.get(p["fichier"]) or {}
+        if entry.get("verdict") != "accepte":
+            missing.append(f"{p['fichier']}={entry.get('verdict') or 'sans verdict'}")
+        elif str(entry.get("par") or "").lower() == preparateur \
+                or not entry.get("ecoute_le"):
+            missing.append(f"{p['fichier']}=accepte sans humain distinct/date")
+    if missing:
+        raise GenerationRejected(
+            "acceptation refusee : verdict humain 'accepte' incomplet "
+            f"({missing}) ; statut={fiche.get('statut')!r} — aucun rendu n'est accepte "
+            "sans verdict humain enregistre dans la fiche")
+    return {"status": "accepte_humain", "fiche_sha256": fiche.get("fiche_sha256"),
+            "verdicts": {k: v.get("verdict") for k, v in verdicts.items()}}
+
+
+def adopt_after_human_review(realisation: "Realisation", fiche: Mapping[str, Any],
+                             critique: Optional[Mapping[str, Any]] = None) -> "Realisation":
+    """Adoption rendue : critique propre **et** acceptation humaine complète."""
+    if fiche.get("realisation_sha256") != realisation.canonical_sha256():
+        raise GenerationRejected(
+            "adoption refusee : fiche d'une autre realisation "
+            f"(fiche={fiche.get('realisation_sha256')!r} vs "
+            f"rendu={realisation.canonical_sha256()!r})")
+    require_human_acceptance(fiche)
+    adopted = adopt_realisation(realisation, critique)
+    genesis = dict(adopted.genesis)
+    genesis["human_review"] = {
+        "fiche_sha256": fiche.get("fiche_sha256"),
+        "verdicts": {k: {"verdict": v.get("verdict"), "par": v.get("par"),
+                         "ecoute_le": v.get("ecoute_le")}
+                     for k, v in (fiche.get("verdicts") or {}).items()},
+        "acceptation": "humaine explicite (accepte sur mix et chaque stem)",
+    }
+    return Realisation(status="adopted", document=adopted.document, genesis=genesis,
+                       slots=adopted.slots,
+                       locked_event_ids=adopted.locked_event_ids,
+                       locked_events=adopted.locked_events,
+                       revisions=adopted.revisions, conflicts=adopted.conflicts,
+                       limits=adopted.limits)
+
+
+def propose_bounded_revision_from_review(
+        fiche: Mapping[str, Any], realisation: "Realisation",
+        plan: CompositionPlan, critique: Optional[Mapping[str, Any]] = None,
+        ) -> dict[str, Any]:
+    """Au plus une révision bornée motivée par un verdict négatif humain.
+
+    Lit les commentaires humains de la fiche ; délègue les étiquettes
+    candélabres à :func:`propose_revision` (patch d'étiquettes borné,
+    verrous Intent respectés). Enregistre la proposition dans
+    ``revisions_proposees`` + chaîne d'audit via le fichier — l'appelant
+    persiste avec :func:`_write_fiche` ou un nouvel appel ; ici on retourne
+    la proposition et la fiche mise à jour (sha recalculé), sans appliquer
+    ni adopter quoi que ce soit. Deuxième proposition sur le même verdict
+    négatif : refusée (boucle bornée).
+    """
+    negatives = [k for k, v in (fiche.get("verdicts") or {}).items()
+                 if v.get("verdict") in NEGATIVE_VERDICTS]
+    if not negatives:
+        raise GenerationRejected(
+            "revision refusee : aucun verdict negatif (a_reviser/rejete) dans la fiche")
+    already = [r for r in fiche.get("revisions_proposees") or []
+               if set(r.get("motif") or []) == set(negatives)]
+    if already:
+        raise GenerationRejected(
+            f"revision refusee : {len(already)} revision(s) bornée(s) deja proposee(s) "
+            f"pour {negatives} ; au plus une par verdict negatif (boucle bornee)")
+    if critique is None:
+        critique = critique_realisation(realisation)
+    base = propose_revision(realisation, critique, plan)
+    comments = list((fiche.get("commentaires") or {}).get("libres") or [])
+    by_inst = (fiche.get("commentaires") or {}).get("par_instrument") or {}
+    patch = dict(base)
+    patch["human_comments"] = comments
+    patch["human_comments_by_instrument"] = by_inst
+    if base["status"] == "proposed" and not base.get("operations"):
+        patch["status"] = "blocked"
+    proposal = {
+        "motif": list(negatives),
+        "statut": "proposee" if base["status"] == "proposed" else "bloquee",
+        "patch": patch,
+        "bornes": "patch d'etiquettes uniquement (propose_revision) ; verrous Intent "
+                  "inchanges ; aucune application automatique",
+        "proposee_le": _utc_now(),
+        "par_preparateur": fiche.get("preparateur"),
+    }
+    updated = json.loads(json.dumps(dict(fiche), ensure_ascii=False, default=str))
+    updated.setdefault("revisions_proposees", []).append(proposal)
+    updated["chaine_audit"].append({
+        "evenement": "revision_bornee_proposee", "par": fiche.get("preparateur"),
+        "horodatage": proposal["proposee_le"],
+        "detail": f"motif={negatives} statut_patch={patch['status']} "
+                  f"operations={len(patch.get('operations') or [])}"})
+    updated["fiche_sha256"] = _fiche_sha256(updated)
+    run_dir_value = updated.get("run_dir")
+    if run_dir_value:
+        _write_fiche(Path(run_dir_value), updated)
+    return {"status": patch["status"], "proposal": proposal, "fiche": updated,
+            "patch": patch}
 
 
 # --------------------------------------------------------------------------- #
