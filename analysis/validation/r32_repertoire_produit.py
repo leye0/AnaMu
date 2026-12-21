@@ -79,6 +79,19 @@ PARCOURS_HEAVY = [
         "modalites_attendues": "MIDI seul ; rapport traits JSON uniquement, aucun markdown produit",
     },
     {
+        # Second pas du flux en deux invocations bornées : le markdown seul
+        # (même scan/instrumentation) tient aussi sous le plafond, là où le
+        # format par défaut both (JSON + expansion markdown dans le même
+        # run) dépasse 60 s sur David. Ne se substitue pas au produit par
+        # défaut mesuré par le script budget canonique.
+        "id": "opera-david-md-seul",
+        "famille": "classique/opera — David, MIDI seul, format markdown seul (second pas du flux en deux invocations)",
+        "midi": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+        "profile": "unknown",
+        "extra": ["--profile-detectors", "--format", "md"],
+        "modalites_attendues": "MIDI seul ; rapport markdown uniquement, aucun traits.json produit",
+    },
+    {
         "id": "jazz-grille-voicing-midi-seul",
         "famille": "jazz/grid — grille voicing pédagogique AR-201, MIDI seul",
         "midi": "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
@@ -195,6 +208,12 @@ def limites_et_faits(out_dir: Path):
     """Faits + limites relus dans le rapport produit (jamais inventés)."""
     traits_path = out_dir / "traits.json"
     if not traits_path.is_file():
+        md_path = out_dir / "report.md"
+        if md_path.is_file():
+            return {"rapport_present": True, "format": "md",
+                    "report_md_bytes": md_path.stat().st_size,
+                    "detector_profile_top": None,
+                    "note": "format md seul : les timings par module ne sont pas écrits dans le markdown ; ils sont ceux du parcours jumeau json-seul (même scan/instrumentation)"}
         return {"rapport_present": False}
     value = read_report_value(traits_path)
     if not isinstance(value, dict):
