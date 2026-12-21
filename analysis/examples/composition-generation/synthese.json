@@ -152,105 +152,105 @@
     "reanalyse": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds_caller": 1.318,
-      "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T071456-142977.scope; invocation ID: 7dee52668c714c8994a31ae856f6de95\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 57323520, \"mean_cpu_cores\": 0.9006, \"wall_seconds\": 1.177, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T071456-142977/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 57323520, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6949, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9006, \"mean_cpu_percent_capacity\": 22.515, \"peak_interval_cpu_cores\": 1.0802, \"peak_interval_cpu_percent_capacity\": 27.005, \"cpu_seconds\": 1.06, \"wall_seconds\": 1.177, \"child_exit_code\": 0}\n",
-      "report_bytes": 85220,
+      "wall_seconds_caller": 2.117,
+      "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T124709-248066.scope; invocation ID: c5d5e03f532f404b91988e5f0a7e6e23\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 58703872, \"mean_cpu_cores\": 0.8753, \"wall_seconds\": 1.6679, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T124709-248066/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 58703872, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.7116, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8753, \"mean_cpu_percent_capacity\": 21.8825, \"peak_interval_cpu_cores\": 1.1432, \"peak_interval_cpu_percent_capacity\": 28.58, \"cpu_seconds\": 1.46, \"wall_seconds\": 1.6679, \"child_exit_code\": 0}\n",
+      "report_bytes": 85224,
       "metrics": {
         "status": "ok",
         "mechanism": "systemd-run-scope",
-        "wall_seconds": 1.177,
-        "wall_seconds_caller": 1.318,
-        "peak_ram_bytes": 57323520,
+        "wall_seconds": 1.6679,
+        "wall_seconds_caller": 2.117,
+        "peak_ram_bytes": 58703872,
         "ram_total_bytes": 8249626624,
-        "peak_ram_percent_total": 0.6949,
-        "peak_interval_cpu_cores": 1.0802,
+        "peak_ram_percent_total": 0.7116,
+        "peak_interval_cpu_cores": 1.1432,
         "cpu_total_cores": 4,
-        "peak_interval_cpu_percent_capacity": 27.005,
-        "mean_cpu_cores": 0.9006,
+        "peak_interval_cpu_percent_capacity": 28.58,
+        "mean_cpu_cores": 0.8753,
         "memory_max_bytes": 4124813312,
         "cpu_quota_cores_cap": 2.0,
-        "report_bytes": 85220,
+        "report_bytes": 85224,
         "exit_code": 0
       },
       "module_timings": [
         {
           "detector": "rhythmic_context",
-          "seconds_wall": 0.0343909419971169,
+          "seconds_wall": 0.03356135900685331,
           "observations_emitted": 34
         },
         {
           "detector": "pulse_context",
-          "seconds_wall": 0.0024591719993622974,
+          "seconds_wall": 0.003207406996807549,
           "observations_emitted": 0
         },
         {
           "detector": "clock_context",
-          "seconds_wall": 9.171700003207661e-05,
+          "seconds_wall": 0.00010854499851120636,
           "observations_emitted": 0
         },
         {
           "detector": "velocity_commands",
-          "seconds_wall": 6.213000233401544e-05,
-          "observations_emitted": 1
-        },
-        {
-          "detector": "event_inventory",
-          "seconds_wall": 3.552799898898229e-05,
+          "seconds_wall": 8.946799789555371e-05,
           "observations_emitted": 1
         },
         {
           "detector": "notated_timing",
-          "seconds_wall": 2.011900141951628e-05,
+          "seconds_wall": 3.0727998819202185e-05,
           "observations_emitted": 1
         },
         {
-          "detector": "sustain_commands",
-          "seconds_wall": 6.813002983108163e-06,
+          "detector": "event_inventory",
+          "seconds_wall": 2.3313994461204857e-05,
           "observations_emitted": 1
+        },
+        {
+          "detector": "relational_memory_context",
+          "seconds_wall": 2.1840998670086265e-05,
+          "observations_emitted": 0
         },
         {
           "detector": "motif_development_context",
-          "seconds_wall": 6.5730018832255155e-06,
+          "seconds_wall": 1.9346000044606626e-05,
           "observations_emitted": 0
+        },
+        {
+          "detector": "sustain_commands",
+          "seconds_wall": 7.544003892689943e-06,
+          "observations_emitted": 1
         },
         {
           "detector": "motif_family_context",
-          "seconds_wall": 4.539000656222925e-06,
-          "observations_emitted": 0
-        },
-        {
-          "detector": "motif_direct_transposition_context",
-          "seconds_wall": 3.0960000003688037e-06,
-          "observations_emitted": 0
-        },
-        {
-          "detector": "sonority_candidates",
-          "seconds_wall": 2.9959992389194667e-06,
-          "observations_emitted": 0
-        },
-        {
-          "detector": "formal_context",
-          "seconds_wall": 2.745000529102981e-06,
+          "seconds_wall": 4.467998223844916e-06,
           "observations_emitted": 0
         },
         {
           "detector": "memory_context",
-          "seconds_wall": 2.6849993446376175e-06,
+          "seconds_wall": 3.5569973988458514e-06,
           "observations_emitted": 0
         },
         {
-          "detector": "motif_metric_context",
-          "seconds_wall": 2.3049979063216597e-06,
+          "detector": "motif_direct_transposition_context",
+          "seconds_wall": 2.9560032999143004e-06,
           "observations_emitted": 0
         },
         {
-          "detector": "orchestral_texture_context",
-          "seconds_wall": 2.034001227002591e-06,
+          "detector": "sonority_candidates",
+          "seconds_wall": 2.8659997042268515e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "formal_context",
+          "seconds_wall": 2.705004590097815e-06,
           "observations_emitted": 0
         },
         {
           "detector": "percussion_context",
-          "seconds_wall": 1.963999238796532e-06,
+          "seconds_wall": 2.2450039978139102e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_metric_context",
+          "seconds_wall": 2.2140011424198747e-06,
           "observations_emitted": 0
         }
       ],
@@ -274,42 +274,42 @@
       "module_timings_top": [
         {
           "detector": "rhythmic_context",
-          "seconds_wall": 0.0343909419971169,
+          "seconds_wall": 0.03356135900685331,
           "observations_emitted": 34
         },
         {
           "detector": "pulse_context",
-          "seconds_wall": 0.0024591719993622974,
+          "seconds_wall": 0.003207406996807549,
           "observations_emitted": 0
         },
         {
           "detector": "clock_context",
-          "seconds_wall": 9.171700003207661e-05,
+          "seconds_wall": 0.00010854499851120636,
           "observations_emitted": 0
         },
         {
           "detector": "velocity_commands",
-          "seconds_wall": 6.213000233401544e-05,
-          "observations_emitted": 1
-        },
-        {
-          "detector": "event_inventory",
-          "seconds_wall": 3.552799898898229e-05,
+          "seconds_wall": 8.946799789555371e-05,
           "observations_emitted": 1
         },
         {
           "detector": "notated_timing",
-          "seconds_wall": 2.011900141951628e-05,
+          "seconds_wall": 3.0727998819202185e-05,
           "observations_emitted": 1
         },
         {
-          "detector": "sustain_commands",
-          "seconds_wall": 6.813002983108163e-06,
+          "detector": "event_inventory",
+          "seconds_wall": 2.3313994461204857e-05,
           "observations_emitted": 1
+        },
+        {
+          "detector": "relational_memory_context",
+          "seconds_wall": 2.1840998670086265e-05,
+          "observations_emitted": 0
         },
         {
           "detector": "motif_development_context",
-          "seconds_wall": 6.5730018832255155e-06,
+          "seconds_wall": 1.9346000044606626e-05,
           "observations_emitted": 0
         }
       ],
@@ -650,105 +650,105 @@
     "reanalyse": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds_caller": 1.487,
-      "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T071457-142982.scope; invocation ID: 45eac043d3334dbcad55e108a90374f8\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 56582144, \"mean_cpu_cores\": 0.9055, \"wall_seconds\": 1.3252, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T071457-142982/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 56582144, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6859, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9055, \"mean_cpu_percent_capacity\": 22.6375, \"peak_interval_cpu_cores\": 1.0785, \"peak_interval_cpu_percent_capacity\": 26.9625, \"cpu_seconds\": 1.2, \"wall_seconds\": 1.3252, \"child_exit_code\": 0}\n",
-      "report_bytes": 35856,
+      "wall_seconds_caller": 2.011,
+      "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T124711-248070.scope; invocation ID: 7fb666e8329f497cb5856e76cb00b46c\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 62234624, \"mean_cpu_cores\": 0.7962, \"wall_seconds\": 1.5951, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T124711-248070/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 62234624, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.7544, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.7962, \"mean_cpu_percent_capacity\": 19.905, \"peak_interval_cpu_cores\": 1.1907, \"peak_interval_cpu_percent_capacity\": 29.7675, \"cpu_seconds\": 1.27, \"wall_seconds\": 1.5951, \"child_exit_code\": 0}\n",
+      "report_bytes": 35859,
       "metrics": {
         "status": "ok",
         "mechanism": "systemd-run-scope",
-        "wall_seconds": 1.3252,
-        "wall_seconds_caller": 1.487,
-        "peak_ram_bytes": 56582144,
+        "wall_seconds": 1.5951,
+        "wall_seconds_caller": 2.011,
+        "peak_ram_bytes": 62234624,
         "ram_total_bytes": 8249626624,
-        "peak_ram_percent_total": 0.6859,
-        "peak_interval_cpu_cores": 1.0785,
+        "peak_ram_percent_total": 0.7544,
+        "peak_interval_cpu_cores": 1.1907,
         "cpu_total_cores": 4,
-        "peak_interval_cpu_percent_capacity": 26.9625,
-        "mean_cpu_cores": 0.9055,
+        "peak_interval_cpu_percent_capacity": 29.7675,
+        "mean_cpu_cores": 0.7962,
         "memory_max_bytes": 4124813312,
         "cpu_quota_cores_cap": 2.0,
-        "report_bytes": 35856,
+        "report_bytes": 35859,
         "exit_code": 0
       },
       "module_timings": [
         {
           "detector": "rhythmic_context",
-          "seconds_wall": 0.015814850998140173,
+          "seconds_wall": 0.015794487000675872,
           "observations_emitted": 7
         },
         {
           "detector": "pulse_context",
-          "seconds_wall": 0.0009392959982506,
+          "seconds_wall": 0.0008698430028744042,
           "observations_emitted": 0
         },
         {
           "detector": "clock_context",
-          "seconds_wall": 6.976499935262837e-05,
+          "seconds_wall": 7.57529996917583e-05,
           "observations_emitted": 0
         },
         {
           "detector": "velocity_commands",
-          "seconds_wall": 5.398400026024319e-05,
+          "seconds_wall": 7.334900146815926e-05,
           "observations_emitted": 1
         },
         {
           "detector": "notated_timing",
-          "seconds_wall": 2.0729999960167333e-05,
+          "seconds_wall": 2.5127999833784997e-05,
           "observations_emitted": 1
         },
         {
           "detector": "event_inventory",
-          "seconds_wall": 1.9768001948250458e-05,
+          "seconds_wall": 1.9437000446487218e-05,
           "observations_emitted": 1
         },
         {
           "detector": "sustain_commands",
-          "seconds_wall": 7.735001418041065e-06,
+          "seconds_wall": 7.424001523759216e-06,
           "observations_emitted": 1
         },
         {
           "detector": "motif_development_context",
-          "seconds_wall": 5.581001460086554e-06,
+          "seconds_wall": 6.4019986893981695e-06,
           "observations_emitted": 0
         },
         {
           "detector": "motif_family_context",
-          "seconds_wall": 4.9390000640414655e-06,
-          "observations_emitted": 0
-        },
-        {
-          "detector": "sonority_candidates",
-          "seconds_wall": 3.727000148501247e-06,
+          "seconds_wall": 4.217996320221573e-06,
           "observations_emitted": 0
         },
         {
           "detector": "motif_direct_transposition_context",
-          "seconds_wall": 3.326000296510756e-06,
+          "seconds_wall": 3.0860028346069157e-06,
           "observations_emitted": 0
         },
         {
-          "detector": "memory_context",
-          "seconds_wall": 2.7960013539996e-06,
+          "detector": "sonority_candidates",
+          "seconds_wall": 2.7959977160207927e-06,
           "observations_emitted": 0
         },
         {
           "detector": "formal_context",
-          "seconds_wall": 2.534998202463612e-06,
+          "seconds_wall": 2.7550049708224833e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "memory_context",
+          "seconds_wall": 2.736000169534236e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "relational_memory_context",
+          "seconds_wall": 2.153996319975704e-06,
           "observations_emitted": 0
         },
         {
           "detector": "motif_metric_context",
-          "seconds_wall": 2.3950015020091087e-06,
-          "observations_emitted": 0
-        },
-        {
-          "detector": "jazz_voicing_context",
-          "seconds_wall": 2.164000761695206e-06,
+          "seconds_wall": 2.064000000245869e-06,
           "observations_emitted": 0
         },
         {
           "detector": "contextual_six_four",
-          "seconds_wall": 2.143999154213816e-06,
+          "seconds_wall": 1.9740036805160344e-06,
           "observations_emitted": 0
         }
       ],
@@ -773,42 +773,42 @@
       "module_timings_top": [
         {
           "detector": "rhythmic_context",
-          "seconds_wall": 0.015814850998140173,
+          "seconds_wall": 0.015794487000675872,
           "observations_emitted": 7
         },
         {
           "detector": "pulse_context",
-          "seconds_wall": 0.0009392959982506,
+          "seconds_wall": 0.0008698430028744042,
           "observations_emitted": 0
         },
         {
           "detector": "clock_context",
-          "seconds_wall": 6.976499935262837e-05,
+          "seconds_wall": 7.57529996917583e-05,
           "observations_emitted": 0
         },
         {
           "detector": "velocity_commands",
-          "seconds_wall": 5.398400026024319e-05,
+          "seconds_wall": 7.334900146815926e-05,
           "observations_emitted": 1
         },
         {
           "detector": "notated_timing",
-          "seconds_wall": 2.0729999960167333e-05,
+          "seconds_wall": 2.5127999833784997e-05,
           "observations_emitted": 1
         },
         {
           "detector": "event_inventory",
-          "seconds_wall": 1.9768001948250458e-05,
+          "seconds_wall": 1.9437000446487218e-05,
           "observations_emitted": 1
         },
         {
           "detector": "sustain_commands",
-          "seconds_wall": 7.735001418041065e-06,
+          "seconds_wall": 7.424001523759216e-06,
           "observations_emitted": 1
         },
         {
           "detector": "motif_development_context",
-          "seconds_wall": 5.581001460086554e-06,
+          "seconds_wall": 6.4019986893981695e-06,
           "observations_emitted": 0
         }
       ],
@@ -1090,7 +1090,7 @@
     "modal_genere": true,
     "plan_conflicted_refuse": true
   },
-  "wall_seconds": 3.8,
+  "wall_seconds": 4.4,
   "limits": [
     "Cas libres/modal : plans génériques courts (4-8 créneaux), pas de recherche de traits en amont (étape plan déjà validée par r32_plan_composition).",
     "Mélodie verrouillée originale de validation (5 notes), pas un passage d'œuvre : la correction démontre le mécanisme patch→révision, pas la qualité d'une harmonisation réelle.",
