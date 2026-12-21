@@ -730,3 +730,64 @@ plafond n’est pas desserré.
 - Capacité RAM/CPU : inchangée du chantier 42.8 (codes nommés
   124/125/126/137 repris tels quels, `capacity_ram_exceeded` /
   `capacity_cpu_exceeded` au verdict du script).
+
+## Équivalence du scan léger : traits et statuts inchangés (r43, 21 décembre 2026)
+
+Confrontation bloquante `analysis/validation/scan_equivalence.py` contre la
+référence pré-scan figée ci-dessus (r43-profilage-timings-modules / 42.6,
+empreintes recopiées verbatim dans le script, jamais régénérées) : une passe
+`analyse(light_scan=True)` par pièce du corpus déclaré (3 petites pièces +
+DavidEtJonathas-26 + HippolyteEtAricie-60), runs sérialisés sous
+`resource_caps` (RAM ≤ 50 % kernel-enforced, pics mesurés : David 29,90 % RAM /
+17,84 % CPU par intervalle, Hippolyte 22,51 % / 23,58 %, petites pièces ≤ 3,69 %
+RAM / ≤ 27,96 % CPU ; `midi_reads == 1` partout), sorties JSON sous
+`$TMPDIR/r43-scan-equiv/`. Aucun détecteur modifié dans sa sémantique par ce
+chantier ; aucun correctif n'a été nécessaire.
+
+Résultat par pièce — empreintes figées `observations`, `detector_execution`
+(exécuté/bloqué + motifs) et `concept_plan` **toutes égales** aux valeurs
+pré-scan publiées (5/5 pièces, les trois empreintes) ; projection traits
+scan == projection traits retenus de la référence (id d'observation, detector/
+version, kind, concept_ids, span scope/start/end/raw_span/coordinate_system,
+claim_level, limites) et == projection des traits doctoraux légers
+(`evidence_level="traits"`, `observed`/alternatives vides) ; comptages par
+détecteur/kind/concept égaux scan vs référence ; expansion paresseuse de tous
+les traits publiés (`scan.expand_traits`) canoniquement égale aux observations
+historiques à l'ordinal (0 divergence, 245–13 829 traits/pièce) ;
+`traits.expand_report` du léger == traits pleins historiques
+(kind/observed/alternatives/limits) ; markdown doctoral régénéré depuis les
+traits expansés octet-identique au markdown des traits pleins ; aller-retour
+codec du rapport léger (`traits.dumps`/`loads`, enveloppe `/2`) à projection
+égale. Zéro écart non expliqué sur le périmètre sémantique ci-dessus.
+
+| Pièce | Traits | Empreinte de projection canonique | Markdown expansé (sha256, octets) | Statuts exécution |
+|---|---:|---|---|---|
+| MUTH-151/exemple (gm1) | 245 | `sha256:4e5a48ea933c19eec7818695a1890cd0747f8d2b2b111d4db23e3ae42df4eae9` | `sha256:67baf1100e2f741cc3eb95a71a595a09cd35b98af2589a241ac6d86820680c74` (260 974 o) | 29 exécutés / 12 bloqués |
+| CM-343 ensemble (gm1) | 1 655 | `sha256:18ee78311d3b11a27625e7f7d2e1fab51bde959767f6b3173ce926cf48ffd92d` | `sha256:96ba375984e3a86329ecd2f294515b0271ecc8cf0abf50f45113a6ddb5f82cb2` (694 123 o) | 29 / 12 |
+| CM-221 trois-voix (unknown) | 770 | `sha256:59d2d6874a4b9c780abb6a037cdc2c6ca66d36d92db5857d97daeede204a24eb` | `sha256:38a7bfa2ea3698e35cb42f6b91676e8a627315e31aa3d4237feb1a9dd4f4a892` (354 053 o) | 9 / 32 |
+| DavidEtJonathas-26 (unknown) | 13 829 | `sha256:afca8d7b611f5a809bf37c0f8e8f32fd5fe9f4e62853403bd3b68af46724a5a7` | `sha256:3fd90cfc8b54f457dcb269fb0cd515592667757de13d05a21df039e955afb78f` (4 522 699 o) | 9 / 32 |
+| HippolyteEtAricie-60 (unknown) | 9 429 | `sha256:43f5aa55856dec55d39c98d04306c3186b275cb66cd744835f9909e82dd88f19` | `sha256:22b48b556e3a8b6623449c43e2c9df5cb675b6ff49eb4aa171fc60202abf7085` (2 963 647 o) | 9 / 32 |
+
+Comptages par détecteur/kind/concept complets dans les JSON de run
+(`counts.by_detector/by_kind/by_concept`, égaux des deux côtés) ; les
+dominants confirment le figé : David `rhythmic_context` 12 389 +
+`exact_recurrence` 893 + `pulse_context` 528, Hippolyte 8 745 + 669 + 11
+(cf. tableau de profilage ci-dessus). États `concept_plan` égaux par
+l'empreinte figée (ex. gm1 : 60/41 `limited_observations_available` sur
+MUTH-151/CM-343 ; unknown : 127 `blocked_detector_contract`).
+
+Écart d'enveloppe consigné explicitement (non bloquant, expliqué, jamais
+masqué) : l'empreinte brute des traits pleins publiée en référence pré-scan
+(ex. MUTH-151 `sha256:f0d9cbd3…`) n'est pas reproductible verbatim après les
+tâches dépendantes, pour deux raisons de format sans rapport avec un finding :
+(1) la tâche d'expansion paresseuse a ajouté les champs `expansion_ref` et
+`evidence_state` à chaque trait ; (2) les `trait_id`/`input_fingerprint`
+incarnent l'empreinte du rapport source, laquelle hashe les fichiers
+d'implémentation — précisément la couche scan/codec ajoutée depuis. Le script
+publie les empreintes courantes (pleine et sans les deux champs additifs) à
+titre de transparence et compare à la place la projection sémantique définie
+par la tâche, ancrée par l'égalité stricte de l'empreinte figée des
+observations. Aucune régénération de la référence n'a été utilisée comme
+preuve. Conséquence pour la porte suivante : aucun écart sémantique constaté ;
+la mise à jour de `r42-resource-caps-validation-operas` et la levée du gel ne
+sont pas bloquées par ce chantier.
