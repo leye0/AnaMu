@@ -1,8 +1,8 @@
 # Fiche de révision humaine — realisation-67a20ae7709c924d
 
 - Statut : **en_attente** (en_attente = aucune écoute humaine encore enregistrée ; accepte_humain = chaque pièce acceptée par un humain distinct du préparateur)
-- Préparée par l'agent le 2026-12-21T12:48:36Z (agent-preparateur-r32) — l'agent ne signe pas.
-- Paquet : `paquet-ecoute.json` (sha256 `1df2092e8de5771a…`), fiche sha256 `83cc7fb54cd71c9c…`
+- Préparée par l'agent le 2026-12-21T12:50:27Z (agent-preparateur-r32) — l'agent ne signe pas.
+- Paquet : `paquet-ecoute.json` (sha256 `55d1c9f54063997f…`), fiche sha256 `192e3d93f085a02b…`
 
 ## Pièces à écouter
 - `flute_1.wav` — flute_1 (stem), sha256 `76d0bac8ac5c0116…`
@@ -18,7 +18,7 @@ Un rendu n'est accepté que si la pièce mix *et* chaque stem portent `accepte`
 signé par un humain distinct du préparateur, avec la date d'écoute.
 
 ## Chaîne d'audit
-- 2026-12-21T12:48:36Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
+- 2026-12-21T12:50:27Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
 
 ## Signer cette fiche (protocole humain, hors JSON)
 Ouvrez `ecoute.html` dans ce dossier (page autonome, aucun réseau) : écoutez
