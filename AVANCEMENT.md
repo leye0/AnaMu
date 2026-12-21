@@ -32,7 +32,7 @@ Analyse d'impact : [analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1
 | # | Chantier | Statut | Avancement | Brief |
 |---|----------|--------|------------|-------|
 | 40 | `c_mxuzfs45_40` — Interface produit d'analyse : CLI pièce complète et traits doctoraux | Terminé | 100 % | 40.6 — Validation du CLI produit sur répertoire diversifié | 6/6 tâches acceptées 
-| 41 | `c_mxuzfs45_41` — Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) | En cours | 70 % | 41.8 — Révision humaine des sons produits (critère d'acceptation) | 7/10 tâches acceptées 
+| 41 | `c_mxuzfs45_41` — Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) | À faire | 70 % | 41.8 — Révision humaine des sons produits (critère d'acceptation) | 7/10 tâches acceptées 
 | 42 | `c_mxuzfs45_42` — Production compacte, bornée et auto-nettoyante des rapports d'analyse — plafonds d'exécution RAM/CPU ≤ 50 %, porte scan léger ≤ 60 s / ≤ 25 Mio | Terminé | 100 % | 42.9 — Validation d'acceptation : confrontation/analyse des deux plus gros opéras sous plafonds et dépassement forcé propre | 9/9 tâches acceptées |
 | 43 | `c_mxuzfs45_43` — Scan léger en une passe, expansion paresseuse de l'evidence et budgets temps/taille opposables | Terminé | 100 % | 43.6 — Script budget temps+taille : ≤ 60 s, ≤ 25 Mio, timings par module, plafonds jamais desserrés | 6/6 tâches acceptées |
 
