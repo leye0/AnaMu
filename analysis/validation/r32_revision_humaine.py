@@ -27,8 +27,10 @@ Parcours réels et bornés, aucune suite de tests (AGENTS.md) :
    ``en_attente`` livrée dans le même dossier de run dépôt.
 
 Sorties volumineuses sous ``$TMPDIR/r32-revision-humaine`` (purgées sauf
-``--keep``) ; synthèse courte + fiche ``en_attente`` du run moteur (copie
-datée, sans WAV) dans ``analysis/examples/composition-runs/r32-revision-humaine-sons/``.
+``--keep``) ; synthèse courte + fiche ``en_attente`` du run moteur **avec
+ses WAV stems+mix copiés dans le dossier de run livré** (sha256 vérifiés,
+écoute humaine réellement possible) dans
+``analysis/examples/composition-runs/r32-revision-humaine-sons/``.
 Aucune écoute humaine réelle n'est revendiquée : le relecteur simulé de
 validation n'est pas une écoute.
 
@@ -37,10 +39,13 @@ Usage : python3 analysis/validation/r32_revision_humaine.py [--keep]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import shutil
 import sys
 import time
+import wave
 from pathlib import Path
 
 HERE = Path(file := __file__).resolve()
@@ -393,6 +398,36 @@ def main() -> int:
         and fiche_livree["run_dir"] == "analysis/examples/composition-runs/r32-revision-humaine-sons"
         and load_fiche(livré_dir)["fiche_sha256"] == fiche_livree["fiche_sha256"])
 
+    OUTDIR.mkdir(parents=True, exist_ok=True)
+    # Paquet livré écoutable : les WAV référencés par la fiche sont copiés
+    # dans le dossier de run du dépôt et leurs sha256 revérifiés après copie
+    # (la fiche pointait auparavant sur des fichiers $TMPDIR purgés). Les
+    # fichiers copiés portent les noms exacts du listing.
+    livred_pieces = []
+    for piece in fiche_livree["pieces"]:
+        src_wav = Path(piece["fichier"])
+        src = (livré_dir / "stems" / src_wav.name) \
+            if (livré_dir / "stems" / src_wav.name).is_file() else (livré_dir / src_wav.name)
+        if not src.is_file():
+            raise SystemExit(f"paquet livre incomplet : WAV absent {src}")
+        dst = OUTDIR / src_wav.name
+        shutil.copyfile(src, dst)
+        with wave.open(str(dst)) as wf:
+            frames, rate, channels = wf.getnframes(), wf.getframerate(), wf.getnchannels()
+        digest = hashlib.sha256(dst.read_bytes()).hexdigest()
+        livred_pieces.append({"fichier": src_wav.name,
+                              "sha256": digest, "attendu": piece["sha256"],
+                              "conforme": digest == piece["sha256"],
+                              "frames": frames, "sample_rate": rate,
+                              "canaux": channels, "octets": dst.stat().st_size})
+    checks["paquet_livre_wav_ecoutables_sha_conformes"] = bool(
+        livred_pieces and all(p["conforme"] and p["octets"] > 1000 and p["frames"] > 0
+                              for p in livred_pieces)
+        and {p["fichier"] for p in livred_pieces}
+        == {p["fichier"] for p in fiche_livree["pieces"]})
+    synthesis["paquet_livre"] = {"run_dir": fiche_livree["run_dir"],
+                                 "pieces": livred_pieces,
+                                 "ecoute_humaine": "en_attente (WAV presents, aucun verdict)"}
     synthesis["checks"] = checks
     synthesis["wall_seconds"] = round(time.monotonic() - started, 2)
     synthesis["limites"] = [
@@ -437,7 +472,9 @@ def main() -> int:
         f"({checks['fiche_alteree_refusee']}).",
         f"- Pièce réelle libre.mid : 4 stems + mix, fiche en_attente "
         f"({checks['libre_mid_paquet_4_stems_en_attente']}).",
-        f"- Fiche livrée : `fiche-revision.json` du run moteur (run_dir du dépôt), statut "
+        f"- Fiche livrée : `fiche-revision.json` du run moteur avec ses WAV stems+mix "
+        f"copiés et sha vérifiés ({checks['paquet_livre_wav_ecoutables_sha_conformes']}, "
+        f"{[p['fichier'] for p in synthesis['paquet_livre']['pieces']]}), statut "
         f"`{fiche_livree['statut']}`, aucun verdict — en attente d'écoute humaine réelle. "
         f"Checks ajoutés : negatif_sans_motif_refuse={checks['negatif_sans_motif_refuse']}, "
         f"tout_deploye_par_piece={checks['tout_deploye_par_piece']}.",
@@ -451,7 +488,6 @@ def main() -> int:
     (OUTDIR / "synthese.md").write_text("\n".join(lines), encoding="utf-8")
 
     if not args.keep:
-        import shutil
         shutil.rmtree(TMP, ignore_errors=True)
     return 0 if all(checks.values()) else 1
 
