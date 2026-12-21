@@ -32,10 +32,14 @@ Exécution (sérialisée, unique) :
 
 * une analyse à la fois : le script attend la fin de chaque sous-processus
   avant de lancer le suivant et ne passe jamais ``--allow-parallel-heavy`` ;
-  le verrou heavy du CLI (défaut 1 slot) reste en place. Les deux entrées
-  (~50 Ko) sont sous le seuil heavy (512 Kio) : le verrou CLI ne s'active
-  donc pas, et c'est ce script qui garantit la sérialisation — une à la fois,
-  jamais en parallèle.
+  le verrou heavy du CLI (défaut 1 slot) reste en place. Depuis
+  l'intégration r42 au CLI, ``analyse``/``analyse-piece`` sont lourds par
+  nature (pièce complète) : le seuil 512 Kio ne les exempte plus, et ce
+  script lance chaque CLI **sous la même enveloppe** RAM/CPU ≤ 50 %/≤ 50 %
+  (``anamu_analysis.resource_caps.run_bounded``, scope systemd ou
+  superviseur étiqueté) en marquant l'enfant déjà enveloppé pour éviter
+  une double enveloppe. ``--allow-parallel-heavy`` n'est jamais passé et
+  ne lèverait de toute façon que la sérialisation, jamais les plafonds.
 * une seule fois par invocation, sans relance : en cas d'échec CLI, le
   script s'arrête sans réessayer et consigne l'échec.
 * après le codec compact uniquement : le script vérifie que chaque rapport
@@ -77,10 +81,20 @@ alimente ce verdict. Aucun dépassement n'est jamais tronqué
 silencieusement. Les tailles gzip-9 sont consignées à titre d'information
 (le gzip n'est pas un format produit par le CLI et ne change pas le verdict).
 
-Mesures : temps mural et CPU (``resource.getrusage(RUSAGE_CHILDREN)``),
-RAM pic de l'enfant (``ru_maxrss``, Ko sous Linux), taille des fichiers
+Mesures : temps mural et CPU, RAM pic de l'enfant, taille des fichiers
 produits, nombre de notes/pistes de l'entrée (comptage ``mido`` préalable,
-hors CLI). Le commit est lu par ``git rev-parse HEAD``.
+hors CLI). La RAM pic, le CPU moyen et le CPU pic d'intervalle viennent de
+l'enveloppe ``resource_caps`` (``memory.peak`` du scope systemd, sinon
+échantillonnage ``VmRSS+VmSwap`` de l'arbre) et sont publiés en octets et en
+% de ``MemTotal``, et en % de la capacité CPU totale
+(``sched_getaffinity``), par produit et par entrée, en plus de la
+taille/temps existants. Le commit est lu par ``git rev-parse HEAD``.
+
+Promotion : le CLI enfant écrit dans un dossier temporaire de staging ;
+le script ne promeut ses fichiers vers le dossier de mesure qu'en succès
+de l'enveloppe. Un dépassement de cap (codes nommés 124/125/126/127/137 de
+``resource_caps``) échoue explicitement, jette le staging et ne promeut
+aucun rapport partiel comme succès.
 
 Ce script n'est pas une suite de tests. Exécution depuis la racine du dépôt :
 
@@ -100,7 +114,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
 import subprocess
 import sys
 import time
@@ -110,7 +123,15 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "analysis"))
 
+from anamu_analysis.resource_caps import (EXIT_CAP_CPU, EXIT_CAP_RAM,
+                                          EXIT_REFUSED, EXIT_TIMEOUT,
+                                          ResourceCapRefused, run_bounded)
 from anamu_analysis.run_workspace import measure_runs, resolve_run_root
+
+# Marqueur interne du CLI (anamu_analysis.cli.RESOURCE_CAPS_CHILD_ENV) :
+# l'enfant ainsi marqué sait qu'il tourne déjà sous l'enveloppe et ne
+# se ré-enveloppe pas ; il prend toujours le verrou heavy.
+RESOURCE_CAPS_CHILD_ENV = "ANAMU_RESOURCE_CAPS_CHILD"
 
 # Plafonds par produit (spec corrigée) : plus grande taille mesurée publiée
 # sur les deux plus gros opéras, arrondie au Mio supérieur, majorée de 5 %.
@@ -173,50 +194,129 @@ def check_designation(repo: Path = REPO) -> dict:
     return {str(p.relative_to(repo)): count_midi_events(p) for p, _ in largest}
 
 
+def _envelope_exit_code(result):
+    status = result.get("status")
+    if status == "ok":
+        return int(result.get("exit_code") or 0)
+    if status == "cap_ram_exceeded":
+        return EXIT_CAP_RAM
+    if status == "cap_cpu_exceeded":
+        return EXIT_CAP_CPU
+    if status == "scope_oom":
+        return 137
+    if status == "timeout_exceeded":
+        return EXIT_TIMEOUT
+    if status == "supervisor_error":
+        return EXIT_CAP_RAM
+    code = result.get("exit_code")
+    return int(code) if code not in (None, 0) else 1
+
+
 def run_one(midi_rel: str, out_dir: Path, command: str, repo: Path = REPO) -> dict:
-    """Une analyse (un produit), sérialisée par l'appelant ; jamais relancée."""
+    """Une analyse (un produit), sérialisée par l'appelant ; jamais relancée.
+
+    Le sous-processus CLI est lancé sous l'enveloppe ``resource_caps``
+    (RAM/CPU ≤ 50 %) avec l'enfant marqué déjà-enveloppé ; il écrit dans
+    un staging promu vers ``out_dir`` seulement en succès.
+    """
+    import shutil
+
     out_dir.mkdir(parents=True, exist_ok=True)
+    staging_dir = out_dir.parent / (out_dir.name + f".staging-{os.getpid()}")
+    metrics_dir = out_dir.parent / (out_dir.name + f".resource-caps-{os.getpid()}")
+    shutil.rmtree(staging_dir, ignore_errors=True)
+    shutil.rmtree(metrics_dir, ignore_errors=True)
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    metrics_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, "-m", "anamu_analysis",
            "--repo", str(repo), command, str(repo / midi_rel),
-           "--out", str(out_dir)]
+           "--out", str(staging_dir)]
     record = {"input": midi_rel, "cli_command": command,
-              "command": " ".join(cmd),
-              "started_at": datetime.now(timezone.utc).isoformat()}
-    # Mesure par enfant : /usr/bin/time -v (RAM pic propre à ce run) ;
-    # resource.getrusage(RUSAGE_CHILDREN) servirait de repli cumulatif.
-    import shutil
-    time_bin = shutil.which("time")
-    if time_bin:
-        cmd = [time_bin, "-v", "-o", str(out_dir / ".time-v.txt")] + cmd
-        record["command"] = " ".join(cmd)
-    before = resource.getrusage(resource.RUSAGE_CHILDREN)
-    t0 = time.monotonic()
-    proc = subprocess.run(cmd, cwd=repo, capture_output=True, text=True,
-                          env={**os.environ, "PYTHONPATH": str(repo / "analysis")})
-    wall = time.monotonic() - t0
-    after = resource.getrusage(resource.RUSAGE_CHILDREN)
-    maxrss_kib = after.ru_maxrss
-    time_v = out_dir / ".time-v.txt"
-    if time_v.exists():
-        for line in time_v.read_text(encoding="utf-8", errors="replace").splitlines():
-            if "Maximum resident set size" in line:
-                try:
-                    maxrss_kib = int(line.rsplit(":", 1)[-1].strip())
-                except ValueError:
-                    pass
-        time_v.unlink(missing_ok=True)
-    record.update({
-        "returncode": proc.returncode,
-        "wall_seconds": round(wall, 3),
-        "cpu_user_seconds": round(after.ru_utime - before.ru_utime, 3),
-        "cpu_system_seconds": round(after.ru_stime - before.ru_stime, 3),
-        "child_maxrss_kib": maxrss_kib,  # pic enfant (Linux : Ko)
-        "stdout_tail": proc.stdout[-2000:],
-        "stderr_tail": proc.stderr[-2000:],
-    })
-    if proc.returncode != 0:
-        record["status"] = "cli_failure"
+              "command": "[resource_caps.run_bounded] " + " ".join(cmd),
+              "started_at": datetime.now(timezone.utc).isoformat(),
+              "envelope": "anamu_analysis.resource_caps.run_bounded (RAM/CPU <= 50%)"}
+    child_env = {**os.environ, "PYTHONPATH": str(repo / "analysis"),
+                 RESOURCE_CAPS_CHILD_ENV: "1"}
+    stdout_log = metrics_dir / "stdout.log"
+    stderr_log = metrics_dir / "stderr.log"
+    result = None
+    refused = None
+    sys.stdout.flush()
+    sys.stderr.flush()
+    saved_out, saved_err = os.dup(1), os.dup(2)
+    with open(stdout_log, "wb") as out_fh, open(stderr_log, "wb") as err_fh:
+        try:
+            os.dup2(out_fh.fileno(), 1)
+            os.dup2(err_fh.fileno(), 2)
+            try:
+                result = run_bounded(
+                    cmd, heavy=True, label=f"r42-budget-{command}",
+                    run_dir=metrics_dir, env=child_env, cwd=repo)
+            except ResourceCapRefused as exc:
+                refused = str(exc)
+        finally:
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.dup2(saved_out, 1)
+            os.dup2(saved_err, 2)
+    os.close(saved_out)
+    os.close(saved_err)
+    stdout_tail = stdout_log.read_text(encoding="utf-8", errors="replace")[-2000:]
+    stderr_tail = stderr_log.read_text(encoding="utf-8", errors="replace")[-2000:]
+    record.update({"stdout_tail": stdout_tail, "stderr_tail": stderr_tail,
+                   "resource_caps_metrics_dir": str(metrics_dir)})
+    if refused is not None:
+        record.update({"returncode": EXIT_REFUSED, "status": "resource_cap_refused",
+                       "refusal_detail": refused})
+        shutil.rmtree(staging_dir, ignore_errors=True)
         return record
+    caps = result.get("caps") or {}
+    ram_total = caps.get("ram_total_bytes") or 0
+    cpu_total = caps.get("cpu_total_cores") or 0
+    peak_ram = int(result.get("peak_ram_bytes") or 0)
+    mean_cores = float(result.get("mean_cpu_cores") or 0.0)
+    peak_cores = float(result.get("peak_interval_cpu_cores") or 0.0)
+    exit_code = _envelope_exit_code(result)
+    record.update({
+        "returncode": exit_code,
+        "child_exit_code": result.get("exit_code"),
+        "envelope_status": result.get("status"),
+        "envelope_mechanism": result.get("mechanism"),
+        "kernel_enforced": bool(result.get("kernel_enforced")),
+        "supervision_only": bool(result.get("supervision_only")),
+        "wall_seconds": result.get("wall_seconds"),
+        "cpu_seconds": result.get("cpu_seconds"),
+        "ram_total_bytes": ram_total,
+        "cpu_total_cores": cpu_total,
+        "memory_max_bytes": caps.get("memory_max_bytes"),
+        "peak_ram_bytes": peak_ram,
+        "peak_ram_percent_total": round(100.0 * peak_ram / ram_total, 4) if ram_total else None,
+        "child_maxrss_kib": peak_ram // 1024,
+        "mean_cpu_cores": mean_cores,
+        "mean_cpu_percent_capacity": round(100.0 * mean_cores / cpu_total, 4) if cpu_total else None,
+        "peak_interval_cpu_cores": peak_cores,
+        "peak_interval_cpu_percent_capacity": round(100.0 * peak_cores / cpu_total, 4) if cpu_total else None,
+        "peak_ram_source": result.get("peak_ram_source"),
+    })
+    if result.get("status") != "ok" or exit_code != 0:
+        record["status"] = ("resource_cap_exceeded"
+                            if str(result.get("status", "")).startswith(("cap_", "scope_"))
+                            or result.get("status") == "timeout_exceeded"
+                            else "cli_failure")
+        record["partial_report_promoted"] = False
+        shutil.rmtree(staging_dir, ignore_errors=True)
+        return record
+    for item in sorted(staging_dir.iterdir()):
+        dest = out_dir / item.name
+        if item.is_dir():
+            shutil.rmtree(dest, ignore_errors=True)
+        elif dest.exists() or dest.is_symlink():
+            dest.unlink()
+        shutil.move(str(item), str(dest))
+    shutil.rmtree(staging_dir, ignore_errors=True)
+    if result.get("metrics_path") and Path(result["metrics_path"]).is_file():
+        shutil.copyfile(result["metrics_path"], out_dir / "resource-caps.json")
+    record["partial_report_promoted"] = True
     products = {}
     for name in ("traits.json", "report.json", "report.md"):
         f = out_dir / name
@@ -289,7 +389,12 @@ def main(argv=None) -> int:
             rec = run_one(rel, run_dir / Path(rel).parent.name, args.command)
             runs.append(rec)
             if rec["status"] != "ok":
-                failures.append({"input": rel, "reason": f"cli_failure rc={rec['returncode']}"})
+                failures.append({"input": rel,
+                                 "reason": f"{rec['status']} rc={rec['returncode']} "
+                                           f"(envelope_status={rec.get('envelope_status')!r}, "
+                                           f"peak_ram_bytes={rec.get('peak_ram_bytes')!r}, "
+                                           f"peak_ram_percent_total={rec.get('peak_ram_percent_total')!r}) "
+                                           "— échec explicite, aucun rapport partiel promu"})
                 break
             json_name = "traits.json" if args.command == "analyse-piece" else "report.json"
             size = rec["products_bytes"].get(json_name)
@@ -324,7 +429,10 @@ def main(argv=None) -> int:
     print(json.dumps({"verdict": report["verdict"], "failures": failures,
                       "metrics_json": str(out_path),
                       "runs": [{k: r.get(k) for k in ("input", "status", "wall_seconds",
-                                                        "child_maxrss_kib", "products_bytes")}
+                                                         "peak_ram_bytes", "peak_ram_percent_total",
+                                                         "mean_cpu_percent_capacity",
+                                                         "peak_interval_cpu_percent_capacity",
+                                                         "envelope_mechanism", "products_bytes")}
                                for r in runs]}, ensure_ascii=False, indent=2))
     return 1 if failures else 0
 
