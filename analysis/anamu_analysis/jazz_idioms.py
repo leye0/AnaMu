@@ -459,6 +459,18 @@ def cyclic_terminal_tail_candidates(rows):
     resolution event is added and repeat stays ``not_established``. Shapes
     already covered by the original families are yielded once, with the
     original family id, so prior witnesses are unchanged.
+
+    Further bounded families (chantier 39, repeated JHT tails): a lone
+    suspended-fourth final on the dominant root (``suspended_V``), a lone
+    dominant-quality final on bVII or on IV, and a lone predominant-quality
+    final on ii (``ii_final``), each after a start that keeps the root of
+    the first real symbol in its quality family; plus a major-quality
+    tonic-root start before ii--V/subV when the first real symbol is
+    minor-quality (``major_start_ii_V``). Each family was required to recur
+    on at least three distinct pinned-corpus charts before admission;
+    singleton tails stay uncovered rather than becoming families. The
+    target is still seq[0]; no tonic is re-elected from the annotated
+    terminal chord and no projected resolution event is added.
     """
     seq=compress(rows)
     if len(seq)<2:return
@@ -473,7 +485,13 @@ def cyclic_terminal_tail_candidates(rows):
     final_rel=_tail_rel(final,tonic)
     final_is_dom=final['quality']=='dominant_quality' and final_rel in (7,1)
     final_is_major_subv=final['quality']=='major_quality' and final_rel==1
-    if not final_is_dom and not final_is_major_subv:return
+    final_is_suspended_v=final_rel==7 and final['kind']=='suspended-fourth'
+    final_is_bvii_dom=final_rel==10 and final['quality']=='dominant_quality'
+    final_is_iv_dom=final_rel==5 and final['quality']=='dominant_quality'
+    final_is_ii_final=(final_rel==2 and
+        final['quality'] in ('minor_quality','half_diminished_quality'))
+    if not (final_is_dom or final_is_major_subv or final_is_suspended_v or
+            final_is_bvii_dom or final_is_iv_dom or final_is_ii_final):return
     route='ordinary' if final_rel==7 else 'tritone_substitute'
     route_name='V' if final_rel==7 else 'subV'
     dom_basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
@@ -482,8 +500,30 @@ def cyclic_terminal_tail_candidates(rows):
         if len(seq)<=size:continue
         start=seq[-size-1]
         tail=seq[-size:]
-        if start['root_pc']!=tonic or start['quality'] not in start_family:continue
+        if start['root_pc']!=tonic:continue
+        cross_major_start_ii=(size==2 and final_is_dom and
+            target['quality']=='minor_quality' and start['quality']=='major_quality')
+        if start['quality'] not in start_family and not cross_major_start_ii:continue
         rel0=_tail_rel(tail[0],tonic)
+        if size==1 and final_is_suspended_v:
+            yield _tail_candidate(target,start,tail,'suspended_V','ordinary','V',
+                'declared_written_tonic_tail_suspended_fourth_dominant_root_degrees',tonic)
+            continue
+        if size==1 and final_is_bvii_dom:
+            yield _tail_candidate(target,start,tail,'bVII_dominant_final',
+                'bVII_dominant_quality','bVII7',
+                'declared_written_tonic_tail_bVII_dominant_degrees',tonic)
+            continue
+        if size==1 and final_is_iv_dom:
+            yield _tail_candidate(target,start,tail,'IV_dominant_final',
+                'IV_dominant_quality','IV7',
+                'declared_written_tonic_tail_IV_dominant_degrees',tonic)
+            continue
+        if size==1 and final_is_ii_final:
+            yield _tail_candidate(target,start,tail,'ii_final',
+                'predominant_quality_final','ii',
+                'declared_written_tonic_tail_predominant_quality_degrees',tonic)
+            continue
         if final_is_dom:
             if size==1:
                 # Original family only under the original exact-quality start.
@@ -493,10 +533,14 @@ def cyclic_terminal_tail_candidates(rows):
             if size==2:
                 pred=tail[0]
                 if _tail_rel(pred,tonic)==2 and pred['quality'] in ('minor_quality','half_diminished_quality'):
+                    if cross_major_start_ii:
+                        yield _tail_candidate(target,start,tail,'major_start_ii_V',route,route_name,
+                            'declared_written_tonic_tail_major_quality_start_and_dominant_degrees',tonic)
+                        continue
                     if start['quality']!=target['quality']:continue
                     yield _tail_candidate(target,start,tail,'original_ii_V',route,route_name,dom_basis,tonic)
                     continue
-                if final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
+                if not cross_major_start_ii and final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
                     yield _tail_candidate(target,start,tail,'bVI_V',route,route_name,
                         'declared_written_tonic_tail_bVI_and_final_dominant_degrees',tonic)
                     continue
@@ -525,6 +569,7 @@ def cyclic_terminal_tail_candidates(rows):
                 continue
             continue
         # Major-quality final: only the attested subV-major endings.
+        if not final_is_major_subv:continue
         if size==1:
             yield _tail_candidate(target,start,tail,'major_subV',route,route_name,
                 'declared_written_tonic_tail_major_quality_subV_degrees',tonic)
