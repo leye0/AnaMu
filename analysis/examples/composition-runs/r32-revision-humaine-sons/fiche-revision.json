@@ -1,0 +1,83 @@
+{
+  "schema_version": "anamu.composition-review/1",
+  "version": "1.0",
+  "statut": "en_attente",
+  "run_dir": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-revision-humaine/run-livre",
+  "paquet_sha256": "4d5de8d5972111dc8b6601fb5bb4c463e0980693fd5039543c2a9b423a00aea1",
+  "document_id": "realisation-67a20ae7709c924d",
+  "realisation_sha256": "c8d79c7750bf995315683582f333a0e23432f80ec00b94f1451a82c73185d0b4",
+  "preparateur": "agent-preparateur-r32",
+  "prepare_le": "2026-12-21T12:33:03Z",
+  "instruments": [
+    "alto_1",
+    "cello_1",
+    "flute_1"
+  ],
+  "pieces": [
+    {
+      "track_id": "flute_1",
+      "instrument": "flute_1",
+      "fichier": "flute_1.wav",
+      "sha256": "76d0bac8ac5c01168f84ec1a1d85c3a78e21dccc8af3be4300c6174e671e7300",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "alto_1",
+      "instrument": "alto_1",
+      "fichier": "alto_1.wav",
+      "sha256": "212ccbf023e055f8c5965a247ff2b5608a281383c6828f6409c68015e8dd00e2",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "cello_1",
+      "instrument": "cello_1",
+      "fichier": "cello_1.wav",
+      "sha256": "ed89e1a55edb7a30567d3939d20be38c319d8a3540d1f7e1dc1cda756d074589",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "mix",
+      "instrument": "mix",
+      "fichier": "mix.wav",
+      "sha256": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+      "octets": 1455344,
+      "role": "mix",
+      "mesures": {
+        "frames": 363825,
+        "canaux": 2,
+        "pic": 0.442759,
+        "pic_dbfs": -7.077,
+        "rms": 0.100905,
+        "rms_dbfs": -19.922,
+        "echantillons_superieurs_a_1": 0,
+        "echantillons_au_plafond": 0,
+        "premier_depassement": null,
+        "duree_secondes": 16.5
+      }
+    }
+  ],
+  "verdicts": {},
+  "commentaires": {
+    "libres": [],
+    "par_instrument": {}
+  },
+  "revisions_proposees": [],
+  "chaine_audit": [
+    {
+      "evenement": "fiche_preparee",
+      "par": "agent-preparateur-r32",
+      "horodatage": "2026-12-21T12:33:03Z",
+      "detail": "paquet d'ecoute prepare ; aucun verdict pre-rempli"
+    }
+  ],
+  "limites": [
+    "fiche de revision = artefact date dans le dossier de run ; pas un score automatique : les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict",
+    "l'agent prepare et mesure ; seul un humain identifie (distinct du preparateur) signe ecoute/accepte/a_reviser/rejete et redige les commentaires",
+    "un verdict negatif motive au plus une revision bornee proposee, enregistree dans la chaine d'audit ; aucune revision n'est appliquee automatiquement",
+    "l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore"
+  ],
+  "fiche_sha256": "9b086d48ce15c2a538ec4cf48c5e7eade244506e46bf1508f61fe6e5d37e0a8b"
+}
