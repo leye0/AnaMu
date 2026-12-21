@@ -1,0 +1,1463 @@
+{
+ "requirement_id": "r_e5b471f9-4c74-4873-8e38-63afe1f6fe3b",
+ "summary": "Impact : aucun travail musical existant n'est retiré ni rouvert. Les 216 tâches acceptées (done) des chantiers 1-39 et les quatre premières tâches du chantier 40 sont conservées inchangées ; les deux tâches restantes du chantier 40 (confrontation bloquée, validation du répertoire en attente) et les quatre tâches du chantier 41 qui lancent des analyses/réanalyses lourdes sont mises à jour pour dépendre d'un nouveau chantier 42 d'ingénierie de la représentation. Le chantier 42 rend la production de rapports compacte (notes/contextes définis une fois, référencés par id ; JSON compact par défaut), bornée (rapport complet d'opéra ≤ 25 Mo vérifié par un script de budget, métriques taille/temps/RAM sur les deux plus gros opéras), auto-nettoyante (espace temporaire imposé unique, purge par run, quota avec éviction des plus anciens, aucun artefact volumineux conservé après validation sauf opt-in) et sérialisée (runs lourds bornés en concurrence et en mémoire estimée, refus motivé). Le contenu sémantique des traits et le rendu doctoral sont inchangés : seule la sérialisation change, avec un adaptateur de lecture expansant les références et une preuve d'équivalence canonique expansion == original. Le chantier 41 (génération) dépend du 42 via la validation du répertoire du chantier 40. Le diagnostic opencode de l'hôte reste hors dépôt : AnaMu borne ses propres journaux et documente l'exigence de rotation côté hôte sans prétendre la livrer. Aucune analyse lourde ne doit être relancée avant le codec compact de r42-codec-compact-interning.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_42",
+   "title": "Production compacte, bornée et auto-nettoyante des rapports d'analyse",
+   "brief": "Chantier d'ingénierie de la représentation et du cycle de vie, sans théorie musicale nouvelle : définir une fois notes et contextes dans une table référencée par identifiant, relations réduites à des références et propriétés propres, JSON compact par défaut (pretty-print réservé aux petits extraits explicites) ; budget vérifiable ≤ 25 Mo pour le rapport complet d'un opéra avec métriques taille/temps/RAM sur les deux plus gros opéras ; temporaires confinés à l'espace imposé, purgés par run, quota total avec éviction des plus anciens et zéro artefact volumineux conservé après validation sauf opt-in ; analyses lourdes sérialisées sous budget mémoire explicite. Critère principal : après plusieurs runs de validation sur les opéras du dépôt, le total temporaire reste borné et mesuré, aucun rapport ne dépasse le budget, et les traits expansés sont canoniquement identiques à la représentation actuelle. Dépendance préalable du chantier de génération 41 via la validation du chantier 40."
+  },
+  {
+   "key": "c_mxuzfs45_40",
+   "title": "Interface produit d'analyse : CLI pièce complète et traits doctoraux",
+   "brief": "Transformer le moteur d'analyse existant en produit unique `anamu-analyze analyse-piece` produisant traits multi-échelles localisés et projection markdown doctorale, sans réimplémenter la théorie livrée. Mise à jour r_e5b471f9 : les quatre premières tâches acceptées restent inchangées ; la confrontation aux analyses publiées et la validation du répertoire diversifié, qui relancent le CLI sur des œuvres complètes, ne s'exécutent plus sous l'ancien régime non borné (≈500 Mo/opéra, temporaires jamais purgés, runs parallèles) mais après le chantier 42 (codec compact, budget ≤ 25 Mo, quota/purge des temporaires, sérialisation, équivalence sémantique prouvée). Compatibilité v1 et rendu doctoral préservés par adaptateur de lecture."
+  },
+  {
+   "key": "c_mxuzfs45_41",
+   "title": "Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42)",
+   "brief": "Construire, uniquement après l'outil 1 puis après le chantier 42 de production bornée des rapports, la génération musicale de bout en bout : prompt → Intent validé (LLM optionnel, chemin sans LLM préservé) → recherche de traits dans les analyses compactes de l'outil 1 (analyse à la demande bornée et sérialisée si morceau absent de l'index) → plan par les opérateurs communs → réalisation symbolique réanalysée en boucle sous budgets du chantier 42 → rendu sonore et mixage mesuré → révision humaine conditionnant l'acceptation. Critères inchangés : verrouillages, provenance, reproductibilité, confrontation Intent↔traits ; s'y ajoutent : aucun run lourd parallèle non borné, rapports ≤ budget, temporaires de génération purgés/quota respecté."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Rythme harmonique, durée des fonctions et accentuation métrique » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée. Le besoin r_e5b471f9 ajoute le chantier 42 en complémentaire et ne rouvre ni ne invalide ce travail ; là où il porte sur le schéma/CLI/rapport produit, la compaction est livrée par les nouvelles tâches r42-* sans altérer la tâche acceptée."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "update",
+   "reason": "Bloquée : à exécuter après la représentation compacte et son équivalence prouvée, sur les traits compacts relus par l'adaptateur, en run sérialisé borné — jamais en relançant des analyses d'opéras entiers non bornées.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Confronter les traits à des analyses exhaustives publiées",
+   "objective": "Permettre à un agent de vérifier si les traits produits ressemblent aux éléments d'analyses exhaustives et poussées existantes sur des morceaux classiques.",
+   "scope": "Constituer un petit corpus de références sourcées (analyses publiées identifiées par URL/publication, licence/provenance notées, extraits limités à ce que la licence permet — pas de copie d'œuvres). Grille de comparaison : élément publié → trait AnaMu correspondant (confirmé/partiel/absent/contradictoire avec justification localisée). Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite.",
+   "files": [
+    "analysis/examples/traits-confrontation/",
+    "docs/STATUS.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque référence publiée est tracée (titre, auteur/publication, locator, licence d'usage des extraits).",
+    "Le rapport de confrontation distingue traits confirmés, partiels, absents et contradictoires, sans transformer une grille en quota.",
+    "Les écarts alimentent une liste de lacunes explicites ; aucun palier AVANCEMENT n'est relevé sur la seule confrontation.",
+    "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42."
+   ],
+   "validation": [
+    "Confrontation exécutée sur au moins deux morceaux classiques documentés ; relecture des écarts contre les traits JSON. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-rapport-doctoral",
+    "r42-codec-compact-interning",
+    "r42-equivalence-semantique-compatibilite"
+   ]
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "update",
+   "reason": "Mise à jour : la validation sur répertoire diversifié, qui relance le CLI produit sur des œuvres complètes, est subordonnée au chantier 42 (codec compact, budget ≤ 25 Mo mesuré, cycle de vie/quota des temporaires, sérialisation des runs lourds, équivalence sémantique) et doit publier ses métriques sous ces bornes.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Validation du CLI produit sur répertoire diversifié",
+   "objective": "Démontrer le CLI produit sur un répertoire diversifié réel et consigner capacités et limites par modalité.",
+   "scope": "Parcours sur œuvres complètes variées déjà au dépôt/corpus autorisés (classique, jazz/grid, pédagogique), MIDI seul puis avec score/audio quand disponibles ; contre-cas (fichier vide, modalité absente, profil incohérent). Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite.",
+   "files": [
+    "analysis/examples/traits-confrontation/",
+    "analysis/planning/WORK_PLAN.json"
+   ],
+   "acceptance_criteria": [
+    "Chaque parcours produit un dossier rapport + limites ; les échecs sont explicites et inhibent toute revendication.",
+    "La synthèse déposée distingue ce qui est démontré sur ces pièces de toute généralisation au répertoire entier.",
+    "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42."
+   ],
+   "validation": [
+    "Exécutions réelles documentées (commandes, commits, sorties relues) ; workflow musical dédié seulement si le local est impossible, selon AGENTS.md. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-confrontation-analyses-exhaustives",
+    "r42-codec-compact-interning",
+    "r42-budgets-metriques-dimensions",
+    "r42-cycle-vie-temporaires-quota",
+    "r42-concurrence-serialisation-budgets",
+    "r42-equivalence-semantique-compatibilite"
+   ]
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1) » conservée : son périmètre propre est inchangé par le besoin r_e5b471f9 ; elle est uniquement précédée, dans le graphe, par r32-validation-repertoire-produit désormais subordonnée au chantier 42, ce qui sérialise son démarrage après la représentation bornée sans modifier son contenu."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "update",
+   "reason": "Mise à jour : l'analyse à la demande des morceaux inspirants absents de l'index passe par le codec compact et les runs bornés/sérialisés du chantier 42 ; l'index lit le format compact via l'adaptateur d'expansion.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Repérer les traits pertinents et analyser les morceaux inspirants",
+   "objective": "À partir de l'Intent, retrouver dans les analyses produites par l'outil 1 les traits et morceaux pertinents dont s'inspirer.",
+   "scope": "Index de rapports de traits (dossiers produits par r32-cli-analyse-piece) : recherche par critères Intent (domaine, échelle, fonction, forme, instrumentation déclarée), classement explicable, provenance par trait. Si un morceau pertinent fourni n'est pas encore indexé, analyse à la demande via l'outil 1 (r32-cli-analyse-piece) après vérification de l'accès licite au fichier, puis indexation du rapport produit ; à défaut de droit ou de fichier lisible, refus explicite. Alerte de proximité/similarité avec les œuvres sources ; aucune copie de passage par défaut, seulement des abstractions (plans, motifs transformables, textures). Le LLM peut proposer une reformulation de recherche, le classement reste déterministe et auditable. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite.",
+   "files": [
+    "analysis/anamu/trait_index.py",
+    "analysis/anamu_analysis/traits.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque suggestion cite les traits et pièces sources (IDs, empreintes, droits/limites).",
+    "Une alerte de similarité est émise quand les traits retenus proviennent d'une seule œuvre source identifiable.",
+    "Une pièce inspirante absente de l'index déclenche une analyse à la demande par l'outil 1 (droits vérifiés) avant indexation, ou un refus explicite motivé.",
+    "Recherche impossible (index vide) : échec explicite, pas d'invention de références.",
+    "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42."
+   ],
+   "validation": [
+    "Recherche sur l'index construit à r32-validation-repertoire-produit pour 2-3 prompts contrastés ; relecture du classement. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-intent-prompt-contrat",
+    "r42-codec-compact-interning",
+    "r42-cycle-vie-temporaires-quota",
+    "r42-concurrence-serialisation-budgets"
+   ]
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1) » conservée : son périmètre propre est inchangé par le besoin r_e5b471f9 ; elle est uniquement précédée, dans le graphe, par r32-validation-repertoire-produit désormais subordonnée au chantier 42, ce qui sérialise son démarrage après la représentation bornée sans modifier son contenu."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "update",
+   "reason": "Mise à jour : la boucle de réanalyse de la réalisation utilise les rapports compacts et les runs sérialisés bornés du chantier 42, sans accumulation de temporaires volumineux entre itérations.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Réaliser la musique symbolique et la boucler avec l'analyse",
+   "objective": "Produire la réalisation (MusicalDocument/proposition, MIDI et MusicXML dérivés) puis la réanalyser avec l'outil 1 pour critique et révision.",
+   "scope": "Génération par les opérateurs noyau sous contraintes du plan (mélodie verrouillée supportée), proposition non adoptée sans validation ; export MIDI/MusicXML avec pertes déclarées via adaptateurs existants ; puis analyse par le CLI produit et rapport d'écarts Intent↔traits obtenus ; révision bornée proposée (patch), adoption explicite. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite.",
+   "files": [
+    "analysis/anamu/composition_generation.py",
+    "analysis/anamu/integration/adaptateurs.py"
+   ],
+   "acceptance_criteria": [
+    "La réalisation produite est un artefact original traçable (seed, versions, plan, Intent).",
+    "La boucle analyse→critique→révision est démontrée sur au moins un cas où une révision corrige un écart détecté.",
+    "Les verrouillages Intent restent intacts dans toutes les révisions.",
+    "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42."
+   ],
+   "validation": [
+    "Run complet prompt→symbolique→réanalyse sur un prompt réel ; écarts relus avant tout rendu sonore. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-plan-composition",
+    "r42-codec-compact-interning",
+    "r42-cycle-vie-temporaires-quota",
+    "r42-concurrence-serialisation-budgets"
+   ]
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1) » conservée : son périmètre propre est inchangé par le besoin r_e5b471f9 ; elle est uniquement précédée, dans le graphe, par r32-validation-repertoire-produit désormais subordonnée au chantier 42, ce qui sérialise son démarrage après la représentation bornée sans modifier son contenu."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1) » conservée : son périmètre propre est inchangé par le besoin r_e5b471f9 ; elle est uniquement précédée, dans le graphe, par r32-validation-repertoire-produit désormais subordonnée au chantier 42, ce qui sérialise son démarrage après la représentation bornée sans modifier son contenu."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1) » conservée : son périmètre propre est inchangé par le besoin r_e5b471f9 ; elle est uniquement précédée, dans le graphe, par r32-validation-repertoire-produit désormais subordonnée au chantier 42, ce qui sérialise son démarrage après la représentation bornée sans modifier son contenu."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1) » conservée : son périmètre propre est inchangé par le besoin r_e5b471f9 ; elle est uniquement précédée, dans le graphe, par r32-validation-repertoire-produit désormais subordonnée au chantier 42, ce qui sérialise son démarrage après la représentation bornée sans modifier son contenu."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "update",
+   "reason": "Mise à jour : le dossier de run de génération respecte la politique de cycle de vie et le quota du chantier 42 (purge par défaut, conservation explicite seulement) et consomme les traits compacts.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "CLI produit de génération guidée par prompt",
+   "objective": "Livrer la commande produit unique de génération : prompt → traits inspirants → plan → symbolique → son → paquet de révision humaine.",
+   "scope": "Nouvelle commande (ex. `anamu-compose` dans pyproject, ou sous-commande cli) avec options : prompt ou fichier Intent structuré, --no-llm, budget/seed, instruments déclarés, --out. Orchestre les étapes précédentes et la façade AnaMuClient existante ; chemin sans LLM obligatoire. Échecs par étape explicites, résumé sans revendication au-delà des artefacts produits et du verdict humain. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite.",
+   "files": [
+    "analysis/anamu_analysis/cli.py",
+    "analysis/pyproject.toml",
+    "analysis/anamu/composition_generation.py"
+   ],
+   "acceptance_criteria": [
+    "Une seule commande produit dossier complet : Intent, traits sources, plan, MIDI/MusicXML, WAV stems+mix, mesures, fiche de révision en attente.",
+    "Le parcours sans LLM fonctionne de bout en bout avec un Intent structuré.",
+    "Aucun secret dans les artefacts ; modèle/graine/versions enregistrés pour reproductibilité.",
+    "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42."
+   ],
+   "validation": [
+    "Exécution de bout en bout sur deux prompts contrastés (avec et sans LLM si configuré) ; relecture du dossier et des limites. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-revision-humaine-sons",
+    "r42-codec-compact-interning",
+    "r42-cycle-vie-temporaires-quota",
+    "r42-concurrence-serialisation-budgets"
+   ]
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "update",
+   "reason": "Mise à jour : la réanalyse des pièces générées pour la confrontation Intent↔traits s'effectue sous les budgets du chantier 42 (rapport borné, runs sérialisés, temporaires purgés/quota mesuré).",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Valider la génération par réanalyse et confrontation aux critères",
+   "objective": "Vérifier que les pièces générées possèdent les traits demandés, par réanalyse outil 1 et confrontation Intent↔traits, sous réserve du verdict humain d'écoute.",
+   "scope": "Pour chaque run de démonstration : réanalyse CLI produit de la pièce générée, table Intent→traits obtenus/manquants/contradictoires, mesures audio, et statut de révision humaine séparé. Les écarts alimentent le backlog du chantier ; aucun taux de réussite inventé. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite.",
+   "files": [
+    "analysis/examples/composition-runs/"
+   ],
+   "acceptance_criteria": [
+    "Chaque critère Intent est classé obtenu/partiel/absent/contradictoire avec preuves localisées.",
+    "Le verdict musical sonore reste distinct : traits symboliques conformes ≠ rendu accepté à l'écoute.",
+    "Les prompts, plans et rendus de démonstration sont conservés comme preuves datées du chantier.",
+    "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42."
+   ],
+   "validation": [
+    "Réanalyse complète des pièces générées de démonstration et relecture croisée avec les fiches de révision humaine. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-cli-generation-produit",
+    "r42-codec-compact-interning",
+    "r42-cycle-vie-temporaires-quota",
+    "r42-concurrence-serialisation-budgets"
+   ]
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "add",
+   "reason": "Nouvelle tâche du chantier 42 créé par le besoin r_e5b471f9 : sans elle, la production de rapports resterait non bornée (500 Mo/opéra, temporaires jamais purgés, analyses lourdes parallèles) et le chantier de génération 41 hériterait de ce régime.",
+   "chantier_id": "c_mxuzfs45_42",
+   "title": "Inventaire mesuré des producteurs de rapports et des temporaires (aucune analyse lourde)",
+   "objective": "Établir, par lecture de code et mesures sur petites pièces uniquement, la carte exacte des producteurs de report.json/traits, des points de ré-embarquement de contextes et des créations de dossiers temporaires, avant tout changement de représentation.",
+   "scope": "Inventaire clos : cli.write_json (indent=2, cli.py:21-22) et tous ses appelants ; traits.dumps/write_report (indent=2, traits.py:1057-1069) ; le report.json v1 d'engine.analyse et ses relations ; les détecteurs qui embarquent des contextes répétés dans chaque relation (notamment opening_model_extents.reference_context/response_context et les portes source/réponse des relations d'imitation/groupées) ; les défauts de sortie du CLI (.cache sous le module) ; les scripts de validation utilisant TemporaryDirectory() sans dir imposé ni purge explicite. Pour chaque producteur : schéma, clés volumineuses, récurrence des contextes de notes (note_ids, keys, onsets_ticks, ticks, transform), estimation du gain d'une table de notes/contextes référencée par id, et liste des lecteurs à adapter. Aucune exécution d'analyse complète d'opéra dans cette tâche ; mesures de taille uniquement sur décomptes statiques et petites pièces déjà au dépôt.",
+   "files": [
+    "analysis/anamu_analysis/cli.py",
+    "analysis/anamu_analysis/traits.py",
+    "analysis/anamu_analysis/engine.py",
+    "analysis/anamu_analysis/detectors.py",
+    "analysis/anamu_analysis/opening_model_extents.py",
+    "analysis/validation/"
+   ],
+   "acceptance_criteria": [
+    "Chaque producteur de JSON volumineux du chantier 40 est listé avec son point d'émission de contexte répété et son coût estimé, sans qu'aucune analyse lourde ait été relancée.",
+    "La conception de la table de notes/contextes (clé d'identité, déduplication exacte par contenu canonique, références dans les relations) est spécifiée à partir des types réellement émis, pas d'un modèle générique inventé.",
+    "Les lecteurs existants du report.json v1 et du rapport doctoral /1 sont inventoriés avec leur stratégie de compatibilité (expansion des références à la lecture)."
+   ],
+   "validation": [
+    "Relecture croisée de l'inventaire contre grep des émissions json.dumps/indent et des contextes répétés ; aucune commande d'analyse d'œuvre complète exécutée.",
+    "Vérification que l'inventaire distingue les producteurs du périmètre 40/42 des exemples pédagogiques indent=2 hors périmètre (non migrés)."
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "add",
+   "reason": "Nouvelle tâche du chantier 42 créé par le besoin r_e5b471f9 : sans elle, la production de rapports resterait non bornée (500 Mo/opéra, temporaires jamais purgés, analyses lourdes parallèles) et le chantier de génération 41 hériterait de ce régime.",
+   "chantier_id": "c_mxuzfs45_42",
+   "title": "Représentation compacte : notes/contextes définis une fois, JSON compact par défaut",
+   "objective": "Produire le même contenu sémantique de traits/relations sous une représentation compacte : table unique de notes et de contextes référencés par identifiant, relations réduites à des références et à leurs propriétés propres, JSON compact par défaut.",
+   "scope": "Nouveau codec compact additif (ex. analysis/anamu_analysis/compact_report.py ou extension versionnée de traits.py) : table notes/contexts définie une seule fois par identifiant stable (dédup exacte par contenu canonique), chaque relation/trait référençant la table au lieu de ré-embarquer note_ids/keys/onsets_ticks/transform ; sérialisation compacte par défaut (separators sans indent), pretty-print réservé à une option explicite bornée aux petits rapports/extraits ; nouveau schema_version propre au format compact, le v1 historique et le doctoral /1 restant lisibles via un adaptateur qui expanser les références à la lecture. Aucune théorie musicale ni aucun détecteur modifié : seule la projection sérialisée change. Migration des producteurs du chantier 40 (analyse-piece et analyse v1 en sortie compacte par défaut) ; les exemples pédagogiques indent=2 hors périmètre ne sont pas migrés.",
+   "files": [
+    "analysis/anamu_analysis/traits.py",
+    "analysis/anamu_analysis/compact_report.py",
+    "analysis/anamu_analysis/cli.py",
+    "analysis/anamu_analysis/engine.py"
+   ],
+   "acceptance_criteria": [
+    "Sur une même pièce, l'expansion du rapport compact redonne exactement les traits/relations du rapport actuel (comparaison canonique dans r42-equivalence-semantique).",
+    "Le rapport complet d'un opéra du dépôt vise ≤ 25 Mo (budget vérifié dans r42-budgets-metriques-dimensions) ; le défaut d'écriture est compact, indent=2 seulement sur option explicite et refusé ou avertissement au-delà d'un seuil de taille.",
+    "Aucun détecteur ni opérateur musical n'est modifié dans son contenu sémantique ; seuls codec, émission et lecture changent."
+   ],
+   "validation": [
+    "Round-trip aller-retour sur rapports réels existants de petites pièces : compact → expansion → égalité canonique avec l'original.",
+    "Inspection des points d'émission migrés (grep indent=2 résiduel limité aux options explicites bornées)."
+   ],
+   "depends_on": [
+    "r42-audit-representation-et-temporaires"
+   ]
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "add",
+   "reason": "Nouvelle tâche du chantier 42 créé par le besoin r_e5b471f9 : sans elle, la production de rapports resterait non bornée (500 Mo/opéra, temporaires jamais purgés, analyses lourdes parallèles) et le chantier de génération 41 hériterait de ce régime.",
+   "chantier_id": "c_mxuzfs45_42",
+   "title": "Budgets vérifiables ≤ 25 Mo et métriques taille/temps/RAM sur les deux plus gros opéras",
+   "objective": "Rendre le budget de taille du rapport complet opéra (±25 Mo) vérifiable en continu et publier des métriques taille/temps/RAM mesurées sur les deux plus gros opéras du dépôt, exécutées une seule fois, sérialisées, après le codec compact.",
+   "scope": "Script de validation borné dédié (analysis/validation/, exécution musicale réelle autorisée par ce besoin, sans créer de suite de tests unitaires ni modifier la CI documentaire) : lance le CLI produit sur les deux plus gros opéras identifiés du dépôt (désignation dans l'inventaire r42-audit), une analyse à la fois, mesure la taille produite et échoue si > 25 Mo, mesure temps et RAM pic (resource/time), consigne les métriques datées (commit, entrées, commandes). Interdiction explicite de relancer les analyses lourdes en parallèle ou avant le codec compact. Toute estimation préalable (nombre de notes/relations) est calculée sans relancer le CLI complet.",
+   "files": [
+    "analysis/validation/compact_report_budget.py",
+    "analysis/examples/compact-report-metrics.md",
+    "corpus/opera/CATALOGUE.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque rapport complet des deux plus gros opéras du dépôt tient en ≤ 25 Mo après codec compact ; le script de contrôle échoue au-delà du budget.",
+    "Les métriques taille/temps/RAM pic des deux opéras sont publiées avec entrées, commit et commandes, en exécution sérialisée unique.",
+    "Aucun dépassement de budget n'est masqué par troncature silencieuse : l'échec est explicite et bloque la validation du répertoire (r32-validation-repertoire-produit)."
+   ],
+   "validation": [
+    "Exécution du script de budget sur les deux opéras visés, relecture des fichiers produits (tailles) et des métriques consignées.",
+    "Vérification DOS/quota : aucun artefact volumineux conservé au-delà de la politique de r42-cycle-vie-temporaires-quota."
+   ],
+   "depends_on": [
+    "r42-codec-compact-interning"
+   ]
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "add",
+   "reason": "Nouvelle tâche du chantier 42 créé par le besoin r_e5b471f9 : sans elle, la production de rapports resterait non bornée (500 Mo/opéra, temporaires jamais purgés, analyses lourdes parallèles) et le chantier de génération 41 hériterait de ce régime.",
+   "chantier_id": "c_mxuzfs45_42",
+   "title": "Cycle de vie des temporaires : espace imposé, purge par run, quota avec éviction",
+   "objective": "Borner le stockage temporaire des validations et du CLI : racine imposée unique, dossiers de run purgés par défaut, plafond de rétention avec éviction des plus anciens, aucun artefact volumineux conservé après une validation sauf demande explicite.",
+   "scope": "Helper d'espace de run partagé (ex. analysis/anamu_analysis/run_workspace.py) : racine résolue depuis $TMPDIR sinon le chemin imposé du projet (data/tmp), jamais /tmp ni le dossier personnel ; chaque run écrit dans un sous-dossier daté du run, purgé à la fin par défaut, conservation seulement sur opt-in explicite (--keep) ; quota total configurable (variable d'environnement, plafond par défaut borné fixé dans la tâche et documenté) avec éviction des runs conservés les plus anciens au-delà du plafond, fichiers explicitement marqués comme preuves à conserver exclus ; défauts de sortie du CLI (.cache) réorientés vers cet espace ; migration des scripts de validation du périmètre 40/42 qui utilisaient TemporaryDirectory() sans dir imposé (les autres scripts sont inventoriés en backlog, pas de réécriture massive). Le diagnostic opencode de l'hôte est hors dépôt : la tâche borne les journaux/métriques produits par le repo et documente l'exigence de rotation/plafond côté hôte sans prétendre la livrer dans AnaMu.",
+   "files": [
+    "analysis/anamu_analysis/run_workspace.py",
+    "analysis/anamu_analysis/cli.py",
+    "analysis/anamu_analysis/traits.py",
+    "analysis/validation/"
+   ],
+   "acceptance_criteria": [
+    "Après plusieurs runs CLI/validation, le total mesuré des temporaires du run reste ≤ au quota configuré (mesure publiée) ; la purge par défaut est effective et vérifiable.",
+    "Aucun nouveau temporaire du périmètre n'est écrit hors de la racine imposée ; les runs conservés au-delà du quota sont évictés des plus anciens, jamais les preuves explicitement marquées.",
+    "Le diagnostic opencode de l'hôte n'est pas présenté comme corrigé par AnaMu : seule la rotation/plafond des journaux du repo est livrée, l'exigence hôte est documentée comme dépendance externe."
+   ],
+   "validation": [
+    "Série de runs de validation répétés sur petites pièces puis mesure du total temporaire (du -sb / équivalent) avant/après purge et après éviction forcée du quota.",
+    "Relecture des défauts de sortie du CLI : aucun .cache volumineux créé dans le dépôt par les parcours migrés."
+   ],
+   "depends_on": [
+    "r42-audit-representation-et-temporaires"
+   ]
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "add",
+   "reason": "Nouvelle tâche du chantier 42 créé par le besoin r_e5b471f9 : sans elle, la production de rapports resterait non bornée (500 Mo/opéra, temporaires jamais purgés, analyses lourdes parallèles) et le chantier de génération 41 hériterait de ce régime.",
+   "chantier_id": "c_mxuzfs45_42",
+   "title": "Concurrence maîtrisée : analyses lourdes sérialisées et bornées en mémoire",
+   "objective": "Empêcher le lancement parallèle non borné d'analyses lourdes (CLI sur œuvre complète) qui saturent une machine de 8 Go : sérialisation par verrou, budget mémoire explicite et refus motivé.",
+   "scope": "Garde de concurrence dans le parcours CLI lourd (analyse et analyse-piece sur œuvre complète) : verrou consultatif lié à l'espace de run imposé (un seul run lourd à la fois par défaut, option explicite documentée), estimation préalable à partir de la taille d'entrée/nombre d'événements lus quand elle est disponible sans analyse complète, refus ou avertissement explicite si un run lourd est déjà actif ou si l'estimation dépasse le budget mémoire configuré ; les scripts de validation du périmètre exécutent les runs lourds séquentiellement ; journalisation sobre et bornée des refus (pas de nouveau log volumineux). Aucune modification des détecteurs ni transformation en traitement parallèle.",
+   "files": [
+    "analysis/anamu_analysis/run_workspace.py",
+    "analysis/anamu_analysis/cli.py",
+    "analysis/validation/"
+   ],
+   "acceptance_criteria": [
+    "Deux lancements concurrents d'analyses lourdes ne s'exécutent jamais simultanément par défaut : le second attend selon la politique choisie ou refuse avec motif explicite et traçable.",
+    "Le budget mémoire/concurrence est configurable et documenté ; son dépassement estimé produit un refus motivé, jamais un lancement parallèle silencieux.",
+    "Les parcours légers (petites pièces, lectures/expansions de rapports existants) ne sont pas bloqués par la garde des runs lourds."
+   ],
+   "validation": [
+    "Test manuel borné : lancement d'un second run lourd pendant un premier (sur petite pièce instrumentée ou verrou simulé) et constat du refus/de l'attente, sans lancer deux opéras en parallèle.",
+    "Relecture : aucun chemin du périmètre ne lance d'analyses lourdes en parallèle par défaut (grep des lancements concurrents dans les scripts migrés)."
+   ],
+   "depends_on": [
+    "r42-audit-representation-et-temporaires"
+   ]
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "add",
+   "reason": "Nouvelle tâche du chantier 42 créé par le besoin r_e5b471f9 : sans elle, la production de rapports resterait non bornée (500 Mo/opéra, temporaires jamais purgés, analyses lourdes parallèles) et le chantier de génération 41 hériterait de ce régime.",
+   "chantier_id": "c_mxuzfs45_42",
+   "title": "Équivalence sémantique et compatibilité lecteur après compaction",
+   "objective": "Prouver que le contenu sémantique des traits/relations est inchangé par la compaction et que tous les lecteurs existants continuent de lire les anciens rapports.",
+   "scope": "Comparaison canonique expansion(compact) == rapport actuel sur un corpus de pièces réelles du dépôt (petites pièces d'abord, puis les deux opéras de r42-budgets si leurs rapports sont conservés dans le quota) : comptages par kind de trait/relation, empreintes canoniques, alternatives/limites/preuves inchangées ; lecteur adaptateur expansant les références pour les consommateurs actuels (traits.loads, rendu doctoral markdown, validation h33/h30 qui relisent report.json) ; le markdown doctoral généré depuis les traits expansés est identique à celui généré avant compaction. Aucun changement de théorie ni de rendu doctoral au-delà de cette identité vérifiée.",
+   "files": [
+    "analysis/anamu_analysis/traits.py",
+    "analysis/anamu_analysis/compact_report.py",
+    "analysis/anamu_analysis/cli.py",
+    "analysis/examples/compact-report-metrics.md"
+   ],
+   "acceptance_criteria": [
+    "L'égalité canonique expansion == original est démontrée trait par trait sur le corpus de confrontation, avec comptages et empreintes publiés ; tout écart est un échec bloquant, pas une approximation acceptée.",
+    "Les rapports v1 et doctoral /1 existants restent lisibles inchangés ; le rendu markdown depuis traits expansés est inchangé.",
+    "La validation du répertoire (r32-validation-repertoire-produit) et la génération (chantier 41) ne démarrent leurs runs lourds qu'après cette équivalence enregistrée."
+   ],
+   "validation": [
+    "Exécution de la confrontation canonique sur le corpus déclaré et relecture des empreintes/comptages.",
+    "Relecture d'un ancien report.json v1 et d'un ancien rapport doctoral /1 par les lecteurs adaptés, sans modification des fichiers sources."
+   ],
+   "depends_on": [
+    "r42-codec-compact-interning",
+    "r42-budgets-metriques-dimensions"
+   ]
+  }
+ ]
+}
