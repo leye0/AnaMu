@@ -474,9 +474,10 @@ def chromatic_context(features):
             result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
                 ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
                 limits=["linked evidence over the same events, not independent confirmation",
-                        "exact diminished seventh collection, contiguous three-frame local context",
+                        "exact collections only (diminished seventh, augmented triad, enharmonic Ger+6/V7), contiguous three-slice local context",
                         "one source-line event differs from pitch reattack; source lines are not inferred voices",
                         "local return and enclosing tonal return do not establish structural rank",
+                        "exact neighbor motif is reported present or absent per family; it does not establish ornamental function",
                         "ornamental function, spelling and global key not established"]))
         for row in augmented_triad_context(segment):
             result.append(finding("chromatic_context", "augmented_triad_context",
