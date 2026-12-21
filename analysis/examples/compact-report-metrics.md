@@ -75,6 +75,21 @@ volume vient des références répétées, pas des définitions uniques.
    que l'interning listes+dicts du round 2 (40,1 Mo) — les clés répétées
    (`tick` ×191 822, `status` ×153 127…) dominent déjà la compression
    générique, pas l'interning explicite.
+7. **Format gzip du dépôt lui-même** (escalade round 4) : `inventory`
+   produit déjà `knowledge.json.gz` par `gzip.compress(..., mtime=0)`
+   (stdlib, sans dépendance tierce). Mesuré sur le rapport v1 David
+   régénéré (101 095 409 o) : gzip-9 → 2 945 280 o, aller-retour exact
+   vérifié par SHA-256. **Refus comme verdict budget, pour une raison
+   précise et vérifiée** : aucun producteur de rapport n'écrit de
+   `.json.gz` (`analyse`/`analyse-piece` écrivent `report.json`/
+   `traits.json` via `write_compact_report` texte) et le lecteur partagé
+   `read_report_value` (`compact_report.py:219`) lit du texte UTF-8 —
+   `read_report_value(gzip_bytes)` échoue (`TypeError`), seuls
+   `gzip.decompress` + `expand_value` manuels fonctionnent. Adopter ce
+   format exigerait de modifier le producteur CLI et le lecteur partagé
+   (14 lecteurs de validation consommateurs) : chantier codec, pas une
+   mesure de ce chantier. La mesure prouve que le volume est de la
+   redondance, pas qu'un rapport livré tient en ≤ 25 Mio.
 
 Choix constructif (adopté) : mesurer les deux produits réellement livrés par
 le CLI (doctoral + v1), publier les métriques des deux avec le profil des
@@ -82,9 +97,11 @@ octets et les tailles gzip à titre d'information, maintenir l'échec explicite,
 et consigner les refus mesurés des compressions sans perte — interning
 structurel (40,1 Mo, round 2), dictionnaire de chaînes (45,2 Mo, round 3),
 compresseurs tiers zstd/brotli (0,96/0,89 Mo mais format non produit ni lu
-par le dépôt) — au lieu de les déclarer « pistes » non vérifiées. Toute voie
-restante exige de changer ce que les détecteurs émettent ou le format du
-rapport : chantier distinct, tranché par ce repli documenté.
+par le dépôt) et format gzip du dépôt lui-même (2,9 Mo mais aucun rapport
+ne s'écrit/se lit en `.json.gz`, round 4) — au lieu de les déclarer
+« pistes » non vérifiées. Toute voie restante exige de changer ce que les
+détecteurs émettent ou le format du rapport (producteur CLI + lecteur
+partagé) : chantier distinct, tranché par ce repli documenté.
 
 ## Entrées désignées
 
