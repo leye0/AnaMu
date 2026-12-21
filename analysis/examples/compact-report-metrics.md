@@ -1040,3 +1040,55 @@ opéras ; le v1 complet reste au-dessus (temps David, taille
 Hippolyte) — gel partiellement levé pour le défaut, maintenu pour le
 v1 complet ; consommateurs aval débloqués pour les runs doctoraux
 légers, toujours bloqués sur échec nommé. Plafonds non desserrés.**
+
+### Escalade créative (suite, volet v1) — refus mesurés du codec fusionné (21 décembre 2026)
+
+**Problème exact restant.** Le produit v1 complet (`analyse` →
+`report.json`) ne tient toujours pas la porte sur David (arrêté à
+60,22 s sous enveloppe) ni sur Hippolyte (33 169 818 o >
+26 214 400 o). Profilage du chemin v1 (David, même entrée) : moteur
+17,9 s, `write_json` (codec `/2`) 51,2 s, markdown 0,2 s — total
+71,4 s non plafonné. Le codec `/2` décompose (David) : stage1 6,4 s,
+`analyze` 13,3 s, `encode` 22,6 s, inline 3,4 s, statistiques +
+sérialisation ~5 s. La taille v1 (49 593 729 o David, 33 169 818 o
+Hippolyte) est incompressible sans perte au-delà du `/2` déjà publié
+(r43-compact-v2 : `/2` vs `/1` ×2,04/×2,38, refus attestés zstd/brotli/
+gzip comme formats non produits).
+
+**Approches essayées et refus mesurés.**
+1. *Passe fusionnée analyze+encode* (une traversée : digests, blen,
+   comptages, arbre encodé ; interning différé vérifié) — prototypée,
+   payload et tables **byte-identiques** au chemin classique sur
+   David (18559 lists / 43288 objects), mais **aucun gain** : fusion
+   15,7 s + finalisation 15,7 s + substitution des définitions ≈
+   35,7 s contre ~39 s classiques, et `dumps_compact` intégré mesuré
+   52,5 s contre 51,4 s classique (bruit de mesure, aucun gain réel).
+   La substitution différée coûte autant que la passe supprimée :
+   **refus, revert** (le codec livré reste le chemin historique ;
+   prototype conservé en stash local non committé).
+2. *Type exact dans analyze* (`type(node) is dict`) — mesuré :
+   12,87 s contre 13,13 s, counts identiques — gain <2 %, non retenu
+   (risque de divergence sur sous-classes pour un gain nul).
+3. *Schéma /1 pour le v1* — mesuré : écriture 9,1 s contre 51,4 s,
+   mais taille 101 086 803 o (David) — viole le plafond taille, et
+   change le format livré : **refus** (le défaut reste `/2`).
+4. *Micro-optimisations par nœud* (_key_canon/_scalar_canon déjà en
+   cache type-exact depuis le passage précédent) : le coût résiduel
+   est réparti sur 7,1 M de nœuds (sha256 par conteneur, tris de
+   clés, isinstance) — aucun levier localisé ne ramène 51 s sous le
+   seuil sans changer ni le format ni l'algorithme de digest.
+
+**Vérification (HEAD `6344c86b`, codec historique inchangé).** Défaut
+doctoral léger revérifié sous enveloppe : David **57,34 s, 24 389 184 o,
+RAM 12,51 %, CPU 24,85 % / 28,84 %, `within_ceiling`** ; Hippolyte
+profilé **44,01 s, 16 528 249 o, RAM 9,60 %, CPU 24,82 % / 28,93 %,
+`within_ceiling`**, timings joints (`rhythmic_context` 11,00 s /
+8 745 obs. en tête). Cas forcés reproduits : synthétique 64 Mio →
+`scope_oom` 137 (0,11 s) ; tronqué 256 Mio → échec explicite code 2
+(pic 0,66 %) ; relevage 90 s → refus 127. **Verdict inchangé sur le
+fond, précisé sur la cause : la porte ≤ 60 s / ≤ 25 Mio tient sur le
+produit par défaut (doctoral léger, les deux opéras) ; le v1 complet
+reste au-dessus par le coût intrinsèque du codec `/2` sur 7,1 M de
+nœuds (51 s) et par sa taille inhérente (33–49 Mio). La fusion,
+seule voie créative restante à sortie identique, est refusée sur
+mesure. Gel maintenu pour le v1 complet ; plafonds non desserrés.**
