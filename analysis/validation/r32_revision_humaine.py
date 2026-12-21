@@ -464,12 +464,26 @@ def main() -> int:
     OUTDIR.mkdir(parents=True, exist_ok=True)
     if (livré_dir / "ecoute.html").is_file():
         shutil.copyfile(livré_dir / "ecoute.html", OUTDIR / "ecoute.html")
+    if (livré_dir / "extrait-ecoute.wav").is_file():
+        shutil.copyfile(livré_dir / "extrait-ecoute.wav", OUTDIR / "extrait-ecoute.wav")
     page = (OUTDIR / "ecoute.html").read_text() if (OUTDIR / "ecoute.html").is_file() else ""
+    # 1 <audio> d'extrait + 1 par piece complete (l'extrait n'a pas de verdict)
     checks["page_ecoute_autonome_livree"] = bool(
         page and "http://" not in page and "https://" not in page
-        and page.count("<audio controls") == len(fiche_livree["pieces"])
+        and page.count("<audio controls") == len(fiche_livree["pieces"]) + 1
+        and "extrait-ecoute.wav" in page
         and "import_humaine_signature" in page
         and 'data-verdict="accepte"' in page)
+    extrait_path = OUTDIR / "extrait-ecoute.wav"
+    with wave.open(str(extrait_path)) as wf:
+        extrait_duree = wf.getnframes() / wf.getframerate()
+        extrait_rate = wf.getframerate()
+    mix_src = next(p for p in fiche_livree["pieces"] if p["role"] == "mix")
+    checks["extrait_borne_huit_secondes"] = bool(
+        extrait_path.is_file() and 0 < extrait_duree <= 8.0
+        and extrait_rate == 22050
+        and "extrait-ecoute.wav" not in {p["fichier"] for p in fiche_livree["pieces"]}
+        and extrait_path.stat().st_size < (OUTDIR / mix_src["fichier"]).stat().st_size)
     synthesis["checks"] = checks
     synthesis["wall_seconds"] = round(time.monotonic() - started, 2)
     synthesis["limites"] = [

@@ -934,6 +934,8 @@ FICHE_FILENAME = "fiche-revision.json"
 FICHE_MD_FILENAME = "fiche-revision.md"
 SIGNATURE_FILENAME = "SIGNATURE.md"
 ECOUTE_FILENAME = "ecoute.html"
+EXTRAIT_FILENAME = "extrait-ecoute.wav"
+EXTRAIT_MAX_SECONDS = 8.0
 PAQUET_LISTING = "paquet-ecoute.json"
 MAX_REPLIES_PER_RUN = 1  # au plus une révision bornée proposée par verdict négatif
 
@@ -1232,6 +1234,9 @@ l'opérateur (<code>import_humaine_signature</code>). Aucune donnée n'est
 envoyée ; rien n'est pré-rempli par l'agent.</p>
 <p>Statut fiche : <strong>{_html.escape(str(fiche.get('statut') or ''))}</strong>
 — fiche_sha256_attendu : <code id="sha">{_html.escape(str(fiche.get('fiche_sha256') or ''))}</code></p>
+<section><h2>Extrait d'écoute rapide (≤ 8 s du mix — aide, pas une pièce à verdict)</h2>
+<audio controls preload="metadata" src="extrait-ecoute.wav"></audio>
+<p>Les verdicts ci-dessous portent sur les pièces complètes.</p></section>
 <label>Identité humaine <input id="identite" autocomplete="off"></label>
 <label>Date d'écoute (ISO) <input id="ecoute" placeholder="2026-12-21T08:00:00Z"></label>
 <label>Commentaire libre <textarea id="libre"></textarea></label>
@@ -1263,6 +1268,46 @@ document.getElementById('exporter').addEventListener('click',()=>{{
 </script></body></html>
 """
     (run_dir / ECOUTE_FILENAME).write_text(page, encoding="utf-8")
+    _write_extrait(run_dir, fiche)
+
+
+def _write_extrait(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Extrait d'écoute borné (≤8 s du début) du mix, aide seulement.
+
+    Écrit ``extrait-ecoute.wav`` uniquement si la pièce mix du run est un
+    WAV PCM16 lisible localement ; sinon aucun fichier (jamais un silence
+    présenté comme extrait). L'extrait n'est pas une pièce à verdict : il
+    sert à entendre vite *avant* d'écouter les pièces complètes, qui
+    restent les seules signables.
+    """
+    mix_nom = next((p["fichier"] for p in fiche.get("pieces") or ()
+                    if p.get("role") == "mix"), None)
+    if not mix_nom:
+        return
+    src = run_dir / mix_nom
+    if not src.is_file():
+        return
+    _write_extrait_depuis_wav(src, run_dir / EXTRAIT_FILENAME,
+                              EXTRAIT_MAX_SECONDS)
+
+
+def _write_extrait_depuis_wav(src: Path, dst: Path, max_seconds: float) -> None:
+    import wave as _wave
+
+    with _wave.open(str(src), "rb") as wf:
+        if wf.getsampwidth() != 2:
+            return
+        rate, channels = wf.getframerate(), wf.getnchannels()
+        frames = wf.getnframes()
+        wanted = min(frames, int(round(max_seconds * rate)))
+        raw = wf.readframes(wanted)
+    if wanted <= 0 or not raw:
+        return
+    with _wave.open(str(dst), "wb") as out:
+        out.setnchannels(channels)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(raw)
 
 
 _SIG_FIELDS = ("fiche_sha256_attendu", "identite_humaine", "ecoute_le",
