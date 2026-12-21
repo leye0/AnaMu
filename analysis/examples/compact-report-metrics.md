@@ -502,3 +502,40 @@ Limite honnête : les détecteurs construisent toujours leurs charges utiles
 dans la passe unique (aucune sémantique modifiée) ; le gain mesuré est sur
 l'émission et la rétention par la couche scan, pas sur le coût interne des
 détecteurs dominants, inchangé.
+
+## Expansion paresseuse — niveaux d'evidence `traits` / `full` (r43, 21 décembre 2026)
+
+Chaque trait léger (scan et codec doctoral `/2`) porte une référence
+d’expansion stable (`observation_index`, `observation_id`, detector, kind,
+span, concepts, limites, paramètres d’entrée catégorisés). L’expansion
+(`scan.expand_traits` / `traits.expand_report`, CLI `analyse-piece
+--evidence {traits,full}` + `--expand-trait/--expand-detector/--expand-kind`,
+sous-commande hors session `expand-traits`) recalcule la passe une fois sur
+les features déjà lues (en session) ou après une seule relecture MIDI (hors
+session), extrait le finding à l’ordinal et le vérifie
+(kind/detector/content/span/concepts/limites concordants) : toute divergence
+est une erreur explicite nommée (`expansion_error[unknown_trait|
+reference_divergent|reference_out_of_range|…]`), jamais une approximation.
+Le rapport par défaut (`evidence='traits'`, schéma
+`anamu.doctoral-analysis/2`, niveau porté dans l’enveloppe compacte) ne
+contient aucun contexte complet (relations/continuations/`rhythmic_context`
+vides : `observed`/`alternatives` vides sur tous les traits, composition
+chiffrée publiée par `scan.light_composition`). Le niveau `full` et
+l’expansion ciblée redonnent exactement la lecture historique
+(markdown doctoral inchangé régénéré depuis les traits expansés). Le cache
+d’expansion est borné par run (`ExpansionCache` 512 traits / 64 Mio, purge en
+fin de run via `run_workspace`) ; aucune expansion en masse derrière le
+défaut. Les fichiers historiques v1/doctoral `/1` et compact sont lus
+inchangés.
+
+Validation `analysis/validation/r43_lazy_expansion.py` (corpus déclaré du
+scan léger, runs sérialisés sous `resource_caps` ≤ 50 %) : expansion complète
+trait par trait (kind/observed/alternatives/limits) **0 divergence** sur les
+5 pièces (245–13 829 traits), scan idem, markdown identique octet pour
+octet, ratio léger/full 29–47 % (échantillon opéras sous enveloppe ≤ 50 %,
+dont `rhythmic_context` : 12 389 / 8 745 traits expansés), cibles ≤ 25 Mio
+atteintes sur les 3 pièces pédagogiques (opéras : 29–42 Mio légers car
+13 829 / 9 429 traits × champs `limits`/`expansion_ref` ; cible
+explicitement « visée », ratio conforme). CLI vérifiée : défaut `traits`
+effectif, `--evidence full` explicite seulement, expansion hors session d’un
+trait `rhythmic_context` exacte, erreur nommée sur référence inconnue.
