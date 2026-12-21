@@ -24,6 +24,16 @@ witnesses are rewritten to conditional observed candidates
 shell never enters a row and never manufactures a certain root.  The
 written route is untouched.
 
+Formal boundaries on the MIDI route: ``midi_idiom_context`` also consumes
+declared formal boundaries in MIDI ticks -- explicitly declared MIDI
+``marker`` meta-events, optional caller-supplied ticks, and section rows a
+caller already carries in ``features['section_markers']`` -- and applies
+the unchanged ``formal_boundary_alignment`` semantics to the observed
+twelve- and eight-bar windows.  Without a declared signature or a
+declared boundary the window stays limited and no chorus is certified;
+attestations remain ``conditional_observed_candidate``, never
+``attested_declared``.
+
 Symbol/MIDI confrontation (added later): ``confront_idiom_symbols_with_midi``
 aligns the declared symbols that actually occur under a written blues
 window or turnaround formula with the accompaniment sonorities really
@@ -782,6 +792,71 @@ def declared_formal_boundaries(score, formal_boundaries=()):
     return sorted(unique, key=sort_key)
 
 
+def declared_midi_formal_boundaries(features, formal_boundary_ticks=()):
+    """Declared formal boundaries for the MIDI route, in MIDI ticks.
+
+    Sources of a *declared* boundary on this route only:
+
+    * caller-supplied ticks (dict rows with ``tick``, or bare ticks) --
+      the same explicit declaration the written route accepts through
+      ``declared_formal_boundaries`` and ``tonal_region_paths``;
+    * explicit MIDI ``marker`` meta-events carried in
+      ``features['text_events']`` -- the SMF marker meta event is a
+      declared navigation point, unlike free ``text``/``lyrics`` events,
+      ``key_signature`` events or ``time_signature`` events (meter grid
+      anchors, not formal boundaries), so those are never promoted;
+    * explicit ``section_markers`` rows already carried by the caller in
+      ``features['section_markers']`` when present.
+
+    Container ends (``0`` / ``end_tick``), measure starts derived merely
+    from a declared signature, and any span produced by
+    ``formal_observations`` (attack-profile measures anchored at a
+    signature) are never promoted: a signature alone declares a grid,
+    not a chorus boundary, and an explicit signature anchor already
+    consumed as a grid start does not become a formal boundary either.
+    Without an explicit declared signature the route abstains and
+    returns no rows, so windows stay limited rather than matched
+    against a fabricated boundary.
+    """
+    rows = []
+
+    def add(tick, kind, source, label=None):
+        if tick is None:
+            return
+        rows.append({'tick': _boundary_tick(tick), 'kind': kind,
+                     'source': source, 'label': label})
+
+    for item in formal_boundary_ticks or ():
+        if isinstance(item, dict):
+            add(item.get('tick'), item.get('kind') or 'caller_declared',
+                item.get('source') or 'formal_boundary_ticks_argument',
+                item.get('label'))
+        else:
+            add(item, 'caller_declared', 'formal_boundary_ticks_argument')
+    for event in (features or {}).get('text_events') or []:
+        if isinstance(event, dict) and event.get('type') == 'marker':
+            add(event.get('tick'), 'midi_marker', 'features.text_events.marker',
+                event.get('event_id'))
+    for row in (features or {}).get('section_markers') or []:
+        if isinstance(row, dict):
+            add(row.get('tick'), 'section_marker', 'features.section_markers',
+                row.get('label'))
+    seen = set()
+    unique = []
+    for row in rows:
+        key = (row['tick'], row['kind'], row['source'], row['label'])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(row)
+
+    def sort_key(row):
+        tick = row['tick']
+        numeric = tick if isinstance(tick, (int, Fraction)) else None
+        return (0, numeric, row['kind'], row['source']) if numeric is not None else (1, str(tick), row['kind'], row['source'])
+    return sorted(unique, key=sort_key)
+
+
 def formal_boundary_alignment(span_ticks, boundaries):
     """Exact endpoint coincidence with declared boundaries; insides stay listed."""
     start, end = span_ticks
@@ -1413,7 +1488,8 @@ def _midi_measures(features):
     return bars
 
 
-def midi_idiom_context(features, anchors=None):
+def midi_idiom_context(features, anchors=None, formal_boundary_ticks=(),
+                       formal_observations_rows=None):
     """Evaluate blues windows and return formulas on observed MIDI chords.
 
     ``anchors`` are ``harmonic_paths.harmonic_anchors`` output (bass-root
@@ -1423,11 +1499,25 @@ def midi_idiom_context(features, anchors=None):
     to an observed conditional candidate: no declared symbol, no
     attested route, no elected root.  Returns a scope dict with
     ``results``, ``rootless_alternatives`` and abstention counts.
+
+    Formal boundaries: declared MIDI boundaries (caller ticks, explicit
+    ``marker`` meta-events, caller ``section_markers``) are converted by
+    ``declared_midi_formal_boundaries`` and matched exactly to the
+    observed twelve- and eight-bar window endpoints through the
+    unchanged ``formal_boundary_alignment``.  ``formal_observations_rows``
+    (the existing ``formal_observations`` output for this file) is
+    consumed as the explicit-signature measure context that bounds the
+    search; its spans never become boundaries themselves.  Without a
+    declared boundary a window keeps ``limited_*`` evidence and no
+    chorus is certified.  Attestations stay
+    ``conditional_observed_candidate``, never ``attested_declared``.
     """
     from .harmonic_paths import harmonic_anchors as _anchors
     if anchors is None:
         anchors = _anchors(features)
     bars = _midi_measures(features)
+    boundaries = declared_midi_formal_boundaries(
+        features, formal_boundary_ticks) if bars is not None else []
     rootless = _rootless_alternatives(anchors)
     # One sequence covering every anchor that has at least one eligible
     # reading.  When an anchor carries several concurrent bass-root
@@ -1481,7 +1571,11 @@ def midi_idiom_context(features, anchors=None):
                 'source': MIDI_SOURCE,
                 'results': [], 'rootless_alternatives': rootless,
                 'abstentions': abstentions,
-                'anchor_count': len(anchors)}
+                'anchor_count': len(anchors),
+                'declared_formal_boundaries_considered': 0,
+                'formal_observations_considered': (
+                    len(formal_observations_rows)
+                    if formal_observations_rows is not None else None)}
     for rows in sequences:
         if len(rows) < 3:
             continue
@@ -1505,6 +1599,24 @@ def midi_idiom_context(features, anchors=None):
             found = eight_bar_blues_window(relevant[i:i + 8], rows)
             if found:
                 windows.append(found)
+        # Same formal-boundary semantics as the written route: exact
+        # endpoint coincidence with a declared MIDI boundary, interior
+        # ticks listed, and no boundary fabricated from the grid or from
+        # formal_observations spans.  The observed windows keep their
+        # conditional attestations; alignment never promotes them.
+        for window in windows:
+            alignment = formal_boundary_alignment(
+                window['span_ticks'], boundaries)
+            window['formal_boundary_alignment'] = alignment
+            window['declared_boundary_at_start'] = bool(alignment['at_start'])
+            window['declared_boundary_at_end'] = bool(alignment['at_end'])
+            window['declared_boundary_ticks_inside'] = alignment['inside_ticks']
+            window['declared_formal_boundaries_considered'] = len(boundaries)
+            # Formal-observation context only bounds the grid that was
+            # searched; it declares no boundary by itself.
+            window['formal_observations_considered'] = (
+                len(formal_observations_rows)
+                if formal_observations_rows is not None else None)
         local.extend(windows)
         for result in local:
             retargeted = _retarget_witnesses(result, by_tick)
@@ -1522,6 +1634,89 @@ def midi_idiom_context(features, anchors=None):
                     _midi_witness_position(p, retargeted.get(
                         'target_pc', p['root_pc'])) for p in result['positions']]
             results.append(retargeted)
+    # Phase discipline mirrors the written route exactly: adjacency at
+    # exactly twelve/eight measures and overlaps stay phase alternatives,
+    # never an elected chorus.  Middles of competing sequences share the
+    # same spans; peers are the distinct window spans in the results.
+    def _window_peers(kind, step):
+        peers = [r for r in results if r['kind'] == kind]
+        starts = {}
+        for peer in peers:
+            starts.setdefault(peer['measure_indices'][0], []).append(peer)
+        for row in peers:
+            start = row['measure_indices'][0]
+            row['adjacent_twelve_measure_candidates' if step == 12
+                else 'adjacent_eight_measure_candidates'] = (
+                sorted(starts.get(start - step, []) and
+                       [start - step] if start - step in starts else [])
+                + ([start + step] if start + step in starts else []))
+            row['overlapping_candidate_starts'] = sorted({
+                q['measure_indices'][0] for q in peers
+                if q is not row
+                and q['measure_indices'][0] != start
+                and max(q['span_ticks'][0], row['span_ticks'][0])
+                < min(q['span_ticks'][1], row['span_ticks'][1])})
+        return peers
+    blues_midi = _window_peers('twelve_bar_blues_backbone_candidate', 12)
+    for row in blues_midi:
+        has_adjacent = bool(row['adjacent_twelve_measure_candidates'])
+        has_overlap = bool(row['overlapping_candidate_starts'])
+        at_start = row.get('declared_boundary_at_start', False)
+        at_end = row.get('declared_boundary_at_end', False)
+        if at_start and has_adjacent:
+            support = 'declared_boundary_and_adjacent_recurrence'
+        elif at_start:
+            support = 'declared_boundary_aligned'
+        elif at_end and has_adjacent:
+            support = 'adjacent_recurrence_with_declared_end'
+        elif has_adjacent:
+            support = 'adjacent_recurrence_only'
+        elif has_overlap:
+            support = 'overlapping_sliding_only'
+        else:
+            support = 'isolated_sliding_window'
+        if not boundaries:
+            evidence_status = 'limited_no_declared_formal_boundary_in_input'
+        elif at_start:
+            evidence_status = 'declared_boundary_support'
+        elif at_end:
+            evidence_status = 'limited_declared_end_only'
+        else:
+            evidence_status = 'limited_window_not_on_declared_boundary'
+        row['formal_boundary_support'] = support
+        row['formal_evidence_status'] = evidence_status
+        # Alignment and recurrence describe phase evidence; neither elects
+        # a chorus on the observed route either.
+        row['chorus_boundary_certified'] = False
+    eight_midi = _window_peers('eight_bar_blues_backbone_candidate', 8)
+    for row in eight_midi:
+        has_adjacent = bool(row['adjacent_eight_measure_candidates'])
+        has_overlap = bool(row['overlapping_candidate_starts'])
+        at_start = row.get('declared_boundary_at_start', False)
+        at_end = row.get('declared_boundary_at_end', False)
+        if at_start and has_adjacent:
+            support = 'declared_boundary_and_adjacent_recurrence'
+        elif at_start:
+            support = 'declared_boundary_aligned'
+        elif at_end and has_adjacent:
+            support = 'adjacent_recurrence_with_declared_end'
+        elif has_adjacent:
+            support = 'adjacent_recurrence_only'
+        elif has_overlap:
+            support = 'overlapping_sliding_only'
+        else:
+            support = 'isolated_sliding_window'
+        if not boundaries:
+            evidence_status = 'limited_no_declared_formal_boundary_in_input'
+        elif at_start:
+            evidence_status = 'declared_boundary_support'
+        elif at_end:
+            evidence_status = 'limited_declared_end_only'
+        else:
+            evidence_status = 'limited_window_not_on_declared_boundary'
+        row['formal_boundary_support'] = support
+        row['formal_evidence_status'] = evidence_status
+        row['chorus_boundary_certified'] = False
     results.sort(key=lambda r: (r['span_ticks'][0], r['span_ticks'][1], r['kind']))
     return {'status': 'observed' if results else 'no_candidate',
             'source': MIDI_SOURCE,
@@ -1529,7 +1724,11 @@ def midi_idiom_context(features, anchors=None):
             'rootless_alternatives': rootless,
             'abstentions': abstentions,
             'anchor_count': len(anchors),
-            'measure_count': len(bars)}
+            'measure_count': len(bars),
+            'declared_formal_boundaries_considered': len(boundaries),
+            'formal_observations_considered': (
+                len(formal_observations_rows)
+                if formal_observations_rows is not None else None)}
 
 
 def summarize_midi_idioms(context):
@@ -1554,6 +1753,15 @@ def summarize_midi_idioms(context):
                 ex['ninth_bar_route_status'] = result.get('ninth_bar_route_status')
             if 'dominant_bar_routes' in result:
                 ex['dominant_bar_routes'] = result['dominant_bar_routes']
+            ex['formal_boundary_support'] = result.get(
+                'formal_boundary_support', 'not_reported_in_source_candidate')
+            ex['formal_evidence_status'] = result.get(
+                'formal_evidence_status', 'not_reported_in_source_candidate')
+            ex['formal_boundary_classification'] = (
+                (result.get('formal_boundary_alignment') or {})
+                .get('classification', 'not_reported_in_source_candidate'))
+            ex['chorus_boundary_certified'] = result.get(
+                'chorus_boundary_certified', False)
             ex['route_attestation_status'] = result.get(
                 'route_attestation_status', 'not_attested')
             ex['route_witnesses'] = result.get('route_witnesses', [])
@@ -1567,6 +1775,22 @@ def summarize_midi_idioms(context):
             'abstentions': context.get('abstentions', {}),
             'status': context.get('status'),
             'source': context.get('source', MIDI_SOURCE),
+            'declared_formal_boundaries_considered': context.get(
+                'declared_formal_boundaries_considered'),
+            'formal_observations_considered': context.get(
+                'formal_observations_considered'),
+            'blues_formal_support_counts': dict(Counter(
+                r.get('formal_boundary_support',
+                      'not_reported_in_source_candidate')
+                for r in rows if r['kind'] in (
+                    'twelve_bar_blues_backbone_candidate',
+                    'eight_bar_blues_backbone_candidate'))),
+            'blues_formal_evidence_counts': dict(Counter(
+                r.get('formal_evidence_status',
+                      'not_reported_in_source_candidate')
+                for r in rows if r['kind'] in (
+                    'twelve_bar_blues_backbone_candidate',
+                    'eight_bar_blues_backbone_candidate'))),
             'route_witness_inventory_status':
                 'observed_midi_candidates_never_attested_declared'}
 
@@ -1577,6 +1801,10 @@ def midi_idiom_limits():
             'bass is the lowest newly attacked key, not an inferred bass voice',
             'measure grid requires an explicit declared signature; '
             'absent grid abstains instead of inventing barlines',
+            'formal boundary alignment requires an explicitly declared '
+            'MIDI boundary (caller tick, marker meta-event or caller '
+            'section marker); signatures and formal_observations spans '
+            'are never promoted to boundaries, and no chorus is certified',
             'blues windows, turnarounds and dominant chains remain '
             'conditional candidates; no genre, chorus or function verdict',
             'several readings of one anchor stay concurrent; none is elected']
