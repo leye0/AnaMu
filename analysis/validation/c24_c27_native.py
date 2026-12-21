@@ -5,7 +5,9 @@ from urllib.request import urlopen
 from hashlib import sha1
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
-import json,subprocess
+import json,subprocess,sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.compact_report import read_report_value
 
 def emit(x):print(json.dumps(x,ensure_ascii=False),flush=True)
 def verify(path,sha):
@@ -22,7 +24,7 @@ def run(root,label,args,required=True):
     if p.returncode:
         if required:raise RuntimeError(p.stderr)
         return None
-    return json.loads((out/'report.json').read_text())
+    return read_report_value(out/'report.json')
 def summarize(label,h):
     if h['status']!='observed':emit(dict(case=label,status=h['status'],reason=h.get('reason')));return
     im=h['imitation'];mobile=h.get('mobile_clock_comparison')

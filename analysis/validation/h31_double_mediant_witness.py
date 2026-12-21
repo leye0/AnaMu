@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 MIDI_REL = "corpus/opera/items/mutopia-1308-main/score.mid"
@@ -71,7 +72,7 @@ def run_cli(out: Path) -> tuple[dict, subprocess.CompletedProcess, list[str]]:
         command, cwd=ROOT, capture_output=True, text=True, timeout=600, env=ENV,
     )
     report_path = out / "report.json"
-    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+    report = read_report_value(report_path) if report_path.is_file() else {}
     return report, proc, command
 
 
