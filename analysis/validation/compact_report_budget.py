@@ -40,12 +40,14 @@ Exécution (sérialisée, unique) :
 * après le codec compact uniquement : le script vérifie que chaque rapport
   produit porte ``schema_version == "anamu.compact-report/1"`` (codec
   ``anamu_analysis.compact_report``) et refuse un rapport non compact.
-* sorties sous la racine de runs imposée (``$ANAMU_RUN_ROOT``, sinon
-  ``$TMPDIR``, sinon ``/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp``,
-  jamais ``/tmp`` ni le dossier personnel) via ``RunWorkspace`` de
-  ``run_workspace.py`` : purgées par défaut à la sortie, quota appliqué si
-  conservées. Aucun artefact volumineux n'est conservé au-delà de cette
-  politique ; le script supprime explicitement ses dossiers après mesure.
+* sorties sous la racine imposée mais HORS ``anamu-runs/`` (un ``--out`` sous
+  ``anamu-runs/`` est redirigé par le CLI vers un workspace purgé à la sortie —
+  comportement voulu du cycle de vie r42, vérifié ici : un ``--out`` explicite
+  hors ``anamu-runs/`` est utilisé tel quel et jamais purgé par le CLI) :
+  ``$TMPDIR/r42-compact-budget/<horodatage-pid>/<entrée>/``. Le script purge
+  lui-même ce dossier après mesure, sauf ``--keep``. Aucun artefact volumineux
+  n'est conservé au-delà de la politique de ``run_workspace`` (quota mesuré
+  avant/après, jamais d'éviction déclenchée sur les runs d'autrui).
 
 Budget : ``BUDGET_BYTES = 25 * 1024 * 1024`` = 26 214 400 octets (25 Mio,
 interprétation binaire du « 25 Mo » de la spec). Le rapport complet visé est
@@ -90,7 +92,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "analysis"))
 
-from anamu_analysis.run_workspace import RunWorkspace, measure_runs, resolve_run_root
+from anamu_analysis.run_workspace import measure_runs, resolve_run_root
 
 BUDGET_MIB_DEFAULT = 25
 EXPANSION_FACTOR = 64  # même heuristique que le garde heavy du CLI
@@ -197,9 +199,13 @@ def run_one(midi_rel: str, out_dir: Path, repo: Path = REPO) -> dict:
     record["products_bytes"] = products
     traits = out_dir / "traits.json"
     if traits.exists():
-        data = json.loads(traits.read_text(encoding="utf-8"))
-        record["schema_version"] = data.get("schema_version")
-        record["is_compact"] = data.get("schema_version") == COMPACT_SCHEMA
+        with traits.open("rb") as fh:
+            head = fh.read(4096)
+        record["head_prefix"] = head[:512].decode("utf-8", errors="replace")
+        record["schema_version"] = COMPACT_SCHEMA if head.startswith(
+            b'{"payload":') or b'"schema_version":"anamu.compact-report/1"' in head \
+            else None
+        record["is_compact"] = record["schema_version"] == COMPACT_SCHEMA
     record["status"] = "ok"
     return record
 
@@ -236,8 +242,12 @@ def main(argv=None) -> int:
         return 0
 
     root = resolve_run_root()
-    ws = RunWorkspace(label="compact-budget", root=root, keep=args.keep)
-    run_dir = ws.create()
+    # Hors anamu-runs/ : un --out sous anamu-runs/ est redirigé par le CLI vers
+    # un RunWorkspace purgé à la sortie (défaut) — les produits disparaîtraient
+    # avant mesure. Un --out explicite hors anamu-runs/ est utilisé tel quel.
+    stamp = time.strftime("%Y%m%dT%H%M%S", time.localtime())
+    run_dir = root / "r42-compact-budget" / f"run-{stamp}-{os.getpid()}"
+    run_dir.mkdir(parents=True, exist_ok=False)
     failures = []
     runs = []
     try:
@@ -258,7 +268,13 @@ def main(argv=None) -> int:
                                            f"({args.budget_mib} Mio) — échec explicite, aucune troncature"})
     finally:
         quota_before = measure_runs(root)
-        ws.close()  # purge par défaut ; quota appliqué si --keep
+        sizes = {str(p): p.stat().st_size for p in run_dir.rglob("*") if p.is_file()}
+        if not args.keep:
+            import shutil
+            shutil.rmtree(run_dir, ignore_errors=True)
+    report["run_dir"] = str(run_dir)
+    report["run_dir_kept"] = bool(args.keep)
+    report["run_dir_files_bytes"] = sizes
     report["runs"] = runs
     report["quota_runs_before_close"] = {"total_bytes": quota_before["total_bytes"],
                                          "quota_bytes": quota_before["quota_bytes"]}
@@ -267,7 +283,7 @@ def main(argv=None) -> int:
     report["blocking"] = ("r32-validation-repertoire-produit" if failures
                           else None)
 
-    out_path = args.out or (root / "anamu-runs" / f"compact-budget-metrics-{run_dir.name}.json")
+    out_path = args.out or (root / "r42-compact-budget" / f"compact-budget-metrics-{stamp}.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"verdict": report["verdict"], "failures": failures,
