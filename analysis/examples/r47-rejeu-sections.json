@@ -1,0 +1,294 @@
+{
+  "task": "r47-planificateur-vocabulaire-rejeu",
+  "generated_by": "analysis/validation/r47_replay_sections.py",
+  "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute = chantier 46)",
+  "wall_seconds_total": 0.67,
+  "timings": {
+    "intent_seconds": 0.0,
+    "plan_seconds": 0.004,
+    "symbolic_seconds": 0.204,
+    "critique_seconds": 0.064,
+    "exports_seconds": 0.027
+  },
+  "budgets": {
+    "symbolic_max_slots": 32,
+    "symbolic_budget_seconds_le16": 2.0,
+    "symbolic_budget_seconds_17_32": 5.0,
+    "reanalyse_budget_seconds_chantier43": 60,
+    "slots": 12,
+    "symbolic_budget_respected": true
+  },
+  "host_budget_note": "réanalyse (chantier 43, ≤60 s) séparée et non imputée au symbolique ; ce rejeu ne relance pas de réanalyse complète, il relit par critique_realisation sur la réalisation générée",
+  "vocabulary_version": "anamu.composition-vocabulary/1",
+  "extra_units_requested": [
+    "texture_couches_synchrones",
+    "paire_contrepoint_note_contre_note"
+  ],
+  "plan_status": "proposed",
+  "plan_executable": true,
+  "plan_canonical_sha256": null,
+  "realisation_status": "proposed",
+  "critique_status": "ok",
+  "critique_blocking_kinds": [],
+  "exports": {
+    "midi": {
+      "bytes": 358,
+      "sha256": "sha256:9ae46a16f12b15fb86130b3ca84ac54c2caf930506ffe68374d9f7870bf661c2",
+      "produits": 48
+    },
+    "musicxml": {
+      "bytes": 7249,
+      "sha256": "sha256:2ea1eb68e96308b25648c5ef4c5b57e10eab0af67dd255e8f3f099bd93321d96",
+      "produits": 48
+    }
+  },
+  "sections": [
+    {
+      "section_id": "S1",
+      "key": "A",
+      "role": "exposition",
+      "bars": 6,
+      "closing": "open",
+      "chord_labels": [
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "V"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "V"
+      ],
+      "vocabulary_units": [
+        "cadence_schema_arrivee",
+        "schema_predominant_dominante"
+      ],
+      "generic_unproven_slots": [],
+      "label_origins": [
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.predominant_path",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.predominant_path"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.dominant_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.dominant_continuation"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.predominant_path",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.predominant_path"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.dominant_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.dominant_continuation"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.predominant_path",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.predominant_path"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "cadence_schema_arrivee",
+          "concept_id": "form.cadential_trajectory",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "form.cadential_trajectory"
+          }
+        }
+      ],
+      "evaluation_cadence_at_final": "half",
+      "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+      "readback": {
+        "harmony.predominant_path": {
+          "status": "retrouve",
+          "how": "étiquette prédominante en tête de section relue dans les slots",
+          "expected": "segment prédominant→dominante présent dans les étiquettes relues"
+        },
+        "harmony.dominant_continuation": {
+          "status": "retrouve",
+          "how": "dominante (V) en position d'approche relue dans les slots",
+          "expected": "dominante en position pré-terminale/terminale relue"
+        },
+        "harmony.cadential_arrival_shape": {
+          "status": "retrouve",
+          "how": "cadence_at_final='half' et slots == étiquettes du plan",
+          "expected": "cadence finale relue par critique_realisation"
+        },
+        "form.cadential_trajectory": {
+          "status": "retrouve",
+          "how": "trajectoire relue : slots == étiquettes du plan, dans l'ordre, cadence relue 'half'",
+          "expected": "trajectoire vers l'arrivée relue (cadence_at_final)"
+        }
+      },
+      "ecarts": []
+    },
+    {
+      "section_id": "S2",
+      "key": "B",
+      "role": "developpement",
+      "bars": 6,
+      "closing": "final",
+      "chord_labels": [
+        "I",
+        "ii",
+        "V",
+        "ii",
+        "V",
+        "I"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "V",
+        "ii",
+        "V",
+        "I"
+      ],
+      "vocabulary_units": [
+        "cadence_schema_arrivee",
+        "schema_predominant_dominante"
+      ],
+      "generic_unproven_slots": [],
+      "label_origins": [
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.predominant_path",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.predominant_path"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.dominant_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.dominant_continuation"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "schema_predominant_dominante",
+          "concept_id": "harmony.predominant_path",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.predominant_path"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "cadence_schema_arrivee",
+          "concept_id": "form.cadential_trajectory",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "form.cadential_trajectory"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "cadence_schema_arrivee",
+          "concept_id": "harmony.cadential_arrival_shape",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.cadential_arrival_shape"
+          }
+        },
+        {
+          "origin": "vocabulary",
+          "unit_id": "cadence_schema_arrivee",
+          "concept_id": "form.cadential_trajectory",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "form.cadential_trajectory"
+          }
+        }
+      ],
+      "evaluation_cadence_at_final": "authentic",
+      "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+      "readback": {
+        "harmony.predominant_path": {
+          "status": "retrouve",
+          "how": "étiquette prédominante en tête de section relue dans les slots",
+          "expected": "segment prédominant→dominante présent dans les étiquettes relues"
+        },
+        "harmony.dominant_continuation": {
+          "status": "retrouve",
+          "how": "dominante (V) en position d'approche relue dans les slots",
+          "expected": "dominante en position pré-terminale/terminale relue"
+        },
+        "harmony.cadential_arrival_shape": {
+          "status": "retrouve",
+          "how": "cadence_at_final='authentic' et slots == étiquettes du plan",
+          "expected": "cadence finale relue par critique_realisation"
+        },
+        "form.cadential_trajectory": {
+          "status": "retrouve",
+          "how": "trajectoire relue : slots == étiquettes du plan, dans l'ordre, cadence relue 'authentic'",
+          "expected": "trajectoire vers l'arrivée relue (cadence_at_final)"
+        }
+      },
+      "ecarts": []
+    }
+  ],
+  "ecarts": [],
+  "motifs": [],
+  "limits": [
+    "Création bornée au palier actuel (12 créneaux, piano, seed 42) : le rejeu prouve le chaînage vocabulaire→plan→symbolique→critique à ce palier, pas une qualité musicale.",
+    "Les motifs de trait_index restent declare_only : aucun motif n'est réalisé comme matériau par ce parcours (statut publié dans le plan).",
+    "Relecture = critique_realisation sur les slots générés ; un concept annoncé non retrouvé est nommé en `ecarts`, jamais maquillé en succès.",
+    "Aucune réanalyse complète relancée ici (chantier 43 séparé) ; aucun verdict d'écoute : proposition en attente (chantier 46)."
+  ],
+  "checks": {
+    "plan_executable": true,
+    "realisation_proposed": true,
+    "critique_ok": true,
+    "symbolic_budget": true,
+    "slots_le_32": true,
+    "vocabulary_cited_each_section": true,
+    "no_silent_generic": true
+  }
+}
