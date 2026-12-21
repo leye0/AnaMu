@@ -50,14 +50,21 @@ Exécution (sérialisée, unique) :
   avant/après, jamais d'éviction déclenchée sur les runs d'autrui).
 
 Budget : ``BUDGET_BYTES = 25 * 1024 * 1024`` = 26 214 400 octets (25 Mio,
-interprétation binaire du « 25 Mo » de la spec). Le rapport complet visé est
-le ``traits.json`` produit par ``analyse-piece`` (format par défaut
-``both`` : ``traits.json`` + ``report.md`` ; le budget s'applique au JSON,
-et le markdown est aussi mesuré et consigné). Tout dépassement est un
-échec explicite (code de sortie 1, message nommé, aucune troncature,
-aucun masquage) et bloque la validation du répertoire
+interprétation binaire du « 25 Mo » de la spec). Deux rapports complets
+distincts existent pour une pièce : le rapport doctoral
+(``analyse-piece`` → ``traits.json``, format par défaut ``both`` :
+``traits.json`` + ``report.md``) et le rapport v1 (``analyse`` →
+``report.json`` + ``report.md``, même moteur ``engine.analyse`` en amont,
+sans la projection en traits). Le script mesure **les deux**, en verdicts
+séparés par produit : le budget de 25 Mio s'applique au JSON de chaque
+produit, et le markdown est aussi mesuré et consigné. Tout dépassement
+est un échec explicite (code de sortie 1, message nommé, aucune
+troncature, aucun masquage) et bloque la validation du répertoire
 (``r32-validation-repertoire-produit``) : ce script est le contrôle qui
-alimente ce verdict. Aucun dépassement n'est jamais tronqué silencieusement.
+alimente ce verdict. Aucun dépassement n'est jamais tronqué
+silencieusement. Les tailles gzip-9 sont consignées à titre d'information
+(les deux produits restent > 25 Mio bruts ; le gzip n'est pas un format
+produit par le CLI et ne change pas le verdict).
 
 Mesures : temps mural et CPU (``resource.getrusage(RUSAGE_CHILDREN)``),
 RAM pic de l'enfant (``ru_maxrss``, Ko sous Linux), taille des fichiers
@@ -148,13 +155,13 @@ def check_designation(repo: Path = REPO) -> dict:
     return {str(p.relative_to(repo)): count_midi_events(p) for p, _ in largest}
 
 
-def run_one(midi_rel: str, out_dir: Path, repo: Path = REPO) -> dict:
-    """Une analyse, sérialisée par l'appelant ; jamais relancée sur échec."""
+def run_one(midi_rel: str, out_dir: Path, command: str, repo: Path = REPO) -> dict:
+    """Une analyse (un produit), sérialisée par l'appelant ; jamais relancée."""
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, "-m", "anamu_analysis",
-           "--repo", str(repo), "analyse-piece", str(repo / midi_rel),
+           "--repo", str(repo), command, str(repo / midi_rel),
            "--out", str(out_dir)]
-    record = {"input": midi_rel,
+    record = {"input": midi_rel, "cli_command": command,
               "command": " ".join(cmd),
               "started_at": datetime.now(timezone.utc).isoformat()}
     # Mesure par enfant : /usr/bin/time -v (RAM pic propre à ce run) ;
@@ -193,19 +200,24 @@ def run_one(midi_rel: str, out_dir: Path, repo: Path = REPO) -> dict:
         record["status"] = "cli_failure"
         return record
     products = {}
-    for name in ("traits.json", "report.md"):
+    for name in ("traits.json", "report.json", "report.md"):
         f = out_dir / name
-        products[name] = f.stat().st_size if f.exists() else None
+        if f.exists():
+            products[name] = f.stat().st_size
     record["products_bytes"] = products
-    traits = out_dir / "traits.json"
-    if traits.exists():
-        with traits.open("rb") as fh:
+    json_name = "traits.json" if command == "analyse-piece" else "report.json"
+    json_path = out_dir / json_name
+    if json_path.exists():
+        with json_path.open("rb") as fh:
             head = fh.read(4096)
         record["head_prefix"] = head[:512].decode("utf-8", errors="replace")
         record["schema_version"] = COMPACT_SCHEMA if head.startswith(
             b'{"payload":') or b'"schema_version":"anamu.compact-report/1"' in head \
             else None
         record["is_compact"] = record["schema_version"] == COMPACT_SCHEMA
+        import gzip as _gzip
+        record[json_name + ".gzip9_bytes"] = len(
+            _gzip.compress(json_path.read_bytes(), compresslevel=9, mtime=0))
     record["status"] = "ok"
     return record
 
@@ -219,6 +231,10 @@ def main(argv=None) -> int:
                         help="JSON des métriques (défaut : racine de runs imposée)")
     parser.add_argument("--keep", action="store_true",
                         help="Conserver les sorties sous quota au lieu de purger")
+    parser.add_argument("--command", choices=["analyse-piece", "analyse"],
+                        default="analyse-piece",
+                        help="Produit mesuré (défaut : doctoral analyse-piece ; "
+                             "analyse = rapport v1 report.json)")
     args = parser.parse_args(argv)
     budget = args.budget_mib * 1024 * 1024
 
@@ -252,19 +268,20 @@ def main(argv=None) -> int:
     runs = []
     try:
         for rel in DESIGNATED:  # sérialisé : un sous-processus à la fois, jamais relancé
-            rec = run_one(rel, run_dir / Path(rel).parent.name)
+            rec = run_one(rel, run_dir / Path(rel).parent.name, args.command)
             runs.append(rec)
             if rec["status"] != "ok":
                 failures.append({"input": rel, "reason": f"cli_failure rc={rec['returncode']}"})
                 break
-            size = rec["products_bytes"].get("traits.json")
+            json_name = "traits.json" if args.command == "analyse-piece" else "report.json"
+            size = rec["products_bytes"].get(json_name)
             if not rec.get("is_compact"):
                 failures.append({"input": rel,
                                  "reason": f"non_compact_schema={rec.get('schema_version')!r} "
                                            f"(attendu {COMPACT_SCHEMA!r})"})
             if size is None or size > budget:
                 failures.append({"input": rel,
-                                 "reason": f"budget_exceeded: traits.json={size} octets > budget={budget} "
+                                 "reason": f"budget_exceeded: {json_name}={size} octets > budget={budget} "
                                            f"({args.budget_mib} Mio) — échec explicite, aucune troncature"})
     finally:
         quota_before = measure_runs(root)
