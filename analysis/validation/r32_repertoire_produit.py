@@ -66,6 +66,19 @@ PARCOURS_HEAVY = [
         "modalites_attendues": "MIDI seul ; score/audio absents",
     },
     {
+        # Escalade créative (isolement causal du dépassement David) : même
+        # scan, même instrumentation, même sérialisation, mais --format json
+        # seul — le défaut both ajoute l'expansion complète + le rendu
+        # markdown. Ce parcours ne se substitue pas au produit par défaut ;
+        # il localise le surcoût (mesuré ~16 s sur David).
+        "id": "opera-david-json-seul",
+        "famille": "classique/opera — David, MIDI seul, format JSON seul (isolement du coût markdown)",
+        "midi": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+        "profile": "unknown",
+        "extra": ["--profile-detectors", "--format", "json"],
+        "modalites_attendues": "MIDI seul ; rapport traits JSON uniquement, aucun markdown produit",
+    },
+    {
         "id": "jazz-grille-voicing-midi-seul",
         "famille": "jazz/grid — grille voicing pédagogique AR-201, MIDI seul",
         "midi": "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
@@ -372,7 +385,7 @@ def main() -> int:
     quota_after = measure_runs()
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO,
                             capture_output=True, text=True, timeout=30).stdout.strip()
-    operas = [p for p in parcours if p["id"].startswith("opera-")]
+    operas = [p for p in parcours if p["id"] in ("opera-david-midi-seul", "opera-hippolyte-midi-seul")]
     porte_operas = {
         "les_deux_operas_ok": all(p["resultat"]["exit_code"] == 0 for p in operas),
         "rapport_defaut_le_25Mio": all(p["verdicts_plafonds"]["rapport_defaut_le_25Mio"] for p in operas),
@@ -382,6 +395,16 @@ def main() -> int:
         "timings_par_module_pres": all(p["faits_et_limites_relus"].get("detector_profile_top") for p in operas),
     }
     porte_operas["tenue"] = all(porte_operas.values())
+    _dj = next((p for p in parcours if p["id"] == "opera-david-json-seul"), None)
+    porte_json_seul = None if _dj is None else {
+        "exit_ok": _dj["resultat"]["exit_code"] == 0,
+        "rapport_defaut_le_25Mio": _dj["verdicts_plafonds"]["rapport_defaut_le_25Mio"],
+        "temps_le_60s": _dj["verdicts_plafonds"]["temps_le_60s"],
+        "timings_par_module_pres": bool(_dj["faits_et_limites_relus"].get("detector_profile_top")),
+        "note": "format JSON seul : ne se substitue pas au produit par défaut (both) du script budget canonique",
+    }
+    if porte_json_seul is not None:
+        porte_json_seul["tenue"] = all(v for k, v in porte_json_seul.items() if k != "note")
     report = {
         "task": "r32-validation-repertoire-produit",
         "commit": commit,
@@ -394,6 +417,7 @@ def main() -> int:
         "conditions_execution": "threads BLAS/numpy limités à 1 (OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1) dans l'environnement des runs ; sans cette limite le pic CPU intervalle du parcours multimodal mesurait 52,665-69,285 % (moyenne ~20 %) malgré CPUQuota=50 % du scope",
         "parcours": parcours,
         "porte_operas_chantier43": porte_operas,
+        "porte_david_json_seul": porte_json_seul,
         "echecs": failures,
         "verdict": "repertoire_valide_sur_les_pieces_parcourues" if not failures else "echecs_explicites_consines",
         "rapports_complets_conserves": bool(args.keep),
