@@ -1,7 +1,7 @@
 # R32 — Réalisation symbolique : synthèse
 
 Parcours réels bornés (voir `synthese.json`) :
-- Libre (C majeur, seed 42) : proposed → adoption adopted ; critique ok ; réanalyse ok (1.177 s, RAM 0.6949 %, CPU 27.005 %).
+- Libre (C majeur, seed 42) : proposed → adoption adopted ; critique ok ; réanalyse ok (1.6679 s, RAM 0.7116 %, CPU 28.58 %).
 - Verrouillée (D mineur) : v1 infeasible (conflits ['locked_pitch_not_in_chord']), adoption refusée ; patch [(2, 'ii°', 'V')] ; v2 proposed, critique ok, verbatim=True, adoptée=adopted ; réanalyse ok.
 - Modal (F dorien) : proposed, critique ok, MusicXML produits=0 (graphie inconnue déclarée).
 - Garde-fous : patch verrou durée = blocked ; plan conflicted refusé à la génération = True.
