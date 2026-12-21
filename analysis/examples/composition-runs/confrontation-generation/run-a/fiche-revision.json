@@ -1,0 +1,92 @@
+{
+  "schema_version": "anamu.composition-review/1",
+  "version": "1.0",
+  "statut": "en_attente",
+  "run_dir": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a",
+  "paquet_sha256": "95dde7818593cd862fd95de58e5c05bec500992cc04ab43a06f49e1f5811a982",
+  "document_id": "realisation-1fcf220c74f9a276",
+  "realisation_sha256": "b40edac56de7e204abcf4c9d8ab83a30d19a9020789027030552373fdb384631",
+  "preparateur": "agent-compose",
+  "prepare_le": "2026-12-21T13:05:21Z",
+  "instruments": [
+    "voice_alto",
+    "voice_bass",
+    "voice_soprano",
+    "voice_tenor"
+  ],
+  "pieces": [
+    {
+      "track_id": "voice_soprano_1",
+      "instrument": "voice_soprano",
+      "fichier": "voice_soprano_1.wav",
+      "sha256": "91a8be81b2f0b9e73ac99e28ec96b64afa071ca2132a5f5d94c315602672653c",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "voice_alto_1",
+      "instrument": "voice_alto",
+      "fichier": "voice_alto_1.wav",
+      "sha256": "4e30247cb8a406bb2033a3d15e943f6dc4309db7e4ab5bbc8f36fc3842ddbc12",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "voice_tenor_1",
+      "instrument": "voice_tenor",
+      "fichier": "voice_tenor_1.wav",
+      "sha256": "167cdb241ff993a7a3c4655e72dcef35ec3c0c57193704a9f668af31f7184702",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "voice_bass_1",
+      "instrument": "voice_bass",
+      "fichier": "voice_bass_1.wav",
+      "sha256": "a340f2e7db31120c3aa4a0e899e450e3d0a9f8b7e9a3c4d452f1b3cb532129c7",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "mix",
+      "instrument": "mix",
+      "fichier": "mix.wav",
+      "sha256": "3f119e82244299ac97e30d6800f1bd098493b05610434bed3d6b93801068d064",
+      "octets": 1455344,
+      "role": "mix",
+      "mesures": {
+        "frames": 363825,
+        "canaux": 2,
+        "pic": 0.413361,
+        "pic_dbfs": -7.673,
+        "rms": 0.129931,
+        "rms_dbfs": -17.726,
+        "echantillons_superieurs_a_1": 0,
+        "echantillons_au_plafond": 0,
+        "premier_depassement": null,
+        "duree_secondes": 16.5
+      }
+    }
+  ],
+  "verdicts": {},
+  "commentaires": {
+    "libres": [],
+    "par_instrument": {}
+  },
+  "revisions_proposees": [],
+  "chaine_audit": [
+    {
+      "evenement": "fiche_preparee",
+      "par": "agent-compose",
+      "horodatage": "2026-12-21T13:05:21Z",
+      "detail": "paquet d'ecoute prepare ; aucun verdict pre-rempli"
+    }
+  ],
+  "limites": [
+    "fiche de revision = artefact date dans le dossier de run ; pas un score automatique : les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict",
+    "l'agent prepare et mesure ; seul un humain identifie (distinct du preparateur) signe ecoute/accepte/a_reviser/rejete et redige les commentaires",
+    "un verdict negatif motive au plus une revision bornee proposee, enregistree dans la chaine d'audit ; aucune revision n'est appliquee automatiquement",
+    "l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore"
+  ],
+  "fiche_sha256": "9520f71259b8c8e7ed8609600aa2179107d8cf823fc10184cbe1d5fb445ab4db"
+}
