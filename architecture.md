@@ -331,6 +331,24 @@ Après adoption ou sur une proposition explicitement sélectionnée, produire pe
 
 Ces décisions fixent des défauts raisonnables pour le planificateur, sans prétendre que les dépendances proposées sont déjà installées. Pas de valeur arbitraire de latence, nombre de candidats, taux de réussite, mémoire ou qualité garantie. Les budgets opérationnels sont configurables ; mesurer sur des parcours réels avant de fixer des objectifs de performance.
 
+### Interfaces produit : analyse d'une pièce et génération guidée par prompt (besoin r_32fc577b, 20 décembre 2026)
+
+Complément additif à ADR-01…12 ; aucun objectif existant n'est retiré. Le détail et les tâches sont dans [analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1.md](analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1.md). Rien de ce qui suit n'est livré à ce stade.
+
+**Composants.** (1) Couche produit d'analyse au-dessus de `engine.analyse`/`run_detectors` et des opérateurs `anamu.*` : schéma de traits, assemblage multi-échelles avec déduplication par identité de preuve, rendu doctoral (projection markdown des seuls traits). (2) CLI produit `anamu-analyze analyse-piece` (délègue à `cli.py` existant ; `analyse` historique inchangée). (3) Pour la génération, dépendante de (1) : adaptateur prompt→`Intent` (LLM optionnel en frontière, noyau valideur), index de traits des analyses produites (recherche déterministe, provenance, alerte de similarité), planificateur réemployant les opérateurs communs, réalisation symbolique + boucle de réanalyse via (1), backend de rendu sonore par piste, utilitaires de mixage mesurés, et paquet de révision humaine. Le LLM ne produit ni notes ni verdicts musicaux : uniquement des paramètres d'`Intent`/de recherche validés.
+
+**Données.** Nouveaux objets versionnés, additifs : `Trait` (kind, portée/coordonnées explicites, preuves, alternatives, limites, concept_ids, opérateur+version, empreinte d'entrée), `DoctoralAnalysisReport` (JSON source, markdown dérivé), `GenerationIntent`, `GenerationPlan`, `RenderGraph`/`MixGraph` (pistes, paramètres de synthétiseur/effets, mesures), `ListeningReview` (verdict humain daté, par pièce et par instrument). Les états `unknown`/`not_provided`/`not_applicable` restent distincts ; aucun blob audio en JSON.
+
+**API.** CLI : `anamu-analyze analyse-piece <fichier> [--score|--audio|--context] [--out DIR] [--format json|md|both]` et, pour l'outil 2, une commande de génération (ex. `anamu-compose --prompt …|--intent fichier.json [--no-llm] [--seed] [--out DIR]`) produisant un dossier de run complet. La façade `AnaMuClient` reste le contrat primaire ; le CLI délègue, sans logique musicale propre, conformément au tableau des frontières du §1. Codes d'erreur explicites par étape ; pas de succès simulé quand une modalité, l'index de traits ou le verdict humain manque.
+
+**Migrations et compatibilité.** Aucune migration de données ni de schéma existant : le `report.json` v1 et la commande `analyse` sont conservés à l'identique ; le nouveau rapport porte son propre `schema_version`. Seuls fichiers centraux touchés : `cli.py` (nouvelle sous-commande), `pyproject.toml` (entrée CLI de génération éventuelle, extra audio **optionnel**), `.gitignore` (`.env`). Aucun code ni aucune branche retiré.
+
+**Risques.** Hallucination LLM (neutralisée par validation de schéma + réalisation par le noyau + réanalyse) ; secrets `.env` (gitignoré, noms seuls dans `.env.example`, valeurs jamais journalisées, fournisseur/modèle tracés au run) ; similarité et droits des œuvres inspirantes et des ressources sonores (provenance, abstractions seulement, licences vérifiées avant tout rendu, aucun sample non licencié) ; qualité sonore subjective (décision de stack par écoute comparative, `ListeningReview` humaine obligatoire — sans verdict le rendu est « en attente », jamais accepté) ; divergence « analyse complète » au registre vs limites du code (la revendication se fonde sur les traits produits, jamais sur le seul CLI).
+
+**Tests et validation.** Politique inchangée : parcours musicaux réels relus (pièces du dépôt, confrontations publiés, écoutes), aucun nouveau jeu de tests unitaires sans autorisation distincte, workflows musicaux dédiés seulement si le local est impossible. Il n'y a ni quota de traits/pièces ni taux de réussite cible.
+
+**Refactoring.** Borné aux adaptateurs ci-dessus : pas de déplacement massif, pas de seconde théorie dans les CLI ; la dette de convergence des types musicaux est contournée par conversions explicites aux frontières et reste déclarée.
+
 ### Politique de migration et livraison
 
 - Introduire les contrats minimaux au premier besoin vertical. Commencer par une relation harmonique et contrapuntique déjà étayée, l'exposer comme observation/évaluation/proposition sans recopier la théorie. Unifier progressivement les autres parcours et éliminer la duplication quand elle est démontrée.
