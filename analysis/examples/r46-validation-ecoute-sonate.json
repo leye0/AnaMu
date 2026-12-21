@@ -1,0 +1,2160 @@
+{
+ "task": "r46-validation-ecoute-sonate",
+ "mode": "rejeu_lecture_seule_sans_nouvel_audio_sans_reseau",
+ "statut": "proposed",
+ "acceptation_musicale_revendiquee": false,
+ "verdict_attendu": "ListeningReview enregistré par le relecteur après écoute humaine",
+ "commande": "python3 analysis/validation/r46_validation_ecoute_sonate.py",
+ "fichiers_ecoute": [
+  {
+   "chemin": "analysis/examples/r46-sonate-violon-piano/sonate-violon-piano-mix.wav",
+   "present": true,
+   "sha256": "975f90b1dda47baadf6d7f6012dd54aea4b6ee84808a48b0d3c282ec93d627b6",
+   "octets": 34221724,
+   "duree_secondes": 194.0
+  },
+  {
+   "chemin": "analysis/examples/r46-sonate-violon-piano/sonate-violon-piano-violin.wav",
+   "present": true,
+   "sha256": "d0873265626015a1b12796316b3911d25b8e0a237404681ab4b036fa7840e973",
+   "octets": 34221724,
+   "duree_secondes": 194.0
+  },
+  {
+   "chemin": "analysis/examples/r46-sonate-violon-piano/sonate-violon-piano-piano.wav",
+   "present": true,
+   "sha256": "1edcc0bf641ad58732c134faf122b60fb8d69b11758c13a1d399fa12016834de",
+   "octets": 34221724,
+   "duree_secondes": 194.0
+  },
+  {
+   "chemin": "analysis/examples/r46-sonate-violon-piano/sonate-violon-piano.mid",
+   "present": true,
+   "sha256": "143a68166d908bafece6d567f7510db8b51c353e6f06c1692d9795aa73405f03",
+   "octets": 9299,
+   "duree_secondes": null
+  },
+  {
+   "chemin": "analysis/examples/r46-trio/trio-mix.wav",
+   "present": true,
+   "sha256": "7cad78af62ee207a9b84eac7066aacd104ec8acd0db095dfb68630d59a6aa21b",
+   "octets": 13053724,
+   "duree_secondes": 74.0
+  },
+  {
+   "chemin": "analysis/examples/r46-piece-vocale/piece-vocale-mix.wav",
+   "present": true,
+   "sha256": "c99aa520e8b1a9649e48e06d00c5f4a34c2146e7b972a3075279e82c18bd68df",
+   "octets": 6174124,
+   "duree_secondes": 35.0
+  }
+ ],
+ "creations": {
+  "sonate": {
+   "case": "sonate",
+   "dossier": "r46-sonate-violon-piano",
+   "run_status": "proposed",
+   "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute humaine = tâche suivante)",
+   "slots": 96,
+   "palier_moins_de_60_nomme": false,
+   "metrics": {
+    "slots": 96,
+    "total_events": 1216,
+    "skeleton_events": 384,
+    "figured_events": 832,
+    "events_by_part": {
+     "piano_1": 864,
+     "violin_1": 352
+    },
+    "events_by_pattern": {
+     "arpege": 640,
+     "passage": 96,
+     "plaque": 96,
+     "pulsation": 384
+    },
+    "distinct_onsets": 448,
+    "figuration_patterns_by_section": {
+     "S1": {
+      "piano": "plaque",
+      "violin": "arpege"
+     },
+     "S2": {
+      "piano": "pulsation",
+      "violin": "passage"
+     },
+     "S3": {
+      "piano": "arpege",
+      "violin": "arpege"
+     }
+    },
+    "duration_partition": {
+     "checked_slot_part_voice_lines": 384,
+     "failures": [],
+     "ok": true,
+     "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+    }
+   },
+   "timings": {
+    "intent": {
+     "status": "ok",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "traits": {
+     "status": "skipped",
+     "wall_seconds": 0.004,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "plan": {
+     "status": "ok",
+     "wall_seconds": 0.1,
+     "budget_seconds": 10.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "symbolic": {
+     "status": "ok",
+     "wall_seconds": 11.39,
+     "budget_seconds": 16.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "reanalyse": {
+     "status": "skipped",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "facade": {
+     "status": "skipped",
+     "wall_seconds": 0.01,
+     "budget_seconds": 60.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "critique": {
+     "status": "ok",
+     "wall_seconds": 0.161,
+     "budget_seconds": 30.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "audio": {
+     "status": "ok",
+     "wall_seconds": 7.78,
+     "budget_seconds": 20.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "review": {
+     "status": "ok",
+     "wall_seconds": 0.185,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    }
+   },
+   "budgets": {
+    "symbolic_seconds_palier": 16.0,
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "reanalyse_seconds_separee": 60.0,
+    "audio_seconds": 20.0,
+    "conversion_midi_par_conversion_seconds": 20.0,
+    "llm_separe": "no_llm=True (Intent structuré) : aucun appel réseau ; timeout LLM publié 30 s/120 s hors symbolique si configuré"
+   },
+   "midi_relu_independant": {
+    "type": 1,
+    "nb_pistes": 2,
+    "pistes": [
+     {
+      "index": 0,
+      "nom": "piano_1",
+      "programmes": [
+       {
+        "canal": 0,
+        "programme": 0
+       }
+      ],
+      "note_on": 864
+     },
+     {
+      "index": 1,
+      "nom": "violin_1",
+      "programmes": [
+       {
+        "canal": 1,
+        "programme": 40
+       }
+      ],
+      "note_on": 352
+     }
+    ]
+   },
+   "programmes_conformes": true,
+   "programmes_relus": {
+    "piano_1": [
+     0
+    ],
+    "violin_1": [
+     40
+    ]
+   },
+   "programmes_attendus": {
+    "piano_1": [
+     0
+    ],
+    "violin_1": [
+     40
+    ]
+   },
+   "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "midi_entree_sha256": "143a68166d908bafece6d567f7510db8b51c353e6f06c1692d9795aa73405f03",
+    "mix_sha256_entree_midi": "143a68166d908bafece6d567f7510db8b51c353e6f06c1692d9795aa73405f03",
+    "conversions": [
+     {
+      "label": "stem:piano_1",
+      "statut": "converti",
+      "temps_mural_secondes": 2.364,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 194.000454,
+      "ecart_duree_secondes": 2.000454
+     },
+     {
+      "label": "stem:violin_1",
+      "statut": "converti",
+      "temps_mural_secondes": 2.11,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 194.000454,
+      "ecart_duree_secondes": 2.000454
+     },
+     {
+      "label": "mix",
+      "statut": "converti",
+      "temps_mural_secondes": 2.948,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 194.000454,
+      "ecart_duree_secondes": 2.000454
+     }
+    ],
+    "soundfont_sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+    "soundfont_licence": "MIT"
+   },
+   "modulation": {
+    "declared_target_harmony_label": null,
+    "harmony_labels": [
+     "V7/II"
+    ],
+    "notice": "proposition bornée : nœuds issus de tonicization.secondary.applied_chain, racines relues par harmony.chords.realize et chaîne réévaluée par rootmotion.symbolic ; la cible déclarée n'est incluse ni dans les dominantes ni présentée comme résolue, aucun verdict cadentiel, conduite des voix hors périmètre",
+    "proposed_labels_source": [
+     "V7/ii"
+    ],
+    "reevaluation_confirmed": true
+   },
+   "critique_status": "ok",
+   "reanalyse_status": "skipped",
+   "artefacts": {
+    "plan": {
+     "fichier": "sonate-violon-piano-plan.json",
+     "present": true,
+     "sha256_reel": "f0056a49353d0ef366741bfe7a9af1967865840686336b176a63fcbcb6c3dd7a",
+     "octets_reel": 165769,
+     "sha256_conforme": true
+    },
+    "midi": {
+     "fichier": "sonate-violon-piano.mid",
+     "present": true,
+     "sha256_reel": "143a68166d908bafece6d567f7510db8b51c353e6f06c1692d9795aa73405f03",
+     "octets_reel": 9299,
+     "sha256_conforme": true
+    },
+    "musicxml": {
+     "fichier": "sonate-violon-piano.musicxml",
+     "present": true,
+     "sha256_reel": "134e1ba62e896633f11064f801b51d74e37c0cb1691f517103c3b0e8fff383c4",
+     "octets_reel": 129025,
+     "sha256_conforme": true
+    },
+    "mix": {
+     "fichier": "sonate-violon-piano-mix.wav",
+     "present": true,
+     "sha256_reel": "975f90b1dda47baadf6d7f6012dd54aea4b6ee84808a48b0d3c282ec93d627b6",
+     "octets_reel": 34221724,
+     "sha256_conforme": true
+    }
+   },
+   "stems": {
+    "piano_1": {
+     "fichier": "sonate-violon-piano_piano.wav",
+     "present": true,
+     "sha256_reel": "1edcc0bf641ad58732c134faf122b60fb8d69b11758c13a1d399fa12016834de",
+     "octets_reel": 34221724,
+     "sha256_conforme": true
+    },
+    "violin_1": {
+     "fichier": "sonate-violon-piano_violin.wav",
+     "present": true,
+     "sha256_reel": "d0873265626015a1b12796316b3911d25b8e0a237404681ab4b036fa7840e973",
+     "octets_reel": 34221724,
+     "sha256_conforme": true
+    }
+   },
+   "stems_ecoute_noms_human_review": {
+    "sonate-violon-piano-violin.wav": {
+     "fichier": "sonate-violon-piano_violin.wav",
+     "present": true,
+     "sha256_reel": "d0873265626015a1b12796316b3911d25b8e0a237404681ab4b036fa7840e973",
+     "octets_reel": 34221724,
+     "sha256_conforme": true
+    },
+    "sonate-violon-piano-piano.wav": {
+     "fichier": "sonate-violon-piano_piano.wav",
+     "present": true,
+     "sha256_reel": "1edcc0bf641ad58732c134faf122b60fb8d69b11758c13a1d399fa12016834de",
+     "octets_reel": 34221724,
+     "sha256_conforme": true
+    }
+   },
+   "mix_duree_secondes": 194.0,
+   "instanciation": {
+    "ecarts": [],
+    "vocabulary_anomalies": [],
+    "motifs_relus": [],
+    "limites_plan": [
+     "figuration par section (r46 roles/figuration) : paramètre additif figuration_by_section validé par la liste blanche (jamais de notes), résolu en unités prouvées du vocabulaire versionné ; absent = squelette homorythmique historique inchangé ; patron sans preuve ou unité hypothèse refusé nommément au plan.",
+     "vocabulaire r47 consomme par section (analysis/knowledge/composition_vocabulary.json) : chaque section cite ses unites prouvees avec concept_id+evidence_ref ; le cycle _fill_labels interieur est libelle generic_unproven, jamais silencieux.",
+     "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+     "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+     "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+     "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+     "vocabulaire r47 : aucun vocabulaire chargé : tous les emplacements sont libellés generic_unproven (repli explicite, jamais silencieux). motifs de trait_index : statut declare_only (jamais realise par le plan)."
+    ],
+    "sections": [
+     {
+      "section_id": "S1",
+      "role": "exposition",
+      "cle": "exposition",
+      "creneaux": 32,
+      "cloture": "open",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 32,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       }
+      ],
+      "patrons_figuration": {
+       "piano": "plaque",
+       "violin": "arpege"
+      },
+      "figuration_statut": "declared",
+      "cadence_finale": "half",
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 8,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 12,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 16,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 20,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 24,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 28,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 31,
+        "kind": "half",
+        "label": "I-V"
+       }
+      ]
+     },
+     {
+      "section_id": "S2",
+      "role": "developpement",
+      "cle": "developpement",
+      "creneaux": 32,
+      "cloture": "middle",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 32,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "region_tonale_installation_pivot",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "harmony.diatonic_pivot",
+         "harmony.modulation",
+         "harmony.tonal_installation_evidence",
+         "harmony.tonicization"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "motif_transformation_ordonnee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "motif_cellule_transformations",
+        "concepts": [
+         "motif.direct_pitch_transposition",
+         "motif.ordered_rewriting",
+         "motif.piecewise_transformations",
+         "motif.prefix_variation"
+        ],
+        "citations": 4
+       }
+      ],
+      "patrons_figuration": {
+       "piano": "pulsation",
+       "violin": "passage"
+      },
+      "figuration_statut": "declared",
+      "cadence_finale": null,
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 8,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 12,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 16,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 20,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 24,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 28,
+        "kind": "plagal",
+        "label": "ii-I"
+       }
+      ]
+     },
+     {
+      "section_id": "S3",
+      "role": "reprise",
+      "cle": "reexposition",
+      "creneaux": 32,
+      "cloture": "final",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 32,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "motif_reprise_exacte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "motif_cellule_transformations",
+        "concepts": [
+         "motif.exact_recurrence"
+        ],
+        "citations": 1
+       }
+      ],
+      "patrons_figuration": {
+       "piano": "arpege",
+       "violin": "arpege"
+      },
+      "figuration_statut": "declared",
+      "cadence_finale": "authentic",
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 8,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 12,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 16,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 20,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 24,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 28,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 31,
+        "kind": "authentic",
+        "label": "V-I"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "trio": {
+   "case": "trio",
+   "dossier": "r46-trio",
+   "run_status": "proposed",
+   "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute humaine = tâche suivante)",
+   "slots": 36,
+   "palier_moins_de_60_nomme": true,
+   "metrics": {
+    "slots": 36,
+    "total_events": 348,
+    "skeleton_events": 144,
+    "figured_events": 204,
+    "events_by_part": {
+     "cello_1": 36,
+     "piano_1": 216,
+     "violin_1": 96
+    },
+    "events_by_pattern": {
+     "arpege": 144,
+     "none": 48,
+     "passage": 36,
+     "plaque": 24,
+     "pulsation": 96
+    },
+    "distinct_onsets": 132,
+    "figuration_patterns_by_section": {
+     "S1": {
+      "cello": "none",
+      "piano": "plaque",
+      "violin": "none"
+     },
+     "S2": {
+      "cello": "none",
+      "piano": "pulsation",
+      "violin": "passage"
+     },
+     "S3": {
+      "cello": "none",
+      "piano": "arpege",
+      "violin": "arpege"
+     }
+    },
+    "duration_partition": {
+     "checked_slot_part_voice_lines": 144,
+     "failures": [],
+     "ok": true,
+     "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+    }
+   },
+   "timings": {
+    "intent": {
+     "status": "ok",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "traits": {
+     "status": "skipped",
+     "wall_seconds": 0.003,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "plan": {
+     "status": "ok",
+     "wall_seconds": 0.018,
+     "budget_seconds": 10.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "symbolic": {
+     "status": "ok",
+     "wall_seconds": 1.053,
+     "budget_seconds": 5.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "reanalyse": {
+     "status": "skipped",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "facade": {
+     "status": "skipped",
+     "wall_seconds": 0.01,
+     "budget_seconds": 60.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "critique": {
+     "status": "ok",
+     "wall_seconds": 0.103,
+     "budget_seconds": 30.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "audio": {
+     "status": "ok",
+     "wall_seconds": 3.903,
+     "budget_seconds": 20.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "review": {
+     "status": "ok",
+     "wall_seconds": 0.084,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    }
+   },
+   "budgets": {
+    "symbolic_seconds_palier": 5.0,
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "reanalyse_seconds_separee": 60.0,
+    "audio_seconds": 20.0,
+    "conversion_midi_par_conversion_seconds": 20.0,
+    "llm_separe": "no_llm=True (Intent structuré) : aucun appel réseau ; timeout LLM publié 30 s/120 s hors symbolique si configuré"
+   },
+   "midi_relu_independant": {
+    "type": 1,
+    "nb_pistes": 3,
+    "pistes": [
+     {
+      "index": 0,
+      "nom": "cello_1",
+      "programmes": [
+       {
+        "canal": 0,
+        "programme": 42
+       }
+      ],
+      "note_on": 36
+     },
+     {
+      "index": 1,
+      "nom": "piano_1",
+      "programmes": [
+       {
+        "canal": 1,
+        "programme": 0
+       }
+      ],
+      "note_on": 216
+     },
+     {
+      "index": 2,
+      "nom": "violin_1",
+      "programmes": [
+       {
+        "canal": 2,
+        "programme": 40
+       }
+      ],
+      "note_on": 96
+     }
+    ]
+   },
+   "programmes_conformes": true,
+   "programmes_relus": {
+    "cello_1": [
+     42
+    ],
+    "piano_1": [
+     0
+    ],
+    "violin_1": [
+     40
+    ]
+   },
+   "programmes_attendus": {
+    "cello_1": [
+     42
+    ],
+    "piano_1": [
+     0
+    ],
+    "violin_1": [
+     40
+    ]
+   },
+   "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "midi_entree_sha256": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+    "mix_sha256_entree_midi": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+    "conversions": [
+     {
+      "label": "stem:cello_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.685,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 74.000454,
+      "ecart_duree_secondes": 2.000454
+     },
+     {
+      "label": "stem:piano_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.835,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 74.000454,
+      "ecart_duree_secondes": 2.000454
+     },
+     {
+      "label": "stem:violin_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.847,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 74.000454,
+      "ecart_duree_secondes": 2.000454
+     },
+     {
+      "label": "mix",
+      "statut": "converti",
+      "temps_mural_secondes": 1.242,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 74.000454,
+      "ecart_duree_secondes": 2.000454
+     }
+    ],
+    "soundfont_sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+    "soundfont_licence": "MIT"
+   },
+   "modulation": {},
+   "critique_status": "ok",
+   "reanalyse_status": "skipped",
+   "artefacts": {
+    "plan": {
+     "fichier": "trio-plan.json",
+     "present": true,
+     "sha256_reel": "28aba0621fdd51f9711923fc84980daf92e178f9bf95c39f8d1b8155a1c1e793",
+     "octets_reel": 110256,
+     "sha256_conforme": true
+    },
+    "midi": {
+     "fichier": "trio.mid",
+     "present": true,
+     "sha256_reel": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+     "octets_reel": 2925,
+     "sha256_conforme": true
+    },
+    "musicxml": {
+     "fichier": "trio.musicxml",
+     "present": true,
+     "sha256_reel": "42407f98ac2d9533162da17d3ded452778fb9accef72b471c433ed4f7822b1ab",
+     "octets_reel": 37561,
+     "sha256_conforme": true
+    },
+    "mix": {
+     "fichier": "trio-mix.wav",
+     "present": true,
+     "sha256_reel": "7cad78af62ee207a9b84eac7066aacd104ec8acd0db095dfb68630d59a6aa21b",
+     "octets_reel": 13053724,
+     "sha256_conforme": true
+    }
+   },
+   "stems": {
+    "cello_1": {
+     "fichier": "trio_cello_1.wav",
+     "present": true,
+     "sha256_reel": "48b45bf52a44ef6826608b7623152b4e838acebc9b255ad3e9613282b4559625",
+     "octets_reel": 13053724,
+     "sha256_conforme": true
+    },
+    "piano_1": {
+     "fichier": "trio_piano.wav",
+     "present": true,
+     "sha256_reel": "9030902e552fffcdc7c71b5b32168f04b7be3a501de7b18aac75e30e953fbecf",
+     "octets_reel": 13053724,
+     "sha256_conforme": true
+    },
+    "violin_1": {
+     "fichier": "trio_violin.wav",
+     "present": true,
+     "sha256_reel": "989d528b6ebe675ad7ff5e679f9b104055207594c6deb535e95b37f73696d6ab",
+     "octets_reel": 13053724,
+     "sha256_conforme": true
+    }
+   },
+   "stems_ecoute_noms_human_review": {},
+   "mix_duree_secondes": 74.0,
+   "instanciation": {
+    "ecarts": [],
+    "vocabulary_anomalies": [],
+    "motifs_relus": [],
+    "limites_plan": [
+     "figuration par section (r46 roles/figuration) : paramètre additif figuration_by_section validé par la liste blanche (jamais de notes), résolu en unités prouvées du vocabulaire versionné ; absent = squelette homorythmique historique inchangé ; patron sans preuve ou unité hypothèse refusé nommément au plan.",
+     "vocabulaire r47 consomme par section (analysis/knowledge/composition_vocabulary.json) : chaque section cite ses unites prouvees avec concept_id+evidence_ref ; le cycle _fill_labels interieur est libelle generic_unproven, jamais silencieux.",
+     "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+     "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+     "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+     "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+     "vocabulaire r47 : aucun vocabulaire chargé : tous les emplacements sont libellés generic_unproven (repli explicite, jamais silencieux). motifs de trait_index : statut declare_only (jamais realise par le plan)."
+    ],
+    "sections": [
+     {
+      "section_id": "S1",
+      "role": "exposition",
+      "cle": "A",
+      "creneaux": 12,
+      "cloture": "open",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 12,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       }
+      ],
+      "patrons_figuration": {
+       "cello": "none",
+       "piano": "plaque",
+       "violin": "none"
+      },
+      "figuration_statut": "declared",
+      "cadence_finale": "half",
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 8,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 11,
+        "kind": "half",
+        "label": "I-V"
+       }
+      ]
+     },
+     {
+      "section_id": "S2",
+      "role": "developpement",
+      "cle": "B",
+      "creneaux": 12,
+      "cloture": "middle",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 12,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "region_tonale_installation_pivot",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "harmony.diatonic_pivot",
+         "harmony.modulation",
+         "harmony.tonal_installation_evidence",
+         "harmony.tonicization"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "motif_transformation_ordonnee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "motif_cellule_transformations",
+        "concepts": [
+         "motif.direct_pitch_transposition",
+         "motif.ordered_rewriting",
+         "motif.piecewise_transformations",
+         "motif.prefix_variation"
+        ],
+        "citations": 4
+       }
+      ],
+      "patrons_figuration": {
+       "cello": "none",
+       "piano": "pulsation",
+       "violin": "passage"
+      },
+      "figuration_statut": "declared",
+      "cadence_finale": null,
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 8,
+        "kind": "plagal",
+        "label": "ii-I"
+       }
+      ]
+     },
+     {
+      "section_id": "S3",
+      "role": "reprise",
+      "cle": "A",
+      "creneaux": 12,
+      "cloture": "final",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 12,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "motif_reprise_exacte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "motif_cellule_transformations",
+        "concepts": [
+         "motif.exact_recurrence"
+        ],
+        "citations": 1
+       }
+      ],
+      "patrons_figuration": {
+       "cello": "none",
+       "piano": "arpege",
+       "violin": "arpege"
+      },
+      "figuration_statut": "declared",
+      "cadence_finale": "authentic",
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 8,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 11,
+        "kind": "authentic",
+        "label": "V-I"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "vocale": {
+   "case": "vocale",
+   "dossier": "r46-piece-vocale",
+   "run_status": "proposed",
+   "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute humaine = tâche suivante)",
+   "slots": 16,
+   "palier_moins_de_60_nomme": true,
+   "metrics": {
+    "slots": 16,
+    "total_events": 64,
+    "skeleton_events": 64,
+    "figured_events": 0,
+    "events_by_part": {
+     "voice_alto_1": 16,
+     "voice_bass_1": 16,
+     "voice_soprano_1": 16,
+     "voice_tenor_1": 16
+    },
+    "events_by_pattern": {
+     "none": 64
+    },
+    "distinct_onsets": 16,
+    "figuration_patterns_by_section": {
+     "S1": {
+      "voice_alto": "none",
+      "voice_bass": "none",
+      "voice_soprano": "none",
+      "voice_tenor": "none"
+     },
+     "S2": {
+      "voice_alto": "none",
+      "voice_bass": "none",
+      "voice_soprano": "none",
+      "voice_tenor": "none"
+     }
+    },
+    "duration_partition": {
+     "checked_slot_part_voice_lines": 64,
+     "failures": [],
+     "ok": true,
+     "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+    }
+   },
+   "timings": {
+    "intent": {
+     "status": "ok",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "traits": {
+     "status": "skipped",
+     "wall_seconds": 0.003,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "plan": {
+     "status": "ok",
+     "wall_seconds": 0.015,
+     "budget_seconds": 10.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "symbolic": {
+     "status": "ok",
+     "wall_seconds": 0.278,
+     "budget_seconds": 2.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "reanalyse": {
+     "status": "skipped",
+     "wall_seconds": 0.0,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    },
+    "facade": {
+     "status": "skipped",
+     "wall_seconds": 0.01,
+     "budget_seconds": 60.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "critique": {
+     "status": "ok",
+     "wall_seconds": 0.059,
+     "budget_seconds": 30.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "audio": {
+     "status": "ok",
+     "wall_seconds": 2.164,
+     "budget_seconds": 20.0,
+     "budget_status": "within_budget",
+     "within_budget": true
+    },
+    "review": {
+     "status": "ok",
+     "wall_seconds": 0.055,
+     "budget_seconds": null,
+     "budget_status": null,
+     "within_budget": null
+    }
+   },
+   "budgets": {
+    "symbolic_seconds_palier": 2.0,
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "reanalyse_seconds_separee": 60.0,
+    "audio_seconds": 20.0,
+    "conversion_midi_par_conversion_seconds": 20.0,
+    "llm_separe": "no_llm=True (Intent structuré) : aucun appel réseau ; timeout LLM publié 30 s/120 s hors symbolique si configuré"
+   },
+   "midi_relu_independant": {
+    "type": 1,
+    "nb_pistes": 4,
+    "pistes": [
+     {
+      "index": 0,
+      "nom": "voice_alto_1",
+      "programmes": [
+       {
+        "canal": 0,
+        "programme": 52
+       }
+      ],
+      "note_on": 16
+     },
+     {
+      "index": 1,
+      "nom": "voice_bass_1",
+      "programmes": [
+       {
+        "canal": 1,
+        "programme": 52
+       }
+      ],
+      "note_on": 16
+     },
+     {
+      "index": 2,
+      "nom": "voice_soprano_1",
+      "programmes": [
+       {
+        "canal": 2,
+        "programme": 52
+       }
+      ],
+      "note_on": 16
+     },
+     {
+      "index": 3,
+      "nom": "voice_tenor_1",
+      "programmes": [
+       {
+        "canal": 3,
+        "programme": 52
+       }
+      ],
+      "note_on": 16
+     }
+    ]
+   },
+   "programmes_conformes": true,
+   "programmes_relus": {
+    "voice_alto_1": [
+     52
+    ],
+    "voice_bass_1": [
+     52
+    ],
+    "voice_soprano_1": [
+     52
+    ],
+    "voice_tenor_1": [
+     52
+    ]
+   },
+   "programmes_attendus": {
+    "voice_alto_1": [
+     52
+    ],
+    "voice_bass_1": [
+     52
+    ],
+    "voice_soprano_1": [
+     52
+    ],
+    "voice_tenor_1": [
+     52
+    ]
+   },
+   "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "midi_entree_sha256": "7fc11813fb645c4f53d2e90a08a777429db2fcecceb5b4858a4f0639028d4a69",
+    "mix_sha256_entree_midi": "7fc11813fb645c4f53d2e90a08a777429db2fcecceb5b4858a4f0639028d4a69",
+    "conversions": [
+     {
+      "label": "stem:voice_alto_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.347,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 35.000454,
+      "ecart_duree_secondes": 3.000454
+     },
+     {
+      "label": "stem:voice_bass_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.354,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 35.000454,
+      "ecart_duree_secondes": 3.000454
+     },
+     {
+      "label": "stem:voice_soprano_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.335,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 35.000454,
+      "ecart_duree_secondes": 3.000454
+     },
+     {
+      "label": "stem:voice_tenor_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.36,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 35.000454,
+      "ecart_duree_secondes": 3.000454
+     },
+     {
+      "label": "mix",
+      "statut": "converti",
+      "temps_mural_secondes": 0.522,
+      "budget_secondes": 20.0,
+      "duree_wav_secondes": 35.000454,
+      "ecart_duree_secondes": 3.000454
+     }
+    ],
+    "soundfont_sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+    "soundfont_licence": "MIT"
+   },
+   "modulation": {},
+   "critique_status": "ok",
+   "reanalyse_status": "skipped",
+   "artefacts": {
+    "plan": {
+     "fichier": "piece-vocale-plan.json",
+     "present": true,
+     "sha256_reel": "5f66c36c5dd40558a318ced63da68750f03d59fc2544ef8d3967fc30ae955477",
+     "octets_reel": 69312,
+     "sha256_conforme": true
+    },
+    "midi": {
+     "fichier": "piece-vocale.mid",
+     "present": true,
+     "sha256_reel": "7fc11813fb645c4f53d2e90a08a777429db2fcecceb5b4858a4f0639028d4a69",
+     "octets_reel": 750,
+     "sha256_conforme": true
+    },
+    "musicxml": {
+     "fichier": "piece-vocale.musicxml",
+     "present": true,
+     "sha256_reel": "dbee0745901691f93222c6273bd1195de91b7847dc0991c28e188997aec85481",
+     "octets_reel": 9393,
+     "sha256_conforme": true
+    },
+    "mix": {
+     "fichier": "piece-vocale-mix.wav",
+     "present": true,
+     "sha256_reel": "c99aa520e8b1a9649e48e06d00c5f4a34c2146e7b972a3075279e82c18bd68df",
+     "octets_reel": 6174124,
+     "sha256_conforme": true
+    }
+   },
+   "stems": {
+    "voice_alto_1": {
+     "fichier": "piece-vocale_voice_alto_1.wav",
+     "present": true,
+     "sha256_reel": "95c193e238a3b541acc7d69b2e2e29b48ccc69b3fcdda1b6c022ad4c431d4e75",
+     "octets_reel": 6174124,
+     "sha256_conforme": true
+    },
+    "voice_bass_1": {
+     "fichier": "piece-vocale_voice_bass_1.wav",
+     "present": true,
+     "sha256_reel": "4c43f34a50720a3198bb997e008486f9cebc56ec2b1ffd238b45782182246313",
+     "octets_reel": 6174124,
+     "sha256_conforme": true
+    },
+    "voice_soprano_1": {
+     "fichier": "piece-vocale_voice_soprano_1.wav",
+     "present": true,
+     "sha256_reel": "b4db0784c9a2126ff93ad08c6b85167b0b43fdcacb8f7ead790ae4ef0852f7b4",
+     "octets_reel": 6174124,
+     "sha256_conforme": true
+    },
+    "voice_tenor_1": {
+     "fichier": "piece-vocale_voice_tenor_1.wav",
+     "present": true,
+     "sha256_reel": "25addf94ea50f59e826f531b07830cc482446b989ef5d81b574cc7276ab27b10",
+     "octets_reel": 6174124,
+     "sha256_conforme": true
+    }
+   },
+   "stems_ecoute_noms_human_review": {},
+   "mix_duree_secondes": 35.0,
+   "instanciation": {
+    "ecarts": [],
+    "vocabulary_anomalies": [],
+    "motifs_relus": [],
+    "limites_plan": [
+     "figuration par section (r46 roles/figuration) : paramètre additif figuration_by_section validé par la liste blanche (jamais de notes), résolu en unités prouvées du vocabulaire versionné ; absent = squelette homorythmique historique inchangé ; patron sans preuve ou unité hypothèse refusé nommément au plan.",
+     "vocabulaire r47 consomme par section (analysis/knowledge/composition_vocabulary.json) : chaque section cite ses unites prouvees avec concept_id+evidence_ref ; le cycle _fill_labels interieur est libelle generic_unproven, jamais silencieux.",
+     "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+     "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+     "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+     "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+     "vocabulaire r47 : aucun vocabulaire chargé : tous les emplacements sont libellés generic_unproven (repli explicite, jamais silencieux). motifs de trait_index : statut declare_only (jamais realise par le plan)."
+    ],
+    "sections": [
+     {
+      "section_id": "S1",
+      "role": "exposition",
+      "cle": "A",
+      "creneaux": 8,
+      "cloture": "open",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 8,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       }
+      ],
+      "patrons_figuration": {
+       "voice_alto": "none",
+       "voice_bass": "none",
+       "voice_soprano": "none",
+       "voice_tenor": "none"
+      },
+      "figuration_statut": "homorythmique_defaut",
+      "cadence_finale": "half",
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 7,
+        "kind": "half",
+        "label": "I-V"
+       }
+      ]
+     },
+     {
+      "section_id": "S2",
+      "role": "developpement",
+      "cle": "B",
+      "creneaux": 8,
+      "cloture": "final",
+      "remplissage": "generic_unproven",
+      "zones_generiques": 8,
+      "unites_annoncees": [
+       {
+        "unite": "section_forme_retours_contrastes",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "form.attack_block_order",
+         "form.contrasting_continuations",
+         "form.independent_returns"
+        ],
+        "citations": 3
+       },
+       {
+        "unite": "accord_fonction_en_contexte",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.functional_unit_candidate"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "schema_predominant_dominante",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "accord_fonction_en_contexte",
+        "concepts": [
+         "harmony.dominant_continuation",
+         "harmony.predominant_path"
+        ],
+        "citations": 2
+       },
+       {
+        "unite": "phrase_hierarchie_harmonique",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.harmonic_phrase_hierarchy"
+        ],
+        "citations": 1
+       },
+       {
+        "unite": "cadence_schema_arrivee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "phrase_unite_fonctionnelle_cadence",
+        "concepts": [
+         "form.cadential_trajectory",
+         "harmony.cadential_anchor_alignment",
+         "harmony.cadential_arrival_shape",
+         "harmony.terminal_dominant_direction"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "region_tonale_installation_pivot",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "section_forme_region_tonale",
+        "concepts": [
+         "harmony.diatonic_pivot",
+         "harmony.modulation",
+         "harmony.tonal_installation_evidence",
+         "harmony.tonicization"
+        ],
+        "citations": 4
+       },
+       {
+        "unite": "motif_transformation_ordonnee",
+        "presente_dans_vocabulaire": true,
+        "statut_vocabulaire": "prouve",
+        "statut_relecture": "annonce_sans_relecture_critique",
+        "niveau": "motif_cellule_transformations",
+        "concepts": [
+         "motif.direct_pitch_transposition",
+         "motif.ordered_rewriting",
+         "motif.piecewise_transformations",
+         "motif.prefix_variation"
+        ],
+        "citations": 4
+       }
+      ],
+      "patrons_figuration": {
+       "voice_alto": "none",
+       "voice_bass": "none",
+       "voice_soprano": "none",
+       "voice_tenor": "none"
+      },
+      "figuration_statut": "homorythmique_defaut",
+      "cadence_finale": "authentic",
+      "cadences": [
+       {
+        "at": 4,
+        "kind": "plagal",
+        "label": "ii-I"
+       },
+       {
+        "at": 7,
+        "kind": "authentic",
+        "label": "V-I"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "contre_cas": {
+  "moteur_absent_simule": {
+   "status": "echec",
+   "motif": "moteur_midi_absent:timidity+fluidsynth",
+   "wall_seconds": 0.384,
+   "exit_code": 0,
+   "stderr_tail": "",
+   "aucun_wav": true,
+   "mix_statut": "echec"
+  },
+  "plan_123_creaneaux": {
+   "run_status": "failed",
+   "error": "symbolic_refused_over_limit: plan de 123 créneaux > 120 créneaux budgétés (≤16: ≤2,0 s ; 17-32: ≤5,0 s ; 33-64: ≤5,0 s ; 65-120: ≤16,0 s) ; refus explicite, aucun artefact promu, aucune attente non bornée ; hors budget nommés : réanalyse ≤60 s, audio, réseau LLM",
+   "midi_present": false,
+   "wav_present": false,
+   "wall_seconds": 0.45
+  },
+  "sans_programme_gm": {
+   "run_status": "failed",
+   "audio_status": "failed",
+   "audio_detail": "piste_sans_evenement: aucun evenement note dans cette piste relue dans le MIDI d'entree",
+   "gm_refus_dans_pertes_midi": true,
+   "wav_present": false
+  }
+ },
+ "budgets_publies_campagne": {
+  "version": "anamu.composition-time-budgets/2",
+  "max_slots_prouve": 120,
+  "paliers": {
+   "0-16": 2.0,
+   "17-32": 5.0,
+   "33-64": 5.0,
+   "65-120": 16.0
+  },
+  "plan_seconds": 10.0,
+  "critique_seconds": 30.0,
+  "reanalyse_seconds_separee": 60.0,
+  "audio_seconds": 20.0,
+  "conversion_par_conversion_seconds": 20.0,
+  "llm": "aucun réseau (no_llm=True, Intent structuré) ; si LLM configuré : timeout 30 s/120 s publié séparément"
+ },
+ "criteres_verdict": [
+  {
+   "id": "identite_timbres",
+   "critere": "Identite des timbres : dans le mix converti de la sonate, le violon se distingue nettement du piano (programmes GM differents, aucun oscillateur generique unique) ; les stems separes confirment l'identite de chaque partie."
+  },
+  {
+   "id": "densite_figuration",
+   "critere": "Densite et figuration audibles : la ligne de violon est continue et subdivisee (pas de bloc homorythmique), le piano alterne les patrons declares par section ; la longueur entendue correspond aux creneaux/evenements publies."
+  },
+  {
+   "id": "forme_cadences",
+   "critere": "Forme et cadences audibles : exposition, developpement et reexposition identifiables a l'ecoute, modulation et cadences aux articulations audibles ; trio et piece vocale distinguables par leurs instrumentations declarees."
+  },
+  {
+   "id": "temps_budgets_limites",
+   "critere": "Temps et budgets publies conformes aux run-reports joints ; tout reste non prouve (palier moindre, idiomatisme limite au GM, moteur absent ailleurs) est nomme et juge comme limite, jamais comme succes."
+  },
+  {
+   "id": "identifiabilite_concepts",
+   "critere": "Identifiabilite des concepts du vocabulaire : les motifs, schemas de cadence aux articulations formelles et patrons de figuration annonces dans la table d'instanciation section par section sont identifiables a l'ecoute ; tout concept annonce non identifiable, ou zone declaree generique/en hypothese dans la table, est nomme au verdict plutot que compte comme langage prouve."
+  }
+ ],
+ "verdict_humain": {
+  "relecteur": null,
+  "date_ecoute": null,
+  "decision": null,
+  "concepts_non_identifiables_nommes": null,
+  "note": "à remplir uniquement par le relecteur après écoute des WAV déclarés"
+ },
+ "checks": [
+  {
+   "check": "sonate_statut_proposed_sans_acceptation",
+   "ok": true,
+   "detail": "run_status=proposed"
+  },
+  {
+   "check": "sonate_artefacts_sha_conformes",
+   "ok": true,
+   "detail": "{'plan': True, 'midi': True, 'musicxml': True, 'mix': True}"
+  },
+  {
+   "check": "sonate_stems_aux_noms_ecoute_conformes",
+   "ok": true,
+   "detail": "{'sonate-violon-piano-violin.wav': 'd0873265626015a1b12796316b3911d25b8e0a237404681ab4b036fa7840e973', 'sonate-violon-piano-piano.wav': '1edcc0bf641ad58732c134faf122b60fb8d69b11758c13a1d399fa12016834de'}"
+  },
+  {
+   "check": "sonate_programmes_gm_relus",
+   "ok": true,
+   "detail": "relus={'piano_1': [0], 'violin_1': [40]} attendus={'piano_1': [0], 'violin_1': [40]}"
+  },
+  {
+   "check": "sonate_mix_conversion_timidity_midi_identique",
+   "ok": true,
+   "detail": "moteur=midi-reel-timidity entree=143a68166d908bafece6d567f7510db8b51c353e6f06c1692d9795aa73405f03"
+  },
+  {
+   "check": "sonate_conversions_bornees_sans_artefact_numpy",
+   "ok": true,
+   "detail": "3 conversions, aucun WAV numpy présenté comme conversion MIDI"
+  },
+  {
+   "check": "sonate_aucun_budget_depasse",
+   "ok": true,
+   "detail": "depasse=[] slots=96 palier_moins_de_60_nomme=False"
+  },
+  {
+   "check": "sonate_instanciation_sans_ecart_relue",
+   "ok": true,
+   "detail": "ecarts=[] anomalies=[]"
+  },
+  {
+   "check": "sonate_zones_generiques_nommes",
+   "ok": true,
+   "detail": "toutes les sections : remplissage generic_unproven sur 100 % des créneaux, à nommer au verdict d'écoute"
+  },
+  {
+   "check": "sonate_unites_annoncees_dans_vocabulaire",
+   "ok": true,
+   "detail": "unités citées présentes dans composition_vocabulary.json (prouvées ou hypothèse selon statut_vocabulaire)"
+  },
+  {
+   "check": "trio_statut_proposed_sans_acceptation",
+   "ok": true,
+   "detail": "run_status=proposed"
+  },
+  {
+   "check": "trio_artefacts_sha_conformes",
+   "ok": true,
+   "detail": "{'plan': True, 'midi': True, 'musicxml': True, 'mix': True}"
+  },
+  {
+   "check": "trio_programmes_gm_relus",
+   "ok": true,
+   "detail": "relus={'cello_1': [42], 'piano_1': [0], 'violin_1': [40]} attendus={'cello_1': [42], 'piano_1': [0], 'violin_1': [40]}"
+  },
+  {
+   "check": "trio_mix_conversion_timidity_midi_identique",
+   "ok": true,
+   "detail": "moteur=midi-reel-timidity entree=e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89"
+  },
+  {
+   "check": "trio_conversions_bornees_sans_artefact_numpy",
+   "ok": true,
+   "detail": "4 conversions, aucun WAV numpy présenté comme conversion MIDI"
+  },
+  {
+   "check": "trio_aucun_budget_depasse",
+   "ok": true,
+   "detail": "depasse=[] slots=36 palier_moins_de_60_nomme=True"
+  },
+  {
+   "check": "trio_instanciation_sans_ecart_relue",
+   "ok": true,
+   "detail": "ecarts=[] anomalies=[]"
+  },
+  {
+   "check": "trio_zones_generiques_nommes",
+   "ok": true,
+   "detail": "toutes les sections : remplissage generic_unproven sur 100 % des créneaux, à nommer au verdict d'écoute"
+  },
+  {
+   "check": "trio_unites_annoncees_dans_vocabulaire",
+   "ok": true,
+   "detail": "unités citées présentes dans composition_vocabulary.json (prouvées ou hypothèse selon statut_vocabulaire)"
+  },
+  {
+   "check": "vocale_statut_proposed_sans_acceptation",
+   "ok": true,
+   "detail": "run_status=proposed"
+  },
+  {
+   "check": "vocale_artefacts_sha_conformes",
+   "ok": true,
+   "detail": "{'plan': True, 'midi': True, 'musicxml': True, 'mix': True}"
+  },
+  {
+   "check": "vocale_programmes_gm_relus",
+   "ok": true,
+   "detail": "relus={'voice_alto_1': [52], 'voice_bass_1': [52], 'voice_soprano_1': [52], 'voice_tenor_1': [52]} attendus={'voice_alto_1': [52], 'voice_bass_1': [52], 'voice_soprano_1': [52], 'voice_tenor_1': [52]}"
+  },
+  {
+   "check": "vocale_mix_conversion_timidity_midi_identique",
+   "ok": true,
+   "detail": "moteur=midi-reel-timidity entree=7fc11813fb645c4f53d2e90a08a777429db2fcecceb5b4858a4f0639028d4a69"
+  },
+  {
+   "check": "vocale_conversions_bornees_sans_artefact_numpy",
+   "ok": true,
+   "detail": "5 conversions, aucun WAV numpy présenté comme conversion MIDI"
+  },
+  {
+   "check": "vocale_aucun_budget_depasse",
+   "ok": true,
+   "detail": "depasse=[] slots=16 palier_moins_de_60_nomme=True"
+  },
+  {
+   "check": "vocale_instanciation_sans_ecart_relue",
+   "ok": true,
+   "detail": "ecarts=[] anomalies=[]"
+  },
+  {
+   "check": "vocale_zones_generiques_nommes",
+   "ok": true,
+   "detail": "toutes les sections : remplissage generic_unproven sur 100 % des créneaux, à nommer au verdict d'écoute"
+  },
+  {
+   "check": "vocale_unites_annoncees_dans_vocabulaire",
+   "ok": true,
+   "detail": "unités citées présentes dans composition_vocabulary.json (prouvées ou hypothèse selon statut_vocabulaire)"
+  },
+  {
+   "check": "contre_moteur_absent_sans_wav_promes",
+   "ok": true,
+   "detail": "moteur_midi_absent:timidity+fluidsynth"
+  },
+  {
+   "check": "contre_palier_depasse_refuse",
+   "ok": true,
+   "detail": "symbolic_refused_over_limit: plan de 123 créneaux > 120 créneaux budgétés (≤16: ≤2,0 s ; 17-32: ≤5,0 s ; 33-64: ≤5,0 s ; 65-120: ≤16,0 s) ; refus explicite, aucun artefact promu, aucune attente non bo"
+  },
+  {
+   "check": "contre_sans_programme_gm_refuse",
+   "ok": true,
+   "detail": "{\"run_status\": \"failed\", \"audio_status\": \"failed\", \"audio_detail\": \"piste_sans_evenement: aucun evenement note dans cette piste relue dans le MIDI d'entree\", \"gm_refus_dans_pertes_midi\": true, \"wav_present\": false}"
+  },
+  {
+   "check": "fichier_ecoute_present:sonate-violon-piano-mix.wav",
+   "ok": true,
+   "detail": "sha256=975f90b1dda47baa…"
+  },
+  {
+   "check": "fichier_ecoute_present:sonate-violon-piano-violin.wav",
+   "ok": true,
+   "detail": "sha256=d0873265626015a1…"
+  },
+  {
+   "check": "fichier_ecoute_present:sonate-violon-piano-piano.wav",
+   "ok": true,
+   "detail": "sha256=1edcc0bf641ad587…"
+  },
+  {
+   "check": "fichier_ecoute_present:sonate-violon-piano.mid",
+   "ok": true,
+   "detail": "sha256=143a68166d908baf…"
+  },
+  {
+   "check": "fichier_ecoute_present:trio-mix.wav",
+   "ok": true,
+   "detail": "sha256=7cad78af62ee207a…"
+  },
+  {
+   "check": "fichier_ecoute_present:piece-vocale-mix.wav",
+   "ok": true,
+   "detail": "sha256=c99aa520e8b1a964…"
+  }
+ ],
+ "ok_rejeu_lecture_seule": true
+}

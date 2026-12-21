@@ -77,6 +77,148 @@ class GenerationRejected(ValueError):
     """Contrat violé : rien n'est généré ni adopté silencieusement."""
 
 
+SATB_VOICES = ("soprano", "alto", "tenor", "bass")
+#: Allocation primaire instrument déclaré -> lignes du squelette SATB
+#: (r46 rôles) : violon= soprano, violoncelle= basse, piano= alto+ténor
+#: (+ lignes libres via le repli multi-lignes ci-dessous), voix= leur ligne.
+PRIMARY_LINE_ALLOCATION: dict[str, tuple[str, ...]] = {
+    "violin": ("soprano",), "flute": ("soprano",), "oboe": ("soprano",),
+    "clarinet": ("soprano",), "trumpet": ("soprano",), "voice_soprano": ("soprano",),
+    "choir": ("soprano",), "piccolo": ("soprano",),
+    "viola": ("alto",), "voice_alto": ("alto",),
+    "voice_tenor": ("tenor",),
+    "cello": ("bass",), "violoncello": ("bass",), "double_bass": ("bass",),
+    "bassoon": ("bass",), "trombone": ("bass",), "tuba": ("bass",),
+    "voice_bass": ("bass",),
+    "piano": ("alto", "tenor"), "organ": ("alto", "tenor"),
+    "guitar": ("alto", "tenor"), "harp": ("alto", "tenor"),
+}
+#: Parties multi-lignes pouvant recevoir les lignes libres restantes
+#: (piano : basse si libre, soprano si libre aussi en piano seul).
+MULTI_LINE_FALLBACK_PRIORITY = ("piano", "organ", "guitar", "harp", "choir")
+FIGURATION_SUBDIVISIONS = {"none": 1, "plaque": 1, "arpege": 4, "pulsation": 4, "passage": 3}
+_SCALE_INTERVALS = {
+    "major": (0, 2, 4, 5, 7, 9, 11), "ionian": (0, 2, 4, 5, 7, 9, 11),
+    "minor": (0, 2, 3, 5, 7, 8, 10), "aeolian": (0, 2, 3, 5, 7, 8, 10),
+    "natural_minor": (0, 2, 3, 5, 7, 8, 10), "mineur": (0, 2, 3, 5, 7, 8, 10),
+    "majeur": (0, 2, 4, 5, 7, 9, 11),
+    "dorian": (0, 2, 3, 5, 7, 9, 10), "phrygian": (0, 1, 3, 5, 7, 8, 10),
+    "lydian": (0, 2, 4, 6, 7, 9, 11), "mixolydian": (0, 2, 4, 5, 7, 9, 10),
+    "locrian": (0, 1, 3, 5, 6, 8, 10),
+}
+
+
+def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """Table partie déclarée -> lignes SATB, refus nommés, aucun remplissage.
+
+    Retourne (parties, voix->partie, conflits). Une partie déclarée sans
+    aucune ligne mappée (instrument sans allocation primaire et sans
+    repli multi-lignes, ou lignes déjà revendiquées par une partie
+    antérieure) et une ligne du squelette sans partie sont des conflits
+    nommés : jamais de partie ``voice_*`` de remplissage silencieuse.
+    """
+    parts: list[dict[str, Any]] = []
+    claimed: dict[str, str] = {}
+    conflicts: list[dict[str, Any]] = []
+    counts: dict[str, int] = {}
+    for raw in instrumentation or ():
+        instrument = str(raw).strip().lower()
+        if not instrument:
+            continue
+        counts[instrument] = counts.get(instrument, 0) + 1
+        part_id = f"{instrument}_{counts[instrument]}"
+        primary = PRIMARY_LINE_ALLOCATION.get(instrument) or ()
+        voices = [v for v in primary if v not in claimed]
+        for voice in voices:
+            claimed[voice] = part_id
+        parts.append({"part_id": part_id, "instrument_key": instrument,
+                      "voices": voices, "primary_voices": list(primary)})
+    unclaimed = [v for v in SATB_VOICES if v not in claimed]
+    if unclaimed and parts:
+        fallback = next((p for key in MULTI_LINE_FALLBACK_PRIORITY
+                         for p in parts if p["instrument_key"] == key), None)
+        if fallback is not None:
+            for voice in unclaimed:
+                fallback["voices"].append(voice)
+                claimed[voice] = fallback["part_id"]
+            unclaimed = []
+    for part in parts:
+        if not part["voices"]:
+            conflicts.append({
+                "kind": "declared_part_without_line",
+                "part_id": part["part_id"], "instrument_key": part["instrument_key"],
+                "detail": f"partie déclarée {part['part_id']!r} ({part['instrument_key']!r}) "
+                          "sans aucune ligne mappée du squelette (allocation primaire "
+                          "absente ou déjà revendiquée, aucun repli multi-lignes) : "
+                          "refus nommé, aucune partie voice_* de remplissage"})
+    if unclaimed:
+        conflicts.append({
+            "kind": "skeleton_voice_unclaimed_by_declared_parts",
+            "voices": list(unclaimed),
+            "detail": f"ligne(s) du squelette sans partie déclarée : {list(unclaimed)} "
+                      "pour l'instrumentation déclarée ; refus nommé, aucun remplissage"})
+    voice_to_part = {voice: next(p for p in parts if p["part_id"] == pid)
+                     for voice, pid in claimed.items()}
+    public_parts = [{"part_id": p["part_id"], "instrument_key": p["instrument_key"],
+                     "voices": list(p["voices"])} for p in parts]
+    return public_parts, voice_to_part, conflicts
+
+
+def _fraction_value(value: Any) -> Optional[Fraction]:
+    if value is None:
+        return None
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, (list, tuple)) and len(value) == 2:
+        try:
+            return Fraction(int(value[0]), int(value[1]))
+        except Exception:
+            return None
+    if isinstance(value, int):
+        return Fraction(value)
+    return None
+
+
+def _arpege_sequence(anchor: int, pcs: Sequence[int], count: int = 4) -> list[int]:
+    """Arpège déterministe des classes du créneau, attaque d'appui en tête."""
+    pc_set = {int(pc) % 12 for pc in pcs}
+    above = [p for p in range(anchor + 1, anchor + 25) if p % 12 in pc_set]
+    below = [p for p in range(anchor - 1, anchor - 25, -1) if p % 12 in pc_set]
+    sequence = [int(anchor)]
+    pool = above + [p + 12 for p in below[:1]] + below
+    index = 0
+    while len(sequence) < count and pool:
+        pitch = pool[index % len(pool)]
+        if pitch > 127:
+            pitch -= 12
+        sequence.append(int(pitch))
+        index += 1
+    while len(sequence) < count:
+        sequence.append(int(anchor))
+    return sequence[:count]
+
+
+def _scale_step_up(pitch: int, tonic_pc: int, mode: str) -> int:
+    intervals = _SCALE_INTERVALS.get(str(mode).lower(), _SCALE_INTERVALS["major"])
+    allowed = {(int(tonic_pc) + i) % 12 for i in intervals}
+    for step in range(1, 5):
+        if (pitch + step) % 12 in allowed:
+            return pitch + step
+    return pitch + 1
+
+
+def _figuration_pitches(pattern: str, anchor: int, pcs: Sequence[int],
+                        tonic_pc: int, mode: str) -> list[int]:
+    if pattern == "arpege":
+        return _arpege_sequence(anchor, pcs, FIGURATION_SUBDIVISIONS["arpege"])
+    if pattern == "passage":
+        neighbour = _scale_step_up(int(anchor), int(tonic_pc), str(mode))
+        return [int(anchor), int(neighbour), int(anchor)]
+    if pattern == "pulsation":
+        return [int(anchor)] * FIGURATION_SUBDIVISIONS["pulsation"]
+    return [int(anchor)]
+
+
 # --------------------------------------------------------------------------- #
 # Réalisation de chords (classes de hauteur) — réemploi des opérateurs noyau
 # --------------------------------------------------------------------------- #
@@ -460,7 +602,28 @@ class Realisation:
         }
 
     def export_midi(self) -> tuple[bytes, dict[str, Any]]:
-        data, report = midi_file_bytes(self.document)
+        declared = self.document.payload.get("declared_parts") or ()
+        parties = None
+        # Parties déclarées instrumentales (violon/piano/...) : export MIDI
+        # type 1 par parties (piste/canal/programme GM de la table unique
+        # via adaptateurs). Chemin historique SATB vocal inchangé (type 0).
+        if declared and any(str(p.get("instrument_key") or "") not in
+                            ("voice_soprano", "voice_alto", "voice_tenor", "voice_bass")
+                            for p in declared if isinstance(p, Mapping)):
+            by_voice = {v: p["part_id"] for p in declared if isinstance(p, Mapping)
+                        for v in (p.get("voices") or ())}
+            claims: dict[str, list[str]] = {}
+            for event in self.document.payload.get("events") or ():
+                if not isinstance(event, Mapping) or not event.get("id"):
+                    continue
+                pid = str(event.get("part_id") or by_voice.get(
+                    str(event.get("voice") or "soprano")))
+                claims.setdefault(pid, []).append(str(event["id"]))
+            parties = [{"part_id": p["part_id"], "instrument_key": p["instrument_key"],
+                        "voices": list(p.get("voices") or ()),
+                        "event_ids": claims.get(p["part_id"], [])}
+                       for p in declared if isinstance(p, Mapping)]
+        data, report = midi_file_bytes(self.document, parties=parties)
         return data, {"sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
                       "bytes": len(data), "report": report.to_dict()}
 
@@ -574,6 +737,26 @@ def generate_realisation(
                 slot["duration"] = event.get("duration")
             slots = used_slots
 
+    _instrumentation = [str(i) for i in (plan.intent_dict.get("instrumentation") or ())]
+    if _instrumentation:
+        declared_parts, voice_to_part, allocation_conflicts = declared_part_allocation(_instrumentation)
+    else:
+        declared_parts, voice_to_part, allocation_conflicts = declared_part_allocation(
+            [f"voice_{v}" for v in SATB_VOICES])
+    conflicts.extend(allocation_conflicts)
+    _fig_by_section: dict[str, Any] = {}
+    for _section in plan.sections:
+        _fig = _section.get("figuration") if isinstance(_section.get("figuration"), Mapping) else {}
+        _fig_by_section[str(_section.get("section_id"))] = dict(_fig or {})
+        for _part_key, _presolved in ((_fig or {}).get("patterns_by_part") or {}).items():
+            if isinstance(_presolved, Mapping) and _presolved.get("status") != "prouve":
+                conflicts.append({
+                    "kind": "figuration_pattern_without_proof",
+                    "section_id": _section.get("section_id"), "part_key": str(_part_key),
+                    "detail": f"section {_section.get('section_id')} partie {_part_key!r} : "
+                              f"patron {_presolved.get('declared_pattern')!r} sans preuve "
+                              f"({_presolved.get('error')}) ; refus nommé"})
+
     genesis = _genesis(plan, seed, "locked_melody" if locked_pitches else "free",
                        {"revision": revision, "parent_sha256": parent_sha256,
                         "plan_sections": [
@@ -582,8 +765,13 @@ def generate_realisation(
                              "cadence_at_final": (s.get("evaluation") or {}).get("cadence_at_final")
                              or s.get("cadence_at_final")}
                             for s in plan.sections],
-                        "plan_roles": dict(plan.harmonic_trajectory.get("roles") or {}),
-                        **({"patch_summary": patch} if patch else {})})
+                         "plan_roles": dict(plan.harmonic_trajectory.get("roles") or {}),
+                         "declared_parts_allocation": [dict(p) for p in declared_parts],
+                         "figuration_by_section": {
+                             sid: {"status": blk.get("status"),
+                                   "patterns_by_part": blk.get("patterns_by_part") or {}}
+                             for sid, blk in _fig_by_section.items()},
+                         **({"patch_summary": patch} if patch else {})})
     events: list[dict[str, Any]] = []
     voicings_by_slot: list[dict[str, int]] = []
     soprano: list[int] = []
@@ -660,8 +848,10 @@ def generate_realisation(
     limits: list[str] = [
         "proposition non adoptée : adoption explicite requise (adopt_realisation) "
         "après critique sans écart bloquant",
-        "créneaux d'accords = durée pleine du créneau ; aucune figuration interne "
-        "inventée au-delà de la texture déclarée du plan",
+        "allocation partie déclarée <- ligne du squelette sans remplissage voice_* ; "
+        "figuration par section déclarée au plan seulement (patrons citant une unité "
+        "prouvée du vocabulaire), attaque du squelette préservée sur la première "
+        "subdivision, partition exacte des durées par créneau/partie/voix vérifiée",
     ]
     if modal:
         limits.append("mode modal : voicing direct depuis tonal Chord.stack, non relu par "
@@ -675,6 +865,7 @@ def generate_realisation(
     # recopiée à l'identique et aucun événement produit : jamais un succès forcé.
     events = [json.loads(json.dumps(e, ensure_ascii=False, default=str))
               for e in locked_events]
+    _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
     if status != "infeasible":
         from anamu.application.harmonization import _produced_spelling
         _slot_roman_cache: dict[tuple[Any, str], Any] = dict(_LAST_BEAM_ROMANS)
@@ -687,36 +878,194 @@ def generate_realisation(
                 for _lbl in set(_missing):
                     _slot_roman_cache[(_spell_key, _lbl)] = _pr_spell(_lbl, _spell_key)
 
+        try:
+            from anamu.harmony.pitch import parse_tonic as _parse_tonic
+
+            _tonic_pc = int(_parse_tonic(str(plan.key_block.get("tonic") or "C")))
+        except Exception:
+            _tonic_pc = {"C": 0}.get(str(plan.key_block.get("tonic") or "C").upper(), 0)
+        _mode_label = str(plan.key_block.get("mode") or "major")
+        _skeleton_line_count = 0
+        _partition_sums: dict[tuple[str, str, str], Fraction] = {}
+        _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
+        _line_sequences: dict[tuple[str, str], dict[str, list[Any]]] = {}
+
         for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
             label = str(slot["chord_label"])
+            _section_fig = _fig_by_section.get(str(slot.get("section_id"))) or {}
+            _patterns = _section_fig.get("patterns_by_part") or {}
+            _slot_start = _fraction_value(slot.get("start")) or Fraction(0)
+            _slot_duration = _fraction_value(slot.get("duration"))
             for voice_name in ("soprano", "alto", "tenor", "bass"):
                 if voice_name not in voicing:
                     continue
+                _skeleton_line_count += 1
+                _part = voice_to_part.get(voice_name)
+                if _part is None:
+                    conflicts.append({"kind": "skeleton_voice_unclaimed_by_declared_parts",
+                                      "voice": voice_name, "slot_id": slot["slot_id"],
+                                      "detail": f"ligne {voice_name!r} sans partie déclarée "
+                                                "au créneau ; refus nommé"})
+                    continue
+                _pkey = (_part["part_id"], str(_part["instrument_key"]), voice_name)
+                _partition_expected[(str(slot["slot_id"]), _part["part_id"], voice_name)] = _slot_duration
                 if voice_name == "soprano" and locked_pitches:
-                    continue  # déjà recopié verbatim ci-dessus
-                pitch = int(voicing[voice_name])
-                spelling = "unknown"
-                if not modal:
-                    spelling = _produced_spelling(
-                        _spell_key, _slot_roman_cache[(_spell_key, label)], pitch)
-                event: dict[str, Any] = {
-                    "id": f"gen-r{revision}-{index}-{voice_name}",
-                    "pitch": pitch,
-                    "start": slot["start"],
-                    "duration": slot["duration"],
-                    "voice": voice_name,
-                    "spelling": spelling,
-                    "clock_id": DEFAULT_CLOCK,
-                    "source": "composition_generation",
-                    "derived_from_slot": slot["slot_id"],
-                    "roman": label,
-                    "generation_revision": revision,
-                }
-                if slot["duration"] is None:
-                    event["duration_unknown"] = True
-                if spelling == "unknown":
-                    event["spelling_unknown"] = True
-                events.append(event)
+                    _locked_dur = _fraction_value(
+                        locked_events[index].get("duration")) if index < len(locked_events) else _slot_duration
+                    _partition_sums[(str(slot["slot_id"]), _part["part_id"], voice_name)] = (
+                        _locked_dur or Fraction(0))
+                    continue  # déjà recopié verbatim ci-dessus, jamais subdivisé
+                _resolved = _patterns.get(str(_part["instrument_key"])) \
+                    if isinstance(_patterns, Mapping) else None
+                _pattern = str((_resolved or {}).get("pattern") or "none") \
+                    if isinstance(_resolved, Mapping) else "none"
+                if _pattern == "passage" and modal:
+                    conflicts.append({
+                        "kind": "figuration_pattern_unsupported_modal",
+                        "slot_id": slot["slot_id"], "part_id": _part["part_id"],
+                        "detail": "patron passage : les tons étrangers de broderie sont "
+                                  "classés par harmony.voices (majeur/mineur) ; en mode "
+                                  "modal le patron est refusé nommément, jamais inventé"})
+                    _pattern = "none"
+                anchor = int(voicing[voice_name])
+                _seq = _figuration_pitches(_pattern, anchor, list(slot.get("pcs") or []),
+                                           _tonic_pc, _mode_label)
+                _count = len(_seq)
+                if _slot_duration is None and _count > 1:
+                    conflicts.append({
+                        "kind": "figuration_duration_unknown",
+                        "slot_id": slot["slot_id"], "part_id": _part["part_id"],
+                        "detail": "durée du créneau inconnue : subdivision de figuration "
+                                  "refusée nommément (partition indémontrable)"})
+                _sub_duration = (_slot_duration / _count) if _slot_duration is not None else None
+                _line_key = (_part["part_id"], voice_name)
+                _line = _line_sequences.setdefault(
+                    _line_key, {"pitches": [], "labels": [], "slot_ids": [], "pcs": []})
+                for _j, pitch in enumerate(_seq):
+                    spelling = "unknown"
+                    if not modal:
+                        spelling = _produced_spelling(
+                            _spell_key, _slot_roman_cache[(_spell_key, label)], int(pitch))
+                    _start_frac = _slot_start + (_sub_duration * _j if _sub_duration is not None
+                                                 else Fraction(0))
+                    _skeleton_id = f"gen-r{revision}-{index}-{voice_name}"
+                    event: dict[str, Any] = {
+                        "id": _skeleton_id if _j == 0 else f"{_skeleton_id}-f{_j}",
+                        "pitch": int(pitch),
+                        "start": ([_start_frac.numerator, _start_frac.denominator]
+                                  if _j else slot["start"]),
+                        "duration": ([_sub_duration.numerator, _sub_duration.denominator]
+                                     if _sub_duration is not None else slot["duration"]),
+                        "voice": voice_name,
+                        "spelling": spelling,
+                        "clock_id": DEFAULT_CLOCK,
+                        "source": "composition_generation",
+                        "derived_from_slot": slot["slot_id"],
+                        "roman": label,
+                        "generation_revision": revision,
+                        "part_id": _part["part_id"],
+                        "instrument_key": _part["instrument_key"],
+                        "figuration_pattern": _pattern,
+                        "figuration_role": "skeleton" if _j == 0 else "figure",
+                        "skeleton_event_id": _skeleton_id,
+                    }
+                    if slot["duration"] is None:
+                        event["duration_unknown"] = True
+                    if spelling == "unknown":
+                        event["spelling_unknown"] = True
+                    events.append(event)
+                    if _sub_duration is not None:
+                        _skey = (str(slot["slot_id"]), _part["part_id"], voice_name)
+                        _partition_sums[_skey] = _partition_sums.get(_skey, Fraction(0)) + _sub_duration
+                    _line["pitches"].append(int(pitch))
+                    _line["labels"].append(label)
+                    _line["slot_ids"].append(slot["slot_id"])
+                    _line["pcs"].append(list(slot.get("pcs") or []))
+
+        if not modal:
+            from anamu.harmony.voices import classify_foreign_tones
+
+            for (_pid, _voice), _line in sorted(_line_sequences.items()):
+                _romans = [_slot_roman_cache[(_spell_key, str(lbl))] for lbl in _line["labels"]]
+                try:
+                    _tones = classify_foreign_tones(_spell_key, _line["pitches"], _romans)
+                except Exception as exc:
+                    conflicts.append({"kind": "figuration_foreign_classification_failed",
+                                      "part_id": _pid, "voice": _voice,
+                                      "detail": f"classification des tons étrangers impossible : "
+                                                f"{type(exc).__name__}: {exc}"})
+                    continue
+                for _tone, _pitch, _slot_id, _pcs in zip(
+                        _tones, _line["pitches"], _line["slot_ids"], _line["pcs"]):
+                    if _tone.kind.name == "UNCLASSIFIED" and int(_pitch) % 12 not in [int(p) for p in _pcs]:
+                        conflicts.append({
+                            "kind": "figuration_foreign_unclassified",
+                            "slot_id": _slot_id, "part_id": _pid, "voice": _voice,
+                            "pitch": int(_pitch),
+                            "detail": f"hauteur figurée {_pitch} hors des classes du créneau "
+                                      f"{_slot_id} non classée par harmony.voices."
+                                      "classify_foreign_tones : refus nommé"})
+        _partition_failures: list[dict[str, Any]] = []
+        for _key, _expected in sorted(_partition_expected.items()):
+            if _expected is None:
+                continue
+            _got = _partition_sums.get(_key, Fraction(0))
+            if _got != _expected:
+                _partition_failures.append({
+                    "slot_id": _key[0], "part_id": _key[1], "voice": _key[2],
+                    "expected": [ _expected.numerator, _expected.denominator],
+                    "got": [_got.numerator, _got.denominator]})
+        generation_metrics["_partition_failures"] = _partition_failures
+        if _partition_failures:
+            conflicts.append({
+                "kind": "figuration_partition_mismatch",
+                "detail": f"partition des durées figurées non exacte sur "
+                          f"{len(_partition_failures)} ligne(s) créneau/partie/voix "
+                          f"(ex. {_partition_failures[:3]}) : refus nommé"})
+        if conflicts:
+            status = "infeasible"
+            events = [json.loads(json.dumps(e, ensure_ascii=False, default=str))
+                      for e in locked_events]
+
+    _voice_part_id = {v: p["part_id"] for v, p in voice_to_part.items()}
+    _events_by_part: dict[str, int] = {}
+    _events_by_pattern: dict[str, int] = {}
+    _onsets: set[Fraction] = set()
+    _skeleton_event_count = 0
+    for _event in events:
+        _pid = str(_event.get("part_id") or _voice_part_id.get(
+            str(_event.get("voice") or "soprano"), "unclaimed"))
+        _events_by_part[_pid] = _events_by_part.get(_pid, 0) + 1
+        _pat = str(_event.get("figuration_pattern") or "none")
+        _events_by_pattern[_pat] = _events_by_pattern.get(_pat, 0) + 1
+        _start_frac = _fraction_value(_event.get("start"))
+        if _start_frac is not None:
+            _onsets.add(_start_frac)
+        if _event.get("figuration_role") == "skeleton" or (
+                _event.get("figuration_role") is None and _event.get("part_id") is None):
+            _skeleton_event_count += 1
+    _partition_failures_final = list(generation_metrics.pop("_partition_failures", []) or [])
+    _figuration_patterns_by_section = {
+        sid: {str(k): (v.get("pattern") if isinstance(v, Mapping) else None)
+              for k, v in sorted(((blk.get("patterns_by_part") or {}).items()))}
+        for sid, blk in _fig_by_section.items()}
+    generation_metrics.update({
+        "skeleton_events": _skeleton_event_count,
+        "total_events": len(events),
+        "figured_events": max(0, len(events) - _skeleton_event_count),
+        "events_by_part": dict(sorted(_events_by_part.items())),
+        "events_by_pattern": dict(sorted(_events_by_pattern.items())),
+        "distinct_onsets": len(_onsets),
+        "declared_parts": [dict(p) for p in declared_parts],
+        "figuration_patterns_by_section": _figuration_patterns_by_section,
+        "duration_partition": {
+            "ok": not _partition_failures_final and status != "infeasible",
+            "checked_slot_part_voice_lines": len(_partition_expected) if status != "infeasible" else 0,
+            "failures": _partition_failures_final,
+            "scope": "somme exacte des durées figurées par créneau, partie et voix "
+                     "du squelette = durée du créneau (fractions exactes)",
+        },
+    })
 
     payload: dict[str, Any] = {
         "document_id": _document_id(plan, seed, revision),
@@ -731,6 +1080,19 @@ def generate_realisation(
         "generation": {"genesis": genesis,
                        "slots": [dict(s) for s in slots],
                        "locked_event_ids": [str(i) for i in locked_event_ids]},
+        "declared_parts": [dict(p) for p in declared_parts],
+        "figuration": {
+            "patterns_by_section": _figuration_patterns_by_section,
+            "resolved_by_section": {
+                sid: {"status": blk.get("status"),
+                      "patterns_by_part": blk.get("patterns_by_part") or {}}
+                for sid, blk in _fig_by_section.items()},
+            "metrics": {"skeleton_events": _skeleton_event_count,
+                        "figured_events": generation_metrics.get("figured_events"),
+                        "events_by_part": generation_metrics.get("events_by_part"),
+                        "distinct_onsets": generation_metrics.get("distinct_onsets"),
+                        "duration_partition_ok": generation_metrics["duration_partition"]["ok"]},
+        },
     }
     if plan.parameters.get("effective", {}).get("tempo_bpm") is not None:
         payload["tempo_bpm"] = plan.parameters["effective"]["tempo_bpm"]
@@ -757,6 +1119,176 @@ def _obtained_chords(realisation: Realisation) -> tuple[list[dict[str, Any]], di
     obtained = [{"root_pc": int(c.root_pc) % 12, "quality": str(c.quality)}
                 for c in chords]
     return obtained, report.to_dict()
+
+
+def _skeleton_events(realisation: Realisation) -> list[dict[str, Any]]:
+    """Événements squelette : première attaque par ligne/créneau + verrouillés."""
+    locked_ids = {str(i) for i in realisation.locked_event_ids}
+    out: list[dict[str, Any]] = []
+    for raw in realisation.document.payload.get("events") or ():
+        if not isinstance(raw, Mapping):
+            continue
+        role = raw.get("figuration_role")
+        if role == "skeleton" or (role is None and (
+                str(raw.get("id") or "") in locked_ids
+                or not (realisation.document.payload.get("figuration") or {}))):
+            out.append(dict(raw))
+    return out
+
+
+def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any]],
+                         genesis_slots: list[Mapping[str, Any]]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Relecture indépendante figuration : partition, revendications, citations.
+
+    Aucune règle musicale nouvelle : sommes de fractions exactes par
+    créneau/partie/voix contre la durée du créneau, et (majeur/mineur)
+    classification des hauteurs figurées hors classes par
+    ``harmony.voices.classify_foreign_tones`` déjà employée en génération.
+    """
+    gaps: list[dict[str, Any]] = []
+
+    def gap(kind: str, detail: str, **extra: Any) -> None:
+        gaps.append({"kind": kind, "detail": detail, "blocking": True, **extra})
+
+    payload = realisation.document.payload or {}
+    fig_block = payload.get("figuration") if isinstance(payload.get("figuration"), Mapping) else {}
+    allocation = payload.get("declared_parts") or []
+    if not allocation:
+        allocation = (realisation.genesis.get("extra") or {}).get("declared_parts_allocation") or []
+    if not allocation:
+        _voices_present = sorted({str(e.get("voice")) for e in events
+                                  if isinstance(e, Mapping) and e.get("voice")})
+        allocation = [{"part_id": f"voice_{v}_1", "instrument_key": f"voice_{v}",
+                       "voices": [v]} for v in _voices_present
+                      if v in SATB_VOICES]
+    voice_to_part = {str(v): str(p.get("part_id"))
+                     for p in allocation if isinstance(p, Mapping)
+                     for v in (p.get("voices") or ())}
+    slots_by_id = {str(s.get("slot_id")): s for s in genesis_slots}
+    locked_ids = [str(i) for i in realisation.locked_event_ids]
+    locked_index = {eid: i for i, eid in enumerate(locked_ids)}
+    sums: dict[tuple[str, str, str], Fraction] = {}
+    claims: dict[str, int] = {}
+    lines: dict[tuple[str, str], list[tuple[Any, Any, Any]]] = {}
+    for event in events:
+        eid = str(event.get("id") or "")
+        voice = str(event.get("voice") or "soprano")
+        part_id = str(event.get("part_id") or voice_to_part.get(voice, ""))
+        slot_id = event.get("derived_from_slot")
+        if slot_id is None and eid in locked_index and locked_index[eid] < len(genesis_slots):
+            slot_id = genesis_slots[locked_index[eid]].get("slot_id")
+            voice = "soprano"
+            part_id = voice_to_part.get("soprano", part_id)
+        if not part_id:
+            gap("declared_part_claim_missing",
+                f"événement {eid!r} sans revendication par une partie déclarée")
+            continue
+        claims[part_id] = claims.get(part_id, 0) + 1
+        if slot_id is not None:
+            dur = _fraction_value(event.get("duration"))
+            if dur is not None:
+                key = (str(slot_id), part_id, voice)
+                sums[key] = sums.get(key, Fraction(0)) + dur
+            lines.setdefault((part_id, voice), []).append(
+                (_fraction_value(event.get("start")) or Fraction(0), event.get("pitch"),
+                 str(slot_id)))
+    for part in allocation:
+        if isinstance(part, Mapping) and claims.get(str(part.get("part_id")), 0) == 0:
+            gap("declared_part_without_event",
+                f"partie déclarée {part.get('part_id')!r} sans aucun événement dans "
+                "la réalisation",
+                part_id=part.get("part_id"))
+    failures: list[dict[str, Any]] = []
+    for (slot_id, part_id, voice), total in sorted(sums.items()):
+        slot = slots_by_id.get(slot_id) or {}
+        expected = _fraction_value(slot.get("duration"))
+        if expected is not None and total != expected:
+            failures.append({"slot_id": slot_id, "part_id": part_id, "voice": voice,
+                             "expected": [expected.numerator, expected.denominator],
+                             "got": [total.numerator, total.denominator]})
+    if failures:
+        gap("figuration_partition_mismatch",
+            f"partition des durées non exacte sur {len(failures)} ligne(s) "
+            f"créneau/partie/voix (ex. {failures[:3]})")
+    resolved = (fig_block or {}).get("resolved_by_section") or {}
+    for section_id, blk in sorted(resolved.items()):
+        for part_key, pres in sorted(((blk or {}).get("patterns_by_part") or {}).items()):
+            if not isinstance(pres, Mapping):
+                continue
+            if pres.get("status") != "prouve" or not (pres.get("citations") or []):
+                gap("figuration_pattern_without_proof",
+                    f"section {section_id} partie {part_key!r} : patron "
+                    f"{pres.get('declared_pattern') or pres.get('pattern')!r} sans citation "
+                    "d'unité prouvée (concept_id+evidence_ref)",
+                    section_id=section_id, part_key=str(part_key))
+    modal = bool(genesis_slots) and str((genesis_slots[0].get("evaluator") or "")) \
+        != "anamu.harmony.chords.realize"
+    outside = [(pid, voice, pitch, slot_id) for (pid, voice), seq in lines.items()
+               for _start, pitch, slot_id in seq
+               if isinstance(pitch, int)
+               and int(pitch) % 12 not in [int(p) for p in (slots_by_id.get(slot_id) or {}).get("pcs") or ()]]
+    if outside and not modal:
+        intent = realisation.genesis.get("intent") or {}
+        tonality = intent.get("tonality") or {}
+        try:
+            from types import SimpleNamespace
+
+            from anamu.harmony.chords import parse_roman as _pr_crit
+            from anamu.harmony.voices import classify_foreign_tones as _clf_crit
+
+            _key = _harmony_key(SimpleNamespace(key_block={
+                "tonic": tonality.get("tonic") or "C",
+                "mode": tonality.get("mode") or "major"}))  # type: ignore[arg-type]
+            _roman_cache: dict[str, Any] = {}
+            for (pid, voice), seq in sorted(lines.items()):
+                seq_sorted = sorted(seq, key=lambda row: row[0])
+                pitches = [int(r[1]) for r in seq_sorted if isinstance(r[1], int)]
+                labels = []
+                pcs_list = []
+                slot_ids = []
+                for _start, pitch, slot_id in seq_sorted:
+                    if not isinstance(pitch, int):
+                        continue
+                    slot = slots_by_id.get(slot_id) or {}
+                    lbl = str(slot.get("chord_label"))
+                    if lbl not in _roman_cache:
+                        _roman_cache[lbl] = _pr_crit(lbl, _key)
+                    labels.append(lbl)
+                    pcs_list.append([int(p) for p in slot.get("pcs") or ()])
+                    slot_ids.append(slot_id)
+                tones = _clf_crit(_key, pitches, [_roman_cache[l] for l in labels])
+                for tone, pitch, slot_id, pcs in zip(tones, pitches, slot_ids, pcs_list):
+                    if tone.kind.name == "UNCLASSIFIED" and pitch % 12 not in pcs:
+                        gap("figuration_foreign_unclassified",
+                            f"partie {pid!r} voix {voice!r} créneau {slot_id} : hauteur "
+                            f"figurée {pitch} hors classes non classée par "
+                            "classify_foreign_tones",
+                            slot_id=slot_id, part_id=pid, pitch=pitch)
+        except Exception as exc:
+            gap("figuration_foreign_classification_failed",
+                f"relecture des tons étrangers figurés impossible : "
+                f"{type(exc).__name__}: {exc}")
+    metrics = dict(realisation.metrics or {})
+    summary = {
+        "slots": metrics.get("slots", len(genesis_slots)),
+        "skeleton_events": metrics.get("skeleton_events"),
+        "figured_events": metrics.get("figured_events"),
+        "total_events": metrics.get("total_events", len(events)),
+        "events_by_part": metrics.get("events_by_part") or claims,
+        "events_by_pattern": metrics.get("events_by_pattern") or {},
+        "distinct_onsets": metrics.get("distinct_onsets"),
+        "patterns_by_section": metrics.get("figuration_patterns_by_section")
+        or (fig_block or {}).get("patterns_by_section") or {},
+        "duration_partition": {"ok": not failures, "checked_lines": len(sums),
+                               "failures": failures},
+        "citations_by_section": {
+            sid: {str(k): {"pattern": v.get("pattern"), "unit_ids": v.get("unit_ids"),
+                           "citations": v.get("citations")}
+                  for k, v in sorted(((blk or {}).get("patterns_by_part") or {}).items())
+                  if isinstance(v, Mapping)}
+            for sid, blk in sorted(resolved.items())},
+    }
+    return summary, gaps
 
 
 def critique_realisation(realisation: Realisation,
@@ -805,7 +1337,21 @@ def critique_realisation(realisation: Realisation,
         if meter.get("quarters_per_bar") else Fraction(4)
     total_bars = total_bars_quarters / quarters_per_bar if quarters_per_bar else Fraction(0)
 
-    obtained, conv_report = _obtained_chords(realisation)
+    _skeleton_doc_events = _skeleton_events(realisation)
+    if _skeleton_doc_events and len(_skeleton_doc_events) != len(events):
+        _skel_payload = json.loads(json.dumps(
+            realisation.document.payload, ensure_ascii=False, default=str))
+        _skel_payload["events"] = _skeleton_doc_events
+        _skel_realisation = Realisation(
+            status=realisation.status, document=MusicalDocument(payload=_skel_payload),
+            genesis=realisation.genesis, slots=realisation.slots,
+            locked_event_ids=realisation.locked_event_ids,
+            locked_events=realisation.locked_events, revisions=realisation.revisions,
+            conflicts=realisation.conflicts, limits=realisation.limits,
+            metrics=realisation.metrics)
+        obtained, conv_report = _obtained_chords(_skel_realisation)
+    else:
+        obtained, conv_report = _obtained_chords(realisation)
     expected = [{"root_pc": int(s["root_pc"]), "quality": str(s["quality"])}
                 for s in genesis_slots]
     if len(obtained) != len(expected):
@@ -851,10 +1397,24 @@ def critique_realisation(realisation: Realisation,
     if locked_bars is not None and total_bars != int(locked_bars):
         gap("locked_duration_bars_mismatch",
             f"duration.bars verrouillé = {locked_bars}, réalisé = {total_bars} mesures")
-    # Reprise de section : hauteurs soprano identiques aux positions.
+    # Reprise de section : hauteur d'attaque du squelette par créneau
+    # (première subdivision figurée), identique aux positions reprises.
     by_section: dict[str, list[int]] = {}
-    for slot, event in zip(genesis_slots, soprano_events):
-        by_section.setdefault(str(slot.get("section_id")), []).append(int(event.get("pitch", -1)))
+    _first_soprano_by_slot: dict[str, Any] = {}
+    for _ev in soprano_events:
+        _sid = _ev.get("derived_from_slot")
+        if _sid is not None and str(_sid) not in _first_soprano_by_slot:
+            _first_soprano_by_slot[str(_sid)] = _ev
+    for _idx, slot in enumerate(genesis_slots):
+        _ev = _first_soprano_by_slot.get(str(slot.get("slot_id")))
+        if _ev is None and _idx < len(realisation.locked_events):
+            _locked_ev = realisation.locked_events[_idx]
+            if str(_locked_ev.get("id") or "") in {str(i) for i in realisation.locked_event_ids}:
+                _ev = _locked_ev
+        if _ev is None and _idx < len(soprano_events) and not _first_soprano_by_slot:
+            _ev = soprano_events[_idx]
+        if _ev is not None:
+            by_section.setdefault(str(slot.get("section_id")), []).append(int(_ev.get("pitch", -1)))
     for section in _plan_sections_from_genesis(realisation):
         reuse = section.get("reuse_of_section_key")
         if reuse and str(section.get("section_id")) in by_section:
@@ -867,6 +1427,57 @@ def critique_realisation(realisation: Realisation,
                 gap("section_reprise_mismatch",
                     f"section {section.get('section_id')} (reprise de {reuse!r}) : soprano "
                     f"{got} ≠ section d'origine {source}")
+    # Conduite du squelette relue par check_voice_leading (majeur/mineur) :
+    # la figuration ne peut pas masquer un écart du squelette contrôlé.
+    _is_modal_crit = bool(genesis_slots) and str(
+        genesis_slots[0].get("evaluator") or "") != "anamu.harmony.chords.realize"
+    if not _is_modal_crit and len(genesis_slots) >= 2:
+        try:
+            from types import SimpleNamespace as _SN
+
+            from anamu.harmony.chords import parse_roman as _pr_vl
+            from anamu.harmony.voices import Voicing as _Voicing
+            from anamu.harmony.voices import check_voice_leading as _cvl
+
+            _tonality_crit = (realisation.genesis.get("intent") or {}).get("tonality") or {}
+            _key_crit = _harmony_key(_SN(key_block={  # type: ignore[arg-type]
+                "tonic": _tonality_crit.get("tonic") or "C",
+                "mode": _tonality_crit.get("mode") or "major"}))
+            _voicings_by_slot: list[Optional[_Voicing]] = []
+            _locked_ids_set = {str(i) for i in realisation.locked_event_ids}
+            for _slot in genesis_slots:
+                _by_voice: dict[str, int] = {}
+                for _ev in _skeleton_doc_events:
+                    if str(_ev.get("derived_from_slot") or "") == str(_slot.get("slot_id")):
+                        _by_voice[str(_ev.get("voice"))] = int(_ev.get("pitch"))
+                _voicings_by_slot.append(
+                    _Voicing(_by_voice["soprano"], _by_voice["alto"],
+                             _by_voice["tenor"], _by_voice["bass"])
+                    if all(v in _by_voice for v in SATB_VOICES) else None)
+            _roman_cache_vl: dict[str, Any] = {}
+            for _i in range(len(_voicings_by_slot) - 1):
+                _va, _vb = _voicings_by_slot[_i], _voicings_by_slot[_i + 1]
+                if _va is None or _vb is None:
+                    continue
+                _la, _lb = labels[_i], labels[_i + 1]
+                for _lbl in (_la, _lb):
+                    if _lbl not in _roman_cache_vl:
+                        _roman_cache_vl[_lbl] = _pr_vl(_lbl, _key_crit)
+                _check = _cvl(_va, _vb, _key_crit,
+                              _roman_cache_vl[_la], _roman_cache_vl[_lb])
+                if _check.violations:
+                    gap("skeleton_voice_leading_mismatch",
+                        f"créneaux {_i}->{_i + 1} ({genesis_slots[_i].get('slot_id')} -> "
+                        f"{genesis_slots[_i + 1].get('slot_id')}) : violations relues par "
+                        f"check_voice_leading sur le squelette : {list(_check.violations)}",
+                        slot_index=_i)
+        except Exception as exc:
+            gap("skeleton_voice_leading_unreadable",
+                f"relecture de conduite du squelette impossible : "
+                f"{type(exc).__name__}: {exc}")
+    _figuration_summary, _figuration_gaps = _figuration_critique(
+        realisation, [e for e in events if isinstance(e, Mapping)], genesis_slots)
+    gaps.extend(_figuration_gaps)
     trait_kinds: list[str] = []
     if traits_report is not None:
         traits = traits_report.get("traits") or []
@@ -880,6 +1491,7 @@ def critique_realisation(realisation: Realisation,
     return {"status": "blocked" if blocking else "ok", "gaps": gaps,
             "blocking_kinds": sorted({g["kind"] for g in blocking}),
             "obtained_chords": obtained, "expected_chords": expected,
+            "figuration": _figuration_summary,
             "trait_kinds": sorted(set(trait_kinds)),
             "total_bars": str(total_bars), "notes": notes}
 

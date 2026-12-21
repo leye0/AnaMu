@@ -30,10 +30,31 @@ ou touchant un champ verrouillé est rejeté avec motif et consigné.
 
 Chaque décision du plan cite sa source : un trait retenu (``trait_id``,
 ``piece_id``, empreintes), un champ de l'Intent, un verrouillage, un
-paramètre accepté ou un défaut explicite du planificateur. Un plan
+  paramètre accepté ou un défaut explicite du planificateur. Un plan
 incompatible avec un verrou ou une contrainte stricte reconnue est
 ``status="conflicted"`` et ``executable=False`` : il est sérialisable pour
 relecture, jamais applicable silencieusement.
+
+Consommation du vocabulaire r47 (chantier 47, ``anamu.composition_vocabulary``)
+: chaque emplacement d'accord est choisi par le schéma prouvé
+``schema_predominant_dominante`` (chemin prédominant → dominante, concepts
+``harmony.predominant_path`` / ``harmony.dominant_continuation``) ou, aux
+articulations (fermeture de section non finale, clôture finale), par le
+schéma prouvé ``cadence_schema_arrivee`` (``harmony.cadential_arrival_shape``
+/ ``form.cadential_trajectory``), la forme finale restant soumise comme avant
+à l'évaluateur de cadence du domaine. Chaque section cite ses unités choisies
+(``concept_id`` + ``evidence_ref`` vérifiables au garde-fou
+``r47_plan_guard``). Le cycle générique historique (``_fill_labels``) ne sert
+plus que de repli explicite : tout emplacement qu'il remplit est libellé
+``generic_unproven`` dans la section, le journal de décisions et le rapport
+de trajectoire — jamais présenté comme choix prouvé. Sans vocabulaire
+chargé, tout le plan est en repli générique libellé (compatibilité des
+anciens parcours) ; une unité inconnue ou hypothèse demandée explicitement
+est refusée nommément (``PlanRejected``). Les motifs issus de ``trait_index``
+restent ``declare_only`` (la génération ne les réalise pas comme matériau) :
+aucun statut ``realise`` n'est émis par le planificateur, et un motif sans
+unité prouvée correspondante au vocabulaire est ``refuse_nom`` ou libellé
+hypothèse, jamais promu.
 
 Contraintes strictes reconnues mécaniquement (documentées, jamais étendues
 en silence) : cadence exigée/interdite nommée dans ``Intent.constraints``
@@ -81,7 +102,34 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     "meter_numerator": {"type": "int", "min": 2, "max": 12, "default": 4},
     "meter_denominator": {"type": "enum", "values": (2, 3, 4, 6, 8, 12), "default": 4},
     "tempo_bpm": {"type": "number", "min": 20, "max": 240, "default": None},
+    "figuration_by_section": {"type": "figuration", "default": None},
 }
+
+FIGURATION_PARAMETER = "figuration_by_section"
+FIGURATION_PARAMETER_ALIAS = "figuration"
+#: Patrons de figuration/texture (jamais de notes) : mélodique (une ligne)
+#: et piano (plusieurs lignes du même instrument). ``none`` = squelette
+#: homorythmique historique, conservé par défaut quand le paramètre absent.
+FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage")
+FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation")
+FIGURATION_PATTERN_ALIASES = {
+    "squelette": "none", "homorythmique": "none", "homorythmic": "none",
+    "arpeggio": "arpege", "arpège": "arpege", "arpegio": "arpege",
+    "passage": "passage", "passing": "passage", "voisinage": "passage",
+    "neighbor": "passage", "broderie": "passage",
+    "plaque": "plaque", "plaqué": "plaque", "blocked": "plaque", "chord": "plaque",
+    "pulsation": "pulsation", "pulse": "pulsation",
+}
+FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
+
+
+def canonical_figuration_pattern(value: Any) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    key = value.strip().lower()
+    if key in FIGURATION_PATTERNS_MELODIC or key in FIGURATION_PATTERNS_PIANO:
+        return key
+    return FIGURATION_PATTERN_ALIASES.get(key)
 
 _MODAL_MODES = frozenset({"dorian", "phrygian", "lydian", "mixolydian", "locrian"})
 _MAJOR_ALIASES = frozenset({"major", "ionian", "majeur"})
@@ -100,6 +148,37 @@ class PlanRejected(ValueError):
     """Entrée structurellement invalide : rien n'est planifié."""
 
 
+def _figuration_parameter_problem(value: Any) -> Optional[str]:
+    """Contrôle structurel du paramètre de figuration (aucune note admise)."""
+    if not isinstance(value, Mapping) or not value:
+        return "figuration_by_section : objet non vide {section_id: {partie: patron}} attendu"
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"figuration_by_section : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or not entry:
+            return (f"figuration_by_section.{section_key} : objet non vide "
+                    "{instrument_key: patron} attendu (aucune note)")
+        for part_key, pat in entry.items():
+            if not isinstance(part_key, str) or not part_key.strip():
+                return f"figuration_by_section.{section_key} : clé de partie illisible {part_key!r}"
+            pattern = pat.get("pattern") if isinstance(pat, Mapping) else pat
+            if canonical_figuration_pattern(pattern) is None:
+                allowed = sorted(set(FIGURATION_PATTERNS_MELODIC) | set(FIGURATION_PATTERNS_PIANO))
+                return (f"figuration_by_section.{section_key}.{part_key} : patron "
+                        f"{pattern!r} hors vocabulaire de patrons {allowed} "
+                        "ou sans unité prouvée associée ; refus nommé, jamais promu")
+            if isinstance(pat, Mapping):
+                for extra in sorted(set(pat) - {"pattern", "vocabulary_unit"}):
+                    return (f"figuration_by_section.{section_key}.{part_key} : champ "
+                            f"{extra!r} hors contrat (patron + éventuelle unité déclarée "
+                            "seulement ; aucune note)")
+                unit = pat.get("vocabulary_unit")
+                if unit is not None and (not isinstance(unit, str) or not unit.strip()):
+                    return (f"figuration_by_section.{section_key}.{part_key} : "
+                            "vocabulary_unit illisible")
+    return None
+
+
 def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     """Valide les paramètres de plan contre la liste blanche.
 
@@ -111,6 +190,10 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
     conflicts: list[dict[str, Any]] = []
     if candidate is None:
         candidate = {}
+    if isinstance(candidate, Mapping) and FIGURATION_PARAMETER_ALIAS in candidate \
+            and FIGURATION_PARAMETER not in candidate:
+        candidate = {**dict(candidate), FIGURATION_PARAMETER: candidate[FIGURATION_PARAMETER_ALIAS]}
+        candidate.pop(FIGURATION_PARAMETER_ALIAS, None)
     if not isinstance(candidate, Mapping):
         rejected.append({"parameter": "<racine>", "reason": f"objet attendu, reçu {type(candidate).__name__}"})
         return accepted, rejected, conflicts
@@ -133,7 +216,13 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
                    conflict_kind="locked_override_attempt")
             continue
         kind = spec["type"]
-        if kind == "bool" and not isinstance(value, bool):
+        if kind == "figuration":
+            problem = _figuration_parameter_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "bool" and not isinstance(value, bool):
             reject("booléen attendu")
         elif kind == "int" and (not isinstance(value, int) or isinstance(value, bool)
                                 or not spec["min"] <= value <= spec["max"]):
@@ -254,6 +343,9 @@ def verify_traceability(plan: CompositionPlan) -> list[str]:
             elif kind == "llm_parameter":
                 if src.get("parameter") not in accepted_params:
                     problems.append(f"décision {decision.get('id')!r} : paramètre non accepté cité {src.get('parameter')!r}")
+            elif kind == "vocabulary":
+                if not src.get("unit_id") or not src.get("concept_id") or not src.get("evidence_ref"):
+                    problems.append(f"décision {decision.get('id')!r} : citation vocabulaire incomplète {src!r}")
             elif kind != "plan_default":
                 problems.append(f"décision {decision.get('id')!r} : type de source inconnu {kind!r}")
     return problems
@@ -378,6 +470,14 @@ def _degree_labels_modal(tonic: str, mode: str) -> dict[int, str]:
 
 
 def _fill_labels(labels_by_role: dict[str, str], count: int, closing: str, cadence_kind: str) -> list[str]:
+    """Repli générique historique — n'est plus la source par défaut (r47).
+
+    Conservé uniquement comme repli explicite libellé ``generic_unproven``
+    quand le vocabulaire prouvé ne couvre pas un emplacement (ou n'est pas
+    chargé). L'appelant doit journaliser chaque emplacement produit ici
+    comme ``generic_unproven`` ; le garde-fou r47 refuse tout accord issu de
+    ce cycle présenté comme choix prouvé.
+    """
     prefix_cycle = [labels_by_role["tonic"], labels_by_role["submediant"], labels_by_role["tonic"], labels_by_role["predominant"]]
     if closing == "final" and cadence_kind == "plagal":
         closing_pair = [labels_by_role["plagal_predominant"], labels_by_role["tonic"]]
@@ -394,14 +494,308 @@ def _fill_labels(labels_by_role: dict[str, str], count: int, closing: str, caden
     return (fill + closing_pair)[:count] if count >= len(closing_pair) else closing_pair[-count:]
 
 
+# Unités prouvées du vocabulaire r47 consommées par le planificateur.
+# Aucune règle musicale nouvelle : le schéma prédominant → dominante porte
+# les emplacements intérieurs, le schéma de cadence porte les articulations
+# (fermeture de section / clôture finale) ; l'évaluateur du domaine reste
+# seul juge de la cadence effectivement lue.
+_VOCAB_SCHEMA_UNIT = "schema_predominant_dominante"
+_VOCAB_SCHEMA_CONCEPTS = ("harmony.predominant_path", "harmony.dominant_continuation")
+_VOCAB_CADENCE_UNIT = "cadence_schema_arrivee"
+_VOCAB_CADENCE_CONCEPTS = ("harmony.cadential_arrival_shape", "form.cadential_trajectory")
+_VOCAB_SECTION_UNIT = "section_forme_retours_contrastes"
+_VOCAB_SECTION_CONCEPT = "form.independent_returns"
+_VOCAB_MOTIF_UNITS = (
+    "motif_cellule_adjacente", "motif_reprise_exacte",
+    "motif_transformation_ordonnee", "motif_reseau_transformations",
+    "ligne_tons_etrangers",
+)
+_MOTIF_ABSTRACTION_TO_UNIT = {
+    "motif_transformable": ("motif_transformation_ordonnee", "motif.direct_pitch_transposition"),
+    "plan": ("motif_cellule_adjacente", "motif.adjacent_cell_sequence"),
+    "texture": ("texture_couches_synchrones", "orchestration.synchronized_layer_relation"),
+}
+
+
+def _vocabulary_citations(vocabulary: Any, unit_id: str,
+                            concept_ids: Sequence[str]) -> list[dict[str, Any]]:
+    """Citations vérifiables (unit/concept/evidence_ref) ou [] si indisponibles."""
+    if vocabulary is None:
+        return []
+    out: list[dict[str, Any]] = []
+    for concept_id in concept_ids:
+        try:
+            out.append(vocabulary.citation_for(unit_id, concept_id))
+        except Exception:
+            continue
+    return out
+
+
+def _vocabulary_source(citation: Mapping[str, Any]) -> dict[str, Any]:
+    return {"source_kind": "vocabulary", "unit_id": citation["unit_id"],
+            "concept_id": citation["concept_id"], "evidence_ref": dict(citation["evidence_ref"])}
+
+
+def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str,
+                                 cadence_kind: str, vocabulary: Any) -> tuple[list[str], list[dict[str, Any]], list[str]]:
+    """Choisit les étiquettes d'une section depuis des unités prouvées r47.
+
+    Retourne (étiquettes, citations des unités consommatrices, concepts
+    couverts). Les emplacements que le schéma prouvé ne couvre pas retombent
+    sur le cycle générique et leurs indices sont retournés pour libellage
+    ``generic_unproven`` par l'appelant — jamais de choix silencieux.
+    """
+    schema_citations = _vocabulary_citations(vocabulary, _VOCAB_SCHEMA_UNIT, _VOCAB_SCHEMA_CONCEPTS)
+    cadence_citations = _vocabulary_citations(vocabulary, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
+    citations: list[dict[str, Any]] = []
+    concepts: list[str] = []
+    for cit in schema_citations + cadence_citations:
+        if cit not in citations:
+            citations.append(cit); concepts.append(cit["concept_id"])
+    if count <= 0:
+        return [], citations, concepts
+    # Queue d'articulation (schéma de cadence prouvé), selon la clôture.
+    if closing == "final" and cadence_kind == "plagal":
+        tail = [roles["plagal_predominant"], roles["tonic"]]
+    elif closing == "final":
+        tail = ([roles["predominant"], roles["dominant"], roles["tonic"]]
+                if count >= 3 else [roles["dominant"], roles["tonic"]])
+    elif closing == "open":
+        tail = [roles["dominant"]]
+    else:
+        tail = [roles["predominant"]]
+    tail = tail[-count:] if count < len(tail) else tail
+    head_room = count - len(tail) if cadence_citations or schema_citations else 0
+    generic_indices: list[int] = list(range(head_room, count)) if not (cadence_citations or schema_citations) else []
+    if not schema_citations:
+        # Schéma prédominant → dominante indisponible : tête générique libellée.
+        head = [roles["tonic"], roles["submediant"], roles["tonic"], roles["predominant"]]
+        body = [head[i % len(head)] for i in range(head_room)]
+        return body + tail, citations, concepts + []
+    # Tête prouvée : alternance tonique/prédominante préparant la dominante
+    # (chemin prédominant), dominante en position pré-terminale quand la
+    # place le permet (continuation dominante vers l'arrivée).
+    body: list[str] = []
+    for i in range(head_room):
+        slot_from_tail = head_room - i
+        if slot_from_tail == 1 and head_room >= 2:
+            body.append(roles["dominant"])          # continuation dominante
+        elif i % 2 == 0:
+            body.append(roles["tonic"])
+        else:
+            body.append(roles["predominant"])       # chemin prédominant
+    return body + tail, citations, concepts
+
+
+
+
+_VOCABULARY_CACHE: Optional[dict[str, Any]] = None
+_VOCABULARY_PATH = None
+
+
+def _load_composition_vocabulary() -> Optional[dict[str, Any]]:
+    """Registre versionné r47 (lecture seule, mise en cache module)."""
+    global _VOCABULARY_CACHE, _VOCABULARY_PATH
+    if _VOCABULARY_CACHE is not None:
+        return _VOCABULARY_CACHE
+    try:
+        from pathlib import Path as _P
+        path = _P(__file__).resolve().parents[1] / "knowledge" / "composition_vocabulary.json"
+        _VOCABULARY_PATH = str(path)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, Mapping):
+            return None
+        _VOCABULARY_CACHE = dict(data)
+        return _VOCABULARY_CACHE
+    except Exception:
+        return None
+
+
+def _vocabulary_units_for_section(section_key: str, role: str, closing: str, *,
+                                  is_reuse: bool, is_modulation_section: bool) -> list[dict[str, Any]]:
+    """Unités prouvées r47 citées par section (concept_id + evidence_ref).
+
+    Sélection par rôle/clôture uniquement parmi ``units_prouvees`` via
+    :func:`select_vocabulary_units` (refus nommé sinon) ; jamais une
+    hypothèse promue. Le remplissage intérieur des étiquettes reste le
+    cycle ``_fill_labels`` et est libellé ``generic_unproven`` par la
+    section, jamais présenté comme trajectoire composée prouvée.
+    """
+    vocabulary = _load_composition_vocabulary()
+    if vocabulary is None:
+        return []
+    unit_ids = ["section_forme_retours_contrastes", "accord_fonction_en_contexte",
+                "schema_predominant_dominante", "phrase_hierarchie_harmonique"]
+    if closing in ("open", "final", "middle"):
+        unit_ids.append("cadence_schema_arrivee")
+    if is_modulation_section or role == "developpement":
+        unit_ids.append("region_tonale_installation_pivot")
+    if role == "developpement":
+        unit_ids.append("motif_transformation_ordonnee")
+    if is_reuse or role == "reprise":
+        unit_ids.append("motif_reprise_exacte")
+    try:
+        selected = select_vocabulary_units(unit_ids, vocabulary)
+    except PlanRejected:
+        return []
+    out: list[dict[str, Any]] = []
+    for unit in selected:
+        citations: list[dict[str, Any]] = []
+        seen: set[tuple[Any, Any]] = set()
+        for entry in unit.get("transformations_attestees") or []:
+            if isinstance(entry, Mapping) and entry.get("concept_id") and entry.get("evidence_ref"):
+                _ref = entry["evidence_ref"] if isinstance(entry["evidence_ref"], Mapping) else {}
+                key = (str(entry["concept_id"]), str(_ref.get("path")), _ref.get("line"))
+                if key not in seen:
+                    seen.add(key)
+                    citations.append({"concept_id": str(entry["concept_id"]),
+                                      "evidence_ref": dict(entry["evidence_ref"])})
+        for preuve in unit.get("preuves") or []:
+            if isinstance(preuve, Mapping) and preuve.get("concept_id"):
+                ref = {"path": preuve.get("path"), "line": preuve.get("line"),
+                       "concept_id": preuve.get("concept_id"),
+                       "detector": preuve.get("detector"),
+                       "detector_version": preuve.get("detector_version")}
+                key = (str(preuve["concept_id"]), str(preuve.get("path")), preuve.get("line"))
+                if key not in seen:
+                    seen.add(key)
+                    citations.append({"concept_id": str(preuve["concept_id"]), "evidence_ref": ref})
+        out.append({"unit_id": str(unit.get("id")), "niveau": unit.get("niveau"),
+                    "status": unit.get("status") or "prouve", "citations": citations})
+    return out
+
+
+def _unit_citations(unit: Mapping[str, Any]) -> list[dict[str, Any]]:
+    citations: list[dict[str, Any]] = []
+    seen: set[tuple[Any, Any, Any]] = set()
+    for entry in unit.get("transformations_attestees") or []:
+        if isinstance(entry, Mapping) and entry.get("concept_id") and entry.get("evidence_ref"):
+            ref = entry["evidence_ref"] if isinstance(entry["evidence_ref"], Mapping) else {}
+            key = (str(entry["concept_id"]), str(ref.get("path")), ref.get("line"))
+            if key not in seen:
+                seen.add(key)
+                citations.append({"concept_id": str(entry["concept_id"]),
+                                  "evidence_ref": dict(entry["evidence_ref"])})
+    for preuve in unit.get("preuves") or []:
+        if isinstance(preuve, Mapping) and preuve.get("concept_id"):
+            ref = {"path": preuve.get("path"), "line": preuve.get("line"),
+                   "concept_id": preuve.get("concept_id"),
+                   "detector": preuve.get("detector"),
+                   "detector_version": preuve.get("detector_version")}
+            key = (str(preuve["concept_id"]), str(preuve.get("path")), preuve.get("line"))
+            if key not in seen:
+                seen.add(key)
+                citations.append({"concept_id": str(preuve["concept_id"]), "evidence_ref": ref})
+    return citations
+
+
+def _resolve_figuration_pattern(part_key: str, entry: Any,
+                                vocabulary: Optional[Mapping[str, Any]]) -> dict[str, Any]:
+    """Résout un patron déclaré en unité(s) prouvée(s) du vocabulaire r47.
+
+    Tout échec (patron inconnu, catégorie inapplicable, unité déclarée
+    hypothèse/inconnue/sans preuve, vocabulaire indisponible) est une
+    erreur nommée portée par le bloc : jamais un patron promu sans preuve.
+    """
+    raw_pattern = entry.get("pattern") if isinstance(entry, Mapping) else entry
+    claimed_unit = entry.get("vocabulary_unit") if isinstance(entry, Mapping) else None
+    pattern = canonical_figuration_pattern(raw_pattern)
+    category = "piano" if str(part_key).strip().lower() in FIGURATION_PIANO_PARTS else "melodique"
+    allowed = FIGURATION_PATTERNS_PIANO if category == "piano" else FIGURATION_PATTERNS_MELODIC
+    base: dict[str, Any] = {"pattern": pattern, "declared_pattern": raw_pattern,
+                            "category": category, "claimed_vocabulary_unit": claimed_unit,
+                            "status": "prouve", "unit_ids": [], "citations": []}
+    if pattern is None:
+        return {**base, "status": "refuse_sans_preuve",
+                "error": f"patron {raw_pattern!r} inconnu ou sans unité prouvée associée"}
+    if pattern not in allowed:
+        return {**base, "status": "refuse_categorie",
+                "error": f"patron {pattern!r} inapplicable à la partie {part_key!r} "
+                         f"(catégorie {category} : {list(allowed)} admis)"}
+    if vocabulary is None:
+        return {**base, "status": "refuse_sans_preuve",
+                "error": "vocabulaire de composition r47 indisponible : patron non résolu, "
+                         "jamais présenté comme prouvé"}
+    patterns_map = vocabulary.get("figuration_patterns") or {}
+    spec = patterns_map.get(pattern) if isinstance(patterns_map, Mapping) else None
+    unit_ids = list((spec or {}).get("unites") or []) if isinstance(spec, Mapping) else []
+    if not unit_ids:
+        return {**base, "status": "refuse_sans_preuve",
+                "error": f"patron {pattern!r} sans mapping vers une unité prouvée "
+                         "dans composition_vocabulary.json"}
+    if claimed_unit is not None and str(claimed_unit) not in unit_ids:
+        return {**base, "status": "refuse_sans_preuve",
+                "error": f"unité déclarée {claimed_unit!r} hors mapping prouvé du patron "
+                         f"{pattern!r} ({unit_ids}) : hypothèse ou preuve absente, refus nommé"}
+    try:
+        selected = select_vocabulary_units([str(u) for u in unit_ids], vocabulary)
+    except PlanRejected as exc:
+        return {**base, "status": "refuse_sans_preuve", "error": str(exc)}
+    citations: list[dict[str, Any]] = []
+    for unit in selected:
+        citations.extend(_unit_citations(unit))
+    if not citations:
+        return {**base, "status": "refuse_sans_preuve",
+                "error": f"patron {pattern!r} : unité(s) {unit_ids} sans citation concept_id+preuve"}
+    return {**base, "unit_ids": [str(u) for u in unit_ids], "citations": citations}
+
+
+def _figuration_block_for_section(section_id: str, section_key: str,
+                                  accepted: Mapping[str, Any],
+                                  instrumentation: Sequence[str]) -> dict[str, Any]:
+    """Bloc figuration résolu d'une section (défaut homorythmique si absent)."""
+    vocabulary = _load_composition_vocabulary()
+    raw = accepted.get(FIGURATION_PARAMETER) or {}
+    entry: Mapping[str, Any] = {}
+    matched_by: Optional[str] = None
+    if isinstance(raw, Mapping):
+        if section_id in raw:
+            entry, matched_by = raw[section_id], "section_id"
+        elif section_key in raw:
+            entry, matched_by = raw[section_key], "section_key"
+    declared = [str(i) for i in instrumentation]
+    patterns: dict[str, Any] = {}
+    errors: list[dict[str, Any]] = []
+    if entry:
+        for part_key in sorted(str(k) for k in entry):
+            resolved = _resolve_figuration_pattern(part_key, entry[part_key], vocabulary)
+            patterns[part_key] = resolved
+            if part_key not in declared:
+                errors.append({"kind": "figuration_part_not_declared",
+                               "detail": f"section {section_id} : partie {part_key!r} du "
+                                         "paramètre de figuration absente de l'instrumentation "
+                                         f"déclarée {declared}",
+                               "part_key": part_key})
+            if resolved.get("status") != "prouve":
+                errors.append({"kind": "figuration_pattern_refused",
+                               "detail": f"section {section_id} partie {part_key!r} : "
+                                         f"{resolved.get('error')}",
+                               "part_key": part_key, "pattern": resolved.get("declared_pattern")})
+    else:
+        for instrument in declared:
+            patterns[instrument] = _resolve_figuration_pattern(instrument, "none", vocabulary)
+    return {"status": "declared" if entry else "homorythmique_defaut",
+            "matched_by": matched_by,
+            "patterns_by_part": patterns,
+            "errors": errors,
+            "vocabulary_schema": (vocabulary or {}).get("schema_version")}
+
+
 def build_composition_plan(intent: Any, search_result: Any = None, llm_parameters: Any = None, *,
-                           default_bars_per_section: int = 8) -> CompositionPlan:
+                           default_bars_per_section: int = 8, vocabulary: Any = None,
+                           vocabulary_unit_ids: Optional[Sequence[str]] = None) -> CompositionPlan:
     """Construit le plan typé. ``intent`` : ``Intent`` validé ouMapping (validé ici).
 
     ``search_result`` : sortie de ``trait_index.search`` (traits retenus,
     alertes) ou ``None`` (provenance limitée à l'Intent, signalé).
     ``llm_parameters`` : candidat de paramètres de plan, filtré par la liste
     blanche ; aucun paramètre accepté ne produit de note.
+    ``vocabulary`` : registre r47 (``anamu.composition_vocabulary`` — objet
+    ``CompositionVocabulary``, mapping brut ou chemin) consommé pour choisir
+    les unités par section avec citation concept+preuve ; ``None`` (défaut
+    historique) = repli générique entièrement libellé ``generic_unproven``.
+    ``vocabulary_unit_ids`` : sélection explicite supplémentaire, validée
+    strictement (unité hypothèse/inconnue/sans preuve = ``PlanRejected``).
     """
     from anamu.composition_intent import Intent, validate_intent
     if isinstance(intent, Mapping):
@@ -428,9 +822,36 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     conflicts: list[dict[str, Any]] = [dict(c) for c in param_conflicts]
     limits: list[str] = []
 
+    # --- vocabulaire r47 : chargement borné, sélection stricte --------------- #
+    vocab_obj = None
+    vocab_block: dict[str, Any] = {"status": "not_loaded", "schema_version": None,
+                                   "source": None, "extra_units": [], "extra_citations": []}
+    explicit_citations: list[dict[str, Any]] = []
+    if vocabulary is not None or vocabulary_unit_ids:
+        from anamu.composition_vocabulary import (CompositionVocabulary, VocabularyRejected,
+                                                  load_vocabulary)
+        try:
+            vocab_obj = (vocabulary if isinstance(vocabulary, CompositionVocabulary)
+                         else load_vocabulary(vocabulary))
+        except VocabularyRejected as exc:
+            raise PlanRejected(str(exc)) from exc
+        if vocabulary_unit_ids:
+            try:
+                selected_units = vocab_obj.select_units(list(vocabulary_unit_ids))
+            except VocabularyRejected as exc:
+                raise PlanRejected(str(exc)) from exc
+            for unit in selected_units:
+                for concept_id in unit.get("concept_ids") or []:
+                    explicit_citations.append(vocab_obj.citation_for(str(unit.get("id")), str(concept_id)))
+        vocab_block = {"status": "loaded", "schema_version": vocab_obj.version,
+                       "source": vocab_obj.source_path,
+                       "extra_units": [str(u.get("id")) for u in vocab_obj.select_units(list(vocabulary_unit_ids or []))] if vocabulary_unit_ids else [],
+                       "extra_citations": explicit_citations}
+
     def add_decision(kind: str, summary: str, sources: list[dict[str, Any]], status: str = "declared", **extra: Any) -> dict[str, Any]:
         decision = {"id": f"{len(decisions) + 1:03d}-{kind}", "kind": kind, "summary": summary,
-                    "status": status, "sources": sources}
+                    "status": status, "sources": sources,
+                    "vocabulary_version": vocab_obj.version if vocab_obj is not None else None}
         decision.update(extra)
         decisions.append(decision)
         return decision
@@ -471,6 +892,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         final_cadence, cadence_sources, cadence_origin = "authentic", [{"source_kind": "plan_default", "parameter": "final_cadence", "value": "authentic"}], "défaut déclaré du planificateur"
     add_decision("cadence_finale", f"cadence finale visée : {final_cadence} ({cadence_origin})",
                  cadence_sources, "declared", cadence_kind=final_cadence)
+    if vocab_obj is not None:
+        cadence_vocab = _vocabulary_citations(vocab_obj, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
+        if cadence_vocab:
+            decision = decisions[-1]
+            decision["vocabulary_citations"] = cadence_vocab
+            decision["sources"] = list(decision["sources"]) + [_vocabulary_source(c) for c in cadence_vocab]
     for label in forbidden_labels:
         kind = "authentic" if final_cadence == "authentic" else "plagal"
         if label.upper().startswith("V") and final_cadence == "authentic":
@@ -578,21 +1005,110 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     for index, ((section_key, role, closing), bars) in enumerate(zip(form_template, section_bars)):
         chord_count = max(2, bars // bars_per_chord) if bars >= 2 else 0
         is_final = closing == "final"
+        _vocab_units = _vocabulary_units_for_section(
+            section_key, role, closing,
+            is_reuse=section_key in first_by_key and not is_final,
+            is_modulation_section=(index == modulation_section_index and bool(chain_labels)))
+        _vocab_block = {
+            "vocabulary_units": _vocab_units,
+            "vocabulary_status": "prouve_r47" if _vocab_units else "generic_unproven_vocabulary_unavailable",
+            "chord_label_fill": "generic_unproven",
+            "fill_detail": ("cycle _fill_labels libelle generic_unproven : remplissage "
+                            "interieur non presente comme trajectoire composee prouvee ; "
+                            "clotures et schemas cites relus par les evaluateurs communs"),
+        }
+        _figuration_block = _figuration_block_for_section(
+            f"S{index + 1}", section_key, accepted, list(intent.instrumentation))
+        for _ferr in _figuration_block.get("errors") or []:
+            conflicts.append({"kind": _ferr.get("kind") or "figuration_pattern_refused",
+                              "detail": _ferr.get("detail"),
+                              "sources": [param_source(FIGURATION_PARAMETER)]})
         if section_key in first_by_key and not is_final:
             labels, reused = list(first_by_key[section_key][0]), first_by_key[section_key][1]
+            prior = sections[next(i for i, s in enumerate(sections) if s.get("key") == section_key)]
             section_record: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
                                               "bars": bars, "reuse_of_section_key": section_key,
-                                              "chord_labels": labels, "realization": reused}
+                                              "chord_labels": labels, "realization": reused,
+                                              "label_origins": list(prior.get("label_origins") or []),
+                                              "vocabulary_units": list(prior.get("vocabulary_units") or []),
+                                              "generic_unproven_slots": list(prior.get("generic_unproven_slots") or []),
+                                              "vocabulary_unit_details": _vocab_block["vocabulary_units"],
+                                              "vocabulary_status": _vocab_block["vocabulary_status"],
+                                              "chord_label_fill": ("generic_unproven" if (prior.get("generic_unproven_slots") or [])
+                                                                   else "vocabulary_prouve_r47"),
+                                              "fill_detail": _vocab_block["fill_detail"],
+                                              "figuration": _figuration_block}
             sections.append(section_record); flat_labels.extend(labels)
+            reprise_sources = [_intent_source("form")]
+            reprise_extra: dict[str, Any] = {}
+            if vocab_obj is not None:
+                section_citations = _vocabulary_citations(vocab_obj, _VOCAB_SECTION_UNIT, [_VOCAB_SECTION_CONCEPT])
+                if section_citations:
+                    reprise_sources += [_vocabulary_source(c) for c in section_citations]
+                    reprise_extra["vocabulary_citations"] = section_citations
             add_decision("reprise_section", f"section {section_key} : trajectoire reprise de sa première occurrence (forme {intent.form})",
-                         [_intent_source("form")], "declared", section_id=f"S{index + 1}")
+                         reprise_sources, "declared", section_id=f"S{index + 1}", **reprise_extra)
             continue
         if chord_count < 2:
             conflicts.append({"kind": "insufficient_section_bars",
                               "detail": f"section {section_key} : {bars} mesure(s) pour bars_per_chord={bars_per_chord}, cadence illisible",
                               "sources": [_intent_source("form"), param_source("bars_per_chord")]})
             chord_count = 2
-        labels = _fill_labels(roles, chord_count, closing, final_cadence)
+        if vocab_obj is not None:
+            labels, vocab_citations, _covered = _fill_labels_from_vocabulary(
+                roles, chord_count, closing, final_cadence, vocab_obj)
+            provenance_by_slot: list[dict[str, Any]] = [
+                {"origin": "vocabulary", "unit_id": c["unit_id"], "concept_id": c["concept_id"],
+                 "evidence_ref": c["evidence_ref"]}
+                for c in vocab_citations for _ in [0]]  # placeholder remplacé ci-dessous
+            # Origine par emplacement : tête = schéma prédominant→dominante,
+            # queue d'articulation = schéma de cadence ; repli = générique.
+            schema_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_SCHEMA_UNIT]
+            cadence_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_CADENCE_UNIT]
+            generic_slots: list[int] = []
+            label_origins: list[dict[str, Any]] = []
+            if not schema_cits and not cadence_cits:
+                generic_slots = list(range(chord_count))
+                label_origins = [{"origin": "generic_unproven"} for _ in labels]
+            else:
+                # Reconstitue la frontière tête/queue comme _fill_labels_from_vocabulary.
+                if closing == "final" and final_cadence == "plagal":
+                    tail_len = 2
+                elif closing == "final":
+                    tail_len = 3 if chord_count >= 3 else 2
+                elif closing == "open":
+                    tail_len = 1
+                else:
+                    tail_len = 1
+                tail_len = min(tail_len, chord_count)
+                head_len = chord_count - tail_len
+                if not schema_cits:
+                    generic_slots.extend(range(head_len))
+                for pos in range(chord_count):
+                    if pos < head_len and schema_cits:
+                        cit = schema_cits[pos % len(schema_cits)]
+                        label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                              "concept_id": cit["concept_id"], "evidence_ref": cit["evidence_ref"]})
+                    elif cadence_cits:
+                        cit = cadence_cits[pos % len(cadence_cits)] if pos >= head_len else cadence_cits[0]
+                        label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                              "concept_id": cit["concept_id"], "evidence_ref": cit["evidence_ref"]})
+                    else:
+                        label_origins.append({"origin": "generic_unproven"})
+                        if pos not in generic_slots:
+                            generic_slots.append(pos)
+            if not cadence_cits and closing in ("open", "middle", "final"):
+                # Queue sans schéma de cadence citable : libellée générique.
+                generic_slots = sorted(set(generic_slots) | set(range(head_len, chord_count)) if schema_cits else set(generic_slots))
+                for pos in range(head_len, chord_count):
+                    label_origins[pos] = {"origin": "generic_unproven"}
+            vocabulary_units = sorted({c["unit_id"] for c in vocab_citations})
+        else:
+            labels = _fill_labels(roles, chord_count, closing, final_cadence)
+            vocab_citations = []
+            generic_slots = list(range(len(labels)))
+            label_origins = [{"origin": "generic_unproven"} for _ in labels]
+            vocabulary_units = []
         if index == modulation_section_index and chain_labels:
             keep = max(1, chord_count - len(chain_labels) - 1)
             tail = labels[-(1 if closing != "final" else 2):]
@@ -600,8 +1116,37 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             while len(labels) < chord_count:
                 labels.insert(-len(tail) if tail else None, roles["tonic"])
         evaluation = _evaluate_section(labels, harmony_key, stack, intent)
-        sections.append({"section_id": f"S{index + 1}", "key": section_key, "role": role,
-                         "bars": bars, "closing": closing, "chord_labels": labels, "evaluation": evaluation})
+        section_block: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                                         "bars": bars, "closing": closing, "chord_labels": labels,
+                                         "evaluation": evaluation,
+                                         "label_origins": label_origins,
+                                         "vocabulary_units": vocabulary_units,
+                                         "vocabulary_citations": vocab_citations,
+                                         "generic_unproven_slots": sorted(generic_slots),
+                                         "vocabulary_unit_details": _vocab_block["vocabulary_units"],
+                                         "vocabulary_status": _vocab_block["vocabulary_status"],
+                                         "chord_label_fill": ("generic_unproven" if generic_slots else "vocabulary_prouve_r47"),
+                                         "fill_detail": _vocab_block["fill_detail"],
+                                         "figuration": _figuration_block}
+        sections.append(section_block)
+        if vocab_citations:
+            section_sources = [_intent_source("tonality")] + [_vocabulary_source(c) for c in vocab_citations]
+            add_decision("section_vocabulaire",
+                         f"section {section_key} ({section_block['section_id']}) : unités prouvées "
+                         f"{vocabulary_units} ({len(vocab_citations)} citations concept+preuve)"
+                         + (f" ; {len(generic_slots)} emplacement(s) generic_unproven explicite(s)" if generic_slots else ""),
+                         section_sources, "declared", section_id=section_block["section_id"],
+                         vocabulary_units=vocabulary_units, vocabulary_citations=vocab_citations,
+                         generic_unproven_slots=sorted(generic_slots))
+        elif generic_slots:
+            add_decision("section_generic_unproven",
+                         f"section {section_key} ({section_block['section_id']}) : "
+                         f"{len(generic_slots)} emplacement(s) issu(s) du cycle générique, "
+                         f"libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
+                         [{"source_kind": "plan_default", "parameter": "generic_fallback", "value": "generic_unproven"},
+                          _intent_source("tonality")], "declared",
+                         section_id=section_block["section_id"],
+                         generic_unproven_slots=sorted(generic_slots))
         first_by_key[section_key] = (labels, evaluation["realization"])
         flat_labels.extend(labels)
         if labels and forbidden_labels:
@@ -626,11 +1171,52 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              cadence_sources + [_intent_source("tonality")], "evaluated",
                              cadence_kind=confirmed, expected_cadence=expected)
     whole_evaluation = _evaluate_section(flat_labels, harmony_key, stack, intent) if flat_labels else {}
+    _flat_generic_count = sum(len(s.get("generic_unproven_slots") or []) for s in sections)
     add_decision("trajectoire_harmonique",
                  f"{len(flat_labels)} emplacements d'accords sur {total_bars} mesures "
-                 f"(rythme harmonique déclaré : 1 accord / {bars_per_chord} mesure(s))",
+                 f"(rythme harmonique déclaré : 1 accord / {bars_per_chord} mesure(s))"
+                 + (f" ; {_flat_generic_count} emplacement(s) generic_unproven explicite(s)"
+                    if _flat_generic_count else " ; aucun emplacement generic_unproven"),
                  [_intent_source("tonality"), _intent_source("duration"), param_source("bars_per_chord")],
-                 "evaluated", evaluator=whole_evaluation.get("evaluator"))
+                 "evaluated", evaluator=whole_evaluation.get("evaluator"),
+                 generic_unproven_slots_total=_flat_generic_count)
+    for _sec in sections:
+        _details = _sec.get("vocabulary_unit_details") or []
+        _unit_ids = [(u.get("unit_id") if isinstance(u, Mapping) else u)
+                     for u in (_details or _sec.get("vocabulary_units") or [])]
+        add_decision("vocabulary_units_section",
+                     f"section {_sec.get('section_id')} ({_sec.get('key')}) : "
+                     f"{len(_unit_ids)} unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; "
+                     f"remplissage interieur libelle generic_unproven",
+                     [_intent_source("form"), {"source_kind": "plan_default", "parameter": "vocabulary_r47"}],
+                     "declared", section_id=_sec.get("section_id"),
+                     unit_ids=_unit_ids,
+                     chord_label_fill=_sec.get("chord_label_fill"))
+    for _sec in sections:
+        _fig = _sec.get("figuration") or {}
+        _pats = _fig.get("patterns_by_part") or {}
+        _declared = _fig.get("status") == "declared"
+        add_decision("figuration_section",
+                     f"section {_sec.get('section_id')} ({_sec.get('key')}) : figuration "
+                     f"{_fig.get('status') or 'homorythmique_defaut'} "
+                     f"patrons={{ {', '.join(f'{k}={v.get('pattern')}' for k, v in sorted(_pats.items()))} }} ; "
+                     "chaque patron cite son unité prouvée (concept_id+evidence_ref), "
+                     "un patron sans preuve est refusé nommément",
+                     [param_source(FIGURATION_PARAMETER)] if _declared
+                     else [{"source_kind": "plan_default", "parameter": FIGURATION_PARAMETER}],
+                     "declared", section_id=_sec.get("section_id"),
+                     figuration_status=_fig.get("status"),
+                     patterns={k: v.get("pattern") for k, v in sorted(_pats.items())},
+                     unit_ids={k: v.get("unit_ids") for k, v in sorted(_pats.items())})
+    limits.append("figuration par section (r46 roles/figuration) : paramètre additif "
+                  "figuration_by_section validé par la liste blanche (jamais de notes), "
+                  "résolu en unités prouvées du vocabulaire versionné ; absent = "
+                  "squelette homorythmique historique inchangé ; patron sans preuve "
+                  "ou unité hypothèse refusé nommément au plan.")
+    limits.append("vocabulaire r47 consomme par section (analysis/knowledge/"
+                  "composition_vocabulary.json) : chaque section cite ses unites "
+                  "prouvees avec concept_id+evidence_ref ; le cycle _fill_labels "
+                  "interieur est libelle generic_unproven, jamais silencieux.")
 
     # --- motifs : abstractions des traits retenus, jamais des passages ------- #
     motifs: list[dict[str, Any]] = []
@@ -647,20 +1233,77 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                 "source_passage_copied": bool(abstraction.get("source_passage_copied", False)),
                 "section_id": section_id,
                 "sources": [_trait_source(trait["piece_id"], trait["trait_id"])]}
+        # Statut de réalisation réel (r47) : le planificateur ne réalise aucun
+        # motif comme matériau — tout motif de trait_index reste declare_only.
+        # `realise` n'est jamais émis ici ; un motif sans correspondance
+        # prouvée au vocabulaire est refuse_nom ou libellé hypothèse.
+        motif_status = "declare_only"
+        motif_unit: Optional[str] = None
+        motif_citation: Optional[dict[str, Any]] = None
+        motif_refusal: Optional[str] = None
+        if vocab_obj is not None:
+            mapped = _MOTIF_ABSTRACTION_TO_UNIT.get(atype)
+            trait_concepts = [str(c) for c in trait.get("concept_ids") or []]
+            matched_citations = vocab_obj.units_for_concepts(trait_concepts)
+            matched_citations = [c for c in matched_citations if c["unit_id"] in _VOCAB_MOTIF_UNITS]
+            if matched_citations:
+                motif_citation = matched_citations[0]
+                motif_unit = motif_citation["unit_id"]
+            else:
+                hyp_concepts = [c for c in trait_concepts
+                                if vocab_obj.classify_concept(c) in ("hypothese_a_verifier", "non_promu", "hors_perimetre")]
+                if hyp_concepts:
+                    motif_status = "hypothese_a_verifier"
+                    motif_refusal = (f"motif {cell['cell_id']} : concepts du trait "
+                                     f"{sorted(set(hyp_concepts))} sans unité prouvée au vocabulaire "
+                                     f"(hypothèse/non promu/hors périmètre) — libellé hypothèse, non réalisé")
+                elif trait_concepts:
+                    motif_status = "refuse_nom"
+                    motif_refusal = (f"motif {cell['cell_id']} : aucun concept du trait "
+                                     f"({trait.get('trait_id')}) ne correspond à une unité "
+                                     f"motif/texture prouvée du vocabulaire — refusé nommément")
+                elif mapped is not None:
+                    # Trait sans concept déclaré : correspondance par type
+                    # d'abstraction vers l'unité prouvée du même rôle.
+                    try:
+                        motif_citation = vocab_obj.citation_for(mapped[0], mapped[1])
+                        motif_unit = mapped[0]
+                    except Exception:
+                        motif_status = "refuse_nom"
+                        motif_refusal = (f"motif {cell['cell_id']} : unité mappée {mapped[0]!r} "
+                                         f"non citable au vocabulaire — refusé nommément")
+                else:
+                    motif_status = "refuse_nom"
+                    motif_refusal = (f"motif {cell['cell_id']} : aucun concept ni type prouvé "
+                                     f"au vocabulaire — refusé nommément")
+        cell["realization_status"] = motif_status
+        if motif_unit:
+            cell["vocabulary_unit_id"] = motif_unit
+        if motif_citation is not None:
+            cell["vocabulary_citation"] = motif_citation
+        if motif_refusal:
+            cell["motif_refusal"] = motif_refusal
         motifs.append(cell)
+        motif_extra: dict[str, Any] = {"cell_id": cell["cell_id"], "realization_status": motif_status}
+        motif_sources = [_trait_source(trait["piece_id"], trait["trait_id"])]
+        if motif_citation is not None:
+            motif_sources.append(_vocabulary_source(motif_citation))
+            motif_extra["vocabulary_citation"] = motif_citation
+        if motif_refusal:
+            motif_extra["motif_refusal"] = motif_refusal
         if atype == "motif_transformable":
             add_decision("motif_transformable",
-                         f"cellule {cell['cell_id']} ({section_id}) : {abstraction.get('transform_hint')}",
-                         [_trait_source(trait["piece_id"], trait["trait_id"])], "declared",
-                         cell_id=cell["cell_id"])
+                         f"cellule {cell['cell_id']} ({section_id}) : {abstraction.get('transform_hint')} "
+                         f"— statut {motif_status} (jamais réalisé comme matériau par le plan)",
+                         motif_sources, "declared", **motif_extra)
         elif atype == "plan":
             add_decision("organisation_conforme_trait",
-                         f"trait {trait['trait_id']} : organisation reprise comme abstraction en {section_id}",
-                         [_trait_source(trait["piece_id"], trait["trait_id"])], "declared")
+                         f"trait {trait['trait_id']} : organisation reprise comme abstraction en {section_id} — statut {motif_status}",
+                         motif_sources, "declared", **motif_extra)
         else:
             add_decision("texture_trait",
-                         f"trait {trait['trait_id']} : indication de texture en {section_id} (abstraction seule)",
-                         [_trait_source(trait["piece_id"], trait["trait_id"])], "declared")
+                         f"trait {trait['trait_id']} : indication de texture en {section_id} (abstraction seule) — statut {motif_status}",
+                         motif_sources, "declared", **motif_extra)
     for wanted in intent.desired_motifs_traits:
         if wanted in matched_requested:
             continue
@@ -726,7 +1369,17 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             role = "harmonie"
         role_rows.append({"instrument": instrument, "declared_role": role})
     texture = {"density": params["texture_density"], "roles": role_rows,
-               "trait_texture_cells": [m["cell_id"] for m in motifs if m["type"] == "texture"]}
+               "trait_texture_cells": [m["cell_id"] for m in motifs if m["type"] == "texture"],
+               "figuration_by_section": {
+                   _s.get("section_id"): {"status": (_s.get("figuration") or {}).get("status"),
+                                          "patterns_by_part": {
+                                              _k: {"pattern": _v.get("pattern"),
+                                                   "unit_ids": _v.get("unit_ids"),
+                                                   "status": _v.get("status"),
+                                                   "citations": _v.get("citations")}
+                                              for _k, _v in sorted(
+                                                  ((_s.get("figuration") or {}).get("patterns_by_part") or {}).items())}}
+                   for _s in sections}}
     add_decision("texture_roles",
                  f"rôles déclarés pour {len(role_rows)} instrument(s) de l'Intent, densité {params['texture_density']}",
                  [_intent_source("instrumentation"), param_source("texture_density")], "declared")
@@ -753,6 +1406,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         "index_fingerprint": search_result.get("index_fingerprint") if isinstance(search_result, Mapping) else None,
         "traits": retained_traits,
         "trait_search_status": (search_result or {}).get("status") if isinstance(search_result, Mapping) else "not_provided",
+        "vocabulary": vocab_block,
     }
     parameters_block = {
         "accepted": accepted,
@@ -769,6 +1423,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : "
         "hypothèses explicites, pas des faits de la demande.",
         "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+        "vocabulaire r47 : " + ("registre chargé, unités citées par section avec concept_id+evidence_ref ; "
+                                  "tout emplacement restant est libellé generic_unproven."
+                                  if vocab_obj is not None else
+                                  "aucun vocabulaire chargé : tous les emplacements sont libellés "
+                                  "generic_unproven (repli explicite, jamais silencieux).")
+        + " motifs de trait_index : statut declare_only (jamais realise par le plan).",
     ])
     conflicts = list({json.dumps(c, sort_keys=True, ensure_ascii=False): c for c in conflicts}.values())
     status = "conflicted" if conflicts else "proposed"
@@ -779,7 +1439,9 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              "evaluator": whole_evaluation.get("evaluator"),
                              "whole_progression_evaluation": whole_evaluation,
                              "flat_chord_labels": flat_labels,
-                             "dominant_chain": chain_detail or None},
+                             "dominant_chain": chain_detail or None,
+                             "vocabulary": {**vocab_block, "fill_policy": "generic_unproven_libelle_par_section"},
+                             "generic_unproven_slots_total": _flat_generic_count},
         motifs=tuple(motifs), rhythm=rhythm, texture=texture,
         constraints_block=constraints_block, preferences=tuple(preferences),
         decisions=tuple(decisions), conflicts=tuple(conflicts),
@@ -898,6 +1560,27 @@ def evaluate_plan_harmonization(plan: CompositionPlan, document: Any,
             "conflicts": [c.to_dict() for c in outcome.conflicts],
             "evaluation_operator": "anamu.application.harmonization.harmonization_document_proposals",
             "limits": list(outcome.limits)}
+
+
+VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/1"
+
+
+def select_vocabulary_units(unit_ids: Sequence[str], vocabulary: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Sélection prouvée du vocabulaire r47 : refuse nomination explicite.
+
+    Seules les ``units_prouvees`` du registre ``composition_vocabulary.json``
+    sont sélectionnables ; une unité hypothèse, inconnue ou sans preuve lève
+    ``PlanRejected``. Délègue à ``anamu.composition_vocabulary`` (aucune
+    théorie dupliquée) ; signature conservée pour compatibilité r47 amont.
+    """
+    from anamu.composition_vocabulary import CompositionVocabulary, VocabularyRejected
+    if not isinstance(vocabulary, Mapping):
+        raise PlanRejected(f"vocabulaire r47 invalide : mapping attendu, reçu {type(vocabulary).__name__}")
+    try:
+        vocab = CompositionVocabulary.from_dict(vocabulary)
+        return [dict(u) for u in vocab.select_units(list(unit_ids))]
+    except VocabularyRejected as exc:
+        raise PlanRejected(str(exc)) from exc
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
