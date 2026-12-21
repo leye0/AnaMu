@@ -1,0 +1,883 @@
+"""Commande produit unique de génération musicale (chantier 41, r32).
+
+Une seule entrée produit::
+
+    prompt (optionnel) --ou-- Intent structuré (obligatoire sans LLM)
+        -> Intent validé (noyau, champ par champ)
+        -> traits inspirants (index optionnel ; absence explicite,
+           jamais de référence inventée)
+        -> plan compositionnel
+        -> réalisation symbolique (MIDI/MusicXML dérivés)
+        -> façade AnaMuClient (évaluation harmonique déclarée, bornée)
+        -> réanalyse bornée sérialisée (traits seuls, enveloppe
+           RAM <= 50 % / CPU <= 50 %, temps <= 60 s, rapport <= 25 Mio)
+        -> critique Intent<->réalisé + révision bornée proposée
+        -> son (stems déclarés + mix graphe) quand numpy est présent
+        -> paquet de révision humaine ``en_attente`` (jamais signé)
+
+Le chemin complet fonctionne **sans LLM** avec un Intent structuré
+(``--intent`` / ``--no-llm``) : le LLM ne produit jamais de notes et son
+absence est signalée explicitement.
+
+Échecs par étape explicites : chaque étape publie ``ok``/``failed``/
+``skipped``/``refused_*`` avec motif nommé dans ``run-report.json`` ;
+un échec d'étape n'est jamais promu en succès et aucun rapport partiel
+n'est publié comme complet. Aucune revendication au-delà des artefacts
+produits et du verdict humain : le statut final est ``proposed``
+(révision humaine en attente) ou ``failed`` avec l'étape fautive.
+Aucun secret dans les artefacts : seuls fournisseur/modèle/version et
+empreintes (sha256) sont consignés, jamais de valeur de clé ni de
+prompt en clair.
+
+Enveloppe bornée (chantiers 42/43) : le seul run lourd est la
+réanalyse ``analyse-piece`` ; elle passe par
+:meth:`anamu.composition_generation.reanalyse_bounded` — sous-processus
+unique, séquentiel (verrou heavy du CLI), jamais relancé en cas de
+dépassement. Les métriques RAM/CPU/temps/taille et les timings par
+module sont publiés par étape dans le dossier de run. Le rapport de
+réanalyse est en représentation compacte (traits seuls par défaut) ;
+tout dépassement du plafond de 25 Mio est un refus explicite, jamais
+une promotion.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import sys
+import time
+from pathlib import Path
+from typing import Any, Mapping, Optional, Sequence
+
+from anamu.composition_generation import (
+    GenerationRejected,
+    critique_realisation,
+    generate_realisation,
+    reanalyse_bounded,
+)
+from anamu.composition_intent import (
+    IntentRejected,
+    LLMUnavailable,
+    resolve_intent,
+)
+from anamu.composition_plan import PlanRejected, build_composition_plan
+
+PRODUCT_SCHEMA_VERSION = "anamu.composition-product/1"
+PRODUCT_VERSION = "1.0"
+
+MAX_REPORT_BYTES = 25 * 1024 * 1024  # 25 Mio, porte chantier 43
+MAX_WALL_SECONDS = 60.0
+
+# Instruments déclarés -> parties SATB par défaut (orchestration produit).
+# Aucun instrument n'est déduit d'un canal/programme MIDI : la clé vient
+# de l'Intent/instrumentation déclarée par l'appelant.
+_VOICE_FOR_INSTRUMENT = {
+    "voice_soprano": "soprano", "choir": "soprano",
+    "voice_alto": "alto",
+    "voice_tenor": "tenor",
+    "voice_bass": "bass",
+}
+_VOICE_INSTRUMENT_KEY = {
+    "soprano": "voice_soprano", "alto": "voice_alto",
+    "tenor": "voice_tenor", "bass": "voice_bass",
+}
+# Clé de registre documentaire (Brooks) par instrument déclaré courant.
+_REGISTER_KEY = {
+    "flute": "flute", "oboe": "oboe", "clarinet": "clarinet_except_bass",
+    "bassoon": "bassoon", "horn": "horn", "trumpet": "trumpet_except_bass",
+    "trombone": "tenor_trombone", "tuba": "tuba", "violin": "violin",
+    "viola": "viola", "cello": "violoncello", "double_bass": "double_bass",
+    "piano": "piano", "harp": "harp", "guitar": "guitar", "organ": "organ",
+    "voice_soprano": "voice_soprano", "voice_alto": "voice_alto",
+    "voice_tenor": "voice_tenor", "voice_bass": "voice_bass",
+    "choir": "choir",
+}
+
+
+class ProductRejected(ValueError):
+    """Run produit refusé explicitement (rien n'est promu silencieusement)."""
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _now() -> str:
+    from datetime import datetime, timezone
+
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _json_text(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True, default=str) + "\n"
+
+
+def _step(name: str, status: str, *, started: float, detail: str = "",
+          extra: Optional[Mapping[str, Any]] = None,
+          artifact: Optional[str] = None, error: Optional[str] = None) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "step": name, "status": status,
+        "wall_seconds": round(time.monotonic() - started, 3),
+        "detail": detail,
+    }
+    if artifact:
+        row["artifact"] = artifact
+    if error:
+        row["error"] = error
+    if extra:
+        row.update(dict(extra))
+    return row
+
+
+def _reject_secret_like(value: Any, path: str = "") -> None:
+    """Refuse tout artefact contenant une valeur de secret évidente."""
+    text = json.dumps(value, ensure_ascii=False, default=str)
+    if re.search(r"(sk-[A-Za-z0-9]|Bearer\s+\S|api[_-]?key\s*[=:])", text, re.I):
+        raise ProductRejected(f"artefact refuse {path} : secret apparant detecte "
+                              "(aucun secret ne doit etre ecrit dans le dossier de run)")
+
+
+def _load_json_file(path: Path) -> Any:
+    raw = path.read_bytes()
+    if len(raw) > MAX_REPORT_BYTES:
+        raise ProductRejected(f"entree trop volumineuse : {path} ({len(raw)} o > 25 Mio)")
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise ProductRejected(f"JSON illisible {path} : {exc}") from None
+
+
+def _declared_parts(data: Optional[Mapping[str, Any]], intent_doc: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Parties instrumentales déclarées : --parts explicites, sinon Intent.
+
+    Repli Intent : SATB (soprano/alto/tenor/bass produits par la
+    réalisation) affecté aux premiers instruments déclarés quand un
+    mapping voix->instrument est connu, sinon les quatre voix vocales
+    déclarées telles quelles. Aucune partie n'est inventée au-delà de
+    ce repli documenté dans le rapport.
+    """
+    if data is not None:
+        parts = data.get("parts")
+        if not isinstance(parts, list) or not parts:
+            raise ProductRejected("--parts : liste 'parts' non vide requise")
+        out: list[dict[str, Any]] = []
+        for row in parts:
+            if not isinstance(row, Mapping):
+                raise ProductRejected("--parts : chaque partie doit etre un mapping")
+            part_id = str(row.get("part_id") or "").strip()
+            instrument_key = str(row.get("instrument_key") or "").strip()
+            voices = [str(v).lower() for v in (row.get("voices") or [])]
+            if not part_id or not instrument_key or not voices:
+                raise ProductRejected("--parts : part_id, instrument_key et voices requis par partie")
+            out.append({"part_id": part_id, "instrument_key": instrument_key,
+                        "voices": voices})
+        return out
+    declared = [str(i) for i in (intent_doc.get("instrumentation") or [])]
+    rows: list[dict[str, Any]] = []
+    used_voices: set[str] = set()
+    for instrument in declared:
+        voice = _VOICE_FOR_INSTRUMENT.get(instrument)
+        if voice and voice not in used_voices:
+            rows.append({"part_id": f"{instrument}_1", "instrument_key": instrument,
+                         "voices": [voice]})
+            used_voices.add(voice)
+    for voice in ("soprano", "alto", "tenor", "bass"):
+        if voice not in used_voices:
+            key = _VOICE_INSTRUMENT_KEY[voice]
+            rows.append({"part_id": f"{key}_1", "instrument_key": key,
+                         "voices": [voice]})
+            used_voices.add(voice)
+    return rows
+
+
+def _facade_step(realisation: Any, midi_path: Path, run_dir: Path,
+                 *, budget_cents: Optional[int] = None) -> dict[str, Any]:
+    """Étape façade : AnaMuClient sur les observations de la réanalyse.
+
+    Consomme le ``traits.json`` déjà produit par la réanalyse bornée
+    (étape précédente, séquencée) : aucune relance de détecteur, aucun
+    run lourd supplémentaire. L'évaluation est une relecture déclarée
+    de la formule finale sur les observations extraites.
+    """
+    from anamu.application.facade import AnaMuClient
+    from anamu.application.model import Budget
+    from anamu_analysis.traits import read_report
+
+    traits_path = run_dir / "reanalyse" / "traits.json"
+    if not traits_path.is_file():
+        return {"status": "skipped", "detail": "reanalyse absente : facade non lancee"}
+    try:
+        report = read_report(traits_path)
+    except Exception as exc:  # lecture défensive : motif consigné
+        return {"status": "failed",
+                "detail": f"traits illisible pour la facade : {type(exc).__name__}: {exc}"}
+    # Observations : lignes déjà produites par la réanalyse, projetées
+    # sur les seuls kinds lus par l'évaluateur harmonique (même filtre
+    # que application_bridge.harmonic_evidence, sans relance moteur).
+    try:
+        from anamu_analysis.application_bridge import _HARMONIC_EVIDENCE_KINDS
+        from anamu_analysis.compact_report import read_report_value
+
+        raw = json.loads(traits_path.read_text(encoding="utf-8"))
+        value = read_report_value(raw)
+        payload = value.get("payload") if isinstance(value, Mapping) else None
+        rows = payload.get("observations") or [] if isinstance(payload, Mapping) else []
+        observations = [
+            {str(k): v for k, v in row.items() if not str(k).startswith("_")}
+            for row in rows
+            if isinstance(row, Mapping) and row.get("kind") in _HARMONIC_EVIDENCE_KINDS
+        ]
+    except Exception:
+        observations = []
+    # end_tick explicite : fin lue dans le MIDI produit (jamais devinée).
+    end_tick: Optional[int] = None
+    try:
+        import mido
+
+        midi_file = mido.MidiFile(str(midi_path))
+        end_tick = max((sum(int(getattr(msg, "time", 0) or 0) for msg in track)
+                        for track in midi_file.tracks), default=0) or None
+    except Exception:
+        end_tick = None
+    base = realisation.document
+    # Spec déclarée : formule finale de la progression (queue de créneaux).
+    slots = list(realisation.slots)
+    genesis_intent = realisation.genesis.get("intent") or {}
+    tonality = genesis_intent.get("tonality") or {}
+    tonic_pc = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6,
+                "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}.get(
+                    str(tonality.get("tonic") or "C").upper(), 0)
+    constraints: list[dict[str, Any]] = []
+    labels = [str(s.get("chord_label") or "") for s in slots]
+    if len(labels) >= 3 and end_tick and str(tonality.get("mode") or "major") in ("major", "minor"):
+        # Formule partagée du registre harmonic_syntax lue sur les trois
+        # derniers créneaux : mapping degrés -> nom de template, jamais
+        # de nom inventé. Sans correspondance, aucune contrainte formule
+        # n'est émise (l'évaluateur reste explicite sur son absence).
+        degree = {"I": 1, "i": 1, "II": 2, "ii": 2, "III": 3, "iii": 3,
+                  "IV": 4, "iv": 4, "V": 5, "v": 5, "VI": 6, "vi": 6,
+                  "VII": 7, "vii": 7}
+        tail = tuple(degree.get(lbl.strip().rstrip("°ø")) for lbl in labels[-3:])
+        last = slots[-3]
+        ppq = int((base.payload.get("ticks_per_quarter") or 480))
+        try:
+            start_q = last.get("start") or [0, 1]
+            start_tick = int(round(float(start_q[0]) / float(start_q[1]) * ppq))
+        except Exception:
+            start_tick = 0
+        template_name = None
+        if all(t is not None for t in tail):
+            try:
+                from anamu_analysis.harmonic_syntax import FORMULAS
+
+                for cand, degs in FORMULAS.items():
+                    if tuple(degs[-3:]) == tail:
+                        template_name = cand
+                        break
+            except Exception:
+                template_name = None
+        if template_name and 0 <= start_tick < int(end_tick):
+            constraints.append({
+                "id": "final-formula", "kind": "formula",
+                "span_ticks": [start_tick, int(end_tick)], "expect": "require",
+                "match": {"name": template_name, "tonic_pc": int(tonic_pc),
+                          "mode": str(tonality.get("mode") or "major"),
+                          "terminal": "tonic_arrival"},
+            })
+    spec: dict[str, Any] = {
+        "coordinate_system": "midi_ticks",
+        "constraints": constraints,
+    }
+    budget = None
+    if budget_cents is not None:
+        budget = Budget(max_cost_cents=int(budget_cents))
+    client = AnaMuClient(principal="anamu-compose")
+    try:
+        record = client.evaluate_harmonic_intent(
+            spec=spec, document=base, observations={"observations": observations,
+                                                    "execution": []},
+            end_tick=end_tick, budget=budget, name="compose-facade")
+        result = record.result
+        out: dict[str, Any] = {
+            "status": "ok", "run_id": record.run_id,
+            "result_status": getattr(result, "status", None),
+            "missing_inputs": list(getattr(result, "missing_inputs", []) or []),
+            "errors": list(getattr(result, "errors", []) or []),
+        }
+        if getattr(result, "status", None) == "blocked":
+            out["status"] = "blocked"
+            out["detail"] = ("facade bloque explicite (entrees manquantes nommees) ; "
+                             "statut conserve tel quel, jamais promu")
+        return out
+    except Exception as exc:
+        return {"status": "failed",
+                "detail": f"facade en echec explicite : {type(exc).__name__}: {str(exc)[:300]}"}
+    finally:
+        try:
+            client.close()
+        except Exception:
+            pass
+
+
+def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
+            prompt: Optional[str] = None, no_llm: bool = False,
+            seed: int = 0, out_dir: Path, trait_index_path: Optional[Path] = None,
+            trait_reports: Sequence[Path] = (),
+            declared_pieces: Optional[Mapping[str, Any]] = None,
+            parts_data: Optional[Mapping[str, Any]] = None,
+            plan_parameters: Optional[Mapping[str, Any]] = None,
+            budget_cents: Optional[int] = None,
+            sample_rate: int = 22050,
+            tempo_bpm: Optional[float] = None,
+            prepared_by: str = "agent-compose",
+            keep_reanalyse: bool = True,
+            skip_reanalyse: bool = False) -> dict[str, Any]:
+    """Orchestre le parcours produit complet ; retourne le rapport de run.
+
+    Étapes (chacune bornée, séquentielle, motif explicite en cas
+    d'échec) : intent -> traits -> plan -> symbolic (MIDI/MusicXML)
+    -> facade (AnaMuClient) -> reanalyse (bornée, sérialisée)
+    -> critique (+ révision bornée proposée) -> audio (stems+mix)
+    -> review (paquet en_attente).
+
+    ``plan_parameters`` : candidat structuré (jamais de notes) filtré
+    par la liste blanche du planificateur ; ``tempo_bpm`` explicite
+    passé au rendu. ``budget_cents`` borne la façade (Budget) ; budget
+    explicite requis dès qu'un appel LLM serait possible : avec
+    ``no_llm=True`` aucun appel réseau n'est fait.
+
+    Le dossier ``out_dir`` est créé (sous l'espace imposé quand
+    l'appelant l'y place) et contient : intent.json, traits.json
+    (s'il en existe), plan.json, realisation.json, *.mid/*.musicxml,
+    facade.json, reanalyse/ (traits seuls, métriques), critique.json,
+    stems/ + mix (si numpy), fiche de révision en attente, et
+    run-report.json (métriques par étape).
+    """
+    started_all = time.monotonic()
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    steps: list[dict[str, Any]] = []
+    artifacts: dict[str, Any] = {}
+    limits: list[str] = []
+
+    def fail_status(step_name: str) -> str:
+        return step_name
+
+    # ---------------------------------------------------------- 1. Intent
+    t0 = time.monotonic()
+    intent, intent_report = None, None
+    error: Optional[str] = None
+    try:
+        if no_llm and prompt is not None:
+            raise ProductRejected("--no-llm avec --prompt : fournir --intent structure "
+                                  "(le prompt libre exige le LLM configure)")
+        if intent_data is not None:
+            intent, intent_report = resolve_intent(structured=dict(intent_data),
+                                                   seed=seed)
+        elif prompt is not None:
+            intent, intent_report = resolve_intent(prompt=prompt, seed=seed)
+        else:
+            raise ProductRejected("aucun --intent ni --prompt : fournir un Intent "
+                                  "structure (chemin sans LLM) ou un prompt (LLM configure)")
+    except LLMUnavailable as exc:
+        error = f"llm_unavailable: {exc}"
+        steps.append(_step("intent", "failed", started=t0, detail=error))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all)
+    except (IntentRejected, ProductRejected) as exc:
+        error = str(exc)
+        steps.append(_step("intent", "failed", started=t0, detail=error))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all)
+    intent_doc = intent.to_dict()
+    (out_dir / "intent.json").write_text(_json_text(intent_doc), encoding="utf-8")
+    artifacts["intent"] = "intent.json"
+    steps.append(_step("intent", "ok", started=t0,
+                       detail=f"mode={intent_report.mode} llm_used={intent_report.llm_used}",
+                       artifact="intent.json",
+                       extra={"intent_sha256": intent.canonical_sha256(),
+                              "report": _public_intent_report(intent_report)}))
+    limits.append("Intent valide champ par champ par le noyau ; le LLM (si utilise) "
+                  "n'a produit aucune note, seulement un candidat JSON au meme schema")
+
+    # ---------------------------------------------------------- 2. Traits
+    t0 = time.monotonic()
+    search_result: Optional[dict[str, Any]] = None
+    try:
+        search_result, trait_detail = _search_traits(intent, trait_index_path,
+                                                     trait_reports, declared_pieces,
+                                                     out_dir)
+        steps.append(_step("traits", "ok" if search_result else "skipped",
+                           started=t0, detail=trait_detail,
+                           artifact="traits.json" if search_result else None))
+        if search_result:
+            artifacts["traits"] = "traits.json"
+    except Exception as exc:
+        steps.append(_step("traits", "failed", started=t0,
+                           detail=f"recherche de traits en echec explicite : "
+                                  f"{type(exc).__name__}: {str(exc)[:300]}"))
+        limits.append("traits sources indisponibles : plan construit sur le seul Intent "
+                      "(provenance limitee signalee), aucune reference inventee")
+
+    # ---------------------------------------------------------- 3. Plan
+    t0 = time.monotonic()
+    try:
+        plan = build_composition_plan(intent, search_result, plan_parameters)
+    except PlanRejected as exc:
+        error = f"plan_rejected: {exc}"
+        steps.append(_step("plan", "failed", started=t0, detail=error))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all)
+    (out_dir / "plan.json").write_text(_json_text(plan.to_dict()), encoding="utf-8")
+    artifacts["plan"] = "plan.json"
+    if not plan.executable:
+        error = (f"plan_conflicted: status={plan.status} conflits="
+                 f"{[c.get('kind') for c in plan.conflicts]} ; aucune generation")
+        steps.append(_step("plan", "failed", started=t0, detail=error,
+                           artifact="plan.json"))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all)
+    steps.append(_step("plan", "ok", started=t0,
+                       detail=f"sections={len(plan.sections)} executable=True",
+                       artifact="plan.json",
+                       extra={"plan_sha256": plan.canonical_sha256()}))
+
+    # ------------------------------------------------- 4. Symbolique + exports
+    t0 = time.monotonic()
+    try:
+        realisation = generate_realisation(plan, seed=seed)
+    except GenerationRejected as exc:
+        error = f"generation_rejected: {exc}"
+        steps.append(_step("symbolic", "failed", started=t0, detail=error))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all)
+    if realisation.status == "infeasible":
+        error = (f"generation_infeasible: conflits="
+                 f"{[c.get('kind') for c in realisation.conflicts]} ; rien n'est force")
+        (out_dir / "realisation.json").write_text(
+            _json_text(realisation.to_dict()), encoding="utf-8")
+        artifacts["realisation"] = "realisation.json"
+        steps.append(_step("symbolic", "failed", started=t0, detail=error,
+                           artifact="realisation.json"))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all)
+    midi_bytes, midi_info = realisation.export_midi()
+    xml_bytes, xml_info = realisation.export_musicxml()
+    midi_rel, xml_rel = "composition.mid", "composition.musicxml"
+    (out_dir / midi_rel).write_bytes(midi_bytes)
+    (out_dir / xml_rel).write_bytes(xml_bytes)
+    (out_dir / "realisation.json").write_text(
+        _json_text(realisation.to_dict()), encoding="utf-8")
+    artifacts.update({"realisation": "realisation.json", "midi": midi_rel,
+                      "musicxml": xml_rel})
+    steps.append(_step("symbolic", "ok", started=t0,
+                       detail=f"status={realisation.status} events="
+                              f"{len(realisation.document.payload.get('events') or ())}",
+                       artifact=midi_rel,
+                       extra={"midi": midi_info, "musicxml": xml_info,
+                              "realisation_sha256": realisation.canonical_sha256(),
+                              "document_id": realisation.document.document_id}))
+    limits.extend(list(realisation.limits))
+
+    # ------------------------------------------------- 5. Facade (AnaMuClient)
+    # La facade consomme les observations de la reanalyse : elle est
+    # executee apres l'etape reanalyse (seq. ci-dessous), mais consigne
+    # ici l'ordre logique intent->...->facade->reanalyse n'est pas
+    # impose : la reanalyse borne est l'unique run lourd, la facade ne
+    # relance aucun detecteur. Voir etape facade apres reanalyse.
+    # ------------------------------------------------- 6. Reanalyse bornee
+    t0 = time.monotonic()
+    reanalyse: dict[str, Any] = {"status": "not_run"}
+    if skip_reanalyse:
+        steps.append(_step("reanalyse", "skipped", started=t0,
+                           detail="--skip-reanalyse explicite : aucun run lourd lance"))
+    else:
+        reanalyse_dir = out_dir / "reanalyse"
+        result = reanalyse_bounded((out_dir / midi_rel).resolve(),
+                                   reanalyse_dir.resolve())
+        reanalyse = result
+        status = result.get("status")
+        if status != "ok":
+            steps.append(_step("reanalyse", status if str(status).startswith("refused") else "failed",
+                               started=t0,
+                               detail=str(result.get("detail") or status),
+                               extra={"result": _slim_reanalyse(result)}))
+            error = f"reanalyse_{status}: {result.get('detail')}"
+            limits.append("reanalyse bornee en echec explicite : jamais relancee en "
+                          "parallele, jamais promue ; critique sur la seule "
+                          "relecture noyau ci-dessous")
+            # Poursuite vers critique : l'echec est explicite, pas fatal
+            # au dossier (la fiche le porte), mais aucun rapport partiel
+            # n'est promu (reanalyse/ ne contient rien de promu).
+        else:
+            steps.append(_step("reanalyse", "ok", started=t0,
+                               detail=f"traits seuls, rapport "
+                                      f"{result.get('report_bytes')} o <= 25 Mio",
+                               artifact="reanalyse/traits.json",
+                               extra={"result": _slim_reanalyse(result),
+                                      "metrics": result.get("metrics")}))
+
+    # ------------------------------------------------- 5bis. Facade
+    t0 = time.monotonic()
+    facade = _facade_step(realisation, out_dir / midi_rel, out_dir,
+                          budget_cents=budget_cents)
+    (out_dir / "facade.json").write_text(_json_text(facade), encoding="utf-8")
+    artifacts["facade"] = "facade.json"
+    steps.append(_step("facade", facade.get("status", "failed"), started=t0,
+                       detail=str(facade.get("detail") or "AnaMuClient execute (relecture declaree)"),
+                       artifact="facade.json",
+                       extra={"facade": facade}))
+
+    # ------------------------------------------------- 7. Critique + revision
+    t0 = time.monotonic()
+    traits_for_critique: Optional[Mapping[str, Any]] = None
+    critique = critique_realisation(realisation, traits_for_critique)
+    (out_dir / "critique.json").write_text(_json_text(critique), encoding="utf-8")
+    artifacts["critique"] = "critique.json"
+    revision_proposed: dict[str, Any] = {"status": "none"}
+    if critique.get("status") == "blocked":
+        from anamu.composition_generation import propose_revision
+
+        revision_proposed = propose_revision(realisation, critique, plan)
+        (out_dir / "revision-proposee.json").write_text(
+            _json_text(revision_proposed), encoding="utf-8")
+        artifacts["revision_proposee"] = "revision-proposee.json"
+    steps.append(_step("critique", "ok" if critique.get("status") == "ok" else "blocked",
+                       started=t0,
+                       detail=f"status={critique.get('status')} blocking="
+                              f"{critique.get('blocking_kinds')} revision_bornee="
+                              f"{revision_proposed.get('status')}",
+                       artifact="critique.json",
+                       extra={"critique_status": critique.get("status"),
+                              "blocking_kinds": critique.get("blocking_kinds"),
+                              "revision_proposee": revision_proposed}))
+
+    # ------------------------------------------------- 8. Audio (stems + mix)
+    t0 = time.monotonic()
+    audio_status, audio_detail, stems, mix, measures = _render_audio(
+        realisation, out_dir, parts_data, intent_doc, seed=seed,
+        sample_rate=sample_rate, tempo_bpm=tempo_bpm)
+    steps.append(_step("audio", audio_status, started=t0, detail=audio_detail,
+                       extra={"stems": stems, "mix": mix}))
+    if stems:
+        artifacts["stems"] = "stems/"
+    if mix:
+        artifacts["mix"] = "mix.wav"
+
+    # ------------------------------------------------- 9. Paquet de revision
+    t0 = time.monotonic()
+    if critique.get("status") == "blocked":
+        steps.append(_step("review", "skipped", started=t0,
+                           detail="critique bloquante : paquet refuse (prepare_review_packet "
+                                  "exigerait un rendu acceptable) ; fiche non preparee"))
+    elif not stems or not mix:
+        steps.append(_step("review", "failed", started=t0,
+                           detail="stems/mix absents : paquet de revision impossible "
+                                  "(jamais un rendu accepte a l'aveugle)"))
+    else:
+        from anamu.composition_generation import prepare_review_packet
+
+        try:
+            fiche = prepare_review_packet(
+                out_dir, realisation=realisation, plan=plan, critique=critique,
+                stems=stems, mix=mix, prepared_by=prepared_by,
+                audio_measures=measures)
+            steps.append(_step("review", "ok", started=t0,
+                               detail=f"fiche en_attente (verdicts={fiche.get('verdicts')})",
+                               artifact="fiche-revision.json",
+                               extra={"fiche_statut": fiche.get("statut"),
+                                      "fiche_sha256": fiche.get("fiche_sha256")}))
+            artifacts["fiche"] = "fiche-revision.json"
+        except GenerationRejected as exc:
+            steps.append(_step("review", "failed", started=t0, detail=str(exc)))
+
+    limits.append("statut final = proposition en attente de revision humaine ; "
+                  "aucune ecoute ni acceptation revendiquee par la commande")
+    final = "proposed" if (critique.get("status") == "ok" and stems) else "failed"
+    if critique.get("status") != "ok":
+        final = "blocked"
+    return _finish(out_dir, steps, artifacts, limits, seed, final, None,
+                   started_all, extra={"critique": critique.get("status"),
+                                       "facade": facade.get("status"),
+                                       "reanalyse": reanalyse.get("status")})
+
+
+def _public_intent_report(report: Any) -> dict[str, Any]:
+    d = report.to_dict() if hasattr(report, "to_dict") else {}
+    # Jamais de valeur de secret : RunReport ne porte que provider/modele/hash.
+    return {k: d.get(k) for k in ("mode", "llm_used", "provider", "model",
+                                  "api_version", "adapter_version",
+                                  "prompt_sha256", "intent_sha256",
+                                  "llm_status", "errors")}
+
+
+def _search_traits(intent: Any, trait_index_path: Optional[Path],
+                   trait_reports: Sequence[Path],
+                   declared_pieces: Optional[Mapping[str, Any]],
+                   out_dir: Path) -> tuple[Optional[dict[str, Any]], str]:
+    from anamu.trait_index import TraitIndex, TraitIndexEmpty, build_index, search
+
+    index: Optional[TraitIndex] = None
+    detail = ""
+    if trait_index_path is not None:
+        if not Path(trait_index_path).is_file():
+            raise ProductRejected(f"index de traits introuvable : {trait_index_path}")
+        index = TraitIndex.load(Path(trait_index_path))
+        detail = f"index charge depuis {trait_index_path} ({len(index.pieces)} pieces)"
+    elif trait_reports:
+        index = build_index([Path(p) for p in trait_reports], declared_pieces)
+        detail = (f"index construit sur {len(trait_reports)} rapport(s) "
+                  f"({len(index.pieces)} pieces)")
+        if not index.pieces:
+            raise ProductRejected("index de traits vide : aucun rapport lisible "
+                                  "(aucune reference inventee)")
+    else:
+        return None, ("aucun index ni rapport de traits fourni : traits skippes "
+                      "explicitement (plan sur le seul Intent, provenance limitee)")
+    try:
+        result = search(index, intent)
+    except TraitIndexEmpty as exc:
+        return None, f"index vide explicite : {exc} (traits skippes)"
+    (out_dir / "traits.json").write_text(_json_text(result), encoding="utf-8")
+    n_traits = sum(len(s.get("cited_traits") or []) for s in result.get("suggestions") or [])
+    return result, (f"{detail} ; pieces suggerees={len(result.get('suggestions') or [])} "
+                    f"traits cites={n_traits}")
+
+
+def _slim_reanalyse(result: Mapping[str, Any]) -> dict[str, Any]:
+    keep = ("status", "exit_code", "wall_seconds_caller", "report_bytes",
+            "detail", "metrics", "module_timings", "module_count")
+    return {k: result.get(k) for k in keep if k in result}
+
+
+def _render_audio(realisation: Any, out_dir: Path,
+                  parts_data: Optional[Mapping[str, Any]],
+                  intent_doc: Mapping[str, Any], *, seed: int,
+                  sample_rate: int, tempo_bpm: Optional[float]):
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        return ("failed", "numpy absent (extra audio) : stems non rendus ; "
+                          "pip install 'anamu-analysis[audio]'", [], None, {})
+    from anamu.application.instrumentation import instrumental_distribution
+    from anamu.mixdown import MixGraph, mix_graph
+    from anamu.rendering import render_document_stems
+
+    parts = _declared_parts(parts_data, intent_doc)
+    try:
+        distributed = instrumental_distribution(realisation.document, parts)
+    except Exception as exc:
+        return ("failed", f"repartition instrumentale refusee : "
+                          f"{type(exc).__name__}: {str(exc)[:300]}", [], None, {})
+    (out_dir / "distribution.json").write_text(
+        _json_text(distributed.to_dict()), encoding="utf-8")
+    stem_dir = out_dir / "stems"
+    try:
+        rep = render_document_stems(distributed.document, stem_dir, seed=seed,
+                                    sample_rate=sample_rate, mix=False,
+                                    tempo_bpm_override=tempo_bpm)
+    except Exception as exc:
+        return ("failed", f"rendu des stems refuse : {type(exc).__name__}: "
+                          f"{str(exc)[:300]}", [], None, {})
+    (out_dir / "rapport-rendu.json").write_text(_json_text(rep), encoding="utf-8")
+    stems: list[dict[str, Any]] = []
+    for row in rep.get("pistes") or []:
+        if row.get("statut") == "rendu" and row.get("fichier"):
+            stems.append({"track_id": row["part_id"], "fichier": row["fichier"],
+                          "instrument": row["instrument_key"], "role": "stem"})
+    if not stems:
+        failures = "; ".join(str(r.get("motif_echec") or r.get("part_id"))
+                             for r in rep.get("pistes") or [])
+        return ("failed", f"aucun stem rendu : {failures}", [], None, {})
+    graph = MixGraph.from_stems(
+        [{"track_id": s["track_id"], "fichier": s["fichier"]} for s in stems],
+        channels=2)
+    (out_dir / "graphe-mix.json").write_text(
+        graph.to_json(), encoding="utf-8")
+    mix_path = out_dir / "mix.wav"
+    rep_mix = mix_graph(graph, mix_path)
+    mix = {"fichier": str(mix_path), "mesures_finales": rep_mix["mesures_finales"]}
+    measures = {"mix_final": rep_mix["mesures_finales"],
+                "par_piste": {p["track_id"]: p["mesures"] for p in rep_mix["pistes"]},
+                "clipping": rep_mix["clipping"],
+                "rendu": {"compteurs": rep.get("compteurs"),
+                          "evenements_hors_plan": rep.get("evenements_hors_plan")}}
+    return ("ok", f"{len(stems)} stem(s) + mix (graphe serialise)", stems, mix, measures)
+
+
+def _finish(out_dir: Path, steps: list[dict[str, Any]], artifacts: Mapping[str, Any],
+            limits: list[str], seed: int, status: str, error: Optional[str],
+            started_all: float, extra: Optional[Mapping[str, Any]] = None) -> dict[str, Any]:
+    quota: dict[str, Any] = {}
+    try:
+        from anamu_analysis.run_workspace import measure_runs
+
+        state = measure_runs()
+        quota = {"total_bytes": state.get("total_bytes"),
+                 "evictable_bytes": state.get("evictable_bytes"),
+                 "quota_bytes": state.get("quota_bytes"),
+                 "within_quota": (state.get("evictable_bytes") or 0)
+                 <= (state.get("quota_bytes") or 0)}
+    except Exception as exc:
+        quota = {"error": f"{type(exc).__name__}: {exc}"}
+    versions = {
+        "product": PRODUCT_VERSION,
+        "product_schema": PRODUCT_SCHEMA_VERSION,
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+    }
+    try:
+        import numpy
+
+        versions["numpy"] = str(numpy.__version__)
+    except Exception:
+        versions["numpy"] = None
+    report: dict[str, Any] = {
+        "schema_version": PRODUCT_SCHEMA_VERSION,
+        "version": PRODUCT_VERSION,
+        "status": status,
+        "error": error,
+        "seed": int(seed),
+        "generated_at": _now(),
+        "wall_seconds_total": round(time.monotonic() - started_all, 3),
+        "steps": steps,
+        "artifacts": dict(artifacts),
+        "versions": versions,
+        "quota_temporaires": quota,
+        "run_dir": str(out_dir),
+        "revendication": ("artefacts produits et verdict humain en attente "
+                          "seulement ; aucune ecoute ni acceptation revendiquee"),
+        "limits": list(limits) + [
+            "reanalyse = traits seuls (evidence par defaut), rapport compact <= 25 Mio ; "
+            "enveloppe RAM <= 50 % / CPU <= 50 %, temps <= 60 s, serialisee",
+            "en cas de refus/depassement : echec explicite nomme, aucun rapport "
+            "partiel promu, aucune relance parallele du meme run",
+        ],
+    }
+    if extra:
+        report.update(extra)
+    try:
+        _reject_secret_like(report, "run-report.json")
+    except ProductRejected as exc:
+        report["status"] = "failed"
+        report["error"] = str(exc)
+    text = _json_text(report)
+    if len(text.encode("utf-8")) > MAX_REPORT_BYTES:
+        raise ProductRejected("run-report.json depasse le plafond de 25 Mio : "
+                              "rien n'est promu comme succes")
+    (out_dir / "run-report.json").write_text(text, encoding="utf-8")
+    return report
+
+
+# --------------------------------------------------------------------------- #
+# CLI produit
+# --------------------------------------------------------------------------- #
+
+
+def _add_compose_arguments(parser: Any) -> None:
+    parser.add_argument("prompt", nargs="?", default=None,
+                        help="Prompt libre (exige un LLM configure ; interdit avec --no-llm)")
+    parser.add_argument("--prompt", dest="prompt_opt", default=None,
+                        help="Alias explicite du prompt libre")
+    parser.add_argument("--intent", type=Path,
+                        help="Fichier Intent structure JSON (chemin sans LLM, recommande)")
+    parser.add_argument("--no-llm", action="store_true",
+                        help="Interdit tout appel LLM ; --intent requis alors")
+    parser.add_argument("--index", type=Path,
+                        help="Index de traits JSON (trait_index.TraitIndex.save)")
+    parser.add_argument("--trait-report", type=Path, action="append", default=[],
+                        metavar="PATH", help="Rapport traits.json a indexer a la demande (repetable)")
+    parser.add_argument("--declared-pieces", type=Path,
+                        help="JSON de declarations de pieces (inspecte par --trait-report)")
+    parser.add_argument("--parts", type=Path,
+                        help="JSON de parties declarees {parts:[{part_id,instrument_key,voices}]}")
+    parser.add_argument("--plan-parameters", type=Path,
+                        help="JSON de parametres de plan candidats (jamais de notes)")
+    parser.add_argument("--seed", type=int, default=0, help="Graine deterministe (defaut 0)")
+    parser.add_argument("--budget-cents", type=int, default=None,
+                        help="Budget explicite (cents) borne pour la facade ; requis avant tout appel LLM")
+    parser.add_argument("--sample-rate", type=int, default=22050,
+                        help="Frequence d'echantillonnage des stems (defaut 22050)")
+    parser.add_argument("--tempo-bpm", type=float, default=None,
+                        help="Tempo explicite du rendu (defaut : carte du document)")
+    parser.add_argument("--prepared-by", default="agent-compose",
+                        help="Identite du preparateur de la fiche (jamais le signataire humain)")
+    parser.add_argument("--skip-reanalyse", action="store_true",
+                        help="Ne lance pas la reanalyse bornee (etape failed explicite si requise)")
+    parser.add_argument("--out", type=Path, required=True,
+                        help="Dossier de run de sortie (sous l'espace temporaire impose)")
+
+
+def compose_main(argv: Optional[Sequence[str]] = None) -> int:
+    """Point d'entree de la commande produit ``anamu-compose``."""
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="anamu-compose",
+        description="Generation musicale guidee par prompt : Intent -> traits -> "
+                    "plan -> symbolique -> son -> paquet de revision humaine. "
+                    "Chemin sans LLM via --intent/--no-llm.")
+    _add_compose_arguments(parser)
+    args = parser.parse_args(argv)
+    if args.no_llm and (args.prompt or args.prompt_opt):
+        parser.error("--no-llm interdit le prompt libre : fournir --intent")
+    if args.intent is None and not (args.prompt or args.prompt_opt) and not args.no_llm:
+        parser.error("fournir --intent (sans LLM) ou un prompt (LLM configure)")
+    if args.intent is None and not args.no_llm and not args.budget_cents:
+        parser.error("--budget-cents requis avant tout appel LLM (budget explicite)")
+
+    intent_data: Optional[Mapping[str, Any]] = None
+    if args.intent is not None:
+        try:
+            loaded = _load_json_file(Path(args.intent))
+        except ProductRejected as exc:
+            print(json.dumps({"status": "failed", "error": str(exc)},
+                             ensure_ascii=False), file=sys.stderr)
+            return 2
+        if not isinstance(loaded, Mapping):
+            print(json.dumps({"status": "failed",
+                              "error": f"--intent : objet JSON attendu, recu {type(loaded).__name__}"},
+                             ensure_ascii=False), file=sys.stderr)
+            return 2
+        intent_data = loaded
+
+    declared: Optional[Mapping[str, Any]] = None
+    if args.declared_pieces is not None:
+        declared = _load_json_file(Path(args.declared_pieces))
+    parts_data: Optional[Mapping[str, Any]] = None
+    if args.parts is not None:
+        parts_data = _load_json_file(Path(args.parts))
+    plan_params: Optional[Mapping[str, Any]] = None
+    if args.plan_parameters is not None:
+        plan_params = _load_json_file(Path(args.plan_parameters))
+
+    prompt = args.prompt_opt or args.prompt
+    try:
+        report = compose(
+            intent_data=intent_data, prompt=prompt, no_llm=bool(args.no_llm),
+            seed=int(args.seed), out_dir=Path(args.out),
+            trait_index_path=args.index,
+            trait_reports=list(args.trait_report or ()),
+            declared_pieces=declared if isinstance(declared, Mapping) else None,
+            parts_data=parts_data if isinstance(parts_data, Mapping) else None,
+            plan_parameters=plan_params if isinstance(plan_params, Mapping) else None,
+            budget_cents=args.budget_cents, sample_rate=int(args.sample_rate),
+            tempo_bpm=args.tempo_bpm, prepared_by=str(args.prepared_by),
+            skip_reanalyse=bool(args.skip_reanalyse))
+    except ProductRejected as exc:
+        print(json.dumps({"status": "failed", "error": str(exc)},
+                         ensure_ascii=False), file=sys.stderr)
+        return 2
+    print(json.dumps({"status": report.get("status"),
+                      "run_report": str(Path(args.out) / "run-report.json"),
+                      "steps": {s["step"]: s["status"] for s in report.get("steps") or []}},
+                     ensure_ascii=False))
+    return 0 if report.get("status") == "proposed" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(compose_main())

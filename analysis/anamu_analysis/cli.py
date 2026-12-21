@@ -461,6 +461,9 @@ def main(argv=None):
     expand_cmd.add_argument("--expand-detector", help="Targeted expansion of every trait of this detector")
     expand_cmd.add_argument("--expand-kind", help="Targeted expansion of every trait of this kind")
     expand_cmd.add_argument("--out", type=Path, default=default_out("expand-traits"))
+    compose = commands.add_parser("compose", help="Generation musicale guidee (chantier 41) : Intent -> traits -> plan -> symbolique -> son -> revision humaine en attente")
+    from anamu.composition_product import _add_compose_arguments
+    _add_compose_arguments(compose)
     args = parser.parse_args(argv)
     # Heavy full-piece runs never start in this process: the parent CLI
     # re-executes itself inside the RAM/CPU envelope (resource_caps)
@@ -1002,6 +1005,39 @@ def main(argv=None):
                 "complete_piece_analysis": traits_summary["complete_piece_analysis"],
                 "outputs": outputs,
                 "out": str(out)}, ensure_ascii=False, indent=2))
+        elif args.command == "compose":
+            from anamu.composition_product import compose as _compose_product, ProductRejected as _ProductRejected
+            if getattr(args, "no_llm", False) and (getattr(args, "prompt", None) or getattr(args, "prompt_opt", None)):
+                raise ValueError("--no-llm interdit le prompt libre : fournir --intent")
+            if args.intent is None and not (args.prompt or args.prompt_opt) and not args.no_llm:
+                raise ValueError("fournir --intent (sans LLM) ou un prompt (LLM configure)")
+            if args.intent is None and not args.no_llm and not args.budget_cents:
+                raise ValueError("--budget-cents requis avant tout appel LLM (budget explicite)")
+            _intent_data = None
+            if args.intent is not None:
+                _loaded = json.loads(Path(args.intent).read_text(encoding="utf-8"))
+                if not isinstance(_loaded, dict):
+                    raise ValueError("--intent : objet JSON attendu")
+                _intent_data = _loaded
+            _declared = json.loads(Path(args.declared_pieces).read_text(encoding="utf-8")) if args.declared_pieces else None
+            _parts = json.loads(Path(args.parts).read_text(encoding="utf-8")) if args.parts else None
+            _params = json.loads(Path(args.plan_parameters).read_text(encoding="utf-8")) if args.plan_parameters else None
+            _report = _compose_product(
+                intent_data=_intent_data, prompt=(args.prompt_opt or args.prompt),
+                no_llm=bool(args.no_llm), seed=int(args.seed), out_dir=Path(args.out),
+                trait_index_path=args.index, trait_reports=list(args.trait_report or ()),
+                declared_pieces=_declared if isinstance(_declared, dict) else None,
+                parts_data=_parts if isinstance(_parts, dict) else None,
+                plan_parameters=_params if isinstance(_params, dict) else None,
+                budget_cents=args.budget_cents, sample_rate=int(args.sample_rate),
+                tempo_bpm=args.tempo_bpm, prepared_by=str(args.prepared_by),
+                skip_reanalyse=bool(args.skip_reanalyse))
+            print(json.dumps({"status": _report.get("status"), "command": "compose",
+                              "steps": {s["step"]: s["status"] for s in _report.get("steps") or []},
+                              "run_report": str(Path(args.out) / "run-report.json")},
+                             ensure_ascii=False, indent=2))
+            if _report.get("status") != "proposed":
+                raise SystemExit(1)
         else:
             from .engine import analyse as run, markdown_report
             heavy_lock = _heavy_guard(args, "analyse",
