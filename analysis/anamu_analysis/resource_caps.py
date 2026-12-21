@@ -60,13 +60,22 @@ from pathlib import Path
 from .run_workspace import RunWorkspace
 
 __all__ = [
+    "BUDGET_SIZE_CEILING_BYTES", "BUDGET_TIME_CEILING_SECONDS",
     "DEFAULT_FRACTION", "EXIT_CAP_CPU", "EXIT_CAP_RAM", "EXIT_REFUSED",
     "EXIT_TIMEOUT", "MAX_HEAVY_FRACTION", "ResourceCapRefused",
     "compute_caps", "detect_resources", "run_bounded", "systemd_available",
+    "validate_budget_ceilings",
 ]
 
 DEFAULT_FRACTION = 0.5
 MAX_HEAVY_FRACTION = 0.5
+# Plafonds opposables temps+taille du chantier 43 (script budget r43) :
+# analyse complète <= 60 s à l'enveloppe 50 % RAM/CPU, rapport par défaut
+# (doctoral léger, evidence ``traits``) <= 25 Mio.  Serrement monotone :
+# ces valeurs ne peuvent que baisser ; les relever pour un run lourd est
+# refusé avant lancement (voir ``validate_budget_ceilings``).
+BUDGET_TIME_CEILING_SECONDS = 60.0
+BUDGET_SIZE_CEILING_BYTES = 26_214_400
 MAX_POLL_INTERVAL_SECONDS = 0.5
 DEFAULT_POLL_INTERVAL_SECONDS = 0.25
 DEFAULT_TERM_GRACE_SECONDS = 2.0
@@ -121,6 +130,51 @@ def _validate_fraction(name, value, heavy):
             f"for a {'heavy' if heavy else 'light'} run; heavy runs are hard-capped "
             "at 50% RAM / 50% CPU by mechanism, refusing before launch")
     return fraction
+
+
+def validate_budget_ceilings(*, time_ceiling_seconds=None,
+                               size_ceiling_bytes=None, heavy=True):
+    """Refus avant lancement de tout relevage des plafonds temps/taille.
+
+    Plafonds production (chantier 43) : temps mural ≤ 60 s, taille du
+    rapport par défaut ≤ 25 Mio (26 214 400 o).  Pour un run lourd,
+    toute valeur configurée (argument ou environnement ``ANAMU_…``)
+    *au-delà* de ces plafonds est refusée avant lancement — les plafonds
+    ne peuvent que se resserrer.  Baisser un plafond (cas forcé en test)
+    est autorisé et doit produire l'échec explicite nommé au verdict.
+    Les runs légers ne sont pas soumis à ce refus (les plafonds 60 s /
+    25 Mio visent l'analyse complète lourde des opéras).
+
+    Retourne le couple effectif ``(time_ceiling, size_ceiling)``.
+    """
+    time_ceiling = BUDGET_TIME_CEILING_SECONDS if time_ceiling_seconds is None \
+        else time_ceiling_seconds
+    size_ceiling = BUDGET_SIZE_CEILING_BYTES if size_ceiling_bytes is None \
+        else size_ceiling_bytes
+    try:
+        time_ceiling = float(time_ceiling)
+        size_ceiling = int(size_ceiling)
+    except (TypeError, ValueError):
+        raise ResourceCapRefused(
+            "budget_ceiling_invalid: time/size ceilings must be numeric "
+            f"(time={time_ceiling_seconds!r}, size={size_ceiling_bytes!r})")
+    if time_ceiling <= 0 or size_ceiling <= 0:
+        raise ResourceCapRefused(
+            "budget_ceiling_invalid: ceilings must be positive "
+            f"(time={time_ceiling}, size={size_ceiling})")
+    if heavy and time_ceiling > BUDGET_TIME_CEILING_SECONDS:
+        raise ResourceCapRefused(
+            "budget_ceiling_loosening_refused: time ceiling "
+            f"{time_ceiling} s exceeds the chantier-43 production ceiling "
+            f"{BUDGET_TIME_CEILING_SECONDS} s for a heavy run; ceilings "
+            "only tighten (monotone tightening), refusing before launch")
+    if heavy and size_ceiling > BUDGET_SIZE_CEILING_BYTES:
+        raise ResourceCapRefused(
+            "budget_ceiling_loosening_refused: size ceiling "
+            f"{size_ceiling} bytes exceeds the chantier-43 production ceiling "
+            f"{BUDGET_SIZE_CEILING_BYTES} bytes (25 Mio) for a heavy run; "
+            "ceilings only tighten (monotone tightening), refusing before launch")
+    return time_ceiling, size_ceiling
 
 
 def _quota_percent(cpu_fraction):
@@ -367,7 +421,8 @@ def run_bounded(command, *, mode=None, ram_fraction=None, cpu_fraction=None,
                 absolute_memory_max_bytes=None, poll_interval=None,
                 term_grace_seconds=None, timeout_seconds=None, heavy=True,
                 label="bounded-run", run_dir=None, keep=False, proof=False,
-                cwd=None, env=None):
+                cwd=None, env=None, time_ceiling_seconds=None,
+                size_ceiling_bytes=None):
     """Run ``command`` under the RAM/CPU caps; return the metrics dict.
 
     Raises :class:`ResourceCapRefused` before launch for over-limit or
@@ -392,6 +447,19 @@ def run_bounded(command, *, mode=None, ram_fraction=None, cpu_fraction=None,
         term_grace_seconds = _env_value("TERM_GRACE_SECONDS")
     if timeout_seconds is None and _env_value("TIMEOUT_SECONDS"):
         timeout_seconds = _env_value("TIMEOUT_SECONDS")
+    # Plafonds temps/taille opposables (chantier 43) : configuration
+    # argument/env ; un relevage au-delà de 60 s / 25 Mio pour un run
+    # lourd est refusé ici, avant tout lancement.  Le plafond temps
+    # effectif borne aussi le timeout du superviseur (arrêt nommé
+    # ``timeout_exceeded`` à son échéance), sans jamais relever un
+    # timeout explicite plus court.
+    if time_ceiling_seconds is None and _env_value("TIME_CEILING_SECONDS"):
+        time_ceiling_seconds = _env_value("TIME_CEILING_SECONDS")
+    if size_ceiling_bytes is None and _env_value("SIZE_CEILING_BYTES"):
+        size_ceiling_bytes = _env_value("SIZE_CEILING_BYTES")
+    eff_time_ceiling, eff_size_ceiling = validate_budget_ceilings(
+        time_ceiling_seconds=time_ceiling_seconds,
+        size_ceiling_bytes=size_ceiling_bytes, heavy=heavy)
     caps = compute_caps(
         ram_fraction=DEFAULT_FRACTION if ram_fraction is None else ram_fraction,
         cpu_fraction=DEFAULT_FRACTION if cpu_fraction is None else cpu_fraction,
@@ -403,6 +471,11 @@ def run_bounded(command, *, mode=None, ram_fraction=None, cpu_fraction=None,
             timeout_seconds = float(timeout_seconds)
     except (TypeError, ValueError):
         raise ResourceCapRefused("resource_cap_invalid_timing: poll/grace/timeout must be numeric seconds")
+    if heavy:
+        # Le timeout effectif ne dépasse jamais le plafond temps du
+        # run lourd ; un plafond abaissé en test borne donc l'arrêt.
+        timeout_seconds = eff_time_ceiling if timeout_seconds is None \
+            else min(timeout_seconds, eff_time_ceiling)
     poll_requested = poll
     poll = min(max(poll, 0.05), MAX_POLL_INTERVAL_SECONDS)
     mechanism = "supervisor"
@@ -553,6 +626,8 @@ def run_bounded(command, *, mode=None, ram_fraction=None, cpu_fraction=None,
         "poll_interval_requested_seconds": poll_requested,
         "term_grace_seconds": grace,
         "timeout_seconds": timeout_seconds,
+        "budget_time_ceiling_seconds": eff_time_ceiling,
+        "budget_size_ceiling_bytes": eff_size_ceiling,
         "wall_seconds": round(wall, 4),
         "exit_code": final_rc,
         "status": status,
@@ -610,6 +685,10 @@ def main(argv=None):
     parser.add_argument("--poll-interval", type=float)
     parser.add_argument("--term-grace-seconds", type=float)
     parser.add_argument("--timeout-seconds", type=float)
+    parser.add_argument("--time-ceiling-seconds", type=float,
+                        help="Plafond temps mural (défaut 60 s ; env ANAMU_RESOURCE_TIME_CEILING_SECONDS) ; tout relevage au-delà pour un run lourd est refusé avant lancement")
+    parser.add_argument("--size-ceiling-bytes", type=int,
+                        help="Plafond taille du rapport par défaut (défaut 26214400 o = 25 Mio ; env ANAMU_RESOURCE_SIZE_CEILING_BYTES) ; tout relevage au-delà pour un run lourd est refusé avant lancement")
     parser.add_argument("--label", default="bounded-run")
     parser.add_argument("--run-dir")
     parser.add_argument("--keep", action="store_true")
@@ -627,6 +706,8 @@ def main(argv=None):
             absolute_memory_max_bytes=args.memory_max_bytes,
             poll_interval=args.poll_interval, term_grace_seconds=args.term_grace_seconds,
             timeout_seconds=args.timeout_seconds, heavy=not args.not_heavy,
+            time_ceiling_seconds=args.time_ceiling_seconds,
+            size_ceiling_bytes=args.size_ceiling_bytes,
             label=args.label, run_dir=args.run_dir, keep=args.keep, proof=args.proof)
     except ResourceCapRefused as exc:
         print(json.dumps({"event": "resource_cap_refused", "detail": str(exc)}, ensure_ascii=False),
