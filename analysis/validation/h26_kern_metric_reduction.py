@@ -36,6 +36,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
 from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
@@ -64,7 +65,7 @@ def run_cli(score_path: Path, out: Path) -> dict:
     )
     if proc.returncode != 0:
         raise ValueError(f"CLI score-counterpoint failed for {score_path.name}: {proc.stderr[-2000:]}")
-    return json.loads((out / "report.json").read_text(encoding="utf-8"))
+    return read_report_value(out / "report.json")
 
 
 def window_ids(report):

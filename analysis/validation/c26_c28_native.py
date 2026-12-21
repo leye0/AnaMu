@@ -4,6 +4,7 @@ from hashlib import sha1
 from urllib.request import urlopen
 from tempfile import TemporaryDirectory
 import json,subprocess
+from anamu_analysis.compact_report import read_report_value
 from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.texture_relations import layer_id
@@ -43,7 +44,7 @@ def run(case,spec,root):
     out=root/case
     proc=subprocess.run(['anamu-analyze','counterpoint-compare',str(p),'--out',str(out)],capture_output=True,text=True)
     if proc.returncode:raise RuntimeError(proc.stderr)
-    r=json.loads((out/'report.json').read_text())
+    r=read_report_value(out/'report.json')
     emit({'case':case,'cli':json.loads(proc.stdout),'realizations':[
         {'id':x['id'],'status':x['status'],'reason':x.get('reason'),'goals':[compact(g) for g in x['goals']]}
         for x in r['realizations']],'comparisons':r['comparisons']})

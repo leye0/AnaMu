@@ -5,10 +5,55 @@ import argparse
 from collections import Counter
 import gzip
 import json
+import os
 from pathlib import Path
 
+from .compact_report import dumps_compact, write_compact_report
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
-from .run_workspace import RunWorkspace, resolve_run_root
+from .run_workspace import (DEFAULT_EXPANSION_FACTOR, DEFAULT_LIGHT_MAX_BYTES,
+                            DEFAULT_MAX_CONCURRENT, DEFAULT_MEMORY_BUDGET_MB,
+                            DEFAULT_POLICY, DEFAULT_WAIT_TIMEOUT_SECONDS,
+                            env_float, env_int, guard_heavy_run,
+                            RunWorkspace, resolve_run_root)
+
+
+def _add_heavy_run_options(subparser):
+    """Serialisation/budget guard options for heavy full-piece runs."""
+    subparser.add_argument("--allow-parallel-heavy", action="store_true",
+                           help="Explicitly bypass heavy-run serialisation for this run (memory budget still applies)")
+    subparser.add_argument("--heavy-max-concurrent", type=int,
+                           default=env_int("ANAMU_HEAVY_MAX_CONCURRENT", DEFAULT_MAX_CONCURRENT),
+                           help="Heavy run slots allowed at once (default 1; env ANAMU_HEAVY_MAX_CONCURRENT)")
+    subparser.add_argument("--heavy-memory-budget-mb", type=int,
+                           default=env_int("ANAMU_HEAVY_MEMORY_BUDGET_MB", DEFAULT_MEMORY_BUDGET_MB),
+                           help="Estimated-memory budget in MiB for a heavy run, 0 disables (default 2048; env ANAMU_HEAVY_MEMORY_BUDGET_MB)")
+    subparser.add_argument("--heavy-light-max-bytes", type=int,
+                           default=env_int("ANAMU_HEAVY_LIGHT_MAX_BYTES", DEFAULT_LIGHT_MAX_BYTES),
+                           help="Total input size below which a run is light and never serialised (default 524288; env ANAMU_HEAVY_LIGHT_MAX_BYTES)")
+    subparser.add_argument("--heavy-expansion-factor", type=int,
+                           default=env_int("ANAMU_HEAVY_EXPANSION_FACTOR", DEFAULT_EXPANSION_FACTOR),
+                           help="Estimated memory per input byte for the budget check (default 64; env ANAMU_HEAVY_EXPANSION_FACTOR)")
+    subparser.add_argument("--heavy-policy", choices=["refuse", "wait"],
+                           default=os.environ.get("ANAMU_HEAVY_POLICY", DEFAULT_POLICY).strip() or DEFAULT_POLICY,
+                           help="Contention policy when every heavy slot is held (default refuse; env ANAMU_HEAVY_POLICY)")
+    subparser.add_argument("--heavy-wait-timeout", type=float,
+                           default=env_float("ANAMU_HEAVY_WAIT_TIMEOUT_SECONDS", DEFAULT_WAIT_TIMEOUT_SECONDS),
+                           help="Seconds to wait for a heavy slot under --heavy-policy wait (default 120; env ANAMU_HEAVY_WAIT_TIMEOUT_SECONDS)")
+    subparser.add_argument("--heavy-lock-dir", type=Path, default=None,
+                           help="Run space holding the heavy lock slots (default: ANAMU_HEAVY_LOCK_DIR, RUNNER_TEMP, then TMPDIR)")
+
+
+def _heavy_guard(args, command, inputs):
+    return guard_heavy_run(
+        command, args.midi, inputs,
+        light_max_bytes=args.heavy_light_max_bytes,
+        expansion_factor=args.heavy_expansion_factor,
+        memory_budget_mb=args.heavy_memory_budget_mb,
+        max_concurrent=args.heavy_max_concurrent,
+        policy=args.heavy_policy,
+        wait_timeout=args.heavy_wait_timeout,
+        lock_directory=args.heavy_lock_dir,
+        allow_parallel=args.allow_parallel_heavy)
 
 
 def output_directory(value, repo):
@@ -24,8 +69,17 @@ def default_out(label):
     return resolve_run_root() / "anamu-runs" / label
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+def write_json(path, value, *, pretty=False):
+    """Write a report dict with the compact codec (notes/contexts interned).
+
+    Compact separators are the default; ``pretty=True`` is an explicit,
+    size-bounded option (refused beyond ``compact_report.PRETTY_MAX_BYTES``)
+    reserved to small reports/extracts -- see
+    :mod:`anamu_analysis.compact_report`.  Readers expand transparently via
+    ``compact_report.read_report_value`` (historical v1/doctoral files are
+    read unchanged).
+    """
+    write_compact_report(path, value, pretty=pretty)
 
 
 def _md_cell(value):
@@ -62,6 +116,8 @@ def main(argv=None):
     analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
     analyse.add_argument("--out", type=Path, default=default_out("analysis"))
+    analyse.add_argument("--pretty", action="store_true",
+                         help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
     piece = commands.add_parser("analyse-piece", help="Produce doctoral trait reports (JSON traits + markdown) for one MIDI piece, with optional score/audio/context")
     piece.add_argument("midi", type=Path, help="MIDI piece to analyse")
     piece.add_argument("--score", type=Path, help="Optional MusicXML score (restricted linear MusicXML is interpreted; other formats are recorded as not interpreted)")
@@ -71,7 +127,11 @@ def main(argv=None):
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
     piece.add_argument("--format", choices=["json", "md", "both"], default="both",
                        help="Report files to write: traits JSON, markdown report, or both (default)")
+    piece.add_argument("--pretty", action="store_true",
+                       help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
     piece.add_argument("--out", type=Path, default=default_out("analyse-piece"))
+    _add_heavy_run_options(analyse)
+    _add_heavy_run_options(piece)
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
     posttonal = commands.add_parser("posttonal-study", help="Compare encoded chromatic layers and optional declared mobile clocks")
@@ -543,13 +603,19 @@ def main(argv=None):
                     raise ValueError(f"input_missing[{label}]: {supplied}")
                 if not supplied.is_file():
                     raise ValueError(f"input_not_a_file[{label}]: {supplied}")
-            v1_report = run_engine(args.midi, args.midi_profile, args.repo,
-                                   {m: getattr(args, m) for m in ["audio", "score", "context"]})
+            heavy_lock = _heavy_guard(args, "analyse-piece",
+                                      [args.midi, args.score, args.audio, args.context])
+            try:
+                v1_report = run_engine(args.midi, args.midi_profile, args.repo,
+                                       {m: getattr(args, m) for m in ["audio", "score", "context"]})
+            finally:
+                if heavy_lock is not None:
+                    heavy_lock.release()
             traits_report = report_from_v1(v1_report)
             out = output_directory(args.out, args.repo)
             outputs = []
             if args.format in ("json", "both"):
-                write_json(out / "traits.json", to_json_value(traits_report))
+                write_json(out / "traits.json", to_json_value(traits_report), pretty=args.pretty)
                 outputs.append("traits.json")
             if args.format in ("md", "both"):
                 (out / "report.md").write_text(traits_markdown(traits_report), encoding="utf-8")
@@ -578,10 +644,19 @@ def main(argv=None):
                 "out": str(out)}, ensure_ascii=False, indent=2))
         else:
             from .engine import analyse as run, markdown_report
-            report = run(args.midi, args.midi_profile, args.repo,
-                         {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent)
+            heavy_lock = _heavy_guard(args, "analyse",
+                                      [args.midi, getattr(args, "audio", None),
+                                       getattr(args, "score", None),
+                                       getattr(args, "lyrics", None),
+                                       getattr(args, "context", None)])
+            try:
+                report = run(args.midi, args.midi_profile, args.repo,
+                             {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent)
+            finally:
+                if heavy_lock is not None:
+                    heavy_lock.release()
             out = output_directory(args.out, args.repo)
-            write_json(out / "report.json", report)
+            write_json(out / "report.json", report, pretty=args.pretty)
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
     except (ValueError, OSError, EOFError, KeyError) as exc:

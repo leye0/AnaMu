@@ -9,6 +9,8 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "analysis"))
+from anamu_analysis.compact_report import read_report_value
 REQUESTS = Path(__file__).resolve().parent / "requests"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from anamu_analysis.run_workspace import enforce_quota, resolve_run_root  # noqa: E402
@@ -110,7 +112,7 @@ def main():
         if report.is_file():
             status["report_sha256"] = hashlib.sha256(report.read_bytes()).hexdigest()
             if selectors:
-                status["observations"] = fields(json.loads(report.read_text(encoding="utf-8")), selectors)
+                status["observations"] = fields(read_report_value(report), selectors)
         meta["cases"].append(status)
         write_json(out / "execution.json", meta)
         # Bound logs (12000-char tail); full per-case files stay in the run folder.

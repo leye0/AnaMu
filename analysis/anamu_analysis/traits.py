@@ -1054,18 +1054,28 @@ def from_json_value(data) -> DoctoralAnalysisReport:
     )
 
 
-def dumps(report: DoctoralAnalysisReport) -> str:
-    return json.dumps(to_json_value(report), ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
+def dumps(report: DoctoralAnalysisReport, *, pretty: bool = False) -> str:
+    """Serialize a doctoral report with the compact codec by default.
+
+    The historical ``anamu.doctoral-analysis/1`` dict is wrapped by
+    :mod:`anamu_analysis.compact_report` (own ``anamu.compact-report/1``
+    envelope, interned notes/contexts); :func:`loads` expands it back, and
+    historical ``/1`` files keep reading unchanged.  ``pretty=True`` is the
+    explicit, size-bounded option of the codec.
+    """
+    from .compact_report import dumps_compact
+    return dumps_compact(to_json_value(report), pretty=pretty)
 
 
 def loads(text: str) -> DoctoralAnalysisReport:
-    return from_json_value(json.loads(text))
+    from .compact_report import loads_report_value
+    return from_json_value(loads_report_value(text))
 
 
-def write_report(path, report: DoctoralAnalysisReport) -> Path:
+def write_report(path, report: DoctoralAnalysisReport, *, pretty: bool = False) -> Path:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(dumps(report), encoding="utf-8")
+    target.write_text(dumps(report, pretty=pretty), encoding="utf-8")
     return target
 
 

@@ -32,6 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
 from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 # Le sous-processus CLI doit aussi résoudre le checkout courant : sans cela,
 # un paquet installé pointant sur un autre worktree masquerait le code de
@@ -81,7 +82,7 @@ def main() -> int:
         report_path = out / "report.json"
         step("cli_cm211_exit", proc.returncode == 0 and report_path.is_file(),
              returncode=proc.returncode, stderr=proc.stderr[-500:] if proc.returncode else None)
-        report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+        report = read_report_value(report_path) if report_path.is_file() else {}
     intent = report.get("harmonic_intent") or {}
     by_id = {c["id"]: c for c in intent.get("constraints") or []}
     main_row = by_id.get("cm211-fin0-literal-partition") or {}

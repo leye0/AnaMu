@@ -70,6 +70,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
 from anamu_analysis.run_workspace import resolve_run_root  # noqa: E402
 
 OUT_BASE = Path(os.environ.get("H33_OUT") or (resolve_run_root() / "anamu-runs" / "h33"))
@@ -118,7 +119,7 @@ def run_cli(label: str, rel_path: str, intent_spec: Path | None = None,
     if proc.returncode != 0 or not report_path.exists():
         fail(f"cli_failed:{label}:{proc.returncode}:{proc.stderr[-400:]}")
         return {}
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report = read_report_value(report_path)
     report_path.unlink(missing_ok=True)
     (out_dir / "report.md").unlink(missing_ok=True)
     return report
