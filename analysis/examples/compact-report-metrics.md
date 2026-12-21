@@ -226,6 +226,82 @@ forcé (`--resource-ram-fraction 0.02` sur Hippolyte) — OOM du scope
 (code 137, pic 164 990 976 o = 2,00 % mesurés au plafond forcé), aucun
 fichier promu, staging purgé, machine utilisable.
 
+## Équivalence sémantique et compatibilité lecteur après compaction (21 décembre 2026)
+
+Confrontation canonique (`analysis/validation/r42_compact_equivalence.py`,
+runs sérialisés sous `resource_caps.run_bounded`, scope systemd) : pour
+chaque pièce, expansion(compact(original)) == original en JSON canonique,
+en mémoire (dict v1 de `engine.analyse`, dict doctoral de
+`traits.report_from_v1`) **et** par fichier (compact relu via
+`compact_report.loads_report_value` / `traits.loads`, forme historique
+v1/`anamu.doctoral-analysis/1` en JSON plein relue via les mêmes lecteurs) ;
+tout écart échoue explicitement. Correctif porté par cette confrontation :
+`compact_report._is_note_record` n'interne plus que les notes MIDI natives
+(`track`/`channel`/`midi_key`/`velocity`) ; les nœuds enrichis de
+`motif_reduction` réutilisant un id natif restent en ligne, sinon le même id
+portait deux contenus et l'expansion échouait sur conflit explicite.
+
+Fait de projection découvert par la confrontation (pas un écart du codec) :
+le dict moteur en mémoire contient des dicts à clés entières
+(2 à 131 selon la pièce, ex. `chromatic_residual_counts`) que toute écriture
+JSON convertit en clés chaînes — la forme que les fichiers historiques ont
+toujours portée. L'égalité fichier est donc jugée contre la projection JSON
+de l'original ; l'égalité en mémoire reste jugée sur le dict brut.
+
+| Entrée (corpus/opera/items/…/score.mid) | Obs. v1 = traits | Tables notes/contextes | v1 compact (o) | doctoral compact (o) | Temps | RAM pic % | CPU moy./pic % |
+|---|---|---|---|---|---|---|---|
+| HippolyteEtAricie-25 | 25 | 16/0 | 916 555 | 189 853 | 3,7 s | 0,74 % | 11,62 / 18,92 |
+| HippolyteEtAricie-40 | 40 | 29/0 | 1 105 803 | 398 848 | 3,9 s | 0,75 % | 11,73 / 19,24 |
+| Phaeton-49 | 97 | 55/0 | 1 435 768 | 804 416 | 5,5 s | 0,85 % | 11,81 / 22,89 |
+| Phaeton-49#gm1 (codec-only) | 355 | 55/179 | 2 706 152 | 2 438 303 | 10,5 s | 1,43 % | 12,22 / 19,49 |
+| DavidEtJonathas-39 | 3 919 | 2 797/0 | 41 065 867 | 45 189 665 | 188,4 s | 15,24 % | 12,48 / 23,59 |
+| HippolyteEtAricie-60 | 9 429 | 4 277/0 | 78 824 654 | 90 730 487 | 330,0 s | 28,05 % | 12,49 / 19,15 |
+| DavidEtJonathas-26 | 13 829 | 4 891/0 | 101 095 495 | 119 571 286 | 461,4 s | 37,51 % | 12,49 / 20,83 |
+
+Pics sur tout le corpus : RAM **37,51 %** de `MemTotal`, CPU pic d'intervalle
+**23,59 %** de la capacité (4 cœurs), CPU moyen ≤ 12,49 % (quota scope
+0,5 cœur) — enveloppe jamais dépassée sur le corpus final, aucun rapport
+partiel promu. Les tailles des deux gros opéras reproduisent exactement
+celles des mesures budgétaires ci-dessus. Empreintes agrégées (SHA-256 des
+empreintes canoniques par observation/trait, dans l'ordre) et SHA-256 du
+markdown doctoral (identique avant compaction et depuis les traits
+expansés — vérifié octet pour octet sur chaque pièce) :
+
+- HippolyteEtAricie-25 : obs `fbfc3332…0c807f0d`, traits `ba091f33…b72b42e3`, md `da01342d…71702d0a`
+- HippolyteEtAricie-40 : obs `5dc9f787…eff9705a`, traits `c15d9fa9…f82cf8ae`, md `4f58b08a…b99af16a`
+- Phaeton-49 : obs `6d1c6170…5d420657`, traits `57ede257…209ce0da`, md `93f12991…c9eccc42`
+- Phaeton-49#gm1 : obs `7bcf3d09…89f89948`, traits `5e1d96e0…c43a9942`, md `e2925f6a…5ffb9381`
+- DavidEtJonathas-39 : obs `e4e813a8…e840d91a`, traits `9e59e8b1…983026a3`, md `81c03ae5…86036376`
+- HippolyteEtAricie-60 : obs `4ed3e421…2d9cd3e2`, traits `aad85e3e…43d0b4d1`, md `cad7a53b…c7cabb6a`
+- DavidEtJonathas-26 : obs `7f3ae1b4…a6afde76`, traits `c6f8b9d1…950ccd8c`, md `8bfb89a1…ba69fb3f`
+
+(Empreintes complètes et comptages par kind/detector dans le JSON de
+métriques du run, sous `$TMPDIR/r42-equivalence-metrics-final.json`.)
+
+Lecteurs : `traits.loads`/`read_report` (doctoral compact et historique /1)
+et `compact_report.read_report_value` (v1 compact et historique) relisent
+les deux formes sans modifier la source ; ce sont les lecteurs partagés des
+consommateurs de validation (h33/h30 et les 14 lecteurs adaptés). Aucun
+fichier de rapport historique n'est conservé dans le dépôt : la compatibilité
+historique est prouvée sur les projections JSON plein des mêmes originaux,
+relues par ces lecteurs, et par l'identité des tailles des gros opéras avec
+les mesures pré-compaction publiées ci-dessus.
+
+Dépassement constaté hors corpus final : une variante gm1 de
+DavidEtJonathas-39 (2 797 notes, débloquant la recherche de familles de
+motifs) a atteint le plafond RAM du scope après 346 s (`scope_oom`, pic
+50,0 %) — arrêt propre, staging jeté, aucun partiel promu, aucune relance ;
+la variante gm1 du corpus est donc Phaeton-49 (55 notes, 179 contextes
+internés exercés, là où le profil `unknown` historique laisse la table des
+contextes vide). Le markdown n'est exercé qu'en profil gm1 pour les
+contextes ; en profil `unknown` la table contextes est vide sur les gros
+opéras (détecteurs motif bloqués), comme dans les rapports historiques.
+
+**Équivalence enregistrée** : à compter de cette section, la validation du
+répertoire (`r32-validation-repertoire-produit`) et la génération
+(chantier 41) peuvent démarrer leurs runs lourds ; ils ne sont pas lancés
+par ce chantier.
+
 ## Hygiène de stockage
 
 Sorties sous la racine imposée (`$TMPDIR/r42-compact-budget/run-…/…` pour le
