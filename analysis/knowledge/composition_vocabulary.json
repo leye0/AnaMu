@@ -6299,6 +6299,27 @@
         "r49_familles_motif_variations"
       ],
       "note": "repos ecrit : partie tacet sur la section entiere (aucun evenement emis) ; grille_notation_metrique (rhythm.notated_grid : attaques et silences releves par rapport a la grille declaree) + motif.measured_block_returns (bloc mesure sans attaque, dans les unites r49_familles_motif_variations)"
+    },
+    "backbeat": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "backbeat GM38 aux temps 2 et 4 du slot (touches nominales GM1 canal 9, percussion_context v1) ; temoin OPERC-160 (backbeat GM38 lu comme reference verticale) ; aucun swing percu promu"
+    },
+    "charleston": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "charleston GM42 a chaque croche + pedale GM44 au temps 1 (touches nominales GM1 canal 9, percussion_context v1) ; temoins OPERC-160 GM44/GM46 et OMPRD-386 gate fermeture ; aucune geste de pedale inferé au-dela des touches nommees"
+    },
+    "backbeat_charleston": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "batterie par defaut r50 : backbeat GM38 temps 2/4 + charleston GM42 croches + pedale GM44 temps 1, superposition bornee au slot (percussion_context v1, unite r50_batterie_canal9_dispersion)"
     }
   },
   "extension_r49": {
