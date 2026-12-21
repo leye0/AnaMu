@@ -467,8 +467,32 @@ def tonal_continuation(features):
 
 def chromatic_context(features):
     result = []
-    for segment in pitched_segments(features):
-        for row in ornamental_harmony_context(segment):
+    segments = pitched_segments(features)
+    # Build the candidate phrase hierarchy once over the full piece frames,
+    # reusing the exact tonal_continuation route; segments share its ticks.
+    hierarchy = None
+    if segments:
+        try:
+            all_frames = [f for seg in segments for f in seg]
+            grid = sorted({tuple(s["span_ticks"])
+                           for r in formal_observations(features, include_partial=True) for s in r["spans"]})
+            notes = [n for n in features["notes"] if n["channel"]!=9
+                     and n["release_tick"] is not None and n["release_tick"]>n["onset_tick"]]
+            if grid and notes:
+                reduction = metric_reduction(all_frames,
+                     [(n["onset_tick"],n["midi_key"],n["id"]) for n in notes], grid,
+                     CHORD_TEMPLATES, note_keys={n["id"]:n["midi_key"] for n in notes})
+                roles = []
+                if not any(w["kind"] in {"unmatched_attack", "unmatched_release", "overlapping_same_key"}
+                           for w in features["warnings"]):
+                    lines, _ = monophonic_source_lines(features)
+                    roles = list(phrase_windows(all_frames, lines, features, SCALES))
+                hierarchy = phrase_hierarchy(reduction, all_frames, roles,
+                                             [0,features["end_tick"]])
+        except Exception:
+            hierarchy = None
+    for segment in segments:
+        for row in ornamental_harmony_context(segment, hierarchy):
             last = max([row["span_ticks"][1]] + [r["span_ticks"][1] for r in row["enclosing_returns"]])
             first = min([row["span_ticks"][0]] + [r["span_ticks"][0] for r in row["enclosing_returns"]])
             elaboration_limits=["linked evidence over the same events, not independent confirmation",
@@ -476,6 +500,7 @@ def chromatic_context(features):
                         "one source-line event differs from pitch reattack; source lines are not inferred voices",
                         "local return and enclosing tonal return do not establish structural rank",
                         "exact neighbor motif is reported present or absent per family; it does not establish ornamental function",
+                        "phrase containment annotates candidate partitions and nested returns only; no unique structural rank is deduced from containment alone",
                         "ornamental function, spelling and global key not established"]
             if row.get("neighbor_evidence_collection_level"):
                 elaboration_limits.append(
