@@ -1,0 +1,1376 @@
+{
+ "requirement_id": "r_5c11a61f-aa2c-4e23-808e-74c98563b64f",
+ "summary": "Performance de génération (problématique métrique traitée par mesure) : reproduction bornée piano 12 créneaux — plan 0,162 s, génération modale 0,009 s, génération majeure libre > 240 s tuée sans résultat. Cause racine chiffrée : preuve d'infaisabilité exponentielle dans harmonize_soprano.extend sans mémoïsation (préfixe 11 pas, espace brut 75 937 500 combinaisons, appels infaisables 4,639 s / 19,390 s / > 37 s contre ~0,002 s en faisable) multipliée par la revalidation du préfixe complet à chaque candidat du faisceau (197 appels au créneau 11). Correction à la racine à sémantique inchangée : DP/états morts mémoïsés dans l'opérateur partagé, faisceau incrémental dans _choose_soprano, budgets temps opposables par étape (symbolique ≤ 2,0 s ≤ 16 créneaux / ≤ 5 s ≤ 32) verrouillés par le script de validation r44, réanalyse (3,484 s mesurées sur MIDI minuscule ; budget chantier 43 ≤ 60 s) et audio (1,694 s modal) chronométrés séparément, LLM timeouté existant exclu du budget symbolique. Les 243 tâches terminées sont conservées inchangées ; nouveau chantier 44 (5 tâches, dont validation finale avec écoute humaine obligatoire). Hors budget/non prouvé explicite : > 32 créneaux, temps réseau LLM, qualité musicale avant écoute.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_44",
+   "title": "Génération symbolique instantanée : DP de l'harmonisation, faisceau incrémental et budgets temps opposables",
+   "brief": "Correction à la racine d'un défaut algorithmique mesuré (besoin r_5c11a61f, 21 décembre 2026) : sur une création bornée piano de 12 créneaux (do majeur libre, seed 42), generate_realisation ne revient pas en 240 s alors que le plan coûte 0,162 s et la même génération en modal 0,009 s. Cause : preuve d'infaisabilité exponentielle dans harmonize_soprano.extend (backtracking sans mémoïsation ; préfixe de 11 pas = 75 937 500 combinaisons brutes, appels infaisables mesurés à 4,639 s / 19,390 s / > 37 s contre ~0,002 s en faisable) multipliée par la revalidation du préfixe complet à chaque candidat du faisceau (197 appels dès le créneau 11). Travaux : benchmark figé rejouable (r44-benchmark-reference-generation) ; états morts mémoïsés / DP dans l'opérateur partagé à candidats et ordre inchangés (r44-harmonize-dp-memoisation) ; faisceau incrémental sans revalidation (r44-generation-incrementale-sans-revalidation) ; budgets temps par étape opposables et garde-fou de validation (r44-budgets-temps-etape-gardefous) ; rejeu avant/après et écoute humaine (r44-validation-rejeu-ecoute). Budgets : symbolique ≤ 2,0 s (≤ 16 créneaux) / ≤ 5 s (≤ 32), appel harmonize ≤ 0,5 s (≤ 16 pas) ; réanalyse (chantier 43 ≤ 60 s / ≤ 25 Mio), audio et LLM (timeout 30/120 s) chronométrés séparément, jamais promus ni confondus avec le budget symbolique. Mêmes contrôles de conduite, mêmes refus explicites, jamais de proposition forcée ni de partiel promu. Hors budget déclaré : plans > 32 créneaux, temps réseau LLM, qualité musicale (écoute humaine)."
+  },
+  {
+   "key": "c_mxuzfs45_41",
+   "title": "Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42)",
+   "brief": "Construire, uniquement après l'outil 1 puis après le chantier 42 de production bornée des rapports, la génération musicale de bout en bout : prompt → Intent validé (LLM optionnel, chemin sans LLM préservé) → recherche de traits dans les analyses compactes de l'outil 1 (analyse à la demande bornée et sérialisée si morceau absent de l'index) → plan par les opérateurs communs → réalisation symbolique réanalysée en boucle sous budgets du chantier 42 → rendu sonore et mixage mesuré → révision humaine conditionnant l'acceptation. Critères inchangés : verrouillages, provenance, reproductibilité, confrontation Intent↔traits ; s'y ajoutent : aucun run lourd parallèle non borné, rapports ≤ budget par produit, temporaires purgés/quota respecté, et (r_6ed9a5b3) aucun processus lourd au-delà de RAM ≤ 50 % / CPU ≤ 50 % en pic mesuré via l'enveloppe du chantier 42, métriques publiées par étape. Mise à jour r_5f175830 (21 décembre 2026) : les analyses/réanalyses lourdes passent par la passe de scan légère du chantier 43 — ≤ 60 s et ≤ 25 Mio prouvés par la porte opéras. Mise à jour r_5c11a61f (21 décembre 2026, analyse seulement) : la production symbolique bornée (Intent structuré ou LLM validé → plan → réalisation → critique → exports) est soumise au budget temps instantané du chantier 44 — ≤ 2,0 s pour ≤ 16 créneaux, ≤ 5 s pour ≤ 32 créneaux, mesuré par rejeu de la reproduction bornée ; les étapes légitimes lourdes (réanalyse chantier 43 ≤ 60 s, rendu audio chronométré séparément, appel LLM timeouté 30/120 s) restent bornées et publiées par étape, jamais confondues avec le budget symbolique ni relancées en parallèle."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1, statut done, tâche t_b7192187-7cf4-4d06-b649-5c808b7ea32d) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-references",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1, statut done, tâche t_b540db1d-91d7-4eba-a25e-585efb8b8c0a) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "quatre-voix-reparties",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1, statut done, tâche t_93048092-9607-40a0-8bc0-848edeadbbc2) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "conduite-quatre-voix",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1, statut done, tâche t_51424966-136d-468d-8527-7bc0b8a77df0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4, statut done, tâche t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "pont-document",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4, statut done, tâche t_828404e4-1f57-4397-98e2-f06e7e2960f8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "doubles-dominantes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4, statut done, tâche t_94fda58f-c8c3-4c0f-82b0-c72322ad2868) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "cadences-modales-empruntees",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4, statut done, tâche t_ae1e98ab-b99d-4a7b-a35f-658ca950e233) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5, statut done, tâche t_d107c38e-e9bf-4627-8b05-cb8ae596b774) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-oeuvres",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5, statut done, tâche t_3b4ebeba-60e9-4868-858a-44c997083404) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "pont-contrat-tonal",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5, statut done, tâche t_57e7af9c-e0b7-418a-ab05-f5571c0e8654) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "pont-contrat-harmony",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5, statut done, tâche t_49318ea3-3596-44e0-8bbd-b4d42c78acec) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6, statut done, tâche t_8add70cd-f853-40ae-9d24-4d99c31528c7) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-repertoire",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6, statut done, tâche t_eba3bbed-782c-402a-b2f9-285d71a50d07) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "imbrication-multicentre",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6, statut done, tâche t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "jonctions-enharmoniques",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6, statut done, tâche t_a4fd2735-75a1-411a-8493-46418add7ece) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "typage-trois-types",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6, statut done, tâche t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "ingestion-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "ingestion-musicxml",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_bebcbe7e-40e8-46dc-9056-30d57325c4a6) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "concordance-midi-ecrit",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_4a5cd582-c977-4171-a2db-81e741f19d42) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "inventaire-figures-temoins",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_80462417-c05a-4cc4-b65f-f2d71858b763) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "resolutions-temoins",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "classification-temoins",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_14238613-a68a-4ae0-99e6-53a6d819a461) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "basses-arpegiation-temoins",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7, statut done, tâche t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9, statut done, tâche t_90bfd890-9b30-4423-b34c-e20775d0cc62) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "exemple-emprunts",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9, statut done, tâche t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "export-api-emprunts",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9, statut done, tâche t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "pont-document-accords",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9, statut done, tâche t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-partition",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9, statut done, tâche t_8b078cab-943e-45dc-bf44-6c5f44f2c06f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_c428b654-1836-4f75-bc68-d9bb86968999) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "registre-enregistre",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_39960b91-0149-4f20-a8d9-d8d301f4c06b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "harmony-vii7-secondaire",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_2e7af238-2cb7-4ace-9955-8dc93fe055ba) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "satb-resolutions-differees",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_670e43d2-c157-43bd-adef-5e6f93c42d76) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "satb-fonctions-passage",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_6b6eb59c-aafb-421c-99ae-1b4545992790) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "ambiguite-ger6",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_1db34652-94a6-4c44-af6a-616503c9c5d1) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-repertoire-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10, statut done, tâche t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_38eb4c66-c99a-45f2-b900-d48dbe9d301c) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "inventaire-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "temoin-direct",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_994c0c49-d182-4481-a17f-5be73d66ffb1) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "basse-observee",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_a533c3c9-4573-41f8-b193-60b7ae9e8312) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "graphies-notees",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_0f869fb2-b9af-415e-94db-81824bc2f2c6) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "arpegation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_95b1a634-2169-417b-94b9-50b66b056e5f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "cloture-h11",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11, statut done, tâche t_52f66992-e96e-44b3-9335-7035a63ff766) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12, statut done, tâche t_73bd04be-18a0-4f21-8093-d590c861b456) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "exports-api",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12, statut done, tâche t_1519bc78-55f5-4fa1-b1c8-894f00174f79) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "operation-registry",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12, statut done, tâche t_566e0a17-b01c-48ec-888a-40eeac077625) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "temoins-it-fr",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12, statut done, tâche t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-enharmonique",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12, statut done, tâche t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_4ba340ff-6240-4e3a-ad95-aeae53b5074b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "substitution",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_a690b8f4-04b9-49e2-8861-0cf28110c3d3) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "rootless",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_a1d73278-baae-4294-8a65-db50ea7be33d) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "spelling",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_ed89493f-308a-4def-9521-637f4664087c) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "concurrent",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_76333c1e-4d64-4969-831d-ea6437805af3) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "aug6-distinction",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_3e4bc3b9-0830-4e6f-a236-6c00178854a8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "progression",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "composition",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_ce5ba998-b08e-4cbe-aef6-a90cd998e901) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "parcours-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13, statut done, tâche t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_94323b05-dcda-496a-b50b-aa73dff606b6) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "suspensions-accord-attente",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_27f68d94-c0c0-4202-bd83-d2dd36629fb4) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "nct-appoggiature-broderie",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_fe231a75-fd67-4044-9629-6da3d6f01e81) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "emblemes-jazz",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_d9542a01-f5b1-4386-86bb-e4dd5c397c06) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "imitation-deux-voix",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "quintes-octaves-directes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_f20b2542-021f-417b-8252-9a5f5a5b21ba) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "arbitrage-conflit",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "operations-registre",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3, statut done, tâche t_4e54afaf-089e-4ca9-84d6-9373ef4be061) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c14-triadic-ii-preparations",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14, statut done, tâche t_100db659-9080-47d1-9f68-89ef484fc64f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c14-literal-seventh-ii",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14, statut done, tâche t_20c35647-2db4-4120-be96-24f9c587645f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c14-nested-preparations",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14, statut done, tâche t_f58bc054-7e42-46e3-9a3d-a348304127dd) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c14-deferred-destinations",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14, statut done, tâche t_feaa37a8-b66b-436a-bb8b-593789a9a81e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c14-cadence-proposals-extension",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14, statut done, tâche t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-root-motion-edges",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_f59c040b-ed14-4744-9928-54c05748a455) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-descending-fifth-chains",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-parallel-shifts",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_f2032596-d5aa-42c0-b8df-9019b4ad1dde) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-dominant-arrivals",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-symbolic-dominant-chain",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_024ddda3-6e3c-4a51-9952-f21910e4d39b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-compose-dominant-chain",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_6840d473-9add-4ae0-9c74-611aebef3e05) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c15-example-report",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15, statut done, tâche t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h16-models",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16, statut done, tâche t_325b8634-a1c1-475b-a348-27bcb7917318) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h16-shell-readings",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16, statut done, tâche t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h16-availability",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16, statut done, tâche t_37c32248-8ee8-458d-8d75-3320902e0d1e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h16-accent-resolution",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16, statut done, tâche t_88a9a107-5e76-4699-af03-023aa1bd6fc9) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h16-candidate-evaluation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16, statut done, tâche t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c17-vocab",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17, statut done, tâche t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c17-voicing",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17, statut done, tâche t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c17-melodic",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17, statut done, tâche t_9943a146-22dc-4156-9308-f2f2a28eaf1e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c17-trajectory",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17, statut done, tâche t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c17-proposal",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17, statut done, tâche t_ab5e0ebc-0949-4340-9cdc-74ac6694437d) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "fond_variable_gate",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_18, statut done, tâche t_ab47b47b-adfe-41bb-8b29-f16b47199dfd) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "roles_contrepoint_joints",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_18, statut done, tâche t_0b7b111b-a489-4b8e-bb1e-d1b92084464a) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "contexte_melodique_local",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_18, statut done, tâche t_cfab20d0-0e97-4336-a586-955591ec4e59) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-report-layout",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_f98434c1-70ce-41e3-97cd-ae406accdf2b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-report-leading",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-sequence-layout",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_4bb34798-5726-484a-8615-57f84aad9352) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-confrontation-layout",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_e65dafdf-5090-493c-923b-d44c7f4dda07) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-confrontation-conduite",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_04051d7f-40b5-4a1d-809f-50be12dd8675) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-fonction-conduite",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_fcddc376-96fa-413d-96af-085876c9d6a8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c19-tessiture-instrumentale",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19, statut done, tâche t_5aed9142-d046-49e8-9555-6dcc2ec0f09b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "transpositions",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20, statut done, tâche t_09aa0fd7-da02-47ee-b7a2-b55418173e43) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "segments-entiers",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20, statut done, tâche t_840f6de8-3777-4384-9c1e-c47352b910da) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "basses-alternatives",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20, statut done, tâche t_0ec1bdf2-b4e8-47be-94cc-8510badb094e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "revoicings",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20, statut done, tâche t_d688e238-10eb-4d97-a204-6ef58caf1426) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "hypotheses-role",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20, statut done, tâche t_2e6257fe-3fe0-47f4-9d0d-12416ee92886) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "validation-h20",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20, statut done, tâche t_efd5922e-c151-444c-8b78-663cf2d63046) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h21-stack-geometry",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21, statut done, tâche t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h21-hybrid-layer",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21, statut done, tâche t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h21-variable-background-parallelism",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21, statut done, tâche t_c6301031-1f41-4c27-946c-e0568e929036) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h21-colour-function",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21, statut done, tâche t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h21-intent-evaluation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21, statut done, tâche t_1356ddb9-2668-46ca-9f2b-77653196e71f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h21-execution-report",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21, statut done, tâche t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h22-corpus-autonomy-search",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22, statut done, tâche t_6f631858-4d19-4f2f-a63b-77bc94690946) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h22-musicxml-witness",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22, statut done, tâche t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h22-continuation-extension",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22, statut done, tâche t_0830618b-3864-4824-b3dc-7cea27aadc3b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h22-composite-intent",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22, statut done, tâche t_3e68e099-0747-493e-9ef5-647495faf494) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h22-closure-knowledge",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22, statut done, tâche t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h23-interior-pedal-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23, statut done, tâche t_7bf60a3f-f39a-44f3-a8ef-0080381f2313) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h23-function-phases-above-support",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23, statut done, tâche t_c06d3239-6de1-4825-a0cb-9b9c11224c00) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h23-cadential-vs-modal-support",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23, statut done, tâche t_b3611efd-3c8a-4873-adc3-4870e68658fc) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h23-nonadjacent-ostinato-context",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23, statut done, tâche t_b47f6c5c-2aa9-4188-b120-93f8fa00d512) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h23-persistent-support-intent",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23, statut done, tâche t_0afea335-d497-4f0b-a529-e629be29b6e8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c24-altered-contrast",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24, statut done, tâche t_a1e9b9be-a043-4e70-96b3-48f55104d0b3) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c24-prolongation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24, statut done, tâche t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c24-planing",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24, statut done, tâche t_3cc851e7-41be-450d-8e5f-8fb4d6153b91) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c24-evidence-status",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24, statut done, tâche t_29ea1794-f67d-481c-842f-bca4f66f8166) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c24-intent-evaluation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24, statut done, tâche t_7466eb42-8599-450d-85fe-0ebafdd15804) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c24-jazz-repertoire",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24, statut done, tâche t_883a41ae-d275-4600-b10b-3fbc93be97d7) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-blues-forms",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_200b6a4c-eced-44fd-b9cb-1fdff2794081) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-blues-subv-witnesses",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_9b7bfe6e-a02a-42e6-97ff-193460ca0434) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-chorus-boundaries",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_45515fe6-c2f2-40da-81d8-adef316e0e78) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-midi-route",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_69341058-678f-4f16-86ec-25628d3bb9a0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-symbol-voicing-confrontation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-blue-note-expression",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_7ce61470-2e0c-4985-a62d-f1aed78792ed) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-grid-contracts",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-irregular-tails",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_73af59d5-73af-4da4-a4bc-096645a29190) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-hierarchy-open-trees",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_9447cd00-2140-4e57-a2d8-a1e532917039) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-paired-reharmonizations",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c25-grid-cli",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25, statut done, tâche t_4f89bdff-f6e0-4f39-9969-7557fa6f7399) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "existing-work",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8, statut done, tâche t_eec71f29-c76e-45db-ad04-c1a7688feba1) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "triton-direction",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8, statut done, tâche t_c5845959-0aa7-4601-a369-2289e9da9e80) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "usages-degres-variables",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8, statut done, tâche t_a9b7127a-3487-4fa9-9280-5f37779f9c5f) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "inflexions-hors-collection",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8, statut done, tâche t_578217a3-ca86-482d-b20f-8f5cd119f4a7) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "sensible-contexte-harmonique",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8, statut done, tâche t_9306303d-e723-41b7-acae-bf6f353d55cf) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "confrontation-repertoire",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8, statut done, tâche t_ddafb54a-4197-4155-9b14-b135c8acda28) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-intent-reduction",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-intent-phrase-hierarchy",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-kern-double-split",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_2512ea23-9d5a-4868-abfa-121d9d91a1a4) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-kern-reduction-route",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_c2d015ad-4a26-4fb9-ba46-3770f79982ef) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-register-overlap-relay",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_c838878f-256d-48f8-bf7a-b5059f0d1753) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-register-exact-witness",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_d1094f51-db67-4208-9209-c7b1b7d71592) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "c26-intent-score-ticks",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26, statut done, tâche t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "shells_symbols",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_35b94450-5697-4f5a-b035-813f78c5dcdc) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "deferred_guides",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_fd113286-27d5-4384-ab9d-10447c6e59ea) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "b5_written",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_e31b83a5-fba3-4e11-8d9a-3af4699e6201) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "alter_subtract",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_1478dce2-c529-43fc-891a-2f57767f2ba5) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "adjacent_respellings",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "chromatic_families_written",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_efffbbe5-2222-4346-85b6-693578750f76) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "reader_measure_grid",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_67206ed8-e7e6-44ae-815a-423cf658ee8b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "reader_anchors_grace_cue",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_45df9778-0041-42c3-8fd5-31602127b3f0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "reader_source_validity",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27, statut done, tâche t_699570e9-d0a2-495a-900f-f14c7f1f9214) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h28-symbolic-written",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_28, statut done, tâche t_8b46334a-d624-462b-9c4c-a53c5acb5555) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h28-literal-ragtime",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_28, statut done, tâche t_fdf6cf12-9005-4cd2-b38a-553179bf9818) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h28-closure-report",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_28, statut done, tâche t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "native-parcours",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29, statut done, tâche t_c6ffc394-f537-4788-8082-525828c84676) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "memory-overview-links",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29, statut done, tâche t_32a76a3f-9916-4449-ae40-20e1852acbf8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "motif-form-links",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29, statut done, tâche t_1e88136a-e35e-47d3-9d83-9210ba450262) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "declared-region-form",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29, statut done, tâche t_7f2bbe4a-8ccc-48a2-898d-9df12207d920) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "conflict-ledger",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29, statut done, tâche t_25c379bb-10ff-4e34-b1c5-c2de723dc094) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "port-score-ticks",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_30, statut done, tâche t_783338dc-fdd7-4603-b996-711aff13b68a) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "preuve-intentions-recentes-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_30, statut done, tâche t_28da4256-42ac-4fe2-b3b4-760008201a07) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "preuve-score-ticks-positive",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_30, statut done, tâche t_24087ff3-0e5f-4a11-a5b5-902d617f01cb) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "double-mediante-temoin",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31, statut done, tâche t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "centres-tierce-temoin",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31, statut done, tâche t_bb16fbec-c32d-41e3-a5df-1717f6233828) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "resume-centres-ecrits",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31, statut done, tâche t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "suivi-h31",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31, statut done, tâche t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "frontieres",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32, statut done, tâche t_462d15b1-54ff-4159-88e3-e49c2b9f675b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "decoupage",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32, statut done, tâche t_a786265f-d86a-4e1c-bf80-904582e81892) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "plagaux",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32, statut done, tâche t_a85393a2-bcd3-403a-b955-8287875f44e3) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "bw846",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32, statut done, tâche t_a99e3fa3-b37b-4e1d-a371-db938eff3a33) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "corpus",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32, statut done, tâche t_cc9e0699-c7d5-42a0-9533-c0d89223d87b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "pleonastic-interpolation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_4c5c2089-798f-4a6d-ad14-60333327ef20) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "sequence-interpolation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_adcffae6-3063-4027-b868-e0441d95fc51) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "deviation-typology",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_e9111246-92d4-44fb-8641-0334ac845064) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "tonic-start-substitutes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_1c0be33b-db64-4306-bae3-545e934a2f94) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "plagal-substitutes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_be564074-56bb-436e-ab0a-8b6b3b868769) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "formula-interpolated-suffix",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_c4240e94-100d-4b06-a9a2-89a6667698c6) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "intent-intervention-predicate",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_8f851593-1881-4fd9-bcf9-e4b626085aa0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h33-native-proof",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33, statut done, tâche t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "catalogue-motifs-beaudet",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34, statut done, tâche t_61fc9519-b8f1-453b-8b87-6366c2380e87) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "interpolation-saut-explicite",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34, statut done, tâche t_9559811c-b882-4716-81db-2b0345c1e603) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "marches-diatoniques",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34, statut done, tâche t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "variations-internes-reproduction",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34, statut done, tâche t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "classification-tripartite-marches",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34, statut done, tâche t_bf6572df-feea-4f01-9ed7-cff9be887f8e) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "marches-voix-non-coattaquees",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34, statut done, tâche t_fb85b055-56ee-45dc-95cc-32eb6c9a050b) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "chromatique-repertoire",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35, statut done, tâche t_28df7928-f01c-4cbd-8bd8-d1237452cbaa) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "juxtaposition-formelle",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35, statut done, tâche t_4d8f0ec2-591c-4463-b87c-97028239a915) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "niveaux-installation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35, statut done, tâche t_171212a5-53ec-40fe-8158-efa7179c9182) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "graphie-jonctions",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35, statut done, tâche t_c6d95375-998d-4df1-90c7-ae7587bffe26) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "h36-verification-finale",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_36, statut done, tâche t_73e52172-4006-4123-94e1-a261a4af9121) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "autres_sonorites_ornementales",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37, statut done, tâche t_29e523d3-7a7b-45ad-b322-bce09bbe5a98) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "textures_sans_lignes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37, statut done, tâche t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "graphies_jonction_ecrite",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37, statut done, tâche t_b0778d74-6366-4bda-ac02-2371c1ddb026) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "hierarchie_structurelle",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37, statut done, tâche t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "autres-modes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38, statut done, tâche t_f866f97d-9226-4828-9afc-fe71fbee1434) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "sans-pedale",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38, statut done, tâche t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "cadence-verification",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38, statut done, tâche t_5df6d45e-6e31-46c9-bc0a-a3372cde2613) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "melodie",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38, statut done, tâche t_1442a1d6-2b4b-448d-a973-c7424019eb16) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "emprunts-non-fonctionnels",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38, statut done, tâche t_081d95da-75b5-4adf-9370-1dd2f1c3449c) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "frontiere-d09",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38, statut done, tâche t_d2533af1-f138-4810-a569-8bc1b77cebbe) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "fins-courtes-non-couvertes",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39, statut done, tâche t_e9658ea6-acd7-4670-a683-ae8e9f3fba03) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "arbres-versions-reharmonisees",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39, statut done, tâche t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "frontieres-formelles-midi",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39, statut done, tâche t_0aba418a-e1d7-4d1a-8a66-f070b9fda232) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "gabarits-turnaround-partages",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39, statut done, tâche t_4a0b54f2-6820-41ce-8c04-6c707b843e21) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40, statut done, tâche r32-traits-schema) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40, statut done, tâche r32-assemblage-traits) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40, statut done, tâche r32-cli-analyse-piece) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40, statut done, tâche r32-rapport-doctoral) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40, statut done, tâche r32-confrontation-analyses-exhaustives) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40, statut done, tâche r32-validation-repertoire-produit) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-intent-prompt-contrat) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-recherche-traits-exemples) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-plan-composition) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-realisation-symbolique) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-choix-rendu-sonore) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-rendu-instruments) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-mixage-effets) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-revision-humaine-sons) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-cli-generation-produit) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41, statut done, tâche r32-validation-generation-confrontation) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-audit-representation-et-temporaires) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-codec-compact-interning) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-budgets-metriques-dimensions) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-cycle-vie-temporaires-quota) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-concurrence-serialisation-budgets) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-equivalence-semantique-compatibilite) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-resource-caps-runner) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-resource-caps-cli-integration) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42, statut done, tâche r42-resource-caps-validation-operas) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43, statut done, tâche r43-profilage-timings-modules) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43, statut done, tâche r43-scan-une-passe-traits-legers) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43, statut done, tâche r43-expansion-paresseuse-evidence) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43, statut done, tâche r43-internement-rhythmic-context-codec) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43, statut done, tâche r43-equivalence-traits-statuts-scan) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43, statut done, tâche r43-budgets-temps-taille-modules) : conservée inchangée ; le besoin r_5c11a61f ajoute un travail complémentaire borné en temps sur la génération (chantier 44), sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "add",
+   "reason": "Le besoin impose benchmark avant correction : aucune mesure figée de la génération bornée n'existe au dépôt ; celle du bilan r_5c11a61f doit devenir un rejeu du dépôt.",
+   "chantier_id": "c_mxuzfs45_44",
+   "title": "Benchmark figé de la génération bornée : reproduction, temps par étape, compteurs et espaces explorés",
+   "objective": "Figer avant toute correction la reproduction bornée du symptôme (Intent structuré piano, 12 créneaux, majeur libre seed 42 tué > 240 s) comme référence rejouable : temps muraux par étape, nombre d'appels harmonize_soprano/voicings_for/check_voice_leading, longueurs de préfixes revalidés, tailles des espaces (voicings par pas, produit brut), plus corpus doré de préfixes faisables/infaisables avec résultats attendus de l'ancien code pour la preuve d'équivalence ultérieure.",
+   "scope": "Nouveau script analysis/validation/r44_benchmark_generation.py (patron r32_*) : chaque étape en sous-processus ou horodatée avec timeout explicite (intent structuré sans réseau, plan, génération majeur libre seed 42, génération modale équivalente, mélodie verrouillée infaisable, critique, exports, un appel harmonize isolé par préfixe doré, réanalyse_bounded sur MIDI minuscule, rendu audio via compose modal sans réanalyse). Un seul run lourd à la fois, séquentiel, sorties JSON bornées sous l'espace temporaire imposé, synthèse lue dans analysis/examples/. Aucune modification du moteur. Le préfixe fautif de référence : labels [I,vi,I,ii,I,V,I,vi,I,ii,V], mélodie [64,64,64,65,67,67,64,64,64,69,74] (ancien code : () en 19,390 s ; espace brut 75 937 500).",
+   "files": [
+    "analysis/validation/r44_benchmark_generation.py",
+    "analysis/examples/r44-benchmark-generation.md"
+   ],
+   "acceptance_criteria": [
+    "Le script rejoue la reproduction bornée (piano, 12 créneaux, seed 42) et publie temps par étape, compteurs d'appels et tailles d'espaces ; les chiffres majeurs libres reproduisent le symptôme (> budget, tuée par timeout explicite plutôt que silencieusement) et les cas modal/critique/exports restent rapides.",
+    "Le corpus doré contient des préfixes faisables et infaisables (dont le préfixe fautif 11 pas ci-dessus) avec, pour chacun, le résultat attendu de l'ancien code (nombre de candidats pour limit=1 et limit=16, ou tuple vide) et son temps isolé.",
+    "Chaque étape est bornée par un timeout explicite consigné ; un seul run lourd séquentiel ; aucune sortie hors de l'espace temporaire imposé ; RAM/CPU ≤ 50 % via les mécanismes des chantiers 42/43 pour la réanalyse.",
+    "La synthèse déposée fige les chiffres de référence (intent ~0 s, plan 0,162 s, modal symbolique 0,009 s, majeur libre > 240 s tué, appels infaisables 4,639 s / 19,390 s / > 37 s, 197 appels au créneau 11, espace brut 75 937 500, audio modal 1,694 s, réanalyse minuscule 3,484 s) et distingue coût par nature (réanalyse, audio, LLM) et défaut d'algorithmique."
+   ],
+   "validation": [
+    "timeout explicite par étape dans le script (ex. timeout 240 sur la génération majeure libre de référence, timeouts courts sur les appels isolés) ; lecture de la synthèse JSON/MD contre les mesures du bilan r_5c11a61f.",
+    "Exécution musicale réelle via les parcours existants (r32_realisation_symbolique relu) ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "add",
+   "reason": "Cause racine n°1 mesurée : l'extend récursif de harmonize_soprano prouve le vide en temps exponentiel (19,390 s pour un préfixe de 11 pas) alors que les contraintes sont locales au pas et décidables en DP O(N·V²).",
+   "chantier_id": "c_mxuzfs45_44",
+   "title": "Harmonisation en DP : états morts mémoïsés, mêmes candidats, preuve de vide polynomiale",
+   "objective": "Rendre la recherche de harmonize_soprano polynomiale (mémoïsation des états morts index+voicing précédent couvrant toutes les dépendances de chemin de check_foreign_resolutions, ou DP avant équivalente) et réutiliser les options voicings_for/foreign_voicings_for par (roman, clé, soprano) dans le run, à sémantique strictement inchangée.",
+   "scope": "analysis/anamu/harmony/harmonize.py uniquement (extend + calcul per_step) ; aucun changement aux contrôles voices.check_voice_leading / check_foreign_resolutions / classify_foreign_tones, ni aux signatures. L'état mémoïsé doit inclure tout ce dont la suite dépend : index, voicing précédent, et pour les tons étrangers le first_tone du pas précédent et la hauteur mélodique à index-2 si elle n'est pas constante du run (elle l'est : mélodie fixée par appel — à démontrer dans le code). Cache borné par appel/run, jamais entre clés différentes.",
+   "files": [
+    "analysis/anamu/harmony/harmonize.py",
+    "analysis/validation/r44_benchmark_generation.py"
+   ],
+   "acceptance_criteria": [
+    "Préfixe fautif de référence (11 pas, espace brut 75 937 500, ancien code () en 19,390 s) : retour () en ≤ 0,5 s ; tout préfixe du corpus doré ≤ 16 pas en ≤ 0,5 s/appel, ≤ 64 pas en ≤ 2 s/appel.",
+    "Équivalence exacte sur le corpus doré du benchmark : pour chaque préfixe, mêmes candidats (voicings, checks, foreign_tones, origin) et même ordre qu'avant correction, pour limit=1 et limit=16 ; tuple vide exactement sur les mêmes entrées infaisables.",
+    "Aucun contrôle retiré ou affaibli : un candidat violant check_voice_leading ou une résolution de ton étranger reste exclu ; un résultat partiel n'est jamais retourné comme complet.",
+    "Les consommateurs existants (cadence_proposals, diagnose_harmonization, application.harmonization, application_bridge) produisent les mêmes verdicts sur leurs parcours r32 relus."
+   ],
+   "validation": [
+    "Rejeu du benchmark r44 en mode comparaison au corpus doré (script de validation du dépôt, timeouts explicites) ; mesure isolée du préfixe fautif avant/après.",
+    "Relecture des parcours r32_realisation_symbolique et r32_plan_composition exécutés (mélodies verrouillées faisables et infaisables, cadences) ; aucun nouveau jeu de tests unitaires sans autorisation distincte."
+   ],
+   "depends_on": [
+    "r44-benchmark-reference-generation"
+   ]
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "add",
+   "reason": "Cause racine n°2 mesurée : _choose_soprano revalide le préfixe complet (reparse + harmonize_soprano) pour chaque candidat — 197 appels dès le créneau 11 — alors qu'une propagation incrémentale des états atteignables donne le même verdict.",
+   "chantier_id": "c_mxuzfs45_44",
+   "title": "Faisceau de soprano incrémental : fin de la revalidation de préfixe par candidat",
+   "objective": "Propager la faisabilité du faisceau pas à pas dans _choose_soprano (clés/romans parsés une fois par run, options de voicings réutilisées, états atteignables du faisceau mis à jour par créneau) au lieu d'appeler harmonize_soprano sur le préfixe complet pour chaque extension, à politique de faisceau et refus inchangés.",
+   "scope": "analysis/anamu/composition_generation.py (_choose_soprano, _soprano_candidates, et les appels finaux de generate_realisation qui peuvent réutiliser le résultat du faisceau au lieu de re-harmoniser) ; chemin verrouillé : un seul appel harmonize_soprano déjà incrémental par construction après DP, inchangé sémantiquement. Politique préservée : largeur 4, ≤ 6 candidats triés par proximité au ton précédent (bruit seedé), coût de préfixe = mouvement total de soprano, soprano imposée en section réutilisée, refus explicite si le faisceau s'épuise. Modal inchangé.",
+   "files": [
+    "analysis/anamu/composition_generation.py",
+    "analysis/validation/r44_benchmark_generation.py"
+   ],
+   "acceptance_criteria": [
+    "Reproduction bornée majeur libre seed 42 (12 créneaux) : generate_realisation ≤ 2,0 s murale sur la machine de référence ; verdict faisable identique au corpus doré (proposition complète relue par critique_realisation sans écart bloquant nouveau).",
+    "Compteurs publiés : zéro appel harmonize_soprano sur préfixe complet dans la boucle du faisceau (ou budget explicite ≤ slots×faisceau appels DP courts, mesuré et consigné) ; parsings parse_roman/_harmony_key par run bornés par le nombre de créneaux distincts.",
+    "Cas infaisables du corpus doré (incl. mélodie verrouillée infaisable et épuisement de faisceau) : mêmes refus explicites nommés, en ≤ 2,0 s, jamais de soprano forcée ni de voicing inventé.",
+    "Plans de 16 et 32 créneaux génération libre : temps publiés ≤ budgets respectifs de la tâche budgets (2,0 s / 5,0 s) ou refus explicite borné."
+   ],
+   "validation": [
+    "Rejeu avant/après de la même reproduction par le script r44 (temps par étape comparés, compteurs à l'appui) ; rejeu des seeds du corpus doré.",
+    "Parcours r32_realisation_symbolique relu (libre, verrouillée, modale, conflit) avec mêmes verdicts ; musique réelle générée relue dans le rapport de validation."
+   ],
+   "depends_on": [
+    "r44-harmonize-dp-memoisation"
+   ]
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "add",
+   "reason": "Le besoin exige un budget explicite verrouillé, pas une consigne « optimiser » : les étapes légitimes lourdes (réanalyse, audio, LLM) doivent rester bornées et séparées du budget symbolique instantané.",
+   "chantier_id": "c_mxuzfs45_44",
+   "title": "Budgets temps opposables par étape et garde-fou de validation de la génération",
+   "objective": "Publier et opposer les budgets temps par étape de compose() : production symbolique bornée et refus explicite en dépassement, métriques par étape (dont compteurs harmonize) dans run-report.json, réanalyse/audio/LLM chronométrés séparément sous leurs budgets propres ; verrouiller le tout par le mode --assert-budgets du script de validation r44.",
+   "scope": "analysis/anamu/composition_product.py (budgets déclarés par défaut : symbolique ≤ 2,0 s pour ≤ 16 créneaux, ≤ 5,0 s pour ≤ 32 créneaux, au-delà refus explicite ou budget futur dédié ; publication des durées d'étape existantes + compteurs ; aucun changement de statut promu en dépassement) et analysis/validation/r44_benchmark_generation.py (--assert-budgets : code de sortie ≠ 0 si un budget est dépassé, y compris dépassement forcé de test). Réanalyse : budget chantier 43 inchangé (≤ 60 s, ≤ 25 Mio, enveloppe 50 %) ; audio : budget fixé par la tâche à partir de la mesure de référence (1,694 s en modal 48 s cible à 22050 Hz) — plafond déterministe publié ou refus explicite, jamais de promotion d'un rendu partiel ; LLM : timeout existant 30 s/120 s publié dans l'étape intent, exclu du budget symbolique.",
+   "files": [
+    "analysis/anamu/composition_product.py",
+    "analysis/validation/r44_benchmark_generation.py",
+    "analysis/anamu/composition_generation.py"
+   ],
+   "acceptance_criteria": [
+    "Sans dépassement forcé : reproduction bornée complète (structurée sans LLM) tient les budgets symboliques ci-dessus, chaque étape publiée avec sa durée dans run-report.json ; réanalyse et audio apparaissent avec leurs durées propres, jamais agrégées au budget symbolique.",
+    "Dépassement forcé en validation (budget abaissé de test) : échec explicite nommé au niveau de l'étape fautive, aucun artefact partiel promu (pas de realisation.json/mix présenté comme succès), aucun relance parallèle, code de sortie ≠ 0 du garde-fou.",
+    "Plans > 32 créneaux : refus explicite ou timeout borné publié — jamais d'attente non bornée ; les limites publiées nomment ce qui reste hors budget (réanalyse ≤ 60 s, audio, réseau LLM).",
+    "Aucun des contrôles existants n'est contourné pour tenir le budget (pas de limite de candidats réduite silencieusement, pas de faisceau élargi/réduit sans publication, pas de skip_reanalyse forcé)."
+   ],
+   "validation": [
+    "Exécution du script r44 --assert-budgets sur la reproduction bornée (vert) puis avec dépassement forcé (rouge explicite) ; lecture des run-report.json publiés.",
+    "Rejeu r32_validation_generation_confrontation relu ; parcours réels seulement, aucun nouveau jeu de tests unitaires sans autorisation distincte."
+   ],
+   "depends_on": [
+    "r44-generation-incrementale-sans-revalidation"
+   ]
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "add",
+   "reason": "La preuve finale exigée par le besoin est le rejeu de la même reproduction avant/après à qualité égale ou meilleure, avec jugement humain sur le son produit (G13) avant acceptation.",
+   "chantier_id": "c_mxuzfs45_44",
+   "title": "Validation d'acceptation : rejeu avant/après de la reproduction et écoute de la génération régénérée",
+   "objective": "Rejouer la reproduction bornée complète avant/après correction via compose() structuré (piano, 12 créneaux, seed 42), comparer chaque étape au benchmark figé, produire MIDI et audio, et soumettre le résultat à l'écoute humaine : mêmes contrôles (cadence finale, conduite des voix relue par critique), mêmes refus sur les contre-cas, et tout reste hors budget déclaré explicitement.",
+   "scope": "Script de validation r44 en mode acceptation + dossier de run dans l'espace temporaire imposé : intent structuré → plan → symbolique → critique → exports MIDI/MusicXML → audio (stems+mix piano) ; contre-cas : mélodie verrouillée infaisable du corpus doré (refus nommé rapide) et dépassement forcé (tâche budgets). Aucun LLM réseau requis (chemin structuré) ; si un parcours prompt est rejoué, son temps réseau est publié séparément sous timeout existant. La tâche livre les fichiers et s'arrête : l'acceptation musicale est le verdict d'écoute humaine enregistré ensuite.",
+   "files": [
+    "analysis/validation/r44_benchmark_generation.py",
+    "analysis/examples/r44-generation-instantanee-validation.md",
+    "analysis/examples/r44-generation-instantanee.mid",
+    "analysis/examples/r44-generation-instantanee.wav"
+   ],
+   "acceptance_criteria": [
+    "Tableau avant/après par étape aligné sur le benchmark figé : symbolique majeur libre de > 240 s (tué) à ≤ 2,0 s ; aucun appel infaisable > 0,5 s ; plan/critique/exports inchangés en ordre de grandeur ; réanalyse et audio publiés séparément sous leurs budgets.",
+    "Les fichiers livrés (MIDI et WAV piano de la génération régénérée seed 42) sont produits par le parcours réel compose() structuré du dépôt, avec run-report.json complet et limites explicites (proposition en attente, aucun verdict revendiqué par la commande).",
+    "Contre-cas rejoués : mélodie verrouillée infaisable → refus explicite rapide ; dépassement forcé → échec propre sans partiel promu ; sections réutilisées et cadence finale relues par critique_realisation."
+   ],
+   "validation": [
+    "Rejeu complet du script r44 --assert-budgets et lecture ligne à ligne de la synthèse avant/après contre le benchmark figé ; écoute humaine du WAV livré (verdict enregistré par le relecteur, jamais par la commande)."
+   ],
+   "depends_on": [
+    "r44-budgets-temps-etape-gardefous"
+   ],
+   "human_review": {
+    "required": true,
+    "files": [
+     "analysis/examples/r44-generation-instantanee.wav",
+     "analysis/examples/r44-generation-instantanee.mid",
+     "analysis/examples/r44-generation-instantanee-validation.md"
+    ],
+    "criteria": [
+     "Écoute du WAV piano : la pièce générée (12 créneaux, cadence finale authentique du plan) est musicalement acceptable comme proposition du moteur — aucune note bloquante, conduite et cadence conformes à l'intention déclarée dans la synthèse.",
+     "Comparaison aux refus attendus : les contre-cas de la synthèse (mélodie verrouillée infaisable, dépassement forcé) sont bien des refus explicites et non des résultats forcés ou partiels.",
+     "Le tableau avant/après de la synthèse correspond aux temps publiés du run-report.json joint ; tout reste hors budget (réanalyse, audio, LLM, > 32 créneaux) est nommé sans être présenté comme livré."
+    ]
+   },
+   "delivery_only": true
+  }
+ ]
+}
