@@ -71,9 +71,23 @@ PRODUCT_VERSION = "1.0"
 
 MAX_REPORT_BYTES = 25 * 1024 * 1024  # 25 Mio, porte chantier 43
 MAX_WALL_SECONDS = 60.0
-TIME_BUDGETS_VERSION = "anamu.composition-time-budgets/1"
-SYMBOLIC_MAX_SLOTS = 32
-SYMBOLIC_BUDGET_SECONDS = {(0, 16): 2.0, (17, 32): 5.0}
+TIME_BUDGETS_VERSION = "anamu.composition-time-budgets/2"
+SYMBOLIC_MAX_SLOTS = 120
+SYMBOLIC_BUDGET_SECONDS = {(0, 16): 2.0, (17, 32): 5.0, (33, 64): 5.0, (65, 120): 16.0}
+# Provenance des paliers 33-64 / 65-120 : benchmark borné r46 figé
+# (analysis/examples/r46-benchmark-echelle.md), murs symboliques mesurés
+# 3,158 s à 64 créneaux et 10,589 s à 120 créneaux, budget = mur x 1,5
+# arrondi au 0,5 s supérieur. Aucune extrapolation au-delà de 120.
+SYMBOLIC_BENCHMARK_PROVENANCE = {
+    "source": "analysis/examples/r46-benchmark-echelle.md",
+    "machine": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39, python 3.14.6, "
+               "4 cpus, numpy 2.5.5",
+    "envelope": "un worker sequentiel a la fois, threads bornes a 1, "
+                "reanalyse bornee chantier 42/43 interne",
+    "measured": {"64_slots_wall_seconds": 3.158, "120_slots_wall_seconds": 10.589},
+    "formula": "ceil(mur_mesure x 1,5 x 2) / 2",
+    "max_proven_slots": 120,
+}
 AUDIO_BUDGET_SECONDS = 20.0
 PLAN_BUDGET_SECONDS = 10.0
 CRITIQUE_BUDGET_SECONDS = 30.0
@@ -131,9 +145,10 @@ def _symbolic_budget(slots: int, *, override: Optional[float] = None) -> Optiona
         return float(override)
     if slots > SYMBOLIC_MAX_SLOTS:
         return None
-    if slots <= 16:
-        return SYMBOLIC_BUDGET_SECONDS[(0, 16)]
-    return SYMBOLIC_BUDGET_SECONDS[(17, 32)]
+    for (lo, hi), seconds in sorted(SYMBOLIC_BUDGET_SECONDS.items()):
+        if lo <= slots <= hi:
+            return seconds
+    return None
 
 
 def _time_budgets_public(slots: Optional[int] = None) -> dict[str, Any]:
@@ -142,9 +157,12 @@ def _time_budgets_public(slots: Optional[int] = None) -> dict[str, Any]:
         "symbolic": {
             "<=16_slots_seconds": SYMBOLIC_BUDGET_SECONDS[(0, 16)],
             "17-32_slots_seconds": SYMBOLIC_BUDGET_SECONDS[(17, 32)],
+            "33-64_slots_seconds": SYMBOLIC_BUDGET_SECONDS[(33, 64)],
+            "65-120_slots_seconds": SYMBOLIC_BUDGET_SECONDS[(65, 120)],
             "max_slots": SYMBOLIC_MAX_SLOTS,
             "slots": slots,
             "published_budget_seconds": _symbolic_budget(slots) if slots is not None else None,
+            "benchmark_provenance": dict(SYMBOLIC_BENCHMARK_PROVENANCE),
         },
         "plan_seconds": PLAN_BUDGET_SECONDS,
         "critique_seconds": CRITIQUE_BUDGET_SECONDS,
@@ -518,8 +536,9 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                                            for s in plan.sections)}))
     plan_slots = sum(len(s.get("chord_labels") or []) for s in plan.sections)
     limits.append(
-        f"budgets temps r44 publiés : symbolique ≤2,0 s (≤16 créneaux) / "
-        f"≤5,0 s (17-32 créneaux) ; plan de {plan_slots} créneau(x) ; "
+        f"budgets temps publiés : symbolique ≤2,0 s (≤16 créneaux) / "
+        f"≤5,0 s (17-32 et 33-64 créneaux) / ≤16,0 s (65-120 créneaux, "
+        f"palier maximal prouvé par le benchmark r46) ; plan de {plan_slots} créneau(x) ; "
         f"réanalyse ≤60 s/25 Mio hors symbolique ; audio ≤{AUDIO_BUDGET_SECONDS:g} s "
         f"hors symbolique ; LLM timeout 30 s/120 s hors symbolique")
 
@@ -528,7 +547,7 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
     if plan_slots > SYMBOLIC_MAX_SLOTS and symbolic_budget_seconds is None:
         error = (f"symbolic_refused_over_limit: plan de {plan_slots} créneaux > "
                  f"{SYMBOLIC_MAX_SLOTS} créneaux budgétés (≤16: ≤2,0 s ; "
-                 f"17-32: ≤5,0 s) ; refus explicite, aucun artefact promu, "
+                 f"17-32: ≤5,0 s ; 33-64: ≤5,0 s ; 65-120: ≤16,0 s) ; refus explicite, aucun artefact promu, "
                  f"aucune attente non bornée ; hors budget nommés : réanalyse "
                  f"≤60 s, audio, réseau LLM")
         steps.append(_step("symbolic", BUDGET_STATUS_REFUSED, started=t0,

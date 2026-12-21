@@ -394,6 +394,82 @@ def _fill_labels(labels_by_role: dict[str, str], count: int, closing: str, caden
     return (fill + closing_pair)[:count] if count >= len(closing_pair) else closing_pair[-count:]
 
 
+_VOCABULARY_CACHE: Optional[dict[str, Any]] = None
+_VOCABULARY_PATH = None
+
+
+def _load_composition_vocabulary() -> Optional[dict[str, Any]]:
+    """Registre versionné r47 (lecture seule, mise en cache module)."""
+    global _VOCABULARY_CACHE, _VOCABULARY_PATH
+    if _VOCABULARY_CACHE is not None:
+        return _VOCABULARY_CACHE
+    try:
+        from pathlib import Path as _P
+        path = _P(__file__).resolve().parents[1] / "knowledge" / "composition_vocabulary.json"
+        _VOCABULARY_PATH = str(path)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, Mapping):
+            return None
+        _VOCABULARY_CACHE = dict(data)
+        return _VOCABULARY_CACHE
+    except Exception:
+        return None
+
+
+def _vocabulary_units_for_section(section_key: str, role: str, closing: str, *,
+                                  is_reuse: bool, is_modulation_section: bool) -> list[dict[str, Any]]:
+    """Unités prouvées r47 citées par section (concept_id + evidence_ref).
+
+    Sélection par rôle/clôture uniquement parmi ``units_prouvees`` via
+    :func:`select_vocabulary_units` (refus nommé sinon) ; jamais une
+    hypothèse promue. Le remplissage intérieur des étiquettes reste le
+    cycle ``_fill_labels`` et est libellé ``generic_unproven`` par la
+    section, jamais présenté comme trajectoire composée prouvée.
+    """
+    vocabulary = _load_composition_vocabulary()
+    if vocabulary is None:
+        return []
+    unit_ids = ["section_forme_retours_contrastes", "accord_fonction_en_contexte",
+                "schema_predominant_dominante", "phrase_hierarchie_harmonique"]
+    if closing in ("open", "final", "middle"):
+        unit_ids.append("cadence_schema_arrivee")
+    if is_modulation_section or role == "developpement":
+        unit_ids.append("region_tonale_installation_pivot")
+    if role == "developpement":
+        unit_ids.append("motif_transformation_ordonnee")
+    if is_reuse or role == "reprise":
+        unit_ids.append("motif_reprise_exacte")
+    try:
+        selected = select_vocabulary_units(unit_ids, vocabulary)
+    except PlanRejected:
+        return []
+    out: list[dict[str, Any]] = []
+    for unit in selected:
+        citations: list[dict[str, Any]] = []
+        seen: set[tuple[Any, Any]] = set()
+        for entry in unit.get("transformations_attestees") or []:
+            if isinstance(entry, Mapping) and entry.get("concept_id") and entry.get("evidence_ref"):
+                _ref = entry["evidence_ref"] if isinstance(entry["evidence_ref"], Mapping) else {}
+                key = (str(entry["concept_id"]), str(_ref.get("path")), _ref.get("line"))
+                if key not in seen:
+                    seen.add(key)
+                    citations.append({"concept_id": str(entry["concept_id"]),
+                                      "evidence_ref": dict(entry["evidence_ref"])})
+        for preuve in unit.get("preuves") or []:
+            if isinstance(preuve, Mapping) and preuve.get("concept_id"):
+                ref = {"path": preuve.get("path"), "line": preuve.get("line"),
+                       "concept_id": preuve.get("concept_id"),
+                       "detector": preuve.get("detector"),
+                       "detector_version": preuve.get("detector_version")}
+                key = (str(preuve["concept_id"]), str(preuve.get("path")), preuve.get("line"))
+                if key not in seen:
+                    seen.add(key)
+                    citations.append({"concept_id": str(preuve["concept_id"]), "evidence_ref": ref})
+        out.append({"unit_id": str(unit.get("id")), "niveau": unit.get("niveau"),
+                    "status": unit.get("status") or "prouve", "citations": citations})
+    return out
+
+
 def build_composition_plan(intent: Any, search_result: Any = None, llm_parameters: Any = None, *,
                            default_bars_per_section: int = 8) -> CompositionPlan:
     """Construit le plan typé. ``intent`` : ``Intent`` validé ouMapping (validé ici).
@@ -578,11 +654,23 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     for index, ((section_key, role, closing), bars) in enumerate(zip(form_template, section_bars)):
         chord_count = max(2, bars // bars_per_chord) if bars >= 2 else 0
         is_final = closing == "final"
+        _vocab_units = _vocabulary_units_for_section(
+            section_key, role, closing,
+            is_reuse=section_key in first_by_key and not is_final,
+            is_modulation_section=(index == modulation_section_index and bool(chain_labels)))
+        _vocab_block = {
+            "vocabulary_units": _vocab_units,
+            "vocabulary_status": "prouve_r47" if _vocab_units else "generic_unproven_vocabulary_unavailable",
+            "chord_label_fill": "generic_unproven",
+            "fill_detail": ("cycle _fill_labels libelle generic_unproven : remplissage "
+                            "interieur non presente comme trajectoire composee prouvee ; "
+                            "clotures et schemas cites relus par les evaluateurs communs"),
+        }
         if section_key in first_by_key and not is_final:
             labels, reused = list(first_by_key[section_key][0]), first_by_key[section_key][1]
             section_record: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
                                               "bars": bars, "reuse_of_section_key": section_key,
-                                              "chord_labels": labels, "realization": reused}
+                                              "chord_labels": labels, "realization": reused, **_vocab_block}
             sections.append(section_record); flat_labels.extend(labels)
             add_decision("reprise_section", f"section {section_key} : trajectoire reprise de sa première occurrence (forme {intent.form})",
                          [_intent_source("form")], "declared", section_id=f"S{index + 1}")
@@ -601,7 +689,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                 labels.insert(-len(tail) if tail else None, roles["tonic"])
         evaluation = _evaluate_section(labels, harmony_key, stack, intent)
         sections.append({"section_id": f"S{index + 1}", "key": section_key, "role": role,
-                         "bars": bars, "closing": closing, "chord_labels": labels, "evaluation": evaluation})
+                         "bars": bars, "closing": closing, "chord_labels": labels, "evaluation": evaluation,
+                         **_vocab_block})
         first_by_key[section_key] = (labels, evaluation["realization"])
         flat_labels.extend(labels)
         if labels and forbidden_labels:
@@ -631,6 +720,20 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                  f"(rythme harmonique déclaré : 1 accord / {bars_per_chord} mesure(s))",
                  [_intent_source("tonality"), _intent_source("duration"), param_source("bars_per_chord")],
                  "evaluated", evaluator=whole_evaluation.get("evaluator"))
+    for _sec in sections:
+        _units = _sec.get("vocabulary_units") or []
+        add_decision("vocabulary_units_section",
+                     f"section {_sec.get('section_id')} ({_sec.get('key')}) : "
+                     f"{len(_units)} unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; "
+                     f"remplissage interieur libelle generic_unproven",
+                     [_intent_source("form"), {"source_kind": "plan_default", "parameter": "vocabulary_r47"}],
+                     "declared", section_id=_sec.get("section_id"),
+                     unit_ids=[u.get("unit_id") for u in _units],
+                     chord_label_fill=_sec.get("chord_label_fill"))
+    limits.append("vocabulaire r47 consomme par section (analysis/knowledge/"
+                  "composition_vocabulary.json) : chaque section cite ses unites "
+                  "prouvees avec concept_id+evidence_ref ; le cycle _fill_labels "
+                  "interieur est libelle generic_unproven, jamais silencieux.")
 
     # --- motifs : abstractions des traits retenus, jamais des passages ------- #
     motifs: list[dict[str, Any]] = []
@@ -779,7 +882,10 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              "evaluator": whole_evaluation.get("evaluator"),
                              "whole_progression_evaluation": whole_evaluation,
                              "flat_chord_labels": flat_labels,
-                             "dominant_chain": chain_detail or None},
+                             "dominant_chain": chain_detail or None,
+                             "vocabulary": {"schema_version": (_load_composition_vocabulary() or {}).get("schema_version"),
+                                            "source": "analysis/knowledge/composition_vocabulary.json",
+                                            "fill_policy": "generic_unproven_libelle_par_section"}},
         motifs=tuple(motifs), rhythm=rhythm, texture=texture,
         constraints_block=constraints_block, preferences=tuple(preferences),
         decisions=tuple(decisions), conflicts=tuple(conflicts),
