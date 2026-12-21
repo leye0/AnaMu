@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 # Le sous-processus CLI doit aussi résoudre le checkout courant : sans cela,
 # un paquet installé pointant sur un autre worktree masquerait le code de
 # cette branche.
@@ -65,7 +66,7 @@ def main() -> int:
     from anamu_analysis.harmonic_intent import evaluate_harmonic_intent
 
     # --- 1. Parcours CLI réel sur CM-211 (gm1, spec réduite au nouveau kind) ---
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h26-metric-reduction-intent') as tmp:
         out = Path(tmp) / "analysis"
         proc = subprocess.run(
             [

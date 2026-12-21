@@ -7,6 +7,7 @@ from collections import Counter
 import json
 import sys
 
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_entries import analyse_score_entries
 
 SCORES = {
@@ -20,7 +21,7 @@ def emit(**row):
 
 piece, fraction = sys.argv[1:]
 name, digest, spine, length, responses = SCORES[piece]
-with TemporaryDirectory() as temp:
+with _run_tempdir('m14-thematic-concordance') as temp:
     path = Path(temp)/(name+'.krn')
     url = 'https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/'+name+'.krn'
     with urlopen(url, timeout=30) as stream:

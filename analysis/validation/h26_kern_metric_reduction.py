@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 FUGUES_REV = "5095752e0503c63663f28f4b8d21a5b6ea081a08"
@@ -96,7 +97,7 @@ def main() -> int:
 
     from anamu_analysis.kern_io import read_kern
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h26-kern-metric-reduction') as tmp:
         reports = {}
         scores = {}
         for name, (url, digest) in SOURCES.items():

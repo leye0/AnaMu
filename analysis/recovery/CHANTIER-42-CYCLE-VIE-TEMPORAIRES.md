@@ -1,0 +1,94 @@
+# Chantier 42 — Cycle de vie des temporaires : espace imposé, purge par run, quota avec éviction
+
+Livraison bornée de `r42-cycle-vie-temporaires-quota` (2026-12-20), sur l'inventaire
+`CHANTIER-42-AUDIT-REPRESENTATION-TEMPORAIRES.md` (91e8f656).
+
+## Ce qui est livré dans AnaMu
+
+- **Helper unique** `analysis/anamu_analysis/run_workspace.py` :
+  - racine résolue dans l'ordre `$ANAMU_RUN_ROOT` (choix explicite, toujours
+    accepté), `$TMPDIR`, le `data/tmp` imposé du projet
+    (`/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp`), puis
+    `analysis/.cache/runs` en dernier recours. Un candidat implicite égal ou
+    sous `/tmp`, `/var/tmp` ou le dossier personnel est écarté.
+  - chaque run écrit dans `anamu-runs/<label>-<AAAAmmjjTHHMMSS>-<pid>/`,
+    **purgé à la fin par défaut** ; conservation seulement sur opt-in explicite
+    (`--keep` du CLI, `$ANAMU_RUN_KEEP=1`, `keep=True`, ou fichier marqué preuve).
+  - **quota** `$ANAMU_RUN_QUOTA_BYTES` (octets), défaut borné **512 Mio**
+    (`DEFAULT_QUOTA_BYTES`). `enforce_quota` évicte les runs conservés les plus
+    anciens (mtime du dossier) jusqu'à ce que le total évictable tienne dans le
+    quota. Un run contenant un marqueur de preuve (`KEEP_PROOF` ou
+    `<fichier>.keep-proof`) n'est **jamais** évicté et ses octets sont exclus du
+    total évicté : des preuves explicitement marquées peuvent donc dépasser le
+    quota à elles seules.
+  - `run_tempdir(label)` : remplaçant direct de `TemporaryDirectory()` pour les
+    scripts de validation (purge par défaut, racine imposée).
+- **CLI** (`cli.py`) : les 21 défauts `--out` `MODULE_ROOT/.cache/<commande>`
+  sont réorientés sous la racine imposée (`default_out`) ; un `--out` par défaut
+  déclenche un workspace daté purgé en fin de run sauf `--keep` ; un `--out`
+  explicite fourni par l'appelant est utilisé tel quel et jamais purgé.
+  `write_json` émet du JSON compact (`separators=(",",":")`, comme le
+  `knowledge.json.gz` préexistant) au lieu de `indent=2`.
+- **`traits.dumps`** : sérialisation compacte triée (même schéma
+  `anamu.doctoral-analysis/1`, lecture inchangée).
+- **`validation/run.py`** : sortie locale sous la racine imposée
+  (`anamu-runs/anamu-musical/`) au lieu de `analysis/.cache/anamu-musical` ;
+  `RUNNER_TEMP` (GitHub Actions) reste accepté comme choix explicite de l'hôte ;
+  `execution.json` compact ; quota appliqué en début/fin de run ; queues de
+  journaux déjà bornées (12 000 caractères par cas) inchangées.
+- **`h33_cycle_interventions_execution.py`** : défaut `OUT_BASE` réorienté vers
+  la racine imposée (`$H33_OUT` explicite inchangé).
+
+## Migration des scripts de validation (périmètre 40/42)
+
+Remplacés par `_run_tempdir(<label>)` (import explicité par fichier, aucun
+changement de sémantique — le dossier reste supprimé en fin de bloc) dans les
+scripts qui relancent le CLI et lisent `report.json`, plus ceux qui téléchargent
+des sources épinglées dans le temporaire, inventoriés au §7 de l'audit :
+`c01_native`, `c11_native`, `c12_native`, `c13_native`, `c20_native`,
+`c21_native`, `c23_native`, `c24_c27_native`, `c25_native`, `c26_c28_native`,
+`m07_m09_native`, `m09_reduction_native`, `m11_free_cycles`,
+`m12_opening_models`, `m14_thematic_concordance`, `m15_fragment_axes`,
+`m17_companion_roles`, `m18_motif_harmony`, `h23_nonadjacent_ostinato`,
+`h25_symbol_midi_confrontation`, `h26_kern_metric_reduction`,
+`h26_metric_reduction_intent`, `h26_double_split_native`,
+`h26_register_witness_search` (+ `h33…` ci-dessus). Les 3 sites déjà conformes
+(`h31_*` avec `dir=`) sont inchangés.
+
+### Backlog (inventorié, non migré dans cette tâche)
+
+Sites `TemporaryDirectory()` sans `dir=` restants, à migrer par la même
+recette (`from anamu_analysis.run_workspace import run_tempdir`) lors d'un
+chantier dédié, sans réécriture massive ici : `c03_native`, `c06_feedback_native`,
+`c09_native`, `c09_vertical_native`, `c10_native`, `c11_closure_native`,
+`c14_native`, `c15_native`, `c16_native`, `c17_native`, `c18_native`,
+`c19_native`, `c22_native`, `h27_external_written`, `h28_written_overview`,
+`h29_hierarchy_tonal_regions`, `h30_dominant_phrase_intents`,
+`h30_score_ticks_intents`, `h32_bwv846_ush`, `m09_contextual_ornaments`
+(22 sites). Ces scripts héritent aujourd'hui de `$TMPDIR`/défaut système ;
+sous l'hôte courant `$TMPDIR` est déjà le chemin imposé, mais ce n'est pas
+garanti partout — d'où l'inscription au backlog plutôt qu'une affirmation
+de conformité.
+
+## Dépendance externe — diagnostic opencode de l'hôte (hors dépôt)
+
+Le diagnostic des journaux/métriques de l'hôte (opencode) est **hors dépôt** :
+les artefacts correspondants vivent sous le runtime de l'hôte, pas dans AnaMu.
+Cette tâche ne les borne donc **pas** et ne prétend pas les corriger. Ce qui
+est livré ici est uniquement la rotation/plafond des journaux et rapports
+produits par le repo (CLI, `validation/run.py`, scripts migrés, quota ci-dessus).
+
+Exigence côté hôte, à traiter par l'opérateur de l'environnement (dépendance
+externe, non livrable dans AnaMu) : plafonner et faire tourner les journaux et
+métriques opencode de l'hôte (taille maximale par fichier, nombre de fichiers
+conservés, purge des runs anciens), avec le même principe que ci-dessus —
+éviction des plus anciens, jamais des preuves explicitement désignées.
+
+## Mesures
+
+Voir le bilan de la tâche : série de runs `analyse` répétés sur la plus petite
+pièce du dépôt (`docs/courses/berklee/CM-103/exemple.mid`, 8 notes), mesure
+`du -sb`/équivalent du total `anamu-runs/` avant/après purge par défaut et
+après éviction forcée (petit quota), preuve marquée protégée, et relecture des
+défauts de sortie (aucun `.cache` créé dans le dépôt par les parcours migrés).
+Aucune analyse lourde, aucune suite de tests (consignes du dépôt).
