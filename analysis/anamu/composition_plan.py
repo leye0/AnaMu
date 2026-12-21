@@ -1562,7 +1562,7 @@ def evaluate_plan_harmonization(plan: CompositionPlan, document: Any,
             "limits": list(outcome.limits)}
 
 
-VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/1"
+VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/2"
 
 
 def select_vocabulary_units(unit_ids: Sequence[str], vocabulary: Mapping[str, Any]) -> list[dict[str, Any]]:

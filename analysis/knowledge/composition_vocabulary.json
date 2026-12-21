@@ -1,6 +1,6 @@
 {
-  "schema_version": "anamu.composition-vocabulary/1",
-  "task_id": "r47-hierarchie-hv-vocabulaire",
+  "schema_version": "anamu.composition-vocabulary/2",
+  "task_id": "r47-hierarchie-hv-vocabulaire + r48-promotion-164-decisions (promotion double preuve)",
   "source": "analysis/knowledge/composition_inventory.json (seul inventaire r47 ; aucune nouvelle analyse ad hoc)",
   "levels": [
     {
@@ -359,7 +359,8 @@
         "harmony.cadential_arrival_shape",
         "form.cadential_trajectory",
         "harmony.terminal_dominant_direction",
-        "harmony.cadential_anchor_alignment"
+        "harmony.cadential_anchor_alignment",
+        "harmony.modal_bass_center"
       ],
       "preuves": [
         {
@@ -403,6 +404,13 @@
           "detector_version": 1,
           "path": "analysis/examples/altered-dominant-execution.md",
           "line": 3
+        },
+        {
+          "concept_id": "harmony.modal_bass_center",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/h38-cadence-confrontation-execution.md",
+          "line": 14
         }
       ],
       "operateurs_existants": [
@@ -411,7 +419,8 @@
         "cadential_context",
         "cadential_context",
         "cadential_context",
-        "jazz_voicing_context"
+        "jazz_voicing_context",
+        "tonal_context"
       ]
     },
     {
@@ -1828,6 +1837,55 @@
           "line": 3
         }
       ]
+    },
+    {
+      "id": "centre_modal_appui_grave",
+      "niveau": "phrase_unite_fonctionnelle_cadence",
+      "nom": "centre modal sous appui grave récurrent, confronté à l’arrivée cadentielle",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.modal_bass_center"
+      ],
+      "conditions_emploi": [
+        "appui grave récurrent observé sur le span (modal_bass_context) ; rotations diatoniques conditionnées au grave, aucun centre élu sans appui cadentiel conjoint"
+      ],
+      "combinatoire_horizontale": [
+        "rotations modales du span d'appui grave confrontées, sur le même span, aux formes d'arrivée cadentielle et arêtes dominantes (h38)"
+      ],
+      "combinatoire_verticale": [
+        "centre modal conditionné au grave lu contre l'arrivée cadentielle du même span temporel (confrontation)"
+      ],
+      "transformations_attestees": [
+        {
+          "concept_id": "harmony.modal_bass_center",
+          "evidence_ref": {
+            "concept_id": "harmony.modal_bass_center",
+            "path": "analysis/examples/h38-cadence-confrontation-execution.md",
+            "line": 14
+          },
+          "nom": "confrontation modal_bass_cadential_confrontation"
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "harmony.modal_bass_center",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/h38-cadence-confrontation-execution.md",
+          "line": 14
+        }
+      ],
+      "promotion_r48": {
+        "decision": "promu_double_preuve",
+        "registre": "analysis/knowledge/composition_promotion_decisions.json",
+        "temoin": {
+          "path": "analysis/examples/h38-cadence-confrontation-execution.md",
+          "line": 14,
+          "concept_id": "harmony.modal_bass_center"
+        },
+        "unite_prouvee_nommee": "cadence_schema_arrivee"
+      }
     }
   ],
   "unites_hypotheses": [
@@ -2060,6 +2118,20 @@
       "to_unite": "hyp_voicing_spectral",
       "status": "hypothese_a_verifier",
       "note": "orchestration.conditional_spectral_voicing est declare_seul et hors langage symbolique prouvé."
+    },
+    {
+      "id": "rel_confrontation_centre_modal_cadence",
+      "kind": "confrontation",
+      "type_hv": "imbrication",
+      "from_unite": "centre_modal_appui_grave",
+      "to_unite": "cadence_schema_arrivee",
+      "status": "prouve",
+      "concept_id": "harmony.modal_bass_center",
+      "evidence_ref": {
+        "concept_id": "harmony.modal_bass_center",
+        "path": "analysis/examples/h38-cadence-confrontation-execution.md",
+        "line": 14
+      }
     }
   ],
   "points_de_contact": [
@@ -2874,10 +2946,6 @@
       "statut_inventaire": "prouve"
     },
     {
-      "concept_id": "harmony.modal_bass_center",
-      "statut_inventaire": "prouve"
-    },
-    {
       "concept_id": "voices.written_proportional_prefixes",
       "statut_inventaire": "prouve"
     },
@@ -2951,13 +3019,13 @@
     }
   ],
   "counts": {
-    "unites_prouvees": 20,
+    "unites_prouvees": 21,
     "unites_hypotheses": 3,
-    "relations": 15,
-    "relations_prouvees": 12,
+    "relations": 16,
+    "relations_prouvees": 13,
     "relations_hypothese": 3,
-    "concepts_prouves_utilises_dans_au_moins_une_unite": 56,
-    "concepts_hors_unites_prouvees": 164
+    "concepts_prouves_utilises_dans_au_moins_une_unite": 57,
+    "concepts_hors_unites_prouvees": 163
   },
   "figuration_patterns": {
     "none": {
