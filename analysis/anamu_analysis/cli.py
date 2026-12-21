@@ -22,6 +22,86 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def _md_cell(value):
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+def traits_markdown(traits_report, v1_report):
+    summary = traits_report.summary
+    assemblage = {}
+    if isinstance(getattr(traits_report, "provenance", None), dict):
+        block = traits_report.provenance.get("assemblage")
+        if isinstance(block, dict):
+            assemblage = block
+    modalities = traits_report.input_modalities if isinstance(traits_report.input_modalities, dict) else {}
+    not_interpreted = [name for name, info in modalities.items()
+                       if isinstance(info, dict) and info.get("state") == "provided_not_interpreted"]
+    complete = summary.get("complete_piece_analysis")
+    complete_label = {True: "établie par le rapport source", False: "non établie",
+                      None: "non fournie par le rapport source"}.get(complete, "inconnue")
+    lines = ["# AnaMu — traits d'analyse d'une pièce", "",
+             f"Entrée MIDI : `{v1_report['features']['input_path']}`. "
+             f"Profil déclaré : `{v1_report['features']['profile_declared']}`.",
+             f"Empreinte MIDI : `{v1_report['features']['sha256']}`.",
+             f"{v1_report['summary']['note_attacks']} attaques lues; "
+             f"{summary.get('observations', 0)} observations source, "
+             f"{summary.get('traits', 0)} traits dérivés sans ajout de fait musical.", "",
+             f"`complete_piece_analysis` : **{complete_label}** "
+             f"(valeur du rapport source : `{complete}`). Ce rapport ne revendique "
+             "l'analyse complète de la pièce que dans la mesure des traits "
+             "effectivement produits ci-dessous.", "",
+             "## Modalités d'entrée", "",
+             "| Modalité | État | Interprétation |", "|---|---|---|"]
+    for name in ("midi", "audio", "score", "lyrics", "context"):
+        info = modalities.get(name) if isinstance(modalities, dict) else None
+        if isinstance(info, dict):
+            lines.append(f"| {_md_cell(name)} | {_md_cell(info.get('state'))} | "
+                         f"{_md_cell(info.get('adapter_status') or '—')} |")
+        else:
+            lines.append(f"| {_md_cell(name)} | not_provided | — |")
+    if not_interpreted:
+        lines += ["", "Modalités fournies mais non interprétées par cette commande (limite explicite, "
+                  "aucune analyse fabriquée à partir d'elles) : "
+                  + ", ".join(f"`{n}`" for n in not_interpreted) + "."]
+    lines += ["", "## Traits produits", "",
+              "| Axe | Nombre |", "|---|---:|",
+              f"| Traits | {summary.get('traits', 0)} |",
+              f"| Observations source indexées | {summary.get('observations', 0)} |", "",
+              "### Par type de trait", "", "| Type | Traits |", "|---|---:|"]
+    lines += [f"| {_md_cell(k)} | {v} |" for k, v in sorted(summary.get("traits_by_kind", {}).items())] or \
+             ["| Aucun trait produit | 0 |"]
+    lines += ["", "### Par portée", "", "| Portée | Traits |", "|---|---:|"]
+    lines += [f"| {_md_cell(k)} | {v} |" for k, v in sorted(summary.get("traits_by_scope_kind", {}).items())] or \
+             ["| Aucune portée attestée | 0 |"]
+    scales = assemblage.get("scales_attested") if isinstance(assemblage.get("scales_attested"), list) else []
+    if scales:
+        lines += ["", "## Échelles attestées par un mécanisme émis", "",
+                  "| Échelle | État | Mécanismes cités |", "|---|---|---:|"]
+        for row in scales:
+            if isinstance(row, dict):
+                mech = row.get("mechanisms") if isinstance(row.get("mechanisms"), list) else []
+                lines.append(f"| {_md_cell(row.get('scale'))} | {_md_cell(row.get('state'))} | {len(mech)} |")
+    operators = assemblage.get("operators_invoked") if isinstance(assemblage.get("operators_invoked"), list) else []
+    if operators:
+        lines += ["", "## Opérateurs invoqués", "",
+                  "| Détecteur | Version | Statut d'exécution | Observations |", "|---|---|---|---:|"]
+        for row in operators:
+            if isinstance(row, dict):
+                version = row.get("detector_version")
+                lines.append(f"| {_md_cell(row.get('detector'))} | {_md_cell(version if version is not None else '—')} | "
+                             f"{_md_cell(row.get('execution_status'))} | {_md_cell(row.get('observation_count'))} |")
+    lines += ["", "## Limites", ""]
+    limits = [str(v) for v in (traits_report.limits or ())]
+    lines += [f"- {_md_cell(limit)}" for limit in limits] or ["- Aucune limite consignée dans le rapport source."]
+    if not_interpreted:
+        lines.append("- Modalités non interprétées : " + ", ".join(not_interpreted)
+                     + " (fournies mais non lues musicalement par cette commande).")
+    lines += ["", "Le détail mécanique de chaque trait (preuves, alternatives non sélectionnées, "
+              "empreintes et portées) est consigné dans le rapport JSON de traits produit par "
+              "cette commande (`--format json|both`).", ""]
+    return "\n".join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="AnaMu — volet indépendant de connaissances et d'analyse")
     parser.add_argument("--repo", type=Path, default=REPO_ROOT)
@@ -39,6 +119,16 @@ def main(argv=None):
     analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
+    piece = commands.add_parser("analyse-piece", help="Produce doctoral trait reports (JSON traits + markdown) for one MIDI piece, with optional score/audio/context")
+    piece.add_argument("midi", type=Path, help="MIDI piece to analyse")
+    piece.add_argument("--score", type=Path, help="Optional MusicXML score (restricted linear MusicXML is interpreted; other formats are recorded as not interpreted)")
+    piece.add_argument("--audio", type=Path, help="Optional decoded PCM audio (signal observations; format errors stop with an explicit error)")
+    piece.add_argument("--context", type=Path, help="Optional context file (recorded as provided but not interpreted)")
+    piece.add_argument("--midi-profile", "--profile", dest="midi_profile", choices=["unknown", "gm1"], default="unknown",
+                       help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
+    piece.add_argument("--format", choices=["json", "md", "both"], default="both",
+                       help="Report files to write: traits JSON, markdown report, or both (default)")
+    piece.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analyse-piece")
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
     posttonal = commands.add_parser("posttonal-study", help="Compare encoded chromatic layers and optional declared mobile clocks")
@@ -485,6 +575,52 @@ def main(argv=None):
                               "rejected": rejected, "declaration_count": declaration_count,
                               "unsupported_symbol_count": unsupported_count,
                               "kind_counts": dict(aggregate)}, ensure_ascii=False, indent=2))
+        elif args.command == "analyse-piece":
+            from .engine import analyse as run_engine
+            from .traits import report_from_v1, to_json_value
+            if args.midi_profile not in {"unknown", "gm1"}:
+                raise ValueError(f"profile_incompatible: {args.midi_profile!r} (supported: unknown, gm1)")
+            for label, supplied in (("midi", args.midi), ("score", args.score),
+                                    ("audio", args.audio), ("context", args.context)):
+                if supplied is None:
+                    continue
+                if not supplied.exists():
+                    raise ValueError(f"input_missing[{label}]: {supplied}")
+                if not supplied.is_file():
+                    raise ValueError(f"input_not_a_file[{label}]: {supplied}")
+            v1_report = run_engine(args.midi, args.midi_profile, args.repo,
+                                   {m: getattr(args, m) for m in ["audio", "score", "context"]})
+            traits_report = report_from_v1(v1_report)
+            out = output_directory(args.out, args.repo)
+            outputs = []
+            if args.format in ("json", "both"):
+                write_json(out / "traits.json", to_json_value(traits_report))
+                outputs.append("traits.json")
+            if args.format in ("md", "both"):
+                (out / "report.md").write_text(traits_markdown(traits_report, v1_report), encoding="utf-8")
+                outputs.append("report.md")
+            traits_summary = traits_report.summary
+            assemblage = traits_report.provenance.get("assemblage") if isinstance(traits_report.provenance, dict) else None
+            scales = assemblage.get("scales_attested") if isinstance(assemblage, dict) else []
+            modalities = traits_report.input_modalities if isinstance(traits_report.input_modalities, dict) else {}
+            print(json.dumps({
+                "command": "analyse-piece",
+                "input": args.midi.name,
+                "midi_profile": args.midi_profile,
+                "format": args.format,
+                "traits": traits_summary["traits"],
+                "observations": traits_summary["observations"],
+                "traits_by_kind": traits_summary["traits_by_kind"],
+                "traits_by_scope_kind": traits_summary["traits_by_scope_kind"],
+                "scales_attested": {r["scale"]: r["state"] for r in scales if isinstance(r, dict) and "scale" in r},
+                "input_modalities": {name: {"state": info.get("state"),
+                                            "adapter_status": info.get("adapter_status")}
+                                     for name, info in modalities.items() if isinstance(info, dict)},
+                "not_interpreted_modalities": [name for name, info in modalities.items()
+                                               if isinstance(info, dict) and info.get("state") == "provided_not_interpreted"],
+                "complete_piece_analysis": traits_summary["complete_piece_analysis"],
+                "outputs": outputs,
+                "out": str(out)}, ensure_ascii=False, indent=2))
         else:
             from .engine import analyse as run, markdown_report
             report = run(args.midi, args.midi_profile, args.repo,
