@@ -461,6 +461,15 @@ def main() -> int:
     synthesis["paquet_livre"] = {"run_dir": fiche_livree["run_dir"],
                                  "pieces": livred_pieces,
                                  "ecoute_humaine": "en_attente (WAV presents, aucun verdict)"}
+    OUTDIR.mkdir(parents=True, exist_ok=True)
+    if (livré_dir / "ecoute.html").is_file():
+        shutil.copyfile(livré_dir / "ecoute.html", OUTDIR / "ecoute.html")
+    page = (OUTDIR / "ecoute.html").read_text() if (OUTDIR / "ecoute.html").is_file() else ""
+    checks["page_ecoute_autonome_livree"] = bool(
+        page and "http://" not in page and "https://" not in page
+        and page.count("<audio controls") == len(fiche_livree["pieces"])
+        and "import_humaine_signature" in page
+        and 'data-verdict="accepte"' in page)
     synthesis["checks"] = checks
     synthesis["wall_seconds"] = round(time.monotonic() - started, 2)
     synthesis["limites"] = [

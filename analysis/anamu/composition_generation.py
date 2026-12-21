@@ -933,6 +933,7 @@ REVIEW_VERSION = "1.0"
 FICHE_FILENAME = "fiche-revision.json"
 FICHE_MD_FILENAME = "fiche-revision.md"
 SIGNATURE_FILENAME = "SIGNATURE.md"
+ECOUTE_FILENAME = "ecoute.html"
 PAQUET_LISTING = "paquet-ecoute.json"
 MAX_REPLIES_PER_RUN = 1  # au plus une révision bornée proposée par verdict négatif
 
@@ -1145,12 +1146,13 @@ signé par un humain distinct du préparateur, avec la date d'écoute.
 {audit}
 
 ## Signer cette fiche (protocole humain, hors JSON)
-Écoutez chaque pièce listée ci-dessus, puis remplissez `SIGNATURE.md` dans ce
-dossier (identité, date d'écoute, un verdict par pièce, commentaires) et
-remettez-le à l'opérateur qui lance `import_humaine_signature(run_dir,
-reponse_path)` — ou appelez directement `record_human_verdict`. L'agent ne
-remplit jamais ce fichier à votre place ; une signature importée sans
-identité distincte du préparateur est refusée, comme un verdict direct.
+Ouvrez `ecoute.html` dans ce dossier (page autonome, aucun réseau) : écoutez
+chaque pièce, choisissez un verdict, exportez le fichier `SIGNATURE.md`
+rempli — ou remplissez `SIGNATURE.md` à la main. Remettez le fichier à
+l'opérateur qui lance `import_humaine_signature(run_dir, reponse_path)` — ou
+appelez directement `record_human_verdict`. L'agent ne remplit jamais ces
+fichiers à votre place ; une signature importée sans identité distincte du
+préparateur est refusée, comme un verdict direct.
 
 ## Limites
 """ + "\n".join(f"- {lim}" for lim in fiche.get("limites") or ())
@@ -1166,6 +1168,7 @@ identité distincte du préparateur est refusée, comme un verdict direct.
             and parsed_sig["fields"].get("fiche_sha256_attendu") != fiche.get("fiche_sha256")
     if stale:
         _write_signature_template(run_dir, fiche)
+    _write_ecoute_page(run_dir, fiche)
 
 
 def _write_signature_template(run_dir: Path, fiche: Mapping[str, Any]) -> None:
@@ -1189,6 +1192,77 @@ commentaire_par_instrument:
 {lines_pieces}
 """
     (run_dir / SIGNATURE_FILENAME).write_text(text, encoding="utf-8")
+
+
+def _write_ecoute_page(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Page d'écoute autonome du run : aucun réseau, aucun script externe.
+
+    Chaque pièce est un ``<audio controls src="fichier.wav">`` local ; les
+    boutons enregistrent le verdict choisi dans la page (aucun envoi) et
+    ``Exporter SIGNATURE.md`` télécharge un fichier au format exact de
+    :func:`import_humaine_signature` (mêmes champs, même sha de fiche).
+    La page ne contient aucun verdict pré-rempli : signification = 1 clic
+    humain après écoute réelle dans le navigateur.
+    """
+    import html as _html
+
+    rows = []
+    for p in fiche.get("pieces") or ():
+        name = _html.escape(str(p["fichier"]))
+        rows.append(
+            f'<section><h2>{name}</h2>'
+            f'<audio controls preload="metadata" src="{name}"></audio>'
+            f'<div class="v" data-file="{name}">'
+            + "".join(
+                f'<button type="button" data-verdict="{v}">{v}</button>'
+                for v in VERDICTS)
+            + "</div></section>")
+    pieces_html = "\n".join(rows)
+    page = f"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Révision humaine — écoute du run</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}}
+audio{{width:100%}}.v button{{margin:.2rem}}.v button.sel{{outline:3px solid #000}}
+section{{border-top:1px solid #ccc;padding:1rem 0}}label{{display:block;margin:.5rem 0}}
+textarea{{width:100%}}</style></head><body>
+<h1>Révision humaine des sons produits</h1>
+<p>Écoutez chaque pièce, cliquez un verdict, remplissez identité et date
+d'écoute, puis exportez <code>SIGNATURE.md</code> et remettez-le à
+l'opérateur (<code>import_humaine_signature</code>). Aucune donnée n'est
+envoyée ; rien n'est pré-rempli par l'agent.</p>
+<p>Statut fiche : <strong>{_html.escape(str(fiche.get('statut') or ''))}</strong>
+— fiche_sha256_attendu : <code id="sha">{_html.escape(str(fiche.get('fiche_sha256') or ''))}</code></p>
+<label>Identité humaine <input id="identite" autocomplete="off"></label>
+<label>Date d'écoute (ISO) <input id="ecoute" placeholder="2026-12-21T08:00:00Z"></label>
+<label>Commentaire libre <textarea id="libre"></textarea></label>
+<label>Commentaire par instrument (ex. flute_1: trop fort) <textarea id="instr"></textarea></label>
+{pieces_html}
+<p><button type="button" id="exporter">Exporter SIGNATURE.md</button></p>
+<pre id="apercu"></pre>
+<script>
+const choix={{}};
+document.querySelectorAll('.v button').forEach(b=>b.addEventListener('click',()=>{{
+ const box=b.parentElement; box.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
+ b.classList.add('sel'); choix[box.dataset.file]=b.dataset.verdict; }}));
+function texte(){{
+ const L=[]; L.push('# Réponse de révision humaine');
+ L.push('fiche_sha256_attendu: '+document.getElementById('sha').textContent.trim());
+ L.push('identite_humaine: '+document.getElementById('identite').value.trim());
+ L.push('ecoute_le: '+document.getElementById('ecoute').value.trim());
+ L.push('commentaire_libre: '+document.getElementById('libre').value.trim());
+ L.push('commentaire_par_instrument: '+document.getElementById('instr').value.trim());
+ L.push('## Verdicts par pièce');
+ document.querySelectorAll('.v').forEach(box=>{{
+  L.push('- fichier: '+box.dataset.file+' | verdict: '+(choix[box.dataset.file]||'')); }});
+ return L.join('\\n')+'\\n'; }}
+document.getElementById('exporter').addEventListener('click',()=>{{
+ const t=texte(); document.getElementById('apercu').textContent=t;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([t],{{type:'text/markdown'}}));
+ a.download='SIGNATURE.md'; a.click(); URL.revokeObjectURL(a.href); }});
+</script></body></html>
+"""
+    (run_dir / ECOUTE_FILENAME).write_text(page, encoding="utf-8")
 
 
 _SIG_FIELDS = ("fiche_sha256_attendu", "identite_humaine", "ecoute_le",
