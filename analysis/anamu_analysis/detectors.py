@@ -1813,13 +1813,19 @@ def jazz_voicing_context(features, ornament_episodes=()):
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
     idiom_limits = midi_idiom_limits() + [
         'same kernel as the written route; MIDI rows are observed candidates, never declared symbols',
-        'written route (score_notation_context/declared_jazz_idioms) is unchanged']
+        'written route (score_notation_context/declared_jazz_idioms) is unchanged',
+        'formal_observations spans bound the searched explicit-signature grid only; '
+        'they are never promoted to declared formal boundaries, and no chorus is elected']
     if paths['status'] == 'observed':
-        idiom_context = midi_idiom_context(features, paths['anchors'])
+        idiom_context = midi_idiom_context(
+            features, paths['anchors'],
+            formal_observations_rows=list(formal_observations(features)))
     else:
         idiom_context = {'status': paths['status'], 'source': 'observed_midi_coattack',
                          'results': [], 'rootless_alternatives': [],
-                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0)}
+                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0),
+                         'declared_formal_boundaries_considered': 0,
+                         'formal_observations_considered': None}
     result.append(finding('jazz_voicing_context','observed_midi_idiom_scope',[],
         {k:v for k,v in idiom_context.items() if k not in ('results','rootless_alternatives')},
         [0,features['end_tick']],limits=idiom_limits))
