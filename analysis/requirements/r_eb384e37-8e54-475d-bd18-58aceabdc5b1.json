@@ -1,0 +1,1552 @@
+{
+ "requirement_id": "r_eb384e37-8e54-475d-bd18-58aceabdc5b1",
+ "summary": "Brancher le vocabulaire r47 par defaut dans le planificateur (aujourd'hui opt-in : le chemin produit rend un plan 100 % generique not_loaded, et l'alternance interieure mecanique est labellée prouvée a tort), instancier les combinatoires horizontal×vertical par niveau avec zones generiques nommees, donner une decision nommee aux 164 concepts hors unites (promotions sur double preuve seule), et prouver le tout bout en bout sur la sonate au palier prouvé r46 via le defaut produit. Nouveau chantier 48 (7 taches) ; 262 taches acceptees et 2 bloquees conservees inchangees, aucune retiree ; G21 ajoute. Rien de nouveau livre par cette analyse.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_48",
+   "title": "Vocabulaire branché par défaut dans le planificateur : consommation réelle, instanciation horizontal×vertical par niveau, promotion des 164 concepts par preuve et rejeu bout en bout",
+   "brief": "Le chantier 47 a livré le vocabulaire (9 niveaux, 20 unités prouvées, 15 relations dont 12 prouvées, 6 points de contact, 164 concepts hors unités) mais sa consommation est opt-in : le chemin produit par défaut rend un plan entièrement générique (not_loaded, cycle _fill_labels) et, même explicite, seules 2 unités pilotent les étiquettes pendant qu'une alternance mécanique est labellée prouvée. Ce chantier rend le registre versionné le défaut de build_composition_plan (repli générique seulement explicite nommé et journalisé), une provenance honnête par emplacement (prouvé seulement si une combinatoire prouvée gouverne le choix), l'instanciation publiée par niveau des combinatoires horizontal×vertical avec points de contact marqués et zones génériques nommées, une décision nommée pour chacun des 164 concepts restants (promotion uniquement sur double preuve citant une analyse existante du dépôt ; hors périmètre MIDI, conservation au catalogue, sans preuve ou redondance explicites sinon), puis la preuve bout en bout : sonate violon-piano au palier prouvé du chantier 46 et variation trio ou vocale générées via le défaut produit, relues section par section avec comparaison avant/après chiffrée (benchmark figé préalable), temps par étape publiés et budgets tenus, garde-fou de consommation verrouillant défaut branché/zones nommées/promotions prouvées, et écoute humaine delivery_only avant toute acceptation. Dépend des chantiers 41, 44, 46, 47. Aucune nouvelle analyse ad hoc ; Intent v1.0, budgets r42-r46 et contrôles conservés."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r45-contrat-schema-prompt-intent",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r45-reessais-bornes-adaptateur",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r45-test-contrat-intent",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r45-campagne-llm-bout-en-bout",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r45-validation-acceptation-ecoute",
+   "action": "keep",
+   "reason": "Bloquee, conservee inchangee comme trace historique : son verdict eventuel sur les WAV numpy de 12 creneaux ne vaudra acceptation ni du chantier 46 ni du langage branche (chantier 48) ; l'ecoute r48 est complementaire."
+  },
+  {
+   "key": "r46-benchmark-echelle-longueur",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-export-midi-programmes-pistes",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-rendu-midi-reel-stems",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-longueur-plan-sonate-budgets",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-realisation-roles-figuration",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-garde-fou-conversion-midi",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-campagne-sonate-trio-vocal",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r46-validation-ecoute-sonate",
+   "action": "keep",
+   "reason": "Bloquee, conservee inchangee : l'ecoute humaine r46 reste requise pour G19 ; la nouvelle ecoute r48 (via vocabulaire) la complete sans la remplacer ni la presumer."
+  },
+  {
+   "key": "r47-inventaire-modules-preuves",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r47-hierarchie-hv-vocabulaire",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r47-planificateur-vocabulaire-rejeu",
+   "action": "keep",
+   "reason": "Tache acceptee (done) : conservee inchangee, jamais alteree. Le besoin r_eb384e37 ajoute le chantier 48 en complement ; les fichiers partages evolueront uniquement via les nouvelles taches r48."
+  },
+  {
+   "key": "r48-benchmark-avant-consommation",
+   "action": "add",
+   "reason": "Aucune reference avant ne fige la consommation reelle du vocabulaire par le chemin produit par defaut (100 % generique mesure) : sans ce benchmark borne, l'avant/apres exige par le besoin serait invérifiable.",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Benchmark figé avant branchement : défaut produit vs explicite sur la même demande sonate",
+   "objective": "Figer avant toute correction, sur une demande sonate structurée unique rejouée en borné, l'écart entre le chemin produit par défaut (vocabulaire non passé) et le chemin explicite : statut de chargement, slots génériques par section, unités pilotantes réelles, motifs declare_only, densité d'événements, couverture de figuration, temps par étape.",
+   "scope": "Nouveau script analysis/validation/r48_benchmark_before.py (patron r44/r46/r47) pilotant en sous-processus timeoutés, un seul run lourd à la fois, sorties bornées sous $TMPDIR : Intent structuré sonate violon-piano (palier r46, borné à un palier <=32 créneaux pour la référence rapide plus sonde au palier prouvé si le budget le permet, nommée) -> build_composition_plan par défaut (aucun vocabulary=, comme composition_product.py:531) et explicite (vocabulary=registre versionné) -> génération/critique bornées. Publie par variante : sources.vocabulary.status, chord_label_fill et generic_unproven_slots par section, unités citées vs pilotantes, statuts de motifs, événements/créneau, patrons de figuration actifs, temps intent/plan/symbolique/critique, présence program_change au MIDI exporté. Aucun réseau, aucun LLM (chemin structuré), aucune modification de code produit dans cette tâche.",
+   "files": [
+    "analysis/validation/r48_benchmark_before.py",
+    "analysis/examples/r48-benchmark-avant-consommation.json",
+    "analysis/examples/r48-benchmark-avant-consommation.md"
+   ],
+   "acceptance_criteria": [
+    "Les deux variantes (défaut produit et explicite) sont rejouées sur la même demande et leurs chiffres publiés côte à côte (slots génériques, unités pilotantes, temps par étape)",
+    "Le constat par défaut est chiffré : status not_loaded et part de slots generic_unproven par section sur le chemin composition_product",
+    "Aucun run hors enveloppe : timeouts explicites consignés, un run lourd à la fois, sorties sous $TMPDIR, échecs nommés le cas échéant"
+   ],
+   "validation": [
+    "timeout 120 python3 analysis/validation/r48_benchmark_before.py",
+    "python3 -c \"import json; d=json.load(open('analysis/examples/r48-benchmark-avant-consommation.json')); assert d['default']['vocabulary_status']=='not_loaded'\""
+   ],
+   "depends_on": [
+    "r47-planificateur-vocabulaire-rejeu",
+    "r46-benchmark-echelle-longueur"
+   ]
+  },
+  {
+   "key": "r48-planificateur-defaut-vocabulaire",
+   "action": "add",
+   "reason": "Cause racine mesurée : vocabulary=None signifie « aucun vocabulaire » alors que l'API r47 promettait le registre versionné par défaut ; et l'alternance intérieure mécanique est labellée prouvée. C'est le cœur du besoin (point 1 + provenance honnête du point 2).",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Planificateur : vocabulaire versionné par défaut, repli générique explicite nommé, provenance honnête par emplacement",
+   "objective": "Rendre le vocabulaire le défaut de build_composition_plan (chargé quand aucun vocabulaire explicite n'est passé), ne conserver _fill_labels que comme repli explicite nommé et journalisé quand aucun concept prouvé ne couvre la demande, et ne labelliser prouvé que les emplacements gouvernés par une combinatoire prouvée.",
+   "scope": "analysis/anamu/composition_plan.py : vocabulary=None charge load_vocabulary() par défaut (cache existant) ; paramètre explicite nommé pour forcer le repli (compatibilité/contre-cas) ; registre illisible -> décision publiée generic_fallback_explicit avec motif, plan entièrement generic_unproven sans silence ; _fill_labels_from_vocabulary révisé : origin=vocabulary seulement pour adjacence prédominant→dominant, continuation dominante pré-terminale et queue de cadence aux articulations (unités schema_predominant_dominante/cadence_schema_arrivee), alternance intérieure résiduelle generic_unproven ; chord_label_fill à trois états (vocabulary_prouve / mixte_*_generic_unproven / generic_unproven) ; run-report/plan publient le statut de chargement et les slots génériques. analysis/anamu/composition_product.py : consommer le défaut sans changer les étapes (journalisation du statut vocabulaire au step plan). Aucun champ Intent, aucune théorie dupliquée, motifs declare_only inchangés hors r48-instanciation.",
+   "files": [
+    "analysis/anamu/composition_plan.py",
+    "analysis/anamu/composition_product.py",
+    "analysis/validation/r47_plan_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Un plan construit sans argument vocabulary (chemin composition_product) cite le registre versionné (sources.vocabulary.status=loaded) - prouvé par rejeu du chemin produit",
+    "_fill_labels n'est atteignable que via le repli explicite nommé, journalisé en décision du plan ; registre illisible -> generic_fallback_explicit motivé, jamais de plan générique silencieux",
+    "Sur la même demande sonate qu'au benchmark, les emplacements d'alternance intérieure non gouvernés ne sont plus labellisés vocabulary : generic_unproven_slots non vide et chord_label_fill honnête",
+    "Les appelants explicites r47 (vocabulary=...) et les refus nommés existants sont inchangés ; garde-fou r47 vert"
+   ],
+   "validation": [
+    "timeout 120 python3 analysis/validation/r48_benchmark_before.py --assert-default-loaded",
+    "timeout 120 python3 analysis/validation/r47_plan_guard.py --countercase",
+    "timeout 60 python3 analysis/validation/r47_vocabulary_guard.py"
+   ],
+   "depends_on": [
+    "r48-benchmark-avant-consommation"
+   ]
+  },
+  {
+   "key": "r48-instanciation-hv-niveaux",
+   "action": "add",
+   "reason": "Le besoin (point 2) exige l'instanciation des combinatoires prouvées à chaque niveau avec points de contact marqués ; aujourd'hui 18 unités sur 20 sont citées sans piloter de choix et aucun bloc par niveau n'existe dans le plan publié.",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Instanciation horizontal × vertical par niveau dans le plan publié (zones génériques nommées)",
+   "objective": "Publier dans chaque plan, par section et en résumé pièce, quelles unités prouvées pilotent réellement chaque niveau (événement, sonorité, accord/fonction, ligne, motif, phrase/cadence, section/forme, œuvre, texture), quelle combinatoire horizontale/verticale est employée, quels points de contact sont marqués aux articulations, et quelles zones restent génériques ou déclarées — nommément.",
+   "scope": "analysis/anamu/composition_plan.py (bloc additif instanciation_hv par section : par niveau {unites_pilotantes[], combinatoire_horizontale, combinatoire_verticale, points_de_contact[], statut: prouve|generic_unproven|declare_only|refuse_nom, citations concept+preuve} ; jeu fermé des combinatoires nommé depuis les unités/relations prouvées du vocabulaire : enchaînement, reprise, séquence, transformation, imitation seulement si opérateur existant + relation prouvée, accord, espacement/voicing, conduite, couches) ; consommation generation uniquement via des patrons existants (figuration r46 déjà vocabulaire-liée, reprise exacte de section existante) — aucun nouvel opérateur, aucun statut realise de motif sans matériau réellement généré relu. analysis/anamu/composition_product.py : publier le bloc et le compteur de zones génériques au run-report. _vocabulary_units_for_section distingué en citations de contexte vs unités pilotantes (jamais confondues).",
+   "files": [
+    "analysis/anamu/composition_plan.py",
+    "analysis/anamu/composition_product.py",
+    "analysis/anamu/composition_generation.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque section du plan publié porte instanciation_hv sur les 9 niveaux avec citations concept+preuve pour les seules unités pilotantes",
+    "Les points de contact (cadence aux fermetures, ponctuation, articulation formelle) sont marqués dans la structure publiée avec leur evidence_ref du vocabulaire",
+    "Toute zone non gouvernée est nommée generic_unproven/declare_only/refuse_nom par niveau dans le plan et le run-report ; aucune unité citée sans choix piloté n'est comptée instanciée",
+    "Imitation/séquence/motif ne sont revendiqués que s'ils sont réellement instanciés par un opérateur existant relu, sinon nommés non instanciés"
+   ],
+   "validation": [
+    "timeout 180 python3 analysis/validation/r48_benchmark_before.py --assert-instanciation",
+    "timeout 120 python3 analysis/validation/r47_replay_sections.py",
+    "timeout 120 python3 analysis/validation/r47_plan_guard.py --countercase"
+   ],
+   "depends_on": [
+    "r48-planificateur-defaut-vocabulaire"
+   ]
+  },
+  {
+   "key": "r48-promotion-164-decisions",
+   "action": "add",
+   "reason": "Objectif mesurable du besoin (point 3) : zéro concept prouvé sans décision nommée. Les 164 concepts sont un catalogue nu (statut seul) ; aucune promotion ni exclusion motivée n'existe encore.",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Décision nommée pour les 164 concepts hors unités prouvées ; promotions uniquement sur double preuve",
+   "objective": "Produire le registre de décisions des 164 concepts (une ligne chacun : promu sur double preuve avec témoin / hors périmètre MIDI actuel / conservé au catalogue sans combinatoire prouvée / conservé sans preuve / redondant avec un concept promu nommé), appliquer les seules promotions prouvées au vocabulaire versionné, et verrouiller qu'aucun concept sans preuve n'est promu.",
+   "scope": "Nouveau registre analysis/knowledge/composition_promotion_decisions.json (schéma propre, additif) construit en lecture seule depuis composition_vocabulary.json (catalogue des 164), composition_inventory.json (statuts : 132 prouve, 21 declare_seul, 11 sans_preuve) et les rapports existants analysis/examples/*.md : promotion seulement si (a) statut inventaire prouve avec détecteur+preuve, (b) une analyse existante atteste une relation d'imbrication/combinatoire entre ce concept et une unité/concept déjà prouvé (témoin path+line+concept_id cités, vérifiés par lecture bornée), (c) pas hors périmètre (audio.* spectral/électroacoustique et microtonal exclus : candidats visibles 16 audio.* + 3 orchestration spectrale). Promotions appliquées comme unités/relations ajoutées avec preuves dans composition_vocabulary.json, bump schema_version /2 si et seulement si au moins une promotion, chargeur composition_vocabulary.py acceptant /1 et /2 (validate() étendu : tout concept promu doit figurer au registre de décisions avec double preuve). Aucune nouvelle analyse ad hoc, aucun run lourd, aucune suppression. Le nombre de promotions n'est pas fixé : zéro promotion est un résultat valide si aucune double preuve n'existe, les 164 décisions restant nommées.",
+   "files": [
+    "analysis/knowledge/composition_promotion_decisions.json",
+    "analysis/knowledge/composition_vocabulary.json",
+    "analysis/anamu/composition_vocabulary.py",
+    "analysis/examples/composition-language.md"
+   ],
+   "acceptance_criteria": [
+    "164/164 concepts du catalogue ont exactement une ligne de décision avec rationale ; compteur publié : zéro concept prouvé sans décision nommée",
+    "Toute promotion cite un témoin existant (path+line+concept_id relus) et un statut inventaire prouve ; aucun declare_seul/sans_preuve/hors-périmètre n'est promu (contre-cas du garde-fou rouge)",
+    "Si promotions : vocabulaire bumpé /2 lisible par le chargeur étendu, plans /1 anciens toujours lisibles ; unités hypothèses inchangées",
+    "Synthèse composition-language.md mise à jour : catalogue restant nommé comme tel, jamais présenté comme langage branché"
+   ],
+   "validation": [
+    "timeout 120 python3 analysis/validation/r48_promotion_guard.py --countercase",
+    "timeout 60 python3 analysis/validation/r47_vocabulary_guard.py",
+    "python3 -c \"import json,sys; sys.path.insert(0,'analysis'); from anamu.composition_vocabulary import load_vocabulary; load_vocabulary(); print('vocabulaire charge')\""
+   ],
+   "depends_on": [
+    "r48-benchmark-avant-consommation"
+   ]
+  },
+  {
+   "key": "r48-garde-fou-consommation",
+   "action": "add",
+   "reason": "Le besoin (point 5) exige un test qui verrouille la consommation : le garde-fou r47 actuel vérifie la cohérence des citations, pas que le défaut produit consomme ni que l'alternance mécanique ne soit pas labellée prouvée.",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Garde-fou de consommation : défaut branché, zones génériques nommées, promotion uniquement sur preuve",
+   "objective": "Verrouiller par un script rejouable du dépôt que le plan par défaut consomme le vocabulaire, que toute zone générique est nommée, qu'aucune alternance non gouvernée n'est labellée prouvée et qu'aucune promotion n'existe sans double preuve — avec contre-cas rouges nommés.",
+   "scope": "Nouveau script analysis/validation/r48_consumption_guard.py (+ r48_promotion_guard.py si séparé, patron r47_*) rejouable en commande unique, borné, sans réseau : (1) plan construit par le chemin produit par défaut sur demande structurée bornée -> status loaded, citations vérifiables, instanciation_hv présente ; (2) tout emplacement origin=vocabulary rattaché à une combinatoire gouvernante déclarée (adjacence prédominant→dominant, continuation, queue de cadence), sinon GENERIQUE_RELABELE_PROUVE ; (3) zones génériques présentes dans generic_unproven_slots + décisions + run-report ; (4) registre de décisions : 164/164, promotions à double preuve relue (fichier+ligne existants), contre-cas injectés (concept sans preuve promu, hors-périmètre promu, alternance labellée prouvée, défaut repassé en not_loaded silencieux) exigés rouges nommément. Forme retenue (script dédié vs extension additive du garde-fou r47) nommée dans le bilan de la tâche ; critères r47 existants jamais desserrés.",
+   "files": [
+    "analysis/validation/r48_consumption_guard.py",
+    "analysis/validation/r48_promotion_guard.py",
+    "analysis/validation/r47_plan_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Garde-fou vert sur le plan par défaut de la campagne : défaut chargé, citations conformes, zones génériques nommées",
+    "Contre-cas rouges nommément : alternance mécanique labellée prouvée, promotion sans preuve, promotion hors-périmètre, repli générique silencieux",
+    "Garde-fous r47 (vocabulaire + plan + rejeu) et r44/r46 rejoués verts sans modification de leurs critères"
+   ],
+   "validation": [
+    "timeout 180 python3 analysis/validation/r48_consumption_guard.py --countercase",
+    "timeout 120 python3 analysis/validation/r48_promotion_guard.py --countercase",
+    "timeout 120 python3 analysis/validation/r47_plan_guard.py --countercase"
+   ],
+   "depends_on": [
+    "r48-planificateur-defaut-vocabulaire",
+    "r48-instanciation-hv-niveaux",
+    "r48-promotion-164-decisions"
+   ]
+  },
+  {
+   "key": "r48-campagne-rejeu-via-vocabulaire",
+   "action": "add",
+   "reason": "Point 4 du besoin : la preuve bout en bout doit rejouer la sonate via le vocabulaire consommé par défaut (pas via l'option explicite r47) avec comparaison avant/après sur la même demande et budgets tenus.",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Campagne via le vocabulaire par défaut : sonate violon-piano au palier prouvé + variation trio ou vocale, relecture section par section",
+   "objective": "Générer la sonate violon-piano (palier prouvé r46) et une variation trio ou vocale par le chemin produit par défaut consommant le vocabulaire, relire la pièce section par section contre les unités annoncées, et publier la comparaison avant/après (benchmark r48) avec temps par étape dans les budgets.",
+   "scope": "Nouveau script analysis/validation/r48_campaign_vocabulaire.py (patron r46_campaign_sonate.py, réutilisant compose() sans passer vocabulary=) : (1) sonate violon+piano forme sonata au palier prouvé par r46-longueur (cible 65-120 créneaux, budget symbolique du palier, refus nommé au-delà), modulation/figuration r46 actives ; (2) trio violon/violoncelle/piano ou pièce vocale déclarée ; chacune jusqu'à MIDI type 1 (programmes GM par piste relus), MusicXML, stems+mix convertis Timidity/SoundFont du chantier 46 (moteur absent = échec nommé, numpy jamais labellé conversion). Relecture section par section publiée (JSON+MD sous analysis/examples/r48-via-vocabulaire/) : unités instanciées annoncées retrouvées dans la réalisation relue (étiquettes/cadences/figuration/reprises), écarts nommés, zones génériques restantes nommées ; avant/après vs r48-benchmark (slots génériques %, événements/créneau, couverture de figuration, identité des timbres par program_change+conversion). Temps par étape publiés vs budgets r44/r46 (symbolique palier, réanalyse r43 ≤60 s séparée, audio borné séparé), un run lourd à la fois, timeouts explicites, sorties bornées $TMPDIR purgeables. Aucun réseau requis (Intent structuré) ; LLM seulement si configuré, temps réseau séparé.",
+   "files": [
+    "analysis/validation/r48_campaign_vocabulaire.py",
+    "analysis/examples/r48-via-vocabulaire/campagne.json",
+    "analysis/examples/r48-via-vocabulaire/campagne.md",
+    "analysis/examples/r48-via-vocabulaire/sonate-violon-piano-mix.wav",
+    "analysis/examples/r48-via-vocabulaire/sonate-violon-piano.mid",
+    "analysis/examples/r48-via-vocabulaire/variation-trio-mix.wav",
+    "analysis/examples/r48-via-vocabulaire/variation-trio.mid"
+   ],
+   "acceptance_criteria": [
+    "Sonate et variation produites via le défaut (aucun vocabulary= explicite) avec sources.vocabulary.status=loaded publié aux plans",
+    "Table section par section : unités annoncées retrouvées ou écarts nommés, cadences aux articulations relues, motifs transformés/reprises identifiés ou déclarés non réalisés, textures par couche relues",
+    "Avant/après chiffré vs benchmark r48 sur la même demande (générique %, densité, figuration, timbres program_change relus au MIDI livré)",
+    "Temps par étape publiés et dans les budgets du palier prouvé, ou dépassement nommé avec mesure ; aucun partiel promu"
+   ],
+   "validation": [
+    "timeout 900 python3 analysis/validation/r48_campaign_vocabulaire.py",
+    "timeout 180 python3 analysis/validation/r48_consumption_guard.py",
+    "timeout 120 python3 analysis/validation/r46_midi_conversion_guard.py"
+   ],
+   "depends_on": [
+    "r48-instanciation-hv-niveaux",
+    "r48-promotion-164-decisions",
+    "r48-garde-fou-consommation",
+    "r46-campagne-sonate-trio-vocal"
+   ]
+  },
+  {
+   "key": "r48-validation-ecoute-via-vocabulaire",
+   "action": "add",
+   "reason": "L'acceptation musicale du langage branché ne peut pas être auto-décernée par la commande (G13/G21) : l'écoute humaine des pièces générées via le vocabulaire est le verdict requis, en delivery_only.",
+   "chantier_id": "c_mxuzfs45_48",
+   "title": "Validation d'acceptation : écoute humaine de la sonate et de la variation générées via le vocabulaire",
+   "objective": "Soumettre les audios de la campagne r48 (produits via le vocabulaire consommé par défaut) à l'écoute humaine avec critères perceptuels nommés, confronter budgets/refus publiés, et n'accepter la revendication « via le vocabulaire » qu'après verdict d'écoute enregistré par le relecteur.",
+   "scope": "Rejeu lecture seule de la campagne r48 + dossier de run dans l'espace temporaire imposé : confrontation de chaque pièce (plan instanciation_hv, unités annoncées, slots génériques restants nommés, programmes MIDI relus, temps par étape vs budgets) aux artefacts commités. La tâche livre les fichiers sonores et la synthèse puis s'arrête en delivery_only : l'acceptation musicale est le verdict d'écoute humaine (ListeningReview) enregistré ensuite, jamais par la commande. Critères d'écoute : identité des timbres violon/piano (et trio/vocal), motifs et transformations audibles aux sections annoncées, cadences audibles aux articulations annoncées, textures par couches distinguables, densité/figuration perceptible vs benchmark ; tout concept annoncé non identifiable à l'écoute est nommé au verdict. Tout échec (moteur absent, budget dépassé, palier moindre) est publié comme échec explicite.",
+   "files": [
+    "analysis/examples/r48-via-vocabulaire/sonate-violon-piano-mix.wav",
+    "analysis/examples/r48-via-vocabulaire/sonate-violon-piano.mid",
+    "analysis/examples/r48-via-vocabulaire/variation-trio-mix.wav",
+    "analysis/examples/r48-via-vocabulaire/variation-trio.mid",
+    "analysis/examples/r48-via-vocabulaire/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "Les WAV/MID de la campagne r48 sont commités et relus (programmes GM, durées cohérentes au tempo)",
+    "Synthèse d'écoute publiée avec critères perceptuels nommés ; verdict humain enregistré par le relecteur avant toute acceptation",
+    "Concepts annoncés non identifiables à l'écoute nommés comme écarts au verdict, jamais maquillés"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r48_campaign_vocabulaire.py --verify-only",
+    "timeout 180 python3 analysis/validation/r48_consumption_guard.py"
+   ],
+   "depends_on": [
+    "r48-campagne-rejeu-via-vocabulaire"
+   ],
+   "delivery_only": true,
+   "human_review": {
+    "required": true,
+    "files": [
+     "analysis/examples/r48-via-vocabulaire/sonate-violon-piano-mix.wav",
+     "analysis/examples/r48-via-vocabulaire/variation-trio-mix.wav",
+     "analysis/examples/r48-via-vocabulaire/campagne.md"
+    ],
+    "criteria": [
+     "Écoute des deux mixes : identité audible des timbres (violon programme 40 vs piano 0 ; trio/vocal selon la variation livrée) aux pistes déclarées",
+     "Motifs annoncés et leurs transformations sont identifiables aux sections annoncées par la table d'instanciation (sinon écart nommé au verdict)",
+     "Cadences audibles aux articulations annoncés et textures par couches (figuration par partie) perceptibles ; densité conforme aux comptes publiés",
+     "Aucun concept annoncé non identifiable n'est accepté silencieusement : verdict explicite par pièce"
+    ]
+   }
+  }
+ ]
+}
