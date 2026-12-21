@@ -3,11 +3,11 @@
   "version": "1.0",
   "statut": "en_attente",
   "run_dir": "analysis/examples/composition-runs/r32-revision-humaine-sons",
-  "paquet_sha256": "9df6aefd3666069138c1b53b270b476277766606250ae21af2f568bdd1edaae9",
+  "paquet_sha256": "9c907b73746641c7e1d1ccef7251470fcdfe618ddef7a941c5cbf1f11cf2ab01",
   "document_id": "realisation-67a20ae7709c924d",
   "realisation_sha256": "c8d79c7750bf995315683582f333a0e23432f80ec00b94f1451a82c73185d0b4",
   "preparateur": "agent-preparateur-r32",
-  "prepare_le": "2026-12-21T12:35:52Z",
+  "prepare_le": "2026-12-21T12:38:51Z",
   "instruments": [
     "alto_1",
     "cello_1",
@@ -69,7 +69,7 @@
     {
       "evenement": "fiche_preparee",
       "par": "agent-preparateur-r32",
-      "horodatage": "2026-12-21T12:35:52Z",
+      "horodatage": "2026-12-21T12:38:51Z",
       "detail": "paquet d'ecoute prepare ; aucun verdict pre-rempli"
     }
   ],
@@ -79,5 +79,5 @@
     "un verdict negatif motive au plus une revision bornee proposee, enregistree dans la chaine d'audit ; aucune revision n'est appliquee automatiquement",
     "l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore"
   ],
-  "fiche_sha256": "efe6c254c71c458232bb6cca206d088b6c2beded45b9d6244b812c09ee195d6e"
+  "fiche_sha256": "122ce19506499107c7ab1cdcf2121b35f0aa0ac51f3936f75107b8705c5a65d3"
 }
