@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json, subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.detectors import orchestral_texture_context
@@ -29,7 +30,7 @@ def summary(h):
         'synchronized_example':max(h['synchronized_runs'],key=lambda x:x['attacks'],default=None),
         'internal_change':next((r for r in h['transitions'] if r['kind']=='internal_collection_change'),None)}
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c23') as tmp:
     for repo,rev,name,digest in [
         ('humdrum-tools/bach-wtc-fugues','5095752e0503c63663f28f4b8d21a5b6ea081a08','kern/wtc1f01.krn','3070752d4acc73f654f21e44ce11b4c9831e07b9'),
         ('josquin-research-project/jrp-scores','6f362fbd4af3fb91e158f186957bb83a50961e97','Jos/Jos0603e-Missa_Lhomme_arme_super_voces_musicales-Agnus.krn','fb3fec13bbe9a797aced92863412eef79d97b70e')]:

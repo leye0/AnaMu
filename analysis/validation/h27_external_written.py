@@ -17,6 +17,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
+from anamu_analysis.run_workspace import resolve_run_root as _resolve_run_root, run_tempdir as _run_tempdir
 from anamu_analysis.notation_relations import analyze_score_notation
 from anamu_analysis.harmony_symbols import symbol_contexts, summarize_symbols
 from anamu_analysis.jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, compare_blues_windows
@@ -209,7 +210,8 @@ def measure_grid_summary(score):
     }
 
 def main():
-    out=Path(os.environ['RUNNER_TEMP'])/'h27-external'
+    _rt=os.environ.get('RUNNER_TEMP','').strip()
+    out=(Path(_rt) if _rt else _resolve_run_root()/'anamu-runs')/'h27-external'
     out.mkdir(parents=True,exist_ok=True)
     results=[]
     sources=[(label,'music21/corpus/'+path,blob,'cuthbertLab/music21',REV) for label,path,blob in SOURCES]
@@ -222,7 +224,7 @@ def main():
             raw,url=load(path,blob,repo,revision)
             row['source_url']=url;row['xml_sha256']=hashlib.sha256(raw).hexdigest()
             row['raw_symbol_count']=len(ET.fromstring(raw).findall('.//harmony'))
-            with tempfile.TemporaryDirectory() as tmp:
+            with _run_tempdir('h27-external-written') as tmp:
                 p=Path(tmp)/'score.musicxml';p.write_bytes(raw)
                 try:
                     report=analyze_score_notation(p)
@@ -735,7 +737,7 @@ def main():
       ('original_declared_shell_with_fifth',['dominant','G',0,[('B',0,3),('F',0,4),('D',0,5)]]),
       ('counter_declared_shell_major_control',['major','C',0,[('C',0,4),('E',0,4),('G',0,4)]]),
     ]
-    with tempfile.TemporaryDirectory() as _tmp:
+    with _run_tempdir('h27-external-written') as _tmp:
         _p=Path(_tmp)/'shell.musicxml'
         _p.write_text(shell_score([c for _,c in shell_cases_spec]),encoding='utf-8')
         _rep=analyze_score_notation(_p)

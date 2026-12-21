@@ -56,7 +56,7 @@ reported in ``analysis/examples/cycle-interventions-execution.md``; it is not
 replayed here.
 
 Run from the repository root: ``python analysis/validation/h33_cycle_interventions_execution.py``.
-CLI intermediates go to ``$H33_OUT`` or ``analysis/.cache/h33``.
+CLI intermediates go to ``$H33_OUT`` or the mandated run root (r42 run_workspace).
 """
 from __future__ import annotations
 
@@ -69,7 +69,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
-OUT_BASE = Path(os.environ.get("H33_OUT") or (ANALYSIS / ".cache" / "h33"))
+sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import resolve_run_root  # noqa: E402
+
+OUT_BASE = Path(os.environ.get("H33_OUT") or (resolve_run_root() / "anamu-runs" / "h33"))
 
 FAILURES: list[str] = []
 ABSTENTION_COUNTS = {"interpolated_sequence_candidate": 0,
@@ -115,7 +119,7 @@ def run_cli(label: str, rel_path: str, intent_spec: Path | None = None,
     if proc.returncode != 0 or not report_path.exists():
         fail(f"cli_failed:{label}:{proc.returncode}:{proc.stderr[-400:]}")
         return {}
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report = read_report_value(report_path)
     report_path.unlink(missing_ok=True)
     (out_dir / "report.md").unlink(missing_ok=True)
     return report

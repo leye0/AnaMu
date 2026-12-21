@@ -8,6 +8,7 @@ from urllib.request import urlopen
 import json
 import sys
 
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.detectors import formal_context
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.kern_io import read_kern
@@ -60,7 +61,7 @@ if piece in ('CP-311','MUTH-304','amorce'):
 else:
     name,digest={'847':('wtc1f02','4d273662cf70443b94392e69cc95c5d731e1e507'),
                  '855':('wtc1f10','6ec5b778119d4689cde852dd43cfe7bbccb39fa6')}[piece]
-    with TemporaryDirectory() as temp:
+    with _run_tempdir('m12-opening-models') as temp:
         path=Path(temp)/(name+'.krn')
         url='https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/'+name+'.krn'
         with urlopen(url,timeout=30) as stream:path.write_bytes(stream.read())

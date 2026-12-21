@@ -24,6 +24,7 @@ import subprocess
 import sys
 from pathlib import Path as _Path
 sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 
 REV = '5095752e0503c63663f28f4b8d21a5b6ea081a08'
@@ -99,7 +100,7 @@ def _check(groups):
 def main():
     emit({'checkout': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
           'scope': 'H23 nonadjacent ostinato occurrences over written frames (BWV 846-849 inputs of c14_native.py)'})
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('h23-nonadjacent-ostinato') as tmp:
         for name, digest in CASES:
             with urlopen('https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/' + REV + '/kern/' + name, timeout=30) as response:
                 raw = response.read()

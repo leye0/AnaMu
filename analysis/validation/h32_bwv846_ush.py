@@ -73,6 +73,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 if str(ANALYSIS) not in sys.path:
     sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 
 from anamu_analysis.kern_io import read_kern  # noqa: E402
 from anamu_analysis.arrival_bridge import bridge_arrival_anchors  # noqa: E402
@@ -369,7 +370,7 @@ def main() -> int:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     emit({"checkout": commit})
 
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('h32-bwv846-ush') as tmp:
         with urlopen(SOURCE_URL, timeout=60) as response:
             raw = response.read()
         actual_blob = blob_sha(raw)

@@ -19,6 +19,8 @@ from pathlib import Path
 import mido
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.harmony_symbols import symbol_contexts
 from anamu_analysis.jazz_idioms import (
     confront_idiom_symbols_with_midi, jazz_idiom_context,
@@ -244,7 +246,7 @@ def main():
 
     # End-to-end authorised musical path: generated paired MusicXML+MIDI
     # through the analyse CLI (declared original construction).
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h25-symbol-midi-confrontation') as tmp:
         tmp_path = Path(tmp)
         xml_path, mid_path, out_path = (tmp_path / 'grid.musicxml',
                                         tmp_path / 'accompaniment.mid',
@@ -272,7 +274,7 @@ def main():
                  'PYTHONPATH': str(REPO / 'analysis')})
         assert proc.returncode == 0, (proc.stdout[-2000:], proc.stderr[-2000:])
         report_path = out_path / 'report.json'
-        cli_report = json.loads(report_path.read_text(encoding='utf-8'))
+        cli_report = read_report_value(report_path)
         findings = [o for o in cli_report['observations']
                     if o['kind'] == 'declared_symbol_midi_confrontation']
         assert len(findings) == 1, [o['kind'] for o in cli_report['observations']]

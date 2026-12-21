@@ -49,6 +49,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analysis"))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 
 SOURCE = "corpus/opera/items/mutopia-249-MF4-ArieScore-1/score.mid"
 EXPECTED_SHA256 = "67c4d8cb7350a40edb8d736940c1b6afcc081eb413f8a084b1b2f20c919f2c24"
@@ -146,7 +147,7 @@ def main() -> int:
     )
 
     # --- 2. projet, intention et verrouillage explicite ----------------- #
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('c09-vertical') as tmp:
         store = SQLiteStore(Path(tmp) / "verticale.sqlite3")
         parcours = ParcoursVertical(store, default_registry(), principal="c09-verticale")
         project, revision0 = parcours.creer_projet(

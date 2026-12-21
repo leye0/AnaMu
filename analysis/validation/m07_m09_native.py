@@ -6,6 +6,7 @@ from urllib.request import urlopen
 from collections import Counter
 import json
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_entries import analyse_score_entries
 from anamu_analysis.score_motifs import score_motif_context
 from anamu_analysis.kern_io import read_kern
@@ -60,7 +61,7 @@ cases=[
     ('BWV 848','wtc1f03','fc22a8a33080e381d1630f48778b61f9ce60df28','spine:3',17,
      [(18000,'spine:3'),(45840,'spine:3'),(83280,'spine:2'),(97680,'spine:3'),(49680,'spine:2')],('spine:2@0',)),
 ]
-with TemporaryDirectory() as tmp:
+with _run_tempdir('m07-m09') as tmp:
     for label,name,expected_hash,spine,length,expected,responses in cases:
         url='https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/'+name+'.krn'
         with urlopen(url,timeout=30) as response:raw=response.read()

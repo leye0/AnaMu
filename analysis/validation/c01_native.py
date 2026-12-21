@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json, subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.detectors import orchestral_texture_context
@@ -38,7 +39,7 @@ for name,digest in [('berklee-online/OCWPR-366/exemple.mid','9747c4bc404c3adcf9c
     f=read_midi(p,'gm1')
     h=next(o['observed'] for o in orchestral_texture_context(f) if o['kind']=='voice_identity_candidates')
     emit({'case':name,**compact(h)})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c01') as tmp:
     p=Path(tmp)/'wtc1f01.krn'
     p.write_bytes(urlopen('https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/wtc1f01.krn',timeout=30).read())
     verify(p,'3070752d4acc73f654f21e44ce11b4c9831e07b9')

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json
 import sys
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.detectors import motif_family_context
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.kern_io import read_kern
@@ -84,7 +85,7 @@ else:
       '851':('wtc1f06','573e2113a30397d17acc760ec4b8b8ed22705d6e','spine:3',12,()),
       '855':('wtc1f10','6ec5b778119d4689cde852dd43cfe7bbccb39fa6','spine:2',25,('spine:1@0',)),
       'family':('wtc1f06','573e2113a30397d17acc760ec4b8b8ed22705d6e','spine:3',12,())}[case]
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('m18-motif-harmony') as tmp:
         path=Path(tmp)/(name+'.krn')
         url='https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/'+name+'.krn'
         with urlopen(url,timeout=30) as stream:raw=stream.read()
