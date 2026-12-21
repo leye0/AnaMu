@@ -334,7 +334,8 @@ def _named_failure(result_status):
 def run_one(midi_rel: str, out_dir: Path, command: str, repo: Path = REPO,
             *, time_ceiling_seconds: float = TIME_CEILING_SECONDS,
             size_ceiling_bytes: int = SIZE_CEILING_BYTES,
-            evidence: str = "traits") -> dict:
+            evidence: str = "traits", no_launch: bool = False,
+            profile_detectors: bool = True) -> dict:
     """Une analyse (un produit), sérialisée par l'appelant ; jamais relancée.
 
     Le sous-processus CLI est lancé sous l'enveloppe ``resource_caps``
@@ -356,18 +357,22 @@ def run_one(midi_rel: str, out_dir: Path, command: str, repo: Path = REPO,
     cmd = [sys.executable, "-m", "anamu_analysis",
            "--repo", str(repo), command, str(repo / midi_rel),
            "--out", str(staging_dir),
-           "--profile-detectors",
            "--resource-time-ceiling-seconds", str(time_ceiling_seconds),
            "--resource-size-ceiling-bytes", str(size_ceiling_bytes)]
+    if profile_detectors:
+        cmd.append("--profile-detectors")
     if command == "analyse-piece":
         cmd.append(f"--evidence={evidence}")
     record = {"input": midi_rel, "cli_command": command,
               "evidence": evidence if command == "analyse-piece" else None,
               "command": "[resource_caps.run_bounded] " + " ".join(cmd),
               "started_at": datetime.now(timezone.utc).isoformat(),
-              "time_ceiling_seconds": time_ceiling_seconds,
-              "size_ceiling_bytes": size_ceiling_bytes,
-              "envelope": "anamu_analysis.resource_caps.run_bounded (RAM/CPU <= 50%)"}
+               "time_ceiling_seconds": time_ceiling_seconds,
+               "size_ceiling_bytes": size_ceiling_bytes,
+               "profile_detectors": profile_detectors,
+               "envelope": "anamu_analysis.resource_caps.run_bounded (RAM/CPU <= 50%)"}
+    if no_launch:
+        return {**record, "status": "not_launched", "returncode": None}
     child_env = {**os.environ, "PYTHONPATH": str(repo / "analysis"),
                  RESOURCE_CAPS_CHILD_ENV: "1"}
     stdout_log = metrics_dir / "stdout.log"
@@ -645,6 +650,14 @@ def main(argv=None) -> int:
     parser.add_argument("--evidence", choices=["traits", "full"], default="traits",
                         help="Niveau d'evidence mesuré pour analyse-piece (défaut traits = rapport par défaut plafonné ; "
                              "full = artefact expansé à la demande, mesuré et publié séparément, sans verdict de plafond)")
+    parser.add_argument("--no-profile-detectors", action="store_true",
+                        help="Désactiver l'instrumentation detector_profile (--profile-detectors) ; "
+                             "le run se plaint donc pas d'échec de lecture de timings (timings absents consignés)")
+    parser.add_argument("--no-launch", action="store_true",
+                        help="Ne lancer aucune analyse : publier les métriques d'estimation + la commande "
+                             "construite seulement (bornage statique, jamais un verdict de plafond)")
+    parser.add_argument("--only", default=None,
+                        help="Ne mesurer que l'entrée désignée contenant cette chaîne (sérialisé, jamais relancé)")
     args = parser.parse_args(argv)
 
     # Serrement monotone (chantier 43.6) : refus avant tout lancement
@@ -780,12 +793,19 @@ def main(argv=None) -> int:
     failures = []
     runs = []
     try:
-        for rel in DESIGNATED:  # sérialisé : un sous-processus à la fois, jamais relancé
+        designated = [rel for rel in DESIGNATED if args.only is None or args.only in rel]
+        if not designated:
+            raise parser.error(f"--only {args.only!r} ne désigne aucune entrée")
+        for rel in designated:  # sérialisé : un sous-processus à la fois, jamais relancé
             rec = run_one(rel, run_dir / Path(rel).parent.name, args.command,
                           time_ceiling_seconds=_time_ceiling,
                           size_ceiling_bytes=_size_ceiling,
-                          evidence=args.evidence)
+                          evidence=args.evidence,
+                          no_launch=args.no_launch,
+                          profile_detectors=not args.no_profile_detectors)
             runs.append(rec)
+            if args.no_launch:
+                break
             if rec["status"] != "ok":
                 failures.append({"input": rel,
                                  "failure": rec["status"],
@@ -812,7 +832,8 @@ def main(argv=None) -> int:
     report["quota_runs_before_close"] = {"total_bytes": quota_before["total_bytes"],
                                          "quota_bytes": quota_before["quota_bytes"]}
     _named = failures[0]["failure"] if failures else None
-    report["verdict"] = _named or "within_ceiling"
+    report["verdict"] = ("not_launched" if args.no_launch
+                          else (_named or "within_ceiling"))
     report["failures"] = failures
     report["blocking"] = (["r32-validation-repertoire-produit", "generation"]
                           if failures else None)
