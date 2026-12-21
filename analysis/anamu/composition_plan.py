@@ -1,0 +1,926 @@
+"""Plan compositionnel typé depuis Intent + traits retenus (r32, chantier 41).
+
+Transformer un ``Intent`` (:mod:`anamu.composition_intent`) et les traits
+retenus par la recherche du chantier 41 (:mod:`anamu.trait_index`, résultat
+``search``) en un plan exécutable par les opérateurs du noyau : sections,
+trajectoire harmonique et cadences, cellules/motifs et transformations,
+rythme/métrique déclaré, texture et rôles instrumentaux déclarés,
+contraintes, préférences et verrouillages.
+
+Aucune règle musicale n'est dupliquée ici :
+
+- en majeur/mineur, les étiquettes sont réalisées et relues par
+  ``harmony.chords.realize``, la progression et ses cadences par
+  ``harmony.progression.analyze``, les prédominantes par
+  ``harmony.functions.predominant_candidates``, une chaîne de dominantes
+  appliquées par ``rootmotion.compose.compose_dominant_chain``, et
+  l'harmonisation d'un document verrouillé par
+  ``application.harmonization.harmonization_document_proposals`` ;
+- en mode modal (dorien, phrygien, lydien, mixolydien, locrien), les degrés
+  et qualités viennent de ``tonal.degrees``, la réalisation de
+  ``tonal.function.realize_roman``, la lecture de ``tonal.journey`` et le
+  verdict de cadence de ``domains.harmony.cadences.classify_cadence``.
+
+Le planificateur ne fait que *choisir des paramètres* (forme issue de
+l'Intent, cadence finale demandée, nombre de mesures déclaré, rythme
+harmonique déclaré) et les soumettre aux évaluateurs ci-dessus. Un
+paramètre LLM éventuel n'est accepté que s'il appartient à la liste blanche
+``PARAMETER_SPECS`` (aucune note) ; tout paramètre hors liste, hors bornes
+ou touchant un champ verrouillé est rejeté avec motif et consigné.
+
+Chaque décision du plan cite sa source : un trait retenu (``trait_id``,
+``piece_id``, empreintes), un champ de l'Intent, un verrouillage, un
+paramètre accepté ou un défaut explicite du planificateur. Un plan
+incompatible avec un verrou ou une contrainte stricte reconnue est
+``status="conflicted"`` et ``executable=False`` : il est sérialisable pour
+relecture, jamais applicable silencieusement.
+
+Contraintes strictes reconnues mécaniquement (documentées, jamais étendues
+en silence) : cadence exigée/interdite nommée dans ``Intent.constraints``
+et accord interdit sous les formes ``accord X interdit``,
+``interdire/exclure/sans l'accord X``, ``pas de X``. Tout autre texte libre
+de contrainte est conservé verbatim comme préférence non interprétée.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Any, Mapping, Optional, Sequence
+
+PLAN_SCHEMA_VERSION = "anamu.composition-plan/1"
+
+# Formes de l'Intent -> séquence de sections déclarées (clé, rôle, clôture).
+# La clôture des sections non finales est un paramètre déclaré du plan ;
+# seule la clôture finale est soumise à l'évaluateur de cadence, et toute
+# section est relue par le même évaluateur.
+FORM_SECTIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
+    "aba": (("A", "exposition", "open"), ("B", "developpement", "middle"), ("A", "reprise", "final")),
+    "binary": (("A", "exposition", "open"), ("B", "developpement", "final")),
+    "free": (("A", "sequence_libre", "final"),),
+    "fugue": (("exposition", "sujet", "open"), ("episode", "divertissement", "middle"), ("reexposition", "retour", "final")),
+    "minuet": (("menuet", "exposition", "open"), ("trio", "developpement", "middle"), ("menuet", "reprise", "final")),
+    "rondo": (("refrain", "refrain", "open"), ("episode-1", "episode", "middle"), ("refrain", "refrain", "open"), ("episode-2", "episode", "middle"), ("refrain", "refrain", "final")),
+    "sonata": (("exposition", "exposition", "open"), ("developpement", "developpement", "middle"), ("reexposition", "reprise", "final")),
+    "strophic": (("couplet-1", "couplet", "middle"), ("couplet-2", "couplet", "middle"), ("couplet-3", "couplet", "final")),
+    "ternary": (("A", "exposition", "open"), ("B", "developpement", "middle"), ("A", "reprise", "final")),
+    "theme_and_variations": (("theme", "theme", "middle"), ("variation-1", "variation", "middle"), ("variation-2", "variation", "middle"), ("variation-3", "variation", "final")),
+    "through_composed": (("section-1", "sequence", "open"), ("section-2", "sequence", "middle"), ("section-3", "sequence", "middle"), ("section-4", "sequence", "final")),
+}
+
+# Paramètres de plan (jamais des notes) acceptés d'un candidat LLM ou d'un
+# appelant structuré : clé -> (type, bornes ou vocabulaire, défaut).
+PARAMETER_SPECS: dict[str, dict[str, Any]] = {
+    "bars_per_section": {"type": "int", "min": 2, "max": 32, "default": 8},
+    "bars_per_chord": {"type": "int", "min": 1, "max": 8, "default": 2},
+    "predominant_seventh": {"type": "bool", "default": False},
+    "dominant_chain_depth": {"type": "int", "min": 0, "max": 3, "default": 1},
+    "texture_density": {"type": "enum", "values": ("sparse", "moderate", "dense"), "default": "moderate"},
+    "meter_numerator": {"type": "int", "min": 2, "max": 12, "default": 4},
+    "meter_denominator": {"type": "enum", "values": (2, 3, 4, 6, 8, 12), "default": 4},
+    "tempo_bpm": {"type": "number", "min": 20, "max": 240, "default": None},
+}
+
+_MODAL_MODES = frozenset({"dorian", "phrygian", "lydian", "mixolydian", "locrian"})
+_MAJOR_ALIASES = frozenset({"major", "ionian", "majeur"})
+_MINOR_ALIASES = frozenset({"minor", "aeolian", "natural_minor", "mineur"})
+
+_FORBIDDEN_PATTERNS = (
+    re.compile(r"\baccord\s+([IViv][^\s,;.\"]*)\s+(?:interdit|exclu)"),
+    re.compile(r"\b(?:interdire?|exclure|sans)\s+(?:l['’]accord\s+|les\s+accords?\s+|le\s+chiffrage\s+)?([IViv][^\s,;.\"]*)"),
+    re.compile(r"\bpas\s+de\s+([IViv][^\s,;.\"]*)"),
+)
+_STRICT_CADENCE_RE = re.compile(r"\b(exig\w*|requis\w*|obligatoire|interdit\w*)\b[^.\n]{0,40}?\b(authentique|plagal\w*)\b"
+                                r"|\b(authentique|plagal\w*)\b[^.\n]{0,40}?\b(exig\w*|requis\w*|obligatoire|interdit\w*)\b")
+
+
+class PlanRejected(ValueError):
+    """Entrée structurellement invalide : rien n'est planifié."""
+
+
+def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Valide les paramètres de plan contre la liste blanche.
+
+    Retourne (acceptés, rejetés, conflits). Un paramètre touchant un champ
+    verrouillé produit à la fois un rejet et un conflit nommé.
+    """
+    accepted: dict[str, Any] = {}
+    rejected: list[dict[str, Any]] = []
+    conflicts: list[dict[str, Any]] = []
+    if candidate is None:
+        candidate = {}
+    if not isinstance(candidate, Mapping):
+        rejected.append({"parameter": "<racine>", "reason": f"objet attendu, reçu {type(candidate).__name__}"})
+        return accepted, rejected, conflicts
+    lockings: Mapping[str, Any] = intent.lockings or {}
+    locked_duration = lockings.get("duration") if isinstance(lockings, Mapping) else None
+    locked_bars = locked_duration.get("bars") if isinstance(locked_duration, Mapping) else None
+    for key in sorted(str(k) for k in candidate):
+        value = candidate[key]
+        def reject(reason: str, *, conflict_kind: str | None = None) -> None:
+            rejected.append({"parameter": key, "value": repr(value)[:120], "reason": reason})
+            if conflict_kind:
+                conflicts.append({"kind": conflict_kind, "parameter": key, "value": repr(value)[:120],
+                                  "detail": reason, "sources": [{"source_kind": "locked_field", "field": "duration"}]})
+        if key not in PARAMETER_SPECS:
+            reject("paramètre hors liste blanche du plan (aucune note, aucun champ libre accepté)")
+            continue
+        spec = PARAMETER_SPECS[key]
+        if key == "bars_per_section" and locked_bars is not None:
+            reject("bars_per_section modifierait le nombre de mesures verrouillé (duration.bars)",
+                   conflict_kind="locked_override_attempt")
+            continue
+        kind = spec["type"]
+        if kind == "bool" and not isinstance(value, bool):
+            reject("booléen attendu")
+        elif kind == "int" and (not isinstance(value, int) or isinstance(value, bool)
+                                or not spec["min"] <= value <= spec["max"]):
+            reject(f"entier dans [{spec['min']}, {spec['max']}] attendu")
+        elif kind == "number" and (not isinstance(value, (int, float)) or isinstance(value, bool)
+                                  or not spec["min"] <= float(value) <= spec["max"]):
+            reject(f"nombre dans [{spec['min']}, {spec['max']}] attendu")
+        elif kind == "enum" and value not in spec["values"]:
+            reject(f"valeur dans {list(spec['values'])} attendue")
+        else:
+            accepted[key] = value
+    return accepted, rejected, conflicts
+
+
+@dataclass(frozen=True)
+class CompositionPlan:
+    status: str  # "proposed" | "conflicted"
+    intent_dict: dict[str, Any]
+    intent_sha256: str
+    key_block: dict[str, Any]
+    sources: dict[str, Any]
+    sections: tuple[dict[str, Any], ...]
+    harmonic_trajectory: dict[str, Any]
+    motifs: tuple[dict[str, Any], ...]
+    rhythm: dict[str, Any]
+    texture: dict[str, Any]
+    constraints_block: dict[str, Any]
+    preferences: tuple[dict[str, Any], ...]
+    decisions: tuple[dict[str, Any], ...]
+    conflicts: tuple[dict[str, Any], ...]
+    parameters: dict[str, Any]
+    alerts: tuple[dict[str, Any], ...] = ()
+    limits: tuple[str, ...] = ()
+
+    @property
+    def executable(self) -> bool:
+        return self.status == "proposed" and not self.conflicts
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": PLAN_SCHEMA_VERSION,
+            "status": self.status,
+            "executable": self.executable,
+            "intent": self.intent_dict,
+            "intent_canonical_sha256": self.intent_sha256,
+            "key": self.key_block,
+            "plan_parameters": self.parameters,
+            "sources": self.sources,
+            "sections": list(self.sections),
+            "harmonic_trajectory": self.harmonic_trajectory,
+            "motifs_and_transformations": list(self.motifs),
+            "rhythm": self.rhythm,
+            "texture_and_roles": self.texture,
+            "constraints": self.constraints_block,
+            "preferences": list(self.preferences),
+            "decisions": list(self.decisions),
+            "conflicts": list(self.conflicts),
+            "alerts": list(self.alerts),
+            "limits": list(self.limits),
+        }
+
+    def canonical_sha256(self) -> str:
+        raw = json.dumps(self.to_dict(), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "CompositionPlan":
+        if not isinstance(data, Mapping) or data.get("schema_version") != PLAN_SCHEMA_VERSION:
+            raise PlanRejected(f"schéma {data.get('schema_version') if isinstance(data, Mapping) else type(data).__name__!r} != {PLAN_SCHEMA_VERSION!r}")
+        for key in ("status", "intent", "key", "sections", "decisions", "conflicts"):
+            if key not in data:
+                raise PlanRejected(f"plan incomplet : champ {key!r} manquant")
+        plan = cls(
+            status=str(data["status"]),
+            intent_dict=dict(data["intent"]),
+            intent_sha256=str(data.get("intent_canonical_sha256") or ""),
+            key_block=dict(data.get("key") or {}),
+            sources=dict(data.get("sources") or {}),
+            sections=tuple(data.get("sections") or ()),
+            harmonic_trajectory=dict(data.get("harmonic_trajectory") or {}),
+            motifs=tuple(data.get("motifs_and_transformations") or ()),
+            rhythm=dict(data.get("rhythm") or {}),
+            texture=dict(data.get("texture_and_roles") or {}),
+            constraints_block=dict(data.get("constraints") or {}),
+            preferences=tuple(data.get("preferences") or ()),
+            decisions=tuple(data.get("decisions") or ()),
+            conflicts=tuple(data.get("conflicts") or ()),
+            parameters=dict(data.get("plan_parameters") or {}),
+            alerts=tuple(data.get("alerts") or ()),
+            limits=tuple(data.get("limits") or ()),
+        )
+        missing = verify_traceability(plan)
+        if missing:
+            raise PlanRejected("décisions sans source traçable : " + "; ".join(missing[:5]))
+        return plan
+
+
+def verify_traceability(plan: CompositionPlan) -> list[str]:
+    """Chaque décision référence un trait source, un champ Intent, un verrou,
+    un paramètre accepté ou un défaut déclaré du planificateur."""
+    trait_refs = {(t.get("piece_id"), t.get("trait_id")) for t in plan.sources.get("traits") or []}
+    intent_fields = set(plan.intent_dict) | {"duration.bars", "tonality.tonic", "tonality.mode"}
+    problems: list[str] = []
+    accepted_params = set((plan.parameters.get("accepted") or {}).keys())
+    for decision in plan.decisions:
+        sources = decision.get("sources") or []
+        if not sources:
+            problems.append(f"décision {decision.get('id')!r} sans source")
+            continue
+        for src in sources:
+            kind = src.get("source_kind")
+            if kind == "trait":
+                if (src.get("piece_id"), src.get("trait_id")) not in trait_refs:
+                    problems.append(f"décision {decision.get('id')!r} : trait source absent des sources du plan ({src.get('trait_id')!r})")
+            elif kind in ("intent_field", "locked_field"):
+                if src.get("field") not in intent_fields and src.get("field") not in (plan.intent_dict.get("lockings") or {}):
+                    problems.append(f"décision {decision.get('id')!r} : champ Intent inconnu {src.get('field')!r}")
+            elif kind == "llm_parameter":
+                if src.get("parameter") not in accepted_params:
+                    problems.append(f"décision {decision.get('id')!r} : paramètre non accepté cité {src.get('parameter')!r}")
+            elif kind != "plan_default":
+                problems.append(f"décision {decision.get('id')!r} : type de source inconnu {kind!r}")
+    return problems
+
+
+def _intent_source(field_name: str) -> dict[str, Any]:
+    return {"source_kind": "intent_field", "field": field_name}
+
+
+def _locked_source(field_name: str) -> dict[str, Any]:
+    return {"source_kind": "locked_field", "field": field_name}
+
+
+def _trait_source(piece_id: Any, trait_id: Any) -> dict[str, Any]:
+    return {"source_kind": "trait", "piece_id": piece_id, "trait_id": trait_id}
+
+
+def _retained_traits(search_result: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    traits: list[dict[str, Any]] = []
+    alerts: list[dict[str, Any]] = []
+    if not isinstance(search_result, Mapping):
+        return traits, alerts
+    alerts = [dict(a) for a in search_result.get("alerts") or [] if isinstance(a, Mapping)]
+    seen: set[tuple[Any, Any]] = set()
+    for suggestion in search_result.get("suggestions") or []:
+        if not isinstance(suggestion, Mapping):
+            continue
+        for cited in suggestion.get("cited_traits") or []:
+            if not isinstance(cited, Mapping) or not cited.get("trait_id"):
+                continue
+            key = (suggestion.get("piece_id"), cited.get("trait_id"))
+            if key in seen:
+                continue
+            seen.add(key)
+            prov = cited.get("provenance") if isinstance(cited.get("provenance"), Mapping) else {}
+            traits.append({
+                "piece_id": suggestion.get("piece_id"),
+                "trait_id": cited.get("trait_id"),
+                "kind": cited.get("kind"),
+                "detector": cited.get("detector"),
+                "concept_ids": list(cited.get("concept_ids") or []),
+                "scope_kind": cited.get("scope_kind"),
+                "functions_derived": list(cited.get("functions_derived") or []),
+                "abstraction": cited.get("abstraction") if isinstance(cited.get("abstraction"), Mapping) else {},
+                "matched_requested": [m.get("requested") for m in suggestion.get("matched_requests") or []
+                                       if isinstance(m, Mapping) and m.get("trait_id") == cited.get("trait_id")],
+                "provenance": {
+                    "piece_id": suggestion.get("piece_id"),
+                    "report_input_fingerprint": prov.get("report_input_fingerprint") or suggestion.get("report_fingerprint"),
+                    "report_file_sha256": prov.get("report_file_sha256") or suggestion.get("report_file_sha256"),
+                    "midi_sha256": prov.get("midi_sha256") or suggestion.get("midi_sha256"),
+                    "evidence_observation_ids": list(prov.get("evidence_observation_ids") or []),
+                },
+                "limits": list(cited.get("limits") or []),
+            })
+    traits.sort(key=lambda t: (str(t["piece_id"]), str(t["trait_id"])))
+    return traits, alerts
+
+
+def _strict_cadence_and_forbidden(intent: Any) -> tuple[dict[str, str], list[str]]:
+    strict: dict[str, str] = {}
+    for text in intent.constraints:
+        low = text.lower()
+        m = _STRICT_CADENCE_RE.search(low)
+        if not m:
+            continue
+        groups = [g for g in m.groups() if g]
+        cadence_word = next((g for g in groups if g.startswith(("authentique", "plagal"))), "")
+        kind = "authentic" if cadence_word.startswith("authentique") else "plagal"
+        actuator = next((g for g in groups if g != cadence_word), "")
+        if "interdit" in actuator:
+            strict.setdefault(f"forbidden_{kind}", text)
+        else:
+            strict.setdefault(kind, text)
+    forbidden: list[str] = []
+    for text in intent.constraints:
+        for pattern in _FORBIDDEN_PATTERNS:
+            for match in pattern.finditer(text):
+                label = match.group(1).strip(" ,;.")
+                if label and label.lower() not in ("l", "les", "pas"):
+                    forbidden.append(label)
+    return strict, sorted(set(forbidden))
+
+
+def _harmony_key(intent: Any) -> tuple[dict[str, Any], Any, str]:
+    from anamu.harmony.pitch import Key
+    tonic = str(intent.tonality.get("tonic") or "C")
+    mode = str(intent.tonality.get("mode") or "major").lower()
+    if mode in _MAJOR_ALIASES:
+        stack, canonical, suffix = "harmony.major_minor", "major", ""
+    elif mode in _MINOR_ALIASES:
+        stack, canonical, suffix = "harmony.major_minor", "minor", "m"
+    elif mode in _MODAL_MODES:
+        return ({"tonic": tonic, "mode": mode, "evaluation_stack": "tonal.modal",
+                 "evaluators": ["anamu.tonal.degrees", "anamu.tonal.function.realize_roman",
+                                "anamu.tonal.journey.read_chord_all", "anamu.domains.harmony.cadences.classify_cadence"]}, None, "tonal.modal")
+    else:  # pragma: no cover - Intent déjà validé
+        raise PlanRejected(f"mode non planifiable : {mode!r}")
+    key = Key.parse(f"{tonic}{suffix}")
+    return ({"tonic": key.to_dict()["tonic"], "mode": canonical, "evaluation_stack": stack,
+             "evaluators": ["anamu.harmony.chords.realize", "anamu.harmony.progression.analyze",
+                            "anamu.harmony.functions.predominant_candidates",
+                            "anamu.rootmotion.compose.compose_dominant_chain"]}, key, "harmony.major_minor")
+
+
+def _degree_labels_modal(tonic: str, mode: str) -> dict[int, str]:
+    from anamu.harmony.pitch import parse_tonic
+    from anamu.tonal.degrees import degree_alteration, diatonic_quality, mode_by_name, roman_for_degree
+    resolved = mode_by_name(mode)
+    pc = parse_tonic(tonic)
+    labels: dict[int, str] = {}
+    for degree in range(1, 8):
+        root_pc = (pc + resolved.intervals[degree - 1]) % 12
+        quality = diatonic_quality(pc, mode, root_pc, 3)
+        label = roman_for_degree(degree, degree_alteration(mode, degree), quality in ("min", "dim"))
+        if quality == "dim":
+            label += "°"
+        elif quality == "aug":
+            label += "+"
+        labels[degree] = label
+    return labels
+
+
+def _fill_labels(labels_by_role: dict[str, str], count: int, closing: str, cadence_kind: str) -> list[str]:
+    prefix_cycle = [labels_by_role["tonic"], labels_by_role["submediant"], labels_by_role["tonic"], labels_by_role["predominant"]]
+    if closing == "final" and cadence_kind == "plagal":
+        closing_pair = [labels_by_role["plagal_predominant"], labels_by_role["tonic"]]
+    elif closing == "final":
+        closing_pair = [labels_by_role["dominant"], labels_by_role["tonic"]]
+        if count >= 3:
+            closing_pair = [labels_by_role["predominant"], labels_by_role["dominant"], labels_by_role["tonic"]]
+    elif closing == "open":
+        closing_pair = [labels_by_role["dominant"]]
+    else:
+        closing_pair = [labels_by_role["predominant"]]
+    room = max(0, count - len(closing_pair))
+    fill = [prefix_cycle[i % len(prefix_cycle)] for i in range(room)]
+    return (fill + closing_pair)[:count] if count >= len(closing_pair) else closing_pair[-count:]
+
+
+def build_composition_plan(intent: Any, search_result: Any = None, llm_parameters: Any = None, *,
+                           default_bars_per_section: int = 8) -> CompositionPlan:
+    """Construit le plan typé. ``intent`` : ``Intent`` validé ouMapping (validé ici).
+
+    ``search_result`` : sortie de ``trait_index.search`` (traits retenus,
+    alertes) ou ``None`` (provenance limitée à l'Intent, signalé).
+    ``llm_parameters`` : candidat de paramètres de plan, filtré par la liste
+    blanche ; aucun paramètre accepté ne produit de note.
+    """
+    from anamu.composition_intent import Intent, validate_intent
+    if isinstance(intent, Mapping):
+        intent = validate_intent(dict(intent))
+    if not isinstance(intent, Intent):
+        raise PlanRejected(f"Intent attendu, reçu {type(intent).__name__}")
+    if not (2 <= int(default_bars_per_section) <= 32):
+        raise PlanRejected("default_bars_per_section hors [2, 32]")
+
+    accepted, rejected_params, param_conflicts = validate_plan_parameters(llm_parameters, intent)
+    params: dict[str, Any] = {k: spec["default"] for k, spec in PARAMETER_SPECS.items()}
+    params.update(accepted)
+    if "bars_per_section" not in accepted:
+        params["bars_per_section"] = int(default_bars_per_section)
+
+    def param_source(name: str) -> dict[str, Any]:
+        kind = "llm_parameter" if name in accepted else "plan_default"
+        return {"source_kind": kind, "parameter": name}
+
+    key_block, harmony_key, stack = _harmony_key(intent)
+    lockings: dict[str, Any] = dict(intent.lockings or {})
+    retained_traits, alerts = _retained_traits(search_result)
+    decisions: list[dict[str, Any]] = []
+    conflicts: list[dict[str, Any]] = [dict(c) for c in param_conflicts]
+    limits: list[str] = []
+
+    def add_decision(kind: str, summary: str, sources: list[dict[str, Any]], status: str = "declared", **extra: Any) -> dict[str, Any]:
+        decision = {"id": f"{len(decisions) + 1:03d}-{kind}", "kind": kind, "summary": summary,
+                    "status": status, "sources": sources}
+        decision.update(extra)
+        decisions.append(decision)
+        return decision
+
+    # --- cadence finale : verrou > contrainte stricte > trait désiré > défaut #
+    lockings_traits = [str(t) for t in (lockings.get("desired_motifs_traits") or [])] if isinstance(lockings, Mapping) else []
+    def cadence_from(values: Sequence[str]) -> Optional[str]:
+        if any(v == "cadence_plagale" for v in values):
+            return "plagal"
+        if any(v == "cadence_authentique" for v in values):
+            return "authentic"
+        return None
+
+    locked_cadence = cadence_from(lockings_traits) if "desired_motifs_traits" in lockings else None
+    strict_cadences, forbidden_labels = _strict_cadence_and_forbidden(intent)
+    strict_required = strict_cadences.get("authentic") or strict_cadences.get("plagal")
+    strict_kind = ("authentic" if "authentic" in strict_cadences else "plagal" if "plagal" in strict_cadences else None)
+    if "authentic" in strict_cadences and "plagal" in strict_cadences:
+        conflicts.append({"kind": "strict_cadence_conflict",
+                          "detail": "cadences authentique et plagale toutes deux exigées strictement",
+                          "sources": [_intent_source("constraints")]})
+    if locked_cadence and strict_kind and locked_cadence != strict_kind:
+        conflicts.append({"kind": "locked_vs_strict_cadence",
+                          "detail": f"verrouillage cadence={locked_cadence} contredit la contrainte stricte {strict_kind}",
+                          "sources": [_locked_source("desired_motifs_traits"), _intent_source("constraints")]})
+    if strict_kind and not locked_cadence and ("forbidden_authentic" in strict_cadences or "forbidden_plagal" in strict_cadences):
+        conflicts.append({"kind": "strict_cadence_conflict",
+                          "detail": "cadence exigée et interdite simultanément",
+                          "sources": [_intent_source("constraints")]})
+    desired_cadence = cadence_from(list(intent.desired_motifs_traits))
+    if locked_cadence:
+        final_cadence, cadence_sources, cadence_origin = locked_cadence, [_locked_source("desired_motifs_traits")], "verrou Intent"
+    elif strict_kind:
+        final_cadence, cadence_sources, cadence_origin = strict_kind, [_intent_source("constraints")], "contrainte stricte Intent"
+    elif desired_cadence:
+        final_cadence, cadence_sources, cadence_origin = desired_cadence, [_intent_source("desired_motifs_traits")], "trait désiré Intent"
+    else:
+        final_cadence, cadence_sources, cadence_origin = "authentic", [{"source_kind": "plan_default", "parameter": "final_cadence", "value": "authentic"}], "défaut déclaré du planificateur"
+    add_decision("cadence_finale", f"cadence finale visée : {final_cadence} ({cadence_origin})",
+                 cadence_sources, "declared", cadence_kind=final_cadence)
+    for label in forbidden_labels:
+        kind = "authentic" if final_cadence == "authentic" else "plagal"
+        if label.upper().startswith("V") and final_cadence == "authentic":
+            conflicts.append({"kind": "strict_forbidden_chord",
+                              "detail": f"accord {label} interdit par contrainte stricte mais requis par la cadence authentique visée",
+                              "sources": [_intent_source("constraints")]})
+        elif label.upper().startswith("IV") and final_cadence == "plagal":
+            conflicts.append({"kind": "strict_forbidden_chord",
+                              "detail": f"accord {label} interdit par contrainte stricte mais requis par la cadence plagale visée",
+                              "sources": [_intent_source("constraints")]})
+        _ = kind
+
+    # --- sections, mesures, rythme harmonique -------------------------------- #
+    form_template = FORM_SECTIONS.get(intent.form)
+    if form_template is None:  # pragma: no cover - Intent déjà validé
+        raise PlanRejected(f"forme Intent sans gabarit de sections : {intent.form!r}")
+    duration_lock = lockings.get("duration") if isinstance(lockings.get("duration"), Mapping) else {}
+    total_bars: Optional[int] = None
+    total_source: dict[str, Any] = param_source("bars_per_section")
+    if isinstance(duration_lock, Mapping) and isinstance(duration_lock.get("bars"), int):
+        total_bars = int(duration_lock["bars"]); total_source = _locked_source("duration")
+    elif isinstance(intent.duration.get("bars"), int):
+        total_bars = int(intent.duration["bars"]); total_source = _intent_source("duration")
+    if total_bars is None:
+        total_bars = int(params["bars_per_section"]) * len(form_template)
+    base, remainder = divmod(total_bars, len(form_template))
+    section_bars = [base + (1 if i < remainder else 0) for i in range(len(form_template))]
+    bars_per_chord = int(params["bars_per_chord"])
+    add_decision("forme_et_sections",
+                 f"forme {intent.form} : {len(form_template)} sections, {total_bars} mesures déclarées au total",
+                 [_intent_source("form"), total_source], "declared",
+                 sections=[key for key, _, _ in form_template], total_bars=total_bars)
+
+    # --- étiquettes harmoniques par rôle (vocabulaire des opérateurs) ------- #
+    if stack == "harmony.major_minor":
+        from anamu.harmony.functions import predominant_candidates
+        candidates = predominant_candidates(harmony_key, seventh=bool(params["predominant_seventh"]))
+        folk_tonic = "I" if harmony_key.mode == "major" else "i"
+        roles = {
+            "tonic": folk_tonic,
+            "predominant": candidates[0],
+            "plagal_predominant": ("IV" if harmony_key.mode == "major" else "iv"),
+            "dominant": "V",
+            "submediant": ("vi" if harmony_key.mode == "major" else "VI"),
+        }
+    else:
+        modal_labels = _degree_labels_modal(str(intent.tonality.get("tonic") or "C"),
+                                            str(intent.tonality.get("mode") or "major"))
+        roles = {"tonic": modal_labels[1], "predominant": modal_labels[4],
+                 "plagal_predominant": modal_labels[4], "dominant": modal_labels[5],
+                 "submediant": modal_labels[6]}
+        limits.append("mode modal : l'harmonisation documentaire SATB (harmony.major_minor uniquement) "
+                      "n'est pas applicable ; la trajectoire est relue par tonal.journey et domains.harmony.cadences.")
+
+    # --- modulation : chaîne appliquée par l'opérateur, ou refus motivé ------ #
+    modulation_requested = ("modulation" in intent.desired_motifs_traits
+                            or any("modulat" in str(t.get("kind") or "") or "modulat" in str(t.get("detector") or "")
+                                   or any("modulat" in str(fn) for fn in t.get("functions_derived") or [])
+                                   for t in retained_traits))
+    modulation_locked = "modulation" in lockings_traits
+    chain_labels: list[str] = []
+    chain_detail: dict[str, Any] = {}
+    modulation_section_index = len(form_template) - 2 if len(form_template) >= 2 else 0
+    if modulation_requested and int(params["dominant_chain_depth"]) > 0:
+        if stack != "harmony.major_minor":
+            msg = "modulation demandée en mode modal : compose_dominant_chain exige une clé harmony majeure/mineure ; aucune chaîne inventée"
+            if modulation_locked:
+                conflicts.append({"kind": "locked_modulation_unsupported_modal", "detail": msg,
+                                  "sources": [_locked_source("desired_motifs_traits")]})
+            add_decision("modulation", msg, [_intent_source("desired_motifs_traits")], "unsupported")
+        else:
+            try:
+                from anamu.rootmotion.compose import compose_dominant_chain
+                proposal = compose_dominant_chain(harmony_key, 2, int(params["dominant_chain_depth"]))
+                detail = proposal.to_dict()
+                chain_labels = [d.get("harmony_evaluation_label") for d in detail.get("proposed_dominants") or []]
+                chain_detail = {"proposed_labels_source": detail.get("proposed_labels"),
+                                "harmony_labels": chain_labels,
+                                "declared_target_harmony_label": detail.get("declared_target_harmony_label"),
+                                "reevaluation_confirmed": bool(detail.get("reevaluation_confirmed")),
+                                "notice": detail.get("notice")}
+                chain_labels = [str(x) for x in chain_labels if x] + [str(detail.get("declared_target_harmony_label"))] if detail.get("declared_target_harmony_label") else chain_labels
+                if not detail.get("reevaluation_confirmed"):
+                    conflicts.append({"kind": "dominant_chain_not_confirmed", "detail": "chaîne réévaluée non confirmée ; non insérée",
+                                      "sources": [_intent_source("desired_motifs_traits"), param_source("dominant_chain_depth")]})
+                    chain_labels = []
+                else:
+                    trait_refs = [t for t in retained_traits if any("modulat" in str(f) for f in t.get("functions_derived") or [])]
+                    sources = [_intent_source("desired_motifs_traits"), param_source("dominant_chain_depth")]
+                    sources += [_trait_source(t["piece_id"], t["trait_id"]) for t in trait_refs[:3]]
+                    add_decision("modulation",
+                                 f"chaîne de dominantes appliquées vers {detail.get('declared_target_harmony_label')} insérée en section {modulation_section_index}",
+                                 sources, "evaluated", chain=chain_detail)
+            except Exception as exc:  # DominantChainError et assimilés : refus nommé, pas d'invention
+                msg = f"modulation : {type(exc).__name__}: {exc} ; aucune chaîne insérée"
+                if modulation_locked:
+                    conflicts.append({"kind": "locked_modulation_failed", "detail": msg,
+                                      "sources": [_locked_source("desired_motifs_traits")]})
+                add_decision("modulation", msg, [_intent_source("desired_motifs_traits")], "unsupported")
+
+    # --- trajectoire complète, relue par les évaluateurs --------------------- #
+    sections: list[dict[str, Any]] = []
+    flat_labels: list[str] = []
+    first_by_key: dict[str, tuple[list[str], dict[str, Any]]] = {}
+    for index, ((section_key, role, closing), bars) in enumerate(zip(form_template, section_bars)):
+        chord_count = max(2, bars // bars_per_chord) if bars >= 2 else 0
+        is_final = closing == "final"
+        if section_key in first_by_key and not is_final:
+            labels, reused = list(first_by_key[section_key][0]), first_by_key[section_key][1]
+            section_record: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                                              "bars": bars, "reuse_of_section_key": section_key,
+                                              "chord_labels": labels, "realization": reused}
+            sections.append(section_record); flat_labels.extend(labels)
+            add_decision("reprise_section", f"section {section_key} : trajectoire reprise de sa première occurrence (forme {intent.form})",
+                         [_intent_source("form")], "declared", section_id=f"S{index + 1}")
+            continue
+        if chord_count < 2:
+            conflicts.append({"kind": "insufficient_section_bars",
+                              "detail": f"section {section_key} : {bars} mesure(s) pour bars_per_chord={bars_per_chord}, cadence illisible",
+                              "sources": [_intent_source("form"), param_source("bars_per_chord")]})
+            chord_count = 2
+        labels = _fill_labels(roles, chord_count, closing, final_cadence)
+        if index == modulation_section_index and chain_labels:
+            keep = max(1, chord_count - len(chain_labels) - 1)
+            tail = labels[-(1 if closing != "final" else 2):]
+            labels = (labels[:keep] + chain_labels + tail)[:chord_count]
+            while len(labels) < chord_count:
+                labels.insert(-len(tail) if tail else None, roles["tonic"])
+        evaluation = _evaluate_section(labels, harmony_key, stack, intent)
+        sections.append({"section_id": f"S{index + 1}", "key": section_key, "role": role,
+                         "bars": bars, "closing": closing, "chord_labels": labels, "evaluation": evaluation})
+        first_by_key[section_key] = (labels, evaluation["realization"])
+        flat_labels.extend(labels)
+        if labels and forbidden_labels:
+            hit = [lab for lab in labels if lab in forbidden_labels]
+            if hit:
+                conflicts.append({"kind": "strict_forbidden_chord",
+                                  "detail": f"section {section_key} : accord(s) interdit(s) présent(s) {hit}",
+                                  "sources": [_intent_source("constraints")]})
+        if is_final:
+            confirmed = evaluation["cadence_at_final"]
+            expected = final_cadence
+            agrees = (expected == "authentic" and confirmed in ("authentic", "perfect_authentic", "imperfect_authentic")) or \
+                     (expected == "plagal" and confirmed == "plagal") or \
+                     (expected == "half" and confirmed in ("half", "phrygian_half"))
+            if not agrees:
+                conflicts.append({"kind": "cadence_not_confirmed",
+                                  "detail": f"section finale {section_key} : cadence visée {expected}, évaluateur={confirmed!r}",
+                                  "sources": cadence_sources})
+            else:
+                add_decision("cadence_finale_evaluee",
+                             f"section finale {section_key} : cadence {confirmed} confirmée par l'évaluateur commun ({evaluation['evaluator']})",
+                             cadence_sources + [_intent_source("tonality")], "evaluated",
+                             cadence_kind=confirmed, expected_cadence=expected)
+    whole_evaluation = _evaluate_section(flat_labels, harmony_key, stack, intent) if flat_labels else {}
+    add_decision("trajectoire_harmonique",
+                 f"{len(flat_labels)} emplacements d'accords sur {total_bars} mesures "
+                 f"(rythme harmonique déclaré : 1 accord / {bars_per_chord} mesure(s))",
+                 [_intent_source("tonality"), _intent_source("duration"), param_source("bars_per_chord")],
+                 "evaluated", evaluator=whole_evaluation.get("evaluator"))
+
+    # --- motifs : abstractions des traits retenus, jamais des passages ------- #
+    motifs: list[dict[str, Any]] = []
+    matched_requested: set[str] = set()
+    for position, trait in enumerate(retained_traits):
+        for req in trait.get("matched_requested") or []:
+            matched_requested.add(str(req))
+        abstraction = trait.get("abstraction") or {}
+        atype = str(abstraction.get("type") or "texture")
+        section_id = f"S{(position % len(form_template)) + 1}"
+        cell = {"cell_id": f"cell-{position + 1:02d}", "type": atype,
+                "description": abstraction.get("description"),
+                "transform_hint": abstraction.get("transform_hint"),
+                "source_passage_copied": bool(abstraction.get("source_passage_copied", False)),
+                "section_id": section_id,
+                "sources": [_trait_source(trait["piece_id"], trait["trait_id"])]}
+        motifs.append(cell)
+        if atype == "motif_transformable":
+            add_decision("motif_transformable",
+                         f"cellule {cell['cell_id']} ({section_id}) : {abstraction.get('transform_hint')}",
+                         [_trait_source(trait["piece_id"], trait["trait_id"])], "declared",
+                         cell_id=cell["cell_id"])
+        elif atype == "plan":
+            add_decision("organisation_conforme_trait",
+                         f"trait {trait['trait_id']} : organisation reprise comme abstraction en {section_id}",
+                         [_trait_source(trait["piece_id"], trait["trait_id"])], "declared")
+        else:
+            add_decision("texture_trait",
+                         f"trait {trait['trait_id']} : indication de texture en {section_id} (abstraction seule)",
+                         [_trait_source(trait["piece_id"], trait["trait_id"])], "declared")
+    for wanted in intent.desired_motifs_traits:
+        if wanted in matched_requested:
+            continue
+        trait_hits = [t for t in retained_traits if wanted in (t.get("matched_requested") or [])]
+        if trait_hits:
+            continue
+        if wanted == "modulation" and chain_labels:
+            continue
+        if wanted in ("cadence_authentique", "cadence_plagale"):
+            # déjà portée par la décision de cadence finale évaluée ci-dessus
+            continue
+        status_text = "aucun trait source concordant retenu pour cette demande"
+        add_decision("trait_desire_sans_source", f"{wanted} : {status_text}",
+                     [_intent_source("desired_motifs_traits")], "unresolved", requested=wanted)
+        if wanted in lockings_traits:
+            conflicts.append({"kind": "locked_trait_without_source",
+                              "detail": f"trait verrouillé {wanted} sans source retenue ni réalisation déclarée dans ce plan",
+                              "sources": [_locked_source("desired_motifs_traits")]})
+    if search_result is None:
+        limits.append("aucune recherche de traits fournie : provenance limitée à l'Intent ; "
+                      "aucune source externe n'est inventée.")
+
+    # --- rythme / métrique déclarés ------------------------------------------ #
+    tempo = params.get("tempo_bpm")
+    duration_estimate: dict[str, Any] = {"status": "unknown_no_tempo"}
+    if tempo is not None:
+        beats_per_bar = float(params["meter_numerator"]) * (4.0 / float(params["meter_denominator"]))
+        seconds = total_bars * beats_per_bar * 60.0 / float(tempo)
+        duration_estimate = {"status": "estimated_from_declared_parameters", "tempo_bpm": float(tempo),
+                             "estimated_seconds": round(seconds, 3)}
+        target = intent.duration.get("target_seconds")
+        tolerance = intent.duration.get("tolerance_seconds")
+        if isinstance(target, (int, float)) and tolerance is not None:
+            if abs(seconds - float(target)) > float(tolerance) + 1e-9:
+                conflicts.append({"kind": "duration_incompatible_with_tempo_parameter",
+                                  "detail": f"estimation {seconds:.1f}s hors cible {target} ± {tolerance}s avec tempo_bpm={tempo}",
+                                  "sources": [_intent_source("duration"), param_source("tempo_bpm")]})
+    rhythm = {"meter": {"numerator": int(params["meter_numerator"]), "denominator": int(params["meter_denominator"]),
+                        "source": "llm_parameter" if "meter_numerator" in accepted or "meter_denominator" in accepted else "plan_default"},
+              "harmonic_rhythm_bars_per_chord": bars_per_chord,
+              "total_bars": total_bars,
+              "tempo_bpm": tempo,
+              "duration_estimate": duration_estimate}
+    add_decision("rythme_metrique",
+                 f"mesure déclarée {params['meter_numerator']}/{params['meter_denominator']}, "
+                 f"1 accord / {bars_per_chord} mesure(s)" + (f", tempo déclaré {tempo}" if tempo else ", tempo inconnu (durée non convertie)"),
+                 [param_source("meter_numerator"), param_source("meter_denominator"),
+                  param_source("bars_per_chord"), _intent_source("duration")], "declared")
+
+    # --- texture et rôles instrumentaux déclarés ------------------------------ #
+    instruments = list(intent.instrumentation)
+    role_rows: list[dict[str, Any]] = []
+    for position, instrument in enumerate(instruments):
+        if instrument == "voice_soprano":
+            role = "melodie_principale"
+        elif instrument == "voice_bass":
+            role = "basse"
+        elif position == 0 and len(instruments) > 1:
+            role = "melodie_principale"
+        elif position == len(instruments) - 1 and len(instruments) > 1:
+            role = "basse"
+        else:
+            role = "harmonie"
+        role_rows.append({"instrument": instrument, "declared_role": role})
+    texture = {"density": params["texture_density"], "roles": role_rows,
+               "trait_texture_cells": [m["cell_id"] for m in motifs if m["type"] == "texture"]}
+    add_decision("texture_roles",
+                 f"rôles déclarés pour {len(role_rows)} instrument(s) de l'Intent, densité {params['texture_density']}",
+                 [_intent_source("instrumentation"), param_source("texture_density")], "declared")
+
+    # --- contraintes / préférences conservées, jamais perdues ----------------- #
+    strict_rows = [{"field": k, "value": v, "source_kind": "locked_field"}
+                   for k, v in sorted(lockings.items())]
+    constraints_block = {
+        "strict_locked_fields": strict_rows,
+        "strict_recognized": [{"text": t, "cadence_kind": strict_kind} for t in intent.constraints
+                              if _STRICT_CADENCE_RE.search(t.lower())],
+        "forbidden_chord_labels": forbidden_labels,
+        "free_text_constraints": [{"text": t, "interpretation": "texte libre conservé, non interprété mécaniquement"}
+                                  for t in intent.constraints],
+    }
+    preferences = ([{"kind": "desired_trait", "value": t, "sources": [_intent_source("desired_motifs_traits")]}
+                    for t in intent.desired_motifs_traits]
+                   + [{"kind": "style_frame", "value": intent.style_frame, "sources": [_intent_source("style_frame")]}]
+                   + [{"kind": "acceptance_criterion", "value": c, "sources": [_intent_source("acceptance_criteria")]}
+                      for c in intent.acceptance_criteria])
+
+    sources_block = {
+        "intent_canonical_sha256": intent.canonical_sha256(),
+        "index_fingerprint": search_result.get("index_fingerprint") if isinstance(search_result, Mapping) else None,
+        "traits": retained_traits,
+        "trait_search_status": (search_result or {}).get("status") if isinstance(search_result, Mapping) else "not_provided",
+    }
+    parameters_block = {
+        "accepted": accepted,
+        "rejected": rejected_params,
+        "effective": params,
+        "whitelist": sorted(PARAMETER_SPECS),
+    }
+    if not retained_traits and search_result is not None:
+        limits.append("recherche fournie sans trait cité retenu : aucune abstraction source ; "
+                      "les demandes de traits restent des préférences Intent non sourceées.")
+    limits.extend([
+        "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève "
+        "des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+        "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : "
+        "hypothèses explicites, pas des faits de la demande.",
+        "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+    ])
+    conflicts = list({json.dumps(c, sort_keys=True, ensure_ascii=False): c for c in conflicts}.values())
+    status = "conflicted" if conflicts else "proposed"
+    plan = CompositionPlan(
+        status=status, intent_dict=intent.to_dict(), intent_sha256=intent.canonical_sha256(),
+        key_block=key_block, sources=sources_block, sections=tuple(sections),
+        harmonic_trajectory={"evaluation_stack": stack, "roles": roles,
+                             "evaluator": whole_evaluation.get("evaluator"),
+                             "whole_progression_evaluation": whole_evaluation,
+                             "flat_chord_labels": flat_labels,
+                             "dominant_chain": chain_detail or None},
+        motifs=tuple(motifs), rhythm=rhythm, texture=texture,
+        constraints_block=constraints_block, preferences=tuple(preferences),
+        decisions=tuple(decisions), conflicts=tuple(conflicts),
+        parameters=parameters_block, alerts=tuple(alerts), limits=tuple(limits),
+    )
+    problems = verify_traceability(plan)
+    if problems:  # construction interne défectueuse : conflit, jamais un plan présenté propre
+        plan = CompositionPlan(**{**plan.__dict__, "status": "conflicted",
+                                  "conflicts": plan.conflicts + ({"kind": "traceability_defect", "detail": "; ".join(problems)},)})
+    return plan
+
+
+def _evaluate_section(labels: list[str], harmony_key: Any, stack: str, intent: Any) -> dict[str, Any]:
+    """Relit une suite d'étiquettes par l'évaluateur commun du domaine choisi."""
+    if stack == "harmony.major_minor":
+        from anamu.harmony.chords import parse_roman, realize
+        from anamu.harmony.progression import analyze
+        try:
+            romans = [parse_roman(label, harmony_key) for label in labels]
+            realization = []
+            for label, roman in zip(labels, romans):
+                chord = realize(roman, harmony_key)
+                realization.append({"label": label, "root_pc": chord.root_pc if hasattr(chord, "root_pc") else None,
+                                    "pcs": list(chord.pcs), "bass_pc": chord.bass_pc})
+            analysis = analyze(harmony_key, romans).to_dict()
+        except Exception as exc:
+            return {"evaluator": "anamu.harmony.progression.analyze", "error": f"{type(exc).__name__}: {exc}",
+                    "chord_labels": labels, "cadence_at_final": None, "realization": []}
+        cadence_at_final = None
+        for cadence in analysis.get("cadences") or []:
+            if cadence.get("at") == len(labels) - 1:
+                cadence_at_final = cadence.get("kind")
+        return {"evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+                "chord_labels": labels, "cadences": analysis.get("cadences") or [],
+                "motions": analysis.get("motions") or [], "sequence": analysis.get("sequence"),
+                "cadence_at_final": cadence_at_final, "realization": realization, "key": analysis.get("key")}
+    # mode modal : degrés/qualités et lectures tonal.*, cadence par domains.*
+    from anamu.domains.harmony.cadences import classify_cadence
+    from anamu.domains.harmony.chords import ChordQuality, TonalChord
+    from anamu.domains.harmony.tonal import Degree, Key as DomainKey, Mode as DomainMode
+    from anamu.harmony.pitch import parse_tonic
+    from anamu.tonal.degrees import mode_by_name
+    from anamu.tonal.function import realize_roman
+    from anamu.tonal.journey import read_chord_all
+    tonic = str(intent.tonality.get("tonic") or "C")
+    mode = str(intent.tonality.get("mode") or "major")
+    pc = parse_tonic(tonic)
+    quality_map = {"maj": ChordQuality.MAJOR, "min": ChordQuality.MINOR, "dim": ChordQuality.DIMINISHED,
+                   "aug": ChordQuality.AUGMENTED, "dom7": ChordQuality.DOMINANT_SEVENTH}
+    try:
+        readings = []
+        tonal_chords = []
+        for label in labels:
+            chord = realize_roman(label, tonic, mode)
+            options = read_chord_all(chord, pc, mode)
+            first = options[0] if options else None
+            readings.append({"label": label, "symbol": chord.symbol, "root_pc": chord.root_pc,
+                             "degree": first.degree if first else None,
+                             "quality": first.quality if first else None,
+                             "function": first.function.value if first and hasattr(first.function, "value") else str(first.function) if first else None,
+                             "status": first.status if first else "no_reading"})
+            tonal_chords.append((label, first))
+        cadence_kind = None
+        cadence_detail = None
+        if len(tonal_chords) >= 2 and tonal_chords[-1][1] is not None and tonal_chords[-2][1] is not None:
+            def to_domain(reading: Any) -> TonalChord:
+                return TonalChord(Degree(int(reading.degree), int(reading.alteration or 0)),
+                                  quality_map.get(str(reading.quality), ChordQuality.MAJOR))
+            domain_mode = DomainMode.MINOR if mode_by_name(mode).minor_leaning else DomainMode.MAJOR
+            verdict = classify_cadence(to_domain(tonal_chords[-2][1]), to_domain(tonal_chords[-1][1]),
+                                       DomainKey(pc, domain_mode))
+            cadence_detail = verdict.to_dict() if hasattr(verdict, "to_dict") else {"kind": str(getattr(verdict, "kind", None))}
+            cadence_kind = cadence_detail.get("kind")
+        return {"evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence",
+                "chord_labels": labels, "readings": readings, "cadence_detail": cadence_detail,
+                "cadence_at_final": cadence_kind,
+                "realization": [{"label": r["label"], "symbol": r["symbol"], "root_pc": r["root_pc"],
+                                 "degree": r["degree"], "quality": r["quality"]} for r in readings]}
+    except Exception as exc:
+        return {"evaluator": "anamu.tonal.journey.read_chord_all", "error": f"{type(exc).__name__}: {exc}",
+                "chord_labels": labels, "cadence_at_final": None, "realization": []}
+
+
+def evaluate_plan_harmonization(plan: CompositionPlan, document: Any,
+                                locked_event_ids: Sequence[str], *, limit: int = 4) -> dict[str, Any]:
+    """Soumet les étiquettes du plan à l'opérateur documentaire d'harmonisation.
+
+    Réemploi direct de ``harmonization_document_proposals`` : aucun document
+    n'est muté, les événements verrouillés restent à l'identique, et un
+    échec musical est rapporté (``infeasible``/``exhausted``), jamais masqué.
+    En mode modal, l'opérateur harmony (majeur/mineur) ne s'applique pas :
+    refus nommé, pas de conversion silencieuse.
+    """
+    if plan.key_block.get("evaluation_stack") != "harmony.major_minor":
+        return {"status": "not_applicable_modal", "proposals": 0,
+                "detail": "harmonization_document_proposals exige une clé harmony majeure/mineure ; "
+                          "le plan modal est relue par tonal.journey uniquement.",
+                "conflicts": list(plan.conflicts)}
+    from anamu.application.harmonization import harmonization_document_proposals
+    labels = list(plan.harmonic_trajectory.get("flat_chord_labels") or [])
+    ids = list(locked_event_ids)
+    if len(labels) < len(ids):
+        return {"status": "insufficient_plan_chords", "proposals": 0, "plan_chords": len(labels),
+                "locked_events": len(ids),
+                "detail": "moins d'étiquettes planifiées que d'événements verrouillés : aucun alignement inventé"}
+    key_text = f"{plan.key_block.get('tonic')}{'m' if plan.key_block.get('mode') == 'minor' else ''}"
+    outcome = harmonization_document_proposals(document, ids, labels[:len(ids)], key=key_text, limit=limit)
+    slim_proposals = []
+    for proposal in outcome.proposals[:2]:
+        slim_proposals.append({"ok": proposal.ok, "produced_event_ids": list(proposal.produced_event_ids)[:12],
+                               "conflicts": [c for c in proposal.conflicts if c.get("kind") != "voice_leading_warning"][:5],
+                               "warnings": [c for c in proposal.conflicts if c.get("kind") == "voice_leading_warning"][:5]})
+    return {"status": outcome.status, "feasible": outcome.feasible, "key": outcome.key.to_dict(),
+            "chords": [r.label() for r in outcome.romans], "locked_event_ids": list(ids),
+            "proposal_count": len(outcome.proposals), "proposals": slim_proposals,
+            "conflicts": [c.to_dict() for c in outcome.conflicts],
+            "evaluation_operator": "anamu.application.harmonization.harmonization_document_proposals",
+            "limits": list(outcome.limits)}
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    import argparse
+    from pathlib import Path
+    parser = argparse.ArgumentParser(prog="anamu-composition-plan",
+                                     description="Plan compositionnel typé (Intent + traits retenus).")
+    parser.add_argument("--intent", type=Path, required=True)
+    parser.add_argument("--search", type=Path, help="JSON de sortie trait_index.search")
+    parser.add_argument("--parameters", type=Path, help="JSON de paramètres de plan candidats")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    intent_data = json.loads(args.intent.read_text(encoding="utf-8"))
+    search_result = json.loads(args.search.read_text(encoding="utf-8")) if args.search else None
+    parameters = json.loads(args.parameters.read_text(encoding="utf-8")) if args.parameters else None
+    plan = build_composition_plan(intent_data, search_result, parameters)
+    text = json.dumps(plan.to_dict(), ensure_ascii=False, indent=2)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+    print(text)
+    return 0 if plan.executable else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
