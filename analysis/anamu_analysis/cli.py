@@ -13,8 +13,11 @@ import time
 
 from .compact_report import dumps_compact, write_compact_report
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
-from .resource_caps import (EXIT_CAP_CPU, EXIT_CAP_RAM, EXIT_REFUSED,
-                            EXIT_TIMEOUT, ResourceCapRefused, run_bounded)
+from .resource_caps import (BUDGET_SIZE_CEILING_BYTES,
+                            BUDGET_TIME_CEILING_SECONDS, EXIT_CAP_CPU,
+                            EXIT_CAP_RAM, EXIT_REFUSED,
+                            EXIT_TIMEOUT, ResourceCapRefused, run_bounded,
+                            validate_budget_ceilings)
 from .run_workspace import (DEFAULT_EXPANSION_FACTOR, DEFAULT_LIGHT_MAX_BYTES,
                             DEFAULT_MAX_CONCURRENT, DEFAULT_MEMORY_BUDGET_MB,
                             DEFAULT_POLICY, DEFAULT_WAIT_TIMEOUT_SECONDS,
@@ -40,6 +43,12 @@ def _add_heavy_run_options(subparser):
     subparser.add_argument("--resource-caps-mode", choices=["auto", "systemd", "supervisor"],
                            default=(os.environ.get("ANAMU_RESOURCE_MODE", "auto").strip() or "auto"),
                            help="Resource-cap mechanism (default auto: systemd-run scope when available, else the labelled supervisor fallback; env ANAMU_RESOURCE_MODE)")
+    subparser.add_argument("--resource-time-ceiling-seconds", type=float,
+                           default=env_float("ANAMU_RESOURCE_TIME_CEILING_SECONDS", BUDGET_TIME_CEILING_SECONDS),
+                           help="Wall-time ceiling for a heavy complete-piece run in seconds (default 60; env ANAMU_RESOURCE_TIME_CEILING_SECONDS; chantier-43 production ceiling: raising it for a heavy run is refused before launch, lowering it for a forced-exceedance test is allowed)")
+    subparser.add_argument("--resource-size-ceiling-bytes", type=int,
+                           default=env_int("ANAMU_RESOURCE_SIZE_CEILING_BYTES", BUDGET_SIZE_CEILING_BYTES),
+                           help="Size ceiling in bytes for the default report of a heavy complete-piece run (default 26214400 = 25 Mio; env ANAMU_RESOURCE_SIZE_CEILING_BYTES; chantier-43 production ceiling: raising it for a heavy run is refused before launch, lowering it for a forced-exceedance test is allowed)")
     subparser.add_argument("--heavy-max-concurrent", type=int,
                            default=env_int("ANAMU_HEAVY_MAX_CONCURRENT", DEFAULT_MAX_CONCURRENT),
                            help="Heavy run slots allowed at once (default 1; env ANAMU_HEAVY_MAX_CONCURRENT)")
@@ -193,6 +202,8 @@ def _run_heavy_enveloped(args, effective_argv, final_out, workspace):
             child_argv, mode=args.resource_caps_mode,
             ram_fraction=args.resource_ram_fraction,
             cpu_fraction=args.resource_cpu_fraction,
+            time_ceiling_seconds=args.resource_time_ceiling_seconds,
+            size_ceiling_bytes=args.resource_size_ceiling_bytes,
             heavy=True, label=f"anamu-{args.command}",
             run_dir=metrics_dir, env=child_env)
     except ResourceCapRefused as exc:
@@ -292,6 +303,8 @@ def main(argv=None):
     analyse.add_argument("--out", type=Path, default=default_out("analysis"))
     analyse.add_argument("--pretty", action="store_true",
                          help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
+    analyse.add_argument("--profile-detectors", action="store_true",
+                         help="Maintenir l'instrumentation r43 des timings par détecteur dans le rapport v1 (detector_profile ; mesure seule, aucun finding modifié — les empreintes pré-scan l'excluent)")
     piece = commands.add_parser("analyse-piece", help="Produce doctoral trait reports (JSON traits + markdown) for one MIDI piece, with optional score/audio/context")
     piece.add_argument("midi", type=Path, help="MIDI piece to analyse")
     piece.add_argument("--score", type=Path, help="Optional MusicXML score (restricted linear MusicXML is interpreted; other formats are recorded as not interpreted)")
@@ -309,6 +322,8 @@ def main(argv=None):
     piece.add_argument("--expand-kind", help="Targeted lazy expansion of every trait of this kind")
     piece.add_argument("--pretty", action="store_true",
                        help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
+    piece.add_argument("--profile-detectors", action="store_true",
+                       help="Maintenir l'instrumentation r43 des timings par détecteur dans le run (detector_profile sur le rapport v1 source ; mesure seule, aucun finding modifié — exclue des empreintes pré-scan)")
     piece.add_argument("--out", type=Path, default=default_out("analyse-piece"))
     _add_heavy_run_options(analyse)
     _add_heavy_run_options(piece)
@@ -462,6 +477,21 @@ def main(argv=None):
         _estimate = estimate_run(_heavy_inputs(args), args.heavy_light_max_bytes,
                                  args.heavy_expansion_factor, heavy_by_nature=_by_nature)
         if _estimate["is_heavy"]:
+            # Plafonds temps/taille opposables (chantier 43) : tout
+            # relevage au-delà de 60 s / 25 Mio pour ce run lourd est
+            # refusé avant lancement (avant enveloppe, staging ou
+            # verrou) ; l'abaissement en test reste autorisé.
+            try:
+                validate_budget_ceilings(
+                    time_ceiling_seconds=args.resource_time_ceiling_seconds,
+                    size_ceiling_bytes=args.resource_size_ceiling_bytes,
+                    heavy=True)
+            except ResourceCapRefused as exc:
+                print(json.dumps({"event": "budget_ceiling_loosening_refused",
+                                  "detail": str(exc), "exit_code": EXIT_REFUSED,
+                                  "partial_report_promoted": False},
+                                 ensure_ascii=False), file=sys.stderr, flush=True)
+                raise SystemExit(EXIT_REFUSED)
             _label = "analysis" if args.command == "analyse" else "analyse-piece"
             _is_default = Path(args.out).resolve() == default_out(_label).resolve()
             _ws_obj = None
@@ -886,7 +916,8 @@ def main(argv=None):
                                       [args.midi, args.score, args.audio, args.context])
             try:
                 v1_report = run_engine(args.midi, args.midi_profile, args.repo,
-                                       {m: getattr(args, m) for m in ["audio", "score", "context"]})
+                                       {m: getattr(args, m) for m in ["audio", "score", "context"]},
+                                       profile_detectors=bool(getattr(args, "profile_detectors", False)))
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()
@@ -918,6 +949,16 @@ def main(argv=None):
                     cache.close()
             else:
                 traits_report = report_from_v1(v1_report, evidence_level=level)
+            if bool(getattr(args, "profile_detectors", False)):
+                # Timings r43 maintenus dans le run : portés par la
+                # provenance du rapport doctoral (mesure seule ;
+                # l'empreinte source des traits exclut detector_profile
+                # via fingerprint_prescan_report côté validation).
+                _prof = v1_report.get("detector_profile") or {}
+                if _prof.get("detectors"):
+                    if not isinstance(traits_report.provenance, dict):
+                        traits_report.provenance = dict(traits_report.provenance or {})
+                    traits_report.provenance["detector_profile"] = _prof
             out = output_directory(args.out, args.repo)
             outputs = []
             if args.format in ("json", "both"):
@@ -959,7 +1000,8 @@ def main(argv=None):
                                        getattr(args, "context", None)])
             try:
                 report = run(args.midi, args.midi_profile, args.repo,
-                             {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent)
+                             {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent,
+                             profile_detectors=bool(getattr(args, "profile_detectors", False)))
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()
