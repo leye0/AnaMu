@@ -5,7 +5,7 @@ ci-dessous, puis remettez ce fichier à l'opérateur qui lance
 `import_humaine_signature(run_dir, reponse_path)`. Remplacez chaque ligne
 `verdict:` par `ecoute`, `accepte`, `a_reviser` ou `rejete`.
 
-fiche_sha256_attendu: 3e2db3540b568f0f781d73e3d8bf3534d9dc2fe03def7ae8164963ee7b1f06ae
+fiche_sha256_attendu: 83cc7fb54cd71c9c0bfbe5809512a1a6b1d35cad5108e90d9bbadcfb87d33399
 identite_humaine:
 ecoute_le:
 commentaire_libre:

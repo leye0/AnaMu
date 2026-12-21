@@ -1,8 +1,8 @@
 # Fiche de révision humaine — realisation-67a20ae7709c924d
 
 - Statut : **en_attente** (en_attente = aucune écoute humaine encore enregistrée ; accepte_humain = chaque pièce acceptée par un humain distinct du préparateur)
-- Préparée par l'agent le 2026-12-21T12:44:47Z (agent-preparateur-r32) — l'agent ne signe pas.
-- Paquet : `paquet-ecoute.json` (sha256 `6382f4e24fc22e84…`), fiche sha256 `3e2db3540b568f0f…`
+- Préparée par l'agent le 2026-12-21T12:48:36Z (agent-preparateur-r32) — l'agent ne signe pas.
+- Paquet : `paquet-ecoute.json` (sha256 `1df2092e8de5771a…`), fiche sha256 `83cc7fb54cd71c9c…`
 
 ## Pièces à écouter
 - `flute_1.wav` — flute_1 (stem), sha256 `76d0bac8ac5c0116…`
@@ -18,15 +18,16 @@ Un rendu n'est accepté que si la pièce mix *et* chaque stem portent `accepte`
 signé par un humain distinct du préparateur, avec la date d'écoute.
 
 ## Chaîne d'audit
-- 2026-12-21T12:44:47Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
+- 2026-12-21T12:48:36Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
 
 ## Signer cette fiche (protocole humain, hors JSON)
-Écoutez chaque pièce listée ci-dessus, puis remplissez `SIGNATURE.md` dans ce
-dossier (identité, date d'écoute, un verdict par pièce, commentaires) et
-remettez-le à l'opérateur qui lance `import_humaine_signature(run_dir,
-reponse_path)` — ou appelez directement `record_human_verdict`. L'agent ne
-remplit jamais ce fichier à votre place ; une signature importée sans
-identité distincte du préparateur est refusée, comme un verdict direct.
+Ouvrez `ecoute.html` dans ce dossier (page autonome, aucun réseau) : écoutez
+chaque pièce, choisissez un verdict, exportez le fichier `SIGNATURE.md`
+rempli — ou remplissez `SIGNATURE.md` à la main. Remettez le fichier à
+l'opérateur qui lance `import_humaine_signature(run_dir, reponse_path)` — ou
+appelez directement `record_human_verdict`. L'agent ne remplit jamais ces
+fichiers à votre place ; une signature importée sans identité distincte du
+préparateur est refusée, comme un verdict direct.
 
 ## Limites
 - fiche de revision = artefact date dans le dossier de run ; pas un score automatique : les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict
