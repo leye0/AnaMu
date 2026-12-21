@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
-from .modal_bass_context import modal_bass_context, confront_bass_cadence, bass_free_modal_windows
+from .modal_bass_context import modal_bass_context, confront_bass_cadence, bass_free_modal_windows, modal_borrowing_candidates
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -622,20 +622,39 @@ def tonal_context(features):
     # adjacent dominant edges concurrent with the bass-conditioned rotations.
     # Temporal overlap (plus the single arrival frame starting at the span
     # end) and shared note identities link them; neither reading refutes
-    # the other, and interior supports are not extended to.
+    # the other, and interior supports are not extended to. Each
+    # parallel-exchange borrowing candidate in the span also carries its
+    # cadential support in the span (verified confrontation only) or
+    # stays a colour candidate without cadential support; a chord
+    # explained by a harmonic/melodic variant of the centre is never a
+    # borrowing candidate, and no centre, function or modulation is
+    # established.
     for row in confront_bass_cadence(segments, notes, features["ticks_per_quarter"]):
         result.append(finding("tonal_context", "modal_bass_cadential_confrontation",
             ["harmony.modal_bass_center", "harmony.cadential_arrival_shape"],
-            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates")},
+            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates", "borrowing_candidates")},
             row["span_ticks"],
             candidates=[{"modal_candidates": row["modal_candidates"],
                          "cadential_candidates": row["cadential_candidates"],
-                         "dominant_edge_candidates": row["dominant_edge_candidates"]}],
+                         "dominant_edge_candidates": row["dominant_edge_candidates"],
+                         "borrowing_candidates": row["borrowing_candidates"]}],
             limits=["strict cadential shapes reuse cadential_arrivals unchanged; adjacent dominant edges reuse dominant_relation and are not cadence shapes",
                     "an arrival frame starting exactly at the span end is at_span_end, not closure of the span; interior arrivals are not promoted",
                     "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
                     "absence of a cadential candidate does not refute modal compatibility, and vice versa",
-                    "no established modal center, tonal center, function or phrase closure; cadential candidates remain conditional shapes"]))
+                    "parallel-exchange borrowing candidates are exact chords foreign to the bass-conditioned collection; a chord also exact under a harmonic/melodic variant of the same centre is excluded, never a borrowing",
+                    "borrowings without cadential support in the span stay colour candidates; no function, installed centre or modulation is established from them"]))
+    # Same span without the cadential join: the borrowing candidates alone,
+    # so the colour reading stays available where no cadential candidate
+    # is published. Candidate status only, as above.
+    for row in modal_borrowing_candidates(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "modal_bass_borrowing_candidates",
+            ["harmony.modal_bass_center", "harmony.modal_mixture"],
+            {k:v for k,v in row.items() if k!="borrowing_candidates"}, row["span_ticks"],
+            candidates=row["borrowing_candidates"],
+            limits=["exact parallel-exchange chords at the bass centre, foreign to the bass-conditioned collection; harmonic/melodic variants of the same centre excluded",
+                    "candidate colour only: no established modal centre, function or modulation; cadential support is read on the confrontation finding, not here",
+                    "bass-conditioned rotations only; same collection has other centres"]))
     # Bass-free companion: the same collections on declared active-frame
     # windows with no recurring-bass condition at all. It runs concurrently
     # with the bass-conditioned readings above (same or overlapping spans
