@@ -1,0 +1,44 @@
+{
+  "blocking_kinds": [],
+  "expected_chords": [
+    {
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "quality": "maj",
+      "root_pc": 7
+    },
+    {
+      "quality": "maj",
+      "root_pc": 7
+    },
+    {
+      "quality": "maj",
+      "root_pc": 0
+    }
+  ],
+  "gaps": [],
+  "notes": [],
+  "obtained_chords": [
+    {
+      "quality": "maj",
+      "root_pc": 0
+    },
+    {
+      "quality": "maj",
+      "root_pc": 7
+    },
+    {
+      "quality": "maj",
+      "root_pc": 7
+    },
+    {
+      "quality": "maj",
+      "root_pc": 0
+    }
+  ],
+  "status": "ok",
+  "total_bars": "8",
+  "trait_kinds": []
+}

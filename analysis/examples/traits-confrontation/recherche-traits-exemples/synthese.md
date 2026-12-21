@@ -1,0 +1,14 @@
+# R32 — Recherche de traits/exemples : synthèse
+
+Parcours réels bornés (voir `synthese.json` pour métriques et provenances complètes). Relecture :
+- `muth151-exemple` : indexed, rapport 156274 o, RAM pic 0.7027 %, CPU pic 26.7025 %, mur enveloppe 1.2817 s, quota respecté : True.
+- `muth251-diminue` : indexed, rapport 640329 o, RAM pic 0.8362 %, CPU pic 29.3325 %, mur enveloppe 1.9537 s, quota respecté : True.
+- `ar201-grille-voicing` : indexed, rapport 653484 o, RAM pic 0.9014 %, CPU pic 28.61 %, mur enveloppe 2.3229 s, quota respecté : True.
+- Refus explicites : {"index_vide": "trait_index_empty: index vide — recherche impossible ; aucune référence ne sera inventée. Indexer d'abord des rapports de traits (build_index) ou analyser une pièce à la demande (ensure_piece_indexed, droits vérifiés).", "droits_non_verifies": "rights_unverified: accès licite non établi (déclaration de droits complète requise : status ∈ ['course_material_declared', 'institutional_declared', 'licensed_declared', 'owner_provided', 'public_domain'] + basis + declared_by) ; aucune analyse lancée, index inchangé."}
+- Déduplication : `already_indexed` (muth151-exemple).
+- Alerte source unique (démonstration sur index restreint à une pièce) : [{"code": "similarity_single_source", "severity": "high", "piece_id": "ar201-grille-voicing", "report_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1", "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279", "cited_trait_ids": ["trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"], "message": "Tous les traits retenus proviennent d'une seule œuvre source identifiable : risque de proximité/similarité. N'utiliser que des abstractions (plans, motifs transformables, textures) et diversifier les sources avant toute réalisation dérivée.", "source_passage_copied": false}]
+- `intent-reprise-recurrence-motif` : #1 ar201-grille-voicing score=30.0, #2 muth251-diminue score=30.0, #3 muth151-exemple score=25.0.
+- `intent-variation-sequence` : #1 muth151-exemple score=20.0, #2 ar201-grille-voicing score=15.0 (déclaratif seul), #3 muth251-diminue score=15.0 (déclaratif seul). ALERTE similarité source unique.
+- `intent-cadence-contrepoint-distant` : #1 ar201-grille-voicing score=15.0 (déclaratif seul), #2 muth151-exemple score=15.0 (déclaratif seul), #3 muth251-diminue score=15.0 (déclaratif seul).
+
+Limites : Pièces pédagogiques courtes du dépôt : la validation prouve le parcours index/recherche/on-demand borné, pas une pertinence musicologique générale. Forme/instrumentation/tonalité/domaine comptent uniquement déclarés ; fonctions dérivées des kinds/concepts cités. Rapports complets purgés sous $TMPDIR/r32-trait-index après mesure (sauf --keep) ; seuls IDs/empreintes/métriques sont déposés ici.

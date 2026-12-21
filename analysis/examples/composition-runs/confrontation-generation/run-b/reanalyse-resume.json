@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "complete_piece_analysis": false,
+    "observations": 16,
+    "traits": 16,
+    "traits_by_kind": {
+      "declared_timing": 1,
+      "encoded_velocity_distribution": 1,
+      "literal_sustain_commands": 1,
+      "metric_displacement_context": 2,
+      "midi_inventory": 1,
+      "multiaxis_accent_context": 2,
+      "multiscale_density_profile": 1,
+      "performance_timing_profile": 1,
+      "rational_subdivision_context": 2,
+      "rhythmic_arrival_context": 1,
+      "rhythmic_grid_profile": 2,
+      "source_partition_recurrence_scope": 1
+    },
+    "traits_by_scope_kind": {
+      "span": 9,
+      "whole_piece": 7
+    }
+  },
+  "evidence_level": "traits",
+  "traits_by_kind": {
+    "declared_timing": 1,
+    "encoded_velocity_distribution": 1,
+    "literal_sustain_commands": 1,
+    "metric_displacement_context": 2,
+    "midi_inventory": 1,
+    "multiaxis_accent_context": 2,
+    "multiscale_density_profile": 1,
+    "performance_timing_profile": 1,
+    "rational_subdivision_context": 2,
+    "rhythmic_arrival_context": 1,
+    "rhythmic_grid_profile": 2,
+    "source_partition_recurrence_scope": 1
+  },
+  "limits": [
+    "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+    "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+    "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+    "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+    "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+    "No composition generator or external model is called."
+  ],
+  "metrics": {
+    "status": "ok",
+    "mechanism": "systemd-run-scope",
+    "wall_seconds_caps": 1.2413,
+    "wall_seconds_caller": 1.615,
+    "peak_ram_bytes": 55975936,
+    "ram_total_bytes": 8249626624,
+    "peak_ram_percent_total": 0.6785,
+    "peak_interval_cpu_cores": 1.0744,
+    "cpu_total_cores": 4,
+    "peak_interval_cpu_percent_capacity": 26.86,
+    "mean_cpu_cores": 0.9023,
+    "report_bytes": 46975,
+    "within_time_ceiling": true,
+    "within_size_ceiling": true,
+    "within_ram_cpu_ceiling": true
+  },
+  "trait_ids_by_kind": {
+    "midi_inventory": [
+      "trait:d5c4a3d8a6b9487b:000000:midi_inventory"
+    ],
+    "rhythmic_grid_profile": [
+      "trait:d5c4a3d8a6b9487b:000001:rhythmic_grid_profile",
+      "trait:d5c4a3d8a6b9487b:000002:rhythmic_grid_profile"
+    ],
+    "rational_subdivision_context": [
+      "trait:d5c4a3d8a6b9487b:000003:rational_subdivision_context",
+      "trait:d5c4a3d8a6b9487b:000004:rational_subdivision_context"
+    ],
+    "metric_displacement_context": [
+      "trait:d5c4a3d8a6b9487b:000005:metric_displacement_context",
+      "trait:d5c4a3d8a6b9487b:000006:metric_displacement_context"
+    ],
+    "multiaxis_accent_context": [
+      "trait:d5c4a3d8a6b9487b:000007:multiaxis_accent_context",
+      "trait:d5c4a3d8a6b9487b:000008:multiaxis_accent_context"
+    ],
+    "performance_timing_profile": [
+      "trait:d5c4a3d8a6b9487b:000009:performance_timing_profile"
+    ],
+    "rhythmic_arrival_context": [
+      "trait:d5c4a3d8a6b9487b:000010:rhythmic_arrival_context"
+    ],
+    "multiscale_density_profile": [
+      "trait:d5c4a3d8a6b9487b:000011:multiscale_density_profile"
+    ],
+    "source_partition_recurrence_scope": [
+      "trait:d5c4a3d8a6b9487b:000012:source_partition_recurrence_scope"
+    ],
+    "declared_timing": [
+      "trait:d5c4a3d8a6b9487b:000013:declared_timing"
+    ],
+    "encoded_velocity_distribution": [
+      "trait:d5c4a3d8a6b9487b:000014:encoded_velocity_distribution"
+    ],
+    "literal_sustain_commands": [
+      "trait:d5c4a3d8a6b9487b:000015:literal_sustain_commands"
+    ]
+  }
+}

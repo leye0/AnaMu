@@ -1,0 +1,757 @@
+{
+  "schema": "anamu.confrontation-generation/1",
+  "task": "r32-validation-generation-confrontation",
+  "commit_base": "694e9adf5d19dbf1299fdafc94c754941265a3d9",
+  "generated_at": "2026-12-21T08:05:27",
+  "plafonds": {
+    "rapport_par_defaut_bytes": 26214400,
+    "temps_mural_secondes": 60.0,
+    "ram_fraction_max": 0.5,
+    "cpu_fraction_max": 0.5
+  },
+  "serialisation": "un run lourd à la fois (compose séquentiel puis réanalyse séquentielle, jamais --allow-parallel-heavy, jamais de relance parallèle)",
+  "quota_temporaires_avant": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "quota_temporaires_apres": {
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912
+  },
+  "runs": [
+    {
+      "id": "run-a",
+      "seed": 42,
+      "compose": {
+        "exit_code": 0,
+        "wall_seconds": 2.554,
+        "stdout_tail": "{\"status\": \"proposed\", \"run_report\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/run-report.json\", \"steps\": {\"intent\": \"ok\", \"traits\": \"skipped\", \"plan\": \"ok\", \"symbolic\": \"ok\", \"reanalyse\": \"ok\", \"facade\": \"blocked\", \"critique\": \"ok\", \"audio\": \"ok\", \"review\": \"ok\"}}\n",
+        "stderr_tail": "",
+        "run_report_status": "proposed",
+        "steps": {
+          "intent": "ok",
+          "traits": "skipped",
+          "plan": "ok",
+          "symbolic": "ok",
+          "reanalyse": "ok",
+          "facade": "blocked",
+          "critique": "ok",
+          "audio": "ok",
+          "review": "ok"
+        }
+      },
+      "produit_steps": {
+        "intent": "ok",
+        "traits": "skipped",
+        "plan": "ok",
+        "symbolic": "ok",
+        "reanalyse": "ok",
+        "facade": "blocked",
+        "critique": "ok",
+        "audio": "ok",
+        "review": "ok"
+      },
+      "produit_facade": {
+        "detail": "facade bloque explicite (entrees manquantes nommees) ; statut conserve tel quel, jamais promu",
+        "errors": [
+          "specification d'intention invalide: harmonic intent requires 1–64 constraints"
+        ],
+        "missing_inputs": [],
+        "result_status": "blocked",
+        "run_id": "run-7e35f71619c2f9fb",
+        "status": "blocked"
+      },
+      "produit_critique_status": "ok",
+      "produit_critique_trait_kinds": [],
+      "reanalyse_independante": {
+        "exit_code": 0,
+        "command": "/home/linuxbrew/.linuxbrew/bin/python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/composition.mid --evidence traits --format json --profile-detectors --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/reanalyse-run-a --resource-caps-mode auto --resource-ram-fraction 0.5 --resource-cpu-fraction 0.5 --resource-time-ceiling-seconds 60 --resource-size-ceiling-bytes 26214400",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T080522-183472.scope; invocation ID: 99e2f82677cb463885dec7d2623fce29\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 56307712, \"mean_cpu_cores\": 0.908, \"wall_seconds\": 1.3217, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T080522-183472/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 56307712, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6825, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.908, \"mean_cpu_percent_capacity\": 22.7, \"peak_interval_cpu_cores\": 1.1511, \"peak_interval_cpu_percent_capacity\": 28.7775, \"cpu_seconds\": 1.2, \"wall_seconds\": 1.3217, \"child_exit_code\": 0}\n",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_caps": 1.3217,
+          "wall_seconds_caller": 1.695,
+          "peak_ram_bytes": 56307712,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.6825,
+          "peak_interval_cpu_cores": 1.1511,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 28.7775,
+          "mean_cpu_cores": 0.908,
+          "report_bytes": 67314,
+          "within_time_ceiling": true,
+          "within_size_ceiling": true,
+          "within_ram_cpu_ceiling": true
+        },
+        "ok": true
+      },
+      "midi": {
+        "sha256": "405b9417561566687d0a1ad442dadd461fb946a7c85e24508c682c145d46a38c",
+        "bytes": 142,
+        "end_tick": 15360,
+        "ticks_per_quarter": 480,
+        "note_count": 16,
+        "first_notes": [
+          {
+            "tick": 0,
+            "pitch": 48
+          },
+          {
+            "tick": 0,
+            "pitch": 52
+          },
+          {
+            "tick": 0,
+            "pitch": 55
+          },
+          {
+            "tick": 0,
+            "pitch": 67
+          },
+          {
+            "tick": 3840,
+            "pitch": 43
+          },
+          {
+            "tick": 3840,
+            "pitch": 50
+          },
+          {
+            "tick": 3840,
+            "pitch": 59
+          },
+          {
+            "tick": 3840,
+            "pitch": 67
+          }
+        ]
+      },
+      "confrontation_intent_traits": [
+        {
+          "criterion": "cadence finale authentic (Intent.constraints/desired_motifs_traits)",
+          "classification": "obtenu",
+          "evidence": {
+            "plan_evaluation_cadence_at_final": "authentic",
+            "labels_final_pair": [
+              "V",
+              "I"
+            ],
+            "slots": "S2-1@[16, 1]=V pitches=[67, 62, 59, 55]; S2-2@[24, 1]=I pitches=[67, 64, 55, 48]",
+            "midi_notes_last_window_sample": [
+              {
+                "tick": 11520,
+                "pitch": 48
+              },
+              {
+                "tick": 11520,
+                "pitch": 55
+              },
+              {
+                "tick": 11520,
+                "pitch": 64
+              },
+              {
+                "tick": 11520,
+                "pitch": 67
+              }
+            ],
+            "midi_end_tick": 15360,
+            "ticks_per_quarter": 480,
+            "critique_obtained_chords_final_pair": [
+              {
+                "quality": "maj",
+                "root_pc": 7
+              },
+              {
+                "quality": "maj",
+                "root_pc": 0
+              }
+            ],
+            "critique_expected_chords_final_pair": [
+              {
+                "quality": "maj",
+                "root_pc": 7
+              },
+              {
+                "quality": "maj",
+                "root_pc": 0
+              }
+            ],
+            "reanalyse_traits_kinds": [
+              "declared_timing",
+              "encoded_velocity_distribution",
+              "literal_sustain_commands",
+              "metric_displacement_context",
+              "midi_inventory",
+              "multiaxis_accent_context",
+              "multiscale_density_profile",
+              "performance_timing_profile",
+              "rational_subdivision_context",
+              "rhythmic_arrival_context",
+              "rhythmic_grid_profile",
+              "source_partition_recurrence_scope"
+            ]
+          },
+          "detail": "Paire finale conforme au plan et à la relecture des accords ; les kinds de traits de réanalyse sont joints sans assimilation de vocabulaire"
+        },
+        {
+          "criterion": "tonalité C major",
+          "classification": "obtenu",
+          "evidence": {
+            "final_root_pc": 0,
+            "tonic_pc": 0,
+            "final_slot": "S2-2",
+            "final_label": "I",
+            "final_pitches": [
+              67,
+              64,
+              55,
+              48
+            ]
+          },
+          "detail": "Racine finale relue = tonique de l'Intent"
+        },
+        {
+          "criterion": "duration.bars verrouillé",
+          "classification": "obtenu",
+          "evidence": {
+            "locked_bars": 8,
+            "realised_total_bars": "8",
+            "midi_end_tick": 15360,
+            "ticks_per_quarter": 480
+          },
+          "detail": "Mesures réalisées (critique relue) vs verrou Intent"
+        },
+        {
+          "criterion": "forme binary",
+          "classification": "obtenu",
+          "evidence": {
+            "section_keys": [
+              "A",
+              "B"
+            ],
+            "section_ids": [
+              "S1",
+              "S2"
+            ],
+            "bars_per_section": [
+              4,
+              4
+            ]
+          },
+          "detail": "Sections du plan relues"
+        },
+        {
+          "criterion": "trait désiré cadence_authentique",
+          "classification": "absent",
+          "evidence": {
+            "reanalyse_kind_hits": [],
+            "reanalyse_traits_by_kind": {
+              "declared_timing": 1,
+              "encoded_velocity_distribution": 1,
+              "literal_sustain_commands": 1,
+              "metric_displacement_context": 4,
+              "midi_inventory": 1,
+              "multiaxis_accent_context": 4,
+              "multiscale_density_profile": 1,
+              "performance_timing_profile": 1,
+              "rational_subdivision_context": 4,
+              "rhythmic_arrival_context": 3,
+              "rhythmic_grid_profile": 4,
+              "source_partition_recurrence_scope": 1
+            }
+          },
+          "detail": "aucun kind correspondant dans la réanalyse traits seuls (fait outil 1)"
+        },
+        {
+          "criterion": "trait désiré reprise_du_theme",
+          "classification": "partiel",
+          "evidence": {
+            "reanalyse_kind_hits": [
+              "source_partition_recurrence_scope"
+            ],
+            "soprano_pitches_by_section": {
+              "S1": [
+                67,
+                67
+              ],
+              "S2": [
+                67,
+                67
+              ]
+            },
+            "trait_ids": [
+              "trait:67d75ca4d8600e6f:000022:source_partition_recurrence_scope"
+            ]
+          },
+          "detail": "kind de récurrence présent en réanalyse, mais la reprise mélodique est vérifiée à part (hauteurs ci-jointes), jamais assimilée au kind"
+        },
+        {
+          "criterion": "critère d'acceptation « forme binaire A-B avec reprise du theme »",
+          "classification": "partiel",
+          "evidence": {
+            "critique_status": "ok",
+            "blocking_kinds": []
+          },
+          "detail": "critère textuel sans évaluateur dédié dans cette confrontation : renvoyé à la relecture humaine, jamais déclaré obtenu par le texte seul"
+        }
+      ],
+      "audio": {
+        "mix_mesures": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.413361,
+          "pic_dbfs": -7.673,
+          "rms": 0.129931,
+          "rms_dbfs": -17.726,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "nb_stems": 4,
+        "stems": [
+          "voice_soprano_1",
+          "voice_alto_1",
+          "voice_tenor_1",
+          "voice_bass_1"
+        ],
+        "wav_sha256": {
+          "extrait-ecoute.wav": {
+            "bytes": 705644,
+            "sha256": "c2f447b206e94b0ec39ab2ce40291d8b769b8439cce50170199c06527d39234a"
+          },
+          "mix.wav": {
+            "bytes": 1455344,
+            "sha256": "3f119e82244299ac97e30d6800f1bd098493b05610434bed3d6b93801068d064"
+          }
+        }
+      },
+      "revision_humaine": {
+        "statut_fiche": "en_attente",
+        "verdicts": {},
+        "distinct_de_la_conformite_symbolique": true,
+        "note": "fiche en_attente, verdicts vides : conformité symbolique ≠ rendu accepté à l'écoute ; seul un humain distinct du préparateur peut signer (SIGNATURE.md du run)"
+      },
+      "preuves_datees_copiees": {
+        "intent.json": {
+          "bytes": 678,
+          "sha256": "312f233cda2c5bafb99c3b968532f93672c3084fe8919bf1f039323b17a02a27"
+        },
+        "plan.json": {
+          "bytes": 14389,
+          "sha256": "98c4e694e0ff643e348b7bb0049afed9814a87bdffcb301eeb7223a57031e437"
+        },
+        "critique.json": {
+          "bytes": 618,
+          "sha256": "d297c04510578896365d6b04407d0e7797255ba37f7e670b7dc0bcc5c99593f8"
+        },
+        "facade.json": {
+          "bytes": 330,
+          "sha256": "78a26faa5fd1009e5555161659a4901052abe7a6252688680dd904f57937c6f8"
+        },
+        "run-report.json": {
+          "bytes": 16952,
+          "sha256": "e3e87d2d4031b2060692c50dd7ae3ccb062a5fbab05f50fa500e5ee0d136cf9a"
+        },
+        "fiche-revision.json": {
+          "bytes": 3270,
+          "sha256": "67fa75d89d7155ff6072a25089a1166dc9f7928b0316cf4c6482286207ff9349"
+        },
+        "fiche-revision.md": {
+          "bytes": 2449,
+          "sha256": "d80ee817be1638bfeb4949d93148fb936bc0cfa0c59b15a3cf950124a5107cfb"
+        },
+        "composition.mid": {
+          "bytes": 142,
+          "sha256": "405b9417561566687d0a1ad442dadd461fb946a7c85e24508c682c145d46a38c"
+        },
+        "composition.musicxml": {
+          "bytes": 396,
+          "sha256": "2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5"
+        },
+        "realisation.json": {
+          "bytes": 9862,
+          "sha256": "20ad366245902c22846f615ca7daf82805ec98ccf32203c54eb14d4fb7e3f660"
+        }
+      },
+      "run_dir_temporaire": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a"
+    },
+    {
+      "id": "run-b",
+      "seed": 3,
+      "compose": {
+        "exit_code": 0,
+        "wall_seconds": 2.397,
+        "stdout_tail": "{\"status\": \"proposed\", \"run_report\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-b/run-report.json\", \"steps\": {\"intent\": \"ok\", \"traits\": \"skipped\", \"plan\": \"ok\", \"symbolic\": \"ok\", \"reanalyse\": \"ok\", \"facade\": \"blocked\", \"critique\": \"ok\", \"audio\": \"ok\", \"review\": \"ok\"}}\n",
+        "stderr_tail": "",
+        "run_report_status": "proposed",
+        "steps": {
+          "intent": "ok",
+          "traits": "skipped",
+          "plan": "ok",
+          "symbolic": "ok",
+          "reanalyse": "ok",
+          "facade": "blocked",
+          "critique": "ok",
+          "audio": "ok",
+          "review": "ok"
+        }
+      },
+      "produit_steps": {
+        "intent": "ok",
+        "traits": "skipped",
+        "plan": "ok",
+        "symbolic": "ok",
+        "reanalyse": "ok",
+        "facade": "blocked",
+        "critique": "ok",
+        "audio": "ok",
+        "review": "ok"
+      },
+      "produit_facade": {
+        "detail": "facade bloque explicite (entrees manquantes nommees) ; statut conserve tel quel, jamais promu",
+        "errors": [
+          "specification d'intention invalide: harmonic intent requires 1–64 constraints"
+        ],
+        "missing_inputs": [],
+        "result_status": "blocked",
+        "run_id": "run-41cc4357336e9055",
+        "status": "blocked"
+      },
+      "produit_critique_status": "ok",
+      "produit_critique_trait_kinds": [],
+      "reanalyse_independante": {
+        "exit_code": 0,
+        "command": "/home/linuxbrew/.linuxbrew/bin/python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-b/composition.mid --evidence traits --format json --profile-detectors --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/reanalyse-run-b --resource-caps-mode auto --resource-ram-fraction 0.5 --resource-cpu-fraction 0.5 --resource-time-ceiling-seconds 60 --resource-size-ceiling-bytes 26214400",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T080526-183484.scope; invocation ID: 61606cacdc2e42d0b7ae8ef4edf90029\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 55975936, \"mean_cpu_cores\": 0.9023, \"wall_seconds\": 1.2413, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T080526-183484/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 55975936, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6785, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9023, \"mean_cpu_percent_capacity\": 22.5575, \"peak_interval_cpu_cores\": 1.0744, \"peak_interval_cpu_percent_capacity\": 26.86, \"cpu_seconds\": 1.12, \"wall_seconds\": 1.2413, \"child_exit_code\": 0}\n",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_caps": 1.2413,
+          "wall_seconds_caller": 1.615,
+          "peak_ram_bytes": 55975936,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.6785,
+          "peak_interval_cpu_cores": 1.0744,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 26.86,
+          "mean_cpu_cores": 0.9023,
+          "report_bytes": 46975,
+          "within_time_ceiling": true,
+          "within_size_ceiling": true,
+          "within_ram_cpu_ceiling": true
+        },
+        "ok": true
+      },
+      "midi": {
+        "sha256": "a731121b7a81c84ec1d35ebe74215c013bf9633e41559cdb242824d8c6552a42",
+        "bytes": 88,
+        "end_tick": 7680,
+        "ticks_per_quarter": 480,
+        "note_count": 8,
+        "first_notes": [
+          {
+            "tick": 0,
+            "pitch": 46
+          },
+          {
+            "tick": 0,
+            "pitch": 50
+          },
+          {
+            "tick": 0,
+            "pitch": 58
+          },
+          {
+            "tick": 0,
+            "pitch": 65
+          },
+          {
+            "tick": 3840,
+            "pitch": 41
+          },
+          {
+            "tick": 3840,
+            "pitch": 48
+          },
+          {
+            "tick": 3840,
+            "pitch": 56
+          },
+          {
+            "tick": 3840,
+            "pitch": 65
+          }
+        ]
+      },
+      "confrontation_intent_traits": [
+        {
+          "criterion": "cadence finale plagal (Intent.constraints/desired_motifs_traits)",
+          "classification": "obtenu",
+          "evidence": {
+            "plan_evaluation_cadence_at_final": "plagal",
+            "labels_final_pair": [
+              "IV",
+              "i"
+            ],
+            "slots": "S1-1@[0, 1]=IV pitches=[65, 58, 50, 46]; S1-2@[8, 1]=i pitches=[65, 56, 48, 41]",
+            "midi_notes_last_window_sample": [
+              {
+                "tick": 3840,
+                "pitch": 41
+              },
+              {
+                "tick": 3840,
+                "pitch": 48
+              },
+              {
+                "tick": 3840,
+                "pitch": 56
+              },
+              {
+                "tick": 3840,
+                "pitch": 65
+              }
+            ],
+            "midi_end_tick": 7680,
+            "ticks_per_quarter": 480,
+            "critique_obtained_chords_final_pair": [
+              {
+                "quality": "maj",
+                "root_pc": 10
+              },
+              {
+                "quality": "min",
+                "root_pc": 5
+              }
+            ],
+            "critique_expected_chords_final_pair": [
+              {
+                "quality": "maj",
+                "root_pc": 10
+              },
+              {
+                "quality": "min",
+                "root_pc": 5
+              }
+            ],
+            "reanalyse_traits_kinds": [
+              "declared_timing",
+              "encoded_velocity_distribution",
+              "literal_sustain_commands",
+              "metric_displacement_context",
+              "midi_inventory",
+              "multiaxis_accent_context",
+              "multiscale_density_profile",
+              "performance_timing_profile",
+              "rational_subdivision_context",
+              "rhythmic_arrival_context",
+              "rhythmic_grid_profile",
+              "source_partition_recurrence_scope"
+            ]
+          },
+          "detail": "Paire finale conforme au plan et à la relecture des accords ; les kinds de traits de réanalyse sont joints sans assimilation de vocabulaire"
+        },
+        {
+          "criterion": "tonalité F dorian",
+          "classification": "obtenu",
+          "evidence": {
+            "final_root_pc": 5,
+            "tonic_pc": 5,
+            "final_slot": "S1-2",
+            "final_label": "i",
+            "final_pitches": [
+              65,
+              56,
+              48,
+              41
+            ]
+          },
+          "detail": "Racine finale relue = tonique de l'Intent"
+        },
+        {
+          "criterion": "duration.bars verrouillé",
+          "classification": "obtenu",
+          "evidence": {
+            "locked_bars": 4,
+            "realised_total_bars": "4",
+            "midi_end_tick": 7680,
+            "ticks_per_quarter": 480
+          },
+          "detail": "Mesures réalisées (critique relue) vs verrou Intent"
+        },
+        {
+          "criterion": "forme free",
+          "classification": "obtenu",
+          "evidence": {
+            "section_keys": [
+              "A"
+            ],
+            "section_ids": [
+              "S1"
+            ],
+            "bars_per_section": [
+              4
+            ]
+          },
+          "detail": "Sections du plan relues"
+        },
+        {
+          "criterion": "trait désiré cadence_plagale",
+          "classification": "absent",
+          "evidence": {
+            "reanalyse_kind_hits": [],
+            "reanalyse_traits_by_kind": {
+              "declared_timing": 1,
+              "encoded_velocity_distribution": 1,
+              "literal_sustain_commands": 1,
+              "metric_displacement_context": 2,
+              "midi_inventory": 1,
+              "multiaxis_accent_context": 2,
+              "multiscale_density_profile": 1,
+              "performance_timing_profile": 1,
+              "rational_subdivision_context": 2,
+              "rhythmic_arrival_context": 1,
+              "rhythmic_grid_profile": 2,
+              "source_partition_recurrence_scope": 1
+            }
+          },
+          "detail": "aucun kind correspondant dans la réanalyse traits seuls (fait outil 1)"
+        }
+      ],
+      "audio": {
+        "mix_mesures": {
+          "frames": 187425,
+          "canaux": 2,
+          "pic": 0.429993,
+          "pic_dbfs": -7.331,
+          "rms": 0.128002,
+          "rms_dbfs": -17.856,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 8.5
+        },
+        "nb_stems": 4,
+        "stems": [
+          "voice_alto_1",
+          "voice_bass_1",
+          "voice_soprano_1",
+          "voice_tenor_1"
+        ],
+        "wav_sha256": {
+          "extrait-ecoute.wav": {
+            "bytes": 705644,
+            "sha256": "509694bb77fc7fa93fab4f8c0941e488c4f94751437cd3c344dc66083acae49f"
+          },
+          "mix.wav": {
+            "bytes": 749744,
+            "sha256": "35fbab2e14af6ac3feb99b6da316475f8e9e3a77e9b0aae6ed002927aff594dd"
+          }
+        }
+      },
+      "revision_humaine": {
+        "statut_fiche": "en_attente",
+        "verdicts": {},
+        "distinct_de_la_conformite_symbolique": true,
+        "note": "fiche en_attente, verdicts vides : conformité symbolique ≠ rendu accepté à l'écoute ; seul un humain distinct du préparateur peut signer (SIGNATURE.md du run)"
+      },
+      "preuves_datees_copiees": {
+        "intent.json": {
+          "bytes": 662,
+          "sha256": "edbe180dd8282c0fa82ffa935e18a7c36319be75f1d1938a1ab6bdd57ca4754d"
+        },
+        "plan.json": {
+          "bytes": 11616,
+          "sha256": "34245dbc9d4a46e198b007092c426f97007ac847727745edac06bea0c41d90c7"
+        },
+        "critique.json": {
+          "bytes": 396,
+          "sha256": "1374b8fa67c4a749954b16a69117a5fa78c87a9a67e43c5ae07eefa8b263a53f"
+        },
+        "facade.json": {
+          "bytes": 330,
+          "sha256": "0a47aa0db6db29b5c04ba8346ae214a8af9faa8bee5e5d631c59fa239a73eb0f"
+        },
+        "run-report.json": {
+          "bytes": 14891,
+          "sha256": "9fbb6b209ec676fc1dfe436672044fa67d81096273e537e5bc92fd91d6db0173"
+        },
+        "fiche-revision.json": {
+          "bytes": 3264,
+          "sha256": "534e6f8301153ba2ad7aa34e70b8e5e85338b28967991ffa2763309bdc461d30"
+        },
+        "fiche-revision.md": {
+          "bytes": 2449,
+          "sha256": "c507d82a255e66ea7d162dbaca5fc6c77bf40a0aa48d919008903d62f4de5fe7"
+        },
+        "composition.mid": {
+          "bytes": 88,
+          "sha256": "a731121b7a81c84ec1d35ebe74215c013bf9633e41559cdb242824d8c6552a42"
+        },
+        "composition.musicxml": {
+          "bytes": 396,
+          "sha256": "2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5"
+        },
+        "realisation.json": {
+          "bytes": 6426,
+          "sha256": "79d5e291f5a790707267e58cf4d048bbfd8a1588715c4eee0a6d5364b89af420"
+        }
+      },
+      "run_dir_temporaire": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-b"
+    }
+  ],
+  "synthese_classification": {
+    "obtenu": 8,
+    "absent": 2,
+    "partiel": 2
+  },
+  "ecarts_backlog_chantier": [
+    {
+      "run": "run-a",
+      "criterion": "trait désiré cadence_authentique",
+      "classification": "absent",
+      "detail": "aucun kind correspondant dans la réanalyse traits seuls (fait outil 1)"
+    },
+    {
+      "run": "run-a",
+      "criterion": "trait désiré reprise_du_theme",
+      "classification": "partiel",
+      "detail": "kind de récurrence présent en réanalyse, mais la reprise mélodique est vérifiée à part (hauteurs ci-jointes), jamais assimilée au kind"
+    },
+    {
+      "run": "run-a",
+      "criterion": "critère d'acceptation « forme binaire A-B avec reprise du theme »",
+      "classification": "partiel",
+      "detail": "critère textuel sans évaluateur dédié dans cette confrontation : renvoyé à la relecture humaine, jamais déclaré obtenu par le texte seul"
+    },
+    {
+      "run": "run-b",
+      "criterion": "trait désiré cadence_plagale",
+      "classification": "absent",
+      "detail": "aucun kind correspondant dans la réanalyse traits seuls (fait outil 1)"
+    }
+  ],
+  "note_ecarts_connus": [
+    "Critique produit : composition_product appelle critique_realisation(realisation, None) — le rapport de réanalyse bornée n'est jamais transmis, donc critique.trait_kinds=[] alors que reanalyse/traits.json existe ; la confrontation ci-dessus relit le rapport produit indépendamment plutôt que de promouvoir la critique.",
+    "Façade harmonic intent : statut blocked conservé (« requires 1–64 constraints ») sur les deux runs ; jamais promu en succès.",
+    "Traits désirés reprise_du_theme/cadence_* : la réanalyse traits seuls ne publie pas de kinds harmoniques/de cadence sur ces pièces générées (kinds rythmiques/inventaire seulement) ; classés absent/partiel factuellement, sans assimilation de vocabulaire."
+  ],
+  "verdict_humain_distinct": "Chaque run reste en_attente (verdicts vides) : la conformité symbolique constatée ne vaut jamais acceptation du rendu à l'écoute.",
+  "problemes_enveloppe": [],
+  "taux_reussite": "aucun taux inventé : seuls les comptes par classe ci-dessus sont publiés"
+}

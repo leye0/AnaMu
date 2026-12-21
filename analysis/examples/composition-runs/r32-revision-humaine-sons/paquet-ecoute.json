@@ -1,0 +1,322 @@
+{
+  "schema_version": "anamu.composition-review/1",
+  "genere_par": "agent-preparateur-r32",
+  "genere_le": "2026-12-21T12:56:39Z",
+  "document_id": "realisation-67a20ae7709c924d",
+  "realisation_sha256": "c8d79c7750bf995315683582f333a0e23432f80ec00b94f1451a82c73185d0b4",
+  "status_realisation": "proposed",
+  "pieces": [
+    {
+      "track_id": "flute_1",
+      "instrument": "flute_1",
+      "fichier": "flute_1.wav",
+      "sha256": "76d0bac8ac5c01168f84ec1a1d85c3a78e21dccc8af3be4300c6174e671e7300",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "alto_1",
+      "instrument": "alto_1",
+      "fichier": "alto_1.wav",
+      "sha256": "212ccbf023e055f8c5965a247ff2b5608a281383c6828f6409c68015e8dd00e2",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "cello_1",
+      "instrument": "cello_1",
+      "fichier": "cello_1.wav",
+      "sha256": "ed89e1a55edb7a30567d3939d20be38c319d8a3540d1f7e1dc1cda756d074589",
+      "octets": 1455344,
+      "role": "stem"
+    },
+    {
+      "track_id": "mix",
+      "instrument": "mix",
+      "fichier": "mix.wav",
+      "sha256": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+      "octets": 1455344,
+      "role": "mix",
+      "mesures": {
+        "frames": 363825,
+        "canaux": 2,
+        "pic": 0.442759,
+        "pic_dbfs": -7.077,
+        "rms": 0.100905,
+        "rms_dbfs": -19.922,
+        "echantillons_superieurs_a_1": 0,
+        "echantillons_au_plafond": 0,
+        "premier_depassement": null,
+        "duree_secondes": 16.5
+      }
+    }
+  ],
+  "mix_sha256": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+  "instruments": [
+    "alto_1",
+    "cello_1",
+    "flute_1"
+  ],
+  "mesures_audio": {
+    "mix_final": {
+      "frames": 363825,
+      "canaux": 2,
+      "pic": 0.442759,
+      "pic_dbfs": -7.077,
+      "rms": 0.100905,
+      "rms_dbfs": -19.922,
+      "echantillons_superieurs_a_1": 0,
+      "echantillons_au_plafond": 0,
+      "premier_depassement": null,
+      "duree_secondes": 16.5
+    },
+    "par_piste": {
+      "flute_1": {
+        "entree": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.124664,
+          "pic_dbfs": -18.085,
+          "rms": 0.067325,
+          "rms_dbfs": -23.436,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_fondu": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.124664,
+          "pic_dbfs": -18.085,
+          "rms": 0.067325,
+          "rms_dbfs": -23.436,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_effet": null,
+        "apres_gain_pan": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.111209,
+          "pic_dbfs": -19.077,
+          "rms": 0.047663,
+          "rms_dbfs": -26.436,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        }
+      },
+      "alto_1": {
+        "entree": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.123749,
+          "pic_dbfs": -18.149,
+          "rms": 0.0493,
+          "rms_dbfs": -26.143,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_fondu": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.123749,
+          "pic_dbfs": -18.149,
+          "rms": 0.0493,
+          "rms_dbfs": -26.143,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_effet": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.103376,
+          "pic_dbfs": -19.712,
+          "rms": 0.038989,
+          "rms_dbfs": -28.181,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_gain_pan": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.103376,
+          "pic_dbfs": -19.712,
+          "rms": 0.038989,
+          "rms_dbfs": -28.181,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        }
+      },
+      "cello_1": {
+        "entree": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.237549,
+          "pic_dbfs": -12.485,
+          "rms": 0.069378,
+          "rms_dbfs": -23.176,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_fondu": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.237549,
+          "pic_dbfs": -12.485,
+          "rms": 0.069378,
+          "rms_dbfs": -23.176,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        },
+        "apres_effet": null,
+        "apres_gain_pan": {
+          "frames": 363825,
+          "canaux": 2,
+          "pic": 0.321391,
+          "pic_dbfs": -9.859,
+          "rms": 0.077843,
+          "rms_dbfs": -22.176,
+          "echantillons_superieurs_a_1": 0,
+          "echantillons_au_plafond": 0,
+          "premier_depassement": null,
+          "duree_secondes": 16.5
+        }
+      }
+    },
+    "clipping": {
+      "detecte": false,
+      "avant_quantification": 0,
+      "apres_quantification": 0,
+      "pic": 0.442759,
+      "pic_dbfs": -7.077,
+      "premier_depassement": null,
+      "verdict": "aucun depassement mesure apres reduction declaree/eventuelle"
+    }
+  },
+  "critique": {
+    "status": "ok",
+    "gaps": [],
+    "blocking_kinds": [],
+    "obtained_chords": [
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 9,
+        "quality": "min"
+      },
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 7,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 2,
+        "quality": "min"
+      },
+      {
+        "root_pc": 7,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      }
+    ],
+    "expected_chords": [
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 9,
+        "quality": "min"
+      },
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 7,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 2,
+        "quality": "min"
+      },
+      {
+        "root_pc": 7,
+        "quality": "maj"
+      },
+      {
+        "root_pc": 0,
+        "quality": "maj"
+      }
+    ],
+    "trait_kinds": [],
+    "total_bars": "8",
+    "notes": []
+  },
+  "intent": {
+    "schema_version": "1.0",
+    "style_frame": "binary, cadence finale authentique",
+    "form": "binary",
+    "instrumentation": [
+      "piano"
+    ],
+    "duration": {
+      "target_seconds": 60.0
+    },
+    "tonality": {
+      "tonic": "C",
+      "mode": "major"
+    },
+    "desired_motifs_traits": [
+      "cadence_authentique"
+    ],
+    "constraints": [],
+    "lockings": {},
+    "acceptance_criteria": [
+      "cadence finale authentique relue sans écart"
+    ]
+  },
+  "plan_executable": true,
+  "plan_sha256": "5e92093ae6946fb8fcf3b1c657699ed77217f7d9a7a913f25a63dc48f216bc51",
+  "ecarts": [],
+  "ecoute_humaine": "aucune (paquet prepare par l'agent ; verdict humain en attente)",
+  "limites": [
+    "fiche de revision = artefact date dans le dossier de run ; pas un score automatique : les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict",
+    "l'agent prepare et mesure ; seul un humain identifie (distinct du preparateur) signe ecoute/accepte/a_reviser/rejete et redige les commentaires",
+    "un verdict negatif motive au plus une revision bornee proposee, enregistree dans la chaine d'audit ; aucune revision n'est appliquee automatiquement",
+    "l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore"
+  ]
+}

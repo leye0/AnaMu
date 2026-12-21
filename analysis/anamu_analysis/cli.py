@@ -13,8 +13,11 @@ import time
 
 from .compact_report import dumps_compact, write_compact_report
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
-from .resource_caps import (EXIT_CAP_CPU, EXIT_CAP_RAM, EXIT_REFUSED,
-                            EXIT_TIMEOUT, ResourceCapRefused, run_bounded)
+from .resource_caps import (BUDGET_SIZE_CEILING_BYTES,
+                            BUDGET_TIME_CEILING_SECONDS, EXIT_CAP_CPU,
+                            EXIT_CAP_RAM, EXIT_REFUSED,
+                            EXIT_TIMEOUT, ResourceCapRefused, run_bounded,
+                            validate_budget_ceilings)
 from .run_workspace import (DEFAULT_EXPANSION_FACTOR, DEFAULT_LIGHT_MAX_BYTES,
                             DEFAULT_MAX_CONCURRENT, DEFAULT_MEMORY_BUDGET_MB,
                             DEFAULT_POLICY, DEFAULT_WAIT_TIMEOUT_SECONDS,
@@ -40,6 +43,12 @@ def _add_heavy_run_options(subparser):
     subparser.add_argument("--resource-caps-mode", choices=["auto", "systemd", "supervisor"],
                            default=(os.environ.get("ANAMU_RESOURCE_MODE", "auto").strip() or "auto"),
                            help="Resource-cap mechanism (default auto: systemd-run scope when available, else the labelled supervisor fallback; env ANAMU_RESOURCE_MODE)")
+    subparser.add_argument("--resource-time-ceiling-seconds", type=float,
+                           default=env_float("ANAMU_RESOURCE_TIME_CEILING_SECONDS", BUDGET_TIME_CEILING_SECONDS),
+                           help="Wall-time ceiling for a heavy complete-piece run in seconds (default 60; env ANAMU_RESOURCE_TIME_CEILING_SECONDS; chantier-43 production ceiling: raising it for a heavy run is refused before launch, lowering it for a forced-exceedance test is allowed)")
+    subparser.add_argument("--resource-size-ceiling-bytes", type=int,
+                           default=env_int("ANAMU_RESOURCE_SIZE_CEILING_BYTES", BUDGET_SIZE_CEILING_BYTES),
+                           help="Size ceiling in bytes for the default report of a heavy complete-piece run (default 26214400 = 25 Mio; env ANAMU_RESOURCE_SIZE_CEILING_BYTES; chantier-43 production ceiling: raising it for a heavy run is refused before launch, lowering it for a forced-exceedance test is allowed)")
     subparser.add_argument("--heavy-max-concurrent", type=int,
                            default=env_int("ANAMU_HEAVY_MAX_CONCURRENT", DEFAULT_MAX_CONCURRENT),
                            help="Heavy run slots allowed at once (default 1; env ANAMU_HEAVY_MAX_CONCURRENT)")
@@ -193,6 +202,8 @@ def _run_heavy_enveloped(args, effective_argv, final_out, workspace):
             child_argv, mode=args.resource_caps_mode,
             ram_fraction=args.resource_ram_fraction,
             cpu_fraction=args.resource_cpu_fraction,
+            time_ceiling_seconds=args.resource_time_ceiling_seconds,
+            size_ceiling_bytes=args.resource_size_ceiling_bytes,
             heavy=True, label=f"anamu-{args.command}",
             run_dir=metrics_dir, env=child_env)
     except ResourceCapRefused as exc:
@@ -242,14 +253,16 @@ def default_out(label):
 
 
 def write_json(path, value, *, pretty=False):
-    """Write a report dict with the compact codec (notes/contexts interned).
+    """Write a report dict with the compact codec (default schema /2).
 
-    Compact separators are the default; ``pretty=True`` is an explicit,
-    size-bounded option (refused beyond ``compact_report.PRETTY_MAX_BYTES``)
-    reserved to small reports/extracts -- see
-    :mod:`anamu_analysis.compact_report`.  Readers expand transparently via
-    ``compact_report.read_report_value`` (historical v1/doctoral files are
-    read unchanged).
+    Compact separators are the default; the /2 envelope interns notes,
+    contexts and the generalized repeated lists/objects (r43, first of
+    all ``rhythmic_context``) with embedded per-table statistics.
+    ``pretty=True`` is an explicit, size-bounded option (refused beyond
+    ``compact_report.PRETTY_MAX_BYTES``) reserved to small
+    reports/extracts -- see :mod:`anamu_analysis.compact_report`.
+    Readers expand transparently via ``compact_report.read_report_value``
+    (historical v1/doctoral and compact /1 files are read unchanged).
     """
     write_compact_report(path, value, pretty=pretty)
 
@@ -290,6 +303,8 @@ def main(argv=None):
     analyse.add_argument("--out", type=Path, default=default_out("analysis"))
     analyse.add_argument("--pretty", action="store_true",
                          help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
+    analyse.add_argument("--profile-detectors", action="store_true",
+                         help="Maintenir l'instrumentation r43 des timings par détecteur dans le rapport v1 (detector_profile ; mesure seule, aucun finding modifié — les empreintes pré-scan l'excluent)")
     piece = commands.add_parser("analyse-piece", help="Produce doctoral trait reports (JSON traits + markdown) for one MIDI piece, with optional score/audio/context")
     piece.add_argument("midi", type=Path, help="MIDI piece to analyse")
     piece.add_argument("--score", type=Path, help="Optional MusicXML score (restricted linear MusicXML is interpreted; other formats are recorded as not interpreted)")
@@ -299,8 +314,16 @@ def main(argv=None):
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
     piece.add_argument("--format", choices=["json", "md", "both"], default="both",
                        help="Report files to write: traits JSON, markdown report, or both (default)")
+    piece.add_argument("--evidence", choices=["traits", "full"], default="traits",
+                       help="Evidence level of the traits report: 'traits' (default, light traits only, <=25 Mio targeted, no full relations/continuations/rhythmic_context) or 'full' (explicit full evidence, identical to the historical expanded reading)")
+    piece.add_argument("--expand-trait", action="append", default=[], metavar="TRAIT_ID",
+                       help="Targeted lazy expansion of this trait identifier (repeatable); also implies materializing only the listed traits' evidence in the written report")
+    piece.add_argument("--expand-detector", help="Targeted lazy expansion of every trait of this detector")
+    piece.add_argument("--expand-kind", help="Targeted lazy expansion of every trait of this kind")
     piece.add_argument("--pretty", action="store_true",
                        help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
+    piece.add_argument("--profile-detectors", action="store_true",
+                       help="Maintenir l'instrumentation r43 des timings par détecteur dans le run (detector_profile sur le rapport v1 source ; mesure seule, aucun finding modifié — exclue des empreintes pré-scan)")
     piece.add_argument("--out", type=Path, default=default_out("analyse-piece"))
     _add_heavy_run_options(analyse)
     _add_heavy_run_options(piece)
@@ -427,6 +450,20 @@ def main(argv=None):
     jazz_grid.add_argument("grid", type=Path, help="Local JSON file: one grid entry object or a list of entries {meter:{numerator,denominator},chords,measures,beats}")
     jazz_grid.add_argument("--source-label", help="Declared source of the local grid file (required unless every entry declares an identical source)")
     jazz_grid.add_argument("--out", type=Path, default=default_out("jazz-grid-study"))
+    expand_cmd = commands.add_parser("expand-traits", help="Out-of-session targeted lazy expansion of a traits report (r43): re-read the MIDI source once, then resolve the stored expansion references")
+    expand_cmd.add_argument("report", type=Path, help="Traits report JSON (light /2 or historical /1)")
+    expand_cmd.add_argument("--midi", type=Path, required=True, help="Source MIDI to re-read once")
+    expand_cmd.add_argument("--midi-profile", choices=["unknown", "gm1"], default="unknown")
+    expand_cmd.add_argument("--evidence", choices=["traits", "full"], default="full",
+                            help="Output evidence level (default full, explicit); 'traits' keeps the light report")
+    expand_cmd.add_argument("--expand-trait", action="append", default=[], metavar="TRAIT_ID",
+                            help="Targeted expansion of this trait identifier (repeatable)")
+    expand_cmd.add_argument("--expand-detector", help="Targeted expansion of every trait of this detector")
+    expand_cmd.add_argument("--expand-kind", help="Targeted expansion of every trait of this kind")
+    expand_cmd.add_argument("--out", type=Path, default=default_out("expand-traits"))
+    compose = commands.add_parser("compose", help="Generation musicale guidee (chantier 41) : Intent -> traits -> plan -> symbolique -> son -> revision humaine en attente")
+    from anamu.composition_product import _add_compose_arguments
+    _add_compose_arguments(compose)
     args = parser.parse_args(argv)
     # Heavy full-piece runs never start in this process: the parent CLI
     # re-executes itself inside the RAM/CPU envelope (resource_caps)
@@ -443,6 +480,21 @@ def main(argv=None):
         _estimate = estimate_run(_heavy_inputs(args), args.heavy_light_max_bytes,
                                  args.heavy_expansion_factor, heavy_by_nature=_by_nature)
         if _estimate["is_heavy"]:
+            # Plafonds temps/taille opposables (chantier 43) : tout
+            # relevage au-delà de 60 s / 25 Mio pour ce run lourd est
+            # refusé avant lancement (avant enveloppe, staging ou
+            # verrou) ; l'abaissement en test reste autorisé.
+            try:
+                validate_budget_ceilings(
+                    time_ceiling_seconds=args.resource_time_ceiling_seconds,
+                    size_ceiling_bytes=args.resource_size_ceiling_bytes,
+                    heavy=True)
+            except ResourceCapRefused as exc:
+                print(json.dumps({"event": "budget_ceiling_loosening_refused",
+                                  "detail": str(exc), "exit_code": EXIT_REFUSED,
+                                  "partial_report_promoted": False},
+                                 ensure_ascii=False), file=sys.stderr, flush=True)
+                raise SystemExit(EXIT_REFUSED)
             _label = "analysis" if args.command == "analyse" else "analyse-piece"
             _is_default = Path(args.out).resolve() == default_out(_label).resolve()
             _ws_obj = None
@@ -466,7 +518,8 @@ def main(argv=None):
     _ws_root = resolve_run_root()
     _default_labels = {
         "inventory": "inventory", "analyse": "analysis",
-        "analyse-piece": "analyse-piece", "posttonal-study": "posttonal-study",
+        "analyse-piece": "analyse-piece", "expand-traits": "expand-traits",
+        "posttonal-study": "posttonal-study",
         "counterpoint-compare": "counterpoint-compare",
         "score-counterpoint": "score-counterpoint", "score-entries": "score-entries",
         "score-motifs": "score-motifs", "score-collections": "score-collections",
@@ -809,9 +862,49 @@ def main(argv=None):
                               "rejected": rejected, "declaration_count": declaration_count,
                               "unsupported_symbol_count": unsupported_count,
                               "kind_counts": dict(aggregate)}, ensure_ascii=False, indent=2))
+        elif args.command == "expand-traits":
+            from .traits import read_report, expand_report, to_json_value as _tjv
+            from .midi_io import read_midi as _read_midi
+            from .detectors import run_detectors as _run_detectors
+            from .scan import ExpansionCache as _ECache
+            if not args.report.exists():
+                raise ValueError(f"input_missing[report]: {args.report}")
+            if not args.midi.exists():
+                raise ValueError(f"input_missing[midi]: {args.midi}")
+            source = read_report(args.report)
+            features = _read_midi(args.midi, args.midi_profile)
+            cache = _ECache()
+            try:
+                observations, _execution = _run_detectors(features)
+                cache.put("__pass__", observations)
+                selectors = {}
+                if args.expand_trait:
+                    selectors["trait_ids"] = args.expand_trait
+                if args.expand_detector:
+                    selectors["detector"] = args.expand_detector
+                if args.expand_kind:
+                    selectors["kind"] = args.expand_kind
+                expanded = expand_report(source, observations=observations,
+                                         detector_execution=_execution,
+                                         **selectors)
+            finally:
+                cache.close()
+            level = args.evidence
+            out = output_directory(args.out, args.repo)
+            if level == "traits":
+                write_json(out / "traits.json", _tjv(source), pretty=False)
+                written = "traits.json"
+            else:
+                write_json(out / "traits.json", _tjv(expanded), pretty=False)
+                written = "traits.json"
+            print(json.dumps({"command": "expand-traits", "evidence_level": level,
+                              "traits": len(expanded.traits),
+                              "expanded_traits": sum(1 for t in expanded.traits if t.evidence_state.value == "available"),
+                              "out": str(out / written)}, ensure_ascii=False, indent=2))
         elif args.command == "analyse-piece":
             from .engine import analyse as run_engine
-            from .traits import report_from_v1, to_json_value
+            from .traits import report_from_v1, to_json_value, expand_report as _expand_report
+            from .scan import ExpansionCache as _ECache, ExpansionError as _ScanExpansionError
             if args.midi_profile not in {"unknown", "gm1"}:
                 raise ValueError(f"profile_incompatible: {args.midi_profile!r} (supported: unknown, gm1)")
             for label, supplied in (("midi", args.midi), ("score", args.score),
@@ -826,18 +919,68 @@ def main(argv=None):
                                       [args.midi, args.score, args.audio, args.context])
             try:
                 v1_report = run_engine(args.midi, args.midi_profile, args.repo,
-                                       {m: getattr(args, m) for m in ["audio", "score", "context"]})
+                                       {m: getattr(args, m) for m in ["audio", "score", "context"]},
+                                       profile_detectors=bool(getattr(args, "profile_detectors", False)))
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()
-            traits_report = report_from_v1(v1_report)
+            level = getattr(args, "evidence", "traits") or "traits"
+            targeted = bool(getattr(args, "expand_trait", None)
+                            or getattr(args, "expand_detector", None)
+                            or getattr(args, "expand_kind", None))
+            if targeted and level == "traits":
+                base = report_from_v1(v1_report, evidence_level="traits")
+                cache = _ECache()
+                try:
+                    selectors = {}
+                    if args.expand_trait:
+                        selectors["trait_ids"] = args.expand_trait
+                    if args.expand_detector:
+                        selectors["detector"] = args.expand_detector
+                    if args.expand_kind:
+                        selectors["kind"] = args.expand_kind
+                    try:
+                        traits_report = _expand_report(
+                            base, observations=v1_report["observations"],
+                            source_report=v1_report,
+                            detector_execution=v1_report.get("detector_execution"),
+                            harmonic_overviews=v1_report.get("harmonic_overviews"),
+                            **selectors)
+                    except ValueError as exc:
+                        raise _ScanExpansionError(str(exc)) from exc
+                finally:
+                    cache.close()
+            else:
+                traits_report = report_from_v1(v1_report, evidence_level=level)
+            if bool(getattr(args, "profile_detectors", False)):
+                # Timings r43 maintenus dans le run : portés par la
+                # provenance du rapport doctoral (mesure seule ;
+                # l'empreinte source des traits exclut detector_profile
+                # via fingerprint_prescan_report côté validation).
+                _prof = v1_report.get("detector_profile") or {}
+                if _prof.get("detectors"):
+                    if not isinstance(traits_report.provenance, dict):
+                        traits_report.provenance = dict(traits_report.provenance or {})
+                    traits_report.provenance["detector_profile"] = _prof
             out = output_directory(args.out, args.repo)
             outputs = []
             if args.format in ("json", "both"):
                 write_json(out / "traits.json", to_json_value(traits_report), pretty=args.pretty)
                 outputs.append("traits.json")
             if args.format in ("md", "both"):
-                (out / "report.md").write_text(traits_markdown(traits_report), encoding="utf-8")
+                if targeted or level == "full":
+                    md_report = traits_report
+                else:
+                    # Markdown depuis les traits expansés (revérifié
+                    # byte-identique à l'ancien chemin par la projection
+                    # complète, 21 déc. 2026) : évite une seconde
+                    # projection full (~20 s sur David) par run.
+                    md_report = _expand_report(
+                        traits_report, observations=v1_report["observations"],
+                        source_report=v1_report,
+                        detector_execution=v1_report.get("detector_execution"),
+                        harmonic_overviews=v1_report.get("harmonic_overviews"))
+                (out / "report.md").write_text(traits_markdown(md_report), encoding="utf-8")
                 outputs.append("report.md")
             traits_summary = traits_report.summary
             assemblage = traits_report.provenance.get("assemblage") if isinstance(traits_report.provenance, dict) else None
@@ -848,6 +991,7 @@ def main(argv=None):
                 "input": args.midi.name,
                 "midi_profile": args.midi_profile,
                 "format": args.format,
+                "evidence_level": level,
                 "traits": traits_summary["traits"],
                 "observations": traits_summary["observations"],
                 "traits_by_kind": traits_summary["traits_by_kind"],
@@ -861,6 +1005,39 @@ def main(argv=None):
                 "complete_piece_analysis": traits_summary["complete_piece_analysis"],
                 "outputs": outputs,
                 "out": str(out)}, ensure_ascii=False, indent=2))
+        elif args.command == "compose":
+            from anamu.composition_product import compose as _compose_product, ProductRejected as _ProductRejected
+            if getattr(args, "no_llm", False) and (getattr(args, "prompt", None) or getattr(args, "prompt_opt", None)):
+                raise ValueError("--no-llm interdit le prompt libre : fournir --intent")
+            if args.intent is None and not (args.prompt or args.prompt_opt) and not args.no_llm:
+                raise ValueError("fournir --intent (sans LLM) ou un prompt (LLM configure)")
+            if args.intent is None and not args.no_llm and not args.budget_cents:
+                raise ValueError("--budget-cents requis avant tout appel LLM (budget explicite)")
+            _intent_data = None
+            if args.intent is not None:
+                _loaded = json.loads(Path(args.intent).read_text(encoding="utf-8"))
+                if not isinstance(_loaded, dict):
+                    raise ValueError("--intent : objet JSON attendu")
+                _intent_data = _loaded
+            _declared = json.loads(Path(args.declared_pieces).read_text(encoding="utf-8")) if args.declared_pieces else None
+            _parts = json.loads(Path(args.parts).read_text(encoding="utf-8")) if args.parts else None
+            _params = json.loads(Path(args.plan_parameters).read_text(encoding="utf-8")) if args.plan_parameters else None
+            _report = _compose_product(
+                intent_data=_intent_data, prompt=(args.prompt_opt or args.prompt),
+                no_llm=bool(args.no_llm), seed=int(args.seed), out_dir=Path(args.out),
+                trait_index_path=args.index, trait_reports=list(args.trait_report or ()),
+                declared_pieces=_declared if isinstance(_declared, dict) else None,
+                parts_data=_parts if isinstance(_parts, dict) else None,
+                plan_parameters=_params if isinstance(_params, dict) else None,
+                budget_cents=args.budget_cents, sample_rate=int(args.sample_rate),
+                tempo_bpm=args.tempo_bpm, prepared_by=str(args.prepared_by),
+                skip_reanalyse=bool(args.skip_reanalyse))
+            print(json.dumps({"status": _report.get("status"), "command": "compose",
+                              "steps": {s["step"]: s["status"] for s in _report.get("steps") or []},
+                              "run_report": str(Path(args.out) / "run-report.json")},
+                             ensure_ascii=False, indent=2))
+            if _report.get("status") != "proposed":
+                raise SystemExit(1)
         else:
             from .engine import analyse as run, markdown_report
             heavy_lock = _heavy_guard(args, "analyse",
@@ -870,7 +1047,8 @@ def main(argv=None):
                                        getattr(args, "context", None)])
             try:
                 report = run(args.midi, args.midi_profile, args.repo,
-                             {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent)
+                             {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent,
+                             profile_detectors=bool(getattr(args, "profile_detectors", False)))
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()

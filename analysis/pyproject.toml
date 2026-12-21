@@ -13,6 +13,7 @@ dependencies = ["mido==1.3.3"]
 audio = ["numpy>=1.26"]
 
 [project.scripts]
+anamu-compose = "anamu.composition_product:compose_main"
 anamu-analyze = "anamu_analysis.cli:main"
 anamu-http = "anamu.application.http_transport:main"
 

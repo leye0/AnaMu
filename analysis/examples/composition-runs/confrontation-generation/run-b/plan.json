@@ -1,0 +1,446 @@
+{
+  "alerts": [],
+  "conflicts": [],
+  "constraints": {
+    "forbidden_chord_labels": [],
+    "free_text_constraints": [
+      {
+        "interpretation": "texte libre conservé, non interprété mécaniquement",
+        "text": "cadence plagale exigee"
+      }
+    ],
+    "strict_locked_fields": [
+      {
+        "field": "duration",
+        "source_kind": "locked_field",
+        "value": {
+          "bars": 4,
+          "target_seconds": 120.0,
+          "tolerance_seconds": 60.0
+        }
+      }
+    ],
+    "strict_recognized": [
+      {
+        "cadence_kind": "plagal",
+        "text": "cadence plagale exigee"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "cadence_kind": "plagal",
+      "id": "001-cadence_finale",
+      "kind": "cadence_finale",
+      "sources": [
+        {
+          "field": "constraints",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "cadence finale visée : plagal (contrainte stricte Intent)"
+    },
+    {
+      "id": "002-forme_et_sections",
+      "kind": "forme_et_sections",
+      "sections": [
+        "A"
+      ],
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "duration",
+          "source_kind": "locked_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "forme free : 1 sections, 4 mesures déclarées au total",
+      "total_bars": 4
+    },
+    {
+      "cadence_kind": "plagal",
+      "expected_cadence": "plagal",
+      "id": "003-cadence_finale_evaluee",
+      "kind": "cadence_finale_evaluee",
+      "sources": [
+        {
+          "field": "constraints",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "section finale A : cadence plagal confirmée par l'évaluateur commun (anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence)"
+    },
+    {
+      "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence",
+      "id": "004-trajectoire_harmonique",
+      "kind": "trajectoire_harmonique",
+      "sources": [
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "bars_per_chord",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "2 emplacements d'accords sur 4 mesures (rythme harmonique déclaré : 1 accord / 2 mesure(s))"
+    },
+    {
+      "id": "005-rythme_metrique",
+      "kind": "rythme_metrique",
+      "sources": [
+        {
+          "parameter": "meter_numerator",
+          "source_kind": "plan_default"
+        },
+        {
+          "parameter": "meter_denominator",
+          "source_kind": "plan_default"
+        },
+        {
+          "parameter": "bars_per_chord",
+          "source_kind": "plan_default"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "mesure déclarée 4/4, 1 accord / 2 mesure(s), tempo inconnu (durée non convertie)"
+    },
+    {
+      "id": "006-texture_roles",
+      "kind": "texture_roles",
+      "sources": [
+        {
+          "field": "instrumentation",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "texture_density",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "rôles déclarés pour 4 instrument(s) de l'Intent, densité moderate"
+    }
+  ],
+  "executable": true,
+  "harmonic_trajectory": {
+    "dominant_chain": null,
+    "evaluation_stack": "tonal.modal",
+    "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence",
+    "flat_chord_labels": [
+      "IV",
+      "i"
+    ],
+    "roles": {
+      "dominant": "v",
+      "plagal_predominant": "IV",
+      "predominant": "IV",
+      "submediant": "vi°",
+      "tonic": "i"
+    },
+    "whole_progression_evaluation": {
+      "cadence_at_final": "plagal",
+      "cadence_detail": {
+        "expected_degree": 1,
+        "kind": "plagal",
+        "reason": "IV vers tonique : cadence plagale",
+        "resolved_degree": 1,
+        "strength": 3,
+        "subtype": "not_applicable",
+        "used_cadential_six_four": false
+      },
+      "chord_labels": [
+        "IV",
+        "i"
+      ],
+      "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence",
+      "readings": [
+        {
+          "degree": 4,
+          "function": "SUBDOMINANT",
+          "label": "IV",
+          "quality": "maj",
+          "root_pc": 10,
+          "status": "observed",
+          "symbol": "Bb"
+        },
+        {
+          "degree": 1,
+          "function": "TONIC",
+          "label": "i",
+          "quality": "min",
+          "root_pc": 5,
+          "status": "observed",
+          "symbol": "Fm"
+        }
+      ],
+      "realization": [
+        {
+          "degree": 4,
+          "label": "IV",
+          "quality": "maj",
+          "root_pc": 10,
+          "symbol": "Bb"
+        },
+        {
+          "degree": 1,
+          "label": "i",
+          "quality": "min",
+          "root_pc": 5,
+          "symbol": "Fm"
+        }
+      ]
+    }
+  },
+  "intent": {
+    "acceptance_criteria": [
+      "cadence finale plagale",
+      "tonalite F dorien respectee"
+    ],
+    "constraints": [
+      "cadence plagale exigee"
+    ],
+    "desired_motifs_traits": [
+      "cadence_plagale"
+    ],
+    "duration": {
+      "bars": 4,
+      "target_seconds": 120.0,
+      "tolerance_seconds": 60.0
+    },
+    "form": "free",
+    "instrumentation": [
+      "voice_alto",
+      "voice_bass",
+      "voice_soprano",
+      "voice_tenor"
+    ],
+    "lockings": {
+      "duration": {
+        "bars": 4,
+        "target_seconds": 120.0,
+        "tolerance_seconds": 60.0
+      }
+    },
+    "schema_version": "1.0",
+    "style_frame": "modal",
+    "tonality": {
+      "mode": "dorian",
+      "tonic": "F"
+    }
+  },
+  "intent_canonical_sha256": "6e44346031b5f6329b9530050a62c1ec81a758b7a221c7acc01278976b2430a7",
+  "key": {
+    "evaluation_stack": "tonal.modal",
+    "evaluators": [
+      "anamu.tonal.degrees",
+      "anamu.tonal.function.realize_roman",
+      "anamu.tonal.journey.read_chord_all",
+      "anamu.domains.harmony.cadences.classify_cadence"
+    ],
+    "mode": "dorian",
+    "tonic": "F"
+  },
+  "limits": [
+    "mode modal : l'harmonisation documentaire SATB (harmony.major_minor uniquement) n'est pas applicable ; la trajectoire est relue par tonal.journey et domains.harmony.cadences.",
+    "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+    "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+    "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+    "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source."
+  ],
+  "motifs_and_transformations": [],
+  "plan_parameters": {
+    "accepted": {},
+    "effective": {
+      "bars_per_chord": 2,
+      "bars_per_section": 8,
+      "dominant_chain_depth": 1,
+      "meter_denominator": 4,
+      "meter_numerator": 4,
+      "predominant_seventh": false,
+      "tempo_bpm": null,
+      "texture_density": "moderate"
+    },
+    "rejected": [],
+    "whitelist": [
+      "bars_per_chord",
+      "bars_per_section",
+      "dominant_chain_depth",
+      "meter_denominator",
+      "meter_numerator",
+      "predominant_seventh",
+      "tempo_bpm",
+      "texture_density"
+    ]
+  },
+  "preferences": [
+    {
+      "kind": "desired_trait",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "cadence_plagale"
+    },
+    {
+      "kind": "style_frame",
+      "sources": [
+        {
+          "field": "style_frame",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "modal"
+    },
+    {
+      "kind": "acceptance_criterion",
+      "sources": [
+        {
+          "field": "acceptance_criteria",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "cadence finale plagale"
+    },
+    {
+      "kind": "acceptance_criterion",
+      "sources": [
+        {
+          "field": "acceptance_criteria",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "tonalite F dorien respectee"
+    }
+  ],
+  "rhythm": {
+    "duration_estimate": {
+      "status": "unknown_no_tempo"
+    },
+    "harmonic_rhythm_bars_per_chord": 2,
+    "meter": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "plan_default"
+    },
+    "tempo_bpm": null,
+    "total_bars": 4
+  },
+  "schema_version": "anamu.composition-plan/1",
+  "sections": [
+    {
+      "bars": 4,
+      "chord_labels": [
+        "IV",
+        "i"
+      ],
+      "closing": "final",
+      "evaluation": {
+        "cadence_at_final": "plagal",
+        "cadence_detail": {
+          "expected_degree": 1,
+          "kind": "plagal",
+          "reason": "IV vers tonique : cadence plagale",
+          "resolved_degree": 1,
+          "strength": 3,
+          "subtype": "not_applicable",
+          "used_cadential_six_four": false
+        },
+        "chord_labels": [
+          "IV",
+          "i"
+        ],
+        "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence",
+        "readings": [
+          {
+            "degree": 4,
+            "function": "SUBDOMINANT",
+            "label": "IV",
+            "quality": "maj",
+            "root_pc": 10,
+            "status": "observed",
+            "symbol": "Bb"
+          },
+          {
+            "degree": 1,
+            "function": "TONIC",
+            "label": "i",
+            "quality": "min",
+            "root_pc": 5,
+            "status": "observed",
+            "symbol": "Fm"
+          }
+        ],
+        "realization": [
+          {
+            "degree": 4,
+            "label": "IV",
+            "quality": "maj",
+            "root_pc": 10,
+            "symbol": "Bb"
+          },
+          {
+            "degree": 1,
+            "label": "i",
+            "quality": "min",
+            "root_pc": 5,
+            "symbol": "Fm"
+          }
+        ]
+      },
+      "key": "A",
+      "role": "sequence_libre",
+      "section_id": "S1"
+    }
+  ],
+  "sources": {
+    "index_fingerprint": null,
+    "intent_canonical_sha256": "6e44346031b5f6329b9530050a62c1ec81a758b7a221c7acc01278976b2430a7",
+    "trait_search_status": "not_provided",
+    "traits": []
+  },
+  "status": "proposed",
+  "texture_and_roles": {
+    "density": "moderate",
+    "roles": [
+      {
+        "declared_role": "melodie_principale",
+        "instrument": "voice_alto"
+      },
+      {
+        "declared_role": "basse",
+        "instrument": "voice_bass"
+      },
+      {
+        "declared_role": "melodie_principale",
+        "instrument": "voice_soprano"
+      },
+      {
+        "declared_role": "basse",
+        "instrument": "voice_tenor"
+      }
+    ],
+    "trait_texture_cells": []
+  }
+}

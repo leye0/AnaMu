@@ -1,0 +1,491 @@
+{
+  "conflicts": [],
+  "document_id": "realisation-1fcf220c74f9a276",
+  "events": [
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-soprano",
+      "pitch": 67,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        0,
+        1
+      ],
+      "voice": "soprano"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-alto",
+      "pitch": 55,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        0,
+        1
+      ],
+      "voice": "alto"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-tenor",
+      "pitch": 52,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "E",
+      "start": [
+        0,
+        1
+      ],
+      "voice": "tenor"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-bass",
+      "pitch": 48,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "C",
+      "start": [
+        0,
+        1
+      ],
+      "voice": "bass"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-soprano",
+      "pitch": 67,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        8,
+        1
+      ],
+      "voice": "soprano"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-alto",
+      "pitch": 59,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "B",
+      "start": [
+        8,
+        1
+      ],
+      "voice": "alto"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-tenor",
+      "pitch": 50,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "D",
+      "start": [
+        8,
+        1
+      ],
+      "voice": "tenor"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-bass",
+      "pitch": 43,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        8,
+        1
+      ],
+      "voice": "bass"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-2-soprano",
+      "pitch": 67,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        16,
+        1
+      ],
+      "voice": "soprano"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-2-alto",
+      "pitch": 62,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "D",
+      "start": [
+        16,
+        1
+      ],
+      "voice": "alto"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-2-tenor",
+      "pitch": 59,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "B",
+      "start": [
+        16,
+        1
+      ],
+      "voice": "tenor"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-2-bass",
+      "pitch": 55,
+      "roman": "V",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        16,
+        1
+      ],
+      "voice": "bass"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-3-soprano",
+      "pitch": 67,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        24,
+        1
+      ],
+      "voice": "soprano"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-3-alto",
+      "pitch": 64,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "E",
+      "start": [
+        24,
+        1
+      ],
+      "voice": "alto"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-3-tenor",
+      "pitch": 55,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "G",
+      "start": [
+        24,
+        1
+      ],
+      "voice": "tenor"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S2-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-3-bass",
+      "pitch": 48,
+      "roman": "I",
+      "source": "composition_generation",
+      "spelling": "C",
+      "start": [
+        24,
+        1
+      ],
+      "voice": "bass"
+    }
+  ],
+  "genesis": {
+    "extra": {
+      "parent_sha256": null,
+      "plan_roles": {
+        "dominant": "V",
+        "plagal_predominant": "IV",
+        "predominant": "ii",
+        "submediant": "vi",
+        "tonic": "I"
+      },
+      "plan_sections": [
+        {
+          "cadence_at_final": "half",
+          "key": "A",
+          "reuse_of_section_key": null,
+          "section_id": "S1"
+        },
+        {
+          "cadence_at_final": "authentic",
+          "key": "B",
+          "reuse_of_section_key": null,
+          "section_id": "S2"
+        }
+      ],
+      "revision": 0
+    },
+    "intent": {
+      "acceptance_criteria": [
+        "cadence finale authentique",
+        "forme binaire A-B avec reprise du theme"
+      ],
+      "constraints": [
+        "cadence authentique exigee"
+      ],
+      "desired_motifs_traits": [
+        "cadence_authentique",
+        "reprise_du_theme"
+      ],
+      "duration": {
+        "bars": 8,
+        "target_seconds": 120.0,
+        "tolerance_seconds": 60.0
+      },
+      "form": "binary",
+      "instrumentation": [
+        "cello",
+        "flute",
+        "viola"
+      ],
+      "lockings": {
+        "duration": {
+          "bars": 8,
+          "target_seconds": 120.0,
+          "tolerance_seconds": 60.0
+        }
+      },
+      "schema_version": "1.0",
+      "style_frame": "classique",
+      "tonality": {
+        "mode": "major",
+        "tonic": "C"
+      }
+    },
+    "intent_canonical_sha256": "96d7bfabc1126a4a5fd6da73a2f43bfe62650f0275a5f1f3ddceedf9fa9d2c32",
+    "mode": "free",
+    "plan_canonical_sha256": "311bef1efa30345035cdd357e1c14012a793ee68df078b6b3880d0790cdb77a6",
+    "seed": 42,
+    "versions": {
+      "generation_schema": "anamu.composition-generation/1",
+      "generation_version": "1.0",
+      "intent_schema": "1.0",
+      "plan_schema": "anamu.composition-plan/1"
+    }
+  },
+  "limits": [
+    "proposition non adoptée : adoption explicite requise (adopt_realisation) après critique sans écart bloquant",
+    "créneaux d'accords = durée pleine du créneau ; aucune figuration interne inventée au-delà de la texture déclarée du plan"
+  ],
+  "locked_event_ids": [],
+  "revisions": [
+    {
+      "parent_sha256": null,
+      "revision": 0
+    }
+  ],
+  "schema_version": "anamu.composition-generation/1",
+  "slots": [
+    {
+      "chord_label": "I",
+      "duration": [
+        8,
+        1
+      ],
+      "evaluator": "anamu.harmony.chords.realize",
+      "pcs": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "reuse_of_section_key": null,
+      "root_pc": 0,
+      "section_id": "S1",
+      "section_key": "A",
+      "slot_id": "S1-1",
+      "start": [
+        0,
+        1
+      ]
+    },
+    {
+      "chord_label": "V",
+      "duration": [
+        8,
+        1
+      ],
+      "evaluator": "anamu.harmony.chords.realize",
+      "pcs": [
+        7,
+        11,
+        2
+      ],
+      "quality": "maj",
+      "reuse_of_section_key": null,
+      "root_pc": 7,
+      "section_id": "S1",
+      "section_key": "A",
+      "slot_id": "S1-2",
+      "start": [
+        8,
+        1
+      ]
+    },
+    {
+      "chord_label": "V",
+      "duration": [
+        8,
+        1
+      ],
+      "evaluator": "anamu.harmony.chords.realize",
+      "pcs": [
+        7,
+        11,
+        2
+      ],
+      "quality": "maj",
+      "reuse_of_section_key": null,
+      "root_pc": 7,
+      "section_id": "S2",
+      "section_key": "B",
+      "slot_id": "S2-1",
+      "start": [
+        16,
+        1
+      ]
+    },
+    {
+      "chord_label": "I",
+      "duration": [
+        8,
+        1
+      ],
+      "evaluator": "anamu.harmony.chords.realize",
+      "pcs": [
+        0,
+        4,
+        7
+      ],
+      "quality": "maj",
+      "reuse_of_section_key": null,
+      "root_pc": 0,
+      "section_id": "S2",
+      "section_key": "B",
+      "slot_id": "S2-2",
+      "start": [
+        24,
+        1
+      ]
+    }
+  ],
+  "status": "proposed"
+}

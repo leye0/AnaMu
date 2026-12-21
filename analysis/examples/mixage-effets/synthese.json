@@ -1,0 +1,199 @@
+{
+  "task": "r32-mixage-effets",
+  "generated_by": "analysis/validation/r32_mixage_effets.py",
+  "ecoute_humaine": "aucune revendiquee (mesures relues ; r32-revision-humaine-sons distincte)",
+  "mix_neutre": {
+    "clipping_detecte": false,
+    "avant_quantification": 0,
+    "pic_final": 0.446838,
+    "pic_dbfs_final": -6.997,
+    "rms_final": 0.111029,
+    "reduction_de_pic_declaree": null,
+    "sortie_sha256": "09dcfe0a565b55339f4233899f48d538c53e8068162c840cc22c09dc9de57fcb",
+    "pistes": [
+      {
+        "track_id": "flute_1",
+        "entree_pic": 0.124664,
+        "apres_gain_pan_pic": 0.124664,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "alto_1",
+        "entree_pic": 0.123749,
+        "apres_gain_pan_pic": 0.123749,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "cello_1",
+        "entree_pic": 0.237549,
+        "apres_gain_pan_pic": 0.237549,
+        "apres_effet_pic": null
+      }
+    ]
+  },
+  "mix_ajuste": {
+    "clipping_detecte": false,
+    "avant_quantification": 0,
+    "pic_final": 0.498333,
+    "pic_dbfs_final": -6.05,
+    "rms_final": 0.108262,
+    "reduction_de_pic_declaree": null,
+    "sortie_sha256": "97b722da0086b6b957fd2965afa48c80754e4ffbf72a6085942cd6fac245a779",
+    "pistes": [
+      {
+        "track_id": "flute_1",
+        "entree_pic": 0.124664,
+        "apres_gain_pan_pic": 0.111209,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "alto_1",
+        "entree_pic": 0.123749,
+        "apres_gain_pan_pic": 0.09714,
+        "apres_effet_pic": 0.09714
+      },
+      {
+        "track_id": "cello_1",
+        "entree_pic": 0.237549,
+        "apres_gain_pan_pic": 0.390736,
+        "apres_effet_pic": null
+      }
+    ]
+  },
+  "mix_clip": {
+    "clipping_detecte": true,
+    "avant_quantification": 192748,
+    "pic_final": 3.549363,
+    "pic_dbfs_final": 11.003,
+    "rms_final": 0.881931,
+    "reduction_de_pic_declaree": null,
+    "sortie_sha256": "cfcfc57e1fa8c59254355826de456114aa9fcabd599d432c623741bd87a8be3c",
+    "pistes": [
+      {
+        "track_id": "flute_1",
+        "entree_pic": 0.124664,
+        "apres_gain_pan_pic": 0.124664,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "alto_1",
+        "entree_pic": 0.123749,
+        "apres_gain_pan_pic": 0.123749,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "cello_1",
+        "entree_pic": 0.237549,
+        "apres_gain_pan_pic": 0.237549,
+        "apres_effet_pic": null
+      }
+    ]
+  },
+  "mix_secours": {
+    "clipping_detecte": false,
+    "avant_quantification": 0,
+    "pic_final": 0.891251,
+    "pic_dbfs_final": -1.0,
+    "rms_final": 0.221454,
+    "reduction_de_pic_declaree": {
+      "facteur": 0.251102,
+      "reduction_db": -12.003,
+      "plafond_pic": 0.891251,
+      "headroom_db_demande": 1.0,
+      "pic_avant_reduction": 3.549363
+    },
+    "sortie_sha256": "8ad70f98987420b092f1b80dcbc8a4cdbdd1c40395cae74f02909b378865d845",
+    "pistes": [
+      {
+        "track_id": "flute_1",
+        "entree_pic": 0.124664,
+        "apres_gain_pan_pic": 0.124664,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "alto_1",
+        "entree_pic": 0.123749,
+        "apres_gain_pan_pic": 0.123749,
+        "apres_effet_pic": null
+      },
+      {
+        "track_id": "cello_1",
+        "entree_pic": 0.237549,
+        "apres_gain_pan_pic": 0.237549,
+        "apres_effet_pic": null
+      }
+    ]
+  },
+  "cas_libre_mid": {
+    "notes_decodees": 32,
+    "evenements": 32,
+    "stems_rendus": 4,
+    "mix": {
+      "clipping_detecte": false,
+      "avant_quantification": 0,
+      "pic_final": 0.408592,
+      "pic_dbfs_final": -7.774,
+      "rms_final": 0.095953,
+      "reduction_de_pic_declaree": null,
+      "sortie_sha256": "b3225fa1e9bcad3d2e728f1c22054a4481addc4598b948da7f8f5cb233f2668c",
+      "pistes": [
+        {
+          "track_id": "soprano_1",
+          "entree_pic": 0.124634,
+          "apres_gain_pan_pic": 0.119376,
+          "apres_effet_pic": null
+        },
+        {
+          "track_id": "alto_1",
+          "entree_pic": 0.12439,
+          "apres_gain_pan_pic": 0.110311,
+          "apres_effet_pic": 0.102579
+        },
+        {
+          "track_id": "tenor_1",
+          "entree_pic": 0.124481,
+          "apres_gain_pan_pic": 0.124481,
+          "apres_effet_pic": null
+        },
+        {
+          "track_id": "bass_1",
+          "entree_pic": 0.124207,
+          "apres_gain_pan_pic": 0.159447,
+          "apres_effet_pic": null
+        }
+      ]
+    }
+  },
+  "cas_echecs": {
+    "gain_hors_bornes": true,
+    "fondu_trop_long": true,
+    "frequences_incoherentes": true,
+    "graphe_vide": true
+  },
+  "checks": {
+    "stems_rendus": true,
+    "rendering_cretes_avant_ecretement_tracees": true,
+    "mix_neutre_mesure": true,
+    "avant_apres_mesures_differentes": true,
+    "gain_applique_mesure": true,
+    "effet_mesure_stade_present": true,
+    "graphe_serialise_relu": true,
+    "deterministe_meme_graphe": true,
+    "stems_inchanges_par_mixage": true,
+    "reglage_modifie_sans_rerendu": true,
+    "clipping_signale_non_masque": true,
+    "secours_pic_declare": true,
+    "libre_mid_mix_4_pistes": true,
+    "gain_hors_bornes_refuse": true,
+    "pan_hors_bornes_refuse": true,
+    "graphe_vide_refuse": true,
+    "fondu_trop_long_refuse": true,
+    "frequences_incoherentes_refusees": true
+  },
+  "wall_seconds": 37.88,
+  "limites": [
+    "Comparaison avant/après par mesures (pic/RMS par étage) : aucune écoute humaine (r32-revision-humaine-sons distincte), aucun loudness (ni LUFS), aucun effet qualifié de réaliste : réverbération algorithmique bornée à délais fixes.",
+    "Pièce moteur : 3 stems déclarés sr 22050 (bornes de validation) ; pièce réelle libre.mid : 32 notes, SATB déclaré, tempo absent (défaut 120 BPM du rendu amont).",
+    "Le mix historique de render_document_stems (tanh + normalisation pic 0.9 déclarée) reste inchangé ; le mixage ajusté passe par anamu.mixdown sans régénérer les stems."
+  ]
+}

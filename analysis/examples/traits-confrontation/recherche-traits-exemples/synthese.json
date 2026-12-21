@@ -1,0 +1,848 @@
+{
+  "task": "r32-recherche-traits-exemples",
+  "generated_by": "analysis/validation/r32_recherche_traits_exemples.py",
+  "plafonds": {
+    "rapport_par_defaut_bytes": 26214400,
+    "temps_mural_secondes": 60.0,
+    "ram_fraction_max": 0.5,
+    "cpu_fraction_max": 0.5
+  },
+  "serialisation": "analyses à la demande séquentielles via ensure_piece_indexed (CLI enveloppé, un à la fois, aucun --allow-parallel-heavy)",
+  "quota_temporaires_avant": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "quota_temporaires_apres": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "refus_explicites": {
+    "index_vide": "trait_index_empty: index vide — recherche impossible ; aucune référence ne sera inventée. Indexer d'abord des rapports de traits (build_index) ou analyser une pièce à la demande (ensure_piece_indexed, droits vérifiés).",
+    "droits_non_verifies": "rights_unverified: accès licite non établi (déclaration de droits complète requise : status ∈ ['course_material_declared', 'institutional_declared', 'licensed_declared', 'owner_provided', 'public_domain'] + basis + declared_by) ; aucune analyse lancée, index inchangé."
+  },
+  "analyses_a_la_demande": [
+    {
+      "id": "muth151-exemple",
+      "entree": "docs/courses/mcgill/MUTH-151/exemple.mid",
+      "resultat": {
+        "status": "indexed",
+        "already_indexed": false,
+        "piece_id": "muth151-exemple",
+        "midi_sha256": "sha256:2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+        "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+        "stored_report": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/muth151_exemple-traits.json",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_measured_by_caller": 1.43,
+          "wall_seconds": 1.2817,
+          "peak_ram_bytes": 57970688,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.7027,
+          "peak_interval_cpu_cores": 1.0681,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 26.7025,
+          "mean_cpu_cores": 0.9207,
+          "mean_cpu_percent_capacity": 23.0175,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 156274,
+          "exit_code": 0,
+          "quota_temporaires_avant_bytes": 3983,
+          "quota_temporaires_apres_bytes": 3983,
+          "quota_bytes": 536870912,
+          "within_quota": true
+        },
+        "quota_within": true
+      }
+    },
+    {
+      "id": "muth251-diminue",
+      "entree": "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
+      "resultat": {
+        "status": "indexed",
+        "already_indexed": false,
+        "piece_id": "muth251-diminue",
+        "midi_sha256": "sha256:cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+        "report_input_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+        "stored_report": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/muth251_diminue-traits.json",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_measured_by_caller": 2.1,
+          "wall_seconds": 1.9537,
+          "peak_ram_bytes": 68984832,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.8362,
+          "peak_interval_cpu_cores": 1.1733,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 29.3325,
+          "mean_cpu_cores": 0.952,
+          "mean_cpu_percent_capacity": 23.8,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 640329,
+          "exit_code": 0,
+          "quota_temporaires_avant_bytes": 3983,
+          "quota_temporaires_apres_bytes": 3983,
+          "quota_bytes": 536870912,
+          "within_quota": true
+        },
+        "quota_within": true
+      }
+    },
+    {
+      "id": "ar201-grille-voicing",
+      "entree": "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
+      "resultat": {
+        "status": "indexed",
+        "already_indexed": false,
+        "piece_id": "ar201-grille-voicing",
+        "midi_sha256": "sha256:ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+        "report_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+        "stored_report": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/ar201_grille_voicing-traits.json",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_measured_by_caller": 2.473,
+          "wall_seconds": 2.3229,
+          "peak_ram_bytes": 74362880,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.9014,
+          "peak_interval_cpu_cores": 1.1444,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 28.61,
+          "mean_cpu_cores": 0.861,
+          "mean_cpu_percent_capacity": 21.525,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 653484,
+          "exit_code": 0,
+          "quota_temporaires_avant_bytes": 3983,
+          "quota_temporaires_apres_bytes": 3983,
+          "quota_bytes": 536870912,
+          "within_quota": true
+        },
+        "quota_within": true
+      }
+    }
+  ],
+  "dedup": {
+    "status": "already_indexed",
+    "already_indexed": true,
+    "piece_id": "muth151-exemple",
+    "midi_sha256": "sha256:2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+    "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+    "metrics": null,
+    "note": "Pièce déjà indexée (empreinte MIDI concordante) : aucun run relancé."
+  },
+  "alerte_source_unique_demonstration": {
+    "status": "ok",
+    "piece_id": "ar201-grille-voicing",
+    "alerts": [
+      {
+        "code": "similarity_single_source",
+        "severity": "high",
+        "piece_id": "ar201-grille-voicing",
+        "report_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+        "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279",
+        "cited_trait_ids": [
+          "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+        ],
+        "message": "Tous les traits retenus proviennent d'une seule œuvre source identifiable : risque de proximité/similarité. N'utiliser que des abstractions (plans, motifs transformables, textures) et diversifier les sources avant toute réalisation dérivée.",
+        "source_passage_copied": false
+      }
+    ],
+    "suggestions": [
+      {
+        "piece_id": "ar201-grille-voicing",
+        "score": 30.0,
+        "cited_trait_ids": [
+          "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+        ]
+      }
+    ]
+  },
+  "recherches": [
+    {
+      "id": "intent-reprise-recurrence-motif",
+      "resultat": {
+        "status": "ok",
+        "intent_sha256": "9691736df448ebf592ba673654c7f69a6fba1f38991c5432bfaf88c9f41721a0",
+        "index_fingerprint": "sha256:c4b2cceabdcdee5f9d296f393d0aa193fbc6cf47749267ffc8d9f78ea1969358",
+        "pieces_indexed": 3,
+        "alerts": [],
+        "suggestions": [
+          {
+            "rank": 1,
+            "piece_id": "ar201-grille-voicing",
+            "title": "Grille voicing jazz AR-201 (dépôt)",
+            "score": 30.0,
+            "score_breakdown": {
+              "desired_traits": 15,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "motif libre 'motif:recurrence exacte' : aucun trait codé ne le porte exactement ; seuls les jetons communs comptent",
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal"
+            ],
+            "matched_requests": [
+              {
+                "requested": "motif:recurrence exacte",
+                "points": 10,
+                "match": "partial:motif,recurrence",
+                "trait_id": "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+              },
+              {
+                "requested": "reprise_du_theme",
+                "points": 5,
+                "match": "partial:reprise",
+                "trait_id": "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+              }
+            ],
+            "functions_common": [],
+            "report_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+            "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279",
+            "report_bytes": 653484,
+            "declared_facets_only": false,
+            "midi_sha256": "ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours AR-201 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": [
+              {
+                "trait_id": "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence",
+                "kind": "source_partition_maximal_recurrence",
+                "detector": "maximal_recurrence_context",
+                "concept_ids": [
+                  "motif.exact_recurrence"
+                ],
+                "scope_kind": "span",
+                "functions_derived": [],
+                "abstraction": {
+                  "type": "motif_transformable",
+                  "description": "[motif_transformable] source_partition_maximal_recurrence via maximal_recurrence_context (portée span) — inspiration limitée à l'abstraction : transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence) ; aucun passage source n'est repris.",
+                  "source_passage_copied": false,
+                  "transform_hint": "transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence)"
+                },
+                "provenance": {
+                  "piece_id": "ar201-grille-voicing",
+                  "evidence_observation_ids": [
+                    "observation:000331"
+                  ],
+                  "trait_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+                  "report_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+                  "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279",
+                  "report_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/ar201_grille_voicing-traits.json",
+                  "midi_sha256": "ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23"
+                },
+                "limits": [
+                  "source track/channel, not inferred voice; no motif identity or function established",
+                  "exact relative attack dates, literal pitch or direct shift; gates separate",
+                  "maximal aligned pairs encode all subwindows; event overlap distinguished from acoustic overlap",
+                  "explicit pair and output budgets; blocked partitions are not negative results"
+                ]
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "piece_id": "muth251-diminue",
+            "title": "Diminué/ornement ou dominante MUTH-251 (dépôt)",
+            "score": 30.0,
+            "score_breakdown": {
+              "desired_traits": 15,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "motif libre 'motif:recurrence exacte' : aucun trait codé ne le porte exactement ; seuls les jetons communs comptent",
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal"
+            ],
+            "matched_requests": [
+              {
+                "requested": "motif:recurrence exacte",
+                "points": 10,
+                "match": "partial:motif,recurrence",
+                "trait_id": "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence"
+              },
+              {
+                "requested": "reprise_du_theme",
+                "points": 5,
+                "match": "partial:reprise",
+                "trait_id": "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence"
+              }
+            ],
+            "functions_common": [],
+            "report_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+            "report_file_sha256": "sha256:5f3842e97d85bc6f106152f71a56e17066f84f4b35ecd07f335887026e7b620e",
+            "report_bytes": 640329,
+            "declared_facets_only": false,
+            "midi_sha256": "cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours MUTH-251 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": [
+              {
+                "trait_id": "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence",
+                "kind": "source_partition_maximal_recurrence",
+                "detector": "maximal_recurrence_context",
+                "concept_ids": [
+                  "motif.exact_recurrence"
+                ],
+                "scope_kind": "whole_piece",
+                "functions_derived": [],
+                "abstraction": {
+                  "type": "motif_transformable",
+                  "description": "[motif_transformable] source_partition_maximal_recurrence via maximal_recurrence_context (portée whole_piece) — inspiration limitée à l'abstraction : transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence) ; aucun passage source n'est repris.",
+                  "source_passage_copied": false,
+                  "transform_hint": "transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence)"
+                },
+                "provenance": {
+                  "piece_id": "muth251-diminue",
+                  "evidence_observation_ids": [
+                    "observation:000340"
+                  ],
+                  "trait_input_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+                  "report_input_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+                  "report_file_sha256": "sha256:5f3842e97d85bc6f106152f71a56e17066f84f4b35ecd07f335887026e7b620e",
+                  "report_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/muth251_diminue-traits.json",
+                  "midi_sha256": "cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027"
+                },
+                "limits": [
+                  "source track/channel, not inferred voice; no motif identity or function established",
+                  "exact relative attack dates, literal pitch or direct shift; gates separate",
+                  "maximal aligned pairs encode all subwindows; event overlap distinguished from acoustic overlap",
+                  "explicit pair and output budgets; blocked partitions are not negative results"
+                ]
+              }
+            ]
+          },
+          {
+            "rank": 3,
+            "piece_id": "muth151-exemple",
+            "title": "Exemple pédagogique MUTH-151 (dépôt)",
+            "score": 25.0,
+            "score_breakdown": {
+              "desired_traits": 10,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "motif libre 'motif:recurrence exacte' : aucun trait codé ne le porte exactement ; seuls les jetons communs comptent",
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal"
+            ],
+            "matched_requests": [
+              {
+                "requested": "motif:recurrence exacte",
+                "points": 5,
+                "match": "partial:recurrence",
+                "trait_id": "trait:8e6e31df011c970c:000043:layer_timing_return"
+              },
+              {
+                "requested": "reprise_du_theme",
+                "points": 5,
+                "match": "partial:reprise",
+                "trait_id": "trait:8e6e31df011c970c:000043:layer_timing_return"
+              }
+            ],
+            "functions_common": [],
+            "report_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+            "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+            "report_bytes": 156274,
+            "declared_facets_only": false,
+            "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours MUTH-151 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "_validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": [
+              {
+                "trait_id": "trait:8e6e31df011c970c:000043:layer_timing_return",
+                "kind": "layer_timing_return",
+                "detector": "rhythmic_context",
+                "concept_ids": [
+                  "rhythm.interlayer_timing"
+                ],
+                "scope_kind": "span",
+                "functions_derived": [],
+                "abstraction": {
+                  "type": "texture",
+                  "description": "[texture] layer_timing_return via rhythmic_context (portée span) — inspiration limitée à l'abstraction : transposer, séquencer ou varier ses propres matériaux ; aucun passage source n'est repris.",
+                  "source_passage_copied": false,
+                  "transform_hint": "transposer, séquencer ou varier ses propres matériaux"
+                },
+                "provenance": {
+                  "piece_id": "muth151-exemple",
+                  "evidence_observation_ids": [
+                    "observation:000043"
+                  ],
+                  "trait_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+                  "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+                  "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+                  "report_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/muth151_exemple-traits.json",
+                  "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021"
+                },
+                "limits": [
+                  "ordinal correspondence is conditional, not a matched gesture",
+                  "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
+                  "no perceived groove, intention or formal resolution inferred"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          "Classement déterministe sur facettes traits seuls ; la pertinence musicale fine reste à relire par un humain.",
+          "Forme, instrumentation, tonalité et domaine ne comptent que déclarés ; les fonctions sont dérivées des kinds/concepts cités.",
+          "Aucun passage source n'est cité : seules des abstractions transformables sont proposées."
+        ]
+      }
+    },
+    {
+      "id": "intent-variation-sequence",
+      "resultat": {
+        "status": "ok",
+        "intent_sha256": "f9f2133b11bbdc458d1da224a5cf3ac312d2c1e0f3b8ca49db8183fc44469dd4",
+        "index_fingerprint": "sha256:c4b2cceabdcdee5f9d296f393d0aa193fbc6cf47749267ffc8d9f78ea1969358",
+        "pieces_indexed": 3,
+        "alerts": [
+          {
+            "code": "similarity_single_source",
+            "severity": "high",
+            "piece_id": "muth151-exemple",
+            "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+            "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+            "cited_trait_ids": [
+              "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+            ],
+            "message": "Tous les traits retenus proviennent d'une seule œuvre source identifiable : risque de proximité/similarité. N'utiliser que des abstractions (plans, motifs transformables, textures) et diversifier les sources avant toute réalisation dérivée.",
+            "source_passage_copied": false
+          }
+        ],
+        "suggestions": [
+          {
+            "rank": 1,
+            "piece_id": "muth151-exemple",
+            "title": "Exemple pédagogique MUTH-151 (dépôt)",
+            "score": 20.0,
+            "score_breakdown": {
+              "desired_traits": 5,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal"
+            ],
+            "matched_requests": [
+              {
+                "requested": "variation_thematique",
+                "points": 5,
+                "match": "partial:variation",
+                "trait_id": "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+              }
+            ],
+            "functions_common": [],
+            "report_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+            "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+            "report_bytes": 156274,
+            "declared_facets_only": false,
+            "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours MUTH-151 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "_validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": [
+              {
+                "trait_id": "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation",
+                "kind": "rhythmic_transformed_preparation",
+                "detector": "rhythmic_context",
+                "concept_ids": [
+                  "rhythm.preparation_contrast"
+                ],
+                "scope_kind": "span",
+                "functions_derived": [],
+                "abstraction": {
+                  "type": "plan",
+                  "description": "[plan] rhythmic_transformed_preparation via rhythmic_context (portée span) — inspiration limitée à l'abstraction : réutiliser la fonction organisationnelle (départ, tension, arrivée) avec ses propres notes ; aucun passage source n'est repris.",
+                  "source_passage_copied": false,
+                  "transform_hint": "réutiliser la fonction organisationnelle (départ, tension, arrivée) avec ses propres notes"
+                },
+                "provenance": {
+                  "piece_id": "muth151-exemple",
+                  "evidence_observation_ids": [
+                    "observation:000067"
+                  ],
+                  "trait_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+                  "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+                  "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+                  "report_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-trait-index/reports/muth151_exemple-traits.json",
+                  "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021"
+                },
+                "limits": [
+                  "literal attack profiles, not established formal functions",
+                  "key inactivity is not acoustic silence",
+                  "measure recurrence is not perceived hypermeter"
+                ]
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "piece_id": "ar201-grille-voicing",
+            "title": "Grille voicing jazz AR-201 (dépôt)",
+            "score": 15.0,
+            "score_breakdown": {
+              "desired_traits": 0,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal",
+              "Aucun trait concordant cité pour cette pièce : score porté par les seules facettes déclarées concordantes."
+            ],
+            "matched_requests": [],
+            "functions_common": [],
+            "report_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+            "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279",
+            "report_bytes": 653484,
+            "declared_facets_only": true,
+            "midi_sha256": "ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours AR-201 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": []
+          },
+          {
+            "rank": 3,
+            "piece_id": "muth251-diminue",
+            "title": "Diminué/ornement ou dominante MUTH-251 (dépôt)",
+            "score": 15.0,
+            "score_breakdown": {
+              "desired_traits": 0,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal",
+              "Aucun trait concordant cité pour cette pièce : score porté par les seules facettes déclarées concordantes."
+            ],
+            "matched_requests": [],
+            "functions_common": [],
+            "report_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+            "report_file_sha256": "sha256:5f3842e97d85bc6f106152f71a56e17066f84f4b35ecd07f335887026e7b620e",
+            "report_bytes": 640329,
+            "declared_facets_only": true,
+            "midi_sha256": "cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours MUTH-251 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": []
+          }
+        ],
+        "limits": [
+          "Classement déterministe sur facettes traits seuls ; la pertinence musicale fine reste à relire par un humain.",
+          "Forme, instrumentation, tonalité et domaine ne comptent que déclarés ; les fonctions sont dérivées des kinds/concepts cités.",
+          "Aucun passage source n'est cité : seules des abstractions transformables sont proposées."
+        ]
+      }
+    },
+    {
+      "id": "intent-cadence-contrepoint-distant",
+      "resultat": {
+        "status": "ok",
+        "intent_sha256": "cef5e41890b092afc8780ca0fb0c00c89541fcb356c5771e30bcea6515cff532",
+        "index_fingerprint": "sha256:c4b2cceabdcdee5f9d296f393d0aa193fbc6cf47749267ffc8d9f78ea1969358",
+        "pieces_indexed": 3,
+        "alerts": [],
+        "suggestions": [
+          {
+            "rank": 1,
+            "piece_id": "ar201-grille-voicing",
+            "title": "Grille voicing jazz AR-201 (dépôt)",
+            "score": 15.0,
+            "score_breakdown": {
+              "desired_traits": 0,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal",
+              "Aucun trait concordant cité pour cette pièce : score porté par les seules facettes déclarées concordantes."
+            ],
+            "matched_requests": [],
+            "functions_common": [],
+            "report_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+            "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279",
+            "report_bytes": 653484,
+            "declared_facets_only": true,
+            "midi_sha256": "ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours AR-201 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": []
+          },
+          {
+            "rank": 2,
+            "piece_id": "muth151-exemple",
+            "title": "Exemple pédagogique MUTH-151 (dépôt)",
+            "score": 15.0,
+            "score_breakdown": {
+              "desired_traits": 0,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal",
+              "Aucun trait concordant cité pour cette pièce : score porté par les seules facettes déclarées concordantes."
+            ],
+            "matched_requests": [],
+            "functions_common": [],
+            "report_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+            "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+            "report_bytes": 156274,
+            "declared_facets_only": true,
+            "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours MUTH-151 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "_validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": []
+          },
+          {
+            "rank": 3,
+            "piece_id": "muth251-diminue",
+            "title": "Diminué/ornement ou dominante MUTH-251 (dépôt)",
+            "score": 15.0,
+            "score_breakdown": {
+              "desired_traits": 0,
+              "form_declared": 0,
+              "instrumentation_declared": 15.0,
+              "mode_declared": 0,
+              "tonic_declared": 0,
+              "functions_derived": 0,
+              "style_frame_tokens": 0
+            },
+            "score_notes": [
+              "forme de la pièce non déclarée : 0 point, jamais inférée",
+              "mode/échelle de la pièce non déclaré : 0 point tonal",
+              "Aucun trait concordant cité pour cette pièce : score porté par les seules facettes déclarées concordantes."
+            ],
+            "matched_requests": [],
+            "functions_common": [],
+            "report_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+            "report_file_sha256": "sha256:5f3842e97d85bc6f106152f71a56e17066f84f4b35ecd07f335887026e7b620e",
+            "report_bytes": 640329,
+            "declared_facets_only": true,
+            "midi_sha256": "cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+            "rights": {
+              "status": "course_material_declared",
+              "basis": "Fichier du cours MUTH-251 présent dans le dépôt AnaMu, fourni pour l'étude ; analyse locale bornée, aucune republication du fichier.",
+              "declared_by": "validation_r32_recherche_traits_exemples (déclarant dépôt)",
+              "limits": [
+                "Usage d'étude locale uniquement ; abstraction seule citée."
+              ]
+            },
+            "piece_limits": [
+              "Every course document is indexed; only the explicitly curated initial concepts are reconciled.",
+              "Unreconciled fragments are visible integration work; they are not silently treated as analysed knowledge.",
+              "The first mechanisms report encoded facts and conditional structural candidates, not an academic analysis of the complete piece.",
+              "Local six-four and tonal-continuation relations use key-down events and temporal context; no definitive key, cadence, voice identity, perceptual phrase or style is asserted.",
+              "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
+              "No composition generator or external model is called."
+            ],
+            "cited_traits": []
+          }
+        ],
+        "limits": [
+          "Classement déterministe sur facettes traits seuls ; la pertinence musicale fine reste à relire par un humain.",
+          "Forme, instrumentation, tonalité et domaine ne comptent que déclarés ; les fonctions sont dérivées des kinds/concepts cités.",
+          "Aucun passage source n'est cité : seules des abstractions transformables sont proposées."
+        ]
+      }
+    }
+  ],
+  "index": {
+    "pieces": [
+      "ar201-grille-voicing",
+      "muth151-exemple",
+      "muth251-diminue"
+    ],
+    "index_fingerprint": "sha256:c4b2cceabdcdee5f9d296f393d0aa193fbc6cf47749267ffc8d9f78ea1969358",
+    "build_errors": [],
+    "traits_par_piece": {
+      "ar201-grille-voicing": 369,
+      "muth151-exemple": 81,
+      "muth251-diminue": 362
+    }
+  },
+  "limits": [
+    "Pièces pédagogiques courtes du dépôt : la validation prouve le parcours index/recherche/on-demand borné, pas une pertinence musicologique générale.",
+    "Forme/instrumentation/tonalité/domaine comptent uniquement déclarés ; fonctions dérivées des kinds/concepts cités.",
+    "Rapports complets purgés sous $TMPDIR/r32-trait-index après mesure (sauf --keep) ; seuls IDs/empreintes/métriques sont déposés ici."
+  ]
+}

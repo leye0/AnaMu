@@ -1,0 +1,120 @@
+{
+  "task": "r32-revision-humaine-sons",
+  "generated_by": "analysis/validation/r32_revision_humaine.py",
+  "ecoute_humaine_reelle": "aucune revendiquee : l'agent prepare et mesure ; la fiche livree reste en_attente",
+  "run_moteur": {
+    "document_id": "realisation-67a20ae7709c924d",
+    "fichiers": [
+      "flute_1.wav",
+      "alto_1.wav",
+      "cello_1.wav",
+      "mix.wav"
+    ],
+    "instruments": [
+      "alto_1",
+      "cello_1",
+      "flute_1"
+    ],
+    "mesures_mix": {
+      "pic": 0.442759,
+      "rms": 0.100905,
+      "clipping_detecte": false
+    },
+    "ecarts_critique": []
+  },
+  "chaine_humaine_simulee": {
+    "note": "validation seulement : relecteur simule, aucune ecoute reelle revendiquee",
+    "verdict_mix": "a_reviser",
+    "statut_apres_negatif": "revise",
+    "revision_proposee_statut": "proposed",
+    "patch_operations": 1
+  },
+  "run_libre_mid": {
+    "notes_decodees": 32,
+    "stems": 4,
+    "fiche_statut": "en_attente",
+    "pic_mix": 0.422335
+  },
+  "paquet_livre": {
+    "run_dir": "analysis/examples/composition-runs/r32-revision-humaine-sons",
+    "pieces": [
+      {
+        "fichier": "flute_1.wav",
+        "sha256": "76d0bac8ac5c01168f84ec1a1d85c3a78e21dccc8af3be4300c6174e671e7300",
+        "attendu": "76d0bac8ac5c01168f84ec1a1d85c3a78e21dccc8af3be4300c6174e671e7300",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      },
+      {
+        "fichier": "alto_1.wav",
+        "sha256": "212ccbf023e055f8c5965a247ff2b5608a281383c6828f6409c68015e8dd00e2",
+        "attendu": "212ccbf023e055f8c5965a247ff2b5608a281383c6828f6409c68015e8dd00e2",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      },
+      {
+        "fichier": "cello_1.wav",
+        "sha256": "ed89e1a55edb7a30567d3939d20be38c319d8a3540d1f7e1dc1cda756d074589",
+        "attendu": "ed89e1a55edb7a30567d3939d20be38c319d8a3540d1f7e1dc1cda756d074589",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      },
+      {
+        "fichier": "mix.wav",
+        "sha256": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+        "attendu": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      }
+    ],
+    "ecoute_humaine": "en_attente (WAV presents, aucun verdict)"
+  },
+  "checks": {
+    "paquet_prepare_en_attente": true,
+    "paquet_contient_stems_mix_mesures_ecarts": true,
+    "sans_verdict_adoption_refusee": true,
+    "sans_verdict_acceptance_refusee": true,
+    "ecoute_seule_ne_suffit_pas": true,
+    "preparateur_ne_signe_pas": true,
+    "identite_agent_refusee": true,
+    "piece_hors_paquet_refusee": true,
+    "stem_absent_refuse_paquet": true,
+    "negatif_sans_motif_refuse": true,
+    "tout_deploye_par_piece": true,
+    "signature_importee_tracee": true,
+    "signature_perimee_refusee": true,
+    "signature_vierge_import_refusee": true,
+    "verdict_negatif_trace": true,
+    "revision_bornee_proposee_une_fois": true,
+    "revision_bornee_applicable_a_la_demande": true,
+    "seconde_revision_refusee": true,
+    "negatif_bloque_adoption": true,
+    "acceptation_humaine_complete_adopte": true,
+    "fiche_alteree_refusee": true,
+    "libre_mid_paquet_4_stems_en_attente": true,
+    "fiche_livree_en_attente_sans_verdict": true,
+    "paquet_livre_wav_ecoutables_sha_conformes": true,
+    "page_ecoute_autonome_livree": true,
+    "extrait_borne_huit_secondes": true,
+    "transmission_signature_tracee": true
+  },
+  "wall_seconds": 33.09,
+  "limites": [
+    "Aucune écoute humaine réelle : l'agent prépare (stems+mix mesurés, plan, écarts) et la fiche livrée reste en_attente — le chantier n'est clos qu'après écoute + signature d'un humain distinct du préparateur.",
+    "Le relecteur de validation est simulé pour exercer les blocages ; ce n'est pas une écoute et ne vaut pas acceptation.",
+    "La révision bornée réutilise propose_revision (patch d'étiquettes) ; un verdict négatif sur l'équilibre sonore seul peut rester 'bloquée'/'none' — jamais d'application automatique ni de contournement des verrous Intent.",
+    "Pièce moteur sr 22050 ; libre.mid SATB déclaré, tempo absent (120 BPM par défaut)."
+  ]
+}

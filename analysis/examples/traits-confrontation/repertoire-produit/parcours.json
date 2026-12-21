@@ -1,0 +1,955 @@
+{
+  "task": "r32-validation-repertoire-produit",
+  "commit": "ed43ec01384263e4160c04021e0e95982fe33ac3",
+  "generated_at": "2026-12-21T06:47:57",
+  "plafonds": {
+    "rapport_par_defaut_bytes": 26214400,
+    "temps_mural_secondes": 60.0,
+    "ram_fraction_max": 0.5,
+    "cpu_fraction_max": 0.5
+  },
+  "quota_temporaires_avant": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "quota_temporaires_apres": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "serialisation": "un run à la fois (sous-processus séquentiels, --allow-parallel-heavy jamais passé)",
+  "conditions_execution": "threads BLAS/numpy limités à 1 (OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1) dans l'environnement des runs ; sans cette limite le pic CPU intervalle du parcours multimodal mesurait 52,665-69,285 % (moyenne ~20 %) malgré CPUQuota=50 % du scope",
+  "parcours": [
+    {
+      "id": "opera-david-midi-seul",
+      "famille": "classique/opera — pièce complète, MIDI seul",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid --midi-profile unknown --profile-detectors --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-opera-david-midi-seul",
+      "entree": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+      "entree_bytes": 56171,
+      "entree_sha256": "203fb0df67095d92863ff718fe59a46ca7608d9e6b486e5cc45f6758a05abb5b",
+      "modalites_attendues": "MIDI seul ; score/audio absents",
+      "audio_derive": null,
+      "resultat": {
+        "run": "analyse-piece-opera-david-midi-seul",
+        "exit_code": 124,
+        "wall_seconds_total": 60.31,
+        "files_bytes": {},
+        "stdout_tail": "",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064423-120928.scope; invocation ID: 390b26444016438a86439f0618d6b4b0\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"timeout_exceeded\", \"exit_code\": -15, \"peak_ram_bytes\": 1031860224, \"mean_cpu_cores\": 0.9985, \"wall_seconds\": 60.1484, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064423-120928/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 124, \"partial_report_promoted\": false, \"status\": \"timeout_exceeded\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 1031860224, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 12.508, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9985, \"mean_cpu_percent_capacity\": 24.9625, \"peak_interval_cpu_cores\": 1.1477, \"peak_interval_cpu_percent_capacity\": 28.6925, \"cpu_seconds\": 60.06, \"wall_seconds\": 60.1484, \"child_exit_code\": -15}\n",
+        "envelope": {
+          "status": null,
+          "mechanism": null,
+          "peak_ram_percent_total": 12.508,
+          "peak_interval_cpu_percent_capacity": 28.6925,
+          "mean_cpu_percent_capacity": 24.9625,
+          "wall_seconds": 60.1484,
+          "peak_ram_bytes": 1031860224.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": null,
+        "temps_le_60s": false
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": false
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "opera-hippolyte-midi-seul",
+      "famille": "classique/opera — pièce complète, MIDI seul",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1363-HippolyteEtAricie-60/score.mid --midi-profile unknown --profile-detectors --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-opera-hippolyte-midi-seul",
+      "entree": "corpus/opera/items/mutopia-1363-HippolyteEtAricie-60/score.mid",
+      "entree_bytes": 48404,
+      "entree_sha256": "037fdebd158046bd0ca7cc98bbb7eaf39a686f8cc1e6d14d99d8470d3b0f45ba",
+      "modalites_attendues": "MIDI seul ; score/audio absents",
+      "audio_derive": null,
+      "resultat": {
+        "run": "analyse-piece-opera-hippolyte-midi-seul",
+        "exit_code": 0,
+        "wall_seconds_total": 44.71,
+        "files_bytes": {
+          "report.md": 2963647,
+          "resource-caps.json": 2529,
+          "traits.json": 16528244
+        },
+        "stdout_tail": ",\n  \"traits_by_scope_kind\": {\n    \"span\": 9419,\n    \"whole_piece\": 10\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064523-120946/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064523-120946.scope; invocation ID: 648be13cb46c462e89a00e3eeeba3280\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 791924736, \"mean_cpu_cores\": 0.9928, \"wall_seconds\": 44.5521, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064523-120946/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 791924736, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 9.5995, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9928, \"mean_cpu_percent_capacity\": 24.82, \"peak_interval_cpu_cores\": 1.1989, \"peak_interval_cpu_percent_capacity\": 29.9725, \"cpu_seconds\": 44.23, \"wall_seconds\": 44.5521, \"child_exit_code\": 0}\n",
+        "envelope": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "peak_ram_percent_total": 9.5995,
+          "peak_interval_cpu_percent_capacity": 29.9725,
+          "mean_cpu_percent_capacity": 24.82,
+          "wall_seconds": 44.5521,
+          "peak_ram_bytes": 791924736.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": true,
+        "temps_le_60s": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "traits": 9429,
+        "observations": 9429,
+        "traits_by_kind": {
+          "agogic_context_contrast": 532,
+          "declared_timing": 1,
+          "encoded_velocity_distribution": 1,
+          "hypermetric_competing_groupings": 5,
+          "hypermetric_grouping_change": 33,
+          "layer_translation_context": 339,
+          "literal_sustain_commands": 1,
+          "local_spacing_contrast": 298,
+          "measure_period_recurrence": 22,
+          "midi_inventory": 1,
+          "multiscale_density_profile": 1,
+          "partial_layer_correspondence": 4953,
+          "rational_subdivision_context": 2500,
+          "reference_layer_gap": 26,
+          "rhythmic_arrival_context": 23,
+          "rhythmic_preparation_contrast": 3,
+          "rhythmic_transformed_preparation": 8,
+          "source_partition_maximal_recurrence": 10,
+          "source_partition_recurrence": 669,
+          "source_partition_recurrence_scope": 1,
+          "two_measure_timeline": 2
+        },
+        "complete_piece_analysis": false,
+        "input_modalities": {
+          "audio": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "context": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "lyrics": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "midi": {
+            "state": "parsed",
+            "adapter_status": null
+          },
+          "score": {
+            "state": "not_provided",
+            "adapter_status": null
+          }
+        },
+        "evidence_level": "traits",
+        "detector_profile_top": {
+          "total_seconds_wall": 11.471444241989957,
+          "top3": [
+            {
+              "detector": "rhythmic_context",
+              "seconds_wall": 11.1247179100028,
+              "observations_emitted": 8745
+            },
+            {
+              "detector": "maximal_recurrence_context",
+              "seconds_wall": 0.30229550799776916,
+              "observations_emitted": 11
+            },
+            {
+              "detector": "exact_recurrence",
+              "seconds_wall": 0.03862246299831895,
+              "observations_emitted": 669
+            }
+          ],
+          "n_detectors": 41
+        }
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "opera-david-json-seul",
+      "famille": "classique/opera — David, MIDI seul, format JSON seul (isolement du coût markdown)",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid --midi-profile unknown --profile-detectors --format json --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-opera-david-json-seul",
+      "entree": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+      "entree_bytes": 56171,
+      "entree_sha256": "203fb0df67095d92863ff718fe59a46ca7608d9e6b486e5cc45f6758a05abb5b",
+      "modalites_attendues": "MIDI seul ; rapport traits JSON uniquement, aucun markdown produit",
+      "audio_derive": null,
+      "resultat": {
+        "run": "analyse-piece-opera-david-json-seul",
+        "exit_code": 0,
+        "wall_seconds_total": 45.082,
+        "files_bytes": {
+          "resource-caps.json": 2553,
+          "traits.json": 24399519
+        },
+        "stdout_tail": "},\n  \"traits_by_scope_kind\": {\n    \"point\": 3,\n    \"span\": 13821,\n    \"whole_piece\": 5\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064609-120958/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064609-120958.scope; invocation ID: fc925e356e984f04bf225bcdfe65a6b2\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 873652224, \"mean_cpu_cores\": 0.993, \"wall_seconds\": 44.9159, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064609-120958/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 873652224, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 10.5902, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.993, \"mean_cpu_percent_capacity\": 24.825, \"peak_interval_cpu_cores\": 1.1465, \"peak_interval_cpu_percent_capacity\": 28.6625, \"cpu_seconds\": 44.6, \"wall_seconds\": 44.9159, \"child_exit_code\": 0}\n",
+        "envelope": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "peak_ram_percent_total": 10.5902,
+          "peak_interval_cpu_percent_capacity": 28.6625,
+          "mean_cpu_percent_capacity": 24.825,
+          "wall_seconds": 44.9159,
+          "peak_ram_bytes": 873652224.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": true,
+        "temps_le_60s": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "traits": 13829,
+        "observations": 13829,
+        "traits_by_kind": {
+          "agogic_context_contrast": 519,
+          "contextual_pulse_grid": 293,
+          "cross_boundary_pulse": 60,
+          "declared_timing": 1,
+          "encoded_velocity_distribution": 1,
+          "floating_pulse_run": 16,
+          "hypermetric_competing_groupings": 34,
+          "hypermetric_grouping_change": 39,
+          "layer_pulse_relation": 468,
+          "layer_timing_change": 11,
+          "layer_timing_return": 37,
+          "layer_translation_context": 653,
+          "literal_sustain_commands": 1,
+          "local_spacing_contrast": 310,
+          "measure_period_recurrence": 55,
+          "metric_clock_change": 3,
+          "metric_displacement_context": 1451,
+          "metric_grouping_context": 100,
+          "midi_inventory": 1,
+          "multiaxis_accent_context": 291,
+          "multiscale_density_profile": 4,
+          "ordered_layer_lag": 1754,
+          "partial_layer_correspondence": 3636,
+          "performance_timing_profile": 16,
+          "rational_subdivision_context": 1632,
+          "reference_layer_gap": 49,
+          "rhythmic_arrival_context": 15,
+          "rhythmic_grid_profile": 1451,
+          "rhythmic_preparation_contrast": 4,
+          "rhythmic_transformed_preparation": 1,
+          "source_partition_maximal_recurrence": 12,
+          "source_partition_recurrence": 893,
+          "two_measure_timeline": 2,
+          "unequal_pair_context": 16
+        },
+        "complete_piece_analysis": false,
+        "input_modalities": {
+          "audio": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "context": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "lyrics": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "midi": {
+            "state": "parsed",
+            "adapter_status": null
+          },
+          "score": {
+            "state": "not_provided",
+            "adapter_status": null
+          }
+        },
+        "evidence_level": "traits",
+        "detector_profile_top": {
+          "total_seconds_wall": 15.655916035015252,
+          "top3": [
+            {
+              "detector": "rhythmic_context",
+              "seconds_wall": 14.27235232699968,
+              "observations_emitted": 12389
+            },
+            {
+              "detector": "pulse_context",
+              "seconds_wall": 0.7773995809984626,
+              "observations_emitted": 528
+            },
+            {
+              "detector": "maximal_recurrence_context",
+              "seconds_wall": 0.5485817820008378,
+              "observations_emitted": 12
+            }
+          ],
+          "n_detectors": 41
+        }
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "opera-david-md-seul",
+      "famille": "classique/opera — David, MIDI seul, format markdown seul (second pas du flux en deux invocations)",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid --midi-profile unknown --profile-detectors --format md --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-opera-david-md-seul",
+      "entree": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+      "entree_bytes": 56171,
+      "entree_sha256": "203fb0df67095d92863ff718fe59a46ca7608d9e6b486e5cc45f6758a05abb5b",
+      "modalites_attendues": "MIDI seul ; rapport markdown uniquement, aucun traits.json produit",
+      "audio_derive": null,
+      "resultat": {
+        "run": "analyse-piece-opera-david-md-seul",
+        "exit_code": 0,
+        "wall_seconds_total": 49.575,
+        "files_bytes": {
+          "report.md": 4522699,
+          "resource-caps.json": 2552
+        },
+        "stdout_tail": "  },\n  \"traits_by_scope_kind\": {\n    \"point\": 3,\n    \"span\": 13821,\n    \"whole_piece\": 5\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064656-120972/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064656-120972.scope; invocation ID: 344dde1246d8454b878a89961850a178\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 961478656, \"mean_cpu_cores\": 0.994, \"wall_seconds\": 49.4466, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064656-120972/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 961478656, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 11.6548, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.994, \"mean_cpu_percent_capacity\": 24.85, \"peak_interval_cpu_cores\": 1.1434, \"peak_interval_cpu_percent_capacity\": 28.585, \"cpu_seconds\": 49.15, \"wall_seconds\": 49.4466, \"child_exit_code\": 0}\n",
+        "envelope": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "peak_ram_percent_total": 11.6548,
+          "peak_interval_cpu_percent_capacity": 28.585,
+          "mean_cpu_percent_capacity": 24.85,
+          "wall_seconds": 49.4466,
+          "peak_ram_bytes": 961478656.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": null,
+        "temps_le_60s": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "format": "md",
+        "report_md_bytes": 4522699,
+        "detector_profile_top": null,
+        "note": "format md seul : les timings par module ne sont pas écrits dans le markdown ; ils sont ceux du parcours jumeau json-seul (même scan/instrumentation)"
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "jazz-grille-voicing-midi-seul",
+      "famille": "jazz/grid — grille voicing pédagogique AR-201, MIDI seul",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/berklee/AR-201/grille-voicing-jazz.mid --midi-profile unknown --profile-detectors --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-jazz-grille-voicing-midi-seul",
+      "entree": "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
+      "entree_bytes": 1632,
+      "entree_sha256": "ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+      "modalites_attendues": "MIDI seul ; aucune grille JSON fournie au CLI analyse-piece",
+      "audio_derive": null,
+      "resultat": {
+        "run": "analyse-piece-jazz-grille-voicing-midi-seul",
+        "exit_code": 0,
+        "wall_seconds_total": 2.712,
+        "files_bytes": {
+          "report.md": 210845,
+          "resource-caps.json": 2511,
+          "traits.json": 663019
+        },
+        "stdout_tail": "},\n  \"traits_by_scope_kind\": {\n    \"span\": 356,\n    \"whole_piece\": 13\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064746-120985/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064746-120985.scope; invocation ID: 079c60b15d4b4b92960b990d0e8058be\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 74801152, \"mean_cpu_cores\": 0.8763, \"wall_seconds\": 2.5791, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064746-120985/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 74801152, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.9067, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8763, \"mean_cpu_percent_capacity\": 21.9075, \"peak_interval_cpu_cores\": 1.1511, \"peak_interval_cpu_percent_capacity\": 28.7775, \"cpu_seconds\": 2.26, \"wall_seconds\": 2.5791, \"child_exit_code\": 0}\n",
+        "envelope": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "peak_ram_percent_total": 0.9067,
+          "peak_interval_cpu_percent_capacity": 28.7775,
+          "mean_cpu_percent_capacity": 21.9075,
+          "wall_seconds": 2.5791,
+          "peak_ram_bytes": 74801152.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": true,
+        "temps_le_60s": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "traits": 369,
+        "observations": 369,
+        "traits_by_kind": {
+          "agogic_context_contrast": 2,
+          "contextual_pulse_grid": 8,
+          "cross_boundary_pulse": 2,
+          "declared_timing": 1,
+          "encoded_velocity_distribution": 1,
+          "floating_pulse_run": 1,
+          "layer_pulse_relation": 7,
+          "layer_translation_context": 10,
+          "literal_sustain_commands": 1,
+          "metric_displacement_context": 48,
+          "midi_inventory": 1,
+          "multiaxis_accent_context": 8,
+          "multiscale_density_profile": 1,
+          "ordered_layer_lag": 20,
+          "partial_layer_correspondence": 120,
+          "performance_timing_profile": 6,
+          "rational_subdivision_context": 48,
+          "rhythmic_grid_profile": 48,
+          "source_partition_maximal_recurrence": 4,
+          "source_partition_recurrence": 29,
+          "source_partition_recurrence_scope": 2,
+          "unequal_pair_context": 1
+        },
+        "complete_piece_analysis": false,
+        "input_modalities": {
+          "audio": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "context": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "lyrics": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "midi": {
+            "state": "parsed",
+            "adapter_status": null
+          },
+          "score": {
+            "state": "not_provided",
+            "adapter_status": null
+          }
+        },
+        "evidence_level": "traits",
+        "detector_profile_top": {
+          "total_seconds_wall": 0.34866604200578877,
+          "top3": [
+            {
+              "detector": "rhythmic_context",
+              "seconds_wall": 0.32340210799884517,
+              "observations_emitted": 321
+            },
+            {
+              "detector": "pulse_context",
+              "seconds_wall": 0.02221019299759064,
+              "observations_emitted": 9
+            },
+            {
+              "detector": "maximal_recurrence_context",
+              "seconds_wall": 0.0017916359975060914,
+              "observations_emitted": 6
+            }
+          ],
+          "n_detectors": 41
+        }
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "pedagogique-midi-score-audio",
+      "famille": "pédagogique — MIDI + partition MusicXML + audio PCM décodé du cours (MP3 MUTH-251 décodé ffmpeg -threads 1 en WAV PCM sous $TMPDIR avant le run ; le CLI documente --audio comme PCM décodé)",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid --midi-profile unknown --profile-detectors --score /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-251/partition-diminue-ornement-ou-dominante.musicxml --audio /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/diminue-ornement-ou-dominante.wav --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-pedagogique-midi-score-audio",
+      "entree": "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
+      "entree_bytes": 998,
+      "entree_sha256": "cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+      "modalites_attendues": "MIDI + score + audio PCM fournis ; interprétation selon adaptateurs restreints",
+      "audio_derive": {
+        "source_mp3": "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mp3",
+        "source_mp3_sha256": "0f91cb6505c205adc4cf5dc428571f2beeb7d1908b1f206bbae423f2b2f76384",
+        "wav_temporaire": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/diminue-ornement-ou-dominante.wav",
+        "wav_bytes": 7938186,
+        "wav_sha256": "f52bf9ffddeb2a3c0e176abb96dbdf9fad7d15586957e998d20453ec619d966d",
+        "decode_commande": "ffmpeg -threads 1 -i docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mp3 -c:a pcm_s16le (sous $TMPDIR, hors run moteur)"
+      },
+      "resultat": {
+        "run": "analyse-piece-pedagogique-midi-score-audio",
+        "exit_code": 0,
+        "wall_seconds_total": 3.304,
+        "files_bytes": {
+          "report.md": 211563,
+          "resource-caps.json": 2879,
+          "traits.json": 683211
+        },
+        "stdout_tail": "n\": 2,\n    \"whole_piece\": 19\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": \"decoded_pcm_signal_observations\"\n    },\n    \"score\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": \"restricted_linear_musicxml\"\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064748-120992/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064748-120992.scope; invocation ID: 6065f59518fa4c0297e7450dae080e19\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 139984896, \"mean_cpu_cores\": 0.8416, \"wall_seconds\": 3.1487, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064748-120992/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 139984896, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 1.6969, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8416, \"mean_cpu_percent_capacity\": 21.04, \"peak_interval_cpu_cores\": 1.1024, \"peak_interval_cpu_percent_capacity\": 27.56, \"cpu_seconds\": 2.65, \"wall_seconds\": 3.1487, \"child_exit_code\": 0}\n",
+        "envelope": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "peak_ram_percent_total": 1.6969,
+          "peak_interval_cpu_percent_capacity": 27.56,
+          "mean_cpu_percent_capacity": 21.04,
+          "wall_seconds": 3.1487,
+          "peak_ram_bytes": 139984896.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": true,
+        "temps_le_60s": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "traits": 376,
+        "observations": 376,
+        "traits_by_kind": {
+          "agogic_context_contrast": 3,
+          "composite_harmony_profile": 1,
+          "declared_timing": 1,
+          "decoded_audio_level": 1,
+          "encoded_velocity_distribution": 1,
+          "harmonic_phrase_hierarchy": 1,
+          "harmonic_rhythm_profile": 1,
+          "layer_translation_context": 19,
+          "literal_sustain_commands": 1,
+          "literal_third_relations": 1,
+          "local_spacing_contrast": 2,
+          "metric_displacement_context": 64,
+          "metric_harmonic_reduction": 1,
+          "midi_inventory": 1,
+          "multiaxis_accent_context": 16,
+          "multiscale_density_profile": 1,
+          "notated_harmonic_context": 4,
+          "partial_layer_correspondence": 96,
+          "performance_timing_profile": 4,
+          "rational_subdivision_context": 64,
+          "reference_layer_gap": 4,
+          "rhythmic_arrival_context": 1,
+          "rhythmic_grid_profile": 64,
+          "rhythmic_preparation_contrast": 1,
+          "source_partition_maximal_recurrence": 4,
+          "source_partition_recurrence": 15,
+          "written_chromatic_elaboration_comparison": 2,
+          "written_harmonic_evidence": 1,
+          "written_score_inventory": 1
+        },
+        "complete_piece_analysis": false,
+        "input_modalities": {
+          "audio": {
+            "state": "parsed",
+            "adapter_status": "decoded_pcm_signal_observations"
+          },
+          "context": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "lyrics": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "midi": {
+            "state": "parsed",
+            "adapter_status": null
+          },
+          "score": {
+            "state": "parsed",
+            "adapter_status": "restricted_linear_musicxml"
+          }
+        },
+        "evidence_level": "traits",
+        "detector_profile_top": {
+          "total_seconds_wall": 0.2965369279991137,
+          "top3": [
+            {
+              "detector": "rhythmic_context",
+              "seconds_wall": 0.2504445359991223,
+              "observations_emitted": 339
+            },
+            {
+              "detector": "score_notation_context",
+              "seconds_wall": 0.02214407400242635,
+              "observations_emitted": 13
+            },
+            {
+              "detector": "pulse_context",
+              "seconds_wall": 0.021701338999264408,
+              "observations_emitted": 0
+            }
+          ],
+          "n_detectors": 41
+        }
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "pedagogique-exemple-leger",
+      "famille": "pédagogique — petit exemple déclaré léger (MUTH-151), MIDI seul",
+      "type_run": "leger_declare",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-151/exemple.mid --midi-profile gm1 --explicit-light-piece --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-pedagogique-exemple-leger",
+      "entree": "docs/courses/mcgill/MUTH-151/exemple.mid",
+      "entree_bytes": 261,
+      "entree_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+      "modalites_attendues": "MIDI seul, run léger déclaré : pas d'enveloppe ni de verrou par conception",
+      "resultat": {
+        "run": "analyse-piece-pedagogique-exemple-leger",
+        "exit_code": 0,
+        "wall_seconds_total": 1.666,
+        "files_bytes": {
+          "report.md": 260974,
+          "traits.json": 481716
+        },
+        "stdout_tail": "memory_scope\": 1\n  },\n  \"traits_by_scope_kind\": {\n    \"span\": 174,\n    \"whole_piece\": 71\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-pedagogique-exemple-leger\"\n}\n",
+        "stderr_tail": "",
+        "envelope": {
+          "status": null,
+          "mechanism": null,
+          "peak_ram_percent_total": null,
+          "peak_interval_cpu_percent_capacity": null,
+          "mean_cpu_percent_capacity": null,
+          "wall_seconds": null,
+          "peak_ram_bytes": null
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "enveloppe": "non_applicable_par_conception_run_leger_declare",
+        "rapport_defaut_le_25Mio": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "traits": 245,
+        "observations": 245,
+        "traits_by_kind": {
+          "active_key_sonority": 6,
+          "active_pitch_class_structure": 6,
+          "altered_dominant_scope": 1,
+          "attack_collection_region": 6,
+          "attack_pitch_support": 4,
+          "autonomous_cross_line_imitations": 1,
+          "bass_free_modal_compatibility": 1,
+          "beaudet_formula_candidate": 5,
+          "bounded_mode_collection_context": 1,
+          "cadential_anchor_alignment": 2,
+          "cadential_anchor_alignment_scope": 1,
+          "cadential_shape": 2,
+          "cadential_trajectory": 1,
+          "candidate_boundary_confrontation": 1,
+          "candidate_boundary_scope": 1,
+          "composite_harmony_profile": 1,
+          "contextual_continuation_scope": 1,
+          "cyclic_motif_process": 1,
+          "declared_timing": 1,
+          "diminished_path_scope": 1,
+          "direct_transposition_scope": 1,
+          "dominant_context": 2,
+          "dominant_context_occurrence": 2,
+          "dominant_contrast_scope": 1,
+          "duration_pitch_support": 4,
+          "encoded_velocity_distribution": 1,
+          "extendeddominant_edge": 2,
+          "free_cell_sequence_paths": 1,
+          "free_motif_cycles": 1,
+          "functional_unit_candidate": 2,
+          "functional_unit_scope": 1,
+          "harmonic_formula_candidate": 6,
+          "harmonic_path_scope": 1,
+          "harmonic_phrase_hierarchy": 1,
+          "harmonic_rhythm_profile": 1,
+          "harmonic_syntax_scope": 1,
+          "hypermetric_dynamic_recurrence": 1,
+          "hypermetric_grouping_change": 1,
+          "independent_formal_axes": 2,
+          "key_duration_collection_region": 6,
+          "layer_pulse_relation": 4,
+          "layer_timing_return": 3,
+          "layer_translation_context": 12,
+          "layered_harmony_scope": 1,
+          "literal_sustain_commands": 1,
+          "measure_collection_relation": 5,
+          "measure_period_recurrence": 1,
+          "melodic_dominant_alteration": 2,
+          "melodic_harmony_roles": 6,
+          "melodic_harmony_scope": 1,
+          "melodic_search_scope": 1,
+          "metric_displacement_context": 12,
+          "metric_harmonic_reduction": 1,
+          "midi_inventory": 1,
+          "minor_variant_context": 1,
+          "mode_collection_scope": 1,
+          "motif_boundary_extent_alternatives": 1,
+          "motif_combined_rewrites": 1,
+          "motif_extent_alternatives": 1,
+          "motif_family_bridge_scope": 1,
+          "motif_family_scope": 1,
+          "motif_harmonic_context": 3,
+          "motif_maximal_retrogrades": 2,
+          "motif_metric_return_scope": 1,
+          "motif_network_scope": 1,
+          "motif_order_rewriting": 2,
+          "motif_piecewise_scope": 1,
+          "motif_prefix_scope": 1,
+          "motif_reduction_alternatives": 1,
+          "motif_rhythmic_permutations": 1,
+          "motif_segmented_rewrites": 1,
+          "motif_sparse_variant_scope": 1,
+          "multiaxis_accent_context": 6,
+          "multiscale_density_profile": 1,
+          "multiscale_layer_texture": 1,
+          "nested_harmonic_return": 1,
+          "nontertiary_layer_background": 2,
+          "observed_midi_idiom_candidate": 4,
+          "observed_midi_idiom_scope": 1,
+          "opening_model_extents": 1,
+          "partial_layer_correspondence": 6,
+          "performance_timing_profile": 2,
+          "persistent_interior_support": 2,
+          "posttonal_layer_context": 1,
+          "predominant_path": 2,
+          "rational_subdivision_context": 12,
+          "reharmonization_scope": 1,
+          "relational_memory_scope": 1,
+          "relative_rhythmic_process": 1,
+          "rhythmic_arrival_context": 1,
+          "rhythmic_grid_profile": 12,
+          "rhythmic_ostinato_run": 1,
+          "rhythmic_transformed_preparation": 1,
+          "rootless_guide_shell_alternatives": 1,
+          "source_partition_recurrence_scope": 2,
+          "successive_pitch_class_relation": 1,
+          "texture_profile": 6,
+          "tonal_installation_comparison": 1,
+          "tonal_mode_scope": 1,
+          "triad_layer_background": 4,
+          "ush_candidate_partition": 2,
+          "ush_candidate_partition_scope": 1,
+          "vertical_consonance_profiles": 1,
+          "voice_identity_candidates": 1,
+          "voicing_geometry": 6,
+          "voicing_transition": 2,
+          "within_work_memory_scope": 1
+        },
+        "complete_piece_analysis": false,
+        "input_modalities": {
+          "audio": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "context": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "lyrics": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "midi": {
+            "state": "parsed",
+            "adapter_status": null
+          },
+          "score": {
+            "state": "not_provided",
+            "adapter_status": null
+          }
+        },
+        "evidence_level": "traits",
+        "detector_profile_top": null
+      },
+      "limites": [
+        "Run léger déclaré explicitement (--explicit-light-piece, entrée < seuil léger) : aucun verrou ni enveloppe RAM/CPU, par conception du CLI.",
+        "Petit exemple pédagogique borné : ne prouve rien sur les pièces complètes lourdes.",
+        "Démonstration sur cette pièce seulement."
+      ]
+    },
+    {
+      "id": "contre-cas-fichier-vide",
+      "famille": "fichier MIDI vide (0 octet)",
+      "type_run": "contre_cas",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/vide.mid --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-contre-vide",
+      "resultat": {
+        "run": "contre-cas-fichier-vide",
+        "exit_code": 2,
+        "wall_seconds_total": 1.177,
+        "files_bytes": {},
+        "stdout_tail": "",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064753-121010.scope; invocation ID: e23bc04d68a24c1b8d21dc8a823f3e28\nAnalysis stopped: \n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"failed\", \"exit_code\": 2, \"peak_ram_bytes\": 53821440, \"mean_cpu_cores\": 0.8909, \"wall_seconds\": 1.0327, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064753-121010/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 2, \"partial_report_promoted\": false, \"status\": \"failed\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 53821440, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6524, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8909, \"mean_cpu_percent_capacity\": 22.2725, \"peak_interval_cpu_cores\": 1.1452, \"peak_interval_cpu_percent_capacity\": 28.63, \"cpu_seconds\": 0.92, \"wall_seconds\": 1.0327, \"child_exit_code\": 2}\n",
+        "envelope": {
+          "status": null,
+          "mechanism": null,
+          "peak_ram_percent_total": 0.6524,
+          "peak_interval_cpu_percent_capacity": 28.63,
+          "mean_cpu_percent_capacity": 22.2725,
+          "wall_seconds": 1.0327,
+          "peak_ram_bytes": 53821440.0
+        },
+        "expected_failure": true
+      },
+      "rapport_promeu": false,
+      "echec_explicite": true,
+      "limites": [
+        "Contre-cas : l'échec explicite inhibe toute revendication sur ce parcours."
+      ]
+    },
+    {
+      "id": "contre-cas-modalite-score-absente",
+      "famille": "modalité score déclarée mais fichier absent",
+      "type_run": "contre_cas",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-151/exemple.mid --score /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/partition-absente.musicxml --explicit-light-piece --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-contre-score-absent",
+      "resultat": {
+        "run": "contre-cas-modalite-score-absente",
+        "exit_code": 2,
+        "wall_seconds_total": 0.443,
+        "files_bytes": {},
+        "stdout_tail": "",
+        "stderr_tail": "Analysis stopped: input_missing[score]: /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/partition-absente.musicxml\n",
+        "envelope": {
+          "status": null,
+          "mechanism": null,
+          "peak_ram_percent_total": null,
+          "peak_interval_cpu_percent_capacity": null,
+          "mean_cpu_percent_capacity": null,
+          "wall_seconds": null,
+          "peak_ram_bytes": null
+        },
+        "expected_failure": true
+      },
+      "rapport_promeu": false,
+      "echec_explicite": true,
+      "limites": [
+        "Contre-cas : l'échec explicite inhibe toute revendication sur ce parcours."
+      ]
+    },
+    {
+      "id": "contre-cas-profil-non-supporte",
+      "famille": "profil MIDI non supporté (gm2 : hors unknown/gm1)",
+      "type_run": "contre_cas",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-151/exemple.mid --midi-profile gm2 --explicit-light-piece --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-contre-profil",
+      "resultat": {
+        "run": "contre-cas-profil-non-supporte",
+        "exit_code": 2,
+        "wall_seconds_total": 0.114,
+        "files_bytes": {},
+        "stdout_tail": "",
+        "stderr_tail": "                    [--resource-cpu-fraction RESOURCE_CPU_FRACTION]\n                                               [--resource-caps-mode {auto,systemd,supervisor}]\n                                               [--resource-time-ceiling-seconds RESOURCE_TIME_CEILING_SECONDS]\n                                               [--resource-size-ceiling-bytes RESOURCE_SIZE_CEILING_BYTES]\n                                               [--heavy-max-concurrent HEAVY_MAX_CONCURRENT]\n                                               [--heavy-memory-budget-mb HEAVY_MEMORY_BUDGET_MB]\n                                               [--heavy-light-max-bytes HEAVY_LIGHT_MAX_BYTES]\n                                               [--heavy-expansion-factor HEAVY_EXPANSION_FACTOR]\n                                               [--heavy-policy {refuse,wait}]\n                                               [--heavy-wait-timeout HEAVY_WAIT_TIMEOUT]\n                                               [--heavy-lock-dir HEAVY_LOCK_DIR]\n                                               midi\npython3 -m anamu_analysis analyse-piece: error: argument --midi-profile/--profile: invalid choice: 'gm2' (choose from 'unknown', 'gm1')\n",
+        "envelope": {
+          "status": null,
+          "mechanism": null,
+          "peak_ram_percent_total": null,
+          "peak_interval_cpu_percent_capacity": null,
+          "mean_cpu_percent_capacity": null,
+          "wall_seconds": null,
+          "peak_ram_bytes": null
+        },
+        "expected_failure": true
+      },
+      "rapport_promeu": false,
+      "echec_explicite": true,
+      "limites": [
+        "Contre-cas : l'échec explicite inhibe toute revendication sur ce parcours."
+      ]
+    },
+    {
+      "id": "contre-cas-audio-invalide",
+      "famille": "audio invalide (fichier MIDI passé comme audio)",
+      "type_run": "contre_cas",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid --audio /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-contre-audio-invalide",
+      "resultat": {
+        "run": "contre-cas-audio-invalide",
+        "exit_code": 2,
+        "wall_seconds_total": 1.704,
+        "files_bytes": {},
+        "stdout_tail": "",
+        "stderr_tail": "1cc3932ca463095b9742395c4c6b4\nAnalysis stopped: Audio decode failed: /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid: Invalid data found when processing input\n\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"failed\", \"exit_code\": 2, \"peak_ram_bytes\": 70901760, \"mean_cpu_cores\": 0.8737, \"wall_seconds\": 1.5337, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064755-121017/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 2, \"partial_report_promoted\": false, \"status\": \"failed\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 70901760, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.8595, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8737, \"mean_cpu_percent_capacity\": 21.8425, \"peak_interval_cpu_cores\": 1.0719, \"peak_interval_cpu_percent_capacity\": 26.7975, \"cpu_seconds\": 1.34, \"wall_seconds\": 1.5337, \"child_exit_code\": 2}\n",
+        "envelope": {
+          "status": null,
+          "mechanism": null,
+          "peak_ram_percent_total": 0.8595,
+          "peak_interval_cpu_percent_capacity": 26.7975,
+          "mean_cpu_percent_capacity": 21.8425,
+          "wall_seconds": 1.5337,
+          "peak_ram_bytes": 70901760.0
+        },
+        "expected_failure": true
+      },
+      "rapport_promeu": false,
+      "echec_explicite": true,
+      "limites": [
+        "Contre-cas : l'échec explicite inhibe toute revendication sur ce parcours."
+      ]
+    }
+  ],
+  "porte_operas_chantier43": {
+    "les_deux_operas_ok": false,
+    "rapport_defaut_le_25Mio": false,
+    "temps_le_60s": false,
+    "ram_le_50pct": true,
+    "cpu_le_50pct_pic": true,
+    "timings_par_module_pres": false,
+    "tenue": false
+  },
+  "porte_david_json_seul": {
+    "exit_ok": true,
+    "rapport_defaut_le_25Mio": true,
+    "temps_le_60s": true,
+    "timings_par_module_pres": true,
+    "note": "format JSON seul : ne se substitue pas au produit par défaut (both) du script budget canonique",
+    "tenue": true
+  },
+  "echecs": [
+    {
+      "id": "opera-david-midi-seul",
+      "reason": "exit=124 rapport_present=False"
+    }
+  ],
+  "verdict": "echecs_explicites_consines",
+  "rapports_complets_conserves": false,
+  "rapports_complets_emplacement": "purgés après lecture (régénérables par les commandes consignées)"
+}

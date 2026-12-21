@@ -1,0 +1,10 @@
+{
+  "detail": "facade bloque explicite (entrees manquantes nommees) ; statut conserve tel quel, jamais promu",
+  "errors": [
+    "specification d'intention invalide: harmonic intent requires 1–64 constraints"
+  ],
+  "missing_inputs": [],
+  "result_status": "blocked",
+  "run_id": "run-7e35f71619c2f9fb",
+  "status": "blocked"
+}

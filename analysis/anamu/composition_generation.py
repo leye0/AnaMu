@@ -1,0 +1,1799 @@
+"""Réalisation symbolique d'un plan compositionnel + boucle critique (r32, chantier 41).
+
+Transformer un :class:`~anamu.composition_plan.CompositionPlan` exécutable en
+une proposition symbolique traçable (document canonique, puis MIDI/MusicXML
+dérivés via :mod:`anamu.integration.adaptateurs`), la réanalyser par l'outil 1
+sous enveloppe bornée, produire un rapport d'écarts Intent↔réalisé, proposer
+une révision bornée (patch) et n'adopter que sur validation explicite.
+
+Aucune théorie musicale n'est dupliquée :
+
+- les classes de hauteur et la graphie des accords viennent de
+  ``harmony.chords.realize`` / ``harmony.pitch.Key.spelling`` (via
+  ``application.harmonization._produced_spelling``), en majeur/mineur ;
+- les voicings SATB et leurs contrôles de conduite viennent de
+  ``harmony.harmonize.harmonize_soprano`` ; en mode modal, le voicing est
+  construit directement depuis le ``Chord.stack`` de ``tonal.function`` et
+  déclaré **non relu** par l'opérateur harmony majeur/mineur ;
+- la relecture des accords produits passe par
+  ``integration.adaptateurs.document_to_tonal_chords`` ;
+- la réanalyse passe par le CLI produit ``analyse-piece`` (traits seuls),
+  lancé en sous-processus séquentiel sous enveloppe RAM/CPU ≤ 50 %,
+  temps ≤ 60 s, rapport ≤ 25 Mio (chantier 42/43) — jamais en parallèle,
+  jamais relancé en cas de dépassement : l'itération s'arrête alors avec
+  un échec explicite.
+
+Une mélodie verrouillée (événements d'un document existant, identifiés par
+id) peut être imposée : ses événements sont recopiés à l'identique dans
+toute proposition et toute révision ; les verrouillages de l'Intent
+(``Intent.lockings``) ne sont jamais modifiés par un patch — un patch qui
+les toucherait est refusé avec motif nommé. Une réalisation est une
+*proposition* (``status="proposed"``) tant qu'elle n'est pas adoptée par
+:func:`adopt_realisation`, qui exige une critique sans écart bloquant.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
+from typing import Any, Mapping, Optional, Sequence
+
+from anamu.application.model import MusicalDocument
+from anamu.composition_intent import SCHEMA_VERSION as INTENT_SCHEMA_VERSION
+from anamu.composition_plan import PLAN_SCHEMA_VERSION, CompositionPlan
+from anamu.integration.adaptateurs import (
+    DEFAULT_CLOCK,
+    DEFAULT_TICKS_PER_QUARTER,
+    document_to_tonal_chords,
+    export_musicxml,
+    midi_file_bytes,
+    to_exact,
+)
+
+GENERATION_SCHEMA_VERSION = "anamu.composition-generation/1"
+GENERATION_VERSION = "1.0"
+
+MAX_REPORT_BYTES = 25 * 1024 * 1024  # 25 Mio, porte chantier 43
+MAX_WALL_SECONDS = 60.0
+MAX_SLOTS = 512
+_SOPRANO_LOW, _SOPRANO_HIGH = 60, 79
+_TONE_STEPS = (0, 2, 4, 6)
+
+
+class GenerationRejected(ValueError):
+    """Contrat violé : rien n'est généré ni adopté silencieusement."""
+
+
+# --------------------------------------------------------------------------- #
+# Réalisation de chords (classes de hauteur) — réemploi des opérateurs noyau
+# --------------------------------------------------------------------------- #
+
+
+def _harmony_key(plan: CompositionPlan):
+    from anamu.harmony.pitch import Key
+
+    tonic = str(plan.key_block.get("tonic") or "C")
+    mode = str(plan.key_block.get("mode") or "major")
+    text = f"{tonic}m" if mode == "minor" else f"{tonic} {mode}"
+    return Key.parse(text)
+
+
+def chord_pcs(plan: CompositionPlan, label: str) -> tuple[tuple[int, ...], int, str, str]:
+    """(pcs, racine pc, qualité, évaluateur) d'une étiquette du plan.
+
+    Majeur/mineur : ``harmony.chords.realize``. Modal :
+    ``tonal.function.realize_roman`` (``Chord.stack`` = classes dans l'ordre
+    racine/tierce/quinte/septième).
+    """
+    if plan.key_block.get("evaluation_stack") == "harmony.major_minor":
+        from anamu.harmony.chords import parse_roman, realize
+
+        key = _harmony_key(plan)
+        chord = realize(parse_roman(label, key), key)
+        return tuple(chord.pcs), int(chord.root) % 12, str(chord.quality.value), \
+            "anamu.harmony.chords.realize"
+    from anamu.tonal.function import realize_roman
+
+    tonic = str(plan.key_block.get("tonic") or "C")
+    mode = str(plan.key_block.get("mode") or "major")
+    chord = realize_roman(label, tonic, mode)
+    return tuple(int(pc) % 12 for pc in chord.stack), int(chord.root_pc) % 12, \
+        str(chord.quality), "anamu.tonal.function.realize_roman"
+
+
+def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Aplatit les sections en créneaux d'accords datés (fractions exactes)."""
+    params = plan.parameters.get("effective") or {}
+    bars_per_chord = int(params.get("bars_per_chord") or 1)
+    meter = (plan.rhythm.get("meter") or {})
+    num = int(meter.get("numerator") or 4)
+    den = int(meter.get("denominator") or 4)
+    quarters_per_bar = Fraction(num * 4, den)
+    slot_quarters = quarters_per_bar * bars_per_chord
+    slots: list[dict[str, Any]] = []
+    cursor = Fraction(0)
+    for section in plan.sections:
+        labels = list(section.get("chord_labels") or [])
+        for index, label in enumerate(labels):
+            pcs, root_pc, quality, evaluator = chord_pcs(plan, str(label))
+            slots.append({
+                "slot_id": f"{section.get('section_id')}-{index + 1}",
+                "section_id": section.get("section_id"),
+                "section_key": section.get("key"),
+                "reuse_of_section_key": section.get("reuse_of_section_key"),
+                "chord_label": str(label),
+                "pcs": list(pcs),
+                "root_pc": root_pc,
+                "quality": quality,
+                "evaluator": evaluator,
+                "start": [cursor.numerator, cursor.denominator],
+                "duration": [slot_quarters.numerator, slot_quarters.denominator],
+            })
+            cursor += slot_quarters
+    if len(slots) > MAX_SLOTS:
+        raise GenerationRejected(
+            f"plan trop grand pour une réalisation bornée : {len(slots)} créneaux > {MAX_SLOTS}")
+    return slots, {"numerator": num, "denominator": den, "bars_per_chord": bars_per_chord,
+                   "quarters_per_bar": [quarters_per_bar.numerator, quarters_per_bar.denominator],
+                   "total_quarters": [cursor.numerator, cursor.denominator]}
+
+
+# --------------------------------------------------------------------------- #
+# Choix de la soprano (libre) : faisceau borné relu par harmonize_soprano
+# --------------------------------------------------------------------------- #
+
+
+def _soprano_candidates(plan: CompositionPlan, slot: Mapping[str, Any], prev: Optional[int],
+                        rng: random.Random) -> list[int]:
+    pcs = [int(pc) for pc in slot["pcs"]]
+    pitches = sorted({p for p in range(_SOPRANO_LOW, _SOPRANO_HIGH + 1) if p % 12 in pcs})
+    if plan.key_block.get("evaluation_stack") == "harmony.major_minor":
+        from anamu.harmony.chords import parse_roman
+        from anamu.harmony.voices import voicings_for
+
+        key = _harmony_key(plan)
+        roman = parse_roman(str(slot["chord_label"]), key)
+        pitches = [p for p in pitches if voicings_for(roman, key, soprano=p, limit=1)]
+    reference = prev if prev is not None else 69
+    pitches.sort(key=lambda p: (abs(p - reference), rng.random()))
+    return pitches[:6]
+
+
+def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
+                    rng: random.Random) -> tuple[list[int], list[dict[str, Any]]]:
+    """Soprano libre : faisceau de préfixes relus par l'opérateur noyau.
+
+    En majeur/mineur, chaque préfixe est testé par ``harmonize_soprano`` (un
+    préfixe sans chemin de voicing est abandonné, jamais forcé). Les
+    sections en reprise imposent la soprano de la section d'origine (mêmes
+    hauteurs, aux positions correspondantes) quand les longueurs concordent.
+    En modal, aucun opérateur SATB ne s'applique : choix par proximité au ton
+    précédent, déclaré non relu par conduite de voix.
+    """
+    modal = plan.key_block.get("evaluation_stack") != "harmony.major_minor"
+    originals: dict[str, list[int]] = {}
+    current_section: Any = None
+    beams: list[list[int]] = [[]]
+    for slot in slots:
+        section_id = slot.get("section_id")
+        if section_id != current_section:
+            current_section = section_id
+            reuse = slot.get("reuse_of_section_key")
+            if reuse and reuse in originals:
+                # positions dans la section d'origine, par index dans la section
+                pass
+            else:
+                originals.setdefault(str(slot.get("section_key")), [])
+        reuse_key = slot.get("reuse_of_section_key")
+        fixed: Optional[int] = None
+        if reuse_key and str(reuse_key) in originals:
+            section_positions = [s for s in slots if s.get("section_id") == section_id]
+            position = section_positions.index(slot)  # type: ignore[arg-type]
+            source = originals[str(reuse_key)]
+            if position < len(source):
+                fixed = source[position]
+        new_beams: list[list[int]] = []
+        for beam in beams:
+            prev = beam[-1] if beam else None
+            candidates = [fixed] if fixed is not None else \
+                _soprano_candidates(plan, slot, prev, rng)
+            for pitch in candidates:
+                if pitch is None:
+                    continue
+                extended = beam + [int(pitch)]
+                if not modal:
+                    from anamu.harmony.chords import parse_roman
+                    from anamu.harmony.harmonize import harmonize_soprano
+
+                    key = _harmony_key(plan)
+                    romans = [parse_roman(str(s["chord_label"]), key)
+                              for s in slots[:len(extended)]]
+                    if not harmonize_soprano(key, extended, romans, limit=1,
+                                             origin="composition_generation.beam"):
+                        continue
+                new_beams.append(extended)
+            if len(new_beams) >= 24:
+                break
+        if not new_beams:
+            return [], [{"slot_id": slot.get("slot_id"),
+                         "reason": "aucun préfixe de soprano admissible sous harmonize_soprano "
+                                   "jusqu'à ce créneau (aucun ton d'accord voicable ou chemin "
+                                   "de conduite épuisé) ; rien n'est forcé"}]
+        # Faisceau borné : préférer les préfixes au mouvement le plus doux.
+        def _cost(seq: Sequence[int]) -> int:
+            return sum(abs(b - a) for a, b in zip(seq, seq[1:]))
+
+        new_beams.sort(key=_cost)
+        beams = new_beams[:4]
+        originals.setdefault(str(slot.get("section_key")), []).append(beams[0][-1]) \
+            if not slot.get("reuse_of_section_key") else None
+    return beams[0], []
+
+
+def _modal_voicing(slot: Mapping[str, Any], soprano: int) -> dict[str, int]:
+    """Voicing modal direct depuis les classes du Chord.stack (non relu SATB)."""
+    pcs = [int(pc) for pc in slot["pcs"]]
+    root_pc = int(slot["root_pc"])
+    bass = min((p for p in range(36, 56) if p % 12 == root_pc), key=lambda p: abs(p - 45))
+    remaining = [pc for pc in pcs if pc != soprano % 12]
+    inner: list[int] = []
+    ceiling = soprano
+    for pc in remaining[:2]:
+        candidates = [p for p in range(bass + 1, ceiling) if p % 12 == pc]
+        if candidates:
+            chosen = max(candidates)
+            inner.append(chosen)
+            ceiling = chosen
+    voices = {"soprano": soprano, "bass": bass}
+    if inner:
+        voices["tenor"] = inner[-1]
+    if len(inner) > 1:
+        voices["alto"] = inner[0]
+    return voices
+
+
+# --------------------------------------------------------------------------- #
+# Réalisation
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class Realisation:
+    status: str  # "proposed" | "infeasible" | "adopted"
+    document: MusicalDocument
+    genesis: Mapping[str, Any]
+    slots: tuple[Mapping[str, Any], ...]
+    locked_event_ids: tuple[str, ...] = ()
+    locked_events: tuple[Mapping[str, Any], ...] = ()
+    revisions: tuple[Mapping[str, Any], ...] = ()
+    conflicts: tuple[Mapping[str, Any], ...] = ()
+    limits: tuple[str, ...] = ()
+
+    @property
+    def feasible(self) -> bool:
+        return self.status in ("proposed", "adopted")
+
+    def canonical_sha256(self) -> str:
+        raw = json.dumps(self.to_dict(), sort_keys=True, ensure_ascii=False,
+                         separators=(",", ":"), default=str)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": GENERATION_SCHEMA_VERSION,
+            "status": self.status,
+            "document_id": self.document.document_id,
+            "genesis": json.loads(json.dumps(self.genesis, ensure_ascii=False, default=str)),
+            "slots": [dict(s) for s in self.slots],
+            "locked_event_ids": list(self.locked_event_ids),
+            "revisions": [dict(r) for r in self.revisions],
+            "conflicts": [dict(c) for c in self.conflicts],
+            "limits": list(self.limits),
+            "events": json.loads(json.dumps(
+                list(self.document.payload.get("events") or ()), ensure_ascii=False,
+                default=str)),
+        }
+
+    def export_midi(self) -> tuple[bytes, dict[str, Any]]:
+        data, report = midi_file_bytes(self.document)
+        return data, {"sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
+                      "bytes": len(data), "report": report.to_dict()}
+
+    def export_musicxml(self) -> tuple[bytes, dict[str, Any]]:
+        data, report = export_musicxml(self.document)
+        return data, {"sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
+                      "bytes": len(data), "report": report.to_dict()}
+
+
+def _genesis(plan: CompositionPlan, seed: int, mode: str,
+             extra: Optional[Mapping[str, Any]] = None) -> dict[str, Any]:
+    versions = {
+        "intent_schema": INTENT_SCHEMA_VERSION,
+        "plan_schema": PLAN_SCHEMA_VERSION,
+        "generation_schema": GENERATION_SCHEMA_VERSION,
+        "generation_version": GENERATION_VERSION,
+    }
+    return {"mode": mode, "seed": int(seed), "versions": versions,
+            "plan_canonical_sha256": plan.canonical_sha256(),
+            "intent_canonical_sha256": plan.intent_dict.get("_canonical_sha256")
+            or plan.intent_sha256,
+            "intent": plan.intent_dict,
+            **({"extra": dict(extra)} if extra else {})}
+
+
+def _document_id(plan: CompositionPlan, seed: int, revision: int) -> str:
+    material = f"{plan.canonical_sha256()}|{seed}|{revision}"
+    return "realisation-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]
+
+
+def generate_realisation(
+    plan: CompositionPlan,
+    *,
+    seed: int = 0,
+    chord_labels: Optional[Sequence[str]] = None,
+    locked_document: Optional[MusicalDocument] = None,
+    locked_event_ids: Sequence[str] = (),
+    revision: int = 0,
+    parent_sha256: Optional[str] = None,
+    patch: Optional[Mapping[str, Any]] = None,
+) -> Realisation:
+    """Génère une proposition symbolique depuis le plan (jamais adoptée).
+
+    ``chord_labels`` remplace les étiquettes plates du plan (révision bornée) ;
+    toute autre dimension du plan (sections, metre, tonalité) est reprise
+    telle quelle. Avec ``locked_document`` + ``locked_event_ids``, la soprano
+    est la mélodie verrouillée, recopiée à l'identique ; une harmonisation
+    impossible produit ``status="infeasible"`` avec conflits nommés, jamais
+    une proposition forcée. Un plan conflicted/non exécutable est rejeté.
+    """
+    if not plan.executable:
+        raise GenerationRejected(
+            f"plan non exécutable (status={plan.status!r}, conflits="
+            f"{[c.get('kind') for c in plan.conflicts]}) : aucune génération silencieuse")
+    slots, rhythm_info = _slot_plan(plan)
+    if chord_labels is not None:
+        if len(chord_labels) != len(slots):
+            raise GenerationRejected(
+                f"chord_labels de révision : {len(chord_labels)} étiquettes pour "
+                f"{len(slots)} créneaux du plan ; alignement refusé")
+        for slot, label in zip(slots, chord_labels):
+            pcs, root_pc, quality, evaluator = chord_pcs(plan, str(label))
+            slot.update({"chord_label": str(label), "pcs": list(pcs),
+                         "root_pc": root_pc, "quality": quality, "evaluator": evaluator})
+    modal = plan.key_block.get("evaluation_stack") != "harmony.major_minor"
+    ppq = DEFAULT_TICKS_PER_QUARTER
+    rng = random.Random(int(seed) * 1000003 + revision)
+
+    locked_events: list[dict[str, Any]] = []
+    locked_pitches: list[int] = []
+    conflicts: list[dict[str, Any]] = []
+    if locked_document is not None or locked_event_ids:
+        if locked_document is None or not locked_event_ids:
+            raise GenerationRejected(
+                "mélodie verrouillée : document et identifiants requis ensemble")
+        by_id: dict[str, list[Mapping[str, Any]]] = {}
+        for raw in locked_document.payload.get("events") or ():
+            if isinstance(raw, Mapping) and raw.get("id"):
+                by_id.setdefault(str(raw["id"]), []).append(raw)
+        starts: list[Fraction] = []
+        for event_id in locked_event_ids:
+            occurrences = by_id.get(str(event_id), [])
+            if len(occurrences) != 1:
+                raise GenerationRejected(
+                    f"événement verrouillé {event_id!r} présent {len(occurrences)} fois : "
+                    "contrat violé, rien n'est généré")
+            event = dict(occurrences[0])
+            # Recopie verbatim (copie profonde via JSON : fractions déjà en listes).
+            event = json.loads(json.dumps(event, ensure_ascii=False, default=str))
+            pitch = event.get("pitch")
+            if not isinstance(pitch, int) or isinstance(pitch, bool) or not 0 <= pitch <= 127:
+                raise GenerationRejected(f"événement verrouillé {event_id!r} sans hauteur valide")
+            if "start" not in event:
+                raise GenerationRejected(f"événement verrouillé {event_id!r} sans start explicite")
+            start, _ = to_exact(event["start"], ppq)
+            starts.append(start)
+            locked_events.append(event)
+            locked_pitches.append(int(pitch))
+        if any(b < a for a, b in zip(starts, starts[1:])):
+            raise GenerationRejected("événements verrouillés hors ordre chronologique")
+        if len(locked_pitches) > len(slots):
+            conflicts.append({"kind": "locked_exceeds_plan_slots",
+                              "detail": f"{len(locked_pitches)} notes verrouillées pour "
+                                        f"{len(slots)} créneaux planifiés : alignement refusé"})
+            slots = slots[:0]
+        else:
+            # Les créneaux portent les dates exactes des notes verrouillées.
+            used_slots = slots[:len(locked_pitches)]
+            for slot, event in zip(used_slots, locked_events):
+                slot["start"] = event["start"]
+                slot["duration"] = event.get("duration")
+            slots = used_slots
+
+    genesis = _genesis(plan, seed, "locked_melody" if locked_pitches else "free",
+                       {"revision": revision, "parent_sha256": parent_sha256,
+                        "plan_sections": [
+                            {"section_id": s.get("section_id"), "key": s.get("key"),
+                             "reuse_of_section_key": s.get("reuse_of_section_key"),
+                             "cadence_at_final": (s.get("evaluation") or {}).get("cadence_at_final")
+                             or s.get("cadence_at_final")}
+                            for s in plan.sections],
+                        "plan_roles": dict(plan.harmonic_trajectory.get("roles") or {}),
+                        **({"patch_summary": patch} if patch else {})})
+    events: list[dict[str, Any]] = []
+    voicings_by_slot: list[dict[str, int]] = []
+    soprano: list[int] = []
+
+    if locked_pitches and not conflicts:
+        soprano = list(locked_pitches)
+        labels = [str(s["chord_label"]) for s in slots]
+        if modal:
+            for slot, pitch in zip(slots, soprano):
+                voicings_by_slot.append(_modal_voicing(slot, pitch))
+        else:
+            from anamu.harmony.chords import parse_roman
+            from anamu.harmony.harmonize import harmonize_soprano
+
+            key = _harmony_key(plan)
+            romans = [parse_roman(label, key) for label in labels]
+            harmonized = harmonize_soprano(
+                key, soprano, romans, limit=1,
+                origin="composition_generation.locked_melody")
+            if not harmonized:
+                for index, (slot, pitch) in enumerate(zip(slots, soprano)):
+                    if pitch % 12 not in [int(pc) for pc in slot["pcs"]]:
+                        conflicts.append({
+                            "kind": "locked_pitch_not_in_chord", "slot_id": slot["slot_id"],
+                            "slot_index": index, "pitch": pitch,
+                            "chord_label": slot["chord_label"], "pcs": slot["pcs"],
+                            "detail": "hauteur verrouillée hors des classes de l'accord "
+                                      "planifié à ce créneau (l'opérateur harmonize_soprano "
+                                      "n'a produit aucune réalisation)"})
+                if not conflicts:
+                    conflicts.append({
+                        "kind": "locked_melody_infeasible",
+                        "detail": "harmonize_soprano sans réalisation sous la mélodie "
+                                  "verrouillée (conduite de voix/contre-exemple), "
+                                  "malgré l'appartenance des classes"})
+            else:
+                for voicing in harmonized[0].voicings:
+                    voicings_by_slot.append({"soprano": voicing.soprano,
+                                             "alto": voicing.alto, "tenor": voicing.tenor,
+                                             "bass": voicing.bass})
+    elif not conflicts:
+        soprano, beam_conflicts = _choose_soprano(plan, slots, rng)
+        conflicts.extend(beam_conflicts)
+        if soprano and not conflicts:
+            if modal:
+                voicings_by_slot = [_modal_voicing(slot, pitch)
+                                    for slot, pitch in zip(slots, soprano)]
+            else:
+                from anamu.harmony.chords import parse_roman
+                from anamu.harmony.harmonize import harmonize_soprano
+
+                key = _harmony_key(plan)
+                romans = [parse_roman(str(s["chord_label"]), key) for s in slots]
+                harmonized = harmonize_soprano(
+                    key, soprano, romans, limit=1,
+                    origin="composition_generation.free")
+                if not harmonized:
+                    conflicts.append({"kind": "free_generation_exhausted",
+                                      "detail": "soprano choisie mais harmonize_soprano "
+                                                "épuisé sur la séquence complète"})
+                else:
+                    voicings_by_slot = [{"soprano": v.soprano, "alto": v.alto,
+                                         "tenor": v.tenor, "bass": v.bass}
+                                        for v in harmonized[0].voicings]
+
+    limits: list[str] = [
+        "proposition non adoptée : adoption explicite requise (adopt_realisation) "
+        "après critique sans écart bloquant",
+        "créneaux d'accords = durée pleine du créneau ; aucune figuration interne "
+        "inventée au-delà de la texture déclarée du plan",
+    ]
+    if modal:
+        limits.append("mode modal : voicing direct depuis tonal Chord.stack, non relu par "
+                      "check_voice_leading (opérateur harmony majeure/mineure)")
+    status = "proposed" if (voicings_by_slot and not conflicts) else "infeasible"
+    if status == "infeasible" and not conflicts:
+        conflicts.append({"kind": "infeasible_unexplained",
+                          "detail": "génération sans voicing ni conflit nommé (anomalie)"})
+
+    # Le document d'une proposition infaisable contient la mélodie verrouillée
+    # recopiée à l'identique et aucun événement produit : jamais un succès forcé.
+    events = [json.loads(json.dumps(e, ensure_ascii=False, default=str))
+              for e in locked_events]
+    if status != "infeasible":
+        from anamu.application.harmonization import _produced_spelling
+
+        for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
+            label = str(slot["chord_label"])
+            for voice_name in ("soprano", "alto", "tenor", "bass"):
+                if voice_name not in voicing:
+                    continue
+                if voice_name == "soprano" and locked_pitches:
+                    continue  # déjà recopié verbatim ci-dessus
+                pitch = int(voicing[voice_name])
+                spelling = "unknown"
+                if not modal:
+                    from anamu.harmony.chords import parse_roman
+
+                    key = _harmony_key(plan)
+                    spelling = _produced_spelling(key, parse_roman(label, key), pitch)
+                event: dict[str, Any] = {
+                    "id": f"gen-r{revision}-{index}-{voice_name}",
+                    "pitch": pitch,
+                    "start": slot["start"],
+                    "duration": slot["duration"],
+                    "voice": voice_name,
+                    "spelling": spelling,
+                    "clock_id": DEFAULT_CLOCK,
+                    "source": "composition_generation",
+                    "derived_from_slot": slot["slot_id"],
+                    "roman": label,
+                    "generation_revision": revision,
+                }
+                if slot["duration"] is None:
+                    event["duration_unknown"] = True
+                if spelling == "unknown":
+                    event["spelling_unknown"] = True
+                events.append(event)
+
+    payload: dict[str, Any] = {
+        "document_id": _document_id(plan, seed, revision),
+        "events": events,
+        "clock_id": DEFAULT_CLOCK,
+        "ticks_per_quarter": ppq,
+        "meter": rhythm_info,
+        "provenance": {"format": GENERATION_SCHEMA_VERSION,
+                       "plan_canonical_sha256": plan.canonical_sha256(),
+                       "intent_canonical_sha256": plan.intent_sha256,
+                       "seed": int(seed), "revision": revision},
+        "generation": {"genesis": genesis,
+                       "slots": [dict(s) for s in slots],
+                       "locked_event_ids": [str(i) for i in locked_event_ids]},
+    }
+    if plan.parameters.get("effective", {}).get("tempo_bpm") is not None:
+        payload["tempo_bpm"] = plan.parameters["effective"]["tempo_bpm"]
+    return Realisation(
+        status=status, document=MusicalDocument(payload=payload), genesis=genesis,
+        slots=tuple(dict(s) for s in slots),
+        locked_event_ids=tuple(str(i) for i in locked_event_ids),
+        locked_events=tuple(locked_events),
+        revisions=(({"revision": revision, "parent_sha256": parent_sha256,
+                     "patch": patch} if patch else
+                    {"revision": revision, "parent_sha256": parent_sha256}),),
+        conflicts=tuple(conflicts), limits=tuple(limits),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Critique : écarts Intent/plan ↔ réalisé (relecture noyau + traits fournis)
+# --------------------------------------------------------------------------- #
+
+
+def _obtained_chords(realisation: Realisation) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    chords, report = document_to_tonal_chords(realisation.document)
+    obtained = [{"root_pc": int(c.root_pc) % 12, "quality": str(c.quality)}
+                for c in chords]
+    return obtained, report.to_dict()
+
+
+def critique_realisation(realisation: Realisation,
+                         traits_report: Optional[Mapping[str, Any]] = None) -> dict[str, Any]:
+    """Écarts bloquants et informatifs entre Intent/plan et la réalisation.
+
+    Contrôles (aucune règle dupliquée) : faisabilité déclarée à la
+    génération ; suites de classes obtenues relues par
+    ``document_to_tonal_chords`` comparées aux créneaux (accords ambigus/
+    sautés déclarés par son rapport, jamais forcés) ; cadence finale des
+    étiquettes contre celle du plan ; mesures totales contre
+    ``duration.bars`` verrouillé quand il l'est ; reprise de section (hauteurs
+    soprano identiques) ; traits obtenus (kinds du rapport traits fourni,
+    à titre d'évidence jointe — le vocabulaire des kinds n'est pas assimilé
+    au vocabulaire Intent).
+    """
+    gaps: list[dict[str, Any]] = []
+    notes: list[str] = []
+
+    def gap(kind: str, detail: str, *, blocking: bool = True, **extra: Any) -> None:
+        gaps.append({"kind": kind, "detail": detail, "blocking": blocking, **extra})
+
+    if realisation.status == "infeasible":
+        for conflict in realisation.conflicts:
+            gap("generation_infeasible",
+                f"{conflict.get('kind')}: {conflict.get('detail')}",
+                slot_id=conflict.get("slot_id"), slot_index=conflict.get("slot_index"))
+        return {"status": "blocked", "gaps": gaps,
+                "blocking_kinds": sorted({g["kind"] for g in gaps if g["blocking"]}),
+                "notes": notes}
+
+    events = list(realisation.document.payload.get("events") or ())
+    soprano_events = [e for e in events if e.get("voice") == "soprano"]
+    total_bars_quarters = Fraction(0)
+    genesis_slots = list(realisation.slots)
+    if genesis_slots and genesis_slots[-1].get("duration") is not None:
+        try:
+            last_start, _ = to_exact(genesis_slots[-1]["start"])
+            last_dur, _ = to_exact(genesis_slots[-1]["duration"])
+            total_bars_quarters = last_start + last_dur
+        except Exception:
+            total_bars_quarters = Fraction(0)
+    meter = (realisation.document.payload.get("meter") or {})
+    quarters_per_bar = Fraction(num := int((meter.get("quarters_per_bar") or [4, 1])[0]),
+                                int((meter.get("quarters_per_bar") or [4, 1])[1])) \
+        if meter.get("quarters_per_bar") else Fraction(4)
+    total_bars = total_bars_quarters / quarters_per_bar if quarters_per_bar else Fraction(0)
+
+    obtained, conv_report = _obtained_chords(realisation)
+    expected = [{"root_pc": int(s["root_pc"]), "quality": str(s["quality"])}
+                for s in genesis_slots]
+    if len(obtained) != len(expected):
+        gap("obtained_chord_count_mismatch",
+            f"relecture document_to_tonal_chords : {len(obtained)} accords retenus pour "
+            f"{len(expected)} créneaux (ambigus/petits/sans correspondance déclarés dans "
+            f"son rapport : {[p.get('raison') for p in conv_report.get('pertes') or []]})")
+    else:
+        for index, (got, want) in enumerate(zip(obtained, expected)):
+            if got != want:
+                gap("obtained_chord_mismatch",
+                    f"créneau {index} ({genesis_slots[index].get('slot_id')}) : obtenu "
+                    f"{got} ≠ attendu {want} (étiquette {genesis_slots[index].get('chord_label')!r})",
+                    slot_index=index)
+    # Cadence finale des étiquettes vs plan (dernier créneau du plan).
+    labels = [str(s.get("chord_label")) for s in genesis_slots]
+    final_section = None
+    for section in reversed(_plan_sections_from_genesis(realisation)):
+        ev = section.get("evaluation") or {}
+        if ev.get("cadence_at_final") or section.get("cadence_at_final"):
+            final_section = section
+            break
+    plan_cadence = None
+    if final_section is not None:
+        plan_cadence = (final_section.get("evaluation") or {}).get("cadence_at_final") \
+            or final_section.get("cadence_at_final")
+    if plan_cadence and len(labels) >= 2:
+        roles = _plan_roles_from_genesis(realisation)
+        want_pair = None
+        if plan_cadence == "authentic":
+            want_pair = (roles.get("dominant"), roles.get("tonic"))
+        elif plan_cadence == "plagal":
+            want_pair = (roles.get("plagal_predominant") or "IV", roles.get("tonic"))
+        if want_pair and tuple(labels[-2:]) != want_pair:
+            gap("final_cadence_mismatch",
+                f"cadence finale du plan {plan_cadence!r} : paire attendue {want_pair}, "
+                f"étiquettes finales {tuple(labels[-2:])}")
+    # Verrou durée.
+    intent = realisation.genesis.get("intent") or {}
+    lockings = intent.get("lockings") or {}
+    locked_duration = lockings.get("duration") if isinstance(lockings, Mapping) else None
+    locked_bars = locked_duration.get("bars") if isinstance(locked_duration, Mapping) else None
+    if locked_bars is not None and total_bars != int(locked_bars):
+        gap("locked_duration_bars_mismatch",
+            f"duration.bars verrouillé = {locked_bars}, réalisé = {total_bars} mesures")
+    # Reprise de section : hauteurs soprano identiques aux positions.
+    by_section: dict[str, list[int]] = {}
+    for slot, event in zip(genesis_slots, soprano_events):
+        by_section.setdefault(str(slot.get("section_id")), []).append(int(event.get("pitch", -1)))
+    for section in _plan_sections_from_genesis(realisation):
+        reuse = section.get("reuse_of_section_key")
+        if reuse and str(section.get("section_id")) in by_section:
+            source = next((by_section[str(s.get("section_id"))]
+                           for s in _plan_sections_from_genesis(realisation)
+                           if str(s.get("key")) == str(reuse) and str(s.get("section_id")) in by_section),
+                          None)
+            got = by_section[str(section.get("section_id"))]
+            if source is not None and got != source:
+                gap("section_reprise_mismatch",
+                    f"section {section.get('section_id')} (reprise de {reuse!r}) : soprano "
+                    f"{got} ≠ section d'origine {source}")
+    trait_kinds: list[str] = []
+    if traits_report is not None:
+        traits = traits_report.get("traits") or []
+        for trait in traits:
+            if isinstance(trait, Mapping) and trait.get("kind"):
+                trait_kinds.append(str(trait["kind"]))
+        notes.append(
+            "kinds de traits obtenus joints comme évidence (vocabulaire détecteurs, "
+            "non assimilé au vocabulaire Intent) : " + ", ".join(sorted(set(trait_kinds))))
+    blocking = [g for g in gaps if g["blocking"]]
+    return {"status": "blocked" if blocking else "ok", "gaps": gaps,
+            "blocking_kinds": sorted({g["kind"] for g in blocking}),
+            "obtained_chords": obtained, "expected_chords": expected,
+            "trait_kinds": sorted(set(trait_kinds)),
+            "total_bars": str(total_bars), "notes": notes}
+
+
+def _plan_sections_from_genesis(realisation: Realisation) -> list[dict[str, Any]]:
+    # Les sections brutes du plan ne sont pas recopiées dans la réalisation ;
+    # on les reconstruit depuis les créneaux (suffisant pour reprise/cadence
+    # déclarées ci-dessus via les étiquettes et les rôles du genesis extra).
+    extra = (realisation.genesis.get("extra") or {})
+    sections = extra.get("plan_sections")
+    if isinstance(sections, list):
+        return [dict(s) for s in sections]
+    grouped: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for slot in realisation.slots:
+        sid = str(slot.get("section_id"))
+        if sid not in grouped:
+            grouped[sid] = {"section_id": slot.get("section_id"),
+                            "key": slot.get("section_key"),
+                            "reuse_of_section_key": slot.get("reuse_of_section_key"),
+                            "chord_labels": []}
+            order.append(sid)
+        grouped[sid]["chord_labels"].append(slot.get("chord_label"))
+    return [grouped[sid] for sid in order]
+
+
+def _plan_roles_from_genesis(realisation: Realisation) -> dict[str, Any]:
+    extra = (realisation.genesis.get("extra") or {})
+    roles = extra.get("plan_roles")
+    if isinstance(roles, Mapping):
+        return dict(roles)
+    return {}
+
+
+# --------------------------------------------------------------------------- #
+# Révision bornée (patch) et adoption explicite
+# --------------------------------------------------------------------------- #
+
+
+def propose_revision(realisation: Realisation, critique: Mapping[str, Any],
+                     plan: CompositionPlan) -> dict[str, Any]:
+    """Propose un patch borné corrigeant les écarts réparables, ou le refuse nommé.
+
+    Réparable mécaniquement : étiquette d'accord d'un créneau incompatible
+    avec la hauteur verrouillée (candidats = rôles de la trajectoire du plan
+    puis étiquettes distinctes du plan, filtrés par les classes réalisées du
+    noyau, jamais une étiquette interdite du plan) ; paire cadencielle finale
+    (rôles dominant→tonique ou plagale→tonique de la trajectoire). Tout patch
+    touchant un champ verrouillé de l'Intent (tonalité, durée, forme…) est
+    refusé : les opérations émises ici ne touchent que des étiquettes.
+    """
+    roles = dict((plan.harmonic_trajectory.get("roles") or {}))
+    candidates: list[str] = []
+    for key in ("dominant", "predominant", "tonic", "plagal_predominant", "submediant"):
+        value = roles.get(key)
+        if value and str(value) not in candidates:
+            candidates.append(str(value))
+    for slot in realisation.slots:
+        if str(slot["chord_label"]) not in candidates:
+            candidates.append(str(slot["chord_label"]))
+    forbidden = set(plan.constraints_block.get("forbidden_chord_labels") or [])
+    locked_by_id = {str(e.get("id")): e for e in realisation.locked_events}
+    labels = [str(s["chord_label"]) for s in realisation.slots]
+    operations: list[dict[str, Any]] = []
+    blocked: list[dict[str, Any]] = []
+
+    def _label_for_pitch(index: int, pitch: int) -> Optional[str]:
+        for candidate in candidates:
+            if candidate in forbidden or candidate == labels[index]:
+                continue
+            try:
+                pcs, _root, _q, _ev = chord_pcs(plan, candidate)
+            except Exception:
+                continue
+            if pitch % 12 in pcs:
+                return candidate
+        return None
+
+    for gap in critique.get("gaps") or []:
+        kind = gap.get("kind")
+        index = gap.get("slot_index")
+        if kind == "generation_infeasible" and isinstance(index, int) \
+                and realisation.locked_events:
+            pitch = int(realisation.locked_events[index].get("pitch", -1))
+            replacement = _label_for_pitch(index, pitch)
+            if replacement is None:
+                blocked.append({"gap_kind": kind, "slot_index": index,
+                                "reason": "aucune étiquette candidate du plan ne contient "
+                                          "la hauteur verrouillée sans être interdite"})
+            else:
+                operations.append({"kind": "replace_chord_label", "slot_index": index,
+                                   "from_label": labels[index], "to_label": replacement,
+                                   "gap_kind": kind,
+                                   "locked_pitch": pitch})
+        elif kind == "final_cadence_mismatch" and len(labels) >= 2:
+            pair = (roles.get("dominant"), roles.get("tonic"))
+            if pair[0] in forbidden or pair[1] in forbidden:
+                blocked.append({"gap_kind": kind,
+                                "reason": "paire cadencielle du plan interdite par une "
+                                          "contrainte stricte reconnue du plan"})
+            else:
+                for offset, to_label in enumerate(pair):
+                    slot_index = len(labels) - 2 + offset
+                    if labels[slot_index] != to_label:
+                        operations.append({"kind": "replace_chord_label",
+                                           "slot_index": slot_index,
+                                           "from_label": labels[slot_index],
+                                           "to_label": str(to_label), "gap_kind": kind})
+        elif kind == "locked_duration_bars_mismatch":
+            blocked.append({"gap_kind": kind,
+                            "reason": "duration.bars est verrouillé dans l'Intent : "
+                                      "aucune révision d'étiquettes ne peut corriger "
+                                      "le nombre de mesures"})
+        elif kind in ("obtained_chord_mismatch", "obtained_chord_count_mismatch",
+                      "section_reprise_mismatch"):
+            blocked.append({"gap_kind": kind,
+                            "reason": "écart de relecture/reprise non réparable par un "
+                                      "patch d'étiquettes borné (diagnostic joint)"})
+    # Dédoublonnage par créneau (première opération gagne, ordre déterministe).
+    seen: set[int] = set()
+    unique_ops: list[dict[str, Any]] = []
+    for op in operations:
+        if op["slot_index"] in seen:
+            continue
+        seen.add(op["slot_index"])
+        unique_ops.append(op)
+    return {"schema_version": GENERATION_SCHEMA_VERSION,
+            "status": "proposed" if unique_ops else ("blocked" if blocked else "none"),
+            "operations": unique_ops, "blocked": blocked,
+            "labels_before": labels}
+
+
+def apply_revision(realisation: Realisation, patch: Mapping[str, Any], plan: CompositionPlan,
+                   *, seed: int = 0,
+                   locked_document: Optional[MusicalDocument] = None) -> Realisation:
+    """Applique le patch à une nouvelle proposition (révision +1, jamais adoptée).
+
+    Les événements verrouillés sont vérifiés recopiés à l'identique dans le
+    nouveau document ; à défaut, ``GenerationRejected`` (rien n'est adopté).
+    """
+    if patch.get("status") != "proposed":
+        raise GenerationRejected(
+            f"patch non applicable (status={patch.get('status')!r}) : "
+            f"blocked={[b.get('reason') for b in patch.get('blocked') or []]}")
+    labels = list(patch.get("labels_before") or
+                  [str(s["chord_label"]) for s in realisation.slots])
+    for op in patch.get("operations") or []:
+        if op.get("kind") != "replace_chord_label":
+            raise GenerationRejected(f"opération de patch inconnue : {op.get('kind')!r}")
+        labels[int(op["slot_index"])] = str(op["to_label"])
+    intent = plan.intent_dict
+    lockings = intent.get("lockings") or {}
+    if "tonality" in lockings:
+        # Les étiquettes restent relatives à la tonalité verrouillée : aucun
+        # patch ne la change (chord_pcs relit toujours plan.key_block).
+        pass
+    new = generate_realisation(
+        plan, seed=seed, chord_labels=labels,
+        locked_document=locked_document,
+        locked_event_ids=realisation.locked_event_ids,
+        revision=len(realisation.revisions),
+        parent_sha256=realisation.canonical_sha256(), patch=dict(patch))
+    if realisation.locked_event_ids:
+        by_id = {str(e.get("id")): e for e in new.document.payload.get("events") or ()
+                 if isinstance(e, Mapping)}
+        for event in realisation.locked_events:
+            copied = by_id.get(str(event.get("id")))
+            if copied is None or json.dumps(copied, sort_keys=True, default=str) != \
+                    json.dumps(event, sort_keys=True, default=str):
+                raise GenerationRejected(
+                    f"révision invalide : événement verrouillé {event.get('id')!r} "
+                    "non recopié à l'identique ; proposition rejetée")
+    return new
+
+
+def adopt_realisation(realisation: Realisation,
+                      critique: Optional[Mapping[str, Any]] = None) -> Realisation:
+    """Adoption symbolique explicite : exige une critique sans écart bloquant.
+
+    Adoption du *document symbolique* seulement — pas une acceptation du
+    rendu sonore écouté : celle-ci passe par
+    :func:`adopt_after_human_review`, qui exige en plus un verdict humain
+    ``accepte`` enregistré dans la fiche de révision du run.
+    """
+    if critique is None:
+        critique = critique_realisation(realisation)
+    if realisation.status == "infeasible" or critique.get("status") == "blocked":
+        raise GenerationRejected(
+            "adoption refusée : réalisation infaisable ou écarts bloquants "
+            f"{critique.get('blocking_kinds') or [realisation.status]} ; "
+            "proposition non adoptée")
+    genesis = dict(realisation.genesis)
+    genesis["adopted_at_revision"] = len(realisation.revisions) - 1
+    return Realisation(status="adopted", document=realisation.document, genesis=genesis,
+                       slots=realisation.slots,
+                       locked_event_ids=realisation.locked_event_ids,
+                       locked_events=realisation.locked_events,
+                       revisions=realisation.revisions,
+                       conflicts=realisation.conflicts, limits=realisation.limits)
+
+
+# --------------------------------------------------------------------------- #
+# Révision humaine des sons produits (r32-revision-humaine-sons)
+# --------------------------------------------------------------------------- #
+#
+# L'agent prépare un *paquet d'écoute* et mesure ; il ne signe jamais la
+# révision. La fiche est un artefact daté dans le dossier de run
+# (``fiche-revision.json`` + ``fiche-revision.md``) : préparée par l'agent
+# avec ``verdicts`` vides et ``statut="en_attente"``, signée uniquement par
+# un humain via :func:`record_human_verdict` — qui exige une identité
+# humaine explicite, distincte de ``preparateur``. Aucun code ne remplit le
+# verdict à la place de l'humain : ``record_human_verdict`` est l'appel que
+# l'humain (ou un opérateur le représentant après écoute) déclenche, et
+# l'agent ne doit pas l'invoquer lui-même (voir bilan de tâche).
+# Un verdict négatif (``a_reviser``/``rejete``) motive au plus *une*
+# révision bornée proposée (:func:`propose_bounded_revision_from_review`),
+# enregistrée dans la chaîne d'audit de la fiche ; aucune révision n'est
+# appliquée automatiquement.
+
+REVIEW_SCHEMA_VERSION = "anamu.composition-review/1"
+REVIEW_VERSION = "1.0"
+FICHE_FILENAME = "fiche-revision.json"
+FICHE_MD_FILENAME = "fiche-revision.md"
+SIGNATURE_FILENAME = "SIGNATURE.md"
+TRANSMISSION_FILENAME = "TRANSMISSION.md"
+ECOUTE_FILENAME = "ecoute.html"
+EXTRAIT_FILENAME = "extrait-ecoute.wav"
+EXTRAIT_MAX_SECONDS = 8.0
+PAQUET_LISTING = "paquet-ecoute.json"
+MAX_REPLIES_PER_RUN = 1  # au plus une révision bornée proposée par verdict négatif
+
+VERDICTS = ("ecoute", "accepte", "a_reviser", "rejete")
+NEGATIVE_VERDICTS = ("a_reviser", "rejete")
+REVIEW_LIMITATIONS = (
+    "fiche de revision = artefact date dans le dossier de run ; pas un score automatique : "
+    "les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict",
+    "l'agent prepare et mesure ; seul un humain identifie (distinct du preparateur) signe "
+    "ecoute/accepte/a_reviser/rejete et redige les commentaires",
+    "un verdict negatif motive au plus une revision bornee proposee, enregistree dans la "
+    "chaine d'audit ; aucune revision n'est appliquee automatiquement",
+    "l'acceptation d'un rendu exige le verdict humain 'accepte' (adopt_after_human_review) ; "
+    "l'adoption symbolique (adopt_realisation) ne vaut pas acceptation sonore",
+)
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _fiche_sha256(fiche: Mapping[str, Any]) -> str:
+    body = {k: v for k, v in fiche.items() if k != "fiche_sha256"}
+    raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+                     default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _check_human_identity(value: Any, *, field: str) -> str:
+    text = str(value or "").strip()
+    if len(text) < 3 or not re.search(r"[A-Za-zÀ-ÖØ-öø-ÿ]", text):
+        raise GenerationRejected(
+            f"{field} : identite humaine explicite requise (min. 3 caracteres, une lettre "
+            f"au moins) ; recu {value!r} — l'agent ne signe pas la revision a la place "
+            "de l'humain")
+    if text.lower() in ("agent", "ia", "ai", "bot", "opencode", "muse", "systeme", "system"):
+        raise GenerationRejected(
+            f"{field} : {text!r} designe l'agent, pas un humain ; seul un humain ecoute "
+            "et signe la fiche")
+    return text
+
+
+def _validate_comment_entry(entry: Any, *, allowed_instruments: Optional[set[str]] = None) -> dict[str, Any]:
+    if not isinstance(entry, Mapping):
+        raise GenerationRejected(f"commentaire : mapping attendu, recu {type(entry).__name__}")
+    unknown = set(entry) - {"instrument", "general", "texte", "piece"}
+    if unknown:
+        raise GenerationRejected(f"commentaire : cle(s) inconnue(s) {sorted(unknown)}")
+    text = str(entry.get("texte") or "").strip()
+    if not text:
+        raise GenerationRejected("commentaire : texte vide refuse (commentaire libre requis)")
+    out: dict[str, Any] = {"texte": text}
+    instrument = str(entry.get("instrument") or "").strip()
+    if instrument:
+        if allowed_instruments is not None and allowed_instruments \
+                and instrument not in allowed_instruments:
+            raise GenerationRejected(
+                f"commentaire : instrument {instrument!r} hors paquet "
+                f"({sorted(allowed_instruments)})")
+        out["instrument"] = instrument
+    if entry.get("piece"):
+        out["piece"] = str(entry["piece"])
+    return out
+
+
+def prepare_review_packet(run_dir: Any, *, realisation: "Realisation",
+                          plan: Optional[CompositionPlan] = None,
+                          critique: Optional[Mapping[str, Any]] = None,
+                          stems: Sequence[Mapping[str, Any]] = (),
+                          mix: Optional[Mapping[str, Any]] = None,
+                          prepared_by: str,
+                          audio_measures: Optional[Mapping[str, Any]] = None,
+                          created_at: Optional[str] = None) -> dict[str, Any]:
+    """Prépare le paquet d'écoute + une fiche vierge ``en_attente`` (agent).
+
+    Écrit dans ``run_dir`` (créé) : copie/hachage des stems du mix et du mix
+    final s'ils sont dans ``stems``/``mix``, ``paquet-ecoute.json`` (listing :
+    fichiers, sha256, rôle, mesures audio jointes telles quelles), snapshot
+    du plan Intent/plan et de la critique, et ``fiche-revision.json``
+    (``statut="en_attente"``, verdicts vides) + sa vue Markdown. Aucune
+    écoute n'est revendiquée et aucun verdict n'est pré-rempli : un rendu
+    dont les fichiers sont absents refuse le paquet (jamais ‘accepté’ à
+    l’aveugle).
+    """
+    run_dir = Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    preparer = _check_human_identity(prepared_by, field="prepared_by")
+    if critique is None:
+        critique = critique_realisation(realisation)
+    if critique.get("status") == "blocked":
+        raise GenerationRejected(
+            "paquet de revision refuse : critique bloquante "
+            f"{critique.get('blocking_kinds')} ; aucun rendu a ecouter ne doit passer pour "
+            "acceptable")
+    if not stems:
+        raise GenerationRejected(
+            "paquet de revision refuse : aucun stem verse au paquet (WAV stems+mix requis)")
+    rows: list[dict[str, Any]] = []
+    for stem in stems:
+        path = Path(str(stem.get("fichier") or stem.get("path") or ""))
+        if not path.is_file():
+            raise GenerationRejected(f"stem absent du paquet : {stem.get('fichier')!r}")
+        rows.append({
+            "track_id": str(stem.get("track_id") or path.stem),
+            "instrument": str(stem.get("instrument") or stem.get("instrument_key")
+                              or stem.get("track_id") or path.stem),
+            "fichier": path.name, "sha256": _sha256_file(path),
+            "octets": path.stat().st_size,
+            "role": str(stem.get("role") or "stem"),
+            **({"mesures": stem["mesures"]} if isinstance(stem.get("mesures"), Mapping)
+               else {}),
+        })
+    mix_row = None
+    if mix:
+        mix_path = Path(str(mix.get("fichier") or mix.get("path") or "")) \
+            if isinstance(mix, Mapping) else Path(str(mix))
+        if not mix_path.is_file():
+            raise GenerationRejected(f"mix absent du paquet : {mix_path}")
+        mix_row = {"track_id": "mix", "instrument": "mix", "fichier": mix_path.name,
+                   "sha256": _sha256_file(mix_path), "octets": mix_path.stat().st_size,
+                   "role": "mix",
+                   **({"mesures": mix.get("mesures_finales") or mix.get("mesures")}
+                      if isinstance(mix, Mapping)
+                      and isinstance(mix.get("mesures_finales") or mix.get("mesures"),
+                                     Mapping) else {})}
+        rows.append(mix_row)
+    instruments = sorted({r["instrument"] for r in rows if r["role"] != "mix"})
+    listing = {
+        "schema_version": REVIEW_SCHEMA_VERSION,
+        "genere_par": preparer,
+        "genere_le": created_at or _utc_now(),
+        "document_id": realisation.document.document_id,
+        "realisation_sha256": realisation.canonical_sha256(),
+        "status_realisation": realisation.status,
+        "pieces": rows,
+        "mix_sha256": mix_row["sha256"] if mix_row else None,
+        "instruments": instruments,
+        "mesures_audio": json.loads(json.dumps(audio_measures or {},
+                                                 ensure_ascii=False, default=str)),
+        "critique": json.loads(json.dumps(dict(critique), ensure_ascii=False, default=str)),
+        "intent": plan.intent_dict if plan is not None else realisation.genesis.get("intent"),
+        "plan_executable": plan.executable if plan is not None else None,
+        "plan_sha256": plan.canonical_sha256() if plan is not None else None,
+        "ecarts": critique.get("gaps") or [],
+        "ecoute_humaine": "aucune (paquet prepare par l'agent ; verdict humain en attente)",
+        "limites": list(REVIEW_LIMITATIONS),
+    }
+    (run_dir / PAQUET_LISTING).write_text(
+        json.dumps(listing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fiche: dict[str, Any] = {
+        "schema_version": REVIEW_SCHEMA_VERSION,
+        "version": REVIEW_VERSION,
+        "statut": "en_attente",
+        "run_dir": str(run_dir),
+        "paquet_sha256": hashlib.sha256(
+            (run_dir / PAQUET_LISTING).read_bytes()).hexdigest(),
+        "document_id": realisation.document.document_id,
+        "realisation_sha256": realisation.canonical_sha256(),
+        "preparateur": preparer,
+        "prepare_le": listing["genere_le"],
+        "instruments": instruments,
+        "pieces": rows,
+        "verdicts": {},
+        "commentaires": {"libres": [], "par_instrument": {}},
+        "revisions_proposees": [],
+        "chaine_audit": [{"evenement": "fiche_preparee", "par": preparer,
+                           "horodatage": listing["genere_le"],
+                           "detail": "paquet d'ecoute prepare ; aucun verdict pre-rempli"}],
+        "limites": list(REVIEW_LIMITATIONS),
+    }
+    fiche["fiche_sha256"] = _fiche_sha256(fiche)
+    _write_fiche(run_dir, fiche)
+    return fiche
+
+
+def _write_fiche(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    body = dict(fiche)
+    (run_dir / FICHE_FILENAME).write_text(
+        json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pieces = "\n".join(
+        f"- `{p.get('fichier')}` — {p.get('instrument')} ({p.get('role')}), "
+        f"sha256 `{str(p.get('sha256'))[:16]}…`" for p in fiche.get("pieces") or ())
+    audit = "\n".join(
+        f"- {a.get('horodatage')} — {a.get('evenement')} par {a.get('par')} : "
+        f"{a.get('detail')}" for a in fiche.get("chaine_audit") or ())
+    verdicts = fiche.get("verdicts") or {}
+    verdict_lines = "\n".join(
+        f"- {k} : {v}" for k, v in verdicts.items()) or "- (aucun verdict encore)"
+    md = f"""# Fiche de révision humaine — {fiche.get('document_id')}
+
+- Statut : **{fiche.get('statut')}** (en_attente = aucune écoute humaine encore enregistrée ; accepte_humain = chaque pièce acceptée par un humain distinct du préparateur)
+- Préparée par l'agent le {fiche.get('prepare_le')} ({fiche.get('preparateur')}) — l'agent ne signe pas.
+- Paquet : `{PAQUET_LISTING}` (sha256 `{str(fiche.get('paquet_sha256'))[:16]}…`), fiche sha256 `{str(fiche.get('fiche_sha256'))[:16]}…`
+
+## Pièces à écouter
+{pieces}
+
+## Verdicts (à signer par un humain)
+{verdict_lines}
+
+Verdicts possibles par pièce : `ecoute` (écouté, pas d'avis), `accepte`, `a_reviser`, `rejete`.
+Un rendu n'est accepté que si la pièce mix *et* chaque stem portent `accepte`
+signé par un humain distinct du préparateur, avec la date d'écoute.
+
+## Chaîne d'audit
+{audit}
+
+## Signer cette fiche (protocole humain, hors JSON)
+Ouvrez `ecoute.html` dans ce dossier (page autonome, aucun réseau) : écoutez
+chaque pièce, choisissez un verdict, exportez le fichier `SIGNATURE.md`
+rempli — ou remplissez `SIGNATURE.md` à la main. Remettez le fichier à
+l'opérateur qui lance `import_humaine_signature(run_dir, reponse_path)` — ou
+appelez directement `record_human_verdict`. L'agent ne remplit jamais ces
+fichiers à votre place ; une signature importée sans identité distincte du
+préparateur est refusée, comme un verdict direct.
+
+## Limites
+""" + "\n".join(f"- {lim}" for lim in fiche.get("limites") or ())
+    (run_dir / FICHE_MD_FILENAME).write_text(md + "\n", encoding="utf-8")
+    # Gabarit régénéré si absent ou périmé (sha de fiche dans le gabarit != fiche
+    # courante) — jamais s'il contient déjà une identité remplie.
+    sig_path = run_dir / SIGNATURE_FILENAME
+    stale = True
+    if sig_path.is_file():
+        existing = sig_path.read_text(encoding="utf-8")
+        parsed_sig = _parse_signature_text(existing)
+        stale = not parsed_sig["fields"].get("identite_humaine") \
+            and parsed_sig["fields"].get("fiche_sha256_attendu") != fiche.get("fiche_sha256")
+    if stale:
+        _write_signature_template(run_dir, fiche)
+    _write_transmission(run_dir, fiche)
+    _write_ecoute_page(run_dir, fiche)
+
+
+def _write_transmission(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Transmission traçable vers la tâche opérationnelle de signature.
+
+    Écrit ``TRANSMISSION.md`` (déterministe depuis la fiche) : ce que le
+    futur signataire humain doit fournir, et ce qu'un verdict négatif
+    déclenche. Ne contient aucun verdict : la clôture du chantier vaut
+    « mécanisme prêt et signature transférée », jamais acceptation.
+    """
+    pieces = "\n".join(f"- `{p['fichier']}`" for p in fiche.get("pieces") or ())
+    text = f"""# Transmission — signature humaine reportée (tâche opérationnelle distincte)
+
+- Fiche : `{FICHE_FILENAME}` (fiche_sha256 `{fiche.get('fiche_sha256')}`), statut `{fiche.get('statut')}`
+- Préparée par l'agent le {fiche.get('prepare_le')} ({fiche.get('preparateur')}) — aucune écoute ni signature de l'agent.
+- Ce document ne déclare **pas** le rendu accepté : tant que les verdicts sont
+  vides, le statut reste `en_attente`, distinctement non accepté.
+
+## Entrées requises du futur signataire humain
+1. Ouvrir `{ECOUTE_FILENAME}` dans ce dossier et écouter chaque WAV livré :
+{pieces}
+2. Remplir `{SIGNATURE_FILENAME}` (identité humaine distincte du préparateur,
+   date d'écoute, un verdict par pièce, commentaire libre/par instrument si négatif).
+3. Remettre le fichier rempli à l'opérateur : `import_humaine_signature(run_dir, reponse_path)`
+   (refus attestés : préparateur, identité d'agent, sha de fiche périmé, verdict sans motif).
+
+## Après un verdict négatif (`a_reviser`/`rejete`)
+Le verdict motivé est enregistré dans la chaîne d'audit ; au plus **une**
+révision bornée est proposée (prompt/plan/paramètres via `propose_revision`,
+verrous Intent inchangés), suivie d'un nouveau rendu et d'une nouvelle
+révision humaine. Aucune application automatique.
+
+## Signification de la clôture du chantier de préparation
+« Mécanisme prêt et signature transférée » uniquement — jamais « rendu accepté ».
+"""
+    (run_dir / TRANSMISSION_FILENAME).write_text(text, encoding="utf-8")
+
+
+def _write_signature_template(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Gabarit de réponse humaine à remplir (jamais pré-signé par l'agent)."""
+    lines_pieces = "\n".join(
+        f"- fichier: {p['fichier']} | verdict: " for p in fiche.get("pieces") or ())
+    text = f"""# Réponse de révision humaine — NE PAS REMPLIR PAR L'AGENT
+
+Écoutez chaque WAV de `{PAQUET_LISTING}` (sha256 dans la fiche), remplissez
+ci-dessous, puis remettez ce fichier à l'opérateur qui lance
+`import_humaine_signature(run_dir, reponse_path)`. Remplacez chaque ligne
+`verdict:` par `ecoute`, `accepte`, `a_reviser` ou `rejete`.
+
+fiche_sha256_attendu: {fiche.get('fiche_sha256')}
+identite_humaine:
+ecoute_le:
+commentaire_libre:
+commentaire_par_instrument:
+
+## Verdicts par pièce
+{lines_pieces}
+"""
+    (run_dir / SIGNATURE_FILENAME).write_text(text, encoding="utf-8")
+
+
+def _write_ecoute_page(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Page d'écoute autonome du run : aucun réseau, aucun script externe.
+
+    Chaque pièce est un ``<audio controls src="fichier.wav">`` local ; les
+    boutons enregistrent le verdict choisi dans la page (aucun envoi) et
+    ``Exporter SIGNATURE.md`` télécharge un fichier au format exact de
+    :func:`import_humaine_signature` (mêmes champs, même sha de fiche).
+    La page ne contient aucun verdict pré-rempli : signification = 1 clic
+    humain après écoute réelle dans le navigateur.
+    """
+    import html as _html
+
+    rows = []
+    for p in fiche.get("pieces") or ():
+        name = _html.escape(str(p["fichier"]))
+        rows.append(
+            f'<section><h2>{name}</h2>'
+            f'<audio controls preload="metadata" src="{name}"></audio>'
+            f'<div><button type="button" class="region" data-debut="0">Début (0–8 s)</button> '
+            f'<button type="button" class="region" data-debut="8">Suite (8 s–fin)</button></div>'
+            f'<div class="v" data-file="{name}">'
+            + "".join(
+                f'<button type="button" data-verdict="{v}">{v}</button>'
+                for v in VERDICTS)
+            + "</div></section>")
+    pieces_html = "\n".join(rows)
+    page = f"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Révision humaine — écoute du run</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}}
+audio{{width:100%}}.v button{{margin:.2rem}}.v button.sel{{outline:3px solid #000}}
+section{{border-top:1px solid #ccc;padding:1rem 0}}label{{display:block;margin:.5rem 0}}
+textarea{{width:100%}}</style></head><body>
+<h1>Révision humaine des sons produits</h1>
+<p>Écoutez chaque pièce, cliquez un verdict, remplissez identité et date
+d'écoute, puis exportez <code>SIGNATURE.md</code> et remettez-le à
+l'opérateur (<code>import_humaine_signature</code>). Aucune donnée n'est
+envoyée ; rien n'est pré-rempli par l'agent. Boutons « Début »/« Suite »
+par pièce : lecture par région de 8 s, sans rechargement.</p>
+<p>Statut fiche : <strong>{_html.escape(str(fiche.get('statut') or ''))}</strong>
+— fiche_sha256_attendu : <code id="sha">{_html.escape(str(fiche.get('fiche_sha256') or ''))}</code></p>
+<section><h2>Extrait d'écoute rapide (≤ 8 s du mix — aide, pas une pièce à verdict)</h2>
+<audio controls preload="metadata" src="extrait-ecoute.wav"></audio>
+<p>Les verdicts ci-dessous portent sur les pièces complètes.</p></section>
+<label>Identité humaine <input id="identite" autocomplete="off"></label>
+<label>Date d'écoute (ISO) <input id="ecoute" placeholder="2026-12-21T08:00:00Z"></label>
+<label>Commentaire libre <textarea id="libre"></textarea></label>
+<label>Commentaire par instrument (ex. flute_1: trop fort) <textarea id="instr"></textarea></label>
+{pieces_html}
+<p><button type="button" id="exporter">Exporter SIGNATURE.md</button></p>
+<pre id="apercu"></pre>
+<script>
+document.querySelectorAll('.region').forEach(b=>b.addEventListener('click',()=>{{
+ const a=b.closest('section').querySelector('audio');
+ a.currentTime=parseFloat(b.dataset.debut); a.play().catch(()=>{{}}); }}));
+const choix={{}};
+document.querySelectorAll('.v button').forEach(b=>b.addEventListener('click',()=>{{
+ const box=b.parentElement; box.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
+ b.classList.add('sel'); choix[box.dataset.file]=b.dataset.verdict; }}));
+function texte(){{
+ const L=[]; L.push('# Réponse de révision humaine');
+ L.push('fiche_sha256_attendu: '+document.getElementById('sha').textContent.trim());
+ L.push('identite_humaine: '+document.getElementById('identite').value.trim());
+ L.push('ecoute_le: '+document.getElementById('ecoute').value.trim());
+ L.push('commentaire_libre: '+document.getElementById('libre').value.trim());
+ L.push('commentaire_par_instrument: '+document.getElementById('instr').value.trim());
+ L.push('## Verdicts par pièce');
+ document.querySelectorAll('.v').forEach(box=>{{
+  L.push('- fichier: '+box.dataset.file+' | verdict: '+(choix[box.dataset.file]||'')); }});
+ return L.join('\\n')+'\\n'; }}
+document.getElementById('exporter').addEventListener('click',()=>{{
+ const t=texte(); document.getElementById('apercu').textContent=t;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([t],{{type:'text/markdown'}}));
+ a.download='SIGNATURE.md'; a.click(); URL.revokeObjectURL(a.href); }});
+</script></body></html>
+"""
+    (run_dir / ECOUTE_FILENAME).write_text(page, encoding="utf-8")
+    _write_extrait(run_dir, fiche)
+
+
+def _write_extrait(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Extrait d'écoute borné (≤8 s du début) du mix, aide seulement.
+
+    Écrit ``extrait-ecoute.wav`` uniquement si la pièce mix du run est un
+    WAV PCM16 lisible localement ; sinon aucun fichier (jamais un silence
+    présenté comme extrait). L'extrait n'est pas une pièce à verdict : il
+    sert à entendre vite *avant* d'écouter les pièces complètes, qui
+    restent les seules signables.
+    """
+    mix_nom = next((p["fichier"] for p in fiche.get("pieces") or ()
+                    if p.get("role") == "mix"), None)
+    if not mix_nom:
+        return
+    src = run_dir / mix_nom
+    if not src.is_file():
+        return
+    _write_extrait_depuis_wav(src, run_dir / EXTRAIT_FILENAME,
+                              EXTRAIT_MAX_SECONDS)
+
+
+def _write_extrait_depuis_wav(src: Path, dst: Path, max_seconds: float) -> None:
+    import wave as _wave
+
+    with _wave.open(str(src), "rb") as wf:
+        if wf.getsampwidth() != 2:
+            return
+        rate, channels = wf.getframerate(), wf.getnchannels()
+        frames = wf.getnframes()
+        wanted = min(frames, int(round(max_seconds * rate)))
+        raw = wf.readframes(wanted)
+    if wanted <= 0 or not raw:
+        return
+    with _wave.open(str(dst), "wb") as out:
+        out.setnchannels(channels)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(raw)
+
+
+_SIG_FIELDS = ("fiche_sha256_attendu", "identite_humaine", "ecoute_le",
+               "commentaire_libre", "commentaire_par_instrument")
+
+
+def _parse_signature_text(text: str) -> dict[str, Any]:
+    """Parse le gabarit rempli : champs `cle: valeur` + lignes `- fichier: X | verdict: Y`."""
+    fields: dict[str, str] = {}
+    verdicts: dict[str, str] = {}
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if line.startswith("- fichier:"):
+            body = line[len("- fichier:"):].strip()
+            fichier, _, rest = body.partition("|")
+            verdict = rest.split(":", 1)[-1].strip() if ":" in rest else ""
+            verdicts[fichier.strip()] = verdict
+            continue
+        for key in _SIG_FIELDS:
+            if line.startswith(key + ":"):
+                fields[key] = line[len(key) + 1:].strip()
+    return {"fields": fields, "verdicts": verdicts}
+
+
+def import_humaine_signature(run_dir: Any, reponse_path: Any) -> dict[str, Any]:
+    """Importe une réponse humaine remplie (SIGNATURE.md) dans la fiche.
+
+    Chemin humain du protocole — pas un raccourci d'agent : l'identité et la
+    date d'écoute viennent du fichier rempli par l'humain, la fiche visée est
+    revérifiée par sha (une réponse pour une autre fiche/rendu est refusée),
+    un verdict négatif exige un commentaire, et chaque verdict passe par
+    :func:`record_human_verdict` (mêmes refus : préparateur, identité-agent,
+    pièce hors paquet). L'historique distingue `import_signature`.
+    """
+    run_dir = Path(run_dir)
+    reponse_path = Path(reponse_path)
+    if not reponse_path.is_file():
+        raise GenerationRejected(f"reponse humaine absente : {reponse_path}")
+    fiche = load_fiche(run_dir)
+    parsed = _parse_signature_text(reponse_path.read_text(encoding="utf-8"))
+    fields = parsed["fields"]
+    if fields.get("fiche_sha256_attendu") != fiche.get("fiche_sha256"):
+        raise GenerationRejected(
+            "signature refusee : fiche_sha256_attendu ne correspond pas à la fiche "
+            f"({fields.get('fiche_sha256_attendu')!r} vs {fiche.get('fiche_sha256')!r}) — "
+            "reponse pour une autre fiche/rendu, ou fiche modifiée depuis")
+    human = _check_human_identity(fields.get("identite_humaine"),
+                                  field="identite_humaine")
+    listened_at = (fields.get("ecoute_le") or "").strip()
+    if not listened_at:
+        raise GenerationRejected("signature refusee : ecoute_le requis dans la reponse")
+    if not parsed["verdicts"]:
+        raise GenerationRejected("signature refusee : aucun verdict par piece rempli")
+    free_text = (fields.get("commentaire_libre") or "").strip()
+    by_inst_text = (fields.get("commentaire_par_instrument") or "").strip()
+    by_inst: dict[str, Any] = {}
+    if by_inst_text:
+        for chunk in by_inst_text.split(";"):
+            instrument, _, texte = chunk.partition(":")
+            if instrument.strip() and texte.strip():
+                by_inst.setdefault(instrument.strip(), []).append(
+                    {"texte": texte.strip()})
+    # Valider tous les verdicts avant d'écrire quoi que ce soit (pas de
+    # signature partiellement appliquée en cas de ligne invalide).
+    for fichier, verdict in parsed["verdicts"].items():
+        if verdict not in VERDICTS:
+            raise GenerationRejected(
+                f"signature refusee : verdict {verdict!r} pour {fichier!r} "
+                f"(attendus {VERDICTS})")
+    for fichier, verdict in parsed["verdicts"].items():
+        comments = [{"texte": free_text}] if free_text else []
+        fiche = record_human_verdict(
+            run_dir, piece=fichier, verdict=verdict, human_identity=human,
+            listened_at=listened_at, comments_free=comments,
+            comments_by_instrument=by_inst)
+        fiche["chaine_audit"][-1]["detail"] += " via=import_signature"
+        fiche["fiche_sha256"] = _fiche_sha256(fiche)
+        _write_fiche(run_dir, fiche)
+    return fiche
+
+
+def load_fiche(run_dir: Any) -> dict[str, Any]:
+    path = Path(run_dir) / FICHE_FILENAME
+    if not path.is_file():
+        raise GenerationRejected(f"fiche absente : {path} (aucun verdict ne peut etre lu)")
+    fiche = json.loads(path.read_text(encoding="utf-8"))
+    if fiche.get("fiche_sha256") != _fiche_sha256(fiche):
+        raise GenerationRejected(
+            "fiche alteree : fiche_sha256 ne correspond plus au contenu — verdict ignore")
+    return fiche
+
+
+def _fiche_status(verdicts: Mapping[str, Any], pieces: Sequence[Mapping[str, Any]],
+                  preparateur: str) -> str:
+    """Statut dérivé, jamais déclaré à la main : revise > accepte_humain > en_attente."""
+    if any(v.get("verdict") in NEGATIVE_VERDICTS for v in verdicts.values()):
+        return "revise"
+    names = [p["fichier"] for p in pieces]
+    if names and all((verdicts.get(n) or {}).get("verdict") == "accepte"
+                     and str((verdicts.get(n) or {}).get("par") or "").lower()
+                     != str(preparateur or "").lower()
+                     and (verdicts.get(n) or {}).get("ecoute_le") for n in names):
+        return "accepte_humain"
+    return "en_attente"
+
+
+def record_human_verdict(run_dir: Any, *, piece: str, verdict: str,
+                         human_identity: str, listened_at: str,
+                         comments_free: Sequence[Any] = (),
+                         comments_by_instrument: Optional[Mapping[str, Any]] = None,
+                         ) -> dict[str, Any]:
+    """Enregistre le verdict d'un humain sur une pièce du paquet (auditée).
+
+    À appeler par/l'humain qui a écouté (pas par l'agent préparateur) :
+    identité explicite, différente du préparateur, horodatage d'écoute
+    requis. ``piece`` = nom de fichier du paquet, ``mix``, ou ``tout``
+    (déployé sur chaque pièce du paquet, jamais un verdict ``tout`` orphelin).
+    Commentaires libres et par instrument datés ; un verdict négatif exige
+    au moins un commentaire (le motif de la révision bornée), un verdict
+    ``accepte`` isolé sans commentaire est accepté seulement parce que
+    l'acceptation complète exige toutes les pièces. Un second verdict sur
+    la même pièce s'ajoute à la chaîne (jamais d'écrasement silencieux) ; le
+    dernier fait foi pour l'acceptation.
+    """
+    run_dir = Path(run_dir)
+    fiche = load_fiche(run_dir)
+    human = _check_human_identity(human_identity, field="human_identity")
+    if human.lower() == fiche["preparateur"].lower():
+        raise GenerationRejected(
+            "verdict refuse : l'humain signataire doit etre distinct du preparateur "
+            f"({fiche['preparateur']!r}) — nul ne s'auto-valide")
+    if verdict not in VERDICTS:
+        raise GenerationRejected(f"verdict inconnu : {verdict!r} (attendus {VERDICTS})")
+    pieces_names = {p["fichier"] for p in fiche.get("pieces") or []}
+    if piece == "mix":
+        targets = [next((p["fichier"] for p in fiche["pieces"]
+                         if p.get("role") == "mix"), "mix")]
+    elif piece == "tout":
+        targets = [p["fichier"] for p in fiche["pieces"]]
+        if not targets:
+            raise GenerationRejected("piece 'tout' : paquet sans piece, verdict refuse")
+    else:
+        piece_name = str(piece)
+        if piece_name not in pieces_names:
+            raise GenerationRejected(
+                f"piece inconnue du paquet : {piece_name!r} (fichiers : {sorted(pieces_names)})")
+        targets = [piece_name]
+    if not str(listened_at or "").strip():
+        raise GenerationRejected("record_human_verdict : listened_at requis (date d'ecoute)")
+    allowed = set(fiche.get("instruments") or ())
+    free = [_validate_comment_entry(c, allowed_instruments=allowed)
+            for c in comments_free or ()]
+    by_inst: dict[str, Any] = {}
+    for instrument, entries in (comments_by_instrument or {}).items():
+        entries = list(entries) if isinstance(entries, Sequence) \
+            and not isinstance(entries, (str, bytes)) else []
+        validated = [_validate_comment_entry(
+            {"instrument": instrument, **(e if isinstance(e, Mapping) else {"texte": str(e)})},
+            allowed_instruments=allowed) for e in entries]
+        if validated:
+            by_inst[str(instrument)] = validated
+    if verdict in NEGATIVE_VERDICTS and not free and not by_inst:
+        raise GenerationRejected(
+            "verdict negatif refuse sans motif : commentaire libre ou par instrument "
+            "requis (c'est lui qui motive la revision bornee)")
+    detail_targets = ",".join(targets)
+    for piece_name in targets:
+        fiche["verdicts"][piece_name] = {
+            "verdict": verdict, "par": human, "ecoute_le": str(listened_at),
+            "historique": [*(fiche["verdicts"].get(piece_name, {}).get("historique") or []),
+                           {"verdict": verdict, "par": human,
+                            "ecoute_le": str(listened_at),
+                            "precedent": (fiche["verdicts"].get(piece_name) or {}).get("verdict")}],
+        }
+    fiche["commentaires"]["libres"].extend(
+        {**c, "par": human, "date": str(listened_at)} for c in free)
+    for instrument, entries in by_inst.items():
+        fiche["commentaires"]["par_instrument"].setdefault(instrument, []).extend(
+            {**c, "par": human, "date": str(listened_at)} for c in entries)
+    fiche["statut"] = _fiche_status(fiche["verdicts"], fiche.get("pieces") or (),
+                                    fiche["preparateur"])
+    fiche["chaine_audit"].append({
+        "evenement": "verdict_humain", "par": human, "horodatage": str(listened_at),
+        "detail": f"piece={detail_targets} verdict={verdict} "
+                  f"commentaires_libres={len(free)} par_instrument={list(by_inst)} statut={fiche['statut']}"})
+    fiche["fiche_sha256"] = _fiche_sha256(fiche)
+    _write_fiche(run_dir, fiche)
+    return fiche
+
+
+def require_human_acceptance(fiche: Mapping[str, Any]) -> dict[str, Any]:
+    """Lève GenerationRejected sauf verdict ``accepte`` humain complet.
+
+    Complet = fiche non altérée (sha vérifié si relue), ``statut`` non
+    négatif, pièce mix *et* chaque stem ``accepte`` par un humain distinct
+    du préparateur, avec ``ecoute_le``. Aucun score automatique ne
+    supplée un verdict manquant.
+    """
+    if fiche.get("fiche_sha256") and fiche["fiche_sha256"] != _fiche_sha256(fiche):
+        raise GenerationRejected("acceptation refusee : fiche alteree (sha invalide)")
+    negatives = [k for k, v in (fiche.get("verdicts") or {}).items()
+                 if v.get("verdict") in NEGATIVE_VERDICTS]
+    if negatives:
+        raise GenerationRejected(
+            f"acceptation refusee : verdict negatif enregistre sur {negatives} "
+            "(a_reviser/rejete) — revision bornee a proposer, jamais accepte en silence")
+    verdicts = fiche.get("verdicts") or {}
+    pieces = fiche.get("pieces") or []
+    missing = []
+    preparateur = str(fiche.get("preparateur") or "").lower()
+    for p in pieces:
+        entry = verdicts.get(p["fichier"]) or {}
+        if entry.get("verdict") != "accepte":
+            missing.append(f"{p['fichier']}={entry.get('verdict') or 'sans verdict'}")
+        elif str(entry.get("par") or "").lower() == preparateur \
+                or not entry.get("ecoute_le"):
+            missing.append(f"{p['fichier']}=accepte sans humain distinct/date")
+    if missing:
+        raise GenerationRejected(
+            "acceptation refusee : verdict humain 'accepte' incomplet "
+            f"({missing}) ; statut={fiche.get('statut')!r} — aucun rendu n'est accepte "
+            "sans verdict humain enregistre dans la fiche")
+    return {"status": "accepte_humain", "fiche_sha256": fiche.get("fiche_sha256"),
+            "verdicts": {k: v.get("verdict") for k, v in verdicts.items()}}
+
+
+def adopt_after_human_review(realisation: "Realisation", fiche: Mapping[str, Any],
+                             critique: Optional[Mapping[str, Any]] = None) -> "Realisation":
+    """Adoption rendue : critique propre **et** acceptation humaine complète."""
+    if fiche.get("realisation_sha256") != realisation.canonical_sha256():
+        raise GenerationRejected(
+            "adoption refusee : fiche d'une autre realisation "
+            f"(fiche={fiche.get('realisation_sha256')!r} vs "
+            f"rendu={realisation.canonical_sha256()!r})")
+    require_human_acceptance(fiche)
+    adopted = adopt_realisation(realisation, critique)
+    genesis = dict(adopted.genesis)
+    genesis["human_review"] = {
+        "fiche_sha256": fiche.get("fiche_sha256"),
+        "verdicts": {k: {"verdict": v.get("verdict"), "par": v.get("par"),
+                         "ecoute_le": v.get("ecoute_le")}
+                     for k, v in (fiche.get("verdicts") or {}).items()},
+        "acceptation": "humaine explicite (accepte sur mix et chaque stem)",
+    }
+    return Realisation(status="adopted", document=adopted.document, genesis=genesis,
+                       slots=adopted.slots,
+                       locked_event_ids=adopted.locked_event_ids,
+                       locked_events=adopted.locked_events,
+                       revisions=adopted.revisions, conflicts=adopted.conflicts,
+                       limits=adopted.limits)
+
+
+def propose_bounded_revision_from_review(
+        fiche: Mapping[str, Any], realisation: "Realisation",
+        plan: CompositionPlan, critique: Optional[Mapping[str, Any]] = None,
+        ) -> dict[str, Any]:
+    """Au plus une révision bornée motivée par un verdict négatif humain.
+
+    Lit les commentaires humains de la fiche ; délègue les étiquettes
+    candélabres à :func:`propose_revision` (patch d'étiquettes borné,
+    verrous Intent respectés). Enregistre la proposition dans
+    ``revisions_proposees`` + chaîne d'audit via le fichier — l'appelant
+    persiste avec :func:`_write_fiche` ou un nouvel appel ; ici on retourne
+    la proposition et la fiche mise à jour (sha recalculé), sans appliquer
+    ni adopter quoi que ce soit. Deuxième proposition sur le même verdict
+    négatif : refusée (boucle bornée).
+    """
+    negatives = [k for k, v in (fiche.get("verdicts") or {}).items()
+                 if v.get("verdict") in NEGATIVE_VERDICTS]
+    if not negatives:
+        raise GenerationRejected(
+            "revision refusee : aucun verdict negatif (a_reviser/rejete) dans la fiche")
+    already = [r for r in fiche.get("revisions_proposees") or []
+               if set(r.get("motif") or []) == set(negatives)]
+    if already:
+        raise GenerationRejected(
+            f"revision refusee : {len(already)} revision(s) bornée(s) deja proposee(s) "
+            f"pour {negatives} ; au plus une par verdict negatif (boucle bornee)")
+    if critique is None:
+        critique = critique_realisation(realisation)
+    base = propose_revision(realisation, critique, plan)
+    comments = list((fiche.get("commentaires") or {}).get("libres") or [])
+    by_inst = (fiche.get("commentaires") or {}).get("par_instrument") or {}
+    patch = dict(base)
+    patch["human_comments"] = comments
+    patch["human_comments_by_instrument"] = by_inst
+    if base["status"] == "proposed" and not base.get("operations"):
+        patch["status"] = "blocked"
+    proposal = {
+        "motif": list(negatives),
+        "statut": "proposee" if base["status"] == "proposed" else "bloquee",
+        "patch": patch,
+        "bornes": "patch d'etiquettes uniquement (propose_revision) ; verrous Intent "
+                  "inchanges ; aucune application automatique",
+        "proposee_le": _utc_now(),
+        "par_preparateur": fiche.get("preparateur"),
+    }
+    updated = json.loads(json.dumps(dict(fiche), ensure_ascii=False, default=str))
+    updated.setdefault("revisions_proposees", []).append(proposal)
+    updated["chaine_audit"].append({
+        "evenement": "revision_bornee_proposee", "par": fiche.get("preparateur"),
+        "horodatage": proposal["proposee_le"],
+        "detail": f"motif={negatives} statut_patch={patch['status']} "
+                  f"operations={len(patch.get('operations') or [])}"})
+    updated["fiche_sha256"] = _fiche_sha256(updated)
+    run_dir_value = updated.get("run_dir")
+    if run_dir_value:
+        _write_fiche(Path(run_dir_value), updated)
+    return {"status": patch["status"], "proposal": proposal, "fiche": updated,
+            "patch": patch}
+
+
+# --------------------------------------------------------------------------- #
+# Réanalyse bornée par l'outil 1 (CLI produit, traits seuls, séquentielle)
+# --------------------------------------------------------------------------- #
+
+
+def reanalyse_bounded(midi_path: Path, out_dir: Path,
+                      timeout_seconds: float = 75.0) -> dict[str, Any]:
+    """Réanalyse ``midi_path`` par ``analyse-piece --evidence traits`` borné.
+
+    Sous-processus unique, séquentiel, sans ``--allow-parallel-heavy`` :
+    enveloppe RAM/CPU 50 %, temps ≤ 60 s, rapport ≤ 25 Mio (arguments du CLI
+    lui-même). Tout dépassement ou échec produit ``status`` explicite et
+    aucun rapport sous out_dir promu comme succès ; jamais de relance.
+    Les métriques proviennent du ``resource-caps.json`` publié par
+    l'enveloppe et du ``traits.json`` produit. Le dossier de sortie est
+    géré par l'appelant (espace temporaire imposé, purgé/quota).
+    """
+    midi_path = Path(midi_path)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    analysis_root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ)
+    env.setdefault("TMPDIR", "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp")
+    env["PYTHONPATH"] = str(analysis_root) + os.pathsep + env.get("PYTHONPATH", "")
+    env.pop("ANAMU_HEAVY_MAX_CONCURRENT", None)
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                "NUMEXPR_NUM_THREADS"):
+        env.setdefault(var, "1")
+    command = [sys.executable, "-m", "anamu_analysis", "analyse-piece",
+               str(midi_path.resolve()), "--evidence", "traits", "--format", "json",
+               "--profile-detectors", "--out", str(out_dir.resolve()),
+               "--resource-caps-mode", "auto",
+               "--resource-ram-fraction", "0.5", "--resource-cpu-fraction", "0.5",
+               "--resource-time-ceiling-seconds", "60",
+               "--resource-size-ceiling-bytes", str(MAX_REPORT_BYTES)]
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(command, env=env, timeout=timeout_seconds,
+                              capture_output=True, text=True, cwd=str(analysis_root))
+    except subprocess.TimeoutExpired:
+        return {"status": "refused_timeout", "wall_seconds_caller": round(
+            time.monotonic() - started, 3),
+            "detail": "dépassement du timeout appelant : arrêt propre, aucune relance "
+                      "parallèle, aucun rapport promu"}
+    wall_caller = round(time.monotonic() - started, 3)
+    traits_path = out_dir / "traits.json"
+    caps_path = out_dir / "resource-caps.json"
+    result: dict[str, Any] = {"status": "failed", "exit_code": proc.returncode,
+                              "wall_seconds_caller": wall_caller,
+                              "stderr_tail": (proc.stderr or "")[-1500:]}
+    if proc.returncode != 0 or not traits_path.is_file():
+        result["detail"] = ("run borné en échec (codes enveloppe 124/125/126/127 "
+                            "éventuels) ; aucun rapport promu")
+        return result
+    report_bytes = traits_path.stat().st_size
+    result["report_bytes"] = report_bytes
+    if report_bytes > MAX_REPORT_BYTES:
+        result["status"] = "refused_report_over_budget"
+        result["detail"] = f"rapport de {report_bytes} o > 25 Mio : refusé"
+        return result
+    if not caps_path.is_file():
+        result["status"] = "refused_metrics_missing"
+        result["detail"] = "resource-caps.json absent : métriques RAM/CPU non publiées"
+        return result
+    try:
+        caps = json.loads(caps_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        result["status"] = "refused_metrics_unreadable"
+        result["detail"] = str(exc)
+        return result
+    caps_block = caps.get("caps") if isinstance(caps.get("caps"), dict) else {}
+    ram_total = caps_block.get("ram_total_bytes") or caps.get("ram_total_bytes")
+    cpu_total = caps_block.get("cpu_total_cores") or caps.get("cpu_total_cores")
+    peak_ram = caps.get("peak_ram_bytes")
+    peak_cpu = caps.get("peak_interval_cpu_cores")
+    metrics = {
+        "status": caps.get("status"), "mechanism": caps.get("mechanism"),
+        "wall_seconds": caps.get("wall_seconds"),
+        "wall_seconds_caller": wall_caller,
+        "peak_ram_bytes": peak_ram, "ram_total_bytes": ram_total,
+        "peak_ram_percent_total": round(100.0 * float(peak_ram) / float(ram_total), 4)
+        if peak_ram is not None and ram_total else None,
+        "peak_interval_cpu_cores": peak_cpu, "cpu_total_cores": cpu_total,
+        "peak_interval_cpu_percent_capacity": round(
+            100.0 * float(peak_cpu) / float(cpu_total), 4)
+        if peak_cpu is not None and cpu_total else None,
+        "mean_cpu_cores": caps.get("mean_cpu_cores"),
+        "memory_max_bytes": caps_block.get("memory_max_bytes"),
+        "cpu_quota_cores_cap": caps_block.get("cpu_quota_cores"),
+        "report_bytes": report_bytes, "exit_code": proc.returncode,
+    }
+    problems = []
+    if metrics["peak_ram_percent_total"] is None or metrics["peak_ram_percent_total"] > 50.0:
+        problems.append(f"RAM pic {metrics['peak_ram_percent_total']}% > 50% ou non publiée")
+    if metrics["peak_interval_cpu_percent_capacity"] is None \
+            or metrics["peak_interval_cpu_percent_capacity"] > 50.0:
+        problems.append(f"CPU pic {metrics['peak_interval_cpu_percent_capacity']}% > 50% "
+                        "ou non publiée")
+    if metrics["wall_seconds"] is None or float(metrics["wall_seconds"]) > MAX_WALL_SECONDS:
+        problems.append(f"temps mural {metrics['wall_seconds']}s > 60s ou non publié")
+    result["metrics"] = metrics
+    if problems:
+        result["status"] = "refused_envelope_exceeded"
+        result["detail"] = "; ".join(problems) + " : arrêt propre de l'itération, " \
+            "aucune relance parallèle"
+        return result
+    # Timings par module : lus dans le rapport v1 source si présents.
+    module_timings: Any = None
+    try:
+        raw = json.loads(traits_path.read_text(encoding="utf-8"))
+        payload = raw.get("payload") if isinstance(raw, Mapping) else None
+        if isinstance(payload, Mapping):
+            provenance = payload.get("provenance") if isinstance(
+                payload.get("provenance"), Mapping) else {}
+            module_timings = provenance.get("detector_profile") \
+                or payload.get("detector_profile") or payload.get("module_timings")
+        if module_timings is None and isinstance(raw, Mapping):
+            module_timings = raw.get("detector_profile")
+    except (OSError, ValueError):
+        module_timings = None
+    result["status"] = "ok"
+    if isinstance(module_timings, Mapping) and isinstance(
+            module_timings.get("detectors"), list):
+        slim = [{"detector": d.get("detector"), "seconds_wall": d.get("seconds_wall"),
+                 "observations_emitted": d.get("observations_emitted")}
+                for d in module_timings["detectors"] if isinstance(d, Mapping)]
+        slim.sort(key=lambda d: -(d.get("seconds_wall") or 0))
+        result["module_timings"] = slim[:16]
+        result["module_count"] = len(slim)
+    else:
+        result["module_timings"] = module_timings
+    result["traits_path"] = str(traits_path)
+    return result
