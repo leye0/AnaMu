@@ -156,9 +156,12 @@ def _governing_combinatory(section, pos, origin, *, labels, origins) -> str | No
         # d'une queue de cadence dont la première étiquette est la dominante.
         if nxt and nxt.get("origin") == "vocabulary" and nxt.get("unit_id") == CADENCE_UNIT:
             return "adjacence_predominant_dominant"
-        # Ouverture de queue finale prédominant→dominant (sans citation de
-        # cadence) : la dominante suit, citée par le schéma.
-        if nxt and nxt.get("origin") == "vocabulary" and nxt.get("unit_id") == SCHEMA_UNIT:
+        # dominante de cadence) : suivi d'une queue de cadence commençant
+        # par la dominante. Aucune autre adjacence n'est gouvernée : un
+        # prédominant suivi d'un autre prédominant du schéma n'est pas une
+        # adjacence (r49 corps entier : la dominante doit suivre, label à
+        # l'appui, vérifié strictement par r49_body_consumption_guard).
+        if nxt and nxt.get("origin") == "vocabulary" and nxt.get("unit_id") == CADENCE_UNIT:
             return "adjacence_predominant_dominant"
         return None
     # dominant_continuation : continuation dominante pré-terminale (gouvernée
