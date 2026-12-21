@@ -5,6 +5,10 @@ Every mechanism has a narrow evidence contract in the concept registry.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import hashlib
+import json
+import time
+from fractions import Fraction
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
@@ -2299,96 +2303,209 @@ DETECTORS = {
 }
 
 
-def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None):
+def _profile_jsonable(value):
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    if isinstance(value, float):
+        return value
+    if isinstance(value, Fraction):
+        return {"$fraction": [value.numerator, value.denominator]}
+    if isinstance(value, dict):
+        return {str(k): _profile_jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_profile_jsonable(v) for v in value]
+    if isinstance(value, (set, frozenset)):
+        return [_profile_jsonable(v) for v in sorted(value, key=repr)]
+    return str(value)
+
+
+def _serialized_bytes(value):
+    return len(json.dumps(_profile_jsonable(value), ensure_ascii=False,
+                          sort_keys=True, separators=(",", ":")).encode("utf-8"))
+
+
+def canonical_fingerprint(value):
+    canonical = json.dumps(_profile_jsonable(value), ensure_ascii=False,
+                           sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def fingerprint_prescan_report(report):
+    """Canonical pre-scan fingerprints for a v1 report.
+
+    ``detector_profile`` (r43 timing instrumentation) is excluded: it is
+    opt-in measurement metadata, never a finding; including it would make
+    the trait/source fingerprints differ between instrumented and plain
+    runs of the same piece.  Everything else — observations (hence the
+    derived traits via ``traits.report_from_v1``, whose source fingerprint
+    is computed over the stripped report), ``detector_execution`` and
+    ``concept_plan`` — is fingerprinted exactly as emitted.
+    """
+    if isinstance(report, dict) and "detector_profile" in report:
+        report = {k: v for k, v in report.items() if k != "detector_profile"}
+    return {
+        "observations": canonical_fingerprint(report.get("observations")),
+        "detector_execution": canonical_fingerprint(report.get("detector_execution")),
+        "concept_plan": canonical_fingerprint(report.get("concept_plan")),
+        "report": canonical_fingerprint(report),
+    }
+
+
+def _new_profile_row(name):
+    return {"detector": name, "status": None, "seconds_wall": 0.0,
+            "observations_emitted": 0, "serialized_bytes": 0,
+            "bytes_by_kind": {}, "observations_by_kind": {}, "error": None}
+
+
+def _profile_finish(row, status, observations, error=None):
+    row["status"] = status
+    row["error"] = error
+    if error is not None:
+        return row
+    row["observations_emitted"] = len(observations)
+    total = 0
+    for item in observations:
+        size = _serialized_bytes(item)
+        total += size
+        kind = item.get("kind") if isinstance(item, dict) else None
+        kind = kind if isinstance(kind, str) else "unknown"
+        row["bytes_by_kind"][kind] = row["bytes_by_kind"].get(kind, 0) + size
+        row["observations_by_kind"][kind] = row["observations_by_kind"].get(kind, 0) + 1
+    row["serialized_bytes"] = total
+    return row
+
+
+def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None):
     result, execution = [], []
+    profile_rows = [] if profile is not None else None
+    def _begin(name):
+        if profile_rows is None:
+            return None, time.perf_counter()
+        row = _new_profile_row(name)
+        profile_rows.append(row)
+        return row, time.perf_counter()
+    def _end(row, tick, status, observations=(), error=None):
+        if row is None:
+            return
+        row["seconds_wall"] = time.perf_counter() - tick
+        _profile_finish(row, status, list(observations), error)
     cached_observations, jazz_ornament_episodes = {}, []
     for name, fn in DETECTORS.items():
+        _row, _tick = _begin(name)
         if name == "score_motif_context":
             execution.append({"id": name, "status": "blocked", "reason": "Written pitch coordinates require the score-motifs command"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "score_entry_context":
             execution.append({"id": name, "status": "blocked", "reason": "Score-specific reference selection requires the score-entries command"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "score_counterpoint_context":
             execution.append({"id": name, "status": "blocked", "reason": "Written contrapuntal spines require the score-counterpoint command"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "spectral_voicing_context" and (spectral_voicing is None or not any(
                 row['status']=='conditional_model' for s in spectral_voicing['scenarios']
                 for row in s['frames']+s.get('layer_exposure',{}).get('frames',[])+s.get('layer_exposure',{}).get('ensemble_frames',[]))):
             execution.append({"id":name,"status":"blocked","reason":"Explicit spectral assignments and eligible key-down frames required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "spectral_pitch_context" and (audio_signal is None or not any(
                 row.get('spectral_model',{}).get('status')=='conditional_model' for row in audio_signal['windows'].values())):
             execution.append({"id":name,"status":"blocked","reason":"Selected harmonic peak profile and explicit spectral model required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "audio_rhythm_context" and (audio_signal is None or not any(
                 'rhythm' in row for row in audio_signal['windows'].values())):
             execution.append({"id":name,"status":"blocked","reason":"Explicit rhythm window and candidate periods or subdivision grid required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "audio_signal_context" and audio_signal is None:
             execution.append({"id":name,"status":"blocked","reason":"Decoded audio required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "audio_gate_context" and (audio_signal is None or not audio_signal.get('gate_profiles')):
             execution.append({"id":name,"status":"blocked","reason":"Explicit projected gate profile required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "audio_pair_context" and (audio_signal is None or not audio_signal.get('paired_windows')):
             execution.append({"id":name,"status":"blocked","reason":"Explicit corresponding audio windows and reference required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "audio_midi_clock_context" and (audio_signal is None or not audio_signal.get('midi_clock_projection') or
                 audio_signal['midi_clock_projection']['status']!='projected_under_declared_offset'):
             reason = (audio_signal or {}).get('midi_clock_projection') or {}
             execution.append({"id":name,"status":"blocked","reason":reason.get('status','Explicit MIDI clock projection required')})
+            _end(_row, _tick, "blocked")
             continue
         if name == "score_notation_context" and score_notation is None:
             execution.append({"id":name,"status":"blocked","reason":"Supported MusicXML score required"})
+            _end(_row, _tick, "blocked")
             continue
         if name == "performance_setup_context" and performance_setup is None:
             execution.append({"id":name,"status":"blocked","reason":"Explicit performer and surface setup required"})
+            _end(_row, _tick, "blocked")
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
         if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "maximal_recurrence_context", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})
+            _end(_row, _tick, "blocked")
             continue
         if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "motif_development_context", "percussion_context", "performance_setup_context", "pitch_collection_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "formal_context", "memory_context", "relational_memory_context"} and features["profile_declared"] != "gm1":
             execution.append({"id": name, "status": "blocked", "reason": "pitched/percussive channel semantics not declared"})
+            _end(_row, _tick, "blocked")
             continue
+        _cache_row = None
+        _cache_tick = None
         if name == "jazz_voicing_context" and "contrapuntal_context" in DETECTORS and "contrapuntal_context" not in cached_observations:
+            if profile_rows is not None:
+                _cache_row = next((r for r in profile_rows if r["detector"] == "contrapuntal_context"), None)
+                _cache_tick = time.perf_counter()
             contrapuntal_observations = DETECTORS["contrapuntal_context"](features)
             cached_observations["contrapuntal_context"] = contrapuntal_observations
+            if _cache_row is not None:
+                _cache_row["seconds_wall"] += time.perf_counter() - _cache_tick
+                _profile_finish(_cache_row, _cache_row["status"] or "executed", contrapuntal_observations)
             jazz_ornament_episodes = [episode for observation in contrapuntal_observations
                 if observation.get("kind") == "pair_ornament_episodes"
                 for episode in observation.get("observed", {}).get("episodes", [])]
-        if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
-            observations = fn(audio_signal)
-        elif name == "spectral_voicing_context":
-            observations = fn(spectral_voicing)
-        elif name == "score_notation_context":
-            observations = fn(score_notation, features)
-        elif name == "performance_setup_context":
-            observations = fn(features,performance_setup)
-        elif name == "motif_metric_context":
-            strict_observation = next((o for o in result if o["detector"]=="motif_family_context" and
-                o["kind"] in {"autonomous_motif_families","motif_family_scope"}), None)
-            observations = fn(features,strict_observation)
-        elif name == "jazz_voicing_context":
-            observations = fn(features, jazz_ornament_episodes)
-        elif name == "contrapuntal_context" and name in cached_observations:
-            observations = cached_observations.pop(name)
-        else:
-            observations = fn(features)
+        try:
+            if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
+                observations = fn(audio_signal)
+            elif name == "spectral_voicing_context":
+                observations = fn(spectral_voicing)
+            elif name == "score_notation_context":
+                observations = fn(score_notation, features)
+            elif name == "performance_setup_context":
+                observations = fn(features,performance_setup)
+            elif name == "motif_metric_context":
+                strict_observation = next((o for o in result if o["detector"]=="motif_family_context" and
+                    o["kind"] in {"autonomous_motif_families","motif_family_scope"}), None)
+                observations = fn(features,strict_observation)
+            elif name == "jazz_voicing_context":
+                observations = fn(features, jazz_ornament_episodes)
+            elif name == "contrapuntal_context" and name in cached_observations:
+                observations = cached_observations.pop(name)
+            else:
+                observations = fn(features)
+        except Exception as exc:
+            _end(_row, _tick, "failed", (), f"{type(exc).__name__}: {exc}")
+            raise
         for item in observations:
             item["id"] = f"observation:{len(result):06d}"
             result.append(item)
         if name in {"motif_family_context", "motif_direct_transposition_context"} and observations and observations[0]["observed"]["status"] == "blocked":
             execution.append({"id": name, "status": "blocked", "reason": observations[0]["observed"]["reason"],
                               "observation_count": len(observations)})
+            _end(_row, _tick, "blocked", observations)
             continue
         if name == "motif_metric_context" and observations and observations[0]["observed"]["status"] != "observed":
             scope = observations[0]["observed"]
             execution.append({"id": name, "status": "blocked", "reason": scope.get("reason",scope["status"]),
                               "observation_count": len(observations)})
+            _end(_row, _tick, "blocked", observations)
             continue
         if name == "maximal_recurrence_context":
             blocked = [o["observed"] for o in observations if o["observed"]["status"] == "blocked"]
@@ -2397,7 +2514,21 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
                     "reason": "One or more source partitions exceeded recurrence scope",
                     "blocked_partitions": [{"track": r["track"], "channel_zero_based": r["channel_zero_based"], "reason": r["reason"]} for r in blocked],
                     "observation_count": len(observations)})
+                _end(_row, _tick, execution[-1]["status"], observations)
                 continue
         execution.append({"id": name, "status": "executed", "observation_count": len(observations),
                           "empty_result_means": "no observation under this limited mechanism, not absence of the musical concept"})
+        _end(_row, _tick, "executed", observations)
+    if profile_rows is not None:
+        profile.clear()
+        profile.update({"detectors": profile_rows,
+                        "total_seconds_wall": sum(r["seconds_wall"] for r in profile_rows),
+                        "observations_emitted": sum(r["observations_emitted"] for r in profile_rows),
+                        "serialized_bytes": sum(r["serialized_bytes"] for r in profile_rows)})
     return result, execution
+
+
+def run_detectors_profiled(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None):
+    profile = {}
+    observations, execution = run_detectors(features, performance_setup, score_notation, audio_signal, spectral_voicing, profile=profile)
+    return observations, execution, profile
