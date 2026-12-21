@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 
+from .compact_report import dumps_compact, write_compact_report
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
 from .run_workspace import (DEFAULT_EXPANSION_FACTOR, DEFAULT_LIGHT_MAX_BYTES,
                             DEFAULT_MAX_CONCURRENT, DEFAULT_MEMORY_BUDGET_MB,
@@ -62,8 +63,17 @@ def output_directory(value, repo):
     return path
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def write_json(path, value, *, pretty=False):
+    """Write a report dict with the compact codec (notes/contexts interned).
+
+    Compact separators are the default; ``pretty=True`` is an explicit,
+    size-bounded option (refused beyond ``compact_report.PRETTY_MAX_BYTES``)
+    reserved to small reports/extracts -- see
+    :mod:`anamu_analysis.compact_report`.  Readers expand transparently via
+    ``compact_report.read_report_value`` (historical v1/doctoral files are
+    read unchanged).
+    """
+    write_compact_report(path, value, pretty=pretty)
 
 
 def _md_cell(value):
@@ -98,6 +108,8 @@ def main(argv=None):
     analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
     analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
+    analyse.add_argument("--pretty", action="store_true",
+                         help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
     piece = commands.add_parser("analyse-piece", help="Produce doctoral trait reports (JSON traits + markdown) for one MIDI piece, with optional score/audio/context")
     piece.add_argument("midi", type=Path, help="MIDI piece to analyse")
     piece.add_argument("--score", type=Path, help="Optional MusicXML score (restricted linear MusicXML is interpreted; other formats are recorded as not interpreted)")
@@ -107,6 +119,8 @@ def main(argv=None):
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
     piece.add_argument("--format", choices=["json", "md", "both"], default="both",
                        help="Report files to write: traits JSON, markdown report, or both (default)")
+    piece.add_argument("--pretty", action="store_true",
+                       help="Pretty-print the JSON report (explicit option, refused beyond the codec size bound; default is compact)")
     piece.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analyse-piece")
     _add_heavy_run_options(analyse)
     _add_heavy_run_options(piece)
@@ -581,7 +595,7 @@ def main(argv=None):
             out = output_directory(args.out, args.repo)
             outputs = []
             if args.format in ("json", "both"):
-                write_json(out / "traits.json", to_json_value(traits_report))
+                write_json(out / "traits.json", to_json_value(traits_report), pretty=args.pretty)
                 outputs.append("traits.json")
             if args.format in ("md", "both"):
                 (out / "report.md").write_text(traits_markdown(traits_report), encoding="utf-8")
@@ -622,7 +636,7 @@ def main(argv=None):
                 if heavy_lock is not None:
                     heavy_lock.release()
             out = output_directory(args.out, args.repo)
-            write_json(out / "report.json", report)
+            write_json(out / "report.json", report, pretty=args.pretty)
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
     except (ValueError, OSError, EOFError, KeyError) as exc:

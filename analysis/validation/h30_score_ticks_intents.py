@@ -41,6 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 MIDI_MAIN = ROOT / "docs/courses/berklee/CM-211/six-quartes-trois-fonctions.mid"
@@ -126,7 +127,7 @@ def main() -> int:
         report_path = out / "report.json"
         step("cli_cm211_score_exit", proc.returncode == 0 and report_path.is_file(),
              returncode=proc.returncode, stderr=proc.stderr[-800:] if proc.returncode else None)
-        report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+        report = read_report_value(report_path) if report_path.is_file() else {}
 
     intent = report.get("harmonic_intent") or {}
     engine_by_id = {c["id"]: c for c in intent.get("constraints") or []}
