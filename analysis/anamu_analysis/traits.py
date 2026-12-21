@@ -1055,7 +1055,7 @@ def from_json_value(data) -> DoctoralAnalysisReport:
 
 
 def dumps(report: DoctoralAnalysisReport) -> str:
-    return json.dumps(to_json_value(report), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return json.dumps(to_json_value(report), ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
 
 
 def loads(text: str) -> DoctoralAnalysisReport:

@@ -6,6 +6,7 @@ from hashlib import sha1
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 import json,subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 
 def emit(x):print(json.dumps(x,ensure_ascii=False),flush=True)
 def verify(path,sha):
@@ -33,7 +34,7 @@ def summarize(label,h):
         cluster_example=next((x for x in h['frames'] if x['contiguous_registered_clusters']),None),
         nonunit_example=next((x for x in im.get('relations',[]) if x['time_scale']!=[1,1]),None)))
 emit(dict(checkout=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c24-c27') as tmp:
     root=Path(tmp)
     for n,sha in [('movement2.mxl','8aabc018baf008a81231aad3ebfb2d67548d6857'),
                   ('movement6.mxl','93155fec1dc93d38b232682c6d82394c95782267')]:

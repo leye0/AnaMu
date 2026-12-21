@@ -10,6 +10,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUESTS = Path(__file__).resolve().parent / "requests"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.run_workspace import enforce_quota, resolve_run_root  # noqa: E402
 COMMANDS = {
     "analyse", "score-notation", "score-counterpoint", "score-entries",
     "score-motifs", "score-collections", "percussion-study", "audio-study",
@@ -38,7 +40,7 @@ def select_request():
 
 
 def write_json(path, obj):
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def fields(report, selectors):
@@ -57,8 +59,15 @@ def fields(report, selectors):
 
 
 def main():
-    out = Path(os.environ.get("RUNNER_TEMP", str(ROOT / "analysis" / ".cache"))) / "anamu-musical"
+    # Mandated run root ($ANAMU_RUN_ROOT/$TMPDIR/project data/tmp), never the
+    # repo .cache by default; RUNNER_TEMP (GitHub Actions) stays accepted as
+    # an explicit host choice. Kept runs are quota-evicted oldest-first.
+    runner_temp = os.environ.get("RUNNER_TEMP", "").strip()
+    base = Path(runner_temp) if runner_temp else resolve_run_root()
+    out = base / "anamu-runs" / "anamu-musical" if not runner_temp else base / "anamu-musical"
     out.mkdir(parents=True, exist_ok=True)
+    print(json.dumps({"run_root": str(base), "run_out": str(out),
+                      "quota_bytes": enforce_quota(base)["quota_bytes"]}), flush=True)
     request = select_request()
     raw = request.read_bytes()
     spec = json.loads(raw)
@@ -104,10 +113,12 @@ def main():
                 status["observations"] = fields(json.loads(report.read_text(encoding="utf-8")), selectors)
         meta["cases"].append(status)
         write_json(out / "execution.json", meta)
-        # Bound logs; complete per-case files are available in the artifact.
+        # Bound logs (12000-char tail); full per-case files stay in the run folder.
         print((folder / "execution.log").read_text(encoding="utf-8", errors="replace")[-12000:], flush=True)
         summary = json.dumps(status, ensure_ascii=False)
         print(summary if len(summary) <= 16000 else summary[:16000] + " … (full metadata in artifact)", flush=True)
+    quota_report = enforce_quota(base)
+    print(json.dumps({"quota": quota_report}), flush=True)
     return 0 if all(c["exit_code"] == 0 and c["report_present"] for c in meta["cases"]) else 1
 
 

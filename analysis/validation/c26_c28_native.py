@@ -4,6 +4,7 @@ from hashlib import sha1
 from urllib.request import urlopen
 from tempfile import TemporaryDirectory
 import json,subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.texture_relations import layer_id
 
@@ -50,7 +51,7 @@ def candidate(id,path,form,span,c,m,texture=None):
     return dict(id=id,path=str(path),format=form,span_ticks=span,cantus=c,mobile=m,
         **({'texture_lines':texture} if texture else {}))
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c26-c28') as tmp:
     root=Path(tmp)
     path=Path('docs/courses/mcgill/MUTH-150/exemple.mid').resolve()
     verify(path,'10b92adfd8f3dbf41b134e7ac860c9526e2f4627')

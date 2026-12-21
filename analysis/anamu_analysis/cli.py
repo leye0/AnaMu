@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
+from .run_workspace import RunWorkspace, resolve_run_root
 
 
 def output_directory(value, repo):
@@ -18,8 +19,13 @@ def output_directory(value, repo):
     return path
 
 
+def default_out(label):
+    """Default --out under the mandated run root (never analysis/.cache)."""
+    return resolve_run_root() / "anamu-runs" / label
+
+
 def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def _md_cell(value):
@@ -40,9 +46,11 @@ def traits_markdown(traits_report, v1_report=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="AnaMu — volet indépendant de connaissances et d'analyse")
     parser.add_argument("--repo", type=Path, default=REPO_ROOT)
+    parser.add_argument("--keep", action="store_true",
+                        help="Keep this run's outputs under the mandated run root instead of purging them at exit (also $ANAMU_RUN_KEEP=1; kept runs are quota-evicted oldest-first, proof-marked files excluded)")
     commands = parser.add_subparsers(dest="command", required=True)
     inventory = commands.add_parser("inventory", help="Index all course text, reconcile curated concepts and expose coverage")
-    inventory.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/inventory")
+    inventory.add_argument("--out", type=Path, default=default_out("inventory"))
     inspect = commands.add_parser("inspect", help="Inspect one course and all its source fragments")
     inspect.add_argument("course_id", help="For example berklee:CM-211")
     analyse = commands.add_parser("analyse", help="Produce an evidence-bound first analysis of a MIDI piece")
@@ -53,7 +61,7 @@ def main(argv=None):
     analyse.add_argument("--audio-reference", type=Path, help="Reference for explicit paired audio windows")
     analyse.add_argument("--audio-spec", type=Path, help="Explicit JSON audio windows and transitions")
     analyse.add_argument("--performance-setup", type=Path, help="Explicit JSON performer, surface and action constraints")
-    analyse.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analysis")
+    analyse.add_argument("--out", type=Path, default=default_out("analysis"))
     piece = commands.add_parser("analyse-piece", help="Produce doctoral trait reports (JSON traits + markdown) for one MIDI piece, with optional score/audio/context")
     piece.add_argument("midi", type=Path, help="MIDI piece to analyse")
     piece.add_argument("--score", type=Path, help="Optional MusicXML score (restricted linear MusicXML is interpreted; other formats are recorded as not interpreted)")
@@ -63,7 +71,7 @@ def main(argv=None):
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
     piece.add_argument("--format", choices=["json", "md", "both"], default="both",
                        help="Report files to write: traits JSON, markdown report, or both (default)")
-    piece.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/analyse-piece")
+    piece.add_argument("--out", type=Path, default=default_out("analyse-piece"))
     for modality in ["audio", "score", "lyrics", "context"]:
         analyse.add_argument("--" + modality, type=Path, help="Interpret restricted MusicXML for --score or decoded PCM for --audio; otherwise record input")
     posttonal = commands.add_parser("posttonal-study", help="Compare encoded chromatic layers and optional declared mobile clocks")
@@ -71,13 +79,13 @@ def main(argv=None):
     posttonal.add_argument("--format", choices=["midi","musicxml"], required=True)
     posttonal.add_argument("--midi-profile", choices=["gm1"], default="gm1")
     posttonal.add_argument("--mobile-spec", type=Path)
-    posttonal.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/posttonal-study")
+    posttonal.add_argument("--out", type=Path, default=default_out("posttonal-study"))
     intent = commands.add_parser("counterpoint-compare", help="Compare existing declared contrapuntal realizations without generating music")
     intent.add_argument("spec", type=Path)
-    intent.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/counterpoint-compare")
+    intent.add_argument("--out", type=Path, default=default_out("counterpoint-compare"))
     counterpoint = commands.add_parser("score-counterpoint", help="Analyse written counterpoint and suspension trajectories without a selected theme")
     counterpoint.add_argument("score", type=Path)
-    counterpoint.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-counterpoint")
+    counterpoint.add_argument("--out", type=Path, default=default_out("score-counterpoint"))
     score = commands.add_parser("score-entries", help="Compare explicitly selected notated entries in a restricted kern score")
     score.add_argument("score", type=Path)
     score.add_argument("--reference-spine", required=True, help="Explicit spine identifier, e.g. spine:3")
@@ -88,36 +96,36 @@ def main(argv=None):
     score.add_argument("--thematic-variants", action="store_true", help="Compare diatonic inversions, long prefixes and one internal interval rewrite separately")
     score.add_argument("--grouped-attacks", action="store_true", help="Allow matching a uniquely selected member of a simultaneous written attack")
     score.add_argument("--response-reference", action="append", default=[], metavar="SPINE@ATTACK", help="Additional explicit template of the same length; zero-based written attack position")
-    score.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-entries")
+    score.add_argument("--out", type=Path, default=default_out("score-entries"))
     motifs = commands.add_parser("score-motifs", help="Discover recurrent written motif families without a reference")
     motifs.add_argument("score", type=Path)
     motifs.add_argument("--min-attacks", type=int, default=4)
     motifs.add_argument("--max-attacks", type=int, default=32)
-    motifs.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-motifs")
+    motifs.add_argument("--out", type=Path, default=default_out("score-motifs"))
     collections = commands.add_parser("score-collections", help="Compare attack and written-duration collection regions from DCML TSV")
     collections.add_argument("notes", type=Path)
     collections.add_argument("measures", type=Path)
     collections.add_argument("--max-outside", default="1/8", help="Per-measure maximum foreign weight, as a fraction")
     collections.add_argument("--support-range", action="append", default=[], metavar="FIRST:LAST", help="Additional inclusive DCML measure-count range for support profiles")
-    collections.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-collections")
+    collections.add_argument("--out", type=Path, default=default_out("score-collections"))
     percussion = commands.add_parser("percussion-study", help="Read attack, allocation, gate and controller contrasts; optional declared setup")
     percussion.add_argument("midi", type=Path)
     percussion.add_argument("--midi-profile", choices=["gm1"], required=True)
     percussion.add_argument("--block-measures", type=int, default=4)
     percussion.add_argument("--setup", type=Path)
-    percussion.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/percussion-study")
+    percussion.add_argument("--out", type=Path, default=default_out("percussion-study"))
     navigation = commands.add_parser("score-navigation", help="Read declared score navigation and distinct occurrences")
     navigation.add_argument("source",type=Path)
     navigation.add_argument("--format",choices=["musicxml","lily-global"],required=True)
     navigation.add_argument("--midi",type=Path)
-    navigation.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/score-navigation")
+    navigation.add_argument("--out",type=Path,default=default_out("score-navigation"))
     navproj = commands.add_parser("navigation-projection", help="Audit exact repeat re-encoding of existing score")
     navproj.add_argument("source",type=Path)
     navproj.add_argument("midi",type=Path)
     navproj.add_argument("--start",type=int,required=True)
     navproj.add_argument("--length",type=int,required=True)
     navproj.add_argument("--mode",choices=["repeat","endings","ds-coda"],required=True)
-    navproj.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/navigation-projection")
+    navproj.add_argument("--out",type=Path,default=default_out("navigation-projection"))
     ornament = commands.add_parser("written-ornament-study",help="Read selected actual ornament-bearing source passages")
     ornament.add_argument("source",type=Path)
     ornament.add_argument("--lines",required=True)
@@ -126,7 +134,7 @@ def main(argv=None):
     ornament.add_argument("--german",action="store_true")
     ornament.add_argument("--midi",type=Path)
     ornament.add_argument("--track",type=int)
-    ornament.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/written-ornament-study")
+    ornament.add_argument("--out",type=Path,default=default_out("written-ornament-study"))
     notation = commands.add_parser("score-notation", help="Read linear MusicXML spelling, written lines and percussion; optionally compare MIDI")
     notation.add_argument("score", type=Path)
     notation.add_argument("--midi", type=Path)
@@ -144,7 +152,7 @@ def main(argv=None):
     notation.add_argument("--discover-reference", help="Reference quarter boundaries separated by colons")
     notation.add_argument("--discover-target", help="Target search quarter start:end")
     notation.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
-    notation.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/score-notation")
+    notation.add_argument("--out", type=Path, default=default_out("score-notation"))
     compare = commands.add_parser("midi-correspondence", help="Compare two declared MIDI windows with the shared attack clock map")
     compare.add_argument("reference", type=Path)
     compare.add_argument("target", type=Path)
@@ -155,7 +163,7 @@ def main(argv=None):
     compare.add_argument("--clock-axis", choices=["quarters","seconds"], default="quarters")
     compare.add_argument("--attack-tolerance", default="1/16")
     compare.add_argument("--auto-segments", action="store_true", help="Infer interior cuts from reference attacks")
-    compare.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/midi-correspondence")
+    compare.add_argument("--out", type=Path, default=default_out("midi-correspondence"))
     transp = commands.add_parser("transposition-study", help="Compare selected literal LilyPond prefixes to a selected MIDI track")
     transp.add_argument("declaration", type=Path)
     transp.add_argument("source", type=Path)
@@ -164,30 +172,42 @@ def main(argv=None):
     transp.add_argument("--chromatic-only",action="store_true",help="Controlled information-loss projection; do not claim source omitted spelling")
     transp.add_argument("--instrument-key",default=None,help="Caller-declared documented register key (c05-ranges); never inferred from label, track or MIDI program")
     transp.add_argument("--track", type=int, required=True)
-    transp.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/transposition-study")
+    transp.add_argument("--out", type=Path, default=default_out("transposition-study"))
     projection = commands.add_parser("transposition-projection", help="Audit MusicXML re-encoding of existing musical source prefixes")
     projection.add_argument("spec",type=Path)
-    projection.add_argument("--out",type=Path,default=MODULE_ROOT / ".cache/transposition-projection")
+    projection.add_argument("--out",type=Path,default=default_out("transposition-projection"))
     audio = commands.add_parser("audio-study", help="Measure decoded signal, explicit windows, spectral peaks and envelope transitions")
     audio.add_argument("audio", type=Path)
     audio.add_argument("--spec", type=Path)
     audio.add_argument("--reference", type=Path)
     audio.add_argument("--midi", type=Path)
     audio.add_argument("--midi-profile", choices=["unknown","gm1"], default="unknown")
-    audio.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/audio-study")
+    audio.add_argument("--out", type=Path, default=default_out("audio-study"))
     spectral = commands.add_parser("spectral-study", help="Evaluate explicitly supplied frequency/amplitude data and conditional transpositions")
     spectral.add_argument("spec", type=Path)
-    spectral.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-study")
+    spectral.add_argument("--out", type=Path, default=default_out("spectral-study"))
     voicing = commands.add_parser("spectral-voicing", help="Evaluate written MIDI key-down intervals with explicit conditional spectra")
     voicing.add_argument("midi", type=Path)
     voicing.add_argument("--midi-profile", choices=["gm1"], required=True)
     voicing.add_argument("--setup", type=Path, required=True)
-    voicing.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/spectral-voicing")
+    voicing.add_argument("--out", type=Path, default=default_out("spectral-voicing"))
     jazz_grid = commands.add_parser("jazz-grid-study", help="Run the annotated-grid adapter and idiom kernel on one local simplified grid file; publish candidates and rejections, never download")
     jazz_grid.add_argument("grid", type=Path, help="Local JSON file: one grid entry object or a list of entries {meter:{numerator,denominator},chords,measures,beats}")
     jazz_grid.add_argument("--source-label", help="Declared source of the local grid file (required unless every entry declares an identical source)")
-    jazz_grid.add_argument("--out", type=Path, default=MODULE_ROOT / ".cache/jazz-grid-study")
+    jazz_grid.add_argument("--out", type=Path, default=default_out("jazz-grid-study"))
     args = parser.parse_args(argv)
+    # Run-workspace lifecycle: a caller-supplied --out is used as-is and never
+    # purged; the default --out is redirected into a dated workspace under the
+    # mandated root, purged at exit unless --keep/$ANAMU_RUN_KEEP/proof marking.
+    _ws_root = resolve_run_root()
+    _default_out = _ws_root / "anamu-runs"
+    _is_default_out = Path(args.out).resolve().is_relative_to(_default_out)
+    _ws = None
+    _ws_path = None
+    if _is_default_out and getattr(args, "command", None) != "inspect":
+        _ws = RunWorkspace(label=args.command or "run", root=_ws_root, keep=args.keep)
+        _ws_path = _ws.create()
+        args.out = _ws_path
     try:
         if args.command == "inventory":
             knowledge = compile_knowledge(args.repo)
@@ -565,7 +585,12 @@ def main(argv=None):
             (out / "report.md").write_text(markdown_report(report), encoding="utf-8")
             print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
     except (ValueError, OSError, EOFError, KeyError) as exc:
+        if _ws is not None:
+            _ws.close()
         parser.exit(2, "Analysis stopped: " + str(exc) + "\n")
+    if _ws is not None:
+        _outcome = _ws.close()
+        print(json.dumps({"run_workspace": _outcome}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from pathlib import Path
 import mido
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.harmony_symbols import symbol_contexts
 from anamu_analysis.jazz_idioms import (
     confront_idiom_symbols_with_midi, jazz_idiom_context,
@@ -244,7 +245,7 @@ def main():
 
     # End-to-end authorised musical path: generated paired MusicXML+MIDI
     # through the analyse CLI (declared original construction).
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h25-symbol-midi-confrontation') as tmp:
         tmp_path = Path(tmp)
         xml_path, mid_path, out_path = (tmp_path / 'grid.musicxml',
                                         tmp_path / 'accompaniment.mid',
