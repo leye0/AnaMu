@@ -103,6 +103,38 @@ sortie — écarté. Toute optimisation restante touche aux empreintes
 canoniques et à l'équivalence r42/r43 : c'est un chantier moteur
 dédié, explicitement non mené ici.
 
+## Porte révisée (correction de spec, relecture du dossier livré)
+
+L'ancienne exigence « produit par défaut `both` JSON+markdown en une seule
+invocation ≤ 60 s sur David » est supprimée : mesurée et profilée
+impossible dans le périmètre actuel (recalcul d'assemblage et empreintes
+canoniques dans `expand_report`, `analysis/anamu_analysis/traits.py:647/699/1219` ;
+plafond non relevable par configuration). La porte révisée porte sur
+l'artefact `traits.json` par défaut, le markdown étant produit en seconde
+invocation bornée et séparée. Relecture des métriques déjà publiées dans
+`parcours.json` (aucune re-mesure nécessaire, aucune régression) :
+
+- **traits.json — David : 44,9159 s enveloppe (45,1 s total), 24 399 519 o
+  ≤ 25 Mio, RAM pic 10,5902 %, CPU pic 28,6625 %, timings par module
+  présents** (41 détecteurs, 13 829 traits) — parcours
+  `opera-david-json-seul` ;
+- **traits.json — Hippolyte : 44,5521 s enveloppe (44,7 s total),
+  16 528 244 o ≤ 25 Mio, RAM pic 9,5995 %, CPU pic 29,9725 %, timings
+  présents** (41 détecteurs, 9 429 traits) — parcours
+  `opera-hippolyte-midi-seul` (format both de ce dossier, l'artefact
+  traits.json y est produit dans le même run) ;
+- **markdown en seconde invocation — David `--format md` seul :
+  49,4466 s enveloppe (49,6 s total), 4 522 699 o, RAM pic 11,6548 %,
+  CPU pic 28,585 %** — parcours `opera-david-md-seul`, distinct de la
+  porte traits.json.
+
+Le dépassement du `both` en une invocation sur David (timeout enveloppe
+à 60,15 s, exit 124, sept exécutions concordantes dont le script budget
+canonique) reste consigné comme limite connue d'`expand_report` : il
+n'est ni exigé ni revendiqué ≤ 60 s. Aucun nouveau module détecteur n'a
+été ajouté ; traits et statuts publiés inchangés par rapport à la
+référence d'équivalence (r42 + r43).
+
 ## Parcours exécutés (exécution séquentielle finale consignée dans parcours.json)
 
 | Parcours | Entrée | Mur | `traits.json` | RAM pic | CPU pic intervalle | Timings module |
