@@ -1,0 +1,562 @@
+{
+ "schema_version": "anamu.r50-genre-proofs/1",
+ "task_id": "r50-preuves-genres-idiomatismes",
+ "prolonge": "analysis/knowledge/r49-concept-proofs.json + analysis/knowledge/r50-concept-proofs.json (lus seuls, jamais reecrits) ; gel r43 tenu : DETECTORS 41 v1, aucun detecteur modifie ni ajoute",
+ "sources": {
+  "concepts_json": "analysis/knowledge/concepts.json (220 concepts ; recherche fermee rock/funk/samba/bossa/clave/montuno/couplet/refrain/solo/violon = 0 concept_id)",
+  "couverture": "analysis/knowledge/course-concepts-coverage.json (new_concepts_r49=16, documents 424) ; rock/funk sans attestation",
+  "r49": "analysis/knowledge/r49-concept-proofs.json (236 entrees ; lacunes intro/couplet/refrain/bridge et solo nommees)",
+  "r50_rythme": "analysis/knowledge/r50-concept-proofs.json (35 concepts rythme/percussion)"
+ },
+ "regle_prouve": "Heritee r49/r50 : prouve seulement si detecteur declare present dans DETECTORS (41) v1 ET emission reelle verifiee sur temoin du depot ET span numerique localise dans la meme analyse. Sinon declare_seul/sans_preuve/hors_perimetre avec decision nommee. Jamais de promotion par analogie de detecteur voisin ; aucun concept ni cours invente (fragment cite obligatoire, heading verifiable).",
+ "definition_moderne": "moderne=true pour les familles visees ; hors_perimetre = decision d_ explicite (spectral/electroacoustique, mains/doigte/respiration/archet non encodes).",
+ "counts": {
+  "total": 21,
+  "par_classe": {
+   "sans_preuve": 16,
+   "prouve": 3,
+   "hors_perimetre": 2
+  },
+  "par_decision": {
+   "d_main_non_encodee_midi": 2,
+   "d_detecteur_nouveau_requis_gel_r43": 10,
+   "a_prouve_localise": 3,
+   "c_sans_fondement_fragmentaire": 1,
+   "d_doigte_non_encode_midi": 1,
+   "d_contexte_vocal_requis": 1,
+   "d_technique_non_encodee_midi": 1,
+   "d_hors_perimetre_midi_actuel": 2
+  },
+  "par_famille": {
+   "latin_samba_bossa:sans_preuve": 2,
+   "jazz_blues:prouve": 1,
+   "jazz_blues:sans_preuve": 6,
+   "rock_funk:sans_preuve": 1,
+   "formes_chanson_solo:sans_preuve": 2,
+   "formes_chanson_solo:prouve": 1,
+   "techniques_instrument:sans_preuve": 5,
+   "techniques_instrument:prouve": 1,
+   "hors_perimetre:hors_perimetre": 2
+  },
+  "concepts_sans_classe": 0,
+  "promotions_par_analogie": 0
+ },
+ "temps_etapes_secondes": [
+  {
+   "etape": "inventaire_r49_r50_couverture_concepts",
+   "secondes": 1.0
+  },
+  {
+   "etape": "verification_absences_empilement",
+   "secondes": 0.5
+  }
+ ],
+ "concepts": [
+  {
+   "concept_id": "piano.latin_cycle_hand_role_split",
+   "famille": "latin_samba_bossa",
+   "classe": "sans_preuve",
+   "decision_code": "d_main_non_encodee_midi",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Q2 — Retirer la section rythmique révèle le travail d’accompagnement du piano"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "latin/samba/bossa — piano (clave/son/montuno/timba/samba/6-8)",
+   "rationale": "OPIAN-300 atteste clave/son/montuno/timba/samba/bossa/6-8 au programme (leçons 3,6,8) et Q1/Q2 au concept piano.latin_cycle_hand_role_split, mais aucun détecteur des 41 v1 ne distingue main gauche/droite ni ne nomme un cycle latin : les mains ne sont pas encodées en MIDI standard (Q1 MIDI_PROXY attaques, AUDIO/CONTEXT requis ; Q2 aucun MIDI ajoute). Aucune promotion par analogie rhythmic_context/contexte voisins, classement r49/r50 rythme conserve."
+  },
+  {
+   "concept_id": "lacune.samba_bossa_clave_montuno_mh252_ar111",
+   "famille": "latin_samba_bossa",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/MHIS-252.md",
+     "heading": "Trois syllabus Berklee Online non occidentaux et techniques (relevés 11 novembre 2026)"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "latin/samba/bossa — clave/son/montuno/timba/samba/6-8 nommes (MHIS-252, AR-111 bossa/capverdien)",
+   "rationale": "Aucun concept samba/bossa/clave/montuno dans concepts.json (220) ni les 16 nouveaux r49 (verifie id+nom). MHIS-252 est lacune_nommee sans syllabus propre attribue (OPIAN-300 liste distincte, aucun transfert) ; AR-111 nomme bossa/capverdien en contre-cas d'ecoute (Song for My Father / Girl from Ipanema, ressource parallele, hors programme AR-111) sans concept. Le role bossa piano/guitare d'OPIAN-300 (grave+accords separes, dessins 1a/4a-4e) exigerait un detecteur nouveau gel r43 ; aucun concept cree. Renvoi campagne r50-campagne-genres."
+  },
+  {
+   "concept_id": "harmony.jazz_guide_arrivals",
+   "famille": "jazz_blues",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": true,
+   "detecteurs": [
+    {
+     "name": "jazz_voicing_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/HR-211.md",
+     "heading": "Le triton commun n'est pas le même accord — 17 novembre 2026"
+    },
+    {
+     "path": "docs/courses/berklee/HR-211.md",
+     "heading": "Substituer la dominante, conserver deux notes-guides"
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "jazz_voicing_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "jazz_voicing_context",
+      "version": 1
+     }
+    ],
+    "temoin": "docs/courses/berklee/HR-114/exemple.mid",
+    "analyse": {
+     "path": "analysis/examples/altered-dominant-execution.md",
+     "line": 3
+    },
+    "span": {
+     "path": "analysis/examples/altered-dominant-execution.md",
+     "line": 9,
+     "excerpt": "docs/courses/berklee/HR-114/exemple.mid (eeb3fdb800e61bf4d3512419db0eefe60c7a36b9), fond la7 [45,57,61,64,67] stable 3840–5664. La classe de si bémol MIDI 70 (1 au-dessus de la) n'est pas dans le fond et est une extensio"
+    },
+    "aiguille": null,
+    "match_kind_inventaire": "helper_module"
+   },
+   "phrase_genre": "jazz — arrivees de notes guides (voicing jazz)",
+   "rationale": "Seule ligne jazz promue : jazz_voicing_context v1 emet la relation sur temoin du depot HR-114/exemple.mid (altered-dominant, span ligne 9 : fond la7 [45,57,61,64,67] stable 3840-5664). Preuve heritee r49, re-verifiee ; elle ne prouve ni blues, ni comping, ni section rythmique (aucune promotion par analogie aux voisins jazz sans preuve)."
+  },
+  {
+   "concept_id": "jazz.blues_comping_coordination",
+   "famille": "jazz_blues",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mcgill/MUEN-592.md",
+     "heading": "Apprentissage 1 — Coordination harmonique d'un blues et comping"
+    },
+    {
+     "path": "docs/courses/mcgill/MUEN-592.md",
+     "heading": "Apprentissage 2 — Pulsation subdivisée et phrase improvisée"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "blues/jazz — coordination harmonique blues et comping",
+   "rationale": "MUEN-592 atteste coordination harmonique d'un blues et comping (Apprentissage 1-2, exemple.mid present) mais aucun detecteur des 41 v1 n'emet blues/comping : la grille blues 12 mesures et l'interaction comping/solo ne sont pas l'emission jazz_guide_arrivals. Decision r49/r50-rythme conservee ; detecteur nouveau requis. Renvoi campagne chantier 25/r50-campagne-genres."
+  },
+  {
+   "concept_id": "jazz.rhythm_section_entry_alignment",
+   "famille": "jazz_blues",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/AR-340.md",
+     "heading": "Apprentissage 2 — Section rythmique et alignement des entrées"
+    },
+    {
+     "path": "docs/courses/berklee/AR-340.md",
+     "heading": "Q3 — Interaction du groove de section rythmique avec les ponctuations des vents"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "jazz — alignement des entrees de section rythmique",
+   "rationale": "AR-340 atteste section rythmique et alignement des entrees ; aucun detecteur v1 ne nomme alignement de section (basse/batterie/piano) : percussion_context prouve attaque/layout canal 9 (r50) ne suffit pas a nommer l'alignement jazz. Decision r49 conservee, jamais promu par analogie percussion."
+  },
+  {
+   "concept_id": "jazz.vocal_four_part_rhythm",
+   "famille": "jazz_blues",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mcgill/MUEN-563.md",
+     "heading": "Apprentissage 1 — Rythme décalé et quatre parties vocales"
+    },
+    {
+     "path": "docs/courses/mcgill/MUEN-563.md",
+     "heading": "Apprentissage 2 — Intonation, diction et équilibre jazz vocal"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "jazz vocal — rythme decale et quatre parties vocales",
+   "rationale": "MUEN-563 atteste rythme decale/quatre parties vocales jazz (intonation/diction requises = audio) ; aucun detecteur v1 ne nomme cette coordination vocale. Hors preuve MIDI locale ; decision r49 conservee."
+  },
+  {
+   "concept_id": "jazz.aaba_form_development",
+   "famille": "jazz_blues",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-371.md",
+     "heading": "Apprentissage 1 — Reconnaître et développer une forme standard AABA"
+    },
+    {
+     "path": "docs/courses/berklee/CM-371.md",
+     "heading": "Q1 — Identifier une forme AABA par comparaison des phrases et non par étiquetage"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "jazz — forme standard AABA (reconnaissance/developpement)",
+   "rationale": "CM-371 atteste forme AABA par comparaison des phrases ; aucun detecteur v1 n'emet AABA nomme (formal_context/motif_family prouvent des relations generiques, jamais le label AABA). Pas de promotion par analogie form.* ; detecteur nouveau requis."
+  },
+  {
+   "concept_id": "jazz.extended_chords_ninth_to_thirteenth",
+   "famille": "jazz_blues",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/udem/MTE-1315.md",
+     "heading": "Apprentissage 1 — Accords de neuvième à treizième"
+    },
+    {
+     "path": "docs/courses/udem/MTE-1315.md",
+     "heading": "Apprentissage 2 — Cycle diatonique ii–V–I et fonction locale"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "jazz — accords 9e-13e et cycle ii-V-I",
+   "rationale": "MTE-1315 atteste accords etendus/cycle ii-V-I ; aucun detecteur v1 n'emet extension 9-13 nommee ni cycle jazz comme tel (sonority candidates generiques insuffisants). Decision (d) conservee."
+  },
+  {
+   "concept_id": "jazz.orchestra_vertical_chord_arrangement_function",
+   "famille": "jazz_blues",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mit/21M-342.md",
+     "heading": "Compétence 2 — Même accord vertical, trois fonctions d'arrangement différentes"
+    },
+    {
+     "path": "docs/courses/mit/21M-342.md",
+     "heading": "Compétence 3 — Des notes correctes ne sont pas des parties livrables"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "jazz orchestre — meme accord vertical, fonctions d'arrangement differentes",
+   "rationale": "21M-342 atteste fonctions d'arrangement sur meme accord vertical ; aucun detecteur v1 ne distingue ces fonctions. Decision (d) conservee, jamais inferee de jazz_voicing_context."
+  },
+  {
+   "concept_id": "lacune.rock_funk",
+   "famille": "rock_funk",
+   "classe": "sans_preuve",
+   "decision_code": "c_sans_fondement_fragmentaire",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "OPIAN-300 — Latin Piano Styles"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "rock/funk — attestations a etablir par r50-couverture",
+   "rationale": "Recherche fermee : aucun concept_id rock/funk dans concepts.json (220), les 16 nouveaux r49, ni la couverture r50 (attestations/headings) ; aucun cours ne nomme rock/funk dans un heading d'apprentissage (pitch.ordered_twelve_attacks est un faux ami dodécaphonique). Aucun fragment cite donc aucune attestation etablie : ligne sans preuve nommee, renvoi a r50-campagne-genres pour preuve nouvelle. Aucun concept/cours invente."
+  },
+  {
+   "concept_id": "lacune.formes_chanson_intro_couplet_refrain_bridge",
+   "famille": "formes_chanson_solo",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/AR-111.md",
+     "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "formes chanson — intro/couplet/refrain/bridge",
+   "rationale": "Lacune r49 nommee telle quelle : aucun concept intro/couplet/refrain/bridge-chanson dans les 220+16 (les bridges existants sont des passerelles motiviques, faux amis). Les equivalents generiques form.* prouvent des relations formelles, jamais ces roles nommes de chanson actuelle. Detecteur nouveau requis ; aucun concept cree."
+  },
+  {
+   "concept_id": "lacune.role_solo_nomme",
+   "famille": "formes_chanson_solo",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/AR-111.md",
+     "heading": "Faire voyager le rôle, pas l’instrument — Horace Silver"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "roles solo / alternances — role soliste nomme",
+   "rationale": "Lacune r49 nommee : aucun concept solo dans les 220+16. Alternances generiques prouvees seules : orchestration.reciprocal_exchange et register_anchor_exchange (formal_context v1, temoin MUTH-151, span adjacent-cell-sequences:11). Elles ecrivent l'echange de roles sans jamais nommer un solo ; le role soliste nomme exigerait un detecteur nouveau."
+  },
+  {
+   "concept_id": "orchestration.reciprocal_exchange",
+   "famille": "formes_chanson_solo",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": true,
+   "detecteurs": [
+    {
+     "name": "formal_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OLART-234.md",
+     "heading": "Témoin original — permuter le thème et sa figuration"
+    },
+    {
+     "path": "docs/courses/berklee-online/OLART-234.md",
+     "heading": "Cas intégrateur — le thème passe entre les quatre cordes chez Haydn"
+    },
+    {
+     "path": "docs/courses/mcgill/MUCO-360.md",
+     "heading": "Apprentissage traité : Répartir un thème, ses harmonies et la basse par registres orchestraux"
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "formal_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "formal_context",
+      "version": 1
+     }
+    ],
+    "temoin": "docs/courses/mcgill/MUTH-151/sentence-periode-hybride.mid",
+    "analyse": {
+     "path": "analysis/examples/adjacent-cell-sequences.md",
+     "line": 3
+    },
+    "span": {
+     "path": "analysis/examples/adjacent-cell-sequences.md",
+     "line": 11,
+     "excerpt": "Quatre relations sur la grille des demi-temps sont produites dans le comparateur de phrase : deux déplacements chromatiques de −7 demi-tons (8640–10560 et 16320–18240) et deux déplacements diatoniques de +1 degré (3840–5"
+    },
+    "aiguille": "formal_context",
+    "match_kind_inventaire": "helper_module"
+   },
+   "phrase_genre": "alternances generiques — echange reciproque de roles (sans label solo)",
+   "rationale": "Prouve au sens etroit : formal_context v1 emet l'echange reciproque sur temoin du depot MUTH-151/sentence-periode-hybride.mid (span adjacent-cell-sequences ligne 11). Ne prouve ni solo, ni couplet/refrain : aucun label de chanson promu."
+  },
+  {
+   "concept_id": "guitar.idiomatic_voicings",
+   "famille": "techniques_instrument",
+   "classe": "sans_preuve",
+   "decision_code": "d_doigte_non_encode_midi",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-225.md",
+     "heading": "Apprentissage 1 — Voicings idiomatiques à la guitare"
+    },
+    {
+     "path": "docs/courses/berklee/CM-225.md",
+     "heading": "Q1 — Augmenter la densité d'un arpège sans déplacer la fonction harmonique"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "guitare — voicings idiomatiques",
+   "rationale": "CM-225 atteste voicings idiomatiques (MIDI_PROXY/CONTEXT) avec exemple.mid precisant que le fichier encode les hauteurs, pas cordes/doigtes/capodastre/resonances ; un meme pitch MIDI admet plusieurs positions. Doigte/cordes non encodes : decision (d) conservee, hors preuve malgre le temoin present."
+  },
+  {
+   "concept_id": "piano.two_hand_keyboard_writing",
+   "famille": "techniques_instrument",
+   "classe": "sans_preuve",
+   "decision_code": "d_main_non_encodee_midi",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-261.md",
+     "heading": "Apprentissage 1 — Écriture pianistique à deux mains et tessitures"
+    },
+    {
+     "path": "docs/courses/berklee/CM-261.md",
+     "heading": "Q1 — Accord vertical et geste exécutable : deux critères distincts"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "piano — ecriture deux mains et tessitures",
+   "rationale": "CM-261 atteste ecriture deux mains (canaux pedagogiques MD/MG, exemple.mid) mais l'ergonomie exacte exige doigtes/pedale/piano reel, non encodes. Decision (d) conservee ; les canaux ne prouvent pas les mains."
+  },
+  {
+   "concept_id": "percussion.attack_layout",
+   "famille": "techniques_instrument",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": true,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "percussion_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "percussion_context",
+      "version": 1
+     }
+    ],
+    "temoin": "docs/courses/berklee-online/OCMUS-105/contre-rythme-3-contre-2-linearise.mid",
+    "analyse": {
+     "path": "analysis/validation/r14_r15_native.py",
+     "line": 7
+    },
+    "span": {
+     "path": "analysis/validation/r14_r15_native.py",
+     "line": 12,
+     "excerpt": "root/\"berklee-online/OCMUS-105/contre-rythme-3-2-trois-phases.mid\","
+    },
+    "aiguille": null,
+    "match_kind_inventaire": "helper_function"
+   },
+   "phrase_genre": "batterie/percussion — layout d'attaques (canal 9)",
+   "rationale": "Canal 9 prouve au sens etroit : percussion_context v1 emet percussion_attack_layout sur temoin du depot OCMUS-105/contre-rythme-3-contre-2-linearise.mid, span r50 ligne 62. Ne prouve ni groove batterie, ni style rock/funk/jazz : aucun label de genre promu."
+  },
+  {
+   "concept_id": "voice.writing_tessitura_and_breath",
+   "famille": "techniques_instrument",
+   "classe": "sans_preuve",
+   "decision_code": "d_contexte_vocal_requis",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-355.md",
+     "heading": "Q2 — Tessiture, passages difficiles et respiration d'une voix entraînée"
+    },
+    {
+     "path": "docs/courses/berklee/CM-355.md",
+     "heading": "Apprentissage ou domaine 2 — Organisation dramatique et techniques vocales"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "voix — tessiture et respiration",
+   "rationale": "CM-355 atteste tessiture/respiration d'une voix entrainee ; l'ambitus MIDI est partiellement observable mais respiration/execution exigent contexte vocal/audio. Decision (d) conservee, hors preuve."
+  },
+  {
+   "concept_id": "lacune.technique_violon",
+   "famille": "techniques_instrument",
+   "classe": "sans_preuve",
+   "decision_code": "d_technique_non_encodee_midi",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-341.md",
+     "heading": "Apprentissage : Voicing et contraintes des cordes frottées"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "violon — techniques de cordes frottees (archet/doigte/double corde)",
+   "rationale": "CM-341 atteste voicing/contraintes des cordes frottees (violon/alto/violoncelle/contrebasse) et limites explicites : quatre canaux GM montrent l'arrangement harmonique, ni sonorite ni modes de jeu frottes ne sont confirmes en MIDI ; MUI-1303A : aucun MIDI, captation reelle requise. Aucun concept violon dans les 220+16 ; archet/doigte non encodes, decision (d) nommee, renvoi r50-campagne-genres."
+  },
+  {
+   "concept_id": "arranging.vocal_groove_relay_across_voices",
+   "famille": "techniques_instrument",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCWPR-334.md",
+     "heading": "Q2 — Le groove peut se poursuivre quand la voix qui le porte change"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCWPR-334.md",
+     "heading": "Q1 — Distinguer une réponse à un appel d'une ponctuation entre deux lignes de texte"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "voix/groove — relais du groove entre voix (arrangement contemporain)",
+   "rationale": "OCWPR-334 atteste relais du groove entre voix ; aucun detecteur v1 ne nomme ce relais vocal (les alternances generiques prouvees ne le nomment pas). Decision (d) conservee."
+  },
+  {
+   "concept_id": "electroacoustic.fixed_vs_live_association",
+   "famille": "hors_perimetre",
+   "classe": "hors_perimetre",
+   "decision_code": "d_hors_perimetre_midi_actuel",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-357.md",
+     "heading": "Q2 — Électronique fixée ou électronique associée à un instrument live"
+    },
+    {
+     "path": "docs/courses/berklee/CM-357.md",
+     "heading": "Q1 — Morphologie d'une pièce électronique autonome"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "electroacoustique/spectral — electronique fixee vs live associee",
+   "rationale": "CM-357 atteste fixe/live : fait de dispositif audio, hors observable MIDI actuel. Decision (d) r49 conservee, classe hors perimetre explicite."
+  },
+  {
+   "concept_id": "electroacoustic.sound_to_form_abstraction",
+   "famille": "hors_perimetre",
+   "classe": "hors_perimetre",
+   "decision_code": "d_hors_perimetre_midi_actuel",
+   "moderne": true,
+   "detecteurs": [],
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mit/21M-361.md",
+     "heading": "1. Abstraction d'un son en forme"
+    },
+    {
+     "path": "docs/courses/mit/21M-361.md",
+     "heading": "2. Différence entre répétition perceptible et continuité"
+    }
+   ],
+   "preuve_localisee": null,
+   "phrase_genre": "electroacoustique/spectral — abstraction d'un son en forme",
+   "rationale": "21M-361 atteste abstraction son->forme : matiere audio/spectrale, hors observable MIDI actuel. Decision (d) r49 conservee, classe hors perimetre explicite."
+  }
+ ]
+}
