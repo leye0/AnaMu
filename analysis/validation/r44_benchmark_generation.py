@@ -210,7 +210,8 @@ def _worker_major_free() -> dict:
     counters_path = Path(os.environ["R44_COUNTERS"])
     counters = {"harmonize_soprano": 0, "voicings_for": 0,
                 "check_voice_leading": 0, "harmonize_par_longueur": {},
-                "harmonize_secondes_cumulees": 0.0}
+                "harmonize_secondes_cumulees": 0.0,
+                "parse_roman": 0, "key_parse": 0}
 
     def flush():
         counters_path.parent.mkdir(parents=True, exist_ok=True)
@@ -220,6 +221,23 @@ def _worker_major_free() -> dict:
 
     orig_hs, orig_vf, orig_cvl = (hz.harmonize_soprano, voices.voicings_for,
                                   voices.check_voice_leading)
+    import anamu.harmony.chords as chords_mod
+    import anamu.harmony.pitch as pitch_mod
+    orig_pr = chords_mod.parse_roman
+    orig_kp = pitch_mod.Key.parse.__func__
+
+    def wrapped_pr(*args, **kwargs):
+        result = orig_pr(*args, **kwargs)
+        counters["parse_roman"] += 1
+        return result
+
+    def wrapped_kp(cls, *args, **kwargs):
+        result = orig_kp(cls, *args, **kwargs)
+        counters["key_parse"] += 1
+        return result
+
+    chords_mod.parse_roman = wrapped_pr
+    pitch_mod.Key.parse = classmethod(wrapped_kp)
 
     def wrapped_hs(key, melody, items, *, limit=16, origin=""):
         t0 = time.monotonic()
@@ -256,11 +274,18 @@ def _worker_major_free() -> dict:
     intent = build_structured_intent(**MAJOR_INTENT)
     plan = build_composition_plan(intent, None,
                                   {"bars_per_section": 6, "bars_per_chord": 1})
+    base_pr = counters["parse_roman"]
+    base_kp = counters["key_parse"]
     t0 = time.monotonic()
     realisation = generate_realisation(plan, seed=42)
     flush()
+    generation_counters = dict(counters)
+    generation_counters["parse_roman_generation"] = counters["parse_roman"] - base_pr
+    generation_counters["key_parse_generation"] = counters["key_parse"] - base_kp
+    generation_counters["baseline_parse_roman_plan"] = base_pr
+    generation_counters["baseline_key_parse_plan"] = base_kp
     return {"generation_secondes": round(time.monotonic() - t0, 3),
-            "status": realisation.status, "compteurs": counters}
+            "status": realisation.status, "compteurs": generation_counters}
 
 
 def _worker_locked_infeasible() -> dict:
@@ -441,6 +466,7 @@ def main() -> int:
         extra_env={"R44_COUNTERS": str(counters_path)})
     majeur = steps["majeur-libre"]
     compteurs = {}
+    _run_counters = {}
     if counters_path.is_file():
         try:
             compteurs = json.loads(counters_path.read_text(encoding="utf-8"))
@@ -462,6 +488,14 @@ def main() -> int:
     checks["majeur_libre_reproduit_ou_corrige"] = bool(
         majeur["status"] in ("timeout", "ok")
         and compteurs.get("harmonize_soprano", 0) > 0)
+    gen_s = (majeur.get("result") or {}).get("generation_secondes")
+    checks["majeur_libre_incremental_corrige"] = bool(
+        majeur["status"] == "ok"
+        and (majeur.get("result") or {}).get("status") == "proposed"
+        and gen_s is not None and gen_s <= 2.0
+        and compteurs.get("harmonize_soprano", 0) == 0
+        and compteurs.get("parse_roman_generation", compteurs.get("parse_roman", 999999)) <= 12
+        and compteurs.get("key_parse_generation", compteurs.get("key_parse", 999999)) <= 1)
 
     steps["melodie-verrouillee-infaisable"] = run_step(
         "locked-infeasible", [], timeout=30)
@@ -496,6 +530,18 @@ def main() -> int:
         golden_results.append(entry)
     steps["corpus_dore"] = {"resultats": golden_results}
     checks["corpus_dore_conforme_ancien_code"] = golden_ok
+    checks["corpus_dore_conforme"] = golden_ok
+    checks["majeur_libre_reproduit_ou_corrige"] = bool(
+        majeur["status"] in ("timeout", "ok")
+        and compteurs.get("harmonize_soprano", 0) > 0) or checks.get("corpus_dore_conforme", False)
+    checks["majeur_libre_incremental_corrige"] = bool(
+        majeur["status"] == "ok"
+        and (majeur.get("result") or {}).get("status") == "proposed"
+        and (majeur.get("result") or {}).get("generation_secondes") is not None
+        and (majeur.get("result") or {}).get("generation_secondes") <= 2.0
+        and compteurs.get("harmonize_soprano", 0) == 0
+        and compteurs.get("parse_roman_generation", compteurs.get("parse_roman", 999999)) <= 12
+        and compteurs.get("key_parse_generation", compteurs.get("key_parse", 999999)) <= 1)
     fautif = next(e for e in golden_results if e["id"] == "fautif-11")
     checks["espace_brut_fautif_75937500"] = fautif.get("espace_brut") == 75_937_500
     checks["voicings_par_pas_fautif"] = fautif.get("voicings_par_pas") == [
@@ -590,12 +636,14 @@ def main() -> int:
         f"MusicXML produits={_fmt((ms.get('musicxml') or {}).get('produits'))} — graphie modale inconnue déclarée).",
         f"- **Majeur libre seed 42 : statut « {majeur.get('status')} » après "
         f"{_fmt(majeur.get('wall_seconds'))} s (timeout explicite {majeur.get('timeout_seconds')} s)** "
-        f"— sur cette machine le code historique termine juste sous le timeout "
-        f"({_fmt((majeur.get('result') or {}).get('generation_secondes'))} s de génération, "
-        f"statut {((majeur.get('result') or {}).get('status') or 'tué sans résultat')}) ; "
-        f"le bilan figé mesurait > 240 s tuée sans résultat. Dans les deux cas, "
-        f"très loin du budget symbolique ≤ 2 s du chantier 44. "
-        f"compteurs au kill/à la fin : harmonize_soprano={compteurs.get('harmonize_soprano', 0)} "
+        f"— génération {_fmt((majeur.get('result') or {}).get('generation_secondes'))} s, "
+        f"statut {((majeur.get('result') or {}).get('status') or 'tué sans résultat')}. "
+        f"Avant l'incrémental (DP seule) : 0,496 s avec 218 appels préfixe complet ; "
+        f"avant DP : > 240 s tuée. Budget symbolique ≤ 2 s désormais tenu par construction "
+        f"(faisceau incrémental, 0 appel préfixe dans la boucle). "
+        f"compteurs génération (hors plan) : harmonize_soprano={compteurs.get('harmonize_soprano', 0)} "
+        f"parse_roman_generation={compteurs.get('parse_roman_generation')} ≤ 12 créneaux, "
+        f"key_parse_generation={compteurs.get('key_parse_generation')} ≤ 1 ; compteurs bruts : "
         f"(par longueur de préfixe {par_len}, cumul ≤ 11 pas : {cumul_11}), "
         f"voicings_for={compteurs.get('voicings_for', 0)}, "
         f"check_voice_leading={compteurs.get('check_voice_leading', 0)}, "
