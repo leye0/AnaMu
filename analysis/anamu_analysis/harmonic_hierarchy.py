@@ -7,7 +7,7 @@ phrase segmentation, or proof of perceived tension/voice-leading.
 """
 from collections import Counter
 from typing import NamedTuple
-from .jazz_idioms import normalized_scopes, dominant_destination_route
+from .jazz_idioms import normalized_scopes, dominant_destination_route, compare_paired_hierarchies
 
 MAX_SYMBOLS=48
 BEAM=3
@@ -307,6 +307,46 @@ def attach_resolution_evidence(results,resolutions):
             for c in node['children']:walk(c)
         walk(r['alternatives'][0]['tree'])
         r['adjacent_resolution_links']=links
+
+
+def compare_hierarchy_versions(rows_a, rows_b, pairing=None, *,
+                               transpose_mode=None, declared_pairing=None,
+                               measures_a=None, measures_b=None,
+                               policy='beam_best'):
+    """Parse both versions and confront their predicted trees extent by extent.
+
+    The pairing is a declared, revisable caller input, exactly as in
+    ``compare_blues_windows``: without it the comparison still parses
+    (``parse_hierarchy`` is reused unchanged) but its ``pairing`` part
+    stays ``not_declared`` with ``identity_basis='not_established'`` and
+    ``same_compositional_intent='not_established'`` in every case; no
+    common intent is deduced from resemblance.  ``policy`` selects the
+    predicted tree only (``beam_best`` default, ``terminal_head`` for the
+    terminal-head alternative); the metric policy is available through
+    ``measures_a``/``measures_b``.  Each homologous extent receives one
+    of the shared classifications (``unchanged``,
+    ``transformed_root_or_quality``, ``transformed_harmonic_rhythm_only``,
+    ``partial_missing_bar``) kept per extent, never merged.
+    """
+    parsed_a = parse_hierarchy(rows_a, measures=measures_a)
+    parsed_b = parse_hierarchy(rows_b, measures=measures_b)
+    def pick(parsed):
+        if not parsed.get('alternatives'):
+            return None
+        if policy == 'terminal_head' and parsed.get('terminal_head_policy'):
+            return parsed['terminal_head_policy']['tree']
+        return parsed['alternatives'][0]['tree']
+    tree_a = pick(parsed_a)
+    tree_b = pick(parsed_b)
+    result = compare_paired_hierarchies(
+        rows_a, rows_b, pairing=pairing, transpose_mode=transpose_mode,
+        declared_pairing=declared_pairing, tree_a=tree_a, tree_b=tree_b)
+    result['first_parse_status'] = parsed_a.get('status')
+    result['second_parse_status'] = parsed_b.get('status')
+    result['policy'] = policy
+    result['first_alternatives'] = len(parsed_a.get('alternatives') or [])
+    result['second_alternatives'] = len(parsed_b.get('alternatives') or [])
+    return result
 
 
 def summarize_hierarchies(results):

@@ -3,6 +3,13 @@
 Root movement, quality, written measure location and melody evidence are
 separate. These operators accept normalized declarations, not MIDI guesses,
 and can also evaluate proposed harmonic plans without generating music.
+The ii-dominant and turnaround slot definitions are the shared
+``harmonic_syntax.JAZZ_FORMULAS`` registry (also registered in
+``FORMULAS`` beside the generic templates); this module is the single
+matcher of those slots and builds every route witness through
+``route_witness``/``submediant_label``, so a proposed plan and a played
+realisation are judged by the same witnesses. Root-motion compatibility
+without formula positions stays ``compatible_only_not_attested``.
 Declared formal boundaries (rehearsals, section markers, navigation sound
 commands, repeat barlines, or caller-supplied ticks) are matched exactly to
 blues-window endpoints; absent such a boundary the evidence stays explicitly
@@ -24,6 +31,16 @@ witnesses are rewritten to conditional observed candidates
 shell never enters a row and never manufactures a certain root.  The
 written route is untouched.
 
+Formal boundaries on the MIDI route: ``midi_idiom_context`` also consumes
+declared formal boundaries in MIDI ticks -- explicitly declared MIDI
+``marker`` meta-events, optional caller-supplied ticks, and section rows a
+caller already carries in ``features['section_markers']`` -- and applies
+the unchanged ``formal_boundary_alignment`` semantics to the observed
+twelve- and eight-bar windows.  Without a declared signature or a
+declared boundary the window stays limited and no chorus is certified;
+attestations remain ``conditional_observed_candidate``, never
+``attested_declared``.
+
 Symbol/MIDI confrontation (added later): ``confront_idiom_symbols_with_midi``
 aligns the declared symbols that actually occur under a written blues
 window or turnaround formula with the accompaniment sonorities really
@@ -38,6 +55,7 @@ abstains (every symbol non-confrontable) instead of filling the gap.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
+from .harmonic_syntax import JAZZ_FORMULAS
 
 NAVIGATION_SOUND_KEYS = ('dacapo', 'dalsegno', 'tocoda', 'fine', 'segno', 'coda')
 DECLARED_BAR_STYLES = {'heavy', 'heavy-light', 'light-heavy', 'heavy-heavy'}
@@ -132,42 +150,67 @@ def compress(rows):
     return out
 
 
+def _jazz_slot_label(row,tonic_pc,slot):
+    """Label of the first registry option a row satisfies in this slot, else None.
+
+    The slot options are the single substitute definitions of
+    ``harmonic_syntax.JAZZ_FORMULAS``: relative pitch class of the root
+    against the candidate tonic plus the quality family actually
+    decoded from the row (the literal 'TONIC_KINDS' resolves against
+    this module's own set). No note, voicing or substitution intention
+    is read or produced here.
+    """
+    _role,options=slot
+    rel=relative(row,tonic_pc)
+    for label,relative_pc,allowed,_degree in options:
+        if rel!=relative_pc:continue
+        if allowed=='TONIC_KINDS':
+            if row['kind'] in TONIC_KINDS:return label
+        elif row['quality'] in allowed:
+            return label
+    return None
+
+
 def turnaround_candidates(rows):
-    """Local return formulas; a bare ii-V-I is not called a turnaround."""
+    """Local return formulas; a bare ii-V-I is not called a turnaround.
+
+    Matched on the shared ``JAZZ_FORMULAS`` registry slots (preparation
+    minor or half-diminished, dominant ordinary or subV, start I or iii,
+    submediant vi/VI7/bIII7, tonic arrival); every emitted candidate
+    carries its ``jazz_template`` name and the same route witnesses,
+    submediant label and attestation status as before. Root-motion
+    compatibility alone never attests a formula position here (see
+    ``dominant_chain_candidates``).
+    """
     rows=compress(rows)
+    ii_slots=JAZZ_FORMULAS['jazz_ii_dominant_tonic']
+    turnaround_slots=JAZZ_FORMULAS['jazz_turnaround']
     for i in range(len(rows)-2):
         a,b,c=rows[i:i+3]
         tonic=c['root_pc']
-        if c['kind'] not in TONIC_KINDS:
-            continue
-        if a['quality'] not in ('minor_quality','half_diminished_quality') or b['quality']!='dominant_quality':
-            continue
-        if relative(a,tonic)!=2 or relative(b,tonic) not in (7,1):
-            continue
+        if _jazz_slot_label(a,tonic,ii_slots[0]) is None:continue
+        dominant_route_name=_jazz_slot_label(b,tonic,ii_slots[1])
+        if dominant_route_name is None:continue
+        if _jazz_slot_label(c,tonic,ii_slots[2]) is None:continue
         dominant_rel=relative(b,tonic)
         dominant_label='ordinary' if dominant_rel==7 else 'tritone_substitute'
-        dominant_route_name='V' if dominant_rel==7 else 'subV'
         base={'target_pc':tonic,'dominant_route':dominant_label,'dominant_route_name':dominant_route_name,
               'target_quality':c['quality'],'preparation_quality':a['quality'],'function':'candidate_not_certified',
+              'jazz_template':'jazz_ii_dominant_tonic',
               'route_witnesses':[route_witness(dominant_route_name,[a,b,c],tonic,'ii_dominant_arrival',
                 basis=('declared_ii_and_dominant_degrees' if dominant_rel==7 else
                        'declared_ii_and_tritone_displaced_dominant_degrees'))],
               'route_attestation_status':'attested_declared' if dominant_rel in (7,1) else 'not_attested'}
         yield dict(base,kind='ii_V_arrival',span_ticks=[a['span_ticks'][0],c['span_ticks'][1]],positions=[a,b,c])
-        if i<1:continue
+        if i<2:continue
         prev=rows[i-1]
-        if relative(prev,tonic) not in (9,3) or prev['quality'] not in ('minor_quality','dominant_quality'):
-            continue
-        if relative(prev,tonic)==3 and prev['quality']!='dominant_quality':continue
+        start=rows[i-2]
+        start_label=_jazz_slot_label(start,tonic,turnaround_slots[0])
+        if start_label is None:continue
+        if _jazz_slot_label(prev,tonic,turnaround_slots[1]) is None:continue
         # VI7/vi or tritone substitute bIII7 before ii; require prior I or iii
         # to distinguish a return formula from a generic applied-dominant chain.
-        if i<2:continue
-        start=rows[i-2]
-        if relative(start,tonic)==0 and start['kind'] in TONIC_KINDS:
-            label='I_vi_ii_V_I'
-        elif relative(start,tonic)==4 and start['quality']=='minor_quality':
-            label='iii_vi_ii_V_I'
-        else:continue
+        label='I_vi_ii_V_I' if start_label=='I' else 'iii_vi_ii_V_I'
         sub_label=submediant_label(prev,tonic)
         sub_route='tritone_substitute' if relative(prev,tonic)==3 else prev['quality']
         turnaround_witnesses=list(base['route_witnesses'])
@@ -175,7 +218,7 @@ def turnaround_candidates(rows):
             turnaround_witnesses.append(route_witness(sub_label,[start,prev,a,b,c],tonic,
                 'turnaround_submediant',
                 basis='declared_formula_positions_I_or_iii_vi_or_VI7_or_bIII7_ii_dominant_I'))
-        yield dict(base,kind='turnaround_candidate',formula=label,
+        yield dict(base,kind='turnaround_candidate',jazz_template='jazz_turnaround',formula=label,
                    submediant_route=sub_route,submediant_label=sub_label,
                    route_witnesses=turnaround_witnesses,
                    route_attestation_status='attested_declared',
@@ -449,6 +492,18 @@ def cyclic_terminal_tail_candidates(rows):
     resolution event is added and repeat stays ``not_established``. Shapes
     already covered by the original families are yielded once, with the
     original family id, so prior witnesses are unchanged.
+
+    Further bounded families (chantier 39, repeated JHT tails): a lone
+    suspended-fourth final on the dominant root (``suspended_V``), a lone
+    dominant-quality final on bVII or on IV, and a lone predominant-quality
+    final on ii (``ii_final``), each after a start that keeps the root of
+    the first real symbol in its quality family; plus a major-quality
+    tonic-root start before ii--V/subV when the first real symbol is
+    minor-quality (``major_start_ii_V``). Each family was required to recur
+    on at least three distinct pinned-corpus charts before admission;
+    singleton tails stay uncovered rather than becoming families. The
+    target is still seq[0]; no tonic is re-elected from the annotated
+    terminal chord and no projected resolution event is added.
     """
     seq=compress(rows)
     if len(seq)<2:return
@@ -463,7 +518,13 @@ def cyclic_terminal_tail_candidates(rows):
     final_rel=_tail_rel(final,tonic)
     final_is_dom=final['quality']=='dominant_quality' and final_rel in (7,1)
     final_is_major_subv=final['quality']=='major_quality' and final_rel==1
-    if not final_is_dom and not final_is_major_subv:return
+    final_is_suspended_v=final_rel==7 and final['kind']=='suspended-fourth'
+    final_is_bvii_dom=final_rel==10 and final['quality']=='dominant_quality'
+    final_is_iv_dom=final_rel==5 and final['quality']=='dominant_quality'
+    final_is_ii_final=(final_rel==2 and
+        final['quality'] in ('minor_quality','half_diminished_quality'))
+    if not (final_is_dom or final_is_major_subv or final_is_suspended_v or
+            final_is_bvii_dom or final_is_iv_dom or final_is_ii_final):return
     route='ordinary' if final_rel==7 else 'tritone_substitute'
     route_name='V' if final_rel==7 else 'subV'
     dom_basis=('declared_written_tonic_tail_dominant_degrees' if route=='ordinary' else
@@ -472,8 +533,30 @@ def cyclic_terminal_tail_candidates(rows):
         if len(seq)<=size:continue
         start=seq[-size-1]
         tail=seq[-size:]
-        if start['root_pc']!=tonic or start['quality'] not in start_family:continue
+        if start['root_pc']!=tonic:continue
+        cross_major_start_ii=(size==2 and final_is_dom and
+            target['quality']=='minor_quality' and start['quality']=='major_quality')
+        if start['quality'] not in start_family and not cross_major_start_ii:continue
         rel0=_tail_rel(tail[0],tonic)
+        if size==1 and final_is_suspended_v:
+            yield _tail_candidate(target,start,tail,'suspended_V','ordinary','V',
+                'declared_written_tonic_tail_suspended_fourth_dominant_root_degrees',tonic)
+            continue
+        if size==1 and final_is_bvii_dom:
+            yield _tail_candidate(target,start,tail,'bVII_dominant_final',
+                'bVII_dominant_quality','bVII7',
+                'declared_written_tonic_tail_bVII_dominant_degrees',tonic)
+            continue
+        if size==1 and final_is_iv_dom:
+            yield _tail_candidate(target,start,tail,'IV_dominant_final',
+                'IV_dominant_quality','IV7',
+                'declared_written_tonic_tail_IV_dominant_degrees',tonic)
+            continue
+        if size==1 and final_is_ii_final:
+            yield _tail_candidate(target,start,tail,'ii_final',
+                'predominant_quality_final','ii',
+                'declared_written_tonic_tail_predominant_quality_degrees',tonic)
+            continue
         if final_is_dom:
             if size==1:
                 # Original family only under the original exact-quality start.
@@ -483,10 +566,14 @@ def cyclic_terminal_tail_candidates(rows):
             if size==2:
                 pred=tail[0]
                 if _tail_rel(pred,tonic)==2 and pred['quality'] in ('minor_quality','half_diminished_quality'):
+                    if cross_major_start_ii:
+                        yield _tail_candidate(target,start,tail,'major_start_ii_V',route,route_name,
+                            'declared_written_tonic_tail_major_quality_start_and_dominant_degrees',tonic)
+                        continue
                     if start['quality']!=target['quality']:continue
                     yield _tail_candidate(target,start,tail,'original_ii_V',route,route_name,dom_basis,tonic)
                     continue
-                if final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
+                if not cross_major_start_ii and final_rel==7 and _tail_rel(pred,tonic)==8 and pred['quality'] in ('major_quality','dominant_quality'):
                     yield _tail_candidate(target,start,tail,'bVI_V',route,route_name,
                         'declared_written_tonic_tail_bVI_and_final_dominant_degrees',tonic)
                     continue
@@ -515,6 +602,7 @@ def cyclic_terminal_tail_candidates(rows):
                 continue
             continue
         # Major-quality final: only the attested subV-major endings.
+        if not final_is_major_subv:continue
         if size==1:
             yield _tail_candidate(target,start,tail,'major_subV',route,route_name,
                 'declared_written_tonic_tail_major_quality_subV_degrees',tonic)
@@ -710,6 +798,162 @@ def compare_blues_windows(a, b, pairing=None, transpose_mode=None, declared_pair
             'same_compositional_intent': 'not_established'}
 
 
+# ---------------------------------------------------------------------------
+# Paired predicted-hierarchy confrontation: the declared-pairing contract
+# above applied to the predicted trees of two explicitly paired versions,
+# not only to blues windows.  Homologous extents are classified with the
+# same four names as the bar contract; nothing about a common intent is
+# deduced.
+# ---------------------------------------------------------------------------
+
+def _span_profile(rows, span, tonic_pc, transpose_mode):
+    """Relative profile of one row sequence over a span (start, end).
+
+    Profiles are relative to a caller-declared tonic, or absolute when
+    ``transpose_mode='absolute'``.  Relative spans are normalized by the
+    total span ticks, never by a printed measure.
+    """
+    start, end = span
+    total = end - start
+    profile = []
+    for row in rows[start:end]:
+        rel_pc = ((row['root_pc'] - tonic_pc) % 12
+                  if transpose_mode != 'absolute' else row['root_pc'])
+        degrees = [list(d) for d in row.get('degree_coordinates') or []]
+        profile.append({
+            'relative_pc': rel_pc,
+            'root_pc': row['root_pc'],
+            'quality': row.get('quality'),
+            'kind': row.get('kind'),
+            'degrees': degrees,
+            'relative_span': [(row['span_ticks'][0] - start) / total,
+                              (row['span_ticks'][1] - start) / total],
+            'direction_indices': list(row.get('direction_indices') or [])})
+    return profile
+
+
+def _span_signature(profile):
+    return [(r['relative_pc'], r['quality'], r['degrees'], r['relative_span'])
+            for r in profile]
+
+
+def _classify_span_pair(left_profile, right_profile):
+    """Classify one homologous extent pair; shared with the bar contract."""
+    same_rhythm = _span_signature(left_profile) == _span_signature(right_profile)
+    anchor = [(r['relative_pc'], r['quality'], r['degrees']) for r in left_profile]
+    anchor_r = [(r['relative_pc'], r['quality'], r['degrees']) for r in right_profile]
+    if same_rhythm and anchor == anchor_r:
+        return ('unchanged', 'identical_relative_pc_quality_degrees_and_relative_spans')
+    if anchor == anchor_r:
+        return ('transformed_harmonic_rhythm_only',
+                'same_relative_pc_quality_degrees_different_relative_spans')
+    if len(left_profile) == len(right_profile) and all(
+            a['relative_span'] == b['relative_span']
+            for a, b in zip(left_profile, right_profile)) \
+            and any(a['relative_pc'] != b['relative_pc'] or a['quality'] != b['quality']
+                    for a, b in zip(left_profile, right_profile)):
+        return ('transformed_root_or_quality',
+                'same_relative_spans_different_relative_pc_or_quality')
+    return ('transformed_root_or_quality',
+            'different_relative_pc_quality_or_degree_structure')
+
+
+def _tree_extents(tree):
+    """Predicted constituent extents of a hierarchy tree, root included."""
+    if not tree or not tree.get('children'):
+        return {}
+    extents = {}
+    for child in tree['children']:
+        extents.update(_tree_extents(child))
+    span = tuple(tree['span_indices'])
+    extents[span] = {'head_index': tree['head_index'],
+                     'head_direction_indices': tree.get('head_direction_indices'),
+                     'relation': tree.get('relation'),
+                     'head_root_pc': tree.get('head_root_pc'),
+                     'head_quality': tree.get('head_quality'),
+                     'score': tree.get('score')}
+    return extents
+
+
+def compare_paired_hierarchies(rows_a, rows_b, pairing=None, *,
+                               transpose_mode=None, declared_pairing=None,
+                               tree_a=None, tree_b=None,
+                               reference_spans_a=None, reference_spans_b=None,
+                               family_a='predicted_tree', family_b='predicted_tree'):
+    """Compare two explicitly paired versions' predicted hierarchies.
+
+    Declared pairing only: without one the status stays ``not_declared``
+    with ``identity_basis='not_established'`` and common intent is never
+    established, in every case.  Each homologous extent (span indices,
+    compared in the union of internal extents of both trees and, in the
+    JHT comparator, of the reference constituents) receives exactly one
+    of the shared classifications ``unchanged``,
+    ``transformed_root_or_quality``, ``transformed_harmonic_rhythm_only``
+    or ``partial_missing_bar`` (an extent whose symbols are absent on one
+    side).  ``transpose_mode='relative_to_first'`` (default) compares
+    profiles relative to each version's first root; ``'absolute'``
+    compares pitch classes as written.  Predicted extents stay in
+    ``predicted_tree`` and reference constituents in ``reference``;
+    family counters are never merged across the complete/open/projected
+    families by the caller.
+    """
+    a_rows = list(rows_a or [])
+    b_rows = list(rows_b or [])
+    if transpose_mode is None:
+        transpose_mode = 'relative_to_first'
+    pairing_state = _pairing_declaration(pairing, declared_pairing is not None)
+    tonic_a = a_rows[0]['root_pc'] if a_rows else 0
+    tonic_b = b_rows[0]['root_pc'] if b_rows else 0
+    exp_a = _tree_extents(tree_a) if tree_a else {}
+    exp_b = _tree_extents(tree_b) if tree_b else {}
+    # Span union keeps the two classification sources separate: predicted
+    # extents are classified by their own subtree presence; reference
+    # constituents are only ever recorded as spans elsewhere.
+    all_spans = sorted(set(exp_a) | set(exp_b))
+    classifications = []
+    missing = []
+    for span in all_spans:
+        left = _span_profile(a_rows, span, tonic_a, transpose_mode)
+        right = _span_profile(b_rows, span, tonic_b, transpose_mode)
+        row = {'span_indices': list(span),
+               'first_head_index': (exp_a.get(span) or {}).get('head_index'),
+               'second_head_index': (exp_b.get(span) or {}).get('head_index'),
+               'first_present': span in exp_a,
+               'second_present': span in exp_b,
+               'first': left, 'second': right}
+        if not left or not right:
+            if not left:
+                missing.append({'span_indices': list(span), 'missing_side': 'first'})
+            if not right:
+                missing.append({'span_indices': list(span), 'missing_side': 'second'})
+            row['classification'] = 'partial_missing_bar'
+            row['classification_basis'] = 'missing_symbols_on_one_side'
+            classifications.append(row)
+            continue
+        cls, basis = _classify_span_pair(left, right)
+        row['classification'] = cls
+        row['classification_basis'] = basis
+        classifications.append(row)
+    changed = [c for c in classifications
+               if c['classification'] != 'unchanged']
+    unchanged = sum(1 for c in classifications if c['classification'] == 'unchanged')
+    return {'kind': 'paired_hierarchy_comparison',
+            'pairing': pairing_state,
+            'same_compositional_intent': 'not_established',
+            'transpose_mode': transpose_mode,
+            'first_family': family_a, 'second_family': family_b,
+            'first_symbol_count': len(a_rows), 'second_symbol_count': len(b_rows),
+            'tonic_displacement_pc': (tonic_b - tonic_a) % 12,
+            'extent_classifications': classifications,
+            'changed_extents': changed,
+            'unchanged_extent_count': unchanged,
+            'counts': dict(Counter(c['classification'] for c in classifications)),
+            'missing_extents': missing,
+            'comparison_scope': ('partial_missing_bar' if missing else 'complete'),
+            'comparison_complete': not missing,
+            'expanded_extent_count': len(all_spans)}
+
+
 def _boundary_tick(value):
     if isinstance(value, Fraction) and value.denominator == 1:
         return int(value)
@@ -775,6 +1019,71 @@ def declared_formal_boundaries(score, formal_boundaries=()):
             continue
         seen.add(key)
         unique.append(row)
+    def sort_key(row):
+        tick = row['tick']
+        numeric = tick if isinstance(tick, (int, Fraction)) else None
+        return (0, numeric, row['kind'], row['source']) if numeric is not None else (1, str(tick), row['kind'], row['source'])
+    return sorted(unique, key=sort_key)
+
+
+def declared_midi_formal_boundaries(features, formal_boundary_ticks=()):
+    """Declared formal boundaries for the MIDI route, in MIDI ticks.
+
+    Sources of a *declared* boundary on this route only:
+
+    * caller-supplied ticks (dict rows with ``tick``, or bare ticks) --
+      the same explicit declaration the written route accepts through
+      ``declared_formal_boundaries`` and ``tonal_region_paths``;
+    * explicit MIDI ``marker`` meta-events carried in
+      ``features['text_events']`` -- the SMF marker meta event is a
+      declared navigation point, unlike free ``text``/``lyrics`` events,
+      ``key_signature`` events or ``time_signature`` events (meter grid
+      anchors, not formal boundaries), so those are never promoted;
+    * explicit ``section_markers`` rows already carried by the caller in
+      ``features['section_markers']`` when present.
+
+    Container ends (``0`` / ``end_tick``), measure starts derived merely
+    from a declared signature, and any span produced by
+    ``formal_observations`` (attack-profile measures anchored at a
+    signature) are never promoted: a signature alone declares a grid,
+    not a chorus boundary, and an explicit signature anchor already
+    consumed as a grid start does not become a formal boundary either.
+    Without an explicit declared signature the route abstains and
+    returns no rows, so windows stay limited rather than matched
+    against a fabricated boundary.
+    """
+    rows = []
+
+    def add(tick, kind, source, label=None):
+        if tick is None:
+            return
+        rows.append({'tick': _boundary_tick(tick), 'kind': kind,
+                     'source': source, 'label': label})
+
+    for item in formal_boundary_ticks or ():
+        if isinstance(item, dict):
+            add(item.get('tick'), item.get('kind') or 'caller_declared',
+                item.get('source') or 'formal_boundary_ticks_argument',
+                item.get('label'))
+        else:
+            add(item, 'caller_declared', 'formal_boundary_ticks_argument')
+    for event in (features or {}).get('text_events') or []:
+        if isinstance(event, dict) and event.get('type') == 'marker':
+            add(event.get('tick'), 'midi_marker', 'features.text_events.marker',
+                event.get('event_id'))
+    for row in (features or {}).get('section_markers') or []:
+        if isinstance(row, dict):
+            add(row.get('tick'), 'section_marker', 'features.section_markers',
+                row.get('label'))
+    seen = set()
+    unique = []
+    for row in rows:
+        key = (row['tick'], row['kind'], row['source'], row['label'])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(row)
+
     def sort_key(row):
         tick = row['tick']
         numeric = tick if isinstance(tick, (int, Fraction)) else None
@@ -1413,7 +1722,8 @@ def _midi_measures(features):
     return bars
 
 
-def midi_idiom_context(features, anchors=None):
+def midi_idiom_context(features, anchors=None, formal_boundary_ticks=(),
+                       formal_observations_rows=None):
     """Evaluate blues windows and return formulas on observed MIDI chords.
 
     ``anchors`` are ``harmonic_paths.harmonic_anchors`` output (bass-root
@@ -1423,11 +1733,25 @@ def midi_idiom_context(features, anchors=None):
     to an observed conditional candidate: no declared symbol, no
     attested route, no elected root.  Returns a scope dict with
     ``results``, ``rootless_alternatives`` and abstention counts.
+
+    Formal boundaries: declared MIDI boundaries (caller ticks, explicit
+    ``marker`` meta-events, caller ``section_markers``) are converted by
+    ``declared_midi_formal_boundaries`` and matched exactly to the
+    observed twelve- and eight-bar window endpoints through the
+    unchanged ``formal_boundary_alignment``.  ``formal_observations_rows``
+    (the existing ``formal_observations`` output for this file) is
+    consumed as the explicit-signature measure context that bounds the
+    search; its spans never become boundaries themselves.  Without a
+    declared boundary a window keeps ``limited_*`` evidence and no
+    chorus is certified.  Attestations stay
+    ``conditional_observed_candidate``, never ``attested_declared``.
     """
     from .harmonic_paths import harmonic_anchors as _anchors
     if anchors is None:
         anchors = _anchors(features)
     bars = _midi_measures(features)
+    boundaries = declared_midi_formal_boundaries(
+        features, formal_boundary_ticks) if bars is not None else []
     rootless = _rootless_alternatives(anchors)
     # One sequence covering every anchor that has at least one eligible
     # reading.  When an anchor carries several concurrent bass-root
@@ -1481,7 +1805,11 @@ def midi_idiom_context(features, anchors=None):
                 'source': MIDI_SOURCE,
                 'results': [], 'rootless_alternatives': rootless,
                 'abstentions': abstentions,
-                'anchor_count': len(anchors)}
+                'anchor_count': len(anchors),
+                'declared_formal_boundaries_considered': 0,
+                'formal_observations_considered': (
+                    len(formal_observations_rows)
+                    if formal_observations_rows is not None else None)}
     for rows in sequences:
         if len(rows) < 3:
             continue
@@ -1505,6 +1833,24 @@ def midi_idiom_context(features, anchors=None):
             found = eight_bar_blues_window(relevant[i:i + 8], rows)
             if found:
                 windows.append(found)
+        # Same formal-boundary semantics as the written route: exact
+        # endpoint coincidence with a declared MIDI boundary, interior
+        # ticks listed, and no boundary fabricated from the grid or from
+        # formal_observations spans.  The observed windows keep their
+        # conditional attestations; alignment never promotes them.
+        for window in windows:
+            alignment = formal_boundary_alignment(
+                window['span_ticks'], boundaries)
+            window['formal_boundary_alignment'] = alignment
+            window['declared_boundary_at_start'] = bool(alignment['at_start'])
+            window['declared_boundary_at_end'] = bool(alignment['at_end'])
+            window['declared_boundary_ticks_inside'] = alignment['inside_ticks']
+            window['declared_formal_boundaries_considered'] = len(boundaries)
+            # Formal-observation context only bounds the grid that was
+            # searched; it declares no boundary by itself.
+            window['formal_observations_considered'] = (
+                len(formal_observations_rows)
+                if formal_observations_rows is not None else None)
         local.extend(windows)
         for result in local:
             retargeted = _retarget_witnesses(result, by_tick)
@@ -1522,6 +1868,89 @@ def midi_idiom_context(features, anchors=None):
                     _midi_witness_position(p, retargeted.get(
                         'target_pc', p['root_pc'])) for p in result['positions']]
             results.append(retargeted)
+    # Phase discipline mirrors the written route exactly: adjacency at
+    # exactly twelve/eight measures and overlaps stay phase alternatives,
+    # never an elected chorus.  Middles of competing sequences share the
+    # same spans; peers are the distinct window spans in the results.
+    def _window_peers(kind, step):
+        peers = [r for r in results if r['kind'] == kind]
+        starts = {}
+        for peer in peers:
+            starts.setdefault(peer['measure_indices'][0], []).append(peer)
+        for row in peers:
+            start = row['measure_indices'][0]
+            row['adjacent_twelve_measure_candidates' if step == 12
+                else 'adjacent_eight_measure_candidates'] = (
+                sorted(starts.get(start - step, []) and
+                       [start - step] if start - step in starts else [])
+                + ([start + step] if start + step in starts else []))
+            row['overlapping_candidate_starts'] = sorted({
+                q['measure_indices'][0] for q in peers
+                if q is not row
+                and q['measure_indices'][0] != start
+                and max(q['span_ticks'][0], row['span_ticks'][0])
+                < min(q['span_ticks'][1], row['span_ticks'][1])})
+        return peers
+    blues_midi = _window_peers('twelve_bar_blues_backbone_candidate', 12)
+    for row in blues_midi:
+        has_adjacent = bool(row['adjacent_twelve_measure_candidates'])
+        has_overlap = bool(row['overlapping_candidate_starts'])
+        at_start = row.get('declared_boundary_at_start', False)
+        at_end = row.get('declared_boundary_at_end', False)
+        if at_start and has_adjacent:
+            support = 'declared_boundary_and_adjacent_recurrence'
+        elif at_start:
+            support = 'declared_boundary_aligned'
+        elif at_end and has_adjacent:
+            support = 'adjacent_recurrence_with_declared_end'
+        elif has_adjacent:
+            support = 'adjacent_recurrence_only'
+        elif has_overlap:
+            support = 'overlapping_sliding_only'
+        else:
+            support = 'isolated_sliding_window'
+        if not boundaries:
+            evidence_status = 'limited_no_declared_formal_boundary_in_input'
+        elif at_start:
+            evidence_status = 'declared_boundary_support'
+        elif at_end:
+            evidence_status = 'limited_declared_end_only'
+        else:
+            evidence_status = 'limited_window_not_on_declared_boundary'
+        row['formal_boundary_support'] = support
+        row['formal_evidence_status'] = evidence_status
+        # Alignment and recurrence describe phase evidence; neither elects
+        # a chorus on the observed route either.
+        row['chorus_boundary_certified'] = False
+    eight_midi = _window_peers('eight_bar_blues_backbone_candidate', 8)
+    for row in eight_midi:
+        has_adjacent = bool(row['adjacent_eight_measure_candidates'])
+        has_overlap = bool(row['overlapping_candidate_starts'])
+        at_start = row.get('declared_boundary_at_start', False)
+        at_end = row.get('declared_boundary_at_end', False)
+        if at_start and has_adjacent:
+            support = 'declared_boundary_and_adjacent_recurrence'
+        elif at_start:
+            support = 'declared_boundary_aligned'
+        elif at_end and has_adjacent:
+            support = 'adjacent_recurrence_with_declared_end'
+        elif has_adjacent:
+            support = 'adjacent_recurrence_only'
+        elif has_overlap:
+            support = 'overlapping_sliding_only'
+        else:
+            support = 'isolated_sliding_window'
+        if not boundaries:
+            evidence_status = 'limited_no_declared_formal_boundary_in_input'
+        elif at_start:
+            evidence_status = 'declared_boundary_support'
+        elif at_end:
+            evidence_status = 'limited_declared_end_only'
+        else:
+            evidence_status = 'limited_window_not_on_declared_boundary'
+        row['formal_boundary_support'] = support
+        row['formal_evidence_status'] = evidence_status
+        row['chorus_boundary_certified'] = False
     results.sort(key=lambda r: (r['span_ticks'][0], r['span_ticks'][1], r['kind']))
     return {'status': 'observed' if results else 'no_candidate',
             'source': MIDI_SOURCE,
@@ -1529,7 +1958,11 @@ def midi_idiom_context(features, anchors=None):
             'rootless_alternatives': rootless,
             'abstentions': abstentions,
             'anchor_count': len(anchors),
-            'measure_count': len(bars)}
+            'measure_count': len(bars),
+            'declared_formal_boundaries_considered': len(boundaries),
+            'formal_observations_considered': (
+                len(formal_observations_rows)
+                if formal_observations_rows is not None else None)}
 
 
 def summarize_midi_idioms(context):
@@ -1554,6 +1987,15 @@ def summarize_midi_idioms(context):
                 ex['ninth_bar_route_status'] = result.get('ninth_bar_route_status')
             if 'dominant_bar_routes' in result:
                 ex['dominant_bar_routes'] = result['dominant_bar_routes']
+            ex['formal_boundary_support'] = result.get(
+                'formal_boundary_support', 'not_reported_in_source_candidate')
+            ex['formal_evidence_status'] = result.get(
+                'formal_evidence_status', 'not_reported_in_source_candidate')
+            ex['formal_boundary_classification'] = (
+                (result.get('formal_boundary_alignment') or {})
+                .get('classification', 'not_reported_in_source_candidate'))
+            ex['chorus_boundary_certified'] = result.get(
+                'chorus_boundary_certified', False)
             ex['route_attestation_status'] = result.get(
                 'route_attestation_status', 'not_attested')
             ex['route_witnesses'] = result.get('route_witnesses', [])
@@ -1567,6 +2009,22 @@ def summarize_midi_idioms(context):
             'abstentions': context.get('abstentions', {}),
             'status': context.get('status'),
             'source': context.get('source', MIDI_SOURCE),
+            'declared_formal_boundaries_considered': context.get(
+                'declared_formal_boundaries_considered'),
+            'formal_observations_considered': context.get(
+                'formal_observations_considered'),
+            'blues_formal_support_counts': dict(Counter(
+                r.get('formal_boundary_support',
+                      'not_reported_in_source_candidate')
+                for r in rows if r['kind'] in (
+                    'twelve_bar_blues_backbone_candidate',
+                    'eight_bar_blues_backbone_candidate'))),
+            'blues_formal_evidence_counts': dict(Counter(
+                r.get('formal_evidence_status',
+                      'not_reported_in_source_candidate')
+                for r in rows if r['kind'] in (
+                    'twelve_bar_blues_backbone_candidate',
+                    'eight_bar_blues_backbone_candidate'))),
             'route_witness_inventory_status':
                 'observed_midi_candidates_never_attested_declared'}
 
@@ -1577,6 +2035,10 @@ def midi_idiom_limits():
             'bass is the lowest newly attacked key, not an inferred bass voice',
             'measure grid requires an explicit declared signature; '
             'absent grid abstains instead of inventing barlines',
+            'formal boundary alignment requires an explicitly declared '
+            'MIDI boundary (caller tick, marker meta-event or caller '
+            'section marker); signatures and formal_observations spans '
+            'are never promoted to boundaries, and no chorus is certified',
             'blues windows, turnarounds and dominant chains remain '
             'conditional candidates; no genre, chorus or function verdict',
             'several readings of one anchor stay concurrent; none is elected']

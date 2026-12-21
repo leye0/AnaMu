@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
-from .modal_bass_context import modal_bass_context, confront_bass_cadence
+from .modal_bass_context import modal_bass_context, confront_bass_cadence, bass_free_modal_windows, modal_borrowing_candidates
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -617,25 +617,63 @@ def tonal_context(features):
                     "at least four quarter notes of observed support and five distinct pitch classes",
                     "attack counts and clipped note ticks distinct; no acoustic sustain through gaps",
                     "compatible rotation is conditional on bass as center; same collection has other centers",
+                    "per-source-line melody confrontation on the same counted frames: attacks and clipped ticks by degree interval from the conditional bass pitch class, outside notes per candidate and line, first/last pitch per line; a line with no counted note in the span is an explicit abstention",
+                    "characteristic degrees are per-line outside-collection facts only (e.g. raised-sixth notes against the aeolian rotation on the conditional center): no melodic mode verdict and no line elects the modal center",
                     "no established modal center, function, cadence, historical mode or style"]))
     # Same recurring-bass span: keep the strict cadential shapes and the
     # adjacent dominant edges concurrent with the bass-conditioned rotations.
     # Temporal overlap (plus the single arrival frame starting at the span
     # end) and shared note identities link them; neither reading refutes
-    # the other, and interior supports are not extended to.
+    # the other, and interior supports are not extended to. Each
+    # parallel-exchange borrowing candidate in the span also carries its
+    # cadential support in the span (verified confrontation only) or
+    # stays a colour candidate without cadential support; a chord
+    # explained by a harmonic/melodic variant of the centre is never a
+    # borrowing candidate, and no centre, function or modulation is
+    # established.
     for row in confront_bass_cadence(segments, notes, features["ticks_per_quarter"]):
         result.append(finding("tonal_context", "modal_bass_cadential_confrontation",
             ["harmony.modal_bass_center", "harmony.cadential_arrival_shape"],
-            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates")},
+            {k:v for k,v in row.items() if k not in ("modal_candidates", "cadential_candidates", "dominant_edge_candidates", "borrowing_candidates")},
             row["span_ticks"],
             candidates=[{"modal_candidates": row["modal_candidates"],
                          "cadential_candidates": row["cadential_candidates"],
-                         "dominant_edge_candidates": row["dominant_edge_candidates"]}],
+                         "dominant_edge_candidates": row["dominant_edge_candidates"],
+                         "borrowing_candidates": row["borrowing_candidates"]}],
             limits=["strict cadential shapes reuse cadential_arrivals unchanged; adjacent dominant edges reuse dominant_relation and are not cadence shapes",
+                    "per-source-line melody confrontation of the modal span is carried through in observed unchanged; it elects no center either",
                     "an arrival frame starting exactly at the span end is at_span_end, not closure of the span; interior arrivals are not promoted",
                     "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
                     "absence of a cadential candidate does not refute modal compatibility, and vice versa",
-                    "no established modal center, tonal center, function or phrase closure; cadential candidates remain conditional shapes"]))
+                    "parallel-exchange borrowing candidates are exact chords foreign to the bass-conditioned collection; a chord also exact under a harmonic/melodic variant of the same centre is excluded, never a borrowing",
+                    "borrowings without cadential support in the span stay colour candidates; no function, installed centre or modulation is established from them"]))
+    # Same span without the cadential join: the borrowing candidates alone,
+    # so the colour reading stays available where no cadential candidate
+    # is published. Candidate status only, as above.
+    for row in modal_borrowing_candidates(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "modal_bass_borrowing_candidates",
+            ["harmony.modal_bass_center", "harmony.modal_mixture"],
+            {k:v for k,v in row.items() if k!="borrowing_candidates"}, row["span_ticks"],
+            candidates=row["borrowing_candidates"],
+            limits=["exact parallel-exchange chords at the bass centre, foreign to the bass-conditioned collection; harmonic/melodic variants of the same centre excluded",
+                    "candidate colour only: no established modal centre, function or modulation; cadential support is read on the confrontation finding, not here",
+                    "bass-conditioned rotations only; same collection has other centres"]))
+    # Bass-free companion: the same collections on declared active-frame
+    # windows with no recurring-bass condition at all. It runs concurrently
+    # with the bass-conditioned readings above (same or overlapping spans
+    # do not refute each other); equivalent centres are listed and none is
+    # elected, and a window under five distinct pitch classes abstains.
+    for row in bass_free_modal_windows(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "bass_free_modal_compatibility",
+            ["harmony.modal_bass_center"],
+            {k:v for k,v in row.items() if k not in ("candidates", "collection_evaluations")},
+            row["span_ticks"], candidates=row["candidates"],
+            limits=["no recurring-bass condition: window declared only by active/stable frames; no persistent bass, lowest pitch or pedal is required, assumed or reconstructed",
+                    "center_and_modal_function=not_established",
+                    "retained collections and their seven equivalent rotations are compatibility candidates only; no center or mode is elected",
+                    "at least five distinct pitch classes required; fewer yields explicit abstention, never an elected center",
+                    "unique attacks and clipped active-note ticks; short segment gaps are explicit ticks, with no acoustic sustain through them",
+                    "seven modern diatonic rotations of one collection per retained collection, not historical modes, cadence, style or function"]))
     return result
 
 
@@ -1775,13 +1813,19 @@ def jazz_voicing_context(features, ornament_episodes=()):
             observation,observation['span_ticks'],limits=['audible balance','real instrumentation','musical role','inferred form']))
     idiom_limits = midi_idiom_limits() + [
         'same kernel as the written route; MIDI rows are observed candidates, never declared symbols',
-        'written route (score_notation_context/declared_jazz_idioms) is unchanged']
+        'written route (score_notation_context/declared_jazz_idioms) is unchanged',
+        'formal_observations spans bound the searched explicit-signature grid only; '
+        'they are never promoted to declared formal boundaries, and no chorus is elected']
     if paths['status'] == 'observed':
-        idiom_context = midi_idiom_context(features, paths['anchors'])
+        idiom_context = midi_idiom_context(
+            features, paths['anchors'],
+            formal_observations_rows=list(formal_observations(features)))
     else:
         idiom_context = {'status': paths['status'], 'source': 'observed_midi_coattack',
                          'results': [], 'rootless_alternatives': [],
-                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0)}
+                         'abstentions': {}, 'anchor_count': paths.get('anchor_count', 0),
+                         'declared_formal_boundaries_considered': 0,
+                         'formal_observations_considered': None}
     result.append(finding('jazz_voicing_context','observed_midi_idiom_scope',[],
         {k:v for k,v in idiom_context.items() if k not in ('results','rootless_alternatives')},
         [0,features['end_tick']],limits=idiom_limits))

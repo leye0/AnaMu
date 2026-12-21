@@ -574,6 +574,7 @@ def source_sonorities(imported: ImportedAnalysis, *, alternatives: int = 6) -> l
 #: that the C08 JSON codec refuses, and the evaluator ignores them anyway.
 _HARMONIC_EVIDENCE_KINDS = frozenset({
     'harmonic_formula_candidate',
+    'observed_midi_idiom_candidate',
     'associated_ii_path',
     'extended_dominant_chain',
     'cadential_shape',
