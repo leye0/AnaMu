@@ -322,6 +322,12 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
     la métrique de leur section, et les changements de métrique aux frontières
     de section sont publiés (``meter_changes``, quarts exacts) pour l'export
     MIDI. Sans override, comportement historique inchangé (métrique globale).
+
+    r50 (chantier 50) : calendrier intra-section ``meter_at_slot`` du plan —
+    chaque créneau daté porte sa métrique effective par position et tout
+    changement intra-section est publié dans ``meter_changes`` avec la
+    position et le début exacts (fractions), jamais seulement à une frontière
+    de section. Sans calendrier intra-section, datation historique inchangée.
     """
     params = plan.parameters.get("effective") or {}
     bars_per_chord = int(params.get("bars_per_chord") or 1)
@@ -348,10 +354,28 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
         meters_by_section[str(section.get("section_id"))] = {
             "numerator": num, "denominator": den}
         prev_meter = (num, den)
-        quarters_per_bar = Fraction(num * 4, den)
-        slot_quarters = quarters_per_bar * bars_per_chord
+        slot_meter_at = section.get("meter_at_slot") if isinstance(section.get("meter_at_slot"), Mapping) else {}
         labels = list(section.get("chord_labels") or [])
         for index, label in enumerate(labels):
+            _slot_meter = slot_meter_at.get(str(index)) or slot_meter_at.get(index)
+            if isinstance(_slot_meter, Mapping):
+                _snum = int(_slot_meter.get("numerator") or num)
+                _sden = int(_slot_meter.get("denominator") or den)
+                if index > 0 or (num, den) != (_snum, _sden):
+                    if (_snum, _sden) != prev_meter:
+                        meter_changes.append({
+                            "section_id": str(section.get("section_id")),
+                            "scope": "intra_section", "position": index,
+                            "start_quarters": [cursor.numerator, cursor.denominator],
+                            "numerator": _snum, "denominator": _sden})
+                _eff_num, _eff_den = _snum, _sden
+                prev_meter = (_snum, _sden)
+            else:
+                _eff_num, _eff_den = num, den
+                if index == 0 and prev_meter is not None and False:
+                    pass
+            quarters_per_bar = Fraction(_eff_num * 4, _eff_den)
+            slot_quarters = quarters_per_bar * bars_per_chord
             pcs, root_pc, quality, evaluator = chord_pcs(plan, str(label))
             slots.append({
                 "slot_id": f"{section.get('section_id')}-{index + 1}",
@@ -363,7 +387,7 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
                 "root_pc": root_pc,
                 "quality": quality,
                 "evaluator": evaluator,
-                "meter": {"numerator": num, "denominator": den},
+                "meter": {"numerator": _eff_num, "denominator": _eff_den},
                 "start": [cursor.numerator, cursor.denominator],
                 "duration": [slot_quarters.numerator, slot_quarters.denominator],
             })
@@ -1009,6 +1033,15 @@ def generate_realisation(
         _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
         _line_sequences: dict[tuple[str, str], dict[str, list[Any]]] = {}
         _rests: list[dict[str, Any]] = []
+        _silences_dates_by_section = {
+            str(_sec.get("section_id")): list(_sec.get("silences_dates") or [])
+            for _sec in plan.sections if isinstance(_sec, Mapping)}
+        _silence_slot_keys: set[tuple[str, str]] = set()
+        for _sid, _dates in _silences_dates_by_section.items():
+            for _d in _dates:
+                if isinstance(_d, Mapping):
+                    _silence_slot_keys.add((str(_sid), str(_d.get("part") or ""),
+                                            int(_d.get("position") or 0)))
 
         for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
             label = str(slot["chord_label"])
@@ -1039,7 +1072,13 @@ def generate_realisation(
                     if isinstance(_patterns, Mapping) else None
                 _pattern = str((_resolved or {}).get("pattern") or "none") \
                     if isinstance(_resolved, Mapping) else "none"
-                if _pattern == "silence":
+                _slot_pos = index - sum(len(list(_s.get("chord_labels") or []))
+                                        for _s in plan.sections[:0])
+                _pos_in_section = int(str(slot["slot_id"]).rsplit("-", 1)[-1]) - 1 \
+                    if "-" in str(slot["slot_id"]) else index
+                _fine_silence = (str(slot.get("section_id")),
+                                 str(_part["instrument_key"]), _pos_in_section) in _silence_slot_keys
+                if _pattern == "silence" or _fine_silence:
                     _rests.append({
                         "section_id": str(slot.get("section_id")),
                         "slot_id": str(slot["slot_id"]),
@@ -1050,6 +1089,8 @@ def generate_realisation(
                         "duration": ([_slot_duration.numerator, _slot_duration.denominator]
                                      if _slot_duration is not None else slot.get("duration")),
                         "pattern": "silence",
+                        "fine": bool(_fine_silence) and _pattern != "silence",
+                        "position": _pos_in_section,
                     })
                     _partition_expected.pop(
                         (str(slot["slot_id"]), _part["part_id"], voice_name), None)
