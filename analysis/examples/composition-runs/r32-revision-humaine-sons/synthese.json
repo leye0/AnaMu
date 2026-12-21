@@ -109,7 +109,7 @@
     "page_ecoute_autonome_livree": true,
     "extrait_borne_huit_secondes": true
   },
-  "wall_seconds": 33.94,
+  "wall_seconds": 33.75,
   "limites": [
     "Aucune écoute humaine réelle : l'agent prépare (stems+mix mesurés, plan, écarts) et la fiche livrée reste en_attente — le chantier n'est clos qu'après écoute + signature d'un humain distinct du préparateur.",
     "Le relecteur de validation est simulé pour exercer les blocages ; ce n'est pas une écoute et ne vaut pas acceptation.",
