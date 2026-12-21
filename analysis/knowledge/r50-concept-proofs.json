@@ -1,0 +1,1609 @@
+{
+ "schema_version": "anamu.r50-concept-proofs/1",
+ "task_id": "r50-preuves-modernes-rythme-percussion",
+ "prolonge": "analysis/knowledge/r49-concept-proofs.json (lu seul, jamais réécrit) ; gel r43 tenu : DETECTORS toujours 41 entrées v1, aucun détecteur modifié ni ajouté",
+ "sources": {
+  "concepts_json": "analysis/knowledge/concepts.json (rhythm.*=21, percussion.*=4, notation.*=5, total 30) + 5 nouveaux rythmiques ci-dessous = périmètre 35",
+  "nouveaux_r50": "analysis/knowledge/course-concepts-coverage.json new_concepts_r49 repris en périmètre rythmique : journal + piano latin (5 concepts, aucun nouveau concept créé par r50)",
+  "r49": "analysis/knowledge/r49-concept-proofs.json (classes, fragments, décisions r48 conservés ; promotions nommées par entrée)",
+  "detecteurs": "analysis/anamu_analysis/detectors.py DETECTORS (41 entrées vérifiées) ; detector_version=1",
+  "temoins": "docs/courses/berklee-online/OPERC-160/*.mid, OMPRD-386/*.mid, OCMUS-105/*.mid, berklee/CM-343/partition-peaux-trois-interpretes.musicxml + peaux-en-relais.mid (profil gm1, exécution moteur r50)"
+ },
+ "regle_prouve": "Héritée de r49 : prouve seulement si détecteur déclaré présent dans DETECTORS (41) v1 ET émission réelle vérifiée sur le témoin cité ET témoin .mid/.musicxml existant dans le dépôt ET span numérique localisé (ligne citée) dans la même analyse. Sinon declare_seul/sans_preuve. Jamais de promotion par analogie. Swing/groove perçus jamais inférés du MIDI quantifié (limites CM-320/AR-340/PW-111).",
+ "definition_moderne": "moderne=true repris de r49 par entrée (rhythm.microtiming, rhythm.notated_grid, notation.* selon r49, 5 nouveaux rythmiques) ; rhythm.accent_grouping moderne=false en r49 avec décision c_ conservée.",
+ "swing_operc160": {
+  "temoin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+  "total_notes": 144,
+  "canal": 9,
+  "ppq": 480,
+  "bpm": 120,
+  "couples_ticks": {
+   "section1": [
+    240,
+    240
+   ],
+   "section2": [
+    320,
+    160
+   ],
+   "section3": [
+    288,
+    192
+   ]
+  },
+  "ratios": {
+   "section1": "1:1",
+   "section2": "2:1",
+   "section3": "3:2"
+  },
+  "swing_percu_promu": false,
+  "limite": "Rapports de dates MIDI quantifiées seulement : le swing perçu, le groove entendu et le laid-back ne sont jamais inférés du seul patron quantifié (CM-320, AR-340, PW-111 ; Friberg & Sundström 2002)."
+ },
+ "temps_etapes_secondes": [
+  {
+   "etape": "classification_perimetre_35_sur_r49_et_couverture",
+   "secondes": 0.5
+  },
+  {
+   "etape": "verification_emissions_moteur_temoins_operc_omprd_ocmus_cm343",
+   "secondes": 38.0
+  }
+ ],
+ "budgets": {
+  "note": "Aucun budget de génération r43/r44 ne s'applique (classification documentaire, aucun run de génération). Enveloppes tâche : garde r50 timeout 300 s, garde r49 timeout 120 s."
+ },
+ "counts": {
+  "total": 35,
+  "par_classe": {
+   "sans_preuve": 7,
+   "prouve": 28
+  },
+  "par_decision": {
+   "d_audio_requis": 2,
+   "d_detecteur_nouveau_requis_gel_r43": 2,
+   "a_prouve_localise": 28,
+   "d_main_non_encodee_midi": 1,
+   "c_sans_preuve_aucun_detecteur": 1,
+   "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43": 1
+  },
+  "par_source": {
+   "nouveau_rhythmique_couverture": 5,
+   "concepts_json": 30
+  },
+  "modernes": 8,
+  "modernes_sans_preuve_decision_d": 6,
+  "concepts_sans_classe": 0
+ },
+ "promotions_r50": [
+  "rhythm.notated_grid: declare_seul -> prouve (notated_timing v1, OPERC-160 swing, span 0-23040 ticks)",
+  "notation.key_events: declare_seul -> prouve (event_inventory v1, OPERC-160 swing, span 0-23040)",
+  "rhythm.metric_clock_relation: declare_seul -> prouve (clock_context v1, OCMUS-105 six-croches, tick 5760)",
+  "notation.unpitched_part_layout / written_concert_pitch / exact_score_midi_alignment : prouve r49 renforce sur partition CM-343 (18 attaques/mesure ; 288/288 concordantes)",
+  "percussion.attack_layout/source_reallocation/nominal_key_contrast/gate_contrast : prouve r49 re-ancre sur OPERC/OMPRD/OCMUS (concepts prouves des cours, jamais ecrits par le generateur r49)"
+ ],
+ "concepts": [
+  {
+   "concept_id": "arranging.vocal_groove_relay_across_voices",
+   "nom": "Arrangement vocal contemporain : relais du groove entre voix",
+   "source": "nouveau_rhythmique_couverture",
+   "classe": "sans_preuve",
+   "decision_code": "d_audio_requis",
+   "moderne": true,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCWPR-334.md",
+     "heading": "Q2 — Le groove peut se poursuivre quand la voix qui le porte change"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCWPR-334.md",
+     "heading": "Q1 — Distinguer une réponse à un appel d'une ponctuation entre deux lignes de texte"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "d_detecteur_nouveau_requis_gel_r43",
+   "rationale": "Relais du groove perçu entre voix : fait audio/perceptif (AUDIO_REQUIRED) ; aucun détecteur émetteur. Décision (d) motivée."
+  },
+  {
+   "concept_id": "jazz.blues_comping_coordination",
+   "nom": "Coordination harmonique blues et comping (petit ensemble jazz)",
+   "source": "nouveau_rhythmique_couverture",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mcgill/MUEN-592.md",
+     "heading": "Apprentissage 1 — Coordination harmonique d'un blues et comping"
+    },
+    {
+     "path": "docs/courses/mcgill/MUEN-592.md",
+     "heading": "Apprentissage 2 — Pulsation subdivisée et phrase improvisée"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "d_detecteur_nouveau_requis_gel_r43",
+   "rationale": "Coordination harmonique blues/comping improvisée en petit ensemble : non émissible par les 41 détecteurs ; promotion par analogie refusée. Décision (d) motivée."
+  },
+  {
+   "concept_id": "jazz.rhythm_section_entry_alignment",
+   "nom": "Section rythmique : alignement des entrées (arranging jazz)",
+   "source": "nouveau_rhythmique_couverture",
+   "classe": "sans_preuve",
+   "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/AR-340.md",
+     "heading": "Apprentissage 2 — Section rythmique et alignement des entrées"
+    },
+    {
+     "path": "docs/courses/berklee/AR-340.md",
+     "heading": "Q3 — Interaction du groove de section rythmique avec les ponctuations des vents"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "d_detecteur_nouveau_requis_gel_r43",
+   "rationale": "Alignement de section rythmique et groove entendu (AR-340) : aucun détecteur émetteur ; un patron quantifié ne prouve ni swing exécuté ni style. Décision (d) motivée."
+  },
+  {
+   "concept_id": "jazz.vocal_four_part_rhythm",
+   "nom": "Rythme décalé et quatre parties vocales jazz",
+   "source": "nouveau_rhythmique_couverture",
+   "classe": "sans_preuve",
+   "decision_code": "d_audio_requis",
+   "moderne": true,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mcgill/MUEN-563.md",
+     "heading": "Apprentissage 1 — Rythme décalé et quatre parties vocales"
+    },
+    {
+     "path": "docs/courses/mcgill/MUEN-563.md",
+     "heading": "Apprentissage 2 — Intonation, diction et équilibre jazz vocal"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "d_detecteur_nouveau_requis_gel_r43",
+   "rationale": "Intonation, diction et équilibre jazz vocal à quatre parties : faits audio/perceptifs hors observable MIDI ; aucun détecteur émetteur. Décision (d) motivée."
+  },
+  {
+   "concept_id": "notation.exact_score_midi_alignment",
+   "nom": "Concordance événementielle partition–MIDI",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "score_notation_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "score_notation_context",
+    "detecteur_version": 1,
+    "kind_emis": "exact_score_midi_comparison",
+    "temoin": "docs/courses/berklee/CM-343/peaux-en-relais.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 69
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 69,
+     "excerpt": "- P-EXACTALIGN: notation.exact_score_midi_alignment — score_notation_context v1,"
+    },
+    "aiguille": "score_notation_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-342.md",
+     "heading": "Cas comparatif — aligner l’Aria des Goldberg entre partition, MIDI et enregistrement (13 novembre 2026)"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur score_notation_context v1 émet réellement notation.exact_score_midi_alignment (kind exact_score_midi_comparison) sur témoin du dépôt docs/courses/berklee/CM-343/peaux-en-relais.mid ; span ticks localisé ligne 69 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "notation.grouped_attack_positions",
+   "nom": "Positions d'attaque écrites simultanées et continuité du motif",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "score_entry_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "score_entry_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "score_entry_context",
+      "version": 1
+     }
+    ],
+    "temoin": "docs/courses/mcgill/MUCO-242/exemple.mid",
+    "analyse": {
+     "path": "analysis/examples/combined-rewrites-execution.md",
+     "line": 15
+    },
+    "span": {
+     "path": "analysis/examples/combined-rewrites-execution.md",
+     "line": 35,
+     "excerpt": "- **MUCO-242** : 12 attaques, ticks 3840–7608, comparées à 16 attaques ticks 7680–11448, échelle 1, signe direct. Quatre ajouts aux indices 1,3,5,7 de la réponse ; tous les 12 appuis conservés sous deux offsets chromatiq"
+    },
+    "aiguille": "score_entry_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mcgill/MUTH-304.md",
+     "heading": "Transfert — une réponse tonale dans BWV 847"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "notation.key_events",
+   "nom": "Événements notés et états de commande",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "event_inventory",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "event_inventory",
+    "detecteur_version": 1,
+    "kind_emis": "midi_inventory",
+    "temoin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 61
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 61,
+     "excerpt": "- P-KICKEVENTS: notation.key_events — event_inventory v1, midi_inventory, span t"
+    },
+    "aiguille": "event_inventory",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Apprentissage 2 — Distinguer l'écriture MIDI et la notation/jouabilité réelles"
+    }
+   ],
+   "statut_r49": "declare_seul",
+   "decision_r49": "b_declare_seul_detecteur_sans_span_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur event_inventory v1 émet réellement notation.key_events (kind midi_inventory) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 61 de l'analyse r50. Classe r49 : declare_seul (b_declare_seul_detecteur_sans_span_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "notation.unpitched_part_layout",
+   "nom": "Répartition écrite de percussion non pitchée",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "score_notation_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "score_notation_context",
+    "detecteur_version": 1,
+    "kind_emis": "notated_percussion_layout",
+    "temoin": "docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 68
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 68,
+     "excerpt": "- P-UNPITCHED: notation.unpitched_part_layout — score_notation_context v1, notat"
+    },
+    "aiguille": "score_notation_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Partition de travail : trois exécutants sur les peaux et accessoires"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur score_notation_context v1 émet réellement notation.unpitched_part_layout (kind notated_percussion_layout) sur témoin du dépôt docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml ; span ticks localisé ligne 68 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "notation.written_concert_pitch",
+   "nom": "Hauteur écrite, hauteur de concert et parties",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "score_notation_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "score_notation_context",
+    "detecteur_version": 1,
+    "kind_emis": "written_score_inventory",
+    "temoin": "docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 67
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 67,
+     "excerpt": "- P-SCOREINV: notation.written_concert_pitch — score_notation_context v1, writte"
+    },
+    "aiguille": "score_notation_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-342.md",
+     "heading": "Q1 — Parties extraites et transpositions de conducteur"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur score_notation_context v1 émet réellement notation.written_concert_pitch (kind written_score_inventory) sur témoin du dépôt docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml ; span ticks localisé ligne 67 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "percussion.attack_layout",
+   "nom": "Distribution temporelle des frappes de percussion",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "percussion_context",
+    "detecteur_version": 1,
+    "kind_emis": "percussion_attack_layout",
+    "temoin": "docs/courses/berklee-online/OCMUS-105/contre-rythme-3-contre-2-linearise.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 62
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 62,
+     "excerpt": "- P-ATTACKLAYOUT: percussion.attack_layout — percussion_context v1, percussion_a"
+    },
+    "aiguille": "percussion_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.attack_layout (kind percussion_attack_layout) sur témoin du dépôt docs/courses/berklee-online/OCMUS-105/contre-rythme-3-contre-2-linearise.mid ; span ticks localisé ligne 62 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "percussion.gate_contrast",
+   "nom": "Contraste des durées de commande sur frappes identiques",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "percussion_context",
+    "detecteur_version": 1,
+    "kind_emis": "percussion_block_contrast",
+    "temoin": "docs/courses/berklee-online/OMPRD-386/charleston-gate-fermeture-et-controles-isoles.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 65
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 65,
+     "excerpt": "- P-GATE: percussion.gate_contrast — percussion_context v1, percussion_block_con"
+    },
+    "aiguille": "percussion_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O6 — snare : deux durées de note MIDI n'établissent pas deux durées de son"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.gate_contrast (kind percussion_block_contrast) sur témoin du dépôt docs/courses/berklee-online/OMPRD-386/charleston-gate-fermeture-et-controles-isoles.mid ; span ticks localisé ligne 65 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "percussion.nominal_key_contrast",
+   "nom": "Substitution de touches de percussion à rythme invariant",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "percussion_context",
+    "detecteur_version": 1,
+    "kind_emis": "percussion_block_contrast",
+    "temoin": "docs/courses/berklee-online/OMPRD-386/percussion-timbres-grille-invariante.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 64
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 64,
+     "excerpt": "- P-NOMINAL: percussion.nominal_key_contrast — percussion_context v1, percussion"
+    },
+    "aiguille": "percussion_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O5 — triangle : deux labels GM, pas deux gestes automatiquement identifiés"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.nominal_key_contrast (kind percussion_block_contrast) sur témoin du dépôt docs/courses/berklee-online/OMPRD-386/percussion-timbres-grille-invariante.mid ; span ticks localisé ligne 64 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "percussion.source_reallocation",
+   "nom": "Réallocation des frappes entre partitions sources",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "percussion_context",
+    "detecteur_version": 1,
+    "kind_emis": "percussion_block_contrast",
+    "temoin": "docs/courses/berklee-online/OPERC-160/roulement-simple-et-double-doigte.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 63
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 63,
+     "excerpt": "- P-REALLOC: percussion.source_reallocation — percussion_context v1, percussion_"
+    },
+    "aiguille": "percussion_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O2 — une seule séquence sonore, deux effectifs fictifs"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O3 — trois surfaces sur un seul coup de temps : effectif ou dispositif ?"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.source_reallocation (kind percussion_block_contrast) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/roulement-simple-et-double-doigte.mid ; span ticks localisé ligne 63 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "piano.latin_cycle_hand_role_split",
+   "nom": "Piano latin : répartition des rôles entre les mains sur un cycle",
+   "source": "nouveau_rhythmique_couverture",
+   "classe": "sans_preuve",
+   "decision_code": "d_main_non_encodee_midi",
+   "moderne": true,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Q2 — Retirer la section rythmique révèle le travail d’accompagnement du piano"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "d_main_non_encodee_midi",
+   "rationale": "Répartition des rôles entre les mains : attribution de mains non encodée en MIDI ; aucun détecteur émetteur. Décision (d) motivée."
+  },
+  {
+   "concept_id": "rhythm.accent_grouping",
+   "nom": "Groupement d'accents et mètre",
+   "source": "concepts_json",
+   "classe": "sans_preuve",
+   "decision_code": "c_sans_preuve_aucun_detecteur",
+   "moderne": false,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Apprentissage 3 — 7/8 fixe, cellules variables, mètre inchangé"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q1 — Changement de groupement dans un même 5/8"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "c_sans_preuve_aucun_detecteur",
+   "rationale": "Aucun détecteur du registre n'émet ce concept : les accents perçus exigent audio/contexte (limite CM-320 conservée) ; jamais promu par analogie avec metric_grouping_change."
+  },
+  {
+   "concept_id": "rhythm.attack_rate_contrast",
+   "nom": "Débit d'attaques, subdivision et horloge physique indépendants",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/mcgill/MUSP-240.md",
+     "heading": "Accélérer quoi ? Quatre écoutes avec la même phrase"
+    },
+    {
+     "path": "docs/courses/berklee/COND-217.md",
+     "heading": "Apprentissage 1 — Rubato et carte de tempos sur une séquence"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.competing_pulse_levels",
+   "nom": "Niveaux de pulsation concurrents et subdivisions stables",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "kind_emis": "rhythmic_grid_profile",
+    "temoin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 57
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 57,
+     "excerpt": "- P-COMPETE: rhythm.competing_pulse_levels — rhythmic_context v1, rhythmic_grid_"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Apprentissage 1 — un nombre de coups n'indique pas quelle pulsation est interne"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "5/4 : cinq noires constantes, deux groupements et une version neutre (17 novembre 2026)"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.competing_pulse_levels (kind rhythmic_grid_profile) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 57 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "rhythm.contextual_pulse_evidence",
+   "nom": "Grilles de pulsation conditionnelles, preuves inter-couches et phase",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Apprentissage 1 — un nombre de coups n'indique pas quelle pulsation est interne"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Apprentissage 2 — le métronome ne doit pas être pris pour le premier temps de la musique"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-3 — trois phases du même 3:2 : coïncidence au début, au milieu, aucune"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-5 — ôter le clic sans ôter le temps"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "C-7 — un 4/4 explicitement noté avec un cycle concurrent de trois noires"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Six croches deux reliefs"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.cross_boundary_cycle",
+   "nom": "Périodes concurrentes et rencontres aux frontières",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "pulse_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "pulse_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "pulse_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 359
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "pulse_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "C-7 — un 4/4 explicitement noté avec un cycle concurrent de trois noires"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.encoded_grouping",
+   "nom": "Groupements binaires et ternaires compatibles avec le relief encodé",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "kind_emis": "rhythmic_grid_profile",
+    "temoin": "docs/courses/berklee-online/OCMUS-105/six-croches-6-8-vers-3-4.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 59
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 59,
+     "excerpt": "- P-ENCODED: rhythm.encoded_grouping — rhythmic_context v1, rhythmic_grid_profil"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q1 — Changement de groupement dans un même 5/8"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-4 — 7/8 maintenu, trois accents sans une seule note supplémentaire"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.encoded_grouping (kind rhythmic_grid_profile) sur témoin du dépôt docs/courses/berklee-online/OCMUS-105/six-croches-6-8-vers-3-4.mid ; span ticks localisé ligne 59 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "rhythm.grid_residual",
+   "nom": "Écart d'attaque et vélocité par couche relativement à une grille",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Témoin PR-1 — même nombre de notes, quatre variables différentes"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.interlayer_timing",
+   "nom": "Placement relatif, déplacements différentiels et retours temporels",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage B — le groove comme rôles complémentaires de la section rythmique"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "P-6 — retarder la caisse claire, puis revenir exactement au point de départ"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "La batterie tout entière peut être en retard sans que ses membres soient désynchronisés — 17 novembre 2026"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.layer_pulse_relation",
+   "nom": "Rapports, phases et réduction de flux rythmiques",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "pulse_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "pulse_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "pulse_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 359
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "pulse_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-2 — cinq notes, quatre instants : 3:2 simultané puis linéarisé"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-3 — trois phases du même 3:2 : coïncidence au début, au milieu, aucune"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q2 — Polyrythmie linéaire : répartir les attaques sans inventer deux percussionnistes"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Témoin PR-3 — linéarité versus superposition : même calendrier, nombre de coups différent"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.local_spacing_contrast",
+   "nom": "Espacement avant et après un appui, tenue et contraste dynamique",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/COND-217.md",
+     "heading": "Avant ou après la même attaque"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.measure_period_recurrence",
+   "nom": "Récurrences rythmiques supra-métriques concurrentes",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCOMP-485.md",
+     "heading": "Trois mesures ou quatre"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.metric_clock_relation",
+   "nom": "Horloges métriques et équivalences de durées",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "clock_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "clock_context",
+    "detecteur_version": 1,
+    "kind_emis": "metric_clock_change",
+    "temoin": "docs/courses/berklee-online/OCMUS-105/six-croches-6-8-vers-3-4.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 66
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 66,
+     "excerpt": "- P-CLOCK: rhythm.metric_clock_relation — clock_context v1, metric_clock_change,"
+    },
+    "aiguille": "clock_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Quatre temps deux horloges"
+    },
+    {
+     "path": "docs/courses/mcgill/MUSP-240.md",
+     "heading": "Accélérer quoi ? Quatre écoutes avec la même phrase"
+    }
+   ],
+   "statut_r49": "declare_seul",
+   "decision_r49": "b_declare_seul_detecteur_sans_span_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur clock_context v1 émet réellement rhythm.metric_clock_relation (kind metric_clock_change) sur témoin du dépôt docs/courses/berklee-online/OCMUS-105/six-croches-6-8-vers-3-4.mid ; span ticks localisé ligne 66 de l'analyse r50. Classe r49 : declare_seul (b_declare_seul_detecteur_sans_span_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "rhythm.metric_grouping_change",
+   "nom": "Regroupement métrique à surface invariante et relief multi-niveaux",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": true,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "kind_emis": "rhythmic_grid_profile",
+    "temoin": "docs/courses/berklee-online/OPERC-160/douze-pulsations-12-8-vers-6-4.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 58
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 58,
+     "excerpt": "- P-GROUPCHANGE: rhythm.metric_grouping_change — rhythmic_context v1, rhythmic_g"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "5/4 : cinq noires constantes, deux groupements et une version neutre (17 novembre 2026)"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Jeux composés : douze croches constantes d'une mesure à l'autre (17 novembre 2026)"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-4 — 7/8 maintenu, trois accents sans une seule note supplémentaire"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Audit du témoin 5/8 : le groupement n'est pas une polyrythmie attestée (17 novembre 2026)"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Six croches deux reliefs"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Réemploi de la carte GM : une mesure change de longueur, pas seulement d'accent (17 novembre 2026)"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.metric_grouping_change (kind rhythmic_grid_profile) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/douze-pulsations-12-8-vers-6-4.mid ; span ticks localisé ligne 58 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "rhythm.metric_hierarchy",
+   "nom": "Hiérarchies métriques concurrentes et déplacements conditionnels",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.microtiming",
+   "nom": "Placement et désynchronisation",
+   "source": "concepts_json",
+   "classe": "sans_preuve",
+   "decision_code": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+   "moderne": true,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Apprentissage B — half-time shuffle et placement du backbeat"
+    }
+   ],
+   "statut_r49": "sans_preuve",
+   "decision_r49": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+   "rationale": "Le motif quantifié OMPRD-386 (+16/+24/+14 ticks) est prouvé comme géométrie de dates, mais le microtiming perçu et le P-center sont AUDIO_REQUIRED et aucun détecteur ne les émet (gel r43) : jamais promu."
+  },
+  {
+   "concept_id": "rhythm.notated_grid",
+   "nom": "Métrique et tempo encodés",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": true,
+   "detecteurs": [
+    {
+     "name": "notated_timing",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "notated_timing",
+    "detecteur_version": 1,
+    "kind_emis": "declared_timing",
+    "temoin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 60
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 60,
+     "excerpt": "- P-NOTGRID: rhythm.notated_grid — notated_timing v1, declared_timing, span tick"
+    },
+    "aiguille": "notated_timing",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Apprentissage : Mètre impair 5/8, groupes 3+2 et polyrythmie linéaire"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Apprentissage 2 — le métronome ne doit pas être pris pour le premier temps de la musique"
+    }
+   ],
+   "statut_r49": "declare_seul",
+   "decision_r49": "d_moderne_sans_span_localise_detecteur_declare",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur notated_timing v1 émet réellement rhythm.notated_grid (kind declared_timing) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 60 de l'analyse r50. Classe r49 : declare_seul (d_moderne_sans_span_localise_detecteur_declare), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "rhythm.performance_timing_profile",
+   "nom": "Placement de performance, dispersion et correspondances métriques partielles",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Trois batteurs, le même motif à 105 BPM"
+    },
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Écoute à l’aveugle : conserver le placement ou le quantifier ?"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.preparation_contrast",
+   "nom": "Préparations contrastées d'une continuation commune",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Témoin PR-2 — une arrivée fixe, trois préparations différentes"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.reference_projection",
+   "nom": "Repère déplacé, raréfié ou absent et projection conditionnelle",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-5 — ôter le clic sans ôter le temps"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  },
+  {
+   "concept_id": "rhythm.subdivision_alternatives",
+   "nom": "Subdivisions concurrentes et rapports de paires ancrées",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "kind_emis": "unequal_pair_context",
+    "temoin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+    "analyse": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 56
+    },
+    "span": {
+     "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+     "line": 56,
+     "excerpt": "- P-SUBDIV: rhythm.subdivision_alternatives — rhythmic_context v1, unequal_pair_"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind": "emission_verifiee_r50_hors_registre_r49"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.subdivision_alternatives (kind unequal_pair_context) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 56 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+  },
+  {
+   "concept_id": "rhythm.two_measure_timeline",
+   "nom": "Timeline de deux mesures et alternatives d'origine",
+   "source": "concepts_json",
+   "classe": "prouve",
+   "decision_code": "a_prouve_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": {
+    "detecteur": "rhythmic_context",
+    "detecteur_version": 1,
+    "detecteurs_toutes_les_voies": [
+     {
+      "name": "rhythmic_context",
+      "version": 1
+     }
+    ],
+    "temoin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+    "analyse": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 36
+    },
+    "span": {
+     "path": "analysis/examples/compact-report-metrics.md",
+     "line": 954,
+     "excerpt": "nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont"
+    },
+    "aiguille": "rhythmic_context",
+    "match_kind_inventaire": "detector_name"
+   },
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre"
+    }
+   ],
+   "statut_r49": "prouve",
+   "decision_r49": "a_prouve_localise",
+   "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+  }
+ ]
+}
