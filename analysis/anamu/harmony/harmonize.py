@@ -112,17 +112,73 @@ def harmonize_soprano(
     if any(tone.kind is ForeignToneKind.UNCLASSIFIED for tone in foreign_tones):
         return ()
 
+    # Options par pas, réutilisées dans cet appel pour un même
+    # (roman, clé, soprano, rôle) : `voicings_for`/`foreign_voicings_for`
+    # sont déterministes à ces arguments fixés, le cache est borné à
+    # l'appel et ne traverse jamais une clé différente.
+    options_cache: dict[tuple[RomanChord, Key, int, ForeignToneKind], tuple[Voicing, ...]] = {}
     per_step: list[tuple[Voicing, ...]] = []
     for pitch, roman, tone in zip(pitches, romans, foreign_tones):
-        if tone.kind is ForeignToneKind.CHORD_TONE:
-            options = voicings_for(roman, key, soprano=pitch, limit=256)
-        else:
-            options = foreign_voicings_for(roman, key, soprano=pitch, limit=256)
+        cache_key = (roman, key, pitch, tone.kind)
+        options = options_cache.get(cache_key)
+        if options is None:
+            if tone.kind is ForeignToneKind.CHORD_TONE:
+                options = voicings_for(roman, key, soprano=pitch, limit=256)
+            else:
+                options = foreign_voicings_for(roman, key, soprano=pitch, limit=256)
+            options_cache[cache_key] = options
         if not options:
             return ()
         per_step.append(options)
 
     results: list[Harmonization] = []
+
+    # Mémoïsation DP des états morts de `extend` (preuve de vide
+    # polynomiale, sémantique inchangée). L'état suffisant est
+    # `(index, voicing précédent)` : la mélodie `pitches` et la suite
+    # `romans` sont fixées par cet appel, donc à `index` donné tout le
+    # reste dont dépend la suite est constant du run — le ton étranger
+    # `foreign_tones[index - 1]` (classification dérivée de la mélodie
+    # et des accords, `classify_foreign_tones`), la hauteur mélodique
+    # `pitches[index - 2]` passée comme `previous_pitch`, les accords
+    # `romans[index - 1]`/`romans[index]` et les options
+    # `per_step[index]`. Seul `chain[-1]` varie selon le préfixe.
+    # Un état est marqué mort seulement après exploration exhaustive
+    # (limite non atteinte) ayant produit zéro candidat : aucun
+    # préfixe menant à ce même `(index, voicing précédent)` ne peut
+    # alors fermer une chaîne, et le visiter à nouveau ne referait
+    # que rejouer les mêmes contrôles. Les contrôles eux-mêmes
+    # (`check_voice_leading`, `check_foreign_resolutions`) sont
+    # inchangés et toujours appliqués à chaque transition nouvelle ;
+    # leurs résultats sont seulement réutilisés pour une même
+    # transition `(index, précédent, courant)` dans cet appel.
+    dead_states: set[tuple[int, tuple[int, int, int, int] | None]] = set()
+    transition_cache: dict[
+        tuple[int, tuple[int, int, int, int], tuple[int, int, int, int]],
+        VoiceCheck | None,
+    ] = {}
+
+    def combined_check(index: int, previous: Voicing, voicing: Voicing) -> VoiceCheck | None:
+        cache_key = (index, previous.parts, voicing.parts)
+        if cache_key in transition_cache:
+            return transition_cache[cache_key]
+        check = check_voice_leading(previous, voicing, key, romans[index - 1], romans[index])
+        resolution = check_foreign_resolutions(
+            previous,
+            voicing,
+            key,
+            romans[index - 1],
+            romans[index],
+            first_tone=foreign_tones[index - 1],
+            previous_pitch=pitches[index - 2] if index >= 2 else None,
+        )
+        violations = check.violations + resolution.violations
+        if violations:
+            combined: VoiceCheck | None = None
+        else:
+            combined = VoiceCheck(violations, check.warnings + resolution.warnings)
+        transition_cache[cache_key] = combined
+        return combined
 
     def extend(index: int, chain: tuple[Voicing, ...], checks: tuple[VoiceCheck, ...]) -> None:
         if len(results) >= limit:
@@ -140,29 +196,27 @@ def harmonize_soprano(
                 )
             )
             return
+        state: tuple[int, tuple[int, int, int, int] | None] = (
+            index,
+            chain[-1].parts if chain else None,
+        )
+        if state in dead_states:
+            return
+        results_before = len(results)
         for voicing in per_step[index]:
             if index == 0:
                 extend(index + 1, chain + (voicing,), checks)
                 continue
-            check = check_voice_leading(chain[-1], voicing, key, romans[index - 1], romans[index])
-            resolution = check_foreign_resolutions(
-                chain[-1],
-                voicing,
-                key,
-                romans[index - 1],
-                romans[index],
-                first_tone=foreign_tones[index - 1],
-                previous_pitch=pitches[index - 2] if index >= 2 else None,
-            )
-            violations = check.violations + resolution.violations
-            warnings = check.warnings + resolution.warnings
-            if violations:
+            combined = combined_check(index, chain[-1], voicing)
+            if combined is None:
                 continue
             extend(
                 index + 1,
                 chain + (voicing,),
-                checks + (VoiceCheck(violations, warnings),),
+                checks + (combined,),
             )
+        if len(results) == results_before and len(results) < limit:
+            dead_states.add(state)
 
     extend(0, (), ())
     return tuple(results)
