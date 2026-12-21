@@ -368,7 +368,8 @@ def main():
             row.update(status='abstained',reason=type(e).__name__+': '+str(e),refusal_family=refusal_family(e))
             if label in TARGETED_GRID_CASES:row['targeted_measure_grid_case']=True
             _reason=str(e)
-            row['abstention_motif']=('chord_anchor' if 'chord_anchor' in _reason else
+            row['abstention_motif']=('non_aligned_measure_extent' if row.get('refusal_family')=='non_aligned_measure_extent' else
+                'chord_anchor' if 'chord_anchor' in _reason else
                 'cue' if 'cue' in _reason.lower() else 'other')
             row['cue_notes']=None;row['grace_notes']=None
             row['non_metric_counts']={'cue':None,'grace':None,'status':'not_read_abstained'}
@@ -454,9 +455,9 @@ def main():
       'non_metric_performance_onsets_invented_total':sum(r.get('non_metric_performance_onsets_invented') or 0 for r in executed),
       'abstention_motif_counts':dict(Counter(r.get('abstention_motif','other') for r in results if r['status']!='executed')),
       'abstained_by_motif':{m:[r['id'] for r in results if r['status']!='executed' and r.get('abstention_motif')==m]
-        for m in ('cue','chord_anchor','other')},
+        for m in ('cue','chord_anchor','non_aligned_measure_extent','other')},
       'cue_grace_chord_anchor_sources':[{'id':r['id'],'status':r['status'],
-        'abstention_motif':r.get('abstention_motif'),'reason':r.get('reason'),
+        'abstention_motif':r.get('abstention_motif'),'refusal_family':r.get('refusal_family'),'reason':r.get('reason'),
         'cue_notes':r.get('cue_notes'),'grace_notes':r.get('grace_notes'),
         'raw_cue_elements':r.get('raw_cue_elements'),'raw_grace_elements':r.get('raw_grace_elements'),
         'frames':r.get('frames'),'frame_non_metric_overlap':r.get('frame_non_metric_overlap')}
