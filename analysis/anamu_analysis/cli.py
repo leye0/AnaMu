@@ -242,14 +242,16 @@ def default_out(label):
 
 
 def write_json(path, value, *, pretty=False):
-    """Write a report dict with the compact codec (notes/contexts interned).
+    """Write a report dict with the compact codec (default schema /2).
 
-    Compact separators are the default; ``pretty=True`` is an explicit,
-    size-bounded option (refused beyond ``compact_report.PRETTY_MAX_BYTES``)
-    reserved to small reports/extracts -- see
-    :mod:`anamu_analysis.compact_report`.  Readers expand transparently via
-    ``compact_report.read_report_value`` (historical v1/doctoral files are
-    read unchanged).
+    Compact separators are the default; the /2 envelope interns notes,
+    contexts and the generalized repeated lists/objects (r43, first of
+    all ``rhythmic_context``) with embedded per-table statistics.
+    ``pretty=True`` is an explicit, size-bounded option (refused beyond
+    ``compact_report.PRETTY_MAX_BYTES``) reserved to small
+    reports/extracts -- see :mod:`anamu_analysis.compact_report`.
+    Readers expand transparently via ``compact_report.read_report_value``
+    (historical v1/doctoral and compact /1 files are read unchanged).
     """
     write_compact_report(path, value, pretty=pretty)
 
