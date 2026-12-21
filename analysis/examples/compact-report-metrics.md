@@ -40,19 +40,30 @@ volume vient des références répétées, pas des définitions uniques.
 2. **Changer de produit mesuré** (`analyse` v1 au lieu d'`analyse-piece`
    doctoral, ou inversement) — mesurée : les deux dépassent (voir tableau).
    Aucune substitution ne rend le budget tenu.
-3. **Compression structurelle ciblée** (inerner les listes
-   d'attaques/`note_ids` des observations, gains massifs attendus vu la
-   composition) — non tentée ici : elle modifie le codec
-   (`compact_report.py`) et ses lecteurs, donc un autre chantier ; la
-   consigner comme piste prouvée plutôt que la coder hors périmètre.
+3. **Compression structurelle par interning** (interner les sous-valeurs
+   répétées du rapport en tables avec références, expansion exacte) —
+   **prototypée et mesurée hors dépôt sur le rapport v1 Hippolyte produit
+   (78 824 568 o), aller-retour exact vérifié dans les deux variantes
+   retenues** : interning des listes répétées (7 241 listes) → 40 280 858 o
+   (×1,96) ; interning listes + dicts répétées (32 232 valeurs) → 40 067 035 o
+   (×1,97). Le dict d'observation complète est sans effet (9 429 observations
+   toutes distinctes). **Refus attesté : 40,1 Mo > 25 Mio.** Le volume restant
+   est dans les valeurs structurellement distinctes (`ordered_alternatives`
+   34,2 Mo, `cells` 22,7 Mo du payload Hippolyte) : les réduire exigerait de
+   changer ce que les détecteurs émettent (regrouper/tronquer les
+   alternatives), soit une perte d'information incompatible avec « rapport
+   complet », ou un encodage binaire — autre chantier, dans les deux cas.
 4. **Périmètre « rapport complet » restreint au markdown** (4,5 / 3,0 Mo
    doctoral ; 2,0 / 0,39 Mo v1, tous ≤ 25 Mio) — rejeté : la spec vise le
    rapport JSON d'analyse, et substituer le résumé lisible au rapport
    complet masquerait le dépassement au lieu de le mesurer.
 
-Choix constructif : mesurer les deux produits réellement livrés par le CLI
-(doctoral + v1), publier les métriques des deux avec le profil des octets et
-les tailles gzip à titre d'information, et maintenir l'échec explicite.
+Choix constructif (adopté) : mesurer les deux produits réellement livrés par
+le CLI (doctoral + v1), publier les métriques des deux avec le profil des
+octets et les tailles gzip à titre d'information, maintenir l'échec explicite,
+et consigner le refus mesuré de la compression structurelle par interning
+(40,1 Mo > 25 Mio sur Hippolyte v1, aller-retour exact) au lieu de la déclarer
+« piste » non vérifiée.
 
 ## Entrées désignées
 
@@ -120,7 +131,9 @@ observations 98 655 076 / 76 517 193 o (David/Hippolyte), concept_plan
 détecteur : `rhythmic_context` 12 389 / 8 745, `exact_recurrence` 893 / 669.
 Les tables du codec contiennent 4 891 / 4 277 notes et 0 contexte : le
 volume vient des références répétées dans les observations, que le codec
-actuel n'inerne pas.
+actuel n'inerne pas. L'interning généralisé de ces répétitions, prototypé
+hors dépôt sur le rapport v1 Hippolyte avec aller-retour exact vérifié, ne
+descend qu'à 40 067 035 o (> 25 Mio, refus consigné — approche 3).
 
 ## Hygiène de stockage
 
