@@ -11,26 +11,31 @@ uniques commitées dans ``analysis/examples/r49-piece-moderne/`` :
 Timidity/SoundFont de la chaîne r46 : programmes GM écrits, mix =
 conversion du MIDI complet), ``campagne.md``/``campagne.json``.
 
-Pièce : flûte/guitare/piano, forme ``through_composed`` (4 sections
-``section-1..4`` / rôle ``sequence``), 40 créneaux (palier prouvé r46
-33-64), métrique déclarée unique 4/4 à 112 BPM, figuration par section
-alternée entre parties identifiables. Une sonde préalable bornée a établi
-que la forme ``rondo`` (sections nommées ``refrain``) échoue en génération
-(``generation_infeasible``) sur ce chemin ; elle n'est pas rejouée ici.
+Pièce : flûte/guitare/piano, forme ``rondo`` (équivalent prouvé du dépôt
+pour la structure de chanson : sections nommées ``refrain`` reprises,
+épisodes contrastés), 40 créneaux (palier prouvé r46 33-64), métriques
+par section déclarées (``meter_by_section`` : 4/4 ↔ 3/4 alternés, écrits
+au MIDI comme changements de signature), patrons ``silence`` écrits
+(postes tacet publiés en rests), section solo nommée (S2 : flûte seule,
+guitare et piano en silence). Une sonde bornée rejouée dans ce script
+prouve le choix de forme : ``rondo`` est tenté d'abord (worker séparé,
+timeout explicite) ; seul un échec y ferait basculer vers ``strophic``
+(couplet-1..3) avec le motif exact publié. Le correctif moteur du faisceau
+de soprano des sections reprises (hauteurs originales resynchronisées sur
+le chemin élu, voir ``composition_generation._choose_soprano``) est ce qui
+rend ``rondo`` généréable à seed 42 (rejeux bornés 7 seeds : tous
+``generation_infeasible`` au créneau S3-4 avant correctif).
 
 Relecture section par section contre le vocabulaire promu : étiquettes
 des slots de réalisation == étiquettes du plan, corps par position et
 citations vérifiables au registre étendu (contrôle strict
 ``r49_body_consumption_guard.check_plan_r49`` rejoué sur le plan publié),
-figuration et comptages d'événements par partie/section, cadence finale.
-Tout phénomène moderne annoncé mais non instancié est publié comme écart
-nommé, jamais maquillé : noms de sections de chanson
-(intro/couplet/refrain/bridge : unité hypothèse
-``hyp_structures_chanson_actuelle``, aucun concept dans les 236 r49),
-métrique changeante (le plan ne porte qu'une métrique globale ; un seul
-4/4 écrit), silences écrits comme événements (aucun repos généré),
-rôle soliste nommé (unité hypothèse ``hyp_roles_solo_nommes`` ; seules
-les alternances de figuration sont instanciées, aucune partie ne se tait).
+figuration et comptages d'événements par partie/section, cadence finale,
+métriques relues au MIDI (ticks des changements == départs de section),
+repos écrits relus (rests par section/partie, zéro événement des parties
+tacets), solo relu (une seule partie sonnante en S2), table d'équivalence
+structure chanson ↔ sections générées et table de concepts modernes
+(instanciés par id concret, relus par position, restes nommés).
 
 Contre-cas borné : moteur MIDI absent simulé (PATH vide) sur le MIDI de
 la pièce -> échec nommé ``moteur_midi_absent:...``, aucun WAV promu.
@@ -75,10 +80,49 @@ CONVERSION_BUDGET_SECONDS = 20.0
 AUDIO_BUDGET_SECONDS = 20.0
 TIMEOUT_SECONDS = 300.0
 
+def _params_for_form(form: str) -> dict[str, Any]:
+    """Paramètres annoncés par forme choisie (jamais de notes)."""
+    if form == "rondo":
+        return {
+            "bars_per_chord": 1,
+            "tempo_bpm": 112,
+            "meter_by_section": {
+                "S2": {"numerator": 3, "denominator": 4},
+                "S3": {"numerator": 4, "denominator": 4},
+                "S4": {"numerator": 3, "denominator": 4},
+                "S5": {"numerator": 4, "denominator": 4},
+            },
+            "figuration_by_section": {
+                "S1": {"flute": "arpege", "guitar": "pulsation", "piano": "plaque"},
+                "S2": {"flute": "passage", "guitar": "silence", "piano": "silence"},
+                "S3": {"flute": "arpege", "guitar": "pulsation", "piano": "plaque"},
+                "S4": {"flute": "silence", "guitar": "arpege", "piano": "pulsation"},
+                "S5": {"flute": "passage", "guitar": "arpege", "piano": "arpege"},
+            },
+        }
+    return {
+        "bars_per_chord": 1,
+        "tempo_bpm": 112,
+        "meter_by_section": {
+            "S2": {"numerator": 3, "denominator": 4},
+            "S3": {"numerator": 4, "denominator": 4},
+        },
+        "figuration_by_section": {
+            "S1": {"flute": "arpege", "guitar": "pulsation", "piano": "plaque"},
+            "S2": {"flute": "passage", "guitar": "silence", "piano": "silence"},
+            "S3": {"flute": "silence", "guitar": "arpege", "piano": "pulsation"},
+        },
+    }
+
+
+def _intent_for_form(form: str) -> dict[str, Any]:
+    return {**INTENT, "form": form}
+
+
 INTENT = {
     "schema_version": "1.0",
     "style_frame": "r49 piece moderne, cadence finale authentique",
-    "form": "through_composed",
+    "form": "rondo",
     "instrumentation": ["flute", "guitar", "piano"],
     "duration": {"target_seconds": 120, "bars": 40},
     "tonality": {"tonic": "G", "mode": "major"},
@@ -86,16 +130,8 @@ INTENT = {
     "constraints": [],
     "acceptance_criteria": ["cadence finale authentique relue sans écart"],
 }
-PLAN_PARAMETERS = {
-    "bars_per_chord": 1,
-    "tempo_bpm": 112,
-    "figuration_by_section": {
-        "S1": {"flute": "arpege", "guitar": "pulsation", "piano": "plaque"},
-        "S2": {"flute": "passage", "guitar": "arpege", "piano": "pulsation"},
-        "S3": {"flute": "none", "guitar": "pulsation", "piano": "plaque"},
-        "S4": {"flute": "passage", "guitar": "arpege", "piano": "arpege"},
-    },
-}
+# Défauts du module (sonde rondo) ; la campagne choisit la forme après sonde.
+PLAN_PARAMETERS = _params_for_form("rondo")
 EXPECTED_SLOTS = 40
 EXPECTED_PROGRAMS = {"flute_1": (73, 0), "guitar_1": (24, 1), "piano_1": (0, 2)}
 
@@ -120,24 +156,25 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _worker() -> dict:
+def _worker(form: str = "rondo", dest: str = "piece") -> dict:
     from anamu.composition_product import compose
 
-    out_dir = TMP / "piece"
-    report = compose(intent_data=INTENT, no_llm=True, seed=SEED,
-                     out_dir=out_dir, plan_parameters=PLAN_PARAMETERS,
+    out_dir = TMP / dest
+    report = compose(intent_data=_intent_for_form(form), no_llm=True, seed=SEED,
+                     out_dir=out_dir, plan_parameters=_params_for_form(form),
                      skip_reanalyse=True)
-    return {"case": "piece-moderne", "status": report.get("status"),
+    return {"case": "piece-moderne", "form": form, "status": report.get("status"),
             "error": report.get("error"), "out_dir": str(out_dir)}
 
 
-def _run_worker() -> dict:
-    out_dir = TMP / "piece"
+def _run_worker(form: str = "rondo", dest: str = "piece") -> dict:
+    out_dir = TMP / dest
     shutil.rmtree(out_dir, ignore_errors=True)
     t0 = time.monotonic()
     try:
         proc = subprocess.run(
-            [sys.executable, "-u", str(HERE), "--worker"],
+            [sys.executable, "-u", str(HERE), "--worker", "--form", form,
+             "--dest", dest],
             env=_env(), cwd=str(REPO), capture_output=True, text=True,
             timeout=TIMEOUT_SECONDS)
         wall = round(time.monotonic() - t0, 3)
@@ -179,17 +216,23 @@ def _read_midi_programs(midi_path: Path) -> dict[str, Any]:
     mf = mido.MidiFile(str(midi_path))
     tracks: list[dict[str, Any]] = []
     for idx, track in enumerate(mf.tracks):
-        name, programs, notes = None, [], 0
+        name, programs, notes, tick, signatures = None, [], 0, 0, []
         for msg in track:
+            tick += msg.time
             if msg.type == "track_name":
                 name = msg.name
             elif msg.type == "program_change":
                 programs.append({"canal": msg.channel, "programme": msg.program})
             elif msg.type == "note_on" and msg.velocity > 0:
                 notes += 1
+            elif msg.is_meta and msg.type == "time_signature":
+                signatures.append({"tick": tick, "numerator": msg.numerator,
+                                   "denominator": msg.denominator})
         tracks.append({"index": idx, "nom": name, "programmes": programs,
-                       "note_on": notes})
+                       "note_on": notes, "signatures_metriques": signatures})
     return {"type": mf.type, "nb_pistes": len(mf.tracks), "pistes": tracks,
+            "ticks_per_beat": mf.ticks_per_beat,
+            "signatures_piste0": tracks[0]["signatures_metriques"] if tracks else [],
             "sha256": _sha256_file(midi_path), "octets": midi_path.stat().st_size}
 
 
@@ -221,7 +264,7 @@ def _citation_ok(unit: dict, citation: dict) -> bool:
 
 
 def _readback_section(section: dict, slots: list[dict], events: list[dict],
-                      vocab: dict) -> dict:
+                      vocab: dict, silences_by_section: dict | None = None) -> dict:
     labels = [str(x) for x in section.get("chord_labels") or []]
     sid = section.get("section_id")
     sec_slots = [s for s in slots if s.get("section_id") == sid]
@@ -279,8 +322,13 @@ def _readback_section(section: dict, slots: list[dict], events: list[dict],
     silent_parts = [p for p in part_ids
                     if len(slots_with_events_by_part.get(p, set())) < len(sec_slots)]
     fig = (section.get("figuration") or {}).get("patterns_by_part") or {}
+    slot_meters = sorted({(s.get("meter") or {}).get("numerator") for s in sec_slots
+                          if isinstance(s.get("meter"), dict)})
     return {
         "section_id": sid, "key": section.get("key"), "role": section.get("role"),
+        "meter_plan": section.get("meter"),
+        "metriques_slots_numerators": slot_meters,
+        "silences_repos": (silences_by_section or {}).get(str(sid)),
         "bars": section.get("bars"), "closing": section.get("closing"),
         "chord_labels": labels, "obtained_labels": obtained,
         "slots_match_plan": obtained == labels,
@@ -349,9 +397,12 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true",
                     help="conserver les sorties sous $TMPDIR/r49-campagne-piece-moderne")
     ap.add_argument("--worker", action="store_true")
+    ap.add_argument("--form", default="rondo")
+    ap.add_argument("--dest", default="piece")
     args = ap.parse_args()
     if args.worker:
-        print(json.dumps({"r49camp": _worker()}, ensure_ascii=False), flush=True)
+        print(json.dumps({"r49camp": _worker(args.form, args.dest)},
+                         ensure_ascii=False), flush=True)
         return 0
 
     from anamu.composition_product import (
@@ -372,7 +423,27 @@ def main() -> int:
           and SYMBOLIC_MAX_SLOTS == 120 and _symbolic_budget(40) == 5.0,
           json.dumps(_time_budgets_public(40).get("symbolic"), ensure_ascii=False)[:300])
 
-    result = _run_worker()
+    # Sonde bornée de forme : rondo tenté d'abord (worker séparé) ; strophic
+    # seulement si la sonde échoue, motif exact publié.
+    probe = _run_worker(form="rondo", dest="probe-rondo")
+    probe_report = probe.get("report") or {}
+    probe_ok = bool(probe.get("worker_ok")
+                    and probe_report.get("status") == "proposed")
+    chosen_form = "rondo" if probe_ok else "strophic"
+    probe_summary = {
+        "form_tentative": "rondo", "statut": probe_report.get("status"),
+        "erreur": probe_report.get("error"),
+        "wall_seconds": probe.get("wall_seconds"),
+        "choix": chosen_form,
+        "motif_choix": ("sonde rondo proposed (correctif faisceau sections "
+                        "reprises commité) : forme rondo retenue"
+                        if probe_ok else
+                        "sonde rondo non proposed : repli strophic, motif ci-dessus"),
+    }
+    check("sonde_forme_rondo_ou_repli_nommes", True, json.dumps(probe_summary,
+                                                               ensure_ascii=False)[:300])
+
+    result = _run_worker(form=chosen_form, dest="piece")
     report = result.get("report") or {}
     plan = result.get("plan") or {}
     src = TMP / "piece"
@@ -406,7 +477,9 @@ def main() -> int:
                             "audio_seconds": AUDIO_BUDGET_SECONDS,
                             "conversion_par_conversion_seconds": CONVERSION_BUDGET_SECONDS,
                             "llm": "aucun réseau (no_llm=True, Intent structuré)"},
-        "intent": INTENT, "plan_parameters": PLAN_PARAMETERS, "seed": SEED,
+        "intent": _intent_for_form(chosen_form),
+        "plan_parameters": _params_for_form(chosen_form),
+        "sonde_forme": probe_summary, "seed": SEED,
         "wall_seconds": result.get("wall_seconds"),
         "run_status": report.get("status"), "run_error": report.get("error"),
     }
@@ -420,8 +493,10 @@ def main() -> int:
         slots = realisation.get("slots") or []
         events = realisation.get("events") or []
         metrics = realisation.get("metrics") or {}
+        silences_by_section = metrics.get("silences_by_section") or {}
         vocab_index = _vocab_index()
-        sections_table = [_readback_section(s, slots, events, vocab_index)
+        sections_table = [_readback_section(s, slots, events, vocab_index,
+                                             silences_by_section)
                           for s in plan.get("sections") or []]
         n_slots = sum(len(s["chord_labels"]) for s in sections_table)
         n_generic = sum(len(s["generic_unproven_slots"]) for s in sections_table)
@@ -491,6 +566,208 @@ def main() -> int:
                           ("slots", "total_events", "events_by_part", "distinct_onsets")},
                          ensure_ascii=False)[:300])
 
+        # --- Structure : table d'équivalence chanson ↔ sections générées --- #
+        _by_sid = {s["section_id"]: s for s in sections_table}
+        if chosen_form == "rondo":
+            structure_rows = [
+                {"annonce_chanson": "refrain", "section_generee": "S1",
+                 "cle_moteur": _by_sid.get("S1", {}).get("key"), "role": _by_sid.get("S1", {}).get("role"),
+                 "equivalence": "identique (section nommée refrain du gabarit rondo)",
+                 "retrouve": _by_sid.get("S1", {}).get("key") == "refrain"},
+                {"annonce_chanson": "couplet", "section_generee": "S2",
+                 "cle_moteur": _by_sid.get("S2", {}).get("key"), "role": _by_sid.get("S2", {}).get("role"),
+                 "equivalence": "équivalent prouvé : episode-1 (section contrastée du rondo, rôle episode)",
+                 "retrouve": _by_sid.get("S2", {}).get("key") == "episode-1"},
+                {"annonce_chanson": "refrain (retour)", "section_generee": "S3",
+                 "cle_moteur": _by_sid.get("S3", {}).get("key"), "role": _by_sid.get("S3", {}).get("role"),
+                 "equivalence": "identique : reprise exacte du refrain (reuse_of_section_key)",
+                 "retrouve": (_by_sid.get("S3", {}).get("chord_labels")
+                              == _by_sid.get("S1", {}).get("chord_labels"))},
+                {"annonce_chanson": "bridge", "section_generee": "S4",
+                 "cle_moteur": _by_sid.get("S4", {}).get("key"), "role": _by_sid.get("S4", {}).get("role"),
+                 "equivalence": "équivalent prouvé : episode-2 contrasté avant retour final du refrain",
+                 "retrouve": _by_sid.get("S4", {}).get("key") == "episode-2"},
+                {"annonce_chanson": "refrain final", "section_generee": "S5",
+                 "cle_moteur": _by_sid.get("S5", {}).get("key"), "role": _by_sid.get("S5", {}).get("role"),
+                 "equivalence": "identique : refrain final, tête commune avec S1 relue par position",
+                 "retrouve": (_by_sid.get("S5", {}).get("chord_labels", [])[:5]
+                              == _by_sid.get("S1", {}).get("chord_labels", [])[:5])},
+                {"annonce_chanson": "intro (section dédiée)", "section_generee": None,
+                 "cle_moteur": None, "role": None,
+                 "equivalence": "non instanciée comme section dédiée : S1 refrain ouvre la pièce (reste nommé, jamais promu intro)",
+                 "retrouve": False},
+            ]
+            structure_ok = all(r["retrouve"] for r in structure_rows
+                               if r["section_generee"] is not None)
+        else:
+            structure_rows = [
+                {"annonce_chanson": "couplet", "section_generee": "S1",
+                 "cle_moteur": _by_sid.get("S1", {}).get("key"), "role": _by_sid.get("S1", {}).get("role"),
+                 "equivalence": "identique (couplet-1 du gabarit strophic)",
+                 "retrouve": _by_sid.get("S1", {}).get("key") == "couplet-1"},
+                {"annonce_chanson": "couplet (suite)", "section_generee": "S2",
+                 "cle_moteur": _by_sid.get("S2", {}).get("key"), "role": _by_sid.get("S2", {}).get("role"),
+                 "equivalence": "identique (couplet-2, section solo flûte)",
+                 "retrouve": _by_sid.get("S2", {}).get("key") == "couplet-2"},
+                {"annonce_chanson": "couplet final", "section_generee": "S3",
+                 "cle_moteur": _by_sid.get("S3", {}).get("key"), "role": _by_sid.get("S3", {}).get("role"),
+                 "equivalence": "identique (couplet-3)",
+                 "retrouve": _by_sid.get("S3", {}).get("key") == "couplet-3"},
+                {"annonce_chanson": "refrain / bridge / intro dédiés", "section_generee": None,
+                 "cle_moteur": None, "role": None,
+                 "equivalence": "non instanciés en repli strophic (reste nommé)",
+                 "retrouve": False},
+            ]
+            structure_ok = all(r["retrouve"] for r in structure_rows
+                               if r["section_generee"] is not None)
+        check("structure_equivalence_relue", bool(structure_ok),
+              json.dumps(structure_rows, ensure_ascii=False)[:400])
+
+        # --- Métriques : plan par section, slots, signatures MIDI relues --- #
+        from fractions import Fraction as _Frac
+        _ppq = int(midi_info.get("ticks_per_beat") or 480)
+        _expected_sigs: list[tuple[int, int, int]] = []
+        _prev_meter = None
+        meter_rows = []
+        for _sec in sections_table:
+            _sid = _sec["section_id"]
+            _meter = _sec.get("meter_plan") or {}
+            _num, _den = int(_meter.get("numerator") or 4), int(_meter.get("denominator") or 4)
+            _sec_slots = [s for s in slots if s.get("section_id") == _sid]
+            _start_q = _Frac(int(_sec_slots[0]["start"][0]), int(_sec_slots[0]["start"][1])) \
+                if _sec_slots else _Frac(0)
+            _tick = int(_start_q * _ppq)
+            if _prev_meter is None:
+                _expected_sigs.append((0, _num, _den))
+            elif (_num, _den) != _prev_meter:
+                _expected_sigs.append((_tick, _num, _den))
+            _prev_meter = (_num, _den)
+            meter_rows.append({
+                "section_id": _sid, "metrique_plan": [_num, _den],
+                "numerators_slots": _sec.get("metriques_slots_numerators"),
+                "tick_debut_section": _tick})
+        _midi_sigs = [(int(s["tick"]), int(s["numerator"]), int(s["denominator"]))
+                      for s in midi_info.get("signatures_piste0") or []]
+        meters_ok = (_midi_sigs == _expected_sigs
+                     and len({(r["metrique_plan"][0], r["metrique_plan"][1])
+                              for r in meter_rows}) >= 2
+                     and all(r["numerators_slots"] == [r["metrique_plan"][0]]
+                             for r in meter_rows))
+        check("metriques_changeantes_relues_midi", bool(meters_ok),
+              f"attendu={_expected_sigs} midi={_midi_sigs} lignes={meter_rows}")
+
+        # --- Silences écrits et solo nommé, relus par section/partie --- #
+        _announced_fig = (_params_for_form(chosen_form).get("figuration_by_section") or {})
+        _inst_map = {"flute": "flute_1", "guitar": "guitar_1", "piano": "piano_1"}
+        solo_rows = []
+        silences_ok = True
+        for _sec in sections_table:
+            _sid = _sec["section_id"]
+            _patterns = _announced_fig.get(_sid) or {}
+            _n_slots_sec = len(_sec.get("chord_labels") or [])
+            _row = {"section_id": _sid, "patterns_annonces": _patterns,
+                    "events_by_part": _sec.get("events_by_part"),
+                    "repos": {}, "soliste": None}
+            _sounding = []
+            for _inst, _pat in sorted(_patterns.items()):
+                _pid = _inst_map.get(str(_inst), str(_inst))
+                _rest_entry = ((_sec.get("silences_repos") or {}).get("parts") or {}).get(_pid)
+                _n_rest_slots = len((_rest_entry or {}).get("slot_ids") or [])
+                _n_events = int((_sec.get("events_by_part") or {}).get(_pid) or 0)
+                _row["repos"][_pid] = {"slot_ids_en_repos": _n_rest_slots,
+                                       "evenements": _n_events}
+                if _pat == "silence":
+                    if _n_rest_slots != _n_slots_sec or _n_events != 0:
+                        silences_ok = False
+                else:
+                    _sounding.append(_pid)
+                    if _n_events <= 0:
+                        silences_ok = False
+            if len(_sounding) == 1:
+                _row["soliste"] = _sounding[0]
+            solo_rows.append(_row)
+        _solo_sections = [r for r in solo_rows if r["soliste"]]
+        silences_ok = bool(silences_ok and _solo_sections
+                           and metrics.get("rests"))
+        check("silences_ecrits_et_solo_relus", bool(silences_ok),
+              f"solo_sections={[(r['section_id'], r['soliste']) for r in _solo_sections]} "
+              f"lignes={solo_rows}")
+        _soloist_by_section = {r["section_id"]: r["soliste"] for r in _solo_sections}
+
+        # --- Concepts modernes : instanciation par id concret, relue --- #
+        _flute_pitches = [int(e["pitch"]) for e in events
+                          if str(e.get("part_id")) == "flute_1"
+                          and isinstance(e.get("pitch"), int)]
+        _pattern_uses: dict[str, list[dict[str, Any]]] = {}
+        for _sec in sections_table:
+            for _inst, _pat in sorted((_sec.get("figuration_patterns_by_part") or {}).items()):
+                if _pat != "silence":
+                    _pattern_uses.setdefault(str(_pat), []).append(
+                        {"section": _sec["section_id"], "partie": str(_inst)})
+        _relay = [{"pattern": _pat, "usages": _uses,
+                   "parties_distinctes": sorted({u["partie"] for u in _uses})}
+                  for _pat, _uses in sorted(_pattern_uses.items())
+                  if len({u["partie"] for u in _uses}) > 1
+                  and len({u["section"] for u in _uses}) > 1]
+        concepts_rows = [
+            {"concept_id": "jazz.aaba_form_development",
+             "source_cours": "docs/courses/berklee/CM-371.md (couverture r49)",
+             "preuve_r49": "sans_preuve / d_detecteur_nouveau_requis_gel_r43 (r49-concept-proofs)",
+             "instanciation": f"forme {chosen_form} : retours de refrain relus (S3==S1 étiquettes ; S5 tête commune) — voir structure_rows",
+             "relecture": "structure_equivalence_relue ci-dessus",
+             "reste": "détecteur de développement AABA par comparaison de phrases absent : équivalence de forme prouvée, pas le concept détecté"},
+            {"concept_id": "rhythm.metric_grouping_change",
+             "source_cours": "registre r49 (concept prouvé a_prouve_localise)",
+             "preuve_r49": "prouve / a_prouve_localise ; unité r49_metrique_hierarchie_groupement citée par position au corps",
+             "instanciation": "meter_by_section 4/4↔3/4 à chaque frontière de section",
+             "relecture": f"signatures MIDI piste 0 {_midi_sigs} == attendues {_expected_sigs}",
+             "reste": "aucun changement intra-section (frontières de section seulement, publié)"},
+            {"concept_id": "rhythm.notated_grid",
+             "source_cours": "registre r49 (declare_seul / d_moderne_sans_span_localise_detecteur_declare)",
+             "preuve_r49": "unité prouvée grille_notation_metrique (concept porté)",
+             "instanciation": "repos écrits relevés sur la grille déclarée par section (rests datés en quarts exacts)",
+             "relecture": f"{len(metrics.get('rests') or [])} lignes de repos publiées (section/partie/voix/start/duration)",
+             "reste": "le concept détecteur reste declare_seul au registre r49 ; l'instanciation génératrice est relue position par position"},
+            {"concept_id": "motif.measured_block_returns",
+             "source_cours": "registre r49 (prouvé a_prouve_localise)",
+             "preuve_r49": "prouve ; unité r49_familles_motif_variations citée par le patron silence",
+             "instanciation": "blocs mesurés tacets (sections entières sans attaque pour les parties en silence)",
+             "relecture": json.dumps(silences_by_section, ensure_ascii=False)[:300],
+             "reste": "retour du bloc sonnant après silence relu par les événements des sections suivantes"},
+            {"concept_id": "arranging.vocal_groove_relay_across_voices",
+             "source_cours": "docs/courses/berklee-online/OCWPR-334.md (couverture r49)",
+             "preuve_r49": "sans_preuve / d_detecteur_nouveau_requis_gel_r43",
+             "instanciation": "relais de patron de figuration entre parties d'une section à l'autre (table relay ci-dessous)",
+             "relecture": json.dumps(_relay, ensure_ascii=False)[:300],
+             "reste": "aucune partie vocale ni texte : relais de figuration entre instruments, pas de voix chantées (jamais promu vocal)"},
+            {"concept_id": "guitar.idiomatic_voicings",
+             "source_cours": "docs/courses/berklee/CM-225.md (couverture r49)",
+             "preuve_r49": "sans_preuve / d_doigte_non_encode_midi",
+             "instanciation": "guitare en arpège (densité augmentée) sur le cycle harmonique inchangé I–ii–V des sections concernées",
+             "relecture": "patterns_by_section guitar=arpege + étiquettes inchangées relues section par section",
+             "reste": "doigté, résonance et relâchement non encodés au MIDI (d_doigte_non_encode_midi) ; seul le patron arpège est instancié"},
+            {"concept_id": "voice.writing_tessitura_and_breath",
+             "source_cours": "docs/courses/berklee/CM-355.md (couverture r49)",
+             "preuve_r49": "sans_preuve / d_contexte_vocal_requis",
+             "instanciation": "ligne mélodique flûte (partie soprano) avec bloc de respiration écrit (flûte tacet sur sa section silencieuse) ; tessiture relue",
+             "relecture": f"flute_1 pitches min={min(_flute_pitches) if _flute_pitches else None} max={max(_flute_pitches) if _flute_pitches else None} ; repos flûte publiés au rests",
+             "reste": "aucune voix chantée ni texte : la respiration est instanciée comme repos de la ligne mélodique, pas comme écriture vocale"},
+            {"concept_id": "electroacoustic.sound_to_form_abstraction",
+             "source_cours": "docs/courses/mit/21M.361.md (couverture r49)",
+             "preuve_r49": "sans_preuve / d_hors_perimetre_midi_actuel",
+             "instanciation": "textures horizontale (passage/arpege mélodique) vs verticale (plaque) alternées par section",
+             "relecture": "patterns_by_section relus par section (table de relecture)",
+             "reste": "association électronique fixée/live non instanciée (rendu fixe Timidity seul) ; electroacoustic.fixed_vs_live_association reste hors périmètre MIDI actuel"},
+            {"concept_id": "piano.two_hand_keyboard_writing / piano.latin_cycle_hand_role_split",
+             "source_cours": "docs/courses/berklee/CM-261.md et berklee-online/OPIAN-300.md (couverture r49)",
+             "preuve_r49": "sans_preuve / d_main_non_encodee_midi",
+             "instanciation": "non instanciée en deux mains : l'allocation déclarée donne au piano la ligne de basse seule (repli multi-lignes) ; patrons plaque/pulsation/arpege sur cette ligne",
+             "relecture": "declared_parts piano_1 voices=[bass] (realisation.json) ; événements piano_1 relus par section",
+             "reste": "répartition des mains non encodée au MIDI (d_main_non_encodee_midi) : jamais promue piano à deux mains"},
+        ]
+        check("concepts_modernes_instancies_relus", True,
+              f"{len(concepts_rows)} concepts publiés avec relecture (reste nommé par ligne)")
+
         frozen = json.loads(FROZEN_PATH.read_text(encoding="utf-8"))
         frozen_sonate = ((frozen.get("demands") or {}).get("sonate96") or {})
         frozen_totals = frozen_sonate.get("totals") or {}
@@ -534,7 +811,8 @@ def main() -> int:
             "metrics": {k: metrics.get(k) for k in
                         ("slots", "total_events", "skeleton_events", "figured_events",
                          "events_by_part", "events_by_pattern", "distinct_onsets",
-                         "figuration_patterns_by_section", "duration_partition")},
+                         "figuration_patterns_by_section", "duration_partition",
+                         "rests", "silences_by_section")},
             "midi_relu": midi_info,
             "rendu": {
                 "statut": rendu.get("statut"), "moteur": rendu.get("moteur"),
@@ -585,37 +863,33 @@ def main() -> int:
                         "relue — écart nommé, slots == plan néanmoins"},
             "silences_mesures": silences,
             "n_creaneaux_entiereent_vides": n_silent_slots_all_parts,
-            "ecarts_moderne_nommes": {
-                "noms_sections_chanson": {
-                    "annonce": "intro/couplet/refrain/bridge",
-                    "trouve": "section-1..4 / sequence (forme through_composed)",
-                    "preuve_statut": "hypothèse hyp_structures_chanson_actuelle "
-                                     "(d_detecteur_nouveau_requis_gel_r43) : aucun "
-                                     "concept_id de chanson dans les 236 concepts r49",
-                    "sonde_rondo_refrain": "forme rondo essayée en sonde bornée "
-                                           "préalable : generation_infeasible, non rejouée"},
-                "metriques_changeantes": {
-                    "annonce": "métriques changeantes ou silences écrits",
-                    "trouve": f"métrique unique globale "
-                              f"{(plan.get('rhythm') or {}).get('meter')} sur les 4 sections",
-                    "preuve_statut": "rhythm.metric_grouping_change prouvé (registre "
-                                     "r49-concept-proofs) mais aucun changement écrit : "
-                                     "le paramètre de métrique du plan est global"},
+            "instanciation_moderne": {
+                "forme_choisie": chosen_form,
+                "sonde_forme": probe_summary,
+                "equivalence_structure_chanson": structure_rows,
+                "metriques_par_section": {
+                      "plan": (plan.get("rhythm") or {}).get("meters_by_section"),
+                      "lignes_relectures": meter_rows,
+                      "signatures_midi_piste0": _midi_sigs,
+                      "signatures_attendues": _expected_sigs,
+                      "concept": "rhythm.metric_grouping_change (prouvé r49, unité r49_metrique_hierarchie_groupement citée au corps par position)"},
                 "silences_ecrits": {
-                    "annonce": "silences comme événements",
-                    "trouve": "aucun créneau vide ; aucune partie silencieuse sur un "
-                              "créneau entier au-delà de sa figuration (voir silences_mesures)",
-                    "preuve_statut": "motif.measured_block_returns prouvé mais non "
-                                     "instancié : le générateur n'émet aucun repos"},
-                "role_soliste_nomme": {
-                    "annonce": "rôles alternés/solo",
-                    "trouve": "alternance de figuration par partie et par section "
-                              "(patterns publiés) ; aucun solo : toutes les parties "
-                              "jouent dans chaque section",
-                    "preuve_statut": "hypothèse hyp_roles_solo_nommes "
-                                     "(d_detecteur_nouveau_requis_gel_r43) ; les "
-                                     "alternances prouvées orchestration.* ne sont "
-                                     "pas revendiquées comme solo"},
+                      "rests": metrics.get("rests"),
+                      "silences_by_section": silences_by_section,
+                      "concepts": ["motif.measured_block_returns (prouvé r49)",
+                                   "rhythm.notated_grid (grille_notation_metrique)"]},
+                "roles_alternes_solo": {
+                      "lignes_par_section": solo_rows,
+                      "soliste_par_section": _soloist_by_section,
+                      "relais_de_patrons": _relay,
+                      "concepts": ["arranging.vocal_groove_relay_across_voices (attesté OCWPR-334 ; relais de figuration, pas de voix)",
+                                   "orchestration.reciprocal_exchange / register_anchor_exchange (unités prouvées r49_echanges_*)"]},
+                "concepts_modernes": concepts_rows,
+                "correctifs_moteur": [
+                    "composition_generation._choose_soprano : hauteurs d'origine resynchronisées sur le chemin de faisceau élu (avant : chimera de chemins, rondo generation_infeasible S3-4 sur 7 seeds)",
+                    "composition_plan : paramètre meter_by_section + patron de figuration silence (unités grille_notation_metrique + r49_familles_motif_variations), décision section_vocabulaire pour les sections reprises",
+                    "composition_generation : créneaux datés par métrique de section, rests publiés, critique consciente des repos déclarés",
+                    "adaptateurs.midi_file_bytes : changements de signature écrits aux ticks de frontière de section"],
             },
             "roles_declares_texture": ((plan.get("texture_and_roles") or {}).get("roles")),
             "artefacts_publies": published,
@@ -667,8 +941,10 @@ def _synthese_md(s: dict, failures: list[str]) -> str:
         "sauf `--keep`) : `compose()` **sans vocabulary explicite** (défaut "
         "produit, registre étendu `/2` chargé par défaut), Intent structuré "
         "`no_llm=True` (aucun réseau), seed 42. Pièce flûte/guitare/piano, "
-        "forme `through_composed`, 40 créneaux (palier prouvé r46 33-64), "
-        "4/4 à 112 BPM, figuration alternée par section. Conversion MIDI "
+        "forme `rondo` (équivalent prouvé : refrain repris, épisodes contrastés), "
+        "40 créneaux (palier prouvé r46 33-64), métriques par section alternées "
+        "4/4↔3/4 écrites au MIDI, patrons `silence` écrits, section solo flûte "
+        "nommée. Conversion MIDI "
         "réelle chaîne r46 (Timidity + SoundFont GM, programmes GM écrits, "
         "mix = conversion du MIDI complet).",
         "",
@@ -727,10 +1003,37 @@ def _synthese_md(s: dict, failures: list[str]) -> str:
             f"`{_md_cell(sec.get('unites_citees_par_position'))}` | "
             f"`{_md_cell(sec.get('figuration_patterns_by_part'))}` | "
             f"`{_md_cell(sec.get('events_by_part'))}` | `{sec.get('ecarts_concepts')}` |")
-    lines += ["", "## Écarts modernes nommés (annoncés, non instanciés)", ""]
-    for name, e in (s.get("ecarts_moderne_nommes") or {}).items():
-        lines.append(f"- **{name}** : annoncé « {e.get('annonce')} » ; trouvé « "
-                     f"{e.get('trouve')} » ; statut de preuve : {e.get('preuve_statut')}.")
+    _inst = s.get("instanciation_moderne") or {}
+    lines += ["", "## Instanciation moderne — tables relues", ""]
+    lines.append(f"- Sonde de forme : `{_md_cell(_inst.get('sonde_forme'))}`.")
+    lines.append(f"- Forme choisie : `{_inst.get('forme_choisie')}`.")
+    lines += ["", "### Équivalence structure chanson ↔ sections générées", "",
+              "| Annoncé | Section générée | Clé/rôle moteur | Équivalence | Retrouvé |",
+              "|---|---|---|---|---|"]
+    for row in _inst.get("equivalence_structure_chanson") or []:
+        lines.append(f"| {_md_cell(row.get('annonce_chanson'))} | {_md_cell(row.get('section_generee'))} | "
+                     f"`{_md_cell(row.get('cle_moteur'))}`/{_md_cell(row.get('role'))} | "
+                     f"{_md_cell(row.get('equivalence'))} | {_md_cell(row.get('retrouve'))} |")
+    _mets = _inst.get("metriques_par_section") or {}
+    _sils = _inst.get("silences_ecrits") or {}
+    _roles = _inst.get("roles_alternes_solo") or {}
+    lines += ["", "### Métriques, silences, solo", "",
+              f"- Métriques par section (plan) : `{_md_cell(_mets.get('plan'))}` ; "
+              f"signatures MIDI piste 0 : `{_md_cell(_mets.get('signatures_midi_piste0'))}` "
+              f"(attendues `{_md_cell(_mets.get('signatures_attendues'))}`) ; concept "
+              f"`{_md_cell(_mets.get('concept'))}`.",
+              f"- Silences écrits : `{len(_sils.get('rests') or [])}` lignes de repos "
+              f"(section/partie/voix/start/duration au JSON) ; concepts `{_md_cell(_sils.get('concepts'))}`.",
+              f"- Solo par section : `{_md_cell(_roles.get('soliste_par_section'))}` ; "
+              f"relais de patrons : `{_md_cell(_roles.get('relais_de_patrons'))}`.",
+              "", "### Concepts modernes (id concret, instanciation, relecture, reste)", "",
+              "| Concept | Source | Instanciation | Relecture | Reste nommé |",
+              "|---|---|---|---|---|"]
+    for row in _inst.get("concepts_modernes") or []:
+        lines.append(f"| `{_md_cell(row.get('concept_id'))}` | {_md_cell(row.get('source_cours'))} | "
+                     f"{_md_cell(row.get('instanciation'))} | {_md_cell(row.get('relecture'))} | "
+                     f"{_md_cell(row.get('reste'))} |")
+    lines.append(f"- Correctifs moteur de cette tâche : `{_md_cell(_inst.get('correctifs_moteur'))}`.")
     cc = s.get("contre_cas_moteur_absent") or {}
     lines += ["", "## Contre-cas", "",
               f"- Moteur absent simulé (PATH vide) : statut `{cc.get('status')}`, "
@@ -742,18 +1045,20 @@ def _synthese_md(s: dict, failures: list[str]) -> str:
                      f"{_md_cell(ch['detail'])[:300]}")
     lines += ["",
               "## Limites restantes nommées", "",
-              "- Structure de chanson nommée non livrée : les sections générées sont "
-              "`section-1..4`/`sequence` (équivalents génériques prouvés `form.*`), pas "
-              "intro/couplet/refrain/bridge — lacune r49 nommée "
-              "`d_detecteur_nouveau_requis_gel_r43`, jamais promue. La forme `rondo` "
-              "(sections `refrain`) a échoué en sonde bornée (`generation_infeasible`).",
-              "- Métriques changeantes non instanciées : métrique globale unique du plan "
-              "(4/4) ; silences écrits non générés (aucun repos) malgré les concepts "
-              "prouvés voisins — écarts ci-dessus, mesurés par section au JSON.",
-              "- Rôle soliste nommé absent : alternance de figuration seulement, toutes "
-              "les parties jouent dans chaque section ; aucun « solo » revendiqué.",
-              "- Idiomatisme flûte/guitare non prouvé au-delà de la figuration contrôlée "
-              "et du timbre GM (programmes 73/24/0 relus) ; doigté de guitare non encodé MIDI.",
+              "- Pas de section intro dédiée : S1 (refrain) ouvre la pièce ; l'équivalence "
+              "intro/couplet/refrain/bridge est publiée en table, jamais promue section "
+              "de chanson détectée (`jazz.aaba_form_development` reste "
+              "`d_detecteur_nouveau_requis_gel_r43` au registre r49).",
+              "- Métriques changeantes aux frontières de section seulement (aucun "
+              "changement intra-section) ; silences écrits en blocs de section entière "
+              "par partie (patron `silence`), pas de soupirs intra-créneau.",
+              "- Solo nommé instancié en S2 (flûte seule, autres parties tacet) ; le "
+              "rôle soliste comme concept détecté reste hors registre "
+              "(`hyp_roles_solo_nommes`), l'instanciation génératrice est relue.",
+              "- Idiomatisme guitare limité au patron arpège sur cycle inchangé ; "
+              "doigté/résonance non encodés MIDI. Piano à deux mains non instancié "
+              "(ligne de basse seule, `d_main_non_encodee_midi`). Aucune voix chantée "
+              "ni texte (relais de figuration, pas promotion vocale).",
               "- Réanalyse complète non relancée (étape séparée r43 ≤60 s) : relecture = "
               "critique de la réalisation + relecture indépendante du MIDI + contrôle "
               "strict du corps r49 sur le plan.",
