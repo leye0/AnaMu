@@ -1,8 +1,8 @@
 # Fiche de révision humaine — realisation-67a20ae7709c924d
 
-- Statut : **en_attente** (en_attente = aucune écoute humaine encore enregistrée)
-- Préparée par l'agent le 2026-12-21T12:33:03Z (agent-preparateur-r32) — l'agent ne signe pas.
-- Paquet : `paquet-ecoute.json` (sha256 `4d5de8d5972111dc…`), fiche sha256 `9b086d48ce15c2a5…`
+- Statut : **en_attente** (en_attente = aucune écoute humaine encore enregistrée ; accepte_humain = chaque pièce acceptée par un humain distinct du préparateur)
+- Préparée par l'agent le 2026-12-21T12:35:52Z (agent-preparateur-r32) — l'agent ne signe pas.
+- Paquet : `paquet-ecoute.json` (sha256 `9df6aefd36660691…`), fiche sha256 `efe6c254c71c4582…`
 
 ## Pièces à écouter
 - `flute_1.wav` — flute_1 (stem), sha256 `76d0bac8ac5c0116…`
@@ -18,7 +18,7 @@ Un rendu n'est accepté que si la pièce mix *et* chaque stem portent `accepte`
 signé par un humain distinct du préparateur, avec la date d'écoute.
 
 ## Chaîne d'audit
-- 2026-12-21T12:33:03Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
+- 2026-12-21T12:35:52Z — fiche_preparee par agent-preparateur-r32 : paquet d'ecoute prepare ; aucun verdict pre-rempli
 
 ## Limites
 - fiche de revision = artefact date dans le dossier de run ; pas un score automatique : les mesures audio/decarts joints sont des aides a l'ecoute, jamais un verdict
