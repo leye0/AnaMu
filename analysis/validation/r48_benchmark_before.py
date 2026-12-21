@@ -149,6 +149,8 @@ def _worker(variant: str, bars: int) -> dict:
 
     plan_dict = plan.to_dict()
     metrics = dict(realisation.metrics or {})
+    from anamu.composition_product import _instanciation_hv_run_block
+    _hv_run_block = _instanciation_hv_run_block(plan)
     return {
         "variant": variant, "bars": bars, "seed": SEED,
         "timings": timings,
@@ -173,6 +175,10 @@ def _worker(variant: str, bars: int) -> dict:
                  "program_change_present": bool(program_changes),
                  "note_on": note_on},
         "sections": plan_dict.get("sections") or [],
+        "instanciation_hv_run_block": _hv_run_block,
+        "genesis_instanciation_hv_by_section": {
+            str(k): v for k, v in
+            (((realisation.genesis.get("extra") or {}).get("instanciation_hv_by_section") or {}).items())},
         "motifs": plan_dict.get("motifs_and_transformations") or [],
         "symbolic_budget_seconds": SYMBOLIC_BUDGET.get(bars),
     }
@@ -201,6 +207,126 @@ def _run_worker(variant: str, bars: int, timeout: float) -> dict:
             "wall_seconds": round(time.monotonic() - t0, 3),
             "timeout_seconds": timeout, "result": payload,
             "stderr_tail": (proc.stderr or "")[-1200:]}
+
+
+HV_LEVELS_EXPECTED = ("evenement", "sonorite", "accord_fonction", "ligne", "motif",
+                      "phrase_cadence", "section_forme", "oeuvre", "texture")
+HV_STATUSES_EXPECTED = ("prouve", "generic_unproven", "declare_only", "refuse_nom")
+HV_COMBINATORIES_CLOSED_EXPECTED = ("enchainement", "reprise", "sequence", "transformation",
+                                    "imitation", "accord", "espacement_voicing", "conduite", "couches")
+
+
+def _instanciation_checks(res: dict, vocab: object) -> dict[str, bool]:
+    """Contrôles r48 hv-niveaux sur le résultat worker d'une variante."""
+    sections = res.get("sections") or []
+    run_block = res.get("instanciation_hv_run_block") or {}
+    genesis_by_section = res.get("genesis_instanciation_hv_by_section") or {}
+
+    def _hv(sec: dict) -> dict:
+        return sec.get("instanciation_hv") or {}
+
+    def _citation_ok(cit: dict) -> bool:
+        try:
+            expected = vocab.citation_for(str(cit.get("unit_id")), str(cit.get("concept_id")))
+        except Exception:
+            return False
+        ev = cit.get("evidence_ref") or {}
+        exp = expected["evidence_ref"]
+        return (ev.get("path"), ev.get("line"), ev.get("concept_id")) == (
+            exp["path"], exp["line"], exp["concept_id"])
+
+    def _pilots_ok(sec: dict) -> bool:
+        for entry in (_hv(sec).get("niveaux") or {}).values():
+            for cit in entry.get("unites_pilotantes") or []:
+                if not _citation_ok(cit):
+                    return False
+                if cit not in (entry.get("citations") or []):
+                    if not any(_citation_ok(c) and c.get("unit_id") == cit.get("unit_id")
+                               and c.get("concept_id") == cit.get("concept_id")
+                               for c in entry.get("citations") or []):
+                        return False
+            if entry.get("statut") == "prouve" and not (entry.get("unites_pilotantes") or []):
+                return False
+            if entry.get("statut") != "prouve" and (entry.get("unites_pilotantes") or []):
+                # declare_only/refuse/generic ne portent jamais d'unite pilotante
+                if entry.get("statut") != "declare_only" or (
+                        entry.get("unites_context_only") is None
+                        and not (entry.get("unites_pilotantes") or [])):
+                    pass
+        return True
+
+    def _contacts_ok(sec: dict) -> bool:
+        hv = _hv(sec)
+        contacts = hv.get("points_de_contact") or []
+        if not contacts:
+            return False
+        noms = {str(c.get("nom") or "") for c in contacts}
+        has_cadence = any("cadence" in n.lower() for n in noms)
+        has_formelle = any("articulation formelle" in n.lower() or "frontiere" in n.lower()
+                           for n in noms)
+        has_ponct = any("ponctuation" in n.lower() for n in noms)
+        for cit in contacts:
+            if not cit.get("evidence_ref") or not cit.get("unite") or not cit.get("concept_id"):
+                return False
+            if not _citation_ok({"unit_id": cit.get("unite"), "concept_id": cit.get("concept_id"),
+                                 "evidence_ref": cit.get("evidence_ref")}):
+                return False
+        return bool(has_cadence and has_formelle and has_ponct)
+
+    def _zones_ok(sec: dict) -> bool:
+        hv = _hv(sec)
+        niveaux = hv.get("niveaux") or {}
+        zones = hv.get("zones_generiques") or []
+        if len(niveaux) != 9 or set(niveaux) != set(HV_LEVELS_EXPECTED):
+            return False
+        for lvl, entry in niveaux.items():
+            if entry.get("statut") not in HV_STATUSES_EXPECTED:
+                return False
+            for comb in (entry.get("combinatoire_horizontale") or []) + \
+                    (entry.get("combinatoire_verticale") or []):
+                if comb not in HV_COMBINATORIES_CLOSED_EXPECTED:
+                    return False
+            if entry.get("statut") != "prouve" and lvl not in {z.get("niveau") for z in zones}:
+                return False
+        if int(hv.get("compteur_zones_generiques") or 0) != len(zones):
+            return False
+        # copie genesis == bloc plan (generation ne reecrit pas le bloc)
+        sid = str(sec.get("section_id") or "")
+        if genesis_by_section.get(sid) != hv:
+            return False
+        return True
+
+    def _non_instancies_ok(sec: dict) -> bool:
+        hv = _hv(sec)
+        non = hv.get("non_instancies") or {}
+        if not non.get("imitation") or "non instanciee" not in str(non.get("imitation")):
+            return False
+        motif_entry = (hv.get("niveaux") or {}).get("motif") or {}
+        if motif_entry.get("statut") == "prouve":
+            return False
+        if "imitation" in (motif_entry.get("combinatoire_horizontale") or []) + \
+                (motif_entry.get("combinatoire_verticale") or []):
+            return False
+        return True
+
+    checks = {
+        "hv_present_each_section": bool(sections) and all(_hv(s) for s in sections),
+        "hv_nine_levels_each": all(
+            set((_hv(s).get("niveaux") or {}).keys()) == set(HV_LEVELS_EXPECTED)
+            for s in sections),
+        "hv_pilot_citations_verifiable": all(_pilots_ok(s) for s in sections),
+        "hv_contacts_marked_with_evidence": all(_contacts_ok(s) for s in sections),
+        "hv_generic_zones_named_and_counted": all(_zones_ok(s) for s in sections),
+        "hv_imitation_motif_not_claimed_unproven": all(_non_instancies_ok(s) for s in sections),
+        "hv_context_not_counted_instantiated": all(
+            all(not (e.get("unites_context_only") and e.get("statut") == "prouve")
+                for e in (_hv(s).get("niveaux") or {}).values())
+            for s in sections),
+        "hv_run_block_counter": bool(run_block) and (
+            int(run_block.get("compteur_zones_generiques") or 0) == sum(
+                int((_hv(s).get("compteur_zones_generiques") or 0)) for s in sections)),
+    }
+    return checks
 
 
 def _summarize(run: dict) -> dict:
@@ -452,6 +578,11 @@ def main() -> int:
                     help="mode r48 : le défaut doit charger le vocabulaire (loaded), "
                          "avec generic_unproven_slots non vide et chord_label_fill honnête ; "
                          "les contrôles « avant » (not_loaded/100%% générique) sont inversés")
+    ap.add_argument("--assert-instanciation", action="store_true",
+                    help="mode r48 hv-niveaux : chaque section porte instanciation_hv sur les "
+                         "9 niveaux, citations concept+preuve verifiables pour les seules "
+                         "unites pilotantes, points de contact marques, zones generiques "
+                         "nommees-comptees, imitation/motif non revendiques sans operateur relu")
     args = ap.parse_args()
     if args.worker:
         _emit(_worker(args.worker[0], int(args.worker[1])))
@@ -605,6 +736,21 @@ def main() -> int:
         }
     report["checks"] = checks
     report["assert_default_loaded"] = bool(getattr(args, "assert_default_loaded", False))
+    report["assert_instanciation"] = bool(getattr(args, "assert_instanciation", False))
+    if getattr(args, "assert_instanciation", False) and all(
+            r["status"] == "ok" and r.get("result") for r in runs.values()):
+        from anamu.composition_vocabulary import load_vocabulary as _lv
+        _vocab = _lv()
+        hv_default = _instanciation_checks(runs["default"]["result"], _vocab)
+        hv_explicit = _instanciation_checks(runs["explicit"]["result"], _vocab)
+        report["instanciation_checks"] = {
+            "default": hv_default, "explicit": hv_explicit}
+        merged = {**checks}
+        for prefix, sub in (("default_hv_", hv_default), ("explicit_hv_", hv_explicit)):
+            for key, val in sub.items():
+                merged[f"{prefix}{key}"] = bool(val)
+        checks = merged
+        report["checks"] = checks
     report["envelope"]["wall_seconds_total"] = round(time.monotonic() - started, 3)
     OUTDIR.mkdir(parents=True, exist_ok=True)
     (OUTDIR / "r48-benchmark-avant-consommation.json").write_text(

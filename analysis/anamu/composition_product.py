@@ -135,6 +135,54 @@ def _json_text(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True, default=str) + "\n"
 
 
+def _instanciation_hv_run_block(plan: Any) -> dict[str, Any]:
+    """Bloc ``instanciation_hv`` publié au run-report (r48 hv-niveaux).
+
+    Reprend verbatim le bloc par section du plan (9 niveaux, unités
+    pilotantes avec citations concept+preuve, points de contact) et le
+    compteur de zones génériques : le résumé pièce
+    (``instanciation_hv_piece`` de la trajectoire) prime quand il est
+    présent, sinon agrégat calculé depuis les sections. Aucune unité de
+    contexte n'est comptée instanciée.
+    """
+    sections = list(getattr(plan, "sections", ()) or ())
+    trajectory = dict(getattr(plan, "harmonic_trajectory", None) or {})
+    piece = dict(trajectory.get("instanciation_hv_piece") or {})
+    zones_generiques = 0
+    zones_non_prouvees = 0
+    by_section: list[dict[str, Any]] = []
+    for section in sections:
+        hv = dict(section.get("instanciation_hv") or {})
+        zones_generiques += int(hv.get("compteur_zones_generiques") or 0)
+        zones_non_prouvees += int(hv.get("compteur_zones_non_prouvees") or 0)
+        by_section.append({
+            "section_id": section.get("section_id"),
+            "key": section.get("key"),
+            "instanciation_hv": hv,
+        })
+    if not piece:
+        piece = {
+            "zones_generiques_total": zones_generiques,
+            "zones_non_prouvees_total": zones_non_prouvees,
+            "compteur_zones_generiques": zones_generiques,
+            "compteur_zones_non_prouvees": zones_non_prouvees,
+        }
+    else:
+        zones_generiques = int(piece.get("compteur_zones_generiques")
+                               or piece.get("zones_generiques_total") or zones_generiques)
+        zones_non_prouvees = int(piece.get("compteur_zones_non_prouvees")
+                                 or piece.get("zones_non_prouvees_total") or zones_non_prouvees)
+    return {
+        "par_section": by_section,
+        "piece": piece,
+        "compteur_zones_generiques": zones_generiques,
+        "compteur_zones_non_prouvees": zones_non_prouvees,
+        "detail": ("chaque section porte instanciation_hv sur les 9 niveaux ; "
+                   "toute zone non gouvernee est nommee generic_unproven/declare_only/refuse_nom ; "
+                   "aucune unite citee sans choix pilote n'est comptee instanciee"),
+    }
+
+
 def _symbolic_budget(slots: int, *, override: Optional[float] = None) -> Optional[float]:
     if override is not None:
         return float(override)
@@ -547,12 +595,13 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                        detail=(f"sections={len(plan.sections)} executable=True "
                                f"vocabulaire={((plan.sources or {}).get('vocabulary') or {}).get('status')}"),
                        artifact="plan.json",
-                       extra={"plan_sha256": plan.canonical_sha256(),
-                              "vocabulary": dict((plan.sources or {}).get("vocabulary") or {}),
-                              "generic_unproven_slots_total": sum(
-                                  len(s.get("generic_unproven_slots") or [])
-                                  for s in plan.sections),
-                              "budget": _budget_row("plan", time.monotonic() - t0,
+                        extra={"plan_sha256": plan.canonical_sha256(),
+                               "vocabulary": dict((plan.sources or {}).get("vocabulary") or {}),
+                               "generic_unproven_slots_total": sum(
+                                   len(s.get("generic_unproven_slots") or [])
+                                   for s in plan.sections),
+                               "instanciation_hv": _instanciation_hv_run_block(plan),
+                               "budget": _budget_row("plan", time.monotonic() - t0,
                                                     PLAN_BUDGET_SECONDS),
                               "slots": sum(len(s.get("chord_labels") or [])
                                            for s in plan.sections)}))
