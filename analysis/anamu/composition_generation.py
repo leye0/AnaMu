@@ -1126,7 +1126,7 @@ def _write_fiche(run_dir: Path, fiche: Mapping[str, Any]) -> None:
         f"- {k} : {v}" for k, v in verdicts.items()) or "- (aucun verdict encore)"
     md = f"""# Fiche de révision humaine — {fiche.get('document_id')}
 
-- Statut : **{fiche.get('statut')}** (en_attente = aucune écoute humaine encore enregistrée)
+- Statut : **{fiche.get('statut')}** (en_attente = aucune écoute humaine encore enregistrée ; accepte_humain = chaque pièce acceptée par un humain distinct du préparateur)
 - Préparée par l'agent le {fiche.get('prepare_le')} ({fiche.get('preparateur')}) — l'agent ne signe pas.
 - Paquet : `{PAQUET_LISTING}` (sha256 `{str(fiche.get('paquet_sha256'))[:16]}…`), fiche sha256 `{str(fiche.get('fiche_sha256'))[:16]}…`
 
@@ -1159,6 +1159,20 @@ def load_fiche(run_dir: Any) -> dict[str, Any]:
     return fiche
 
 
+def _fiche_status(verdicts: Mapping[str, Any], pieces: Sequence[Mapping[str, Any]],
+                  preparateur: str) -> str:
+    """Statut dérivé, jamais déclaré à la main : revise > accepte_humain > en_attente."""
+    if any(v.get("verdict") in NEGATIVE_VERDICTS for v in verdicts.values()):
+        return "revise"
+    names = [p["fichier"] for p in pieces]
+    if names and all((verdicts.get(n) or {}).get("verdict") == "accepte"
+                     and str((verdicts.get(n) or {}).get("par") or "").lower()
+                     != str(preparateur or "").lower()
+                     and (verdicts.get(n) or {}).get("ecoute_le") for n in names):
+        return "accepte_humain"
+    return "en_attente"
+
+
 def record_human_verdict(run_dir: Any, *, piece: str, verdict: str,
                          human_identity: str, listened_at: str,
                          comments_free: Sequence[Any] = (),
@@ -1168,9 +1182,13 @@ def record_human_verdict(run_dir: Any, *, piece: str, verdict: str,
 
     À appeler par/l'humain qui a écouté (pas par l'agent préparateur) :
     identité explicite, différente du préparateur, horodatage d'écoute
-    requis. ``piece`` = nom de fichier du paquet ou ``mix``/``tout``.
-    Commentaires libres et par instrument datés. Un second verdict sur la
-    même pièce s'ajoute à la chaîne (jamais d'écrasement silencieux) ; le
+    requis. ``piece`` = nom de fichier du paquet, ``mix``, ou ``tout``
+    (déployé sur chaque pièce du paquet, jamais un verdict ``tout`` orphelin).
+    Commentaires libres et par instrument datés ; un verdict négatif exige
+    au moins un commentaire (le motif de la révision bornée), un verdict
+    ``accepte`` isolé sans commentaire est accepté seulement parce que
+    l'acceptation complète exige toutes les pièces. Un second verdict sur
+    la même pièce s'ajoute à la chaîne (jamais d'écrasement silencieux) ; le
     dernier fait foi pour l'acceptation.
     """
     run_dir = Path(run_dir)
@@ -1184,15 +1202,18 @@ def record_human_verdict(run_dir: Any, *, piece: str, verdict: str,
         raise GenerationRejected(f"verdict inconnu : {verdict!r} (attendus {VERDICTS})")
     pieces_names = {p["fichier"] for p in fiche.get("pieces") or []}
     if piece == "mix":
-        piece_name = next((p["fichier"] for p in fiche["pieces"]
-                           if p.get("role") == "mix"), "mix")
+        targets = [next((p["fichier"] for p in fiche["pieces"]
+                         if p.get("role") == "mix"), "mix")]
     elif piece == "tout":
-        piece_name = "tout"
+        targets = [p["fichier"] for p in fiche["pieces"]]
+        if not targets:
+            raise GenerationRejected("piece 'tout' : paquet sans piece, verdict refuse")
     else:
         piece_name = str(piece)
         if piece_name not in pieces_names:
             raise GenerationRejected(
                 f"piece inconnue du paquet : {piece_name!r} (fichiers : {sorted(pieces_names)})")
+        targets = [piece_name]
     if not str(listened_at or "").strip():
         raise GenerationRejected("record_human_verdict : listened_at requis (date d'ecoute)")
     allowed = set(fiche.get("instruments") or ())
@@ -1207,25 +1228,30 @@ def record_human_verdict(run_dir: Any, *, piece: str, verdict: str,
             allowed_instruments=allowed) for e in entries]
         if validated:
             by_inst[str(instrument)] = validated
-    fiche["verdicts"][piece_name] = {
-        "verdict": verdict, "par": human, "ecoute_le": str(listened_at),
-        "historique": [*(fiche["verdicts"].get(piece_name, {}).get("historique") or []),
-                       {"verdict": verdict, "par": human,
-                        "ecoute_le": str(listened_at),
-                        "precedent": (fiche["verdicts"].get(piece_name) or {}).get("verdict")}],
-    }
+    if verdict in NEGATIVE_VERDICTS and not free and not by_inst:
+        raise GenerationRejected(
+            "verdict negatif refuse sans motif : commentaire libre ou par instrument "
+            "requis (c'est lui qui motive la revision bornee)")
+    detail_targets = ",".join(targets)
+    for piece_name in targets:
+        fiche["verdicts"][piece_name] = {
+            "verdict": verdict, "par": human, "ecoute_le": str(listened_at),
+            "historique": [*(fiche["verdicts"].get(piece_name, {}).get("historique") or []),
+                           {"verdict": verdict, "par": human,
+                            "ecoute_le": str(listened_at),
+                            "precedent": (fiche["verdicts"].get(piece_name) or {}).get("verdict")}],
+        }
     fiche["commentaires"]["libres"].extend(
         {**c, "par": human, "date": str(listened_at)} for c in free)
     for instrument, entries in by_inst.items():
         fiche["commentaires"]["par_instrument"].setdefault(instrument, []).extend(
             {**c, "par": human, "date": str(listened_at)} for c in entries)
-    fiche["statut"] = ("revise" if any(v["verdict"] in NEGATIVE_VERDICTS
-                                       for v in fiche["verdicts"].values())
-                       else "en_attente")
+    fiche["statut"] = _fiche_status(fiche["verdicts"], fiche.get("pieces") or (),
+                                    fiche["preparateur"])
     fiche["chaine_audit"].append({
         "evenement": "verdict_humain", "par": human, "horodatage": str(listened_at),
-        "detail": f"piece={piece_name} verdict={verdict} "
-                  f"commentaires_libres={len(free)} par_instrument={list(by_inst)}"})
+        "detail": f"piece={detail_targets} verdict={verdict} "
+                  f"commentaires_libres={len(free)} par_instrument={list(by_inst)} statut={fiche['statut']}"})
     fiche["fiche_sha256"] = _fiche_sha256(fiche)
     _write_fiche(run_dir, fiche)
     return fiche

@@ -198,6 +198,24 @@ def main() -> int:
         TMP / "run-absent", realisation=realisation, plan=plan, critique=critique,
         stems=[{"track_id": "x", "fichier": str(TMP / "absent.wav"), "instrument": "x"}],
         mix=mix, prepared_by=PREPARER))
+    checks["negatif_sans_motif_refuse"] = _expect_rejected(lambda: record_human_verdict(
+        run_dir, piece="mix", verdict="rejete", human_identity=HUMAN,
+        listened_at=LISTENED))
+    # 'tout' se deploye sur chaque piece (jamais un verdict orphelin 'tout')
+    tout_run = TMP / "run-tout"
+    tout_run.mkdir(parents=True, exist_ok=True)
+    _pt, _rt, _st, _mt, _mt2, _bt = _render_and_mix_moteur(tout_run)
+    prepare_review_packet(tout_run, realisation=_rt, plan=_pt,
+                          critique=critique_realisation(_rt), stems=_st, mix=_mt,
+                          prepared_by=PREPARER, audio_measures=_mt2)
+    fiche_tout = record_human_verdict(
+        tout_run, piece="tout", verdict="ecoute", human_identity=HUMAN,
+        listened_at=LISTENED,
+        comments_free=[{"texte": "ecoute simulee de validation sur tout le paquet"}])
+    checks["tout_deploye_par_piece"] = bool(
+        "tout" not in fiche_tout["verdicts"]
+        and set(fiche_tout["verdicts"]) == {p["fichier"] for p in fiche_tout["pieces"]}
+        and all(v["verdict"] == "ecoute" for v in fiche_tout["verdicts"].values()))
 
     # ----------------------------------- verdict négatif humain simulé
     fiche_neg = record_human_verdict(
@@ -282,7 +300,7 @@ def main() -> int:
     checks["acceptation_humaine_complete_adopte"] = (
         adopted.status == "adopted"
         and adopted.genesis["human_review"]["acceptation"].startswith("humaine")
-        and fiche_ok["statut"] == "en_attente")  # plus de negatif : retour en attente
+        and fiche_ok["statut"] == "accepte_humain")
     # fiche altérée : sha invalide refusée
     alteree = dict(fiche_ok)
     alteree["verdicts"] = {}
@@ -362,8 +380,18 @@ def main() -> int:
     fiche_livree = prepare_review_packet(
         livré_dir, realisation=_r2, plan=_p2, critique=critique_realisation(_r2),
         stems=_s2, mix=_m2, prepared_by=PREPARER, audio_measures=_meas2)
+    # La fiche livree dans le depot pointe sur son dossier de run dans le
+    # depot (pas $TMPDIR, purge) : run_dir relatif corrige avant ecriture,
+    # sha recalcule par _fiche_sha256 via le module.
+    from anamu.composition_generation import _fiche_sha256, _write_fiche  # noqa: E402
+    fiche_livree = dict(fiche_livree)
+    fiche_livree["run_dir"] = str(OUTDIR.relative_to(REPO))
+    fiche_livree["fiche_sha256"] = _fiche_sha256(fiche_livree)
+    _write_fiche(livré_dir, fiche_livree)
     checks["fiche_livree_en_attente_sans_verdict"] = (
-        fiche_livree["statut"] == "en_attente" and fiche_livree["verdicts"] == {})
+        fiche_livree["statut"] == "en_attente" and fiche_livree["verdicts"] == {}
+        and fiche_livree["run_dir"] == "analysis/examples/composition-runs/r32-revision-humaine-sons"
+        and load_fiche(livré_dir)["fiche_sha256"] == fiche_livree["fiche_sha256"])
 
     synthesis["checks"] = checks
     synthesis["wall_seconds"] = round(time.monotonic() - started, 2)
@@ -409,8 +437,10 @@ def main() -> int:
         f"({checks['fiche_alteree_refusee']}).",
         f"- Pièce réelle libre.mid : 4 stems + mix, fiche en_attente "
         f"({checks['libre_mid_paquet_4_stems_en_attente']}).",
-        f"- Fiche livrée : `fiche-revision.json` du run moteur, statut "
-        f"`{fiche_livree['statut']}`, aucun verdict — en attente d'écoute humaine réelle.",
+        f"- Fiche livrée : `fiche-revision.json` du run moteur (run_dir du dépôt), statut "
+        f"`{fiche_livree['statut']}`, aucun verdict — en attente d'écoute humaine réelle. "
+        f"Checks ajoutés : negatif_sans_motif_refuse={checks['negatif_sans_motif_refuse']}, "
+        f"tout_deploye_par_piece={checks['tout_deploye_par_piece']}.",
         f"- Contrôles : {checks}.",
         "",
         "Limites : " + " ".join(synthesis["limites"]),
