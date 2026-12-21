@@ -60,8 +60,8 @@ from anamu.application.instrumentation import instrumental_distribution  # noqa:
 from anamu.application.model import MusicalDocument  # noqa: E402
 from anamu.composition_generation import (  # noqa: E402
     GenerationRejected, adopt_after_human_review, apply_revision,
-    critique_realisation, generate_realisation, load_fiche,
-    prepare_review_packet, propose_bounded_revision_from_review,
+    critique_realisation, generate_realisation, import_humaine_signature,
+    load_fiche, prepare_review_packet, propose_bounded_revision_from_review,
     record_human_verdict, require_human_acceptance,
 )
 from anamu.integration.adaptateurs import import_legacy  # noqa: E402
@@ -221,6 +221,39 @@ def main() -> int:
         "tout" not in fiche_tout["verdicts"]
         and set(fiche_tout["verdicts"]) == {p["fichier"] for p in fiche_tout["pieces"]}
         and all(v["verdict"] == "ecoute" for v in fiche_tout["verdicts"].values()))
+    # Protocole de signature type (escalade créative) : SIGNATURE.md généré
+    # vierge, rempli par un relecteur simulé explicite, importé — jamais
+    # pré-signé par l'agent préparateur.
+    sig_run = TMP / "run-signature-v2"
+    sig_run.mkdir(parents=True, exist_ok=True)
+    _ps, _rs, _ss, _ms, _ms2, _bs = _render_and_mix_moteur(sig_run)
+    fiche_sig0 = prepare_review_packet(
+        sig_run, realisation=_rs, plan=_ps, critique=critique_realisation(_rs),
+        stems=_ss, mix=_ms, prepared_by=PREPARER, audio_measures=_ms2)
+    template_ok = (sig_run / "SIGNATURE.md").is_file()
+    filled = (sig_run / "SIGNATURE.md").read_text()
+    for piece in fiche_sig0["pieces"]:
+        filled = filled.replace(
+            f"- fichier: {piece['fichier']} | verdict: ",
+            f"- fichier: {piece['fichier']} | verdict: ecoute")
+    filled = filled.replace("identite_humaine:", f"identite_humaine: {HUMAN}")
+    filled = filled.replace("ecoute_le:", f"ecoute_le: {LISTENED}")
+    filled = filled.replace(
+        "commentaire_libre:",
+        "commentaire_libre: ecoute simulee de validation via protocole")
+    (sig_run / "reponse-remplie.md").write_text(filled)
+    fiche_sig = import_humaine_signature(sig_run, sig_run / "reponse-remplie.md")
+    checks["signature_importee_tracee"] = bool(
+        template_ok and fiche_sig["verdicts"]
+        and all(v["verdict"] == "ecoute" for v in fiche_sig["verdicts"].values())
+        and any("via=import_signature" in a["detail"] for a in fiche_sig["chaine_audit"]))
+    # Une réponse pour une autre fiche (sha périmé) est refusée sans rien écrire.
+    stale = filled.replace(fiche_sig0["fiche_sha256"], "0" * 64)
+    (sig_run / "reponse-perimee.md").write_text(stale)
+    checks["signature_perimee_refusee"] = _expect_rejected(
+        lambda: import_humaine_signature(sig_run, sig_run / "reponse-perimee.md"))
+    checks["signature_vierge_import_refusee"] = _expect_rejected(
+        lambda: import_humaine_signature(sig_run, sig_run / "SIGNATURE.md"))
 
     # ----------------------------------- verdict négatif humain simulé
     fiche_neg = record_human_verdict(
@@ -452,6 +485,8 @@ def main() -> int:
     listing_livre = json.loads((livré_dir / "paquet-ecoute.json").read_text())
     (OUTDIR / "paquet-ecoute.json").write_text(
         json.dumps(listing_livre, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if (livré_dir / "SIGNATURE.md").is_file():
+        shutil.copyfile(livré_dir / "SIGNATURE.md", OUTDIR / "SIGNATURE.md")
     lines = [
         "# R32 — Révision humaine des sons produits : synthèse",
         "",
@@ -477,7 +512,11 @@ def main() -> int:
         f"{[p['fichier'] for p in synthesis['paquet_livre']['pieces']]}), statut "
         f"`{fiche_livree['statut']}`, aucun verdict — en attente d'écoute humaine réelle. "
         f"Checks ajoutés : negatif_sans_motif_refuse={checks['negatif_sans_motif_refuse']}, "
-        f"tout_deploye_par_piece={checks['tout_deploye_par_piece']}.",
+        f"tout_deploye_par_piece={checks['tout_deploye_par_piece']}, "
+        f"signature_importee_tracee={checks['signature_importee_tracee']}, "
+        f"signature_perimee_refusee={checks['signature_perimee_refusee']}. "
+        f"Protocole humain livré : `SIGNATURE.md` vierge dans le run (à remplir "
+        f"après écoute, puis `import_humaine_signature`) — aucun verdict pré-rempli.",
         f"- Contrôles : {checks}.",
         "",
         "Limites : " + " ".join(synthesis["limites"]),
