@@ -110,6 +110,8 @@ __all__ = [
     "canonical_fingerprint",
     "trait_from_observation",
     "report_from_v1",
+    "render_markdown",
+    "doctoral_markdown",
     "to_json_value",
     "from_json_value",
     "dumps",
@@ -1069,3 +1071,529 @@ def write_report(path, report: DoctoralAnalysisReport) -> Path:
 
 def read_report(path) -> DoctoralAnalysisReport:
     return loads(Path(path).read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Doctoral markdown rendering: a faithful projection of a DoctoralAnalysisReport
+# ---------------------------------------------------------------------------
+# The renderer below reads ONLY a DoctoralAnalysisReport (traits, their
+# scopes/alternatives/limits, the report-level limits/modalities/fingerprints
+# and the assemblage provenance block).  It never sees the v1 report, never
+# calls a detector and adds no musical theory: every sentence about the piece
+# is either (a) a structural statement about the traits themselves, counts
+# included, or (b) a transcription of a value stored in a trait (its kind,
+# scope, claim level, observed scalars, candidate relations, limits) followed
+# by the trait_id(s) that support it.  Sections whose axis has no trait on
+# this piece say so explicitly instead of inventing an analysis.  The JSON
+# trait report remains the machine source; this markdown is a projection of
+# it, so a reader can rebuild the origin of every trait (operator, version,
+# fingerprint, source observation) from the annex.
+
+_PITCH_CLASS_NAMES = (
+    "do", "do♯/ré♭", "ré", "ré♯/mi♭", "mi", "fa",
+    "fa♯/sol♭", "sol", "sol♯/la♭", "la", "la♯/si♭", "si",
+)
+
+# Trait kind -> doctoral axis.  A kind not listed here falls back to the
+# "Autres traits localisés" axis; nothing is dropped.
+_AXES = (
+    ("Forme, sections et syntaxe formelle", {
+        "harmonic_phrase_hierarchy", "written_harmonic_phrase_hierarchy",
+        "ush_candidate_partition", "ush_candidate_partition_scope",
+        "independent_formal_axes", "opening_model_extents",
+        "candidate_boundary_scope", "functional_unit_scope",
+        "cadential_anchor_alignment", "cadential_anchor_alignment_scope",
+        "nested_harmonic_return",
+    }),
+    ("Harmonie : sonorités, centres et syntaxe", {
+        "active_key_sonority", "active_pitch_class_structure",
+        "attack_collection_region", "key_duration_collection_region",
+        "attack_pitch_support", "duration_pitch_support",
+        "measure_collection_relation", "composite_harmony_profile",
+        "sonority_candidates", "layered_harmony_scope",
+        "triad_layer_background", "nontertiary_layer_background",
+        "voicing_geometry", "voicing_transition",
+        "rootless_guide_shell_alternatives",
+        "harmonic_syntax_scope", "harmonic_path_scope",
+        "altered_dominant_scope", "dominant_contrast_scope",
+        "diminished_path_scope", "conditional_continuation_context",
+        "contextual_continuation_scope", "causal_continuation_retrieval",
+        "affine_continuation_retrieval",
+    }),
+    ("Cadences et configurations d'arrivée", {
+        "cadential_shape", "cadential_trajectory", "dominant_context",
+        "dominant_context_occurrence", "terminal_dominant_direction",
+        "plagal_unit_candidate",
+    }),
+    ("Relations de sixte-quarte et substitutions", {
+        "six_four_context", "tonal_context", "chromatic_context",
+        "third_related_sonorities", "literal_third_relations",
+    }),
+    ("Mélodie, motifs et transformations", {
+        "melodic_harmony_roles", "melodic_harmony_scope", "melodic_search_scope",
+        "melodic_dominant_alteration", "successive_pitch_class_relation",
+        "cross_line_melodic_transform", "source_partition_recurrence",
+        "source_partition_recurrence_scope",
+        "source_partition_maximal_recurrence", "exact_recurrence",
+        "motif_harmonic_context", "motif_internal_alignment",
+        "motif_alignment_scope", "motif_boundary_extent_alternatives",
+        "motif_extent_alternatives", "motif_prefix_scope",
+        "motif_prefix_variation", "motif_reduction_alternatives",
+        "motif_rhythmic_permutations", "motif_segmented_rewrites",
+        "motif_sparse_family_variants", "motif_combined_rewrites",
+        "motif_order_rewriting", "motif_piecewise_transformations",
+        "motif_measured_block_returns", "motif_maximal_retrogrades",
+        "motif_direct_transpositions", "maximal_direct_pitch_transpositions",
+        "motif_family_bridge_scope", "autonomous_motif_families",
+        "autonomous_cross_line_imitations", "free_cell_sequence_paths",
+        "free_motif_cycles", "cyclic_motif_process",
+        "motif_transformation_network", "motif_development",
+        "motif_metric_returns", "observed_midi_idiom_scope",
+        "diatonic_collection_endpoint_evidence",
+        "bass_free_modal_compatibility", "mode_collection_scope",
+        "tonal_mode_scope",
+    }),
+    ("Rythme, métrique et pulsation", {
+        "rhythmic_grid_profile", "rational_subdivision_context",
+        "unequal_pair_context", "metric_displacement_context",
+        "contextual_pulse_grid", "contextual_phase_change",
+        "stable_surface_pulse_readings", "floating_pulse_run",
+        "layer_pulse_relation", "cross_boundary_pulse",
+        "metric_grouping_change", "metric_grouping_context",
+        "rhythmic_preparation_contrast", "rhythmic_arrival_context",
+        "rhythmic_transformed_preparation", "rhythmic_ostinato_run",
+        "rhythmic_period_transition", "rhythmic_cycle_phase_motion",
+        "relative_rhythmic_process", "pulse_levels",
+        "performance_timing_profile", "declared_timing",
+        "notated_timing", "multiaxis_accent_context",
+        "local_clock_placement_contrast", "declared_clock_trajectory",
+        "multiscale_density_profile",
+    }),
+    ("Contrepoint et conduite des lignes", {
+        "contrapuntal_ornament", "pair_suspension_trajectory",
+        "contrary_step_perfect_arrival", "source_line_articulation_boundary",
+        "aligned_note_against_note_run", "line_pair_motion",
+        "polyphonic_rhythmic_role", "two_line_rhythm",
+        "octave_exchange_projection", "attack_sampled_polyphonic_envelope",
+        "pair_ornament_episodes", "voice_identity_candidates",
+        "unison_order_trajectory", "registered_exchange",
+        "repeated_line_background_comparison",
+        "persistent_bass_support", "persistent_interior_support",
+        "harmonic_register_continuity",
+    }),
+    ("Texture, instrumentation déclarée et couches", {
+        "texture_profile", "texture_inventory_change",
+        "multiscale_layer_texture", "synchronized_layer_run",
+        "vertical_consonance_profiles", "midi_inventory",
+        "encoded_velocity_distribution", "literal_sustain_commands",
+        "agogic_context_contrast", "local_spacing_contrast",
+        "attack_rate_contrast", "ordered_layer_lag",
+        "layer_timing_change", "layer_timing_return",
+        "layer_translation_context", "partial_layer_correspondence",
+        "reference_layer_gap", "reference_layer_change",
+        "two_measure_timeline", "posttonal_layer_context",
+        "reharmonization_scope",
+    }),
+    ("Synthèses et portées de recherche (scopes)", {
+        "harmonic_rhythm_profile", "harmonic_phrase_hierarchy",
+        "within_work_memory_scope", "relational_memory_scope",
+        "tonal_installation_comparison", "written_tonal_installation_comparison",
+        "written_harmonic_evidence", "declared_harmony_symbols",
+        "ornament_metric_context", "ornament_episodes",
+        "metric_harmonic_reduction", "local_reduction",
+        "hypermetric_dynamic_recurrence", "hypermetric_grouping_change",
+        "hypermetric_section_contrast", "hypermetric_competing_groupings",
+        "measure_period_recurrence",
+    }),
+)
+_AXIS_OF_KIND = {}
+for _axis_name, _kinds in _AXES:
+    for _kind in _kinds:
+        _AXIS_OF_KIND.setdefault(_kind, _axis_name)
+_OTHER_AXIS = "Autres traits localisés"
+
+# Scalar vocabulary copied from trait payloads.  Keys ending in ``_pc`` (or
+# named ``*_center_pc``/``tonic_pc``/``root_pc``/``expected_target_pc``/
+# ``candidate_tonic_pc``/``dominant_root_pc``) are pitch-class integers in the
+# source payloads; the renderer may gloss them with the fixed chromatic names
+# above, which is labelling, not theory.  Unknown scalar keys are transcribed
+# verbatim in evidence tables rather than interpreted.
+_PC_KEYS = {
+    "pc", "center_pc", "tonic_pc", "root_pc", "expected_target_pc",
+    "candidate_tonic_pc", "dominant_root_pc", "reference_center_pc",
+    "ordinary_dominant_root_pc", "substitute_root_pc", "target_pc",
+    "old_center_pc", "candidate_root_pc", "lowest_active_key",
+}
+_RELATION_KEYS = ("relation", "status", "claim_level", "mode", "quality",
+                  "direction", "change_type", "change_count")
+
+
+def _md(value):
+    text = "" if value is None else str(value)
+    return text.replace("|", "\\|").replace("\n", " ").replace("\r", " ")
+
+
+def _rat_text(value):
+    if value is None:
+        return "—"
+    return str(value.numerator) if value.denominator == 1 else f"{value.numerator}/{value.denominator}"
+
+
+def _scope_text(scope: Scope) -> str:
+    system = scope.coordinate_system or "système non déclaré"
+    tpq = _rat_text(scope.ticks_per_quarter) if scope.ticks_per_quarter_state is Availability.AVAILABLE else \
+        {"unknown": "ticks/noire indéterminé", "not_provided": "ticks/noire non fourni",
+         "not_applicable": "sans objet"}.get(scope.ticks_per_quarter_state.value, "—")
+    start = _rat_text(scope.start) if scope.start_state is Availability.AVAILABLE else \
+        "début indéterminé" if scope.start_state is Availability.UNKNOWN else "début non fourni"
+    end = _rat_text(scope.end) if scope.end_state is Availability.AVAILABLE else \
+        "fin indéterminée" if scope.end_state is Availability.UNKNOWN else "fin non fournie"
+    if scope.scope_kind == "point":
+        where = f"tick {start}"
+    elif scope.scope_kind == "whole_piece":
+        where = f"pièce entière ({start}–{end})"
+    else:
+        where = f"ticks {start}–{end}"
+    return f"{where} · {system} · {tpq} ticks/noire"
+
+
+def _state_word(state) -> str:
+    return Availability(state).value
+
+
+def _trait_ref(trait: Trait) -> str:
+    return f"`{trait.trait_id}`"
+
+
+def _pc_gloss(key, value):
+    if key in _PC_KEYS and isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 11:
+        return f" ({_PITCH_CLASS_NAMES[value]})"
+    return ""
+
+
+def _scalars_of(value, prefix="", depth=0, limit=8):
+    """First scalar leaves of a payload, as (dotted key, value) pairs."""
+    out = []
+    if depth > 3 or len(out) >= limit:
+        return out
+    if isinstance(value, dict):
+        for key in sorted(value, key=str):
+            if len(out) >= limit:
+                break
+            child = value[key]
+            path = f"{prefix}.{key}" if prefix else str(key)
+            if isinstance(child, (dict, list)):
+                out.extend(_scalars_of(child, path, depth + 1, limit))
+            elif child is not None and not isinstance(child, (list, tuple)):
+                out.append((path, child))
+    elif isinstance(value, (list, tuple)):
+        for i, child in enumerate(value[:3]):
+            if len(out) >= limit:
+                break
+            path = f"{prefix}[{i}]"
+            if isinstance(child, (dict, list)):
+                out.extend(_scalars_of(child, path, depth + 1, limit))
+            elif child is not None:
+                out.append((path, child))
+    return out
+
+
+def _compact(value, width=180):
+    text = json.dumps(_jsonable(value), ensure_ascii=False, sort_keys=True)
+    return text if len(text) <= width else text[:width] + "…"
+
+
+def _relation_summary(trait: Trait) -> str:
+    """Transcribe the candidate relations a trait carries, without electing one."""
+    parts = []
+    observed = trait.observed if isinstance(trait.observed, dict) else {}
+    for key in _RELATION_KEYS:
+        value = observed.get(key)
+        if isinstance(value, str) and value:
+            parts.append(f"{key} = `{value}`")
+    alts = [a for a in trait.alternatives if isinstance(a, dict)]
+    relations = []
+    for alt in alts:
+        for key in ("relation", "status", "candidate_relation"):
+            if isinstance(alt.get(key), str) and alt[key] not in relations:
+                relations.append(alt[key])
+    if relations:
+        parts.append("lectures candidates non sélectionnées : " +
+                     ", ".join(f"`{r}`" for r in relations))
+    elif trait.alternatives_state is Availability.AVAILABLE and trait.alternatives:
+        parts.append(f"{len(trait.alternatives)} alternative(s) consignée(s) au JSON")
+    return "; ".join(parts)
+
+
+def _trait_limits_text(trait: Trait) -> str:
+    if trait.limits_state is Availability.NOT_PROVIDED:
+        return "limites du trait : non fournies par l'observation source"
+    if trait.limits_state is Availability.UNKNOWN:
+        return "limites du trait : indéterminées dans l'observation source"
+    if not trait.limits:
+        return "limites du trait : aucune limite consignée dans l'observation source"
+    joined = "; ".join(str(x) for x in trait.limits[:4])
+    if len(trait.limits) > 4:
+        joined += f" ; … (+{len(trait.limits) - 4} au JSON)"
+    return "limites du trait : " + joined
+
+
+def _trait_evidence_row(trait: Trait) -> str:
+    scalars = _scalars_of(trait.observed, limit=6)
+    cell = "; ".join(f"{k} = {_md(v)}{_pc_gloss(k.rsplit('.', 1)[-1].split('[')[0], v) if isinstance(v, int) else ''}"
+                     for k, v in scalars)
+    if not cell:
+        cell = "payload non scalaire au premier niveau (voir JSON)" if trait.observed is not None else "observed non fourni"
+    return f"| {_md(trait.trait_id)} | {_md(_scope_text(trait.scope))} | {_md(cell)} |"
+
+
+def _axis_sections(report: DoctoralAnalysisReport):
+    by_axis = {}
+    for trait in report.traits:
+        kind = trait.kind if trait.kind_state is Availability.AVAILABLE else None
+        by_axis.setdefault(_AXIS_OF_KIND.get(kind, _OTHER_AXIS), []).append(trait)
+    return by_axis
+
+
+def _render_axis(lines, name, traits, per_axis_limit):
+    lines += [f"## {name}", ""]
+    if not traits:
+        lines += ["Aucun trait sur cet axe dans le rapport de traits : le moteur n'a "
+                  "produit aucune observation de ce type pour cette pièce. Cette absence "
+                  "est une limite du rendu, pas une affirmation analytique.", ""]
+        return
+    kinds = sorted({t.kind for t in traits if t.kind_state is Availability.AVAILABLE}) or ["kind indéterminé"]
+    lines += [f"{len(traits)} trait(s) sur cet axe (types : " +
+              ", ".join(f"`{_md(k)}`" for k in kinds) +
+              "). Chaque ligne du tableau ci-dessous est la transcription d'un trait ; "
+              "aucune lecture n'est sélectionnée.", "",
+              "| Trait | Portée localisée | Valeurs observées (premiers scalaires du payload) |",
+              "|---|---|---|"]
+    shown = traits[:per_axis_limit]
+    for trait in shown:
+        lines.append(_trait_evidence_row(trait))
+    if len(traits) > len(shown):
+        lines += ["", f"_{len(traits) - len(shown)} trait(s) supplémentaire(s) sur cet axe : "
+                  "voir l'annexe complète et le JSON._"]
+    lines.append("")
+    # Candidate readings and per-trait limits, in the body, not only in JSON.
+    with_alts = [t for t in traits if t.alternatives]
+    lines += ["### Lectures concurrentes et limites par trait", ""]
+    if with_alts:
+        for trait in with_alts[:per_axis_limit]:
+            rel = _relation_summary(trait)
+            lines.append(f"- {_trait_ref(trait)} : {rel} ; {_trait_limits_text(trait)}.")
+        if len(with_alts) > per_axis_limit:
+            lines.append(f"- … (+{len(with_alts) - per_axis_limit} trait(s) avec alternatives : voir annexe/JSON).")
+    else:
+        lines.append("- Aucun trait de cet axe ne consigne d'alternative candidate dans le rapport de traits.")
+    lines += [""]
+
+
+def render_markdown(report: DoctoralAnalysisReport, *, per_axis_limit: int = 60,
+                    annex_limit: int | None = None) -> str:
+    """Render a doctoral markdown report from traits only.
+
+    Pure projection of ``report``: no v1 report, no detector call, no musical
+    theory added here.  Every factual statement either describes the trait
+    collection itself or transcribes a stored trait value followed by its
+    trait_id.  ``per_axis_limit`` bounds the per-axis evidence tables (the
+    annex and the JSON stay complete); ``annex_limit`` optionally bounds the
+    annex rows (default: complete).
+    """
+    if not isinstance(report, DoctoralAnalysisReport):
+        raise TypeError("render_markdown expects a DoctoralAnalysisReport")
+    summary = report.summary
+    by_axis = _axis_sections(report)
+    axis_names = [name for name, _ in _AXES] + [_OTHER_AXIS]
+    assembler = report.provenance.get("assemblage") if isinstance(report.provenance, dict) else None
+    assembler = assembler if isinstance(assembler, dict) else {}
+    modalities = report.input_modalities if isinstance(report.input_modalities, dict) else {}
+    not_interpreted = [name for name, info in modalities.items()
+                       if isinstance(info, dict) and info.get("state") == "provided_not_interpreted"]
+    whole = [t for t in report.traits if t.scope.scope_kind == "whole_piece"]
+    lines = [f"# AnaMu — rapport doctoral d'analyse", "",
+             "Projection markdown du rapport de traits "
+             f"`{SCHEMA_VERSION}` (dérivation `{TRAIT_DERIVATION}`). Le JSON de traits "
+             "est la source machine ; ce document n'ajoute aucun fait musical : toute "
+             "affirmation sur la pièce renvoie à au moins un trait localisé, et toute "
+             "valeur transcrite est suivie de son `trait_id`.", "",
+             "## Synthèse", ""]
+    complete = report.complete_piece_analysis if report.complete_piece_analysis_state is Availability.AVAILABLE else None
+    lines += [f"- Traits dans le rapport : **{summary.get('traits', 0)}** ; observations "
+              f"source indexées : **{summary.get('observations', 0)}** ; traits à portée "
+              f"pièce entière : **{len(whole)}**.",
+              f"- `complete_piece_analysis` (rapport source) : "
+              f"`{complete}` — {'le rapport source établit une analyse complète' if complete is True else 'le rapport source n\'établit pas une analyse complète de la pièce' if complete is False else 'non fourni/indéterminé dans le rapport source'}.",
+              f"- Empreinte du rapport source : `{report.input_fingerprint}`.",
+              f"- Version du moteur (rapport source) : "
+              f"`{report.engine_version}` (état : {_state_word(report.engine_version_state)})."]
+    if report.observation_index:
+        idx0 = report.observation_index[0]
+        lines.append(f"- Index d'observation : {len(report.observation_index)} entrées "
+                     f"(première : `{_md(idx0.get('observation_id'))}` à l'indice "
+                     f"`{_md(idx0.get('index'))}` — voir annexe).")
+    lines += ["", "Axes couverts par des traits (les axes sans trait sont déclarés plus bas) :"]
+    present = [n for n in axis_names if by_axis.get(n)]
+    lines += [f"- {_md(n)} : {len(by_axis[n])} trait(s)" for n in present] or ["- aucun"]
+    lines += ["", "## Entrées et modalités interprétées", "",
+              "| Modalité | État dans le rapport source | Adaptateur | Empreinte |",
+              "|---|---|---|---|"]
+    for name in ("midi", "audio", "score", "lyrics", "context"):
+        info = modalities.get(name) if isinstance(modalities, dict) else None
+        if isinstance(info, dict):
+            lines.append(f"| {_md(name)} | {_md(info.get('state'))} | "
+                         f"{_md(info.get('adapter_status') or '—')} | {_md(info.get('sha256') or '—')} |")
+        else:
+            lines.append(f"| {_md(name)} | not_provided/non consignée | — | — |")
+    if not_interpreted:
+        lines += ["", "Modalités fournies mais **non interprétées** (aucune analyse n'est "
+                  "fabriquée à partir d'elles) : " +
+                  ", ".join(f"`{_md(n)}`" for n in not_interpreted) + "."]
+    else:
+        lines += ["", "Aucune modalité fournie n'est marquée `provided_not_interpreted` "
+                  "dans le rapport source."]
+    lines += ["", "Empreintes d'entrée consignées dans le rapport de traits :"]
+    for key in sorted(report.input_fingerprints or {}):
+        lines.append(f"- `{_md(key)}` : `{_md((report.input_fingerprints or {}).get(key))}`")
+    if not report.input_fingerprints:
+        lines.append("- aucune (état : voir annexe, provenance).")
+
+    for name in axis_names:
+        _render_axis(lines, name, by_axis.get(name, []), per_axis_limit)
+
+    # Interpretation: only transcribes candidate relations/limits already in traits.
+    lines += ["## Interprétation : lectures concurrentes conservées", "",
+              "Cette section ne tranche rien : elle rassemble, trait par trait, les "
+              "relations candidates consignées dans les traits. Le choix éventuel "
+              "d'une lecture appartient au lecteur, au regard des preuves localisées.", ""]
+    with_alts = [t for t in report.traits if t.alternatives]
+    lines.append(f"Traits ({len(with_alts)} trait(s) portent au moins une alternative) — "
+                 f"échantillon borné à {per_axis_limit} traits, exhaustif au JSON :")
+    for trait in with_alts[:per_axis_limit]:
+        rel = _relation_summary(trait)
+        lines.append(f"- {_trait_ref(trait)} [{_md(trait.kind or 'kind indéterminé')}] : {rel or 'alternatives au JSON'} ; "
+                     f"{_trait_limits_text(trait)} . Portée : {_md(_scope_text(trait.scope))}.")
+    if not with_alts:
+        lines.append("- Aucune alternative candidate n'est consignée dans les traits de ce rapport.")
+    lines += ["", "## Limites, entrées non interprétées et incertitudes", ""]
+    lines += ["### Limites du rapport source", ""]
+    if report.limits_state is Availability.AVAILABLE and report.limits:
+        lines += [f"- {_md(limit)}" for limit in report.limits]
+    elif report.limits_state is Availability.AVAILABLE:
+        lines.append("- (liste vide dans le rapport de traits)")
+    else:
+        lines.append(f"- Limites du rapport : état `{_state_word(report.limits_state)}` "
+                     "(voir annexe).")
+    lines += ["", "### Entrées non interprétées", ""]
+    if not_interpreted:
+        lines += [f"- `{_md(n)}` : fournie, état `provided_not_interpreted`, adaptateur "
+                  f"`{_md((modalities.get(n) or {}).get('adapter_status'))}` — non lue musicalement." for n in not_interpreted]
+    else:
+        lines.append("- Aucune modalité n'est marquée non interprétée dans ce rapport.")
+    lines += ["", "### Incertitudes portées par les traits", ""]
+    unknown_scope = [t for t in report.traits if t.scope.availability is not Availability.AVAILABLE]
+    lines.append(f"- Traits dont la portée n'est pas entièrement disponible : "
+                 f"**{len(unknown_scope)}** / {len(report.traits)} (voir annexe pour le détail par trait).")
+    for trait in unknown_scope[:per_axis_limit]:
+        sc = trait.scope
+        lines.append(f"  - {_trait_ref(trait)} : portée `{_md(sc.scope_kind)}`, système "
+                     f"`{_md(sc.coordinate_system)}` (état {_state_word(sc.coordinate_system_state)}), "
+                     f"début { _rat_text(sc.start) if sc.start else '—'} (état {_state_word(sc.start_state)}), "
+                     f"fin {_rat_text(sc.end) if sc.end else '—'} (état {_state_word(sc.end_state)}).")
+    if len(unknown_scope) > per_axis_limit:
+        lines.append(f"  - … (+{len(unknown_scope) - per_axis_limit} au JSON/annexe).")
+    no_limits = [t for t in report.traits if t.limits_state is not Availability.AVAILABLE]
+    lines.append(f"- Traits sans limites disponibles (`not_established` absent/indéterminé) : "
+                 f"**{len(no_limits)}**.")
+    lines += ["", "### Échelles non attestées", ""]
+    scales = assembler.get("scales_attested") if isinstance(assembler.get("scales_attested"), list) else []
+    if scales:
+        for row in scales:
+            if isinstance(row, dict):
+                mech = row.get("mechanisms") or []
+                state_r = row.get("state")
+                note = "" if state_r == "attested" else \
+                    " — aucun mécanisme émis sur cette échelle pour cette pièce ; ne pas l'inventer."
+                lines.append(f"- Échelle `{_md(row.get('scale'))}` : `{_md(state_r)}` "
+                             f"({len(mech)} mécanisme(s) cité(s) dans l'assemblage){note}.")
+    else:
+        lines.append("- Assemblage absent du rapport de traits : échelles non consignées (voir annexe).")
+    lines += ["", "### Indépendance des preuves", ""]
+    groups = assembler.get("evidence_groups") if isinstance(assembler.get("evidence_groups"), dict) else {}
+    counts = assembler.get("counts") if isinstance(assembler.get("counts"), dict) else {}
+    if groups:
+        for key in ("identical_observed_groups", "shared_note_components",
+                    "shared_slice_groups", "shared_overview_readings"):
+            sub = groups.get(key)
+            n = len(sub) if isinstance(sub, list) else counts.get(key, 0)
+            lines.append(f"- `{_md(key)}` : {n} groupe(s) ; les routes co-localisées partagent "
+                         "des événements source et ne sont pas des preuves indépendantes "
+                         "(consigné dans l'assemblage).")
+    else:
+        lines.append("- Aucun groupe de preuves consigné dans l'assemblage de ce rapport.")
+
+    # Annex: complete provenance so a human can rebuild each trait's origin.
+    lines += ["", "## Annexe — provenance complète des traits", "",
+              "Source machine : le JSON de traits (`anamu.doctoral-analysis/1`). "
+              "Chaque ligne donne opérateur, version, empreinte et observation source "
+              "du trait, pour reconstruire d'où vient chaque trait.", "",
+              f"- Dérivation : `{TRAIT_DERIVATION}` ; assemblage : "
+              f"`{_md(assembler.get('assembly_version') or 'non consigné')}`.",
+              f"- Empreinte du rapport source (provenance) : "
+              f"`{_md((report.provenance or {}).get('source_report_fingerprint'))}`.",
+              f"- Empreinte d'entrée du rapport : `{report.input_fingerprint}`.",
+              f"- Schéma source : `{report.source_schema_version}` "
+              f"(état {_state_word(report.source_schema_version_state)}) ; moteur : "
+              f"`{report.engine_version}` (état {_state_word(report.engine_version_state)}) ; "
+              f"connaissances : `{report.knowledge_source_fingerprint}` "
+              f"(état {_state_word(report.knowledge_source_fingerprint_state)}).",
+              "", "### Traits", "",
+              "| Trait | Source (observation, indice) | Opérateur (version/état) | Claim | Portée | Empreinte d'entrée | Concepts |",
+              "|---|---|---|---|---|---|---|"]
+    traits_sorted = sorted(report.traits, key=lambda t: (t.source_observation_index if t.source_observation_index is not None else 10**9, t.trait_id))
+    shown = traits_sorted if annex_limit is None else traits_sorted[:annex_limit]
+    for trait in shown:
+        lines.append(
+            f"| {_md(trait.trait_id)} | {_md(trait.source_observation_id)} "
+            f"(#{_md(trait.source_observation_index)}) | "
+            f"{_md(trait.detector or '—')} ({_md(trait.detector_version) if trait.detector_version_state is Availability.AVAILABLE else _state_word(trait.detector_version_state)}) | "
+            f"{_md(trait.claim_level) if trait.claim_level_state is Availability.AVAILABLE else _state_word(trait.claim_level_state)} | "
+            f"{_md(_scope_text(trait.scope))} | {_md(trait.input_fingerprint) or '—'} | "
+            f"{_md(', '.join(str(c) for c in trait.concept_ids) or '—')} |")
+    if annex_limit is not None and len(traits_sorted) > len(shown):
+        lines.append(f"| … | +{len(traits_sorted) - len(shown)} trait(s) au JSON | | | | | |")
+    lines += ["", "### Opérateurs invoqués (assemblage)", ""]
+    operators = assembler.get("operators_invoked") if isinstance(assembler.get("operators_invoked"), list) else []
+    if operators:
+        lines += ["| Détecteur | Version | Statut d'exécution | Observations |", "|---|---|---|---:|"]
+        for row in operators:
+            if isinstance(row, dict):
+                version = row.get("detector_version")
+                lines.append(f"| {_md(row.get('detector'))} | "
+                             f"{_md(version) if version is not None else _md(row.get('detector_version_state') or '—')} | "
+                             f"{_md(row.get('execution_status'))} | {_md(row.get('observation_count'))} |")
+    else:
+        lines.append("- Aucun assemblage d'opérateurs consigné.")
+    lines += ["", "### Traits assemblés (références, aucun fait nouveau)", ""]
+    assembled = assembler.get("assembled_traits") if isinstance(assembler.get("assembled_traits"), list) else []
+    if assembled:
+        for row in assembled[:per_axis_limit]:
+            if isinstance(row, dict):
+                lines.append(f"- `{_md(row.get('assembled_kind'))}` tick `{_md(row.get('tick'))}` "
+                             f"indice(s) {_md(row.get('observation_indices') or row.get('observation_index'))} "
+                             f"— {_md(_compact({k: row.get(k) for k in ('status', 'bases', 'center_candidates', 'operator', 'counted_as', 'independence') if row.get(k) is not None}))}.")
+        if len(assembled) > per_axis_limit:
+            lines.append(f"- … (+{len(assembled) - per_axis_limit} au JSON).")
+    else:
+        lines.append("- Aucun trait assemblé consigné dans ce rapport.")
+    lines += ["", "---",
+              "_Rendu généré uniquement depuis les traits du rapport JSON "
+              "(`render_markdown`, `anamu.doctoral-analysis/1`). Aucune théorie "
+              "musicale n'est ajoutée par le gabarit ; les absences sont déclarées._", ""]
+    return "\n".join(lines)
+
+
+def doctoral_markdown(report: DoctoralAnalysisReport, **kwargs) -> str:
+    """Alias for :func:`render_markdown` (doctoral report wording)."""
+    return render_markdown(report, **kwargs)
