@@ -33,6 +33,20 @@ def _hors(cid):
     return cid.startswith(HORS) or "spectral" in cid or "microtonal" in cid
 
 
+# Concepts promus nets r50 (preuve r50 citee, garde r50) : declare_seul en
+# classe stricte r49 mais prouve r50 — exception nommee additive r50, jamais
+# une promotion r49 non prouvee (les unites promotion_r49 restent relues
+# strictement ci-dessous).
+PROMUS_NET_R50 = {"rhythm.metric_clock_relation"}
+
+
+def _promu_r50_net(vocab):
+    out = set()
+    for u in vocab.get("units_prouvees") or []:
+        out |= set((u.get("promotion_r50") or {}).get("concepts_promus_nets") or [])
+    return out
+
+
 def _lines(path):
     p = ROOT / str(path)
     return p.read_text(encoding="utf-8", errors="ignore").splitlines() if p.is_file() else None
@@ -83,8 +97,11 @@ def check(vocab, reg, inv):
         if cid in carried and _hors(cid):
             errors.append(f"HORS_PERIMETRE_PORTED: {cid} -> {carried[cid]}")
     # Concepts portes hors grandfather : prouves r49 et inventaire prouve.
+    promus_r50_net = _promu_r50_net(vocab)
+    if promus_r50_net != PROMUS_NET_R50 and promus_r50_net:
+        errors.append(f"PROMUS_R50_NET_INCONUS: {sorted(promus_r50_net)}")
     for cid in sorted(carried):
-        if cid in GRANDFATHER:
+        if cid in GRANDFATHER or cid in promus_r50_net:
             continue
         e = r49.get(cid)
         if e is None or e.get("classe") != "prouve":
@@ -195,7 +212,7 @@ def check(vocab, reg, inv):
         # etant rattache a phrase_hierarchie_harmonique ; le loader classe
         # prouve d'abord, et la fermeture catalogue+promus=164 du garde r48
         # est preservee. Tout autre concept porte au catalogue est rouge.
-        extra = (set(cat) | set(np_)) & set(carried) - GRANDFATHER
+        extra = (set(cat) | set(np_)) & set(carried) - GRANDFATHER - promus_r50_net
         if extra:
             errors.append(f"CATALOGUE_CONCEPT_EN_UNITE: {sorted(extra)[:5]}")
     return errors

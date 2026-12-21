@@ -60,13 +60,19 @@ def check(vocab, dec, inv):
                 for c in (u.get("concept_ids") or []) if (u.get("promotion_r48") or {})}
     promoted_r49 = {c for u in vocab.get("units_prouvees") or []
                     for c in (u.get("concept_ids") or []) if (u.get("promotion_r49") or {})}
-    if promoted_r49 & (catalogue | promoted):
-        errors.append(f"CONCEPT_PROMU_R49_ENCORE_CATALOGUE_OU_R48: {sorted(promoted_r49 & (catalogue | promoted))}")
-    if promoted or promoted_r49:
+    # Extension r50 additive (r50-vocabulaire-etendu-genres) : seules les
+    # promotions NETTES r50 (champ concepts_promus_nets, preuve r50 citee,
+    # garde r50) quittent le catalogue ; les unites r50 de relecture de
+    # concepts deja promus r49/r47 ne changent pas cette fermeture.
+    promoted_r50_net = {c for u in vocab.get("units_prouvees") or []
+                        for c in ((u.get("promotion_r50") or {}).get("concepts_promus_nets") or [])}
+    if promoted_r49 & (catalogue | promoted | promoted_r50_net):
+        errors.append(f"CONCEPT_PROMU_R49_ENCORE_CATALOGUE_OU_R48: {sorted(promoted_r49 & (catalogue | promoted | promoted_r50_net))}")
+    if promoted or promoted_r49 or promoted_r50_net:
         if catalogue & promoted:
             errors.append(f"CONCEPT_PROMU_ENCORE_CATALOGUE: {sorted(catalogue & promoted)}")
-        if len(catalogue | promoted | promoted_r49) != 164:
-            errors.append(f"CATALOGUE_PROMUS_COUNT: {len(catalogue | promoted | promoted_r49)} != 164")
+        if len(catalogue | promoted | promoted_r49 | promoted_r50_net) != 164:
+            errors.append(f"CATALOGUE_PROMUS_COUNT: {len(catalogue | promoted | promoted_r49 | promoted_r50_net)} != 164")
     else:
         if len(catalogue) != 164:
             errors.append(f"CATALOGUE_COUNT: {len(catalogue)} != 164")
