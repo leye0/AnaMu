@@ -448,6 +448,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--worker", nargs=2)
+    ap.add_argument("--assert-default-loaded", action="store_true",
+                    help="mode r48 : le défaut doit charger le vocabulaire (loaded), "
+                         "avec generic_unproven_slots non vide et chord_label_fill honnête ; "
+                         "les contrôles « avant » (not_loaded/100%% générique) sont inversés")
     args = ap.parse_args()
     if args.worker:
         _emit(_worker(args.worker[0], int(args.worker[1])))
@@ -527,32 +531,68 @@ def main() -> int:
         report["default"] = summaries["default"]
         report["explicit"] = summaries["explicit"]
         d, e = summaries["default"], summaries["explicit"]
-        checks = {
-            "same_demand_intent_sha": bool(
-                d["intent_canonical_sha256"] and
-                d["intent_canonical_sha256"] == e["intent_canonical_sha256"]),
-            "same_slots_and_sections": bool(
-                d["totals"]["slots"] == e["totals"]["slots"] == REF_BARS and
-                [s["section_id"] for s in d["sections"]] ==
-                [s["section_id"] for s in e["sections"]]),
-            "default_vocabulary_not_loaded": d["vocabulary_status"] == "not_loaded",
-            "default_all_generic": all(
-                s["chord_label_fill"] == "generic_unproven" and s["generic_share"] == 1.0
-                for s in d["sections"]),
-            "explicit_vocabulary_loaded": e["vocabulary_status"] == "loaded",
-            "explicit_less_generic_than_default": bool(
-                (e["totals"]["generic_share"] or 0) < (d["totals"]["generic_share"] or 0)),
-            "explicit_has_pilot_units": bool(e["totals"]["pilot_units_chord"]),
-            "default_no_pilot_chord_units": not d["totals"]["pilot_units_chord"],
-            "both_proposed_critique_ok": all(
-                v["realisation_status"] == "proposed" and v["critique_status"] == "ok"
-                for v in (d, e)),
-            "both_midi_program_change_present": all(
-                v["midi"]["program_change_present"] for v in (d, e)),
-            "both_symbolic_within_budget": all(
-                v["symbolic_within_budget"] for v in (d, e)),
-            "motifs_published_both": "motifs" in d and "motifs" in e,
-        }
+        if getattr(args, "assert_default_loaded", False):
+            checks = {
+                "same_demand_intent_sha": bool(
+                    d["intent_canonical_sha256"] and
+                    d["intent_canonical_sha256"] == e["intent_canonical_sha256"]),
+                "same_slots_and_sections": bool(
+                    d["totals"]["slots"] == e["totals"]["slots"] == REF_BARS and
+                    [s["section_id"] for s in d["sections"]] ==
+                    [s["section_id"] for s in e["sections"]]),
+                "default_vocabulary_loaded": d["vocabulary_status"] == "loaded",
+                "explicit_vocabulary_loaded": e["vocabulary_status"] == "loaded",
+                "default_equals_explicit_chords": bool(
+                    [s["chord_labels"] for s in d["sections"]] ==
+                    [s["chord_labels"] for s in e["sections"]]),
+                "default_generic_slots_nonempty": bool(
+                    (d["totals"]["generic_unproven_slots"] or 0) > 0),
+                "default_no_vocabulary_prouve_r47": all(
+                    s["chord_label_fill"] != "vocabulary_prouve_r47"
+                    for s in d["sections"]),
+                "default_chord_label_fill_honest": all(
+                    s["chord_label_fill"] == "generic_unproven"
+                    or (str(s["chord_label_fill"]).startswith("mixte_")
+                        and str(s["chord_label_fill"]).endswith("_generic_unproven"))
+                    or s["chord_label_fill"] == "vocabulary_prouve"
+                    for s in d["sections"]),
+                "default_has_pilot_units": bool(d["totals"]["pilot_units_chord"]),
+                "both_proposed_critique_ok": all(
+                    v["realisation_status"] == "proposed" and v["critique_status"] == "ok"
+                    for v in (d, e)),
+                "both_midi_program_change_present": all(
+                    v["midi"]["program_change_present"] for v in (d, e)),
+                "both_symbolic_within_budget": all(
+                    v["symbolic_within_budget"] for v in (d, e)),
+                "motifs_published_both": "motifs" in d and "motifs" in e,
+            }
+        else:
+            checks = {
+                "same_demand_intent_sha": bool(
+                    d["intent_canonical_sha256"] and
+                    d["intent_canonical_sha256"] == e["intent_canonical_sha256"]),
+                "same_slots_and_sections": bool(
+                    d["totals"]["slots"] == e["totals"]["slots"] == REF_BARS and
+                    [s["section_id"] for s in d["sections"]] ==
+                    [s["section_id"] for s in e["sections"]]),
+                "default_vocabulary_not_loaded": d["vocabulary_status"] == "not_loaded",
+                "default_all_generic": all(
+                    s["chord_label_fill"] == "generic_unproven" and s["generic_share"] == 1.0
+                    for s in d["sections"]),
+                "explicit_vocabulary_loaded": e["vocabulary_status"] == "loaded",
+                "explicit_less_generic_than_default": bool(
+                    (e["totals"]["generic_share"] or 0) < (d["totals"]["generic_share"] or 0)),
+                "explicit_has_pilot_units": bool(e["totals"]["pilot_units_chord"]),
+                "default_no_pilot_chord_units": not d["totals"]["pilot_units_chord"],
+                "both_proposed_critique_ok": all(
+                    v["realisation_status"] == "proposed" and v["critique_status"] == "ok"
+                    for v in (d, e)),
+                "both_midi_program_change_present": all(
+                    v["midi"]["program_change_present"] for v in (d, e)),
+                "both_symbolic_within_budget": all(
+                    v["symbolic_within_budget"] for v in (d, e)),
+                "motifs_published_both": "motifs" in d and "motifs" in e,
+            }
         report["comparison"] = {
             "generic_share": {"default": d["totals"]["generic_share"],
                               "explicit": e["totals"]["generic_share"]},
@@ -564,6 +604,7 @@ def main() -> int:
                                 "explicit": e["events_per_slot"]},
         }
     report["checks"] = checks
+    report["assert_default_loaded"] = bool(getattr(args, "assert_default_loaded", False))
     report["envelope"]["wall_seconds_total"] = round(time.monotonic() - started, 3)
     OUTDIR.mkdir(parents=True, exist_ok=True)
     (OUTDIR / "r48-benchmark-avant-consommation.json").write_text(
