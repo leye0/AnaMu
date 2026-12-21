@@ -32,11 +32,14 @@ Usage : python3 analysis/validation/r44_benchmark_generation.py [--keep]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
+import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve()
@@ -288,6 +291,34 @@ def _worker_major_free() -> dict:
             "status": realisation.status, "compteurs": generation_counters}
 
 
+def _worker_major_critique() -> dict:
+    from anamu.composition_generation import critique_realisation, generate_realisation
+    from anamu.composition_intent import build_structured_intent
+    from anamu.composition_plan import build_composition_plan
+    intent = build_structured_intent(**MAJOR_INTENT)
+    plan = build_composition_plan(intent, None,
+                                  {"bars_per_section": 6, "bars_per_chord": 1})
+    t0 = time.monotonic()
+    realisation = generate_realisation(plan, seed=42)
+    t1 = time.monotonic()
+    critique = critique_realisation(realisation)
+    t2 = time.monotonic()
+    labels = [str(s.get("chord_label")) for s in realisation.slots]
+    return {
+        "generation_secondes": round(t1 - t0, 3),
+        "critique_secondes": round(t2 - t1, 3),
+        "status": realisation.status,
+        "slots": len(labels), "labels": labels,
+        "final_cadence": labels[-2:] if len(labels) >= 2 else labels,
+        "sections": sorted({str(s.get("section_id")) for s in realisation.slots}),
+        "section_keys": [str(s.get("section_key"))
+                         for s in realisation.slots],
+        "critique": {"status": critique.get("status"),
+                     "blocking_kinds": critique.get("blocking_kinds"),
+                     "gaps": critique.get("gaps")},
+    }
+
+
 def _worker_locked_infeasible() -> dict:
     from anamu.composition_generation import generate_realisation
     from anamu.composition_intent import build_structured_intent
@@ -435,6 +466,7 @@ WORKERS = {
     "modal-symbolic": lambda a: _worker_modal_symbolic(),
     "major-free": lambda a: _worker_major_free(),
     "locked-infeasible": lambda a: _worker_locked_infeasible(),
+    "major-critique": lambda a: _worker_major_critique(),
     "golden": lambda a: _worker_golden(a[0], int(a[1])),
     "reanalyse": lambda a: _worker_reanalyse(),
     "compose-modal": lambda a: _worker_compose_modal(),
@@ -557,6 +589,367 @@ def _assert_budgets() -> int:
     return 1 if failures else 0
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _validation() -> int:
+    """Rejeu d'acceptation r44 : avant/après, compose borné réel, contre-cas.
+
+    Produit les fichiers d'écoute ``r44-generation-instantanee.{mid,wav}``
+    (copies des artefacts du run borné ``compose()`` structuré, seed 42,
+    piano, 12 créneaux) et la synthèse ``...-validation.md``. Aucun verdict
+    musical n'est revendiqué : proposition en attente, écoute humaine
+    séparée et obligatoire.
+    """
+    TMP.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+    checks: dict[str, bool] = {}
+    steps: dict[str, dict] = {}
+
+    def step_by(result: dict, name: str) -> dict:
+        return next((s for s in result.get("steps") or []
+                     if s.get("step") == name), {})
+
+    steps["intent-plan"] = run_step("intent-plan", [], timeout=30)
+    ip = steps["intent-plan"].get("result") or {}
+    checks["intent_plan_majeur_12_creneaux"] = bool(
+        ip.get("majeur", {}).get("slots") == 12
+        and ip["majeur"].get("labels") == [
+            "I", "vi", "I", "ii", "I", "V", "I", "vi", "I", "ii", "V", "I"])
+
+    steps["modal-symbolique"] = run_step("modal-symbolic", [], timeout=30)
+    ms = steps["modal-symbolique"].get("result") or {}
+    checks["modal_symbolique_ok"] = bool(
+        steps["modal-symbolique"]["status"] == "ok"
+        and ms.get("status") == "proposed"
+        and (ms.get("generation_secondes") or 99) < 5
+        and ms.get("critique", {}).get("status") == "ok")
+
+    steps["major-critique"] = run_step("major-critique", [], timeout=30)
+    mc = steps["major-critique"].get("result") or {}
+    checks["major_critique_relue"] = bool(
+        steps["major-critique"]["status"] == "ok"
+        and mc.get("status") == "proposed"
+        and (mc.get("critique") or {}).get("status") == "ok"
+        and not (mc.get("critique") or {}).get("blocking_kinds")
+        and mc.get("final_cadence") == ["V", "I"]
+        and mc.get("slots") == 12
+        and (mc.get("generation_secondes") is not None
+             and mc["generation_secondes"] <= 2.0))
+
+    counters_path = TMP / "major-counters.json"
+    counters_path.unlink(missing_ok=True)
+    steps["majeur-libre"] = run_step(
+        "major-free", [], timeout=30,
+        extra_env={"R44_COUNTERS": str(counters_path)})
+    majeur = steps["majeur-libre"]
+    compteurs: dict = {}
+    if counters_path.is_file():
+        try:
+            compteurs = json.loads(counters_path.read_text(encoding="utf-8"))
+        except ValueError:
+            compteurs = {}
+    if (majeur.get("result") or {}).get("compteurs"):
+        compteurs = majeur["result"]["compteurs"]
+    gen_s = (majeur.get("result") or {}).get("generation_secondes")
+    checks["majeur_libre_le_2s"] = bool(
+        majeur["status"] == "ok"
+        and (majeur.get("result") or {}).get("status") == "proposed"
+        and gen_s is not None and gen_s <= 2.0
+        and compteurs.get("harmonize_soprano", 0) == 0)
+
+    steps["melodie-verrouillee"] = run_step("locked-infeasible", [], timeout=30)
+    lv = steps["melodie-verrouillee"].get("result") or {}
+    checks["verrouillee_refus_rapide"] = bool(
+        steps["melodie-verrouillee"]["status"] == "ok"
+        and lv.get("status") == "infeasible" and lv.get("conflits")
+        and (lv.get("generation_secondes") or 99) <= 0.5)
+
+    golden_results = []
+    golden_ok = True
+    golden_max = 0.0
+    for case in GOLDEN:
+        entry = {"id": case["id"], "limites": {}}
+        for limit in (1, 16):
+            timeout = 90 if case["id"] == "fautif-11" else 15
+            step = run_step("golden", [case["id"], str(limit)], timeout=timeout)
+            res = step.get("result") or {}
+            entry["limites"][str(limit)] = {
+                "status": step["status"], "nb_candidats": res.get("nb_candidats"),
+                "attendu": case["attendu"][limit],
+                "secondes_harmonize": res.get("secondes")}
+            if step["status"] != "ok" or res.get("nb_candidats") != case["attendu"][limit]:
+                golden_ok = False
+            if res.get("secondes") is not None:
+                golden_max = max(golden_max, float(res["secondes"]))
+        golden_results.append(entry)
+    steps["corpus-dore"] = {"resultats": golden_results,
+                            "max_secondes_harmonize": round(golden_max, 3)}
+    checks["corpus_dore_conforme"] = golden_ok
+    checks["aucun_appel_golden_gt_0_5s"] = golden_max <= 0.5
+
+    def compose_assert(mode: str, bars: str) -> dict:
+        shutil.rmtree(TMP / f"compose-assert-{mode}", ignore_errors=True)
+        return run_step("compose-assert", [mode, bars], timeout=180)
+
+    bounded = compose_assert("bounded", "6")
+    b = bounded.get("result") or {}
+    steps["compose-borne"] = bounded
+    sym = step_by(b, "symbolic")
+    rea = step_by(b, "reanalyse")
+    aud = step_by(b, "audio")
+    crit = step_by(b, "critique")
+    checks["compose_borne_proposed"] = bool(
+        bounded["status"] == "ok" and b.get("status") == "proposed")
+    checks["compose_symbolic_budget"] = bool(
+        sym.get("status") == "ok" and (sym.get("budget") or {}).get("within_budget")
+        and (sym.get("generation_metrics") or {}).get("harmonize_soprano_calls") == 0)
+    checks["compose_reanalyse_audio_budgets"] = bool(
+        rea.get("status") == "ok" and (rea.get("budget") or {}).get("within_budget")
+        and aud.get("status") == "ok" and (aud.get("budget") or {}).get("within_budget"))
+    checks["compose_critique_ok"] = bool(crit.get("status") == "ok")
+
+    forced: dict[str, dict] = {}
+    for mode in ("forced-symbolic", "forced-audio"):
+        st = compose_assert(mode, "6")
+        r = st.get("result") or {}
+        forced[mode] = st
+        step_name = "symbolic" if mode == "forced-symbolic" else "audio"
+        s = step_by(r, step_name)
+        out = Path(str(r.get("out_dir") or ""))
+        arts = set(r.get("artifacts") or [])
+        if mode == "forced-symbolic":
+            ok = bool(r.get("status") == "failed"
+                      and s.get("status") == "budget_exceeded"
+                      and "realisation" not in arts and "mix" not in arts
+                      and not (out / "realisation.json").is_file()
+                      and not (out / "mix.wav").is_file())
+        else:
+            ok = bool(r.get("status") == "failed"
+                      and s.get("status") == "budget_exceeded"
+                      and "mix" not in arts and "fiche" not in arts)
+        checks[f"{mode}_refus_propre"] = ok
+
+    over = compose_assert("over32", "18")
+    o = over.get("result") or {}
+    forced["over32"] = over
+    checks["over32_refus"] = bool(
+        o.get("status") == "failed"
+        and step_by(o, "symbolic").get("status") == "refused_over_symbolic_limit")
+
+    steps["reanalyse-minuscule"] = run_step("reanalyse", [], timeout=90)
+    steps["compose-modal-audio"] = run_step("compose-modal", [], timeout=120)
+
+    bounded_dir = Path(str(b.get("out_dir") or ""))
+    run_report: dict = {}
+    rp = bounded_dir / "run-report.json"
+    if rp.is_file():
+        run_report = json.loads(rp.read_text(encoding="utf-8"))
+    checks["run_report_complet"] = bool(run_report.get("steps")
+                                        and run_report.get("time_budgets"))
+    midi_src = bounded_dir / "composition.mid"
+    wav_src = bounded_dir / "mix.wav"
+    critique_json: dict = {}
+    cj = bounded_dir / "critique.json"
+    if cj.is_file():
+        critique_json = json.loads(cj.read_text(encoding="utf-8"))
+    checks["critique_json_ok"] = bool(
+        critique_json.get("status") == "ok"
+        and not critique_json.get("blocking_kinds")
+        and critique_json.get("obtained_chords") == critique_json.get("expected_chords")
+        and len(critique_json.get("obtained_chords") or []) == 12)
+    checks["artefacts_sources_present"] = bool(midi_src.is_file() and wav_src.is_file())
+
+    OUTDIR.mkdir(parents=True, exist_ok=True)
+    midi_dst = OUTDIR / "r44-generation-instantanee.mid"
+    wav_dst = OUTDIR / "r44-generation-instantanee.wav"
+    if midi_src.is_file():
+        shutil.copyfile(midi_src, midi_dst)
+    if wav_src.is_file():
+        shutil.copyfile(wav_src, wav_dst)
+    checks["fichiers_ecoute_livres"] = bool(midi_dst.is_file() and wav_dst.is_file())
+
+    def wav_info(path: Path) -> dict:
+        with wave.open(str(path), "rb") as w:
+            return {"canaux": w.getnchannels(), "frequence": w.getframerate(),
+                    "frames": w.getnframes(),
+                    "duree_secondes": round(w.getnframes() / w.getframerate(), 3)}
+
+    fichiers = {}
+    for label, path in (("midi", midi_dst), ("wav", wav_dst)):
+        if path.is_file():
+            fichiers[label] = {"fichier": path.name, "octets": path.stat().st_size,
+                               "sha256": _sha256_file(path)}
+    if wav_dst.is_file():
+        fichiers["wav"].update(wav_info(wav_dst))
+
+    def fmt(v) -> str:
+        return "—" if v is None else str(v)
+
+    def budget_wall(result: dict, name: str) -> str:
+        s = step_by(result, name)
+        bud = s.get("budget") or {}
+        return (f"{fmt(s.get('wall_seconds'))} s "
+                f"(budget {fmt(bud.get('budget_seconds'))} s, "
+                f"within={bud.get('within_budget')})")
+
+    fautif = next(e for e in golden_results if e["id"] == "fautif-11")
+    cm = steps["compose-modal-audio"].get("result") or {}
+    modal_audio = next((s for s in cm.get("steps") or []
+                        if s.get("step") == "audio"), {})
+    ra = steps["reanalyse-minuscule"].get("result") or {}
+
+    lines = [
+        "# R44 — Validation d'acceptation : rejeu avant/après et génération régénérée",
+        "",
+        "Rejeu par `analysis/validation/r44_benchmark_generation.py --validation` "
+        "(un sous-processus à la fois, timeout explicite par étape, sorties "
+        "lourdes sous `$TMPDIR/r44-benchmark-generation`). Parcours réel "
+        "`compose()` structuré piano, sans LLM/réseau, seed 42, 12 créneaux "
+        f"(labels du plan : {ip.get('majeur', {}).get('labels')}).",
+        "",
+        "**Statut revendiqué : proposition en attente.** La commande ne "
+        "prononce aucun verdict musical et n'enregistre aucune écoute : "
+        "l'acceptation est le jugement d'écoute humaine séparé, porté sur "
+        "`r44-generation-instantanee.wav` / `.mid` joints. Aucun partiel "
+        "n'est promu comme succès.",
+        "",
+        "## Tableau avant / après (référence figée du benchmark r44 vs ce rejeu)",
+        "",
+        "| Étape | Avant (benchmark figé) | Après (ce run) |",
+        "|---|---|---|",
+        f"| Symbolique majeur libre seed 42 | {REFERENCE_FIGEE['majeur_libre']} | "
+        f"génération {fmt(gen_s)} s, statut "
+        f"{fmt((majeur.get('result') or {}).get('status'))}, "
+        f"compteur harmonize_soprano={compteurs.get('harmonize_soprano', 0)} ; "
+        f"étape compose symbolic {budget_wall(b, 'symbolic')} |",
+        f"| Appels infaisables `harmonize_soprano` | "
+        f"{', '.join(str(x) + ' s' for x in REFERENCE_FIGEE['appels_infaisables_secondes'])} | "
+        f"préfixe fautif-11 : {fmt(fautif['limites']['1'].get('secondes_harmonize'))} s "
+        f"(limit=1) / {fmt(fautif['limites']['16'].get('secondes_harmonize'))} s "
+        f"(limit=16), nb_candidats {fmt(fautif['limites']['1'].get('nb_candidats'))}/"
+        f"{fmt(fautif['limites']['16'].get('nb_candidats'))} ; "
+        f"max corpus doré {fmt(golden_max)} s/appel |",
+        f"| Plan majeur 12 créneaux | {REFERENCE_FIGEE['plan_secondes']:.3f} s | "
+        f"plan {fmt(ip.get('majeur', {}).get('plan_secondes'))} s ; "
+        f"étape compose plan {budget_wall(b, 'plan')} |",
+        f"| Critique | 0,003 s (modale) | "
+        f"majeure relue : génération {fmt(mc.get('generation_secondes'))} s, "
+        f"critique {fmt((mc.get('critique') or {}).get('status'))} "
+        f"en {fmt(mc.get('critique_secondes'))} s, blocking "
+        f"{fmt((mc.get('critique') or {}).get('blocking_kinds'))} ; "
+        f"étape compose critique {budget_wall(b, 'critique')} |",
+        f"| Exports MIDI/MusicXML | 0,021 / 0,003 s (modal) | "
+        f"modal {fmt(ms.get('exports_secondes'))} s "
+        f"(MIDI produits={fmt((ms.get('midi') or {}).get('produits'))}) ; "
+        f"run borné : MIDI {fmt(((step_by(run_report, 'symbolic').get('midi') or {}).get('bytes')))} o, "
+        f"MusicXML {fmt(((step_by(run_report, 'symbolic').get('musicxml') or {}).get('bytes')))} o "
+        f"(inclus dans l'étape symbolic ci-dessus) |",
+        f"| Réanalyse bornée | {REFERENCE_FIGEE['reanalyse_minuscule_secondes']} s "
+        f"(MIDI minuscule, budget 60 s) | run borné majeur : "
+        f"{budget_wall(b, 'reanalyse')} ; rejeu modal minuscule : "
+        f"status {fmt(ra.get('status'))}, {fmt(ra.get('wall_seconds_caller'))} s |",
+        f"| Audio (mix piano) | {fmt(REFERENCE_FIGEE['audio_modal_secondes'])} s (modal) | "
+        f"run borné : {budget_wall(b, 'audio')} ; rejeu modal : "
+        f"{fmt(modal_audio.get('wall_seconds'))} s, status {fmt(modal_audio.get('status'))} |",
+        f"| Intent structuré / LLM | ~0 s ; LLM timeout transport 30 s/120 s, non exercé | "
+        f"structuré sans réseau (no_llm) : intent {fmt(step_by(run_report, 'intent').get('wall_seconds'))} s, "
+        f"LLM non exercé — timeout publié séparément, jamais imputé au symbolique |",
+        "",
+        "## Run-report du run borné livré (`compose()`, seed 42)",
+        "",
+        f"- Statut du rapport : `{run_report.get('status')}` ; wall total "
+        f"{fmt(run_report.get('wall_seconds_total'))} s ; seed "
+        f"{fmt(run_report.get('seed'))} ; budgets publiés : "
+        f"`{json.dumps(run_report.get('time_budgets'), ensure_ascii=False)}`.",
+        "",
+        "| Étape | Statut | Wall (s) | Budget publié |",
+        "|---|---|---:|---|",
+    ]
+    for s in run_report.get("steps") or []:
+        bud = s.get("budget") or {}
+        spec = (f"{bud.get('budget_seconds')} s within={bud.get('within_budget')}"
+                if bud else "— (publié dans time_budgets, hors budget symbolique)")
+        lines.append(f"| {s.get('step')} | {s.get('status')} | "
+                     f"{fmt(s.get('wall_seconds'))} | {spec} |")
+    lines += [
+        "",
+        "## Fichiers d'écoute livrés (artefacts réels du run borné ci-dessus)",
+        "",
+        f"- MIDI : `{fichiers.get('midi', {}).get('fichier')}` — "
+        f"{fmt(fichiers.get('midi', {}).get('octets'))} o, sha256 "
+        f"`{fichiers.get('midi', {}).get('sha256')}` (copie de "
+        f"`composition.mid` du run-report).",
+        f"- WAV piano (mix) : `{fichiers.get('wav', {}).get('fichier')}` — "
+        f"{fmt(fichiers.get('wav', {}).get('octets'))} o, sha256 "
+        f"`{fichiers.get('wav', {}).get('sha256')}`, "
+        f"{fmt(fichiers.get('wav', {}).get('duree_secondes'))} s, "
+        f"{fmt(fichiers.get('wav', {}).get('canaux'))} canal(aux) "
+        f"{fmt(fichiers.get('wav', {}).get('frequence'))} Hz.",
+        f"- Sections : clés par créneau {mc.get('section_keys')} ; "
+        f"cadence finale du plan : "
+        f"{mc.get('final_cadence')} (V→I authentique), relue par "
+        f"`critique_realisation` : status "
+        f"{fmt((mc.get('critique') or {}).get('status'))}, blocking "
+        f"{fmt((mc.get('critique') or {}).get('blocking_kinds'))} ; "
+        f"`critique.json` du run : accords obtenus == attendus sur "
+        f"{len(critique_json.get('obtained_chords') or [])} créneaux, "
+        f"blocking {critique_json.get('blocking_kinds')}.",
+        "",
+        "## Contre-cas rejoués (refus explicites, aucun partiel promu)",
+        "",
+        f"- Mélodie verrouillée infaisable (D mineur, corpus r32) : "
+        f"{fmt(lv.get('generation_secondes'))} s, status "
+        f"`{lv.get('status')}`, conflits `{lv.get('conflits')}` "
+        f"(timeout étape 30 s) — refus nommé rapide.",
+        f"- Dépassement forcé symbolique (budget 0,001 s explicite) : "
+        f"status `{fmt((forced['forced-symbolic'].get('result') or {}).get('status'))}`, "
+        f"étape symbolic `{fmt(step_by(forced['forced-symbolic'].get('result') or {}, 'symbolic').get('status'))}` ; "
+        f"artefacts promus : {(forced['forced-symbolic'].get('result') or {}).get('artifacts')} "
+        f"(ni realisation ni mix).",
+        f"- Dépassement forcé audio (budget 0,001 s explicite) : "
+        f"status `{fmt((forced['forced-audio'].get('result') or {}).get('status'))}`, "
+        f"étape audio `{fmt(step_by(forced['forced-audio'].get('result') or {}, 'audio').get('status'))}` ; "
+        f"artefacts promus : {(forced['forced-audio'].get('result') or {}).get('artifacts')} "
+        f"(ni mix ni fiche promus ; statut failed, aucun livrable publié).",
+        f"- > 32 créneaux (18 mesures × 2 sections = 36) : status "
+        f"`{fmt((forced['over32'].get('result') or {}).get('status'))}`, "
+        f"étape symbolic `{fmt(step_by(forced['over32'].get('result') or {}, 'symbolic').get('status'))}` "
+        f"— refus explicite, aucun résultat forcé.",
+        "",
+        "## Limites explicites (non présentées comme livrées)",
+        "",
+        "- Réanalyse (≤ 60 s), audio (≤ 20 s) et LLM (timeout transport "
+        "30 s/120 s, non exercé : Intent structuré) ont leurs budgets "
+        "propres, publiés séparément dans `time_budgets` ; jamais agrégés "
+        "au budget symbolique (≤ 2,0 s ≤ 16 créneaux ; refus > 32).",
+        "- Les temps sont ceux de cette machine au moment du rejeu ; le "
+        "benchmark figé reste la référence avant correction citée dans le "
+        "tableau, non réécrite par ce run.",
+        "- Proposition en attente : aucun verdict d'écoute n'est "
+        "revendiqué par cette commande ; l'acceptation musicale dépend du "
+        "jugement humain sur le WAV/MIDI joints, enregistré séparément.",
+        "",
+        f"Contrôles du run : {checks}. Wall total du rejeu : "
+        f"{round(time.monotonic() - started, 3)} s. Sorties lourdes du run "
+        f"borné sous `$TMPDIR/r44-benchmark-generation/compose-assert-bounded` "
+        f"(run-report.json complet relu ci-dessus).",
+        "",
+    ]
+    (OUTDIR / "r44-generation-instantanee-validation.md").write_text(
+        "\n".join(lines), encoding="utf-8")
+    print(json.dumps({"validation": "PASS" if all(checks.values()) else "FAIL",
+                      "checks": checks,
+                      "synthese": str(OUTDIR / "r44-generation-instantanee-validation.md"),
+                      "fichiers": fichiers}, ensure_ascii=False))
+    return 0 if all(checks.values()) else 3
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep", action="store_true")
@@ -565,6 +958,10 @@ def main() -> int:
     ap.add_argument("--assert-budgets", action="store_true",
                     help="Garde-fou budgets r44 : run borné complet + forçages "
                          "symbolique/audio + refus >32 créneaux ; sortie !=0 si dépassé")
+    ap.add_argument("--validation", action="store_true",
+                    help="Rejeu d'acceptation r44 : tableau avant/après, "
+                         "compose() borné réel seed 42, contre-cas, MIDI/WAV "
+                         "livrés pour écoute humaine (aucun verdict revendiqué)")
     args = ap.parse_args()
     if args.worker:
         name, rest = args.worker[0], args.worker[1:]
@@ -572,6 +969,8 @@ def main() -> int:
         return 0
     if args.assert_budgets:
         return _assert_budgets()
+    if args.validation:
+        return _validation()
 
     started = time.monotonic()
     TMP.mkdir(parents=True, exist_ok=True)
