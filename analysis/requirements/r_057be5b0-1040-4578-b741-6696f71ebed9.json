@@ -1,0 +1,1698 @@
+{
+ "requirement_id": "r_057be5b0-1040-4578-b741-6696f71ebed9",
+ "summary": "Promotion totale et branchement intégral du corpus universitaire (424 documents, 419 identités, 3490 fichiers corpus) jusqu'au générateur : le chantier 49 (accepté) a fermé la couverture par classe (78 attestés / 346 lacunes en 3 motifs), classé 236 concepts (180 prouvés tous en unités, 62 modernes dont 40 en décision d) et consommé le corps par cycles I–ii–V (sonate 85/96→33/96, pièce moderne rondo 15/40 sans genre nommé ni batterie). Restes vérifiés bornés : 346 lacunes sans motif précis par document, zéro concept samba/bossa/rock/funk ni couplet/refrain/bridge/solo dans les 220+16, 68 concepts hors unités prouvées (32 non promues + 36 catalogue), ancres toniques génériques résiduelles à chaque cycle, métriques aux frontières seulement, silences en blocs, percussions refusées par construction (gm_program_for(drums/percussion/timpani)=None, canal 9 non alloué dans midi_programs.py, declared_part_without_line dans composition_generation.py) alors que les preuves d'analyse batterie existent (OPERC-160 swing 240/240-320/160-288/192, charleston/backbeat/shuffle). Nouveau chantier 50 en 10 tâches : benchmark figé avant (méthode métrique), couverture détaillée par document, preuves rythmique/percussion puis genres/idiomatismes, vocabulaire étendu, écriture canal 9, planificateur corps entier réel (intra-section, silences fins, solos, gabarits premier rang), campagne samba+jazz/blues+rock+moderne en commandes uniques bornées jusqu'à conversion Timidity réelle, garde-fous verrouillant couverture/preuve/consommation/conversion/percussions, écoute humaine delivery_only par genre. Aucune tâche acceptée (278 done) n'est altérée : 278 keep par id exact + 10 add. Aucun genre promu sans pièce écoutable ; spectral/électroacoustique et mains/doigté/voix chantée restent en décisions nommées.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_50",
+   "title": "Promotion totale et branchement intégral du corpus universitaire jusqu\\u0027au générateur : couverture détaillée des 424 documents, preuves rythmiques/percussions/genres, vocabulaire étendu, écriture batterie canal 9, consommation corps entier réelle et campagne samba/jazz-blues/rock/moderne écoutée",
+   "brief": "Chaîne complète sans exception (besoin r_057be5b0, 21 décembre 2026), dans l'ordre et avec preuve avant promotion à chaque maillon : (1) couverture détaillée cours→concepts des 424 documents / 419 identités — concepts attestés cités path+heading exacts (catégories du gabarit) ou lacune précise individualisée par document pour les 346 restes r49 (309 non réconciliées, 19 sans apprentissage attesté, 18 sans concept mobilisable) ; les 8 familles PIxx-111/112/211/212/ILxx/ENxx/LMAS-xxx/AMAS-xxx nommées comme familles, jamais inventées en cours. (2) Concepts→preuves exhaustives au standard r49 (détecteur+version, témoin du dépôt, span) pour la rythmique complète (swing en rapports de ticks publiés sans inférer le swing perçu, subdivisions concurrentes, pulsations concurrentes, changements de groupement), les percussions/batterie (OPERC-160 et témoins GM canal 9), latin/samba/bossa, jazz/blues, rock/funk attestés, formes chanson intro/couplet/refrain/bridge, solos/alternances et techniques par instrument (violon, guitare, piano, voix, batterie) ; spectral/électroacoustique, mains/doigté/respiration/contexte visuel ou vocal : décision explicite. (3) Preuves→langage : vocabulaire étendu additif couvrant chaque concept prouvé dans ≥1 unité de la hiérarchie événement→œuvre (imbrications H×V et points de contact prouvés) ou décision nommée, 68 hors-unités r49 rejugés sur preuve. (4) Langage→générateur par défaut sur le corps entier : métriques changeantes intra-section, silences fins écrits, percussions écrites au canal 9 (fin du refus declared_part_without_line pour batterie déclarée ; refus mélodique sans programme conservé), rôles alternés/solos écrits, gabarits modernes/classiques de premier rang, figuration par instrument/section, citations par position, générique résiduel nommé avec motif au plan et au run-report, baisse justifiée sur benchmark figé jamais par relabeling. (5) Campagne de genres en commandes uniques bornées chronométrées : samba, jazz/blues, rock, pièce moderne complète jusqu'au MIDI multi-pistes relu (programmes GM + canal 9) et à l'audio Timidity/SoundFont réel (stems, mix sha-vérifié), temps par étape publiés, contre-cas moteur absent/palier/programme. (6) Écoute humaine par pièce en delivery_only (verdicts devagent) avec critères groove/timbres/structure/densité par genre. (7) Garde-fous verrouillant couverture fermée, preuve avant promotion, consommation corps entier, conversion réelle et écriture percussions. Sobriété inchangée : LLM=Intent validé champ par champ, refus explicites, RAM/CPU ≤50%, un run lourd à la fois, timeouts, sorties bornées sous l'espace imposé, aucun scan récursif hors dossiers nommés. Aucun quota ; aucun genre promu sans pièce écoutable ; tout reste catalogue ou générique nommé comme tel."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r45-contrat-schema-prompt-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r45-reessais-bornes-adaptateur",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r45-test-contrat-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r45-campagne-llm-bout-en-bout",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r45-validation-acceptation-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-benchmark-echelle-longueur",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-export-midi-programmes-pistes",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-rendu-midi-reel-stems",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-longueur-plan-sonate-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-realisation-roles-figuration",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-garde-fou-conversion-midi",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-campagne-sonate-trio-vocal",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r46-validation-ecoute-sonate",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r47-inventaire-modules-preuves",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r47-hierarchie-hv-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r47-planificateur-vocabulaire-rejeu",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-benchmark-avant-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-planificateur-defaut-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-instanciation-hv-niveaux",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-promotion-164-decisions",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-garde-fou-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-campagne-rejeu-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r48-validation-ecoute-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-benchmark-avant-promotion",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-couverture-cours-concepts",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-preuves-concepts-modernes",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-vocabulaire-etendu-hierarchie",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-planificateur-corps-entier",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-campagne-piece-moderne",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r49-validation-ecoute-piece-moderne",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact, jamais altérée ni rouverte. Le chantier 49 a clos sa première promotion (couverture fermée, 180 concepts prouvés en unités, corps entier, pièce moderne rondo) ; le besoin r_057be5b0 ajoute le chantier 50 en complément sur les restes nommés de r49 (346 lacunes détaillées, 40 modernes sans preuve, percussions refusées, générique résiduel, genres absents), sans retirer ce livré."
+  },
+  {
+   "key": "r50-benchmark-avant-promotion-totale",
+   "action": "add",
+   "reason": "Le besoin exige une baisse justifiée (jamais par décret) et des genres produits : sans référence figée avant, aucun progrès couverture/preuve/générique ne sera prouvable. C'est la traduction directe de la méthode métrique obligatoire (reproduction bornée + benchmark avant correction).",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Benchmark figé avant promotion totale : couverture, preuves modernes, percussions et part générique de référence rejouables",
+   "objective": "Figer avant extension la référence chiffrée du besoin r_057be5b0 sur demandes bornées rejouables (sonate 96, trio 36, benchmark 32, pièce moderne r49 40) ET sur les registres : 424 documents (78 attestés / 346 lacunes : 309 non réconciliées, 19 sans apprentissage attesté, 18 sans concept mobilisable établi), 236 concepts (180 prouvés / 29 déclarés seuls / 27 sans preuve ; modernes 62 dont 22 prouvés, 40 en décision d), 68 concepts hors unités prouvées, part generic_unproven par section/position (références r49 : sonate 33/96, trio 12/36, bench 11/32, moderne 15/40) et refus percussions (gm_program_for('drums')=None, declared_part_without_line sur percussion). Publier temps par étape réels sous les budgets r44/r46, un seul run lourd, timeouts explicites, RAM/CPU ≤50%. Aucun code produit modifié.",
+   "scope": "Rejeu lecture seule des gardes r49 + sondes pures bornées ; sorties sous l'espace temporaire imposé, copies uniques commitées. Aucun réseau, aucun LLM, aucune analyse d'œuvre complète.",
+   "files": [
+    "analysis/examples/r50-benchmark-avant-promotion-totale.json",
+    "analysis/examples/r50-benchmark-avant-promotion-totale.md",
+    "analysis/validation/r50_benchmark_before.py"
+   ],
+   "acceptance_criteria": [
+    "Registres publiés avec comptes exacts rejoués (424/419, 78/346 par motif, 236 par classe, 68 hors unités) — tout écart vs r49 nommé avec mesure, jamais absorbé",
+    "Part generic_unproven publiée par section/position sur les 4 demandes comparables ; sondes percussions publiées (programme=None, refus nommé) avec temps réels",
+    "Temps par étape publiés et confrontés aux budgets r44/r46 ; dépassements nommés ; aucun code produit modifié ; reproduction par commande unique bornée"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_benchmark_before.py",
+    "timeout 120 python3 analysis/validation/r49_couverture_guard.py",
+    "timeout 120 python3 analysis/validation/r49_concept_proofs_guard.py",
+    "timeout 120 python3 analysis/validation/r49_vocabulary_guard.py"
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r50-couverture-detaillee-424",
+   "action": "add",
+   "reason": "r49 a fermé la carte au niveau classe (346 lacunes en 3 motifs) ; le besoin exige un motif précis par document sans concept mobilisable — la granularité actuelle ne suffit pas à décider preuve/genre/idiomatisme par document.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Couverture détaillée des 346 lacunes : réconciliation bornée par fiche ou lacune précisée, zéro ligne sans motif précis nouveau",
+   "objective": "Traiter les 346 documents lacune_nommee de course-concepts-coverage.json (309 lacune_non_reconciliee, 19 lacune_documentaire_sans_apprentissage_atteste, 18 lacune_sans_concept_mobilisable_etabli) : pour chacun, soit des attestations nouvelles citées (path+heading exacts vérifiés dans la fiche, catégories du gabarit MIDI_DIRECT/PROXY/AUDIO_REQUIRED/CONTEXT_REQUIRED/NOT_MUSIC_ALGORITHM/UNKNOWN), soit une lacune précisée (motif précis par document : apprentissage présent mais hors observable MIDI / contexte requis / documentaire sans apprentissage / famille de choix). Les 8 familles PIxx-111/112/211/212, ILxx, ENxx, LMAS-xxx, AMAS-xxx restent des familles, jamais des cours inventés. Aucun concept nouveau sans fragment cité ; aucune intégration sémantique affirmée par la seule carte.",
+   "scope": "Registre additif course-concepts-coverage étendu (nouvelle version, l'ancienne lisible) + synthèse ; extraction limitée aux headings d'apprentissage des 346 fiches, bornée par institution (UdeM 175 lacunes en tête). Zéro scan récursif hors docs/courses nommé.",
+   "files": [
+    "analysis/knowledge/course-concepts-coverage.json",
+    "analysis/examples/r50-couverture-detaillee.md",
+    "analysis/validation/r50_couverture_guard.py"
+   ],
+   "acceptance_criteria": [
+    "424/424 documents et 419/419 identités portent concept_atteste cité ou lacune précise individualisée (motif par document, pas seulement par classe) ; 0 sans couverture",
+    "Chaque attestation nouvelle cite path+heading exact présent dans la fiche (vérifié par garde-fou) ; les 8 familles restent nommées comme familles",
+    "Comptes par institution et par motif publiés ; garde-fou vert avec contre-cas rouges (heading inventé, cours inventé pour une famille, ligne supprimée)"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_couverture_guard.py",
+    "timeout 300 python3 analysis/validation/r50_couverture_guard.py --countercase"
+   ],
+   "depends_on": [
+    "r50-benchmark-avant-promotion-totale"
+   ]
+  },
+  {
+   "key": "r50-preuves-modernes-rythme-percussion",
+   "action": "add",
+   "reason": "Le besoin nomme rythmique complète et percussions/batterie comme cœur manquant ; r49 les a classés pour l'analyse (plusieurs prouvés) mais le générateur les refuse encore — la preuve d'écriture exige le triplet témoin+span étendu à ces familles et aux témoins batterie déjà présents dans OPERC-160.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Preuves des concepts rythmiques et de percussion attestés : swing/subdivisions/pulsations/groupement et batterie sur témoins MIDI du dépôt",
+   "objective": "Pour les concepts attestés par les cours mais non prouvés en r49 et leurs voisins prouvés à étendre à la génération : rhythm.subdivision_alternatives, rhythm.competing_pulse_levels, rhythm.metric_grouping_change, rhythm.encoded_grouping, rhythm.accent_grouping (sans preuve), rhythm.microtiming (sans preuve), rhythm.notated_grid (declare_seul), percussion.attack_layout/source_reallocation/nominal_key_contrast/gate_contrast et notation.unpitched_part_layout (prouvés en analyse, jamais écrits par le générateur). Classer chaque concept du périmètre nouveau (236 + attestés par r50-couverture) prouve (détecteur+version, témoin MIDI du dépôt et span cités — témoins nommés : OPERC-160 swing-croches-trois-rapports.mid 144 notes couples 240/240, 320/160, 288/192 au même tempo, charleston/pédale/backbeat/shuffle/ghost-notes/flam/roulement, OMPRD-386 quantization-groove, OCMUS-105) / declare_seul / sans preuve, avec décision (d) explicite pour tout reste audio/spectral/électroacoustique. Swing perçu et groove ne sont jamais inférés du seul patron quantifié (limites des fiches CM-320/AR-340/PW-111 conservées).",
+   "scope": "Registre r50-concept-proofs additif prolongeant r49 sans réécriture silencieuse ; témoins .mid/.mp3 déjà dans le dépôt sous docs/courses ; dégel détecteurs seulement si le gel r43 (porte 42/43 tenue) le permet et avec budget opposable, sinon décision nommée. Aucune promotion par analogie.",
+   "files": [
+    "analysis/knowledge/r50-concept-proofs.json",
+    "analysis/examples/r50-preuves-rythme-percussion.md",
+    "analysis/validation/r50_rythme_percussion_proofs_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque concept du périmètre rythmique/percussion classé prouve avec triplet cité (détecteur+version, témoin, span) ou décision (d) motivée ; 0 sans classe",
+    "Rapports de swing publiés en ticks et ratios exacts sur le témoin OPERC-160, sans jamais promouvoir swing perçu depuis le MIDI quantifié",
+    "Garde-fou vert avec contre-cas (span absent, témoin hors dépôt, ratio inventé = rouge nommé) ; temps de classification publiés sous enveloppe"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_rythme_percussion_proofs_guard.py",
+    "timeout 120 python3 analysis/validation/r49_concept_proofs_guard.py"
+   ],
+   "depends_on": [
+    "r50-couverture-detaillee-424",
+    "r50-benchmark-avant-promotion-totale"
+   ]
+  },
+  {
+   "key": "r50-preuves-genres-idiomatismes",
+   "action": "add",
+   "reason": "r49 a laissé 40 concepts modernes en décision (d) dont les 16 nouveaux (latin piano, guitare, voix, jazz, film, électroacoustique) et zéro concept samba/bossa/rock/funk/couplet-refrain dans le périmètre : le besoin exige leur classification exhaustive avant tout vocabulaire ou campagne de genres.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Preuves des genres et idiomatismes modernes : latin/samba/bossa, jazz/blues/rock/funk, formes chanson et techniques par instrument, ou décisions nommées",
+   "objective": "Classer au même standard (détecteur+version, témoin du dépôt, span) les concepts attestés des genres nommés par le besoin : latin/samba/bossa (OPIAN-300 clave/son/montuno/timba/samba/6-8, MHIS-252, AR-111 bossa/capverdien, piano.latin_cycle_hand_role_split), jazz/blues (jazz.blues_comping_coordination, jazz.rhythm_section_entry_alignment, chantier 25 blues/grilles), rock/funk (attestations à établir par r50-couverture, jamais inventées), formes chanson intro/couplet/refrain/bridge (lacune r49 d_detecteur_nouveau_requis_gel_r43 : aucun concept_id dans les 220+16), rôles solo/alternances, et techniques par instrument attestées en MIDI (violon, guitare guitar.idiomatic_voicings, piano deux mains, voix, batterie) — chacune prouvée, déclarée seule, sans preuve, ou hors périmètre MIDI actuel (spectral/électroacoustique, mains/doigté/respiration non encodés) avec décision explicite. Aucun genre promu sans pièce correspondante (renvoi à r50-campagne-genres).",
+   "scope": "Même registre r50-concept-proofs (extension) ; témoins : MIDI pédagogiques des cours cités, corpus pop/opéra du dépôt en lecture seule, créations r46/r49 relues. Aucun détecteur nouveau présumé ; tout concept nouveau requiert fragment cité.",
+   "files": [
+    "analysis/knowledge/r50-concept-proofs.json",
+    "analysis/examples/r50-preuves-genres-idiomatismes.md",
+    "analysis/validation/r50_genres_proofs_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque famille de genre/idiomatisme nommée au besoin a une ligne classée avec preuve citée ou décision (d) précise ; lacunes intro/couplet/refrain/bridge et solo nommées comme telles si non prouvées",
+    "Aucune promotion par analogie de détecteur voisin ; aucun concept ni cours inventé (fragment cité obligatoire)",
+    "Table publiée par genre/idiome : prouvé/déclaré/sans preuve/hors périmètre, avec témoin+span ou motif ; garde-fou vert avec contre-cas"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_genres_proofs_guard.py",
+    "timeout 120 python3 analysis/validation/r49_concept_proofs_guard.py"
+   ],
+   "depends_on": [
+    "r50-couverture-detaillee-424",
+    "r50-preuves-modernes-rythme-percussion"
+   ]
+  },
+  {
+   "key": "r50-vocabulaire-etendu-genres",
+   "action": "add",
+   "reason": "Le vocabulaire r49 couvre les 180 prouvés alors classés mais ni les rythmiques/percussions à écrire ni les genres nommés ; sans unités prouvées nouvelles, le planificateur ne peut consommer que les cycles I–ii–V existants.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Vocabulaire étendu aux concepts prouvés restants : rythmique complète, percussions, genres modernes et idiomatismes dans des unités prouvées",
+   "objective": "Étendre composition_vocabulary.json (additif, schéma /2 conservé sauf bump /3 justifié avec double acceptation) jusqu'à ce que chaque concept prouvé r50 appartienne à ≥1 unité prouvée couvrant hiérarchie événement→œuvre (niveau temps_pulsion_groupement prolongé) et points de contact H×V prouvés, ou porte une décision nommée (catalogue sans combinatoire, hors périmètre MIDI, redondant). Cibles nommées par les preuves r50 : unités rythmiques (swing-texte en rapports de ticks publiés sans prétendre au swing perçu, subdivisions concurrentes, pulsations concurrentes, changements de groupement intra-section), unité(s) percussion/batterie (patrons GM canal 9 relus), unités de genres prouvés (clave/samba/bossa si prouvés, blues/jazz si prouvés, rock/funk si prouvés) et gabarits de formes chanson/classiques de premier rang, figuration par instrument/section. Concepts hors périmètre MIDI actuel (spectral/électroacoustique live, mains, doigté, respiration) : décision explicite, jamais silence. Les 68 concepts hors unités r49 et les 5 grandfather sont rejugés : promus seulement sur preuve r50 citée ou décision reconduite nommément.",
+   "scope": "Vocabulaire + synthèse lisible ; garde-fous r47/r49 prolongés. Aucun quota de promotions ; relation sans preuve = hypothese_a_verifier non promue.",
+   "files": [
+    "analysis/knowledge/composition_vocabulary.json",
+    "analysis/examples/r50-vocabulaire-etendu.md",
+    "analysis/validation/r50_vocabulary_guard.py"
+   ],
+   "acceptance_criteria": [
+    "0 concept prouvé r50 hors unité sans décision nommée ; hiérarchie et points de contact citent leurs preuves ou sont marqués hypothèse non promue",
+    "Unités rythmique/percussion/genres/idiomatismes prouvés présentes avec conditions, transformations attestées et incompatibilités prouvées ; restes catalogue nommés",
+    "Garde-fou vert : rouge sur unité promue sans preuve r50 citée, analogue de détecteur promu par analogie, ou concept grandfather promu en silence"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_vocabulary_guard.py",
+    "timeout 120 python3 analysis/validation/r49_vocabulary_guard.py",
+    "timeout 120 python3 analysis/validation/r47_vocabulary_guard.py"
+   ],
+   "depends_on": [
+    "r50-preuves-modernes-rythme-percussion",
+    "r50-preuves-genres-idiomatismes"
+   ]
+  },
+  {
+   "key": "r50-ecriture-percussions-canal9",
+   "action": "add",
+   "reason": "Cause racine vérifiée bornée : PERCUSSION_KEYS={'percussion','timpani','drums'} → gm_program_for=None et canal 9 non alloué (midi_programs.py), donc toute batterie déclarée est refusée à l'export ; composition_generation émet declared_part_without_line. Sans ce mécanisme, genres avec batterie (jazz/blues/rock/funk/samba) sont impossibles par construction.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Écriture des percussions/batterie au canal 9 GM : allocation, export type 1 et relecture, fin du refus declared_part_without_line pour les parties batterie déclarées",
+   "objective": "Fournir le mécanisme d'écriture absent : midi_programs alloue le canal 9 (0-based) aux clés percussion/timpani/drums avec touches GM1 nominales déclarées (jamais inférées des hauteurs), adaptateurs.midi_file_bytes écrit la piste percussion en type 1 (program_change mélodique absent nommé sur canal 9, nom de piste, touches événements), composition_generation alloue une ligne batterie aux parties déclarées percussion au lieu du conflit declared_part_without_line (qui reste le refus correct pour une clé mélodique sans ligne), et le produit publie patrons de batterie par section (backbeat, charleston, coups par touche) gouvernés par les unités prouvées r50. Contre-cas obligatoires : partie declared mélodique inconnue sans programme = refus nommé inchangé ; touche hors GM1 déclaré = perte/refus nommé ; moteur absent = échec nommé sans WAV.",
+   "scope": "Modifications bornées à midi_programs.py, integration/adaptateurs.py, composition_generation.py (allocation) et, si nécessaire, composition_plan.py (patrons) ; tests/gardes par scripts r50 dédiés rejouables, aucun autre régime de test. Canal 9 jamais alloué à une partie mélodique.",
+   "files": [
+    "analysis/anamu/midi_programs.py",
+    "analysis/anamu/integration/adaptateurs.py",
+    "analysis/anamu/composition_generation.py",
+    "analysis/examples/r50-ecriture-percussions.md",
+    "analysis/validation/r50_percussion_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Une demande avec partie drums/percussion déclarée produit un MIDI type 1 relu : piste canal 9, touches GM1 par section publiées, zéro declared_part_without_line pour cette partie",
+    "Parties mélodiques inchangées (programmes GM relus) ; clé inconnue ou touche non GM1 = refus/perte nommé, jamais de programme par défaut ni de conversion mélodique silencieuse",
+    "Garde-fou vert avec contre-cas (canal 9 mélodique injecté = rouge, partie sans ligne mélodique toujours refusée nommément) ; conversion Timidity réelle des pistes percussion vérifiée au run"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_percussion_guard.py",
+    "timeout 120 python3 analysis/validation/r46_midi_conversion_guard.py"
+   ],
+   "depends_on": [
+    "r50-vocabulaire-etendu-genres"
+   ]
+  },
+  {
+   "key": "r50-planificateur-corps-entier-genres",
+   "action": "add",
+   "reason": "r49 a consommé le corps par cycles prédominant→dominante en laissant des ancres toniques génériques à chaque début de cycle (positions 0,3,6…), métriques aux frontières seulement et silences en blocs : le besoin exige le corps entier réel, y compris rythmique et rôles.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Planificateur corps entier étendu : métriques changeantes intra-section, silences écrits fins, rôles alternés/solos, gabarits modernes/classiques et figuration par instrument",
+   "objective": "Brancher les unités r50 prouvées dans build_composition_plan pour le corps entier (plus de remplissage générique en boucle I–ii) : changements de métrique/groupement aussi intra-section (pas seulement aux frontières r49), silences écrits comme événements datés (pas seulement blocs de section), rôles alternés et solos écrits par patrons de section, structures modernes et classiques comme gabarits de premier rang (intro/couplet/refrain/bridge seulement si prouvés r50, sinon équivalence nommée jamais promue section détectée), figuration par instrument et par section incluant la batterie. Chaque section cite ses unités par position (instanciation_hv étendue) ; toute zone generic_unproven restante est nommée avec motif au plan et au run-report ; baisse de part uniquement par cycles/combinatoires gouvernés vérifiés, jamais par relabeling (contre-cas rouges conservés). Signature conservée, aucun champ Intent nouveau, LLM cantonné à l'Intent validé.",
+   "scope": "Modifications bornées à composition_plan.py (+ composition_generation.py pour datation intra-section/silences fins si nécessaire, composition_vocabulary.py pour acceptation /3 éventuelle) ; rejeu des 4 demandes du benchmark r50 avant/après sur même demande.",
+   "files": [
+    "analysis/anamu/composition_plan.py",
+    "analysis/anamu/composition_generation.py",
+    "analysis/examples/r50-planificateur-corps-entier.md",
+    "analysis/validation/r50_body_consumption_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Sur les mêmes demandes bornées qu'au benchmark, part generic_unproven par section publiée en baisse justifiée par combinatoires gouvernées (positions prouvées = unité+preuve citée, congruence vérifiée) ; zones génériques restantes nommées avec motif",
+    "Métriques changeantes, silences datés, solos/rôles et gabarits annoncés retrouvés par position dans le plan publié (relecture indépendante du plan, pas seulement journal)",
+    "Budgets r44/r46 tenus par demande avec temps par étape publiés ; contre-cas rouge conservés (alternance mécanique labellée prouvée, renommage générique) ; aucun champ Intent nouveau"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_body_consumption_guard.py",
+    "timeout 120 python3 analysis/validation/r49_body_consumption_guard.py",
+    "timeout 120 python3 analysis/validation/r48_consumption_guard.py"
+   ],
+   "depends_on": [
+    "r50-vocabulaire-etendu-genres",
+    "r50-ecriture-percussions-canal9"
+   ]
+  },
+  {
+   "key": "r50-campagne-genres",
+   "action": "add",
+   "reason": "Le besoin (§5) exige la preuve par l'écoute : samba, jazz/blues, rock et pièce moderne produits de bout en bout. La pièce r49 (rondo flûte/guitare/piano, sans batterie ni genre nommé) ne couvre aucun de ces quatre genres.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Campagne de genres de bout en bout : samba, jazz/blues, rock et pièce moderne complète en commandes uniques bornées jusqu'au MIDI multi-pistes et à l'audio réel",
+   "objective": "Produire par commandes uniques séquentielles chronométrées (timeouts explicites, un run lourd à la fois, sorties sous l'espace imposé) quatre pièces originales via compose() sans vocabulary explicite (défaut étendu) : (1) samba/bossa si prouvés r50 (sinon écart nommé, pièce non promue), (2) jazz/blues (grille blues, section rythmique/batterie écrite), (3) rock (batterie + formes chanson prouvées), (4) pièce moderne complète (structure prouvée, métriques/silences/solo). Chaque pièce : plan citant ses unités par position, MIDI type 1 relu (programmes GM mélodiques + canal 9 batterie, signatures métriques), conversion Timidity/SoundFont réelle avec stems vérifiés au run et mix = MIDI complet (sha d'entrée publié), temps par étape vs budgets r44/r46, part generic_unproven par pièce, contre-cas (moteur absent, palier dépassé, instrument sans programme). Aucun genre promu sans sa pièce écoutable committée.",
+   "scope": "Scripts r50 de campagne par genre + pièces sous analysis/examples/r50-genres/<genre>/ (MIDI+WAV mix commités, stems régénérables hashés) ; Intent structuré no_llm, aucun réseau. Si un genre n'est pas prouvé en r50, la campagne publie l'écart nommé au lieu d'une pièce fabriquée.",
+   "files": [
+    "analysis/examples/r50-genres/samba/samba.mid",
+    "analysis/examples/r50-genres/samba/samba-mix.wav",
+    "analysis/examples/r50-genres/jazz-blues/jazz-blues.mid",
+    "analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav",
+    "analysis/examples/r50-genres/rock/rock.mid",
+    "analysis/examples/r50-genres/rock/rock-mix.wav",
+    "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50.mid",
+    "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav",
+    "analysis/examples/r50-genres/campagne.md",
+    "analysis/validation/r50_campaign_genres.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque genre prouvé a sa pièce : MIDI multi-pistes relu (programmes/canal 9/signatures), mix Timidity réel sha-vérifié, relecture section par section contre les unités annoncées (écarts nommés)",
+    "Temps par étape publiés par pièce et budgets tenus ou dépassements nommés ; part generic_unproven par pièce publiée ; contre-cas moteur absent/palier/programme sans repli promu",
+    "Genres non prouvés explicitement non promus avec motif r50 ; aucun WAV de synthèse numpy présenté comme conversion MIDI"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r50_campaign_genres.py",
+    "timeout 300 python3 analysis/validation/r50_body_consumption_guard.py"
+   ],
+   "depends_on": [
+    "r50-planificateur-corps-entier-genres"
+   ]
+  },
+  {
+   "key": "r50-gardefous-promotion-totale",
+   "action": "add",
+   "reason": "Le besoin (§7) exige un garde-fou mesurable verrouillant les cinq propriétés ; les gardes r49 séparées ne couvrent ni percussions ni genres ni couverture détaillée.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Garde-fous mesurables de promotion totale : couverture fermée, preuve avant promotion, consommation corps entier, conversion réelle et écriture percussions verrouillées",
+   "objective": "Consolider les gardes r50 en une porte unique rejouable : (a) couverture 424 fermée (zéro sans couverture, familles nommées, headings exacts), (b) promotion sur preuve uniquement (unité sans preuve r50 citée = rouge ; analogue promu = rouge ; grandfather non rejugé = rouge), (c) consommation corps entier par défaut (zones génériques nommées avec motif, part publiée par pièce, baisse seulement par combinatoire gouvernée vérifiée), (d) conversion MIDI réelle (programmes/canal 9 relus au rapport, mix sha = MIDI, moteur absent = échec nommé), (e) mécanisme percussions (canal 9 alloué seulement aux parties batterie déclarées, declared_part_without_line conservé pour mélodique sans ligne). Suites du dépôt concernées vertes ; budgets temps/coût par étape verrouillés sur les benchmarks r50 (temps publiés, dépassement = rouge nommé).",
+   "scope": "Scripts r50_* dédiés ; gardes r44/r46/r47/r48/r49 rejoués verts sans desserrer leurs critères. Aucune modification de CI documentaire ni de suite interdite par AGENTS.md : validation par scripts rejouables du dépôt.",
+   "files": [
+    "analysis/validation/r50_promotion_guard.py",
+    "analysis/examples/r50-gardefous-promotion-totale.md"
+   ],
+   "acceptance_criteria": [
+    "Porte unique verte sur le dépôt livré et rouge sur chaque contre-cas injecté publié (heading inventé, promotion sans preuve, générique renommé, canal 9 mélodique, WAV sans MIDI sha)",
+    "Comptes fermés publiés par la porte : 0 cours sans couverture nommée, 0 concept prouvé sans unité ni décision, part generic_unproven par pièce de campagne",
+    "Budgets r44/r46 + budgets r50 publiés tenus sur rejeu ; tout dépassement fait échouer la porte avec mesure, jamais absorbé"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r50_promotion_guard.py",
+    "timeout 300 python3 analysis/validation/r50_promotion_guard.py --countercase"
+   ],
+   "depends_on": [
+    "r50-planificateur-corps-entier-genres"
+   ]
+  },
+  {
+   "key": "r50-validation-ecoute-genres",
+   "action": "add",
+   "reason": "L'acceptation musicale des genres exige l'écoute (G13/G19/G22 prolongés) : la campagne seule ne peut pas certifier groove, identité de genre ni batterie audibles.",
+   "chantier_id": "c_mxuzfs45_50",
+   "title": "Validation d'acceptation : écoute humaine du panneau des pièces de campagne (samba, jazz/blues, rock, moderne) avec critères perceptuels par genre",
+   "objective": "Soumettre les WAV committés de r50-campagne-genres au panneau humain (verdicts enregistrés dans devagent, pas de second formulaire) avec critères nommés par genre : groove identifiable (clave/samba, swing-texte jazz, backbeat rock), identité des timbres dont batterie, structure audible aux positions annoncées, densité publiée confrontée à l'écoute, métriques/silences/solos perceptibles. La tâche livre les fichiers et la synthèse puis s'arrête en delivery_only : l'acceptation est le verdict ListeningReview par pièce enregistré ensuite par le relecteur, jamais par la commande. Un genre non identifiable est nommé écart au verdict et reste non promu.",
+   "scope": "Rejeu lecture seule de la campagne r50 + confrontation aux artefacts committés (plans, programmes/canal 9 relus, temps/budgets). Aucun nouveau run musical.",
+   "files": [
+    "analysis/examples/r50-genres/samba/samba-mix.wav",
+    "analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav",
+    "analysis/examples/r50-genres/rock/rock-mix.wav",
+    "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav",
+    "analysis/examples/r50-genres/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "WAV/MIDI des quatre pièces committés et relus (durées, programmes, canal 9, signatures cohérents)",
+    "Synthèse d'écoute avec critères par genre et positions annoncées ; verdict humain par pièce enregistré avant toute acceptation/promotion de genre",
+    "Concepts/genres annoncés non identifiables nommés comme écarts au verdict, jamais acceptés silencieusement"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r50_campaign_genres.py --verify-only",
+    "timeout 300 python3 analysis/validation/r50_promotion_guard.py"
+   ],
+   "depends_on": [
+    "r50-campagne-genres",
+    "r50-gardefous-promotion-totale"
+   ],
+   "human_review": {
+    "required": true,
+    "files": [
+     "analysis/examples/r50-genres/samba/samba-mix.wav",
+     "analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav",
+     "analysis/examples/r50-genres/rock/rock-mix.wav",
+     "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav",
+     "analysis/examples/r50-genres/campagne.md"
+    ],
+    "criteria": [
+     "Écoute du mix samba/bossa : groove/clave identifiable aux sections annoncées, batterie comme percussion, densité conforme aux comptes publiés",
+     "Écoute jazz/blues : grille blues/comping et rythme swing-texte identifiables, section rythmique dont batterie distinguée des lignes mélodiques",
+     "Écoute rock : backbeat/batterie et forme annoncée audibles ; écoute pièce moderne : structure, métriques changeantes, silences et solos aux positions annoncées",
+     "Verdict explicite par pièce ; tout genre annoncé non identifiable nommé comme écart et genre non promu"
+    ]
+   },
+   "delivery_only": true
+  }
+ ]
+}
