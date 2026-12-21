@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from collections import Counter
 import json, subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_entries import analyse_score_entries
 CASES=[
  ('wtc1f01','3070752d4acc73f654f21e44ce11b4c9831e07b9','spine:3',14,('spine:2@0',)),
@@ -12,7 +13,7 @@ CASES=[
  ('wtc1f06','573e2113a30397d17acc760ec4b8b8ed22705d6e','spine:3',12,())]
 def emit(x):print(json.dumps(x,ensure_ascii=False),flush=True)
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c20') as tmp:
     for name,digest,line,length,responses in CASES:
         raw=urlopen('https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/'+name+'.krn',timeout=30).read()
         if sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=digest:raise ValueError('Source blob mismatch')

@@ -6,13 +6,14 @@ from urllib.request import urlopen
 from hashlib import sha1
 from collections import Counter
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 
 sources=[('josquin-research-project/jrp-scores',REV,n,h) for n,h in CASES]
 sources.append(('humdrum-tools/bach-wtc-fugues','5095752e0503c63663f28f4b8d21a5b6ea081a08',
                 'kern/wtc1f01.krn','3070752d4acc73f654f21e44ce11b4c9831e07b9'))
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'scope':'C11 final integrated musical walkthrough'})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c11-closure') as tmp:
     for repo,rev,name,expected in sources:
         try:
             with urlopen('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+name,timeout=30) as response:
@@ -77,7 +78,7 @@ morley=[['2D','2A','2d','2f'],['1AA','1A','1c#','1e']]
 # not deduced from this A-ending excerpt.
 kyrie=[['0D','0A','0a','2.f'],['.','.','.','4e'],['.','.','.','4d'],['.','.','.','4e'],['.','.','.','[2f'],
        ['0AA','0A','0a','2f]'],['.','.','.','4e'],['.','.','.','4d'],['.','.','.','1e']]
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c11-closure') as tmp:
     for label,rows,center in [('Byrd ex11 three-part projection',byrd,9),('Morley ex8 no31 ending projection',morley,None),
                               ('Byrd ex14 Kyrie mm24-25 four-part projection',kyrie,2)]:
         # Byrd fourth staff is bass-clef: B3,A3,D3,F3,E3,D3,E3, not octave up.

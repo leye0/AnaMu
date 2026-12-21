@@ -35,6 +35,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 MIDI_OLART234 = "docs/courses/berklee-online/OLART-234/la-tonique-avant-le-theme.mid"
@@ -108,7 +110,7 @@ def run_cli(spec: Path | None, out: Path) -> tuple[dict, subprocess.CompletedPro
     cmd += ["--out", str(out)]
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600, env=ENV)
     report_path = out / "report.json"
-    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+    report = read_report_value(report_path) if report_path.is_file() else {}
     return report, proc
 
 
@@ -141,15 +143,7 @@ def main() -> int:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     emit({"checkout": commit, "midi": MIDI_OLART234, "spec": str(SPEC)})
 
-    mandated_tmp = Path("/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/opencode")
-    if mandated_tmp.is_dir():
-        tmp_parent = mandated_tmp
-    elif os.environ.get("TMPDIR"):
-        tmp_parent = Path(os.environ["TMPDIR"])
-    else:
-        tmp_parent = None
-
-    with tempfile.TemporaryDirectory(dir=str(tmp_parent) if tmp_parent else None) as tmp_name:
+    with _run_tempdir('h31-third-centers') as tmp_name:
         tmp = Path(tmp_name)
 
         # --- 1. CLI gm1 sans intention ---

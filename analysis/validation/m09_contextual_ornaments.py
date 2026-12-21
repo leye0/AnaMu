@@ -7,6 +7,7 @@ from urllib.request import urlopen
 import json
 import subprocess
 
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.detectors import motif_family_context, monophonic_source_lines
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.motif_discovery import midi_family_runs
@@ -72,7 +73,7 @@ for label,name,digest in [
     emit(piece=label,attacks=len(features['notes']),source_blob=digest,reference_count=len(refs))
     inspect(label,'native_midi_detector',motif_family_context(features))
 
-with TemporaryDirectory() as temp:
+with _run_tempdir('m09-contextual-ornaments') as temp:
     for label,name,digest in [
         ('BWV 848','wtc1f03','fc22a8a33080e381d1630f48778b61f9ce60df28'),
         ('BWV 851','wtc1f06','573e2113a30397d17acc760ec4b8b8ed22705d6e')]:

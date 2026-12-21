@@ -6,6 +6,7 @@ from urllib.request import urlopen
 import json
 import subprocess
 
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.kern_io import read_kern, monophonic_runs
 from anamu_analysis.score_entries import score_entry_context
 from anamu_analysis.score_tonal_context import written_frames
@@ -43,7 +44,7 @@ def annotated(report):
 
 
 emit(dict(checkout=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
-with TemporaryDirectory() as tmp:
+with _run_tempdir('m09-reduction') as tmp:
     url='https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/wtc1f03.krn'
     with urlopen(url,timeout=30) as response:raw=response.read()
     digest=sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()

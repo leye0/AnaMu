@@ -35,6 +35,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 MIDI_REL = "corpus/opera/items/mutopia-1308-main/score.mid"
@@ -52,7 +54,6 @@ EXPECTED_LIMITS = {
     "region change requires separate arrival evidence",
     "no inferred enharmonic spelling",
 }
-MANDATORY_TMP = Path("/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp")
 
 
 def emit(obj: dict) -> None:
@@ -71,7 +72,7 @@ def run_cli(out: Path) -> tuple[dict, subprocess.CompletedProcess, list[str]]:
         command, cwd=ROOT, capture_output=True, text=True, timeout=600, env=ENV,
     )
     report_path = out / "report.json"
-    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+    report = read_report_value(report_path) if report_path.is_file() else {}
     return report, proc, command
 
 
@@ -90,8 +91,7 @@ def main() -> int:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     emit({"checkout": commit, "input": MIDI_REL, "catalog_id": CATALOG_ID})
 
-    tmp_base = str(MANDATORY_TMP) if MANDATORY_TMP.is_dir() else os.environ.get("TMPDIR") or None
-    with tempfile.TemporaryDirectory(dir=tmp_base) as tmp_name:
+    with _run_tempdir('h31-double-mediant') as tmp_name:
         tmp = Path(tmp_name)
         report, proc, command = run_cli(tmp / "mutopia-1308-main-gm1")
         emit({"cli_command": " ".join(command), "returncode": proc.returncode})

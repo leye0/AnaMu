@@ -94,12 +94,14 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA_VERSION = "anamu.doctoral-analysis/1"
+TRAITS_SCHEMA_VERSION = "anamu.doctoral-analysis/2"
 TRAIT_DERIVATION = "v1_observations_to_traits/1"
 ASSEMBLY_VERSION = "assemblage_traits/1"
 OVERVIEW_OPERATOR = "harmonic_overview (anamu_analysis.harmonic_overview.harmonic_overview)"
 
 __all__ = [
     "SCHEMA_VERSION",
+    "TRAITS_SCHEMA_VERSION",
     "TRAIT_DERIVATION",
     "ASSEMBLY_VERSION",
     "Availability",
@@ -118,6 +120,8 @@ __all__ = [
     "loads",
     "write_report",
     "read_report",
+    "expand_report",
+    "ExpansionError",
 ]
 
 
@@ -128,7 +132,51 @@ class Availability(str, Enum):
     NOT_APPLICABLE = "not_applicable"
 
 
+class ExpansionError(ValueError):
+    """Named error for an unresolvable or divergent traits-codec expansion."""
+
+
 def _jsonable(value: Any) -> Any:
+    # Fast path (même sortie canonique, revérifiée sur David/Hippolyte) :
+    # un conteneur dict/list composé uniquement de types JSON natifs
+    # (str/int/float/bool/None, clés str) est déjà directement
+    # sérialisable — on le retourne TEL QUEL (aucune copie) quand il est
+    # intégralement natif. Dès qu'une valeur non native (Fraction, set,
+    # clé non-str…) apparaît, on retombe sur la conversion complète
+    # historique ``_jsonable_slow``. ``json.dumps`` ne mute jamais sa
+    # cible, et les consommateurs traitent le résultat comme une valeur
+    # fraîche en lecture — l'identité de sortie canonique est prouvée par
+    # les empreintes (mêmes sha256 qu'avec la copie structurante).
+    if _is_native_json(value):
+        return value
+    return _jsonable_slow(value)
+
+
+def _is_native_json(value: Any) -> bool:
+    # Parcours itératif borné par la taille réelle du graphe ; retourne
+    # False au premier élément non natif. Les scalaires natifs passent
+    # en O(1) ; un conteneur sans élément non natif passe en O(n) sans
+    # construire de copie.
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        tv = type(v)
+        if tv is str or tv is int or tv is float or tv is bool or v is None:
+            continue
+        if tv is dict:
+            for k, item in v.items():
+                if type(k) is not str:
+                    return False
+                stack.append(item)
+            continue
+        if tv is list:
+            stack.extend(v)
+            continue
+        return False
+    return True
+
+
+def _jsonable_slow(value: Any) -> Any:
     if value is None or isinstance(value, (str, int, bool)):
         return value
     if isinstance(value, float):
@@ -136,11 +184,11 @@ def _jsonable(value: Any) -> Any:
     if isinstance(value, Fraction):
         return {"$fraction": [value.numerator, value.denominator]}
     if isinstance(value, dict):
-        return {str(k): _jsonable(v) for k, v in value.items()}
+        return {str(k): _jsonable_slow(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [_jsonable(v) for v in value]
+        return [_jsonable_slow(v) for v in value]
     if isinstance(value, (set, frozenset)):
-        return [_jsonable(v) for v in sorted(value, key=repr)]
+        return [_jsonable_slow(v) for v in sorted(value, key=repr)]
     return str(value)
 
 
@@ -259,6 +307,8 @@ class Trait:
     limits_state: Availability = Availability.NOT_PROVIDED
     observed: Any = None
     observed_state: Availability = Availability.NOT_PROVIDED
+    expansion_ref: dict = field(default_factory=dict)
+    evidence_state: Availability = Availability.NOT_APPLICABLE
     input_fingerprint: str | None = None
     input_fingerprints: dict = field(default_factory=dict)
     source_observation_id: str | None = None
@@ -301,10 +351,11 @@ class DoctoralAnalysisReport:
     limits_state: Availability = Availability.NOT_PROVIDED
     complete_piece_analysis: bool | None = None
     complete_piece_analysis_state: Availability = Availability.NOT_PROVIDED
+    evidence_level: str | None = None
     provenance: dict = field(default_factory=dict)
 
     def __post_init__(self):
-        if self.schema_version != SCHEMA_VERSION:
+        if self.schema_version not in (SCHEMA_VERSION, TRAITS_SCHEMA_VERSION):
             raise ValueError(f"Unsupported trait schema_version: {self.schema_version!r}")
         for name in ("source_schema_version", "engine_version",
                      "knowledge_source_fingerprint", "complete_piece_analysis"):
@@ -375,6 +426,7 @@ class _Context:
     score_ticks_per_quarter: Rational | None = None
     score_end_tick: Rational | None = None
     has_midi_features: bool = False
+    profile_declared: str | None = None
 
 
 def _get_path(value, path):
@@ -476,7 +528,40 @@ def _derive_scope(obs, context: _Context) -> Scope:
     )
 
 
-def trait_from_observation(observation, index=0, context: _Context | None = None) -> Trait:
+def _expansion_ref_for(obs, index, observation_id, context):
+    scope = _derive_scope(obs, context)
+    def rat(r):
+        return [r.numerator, r.denominator] if r is not None else None
+    return {
+        "observation_index": index,
+        "observation_id": observation_id,
+        "detector": obs.get("detector"),
+        "kind": obs.get("kind"),
+        "span": {
+            "scope_kind": scope.scope_kind,
+            "coordinate_system": scope.coordinate_system,
+            "coordinate_system_state": scope.coordinate_system_state.value,
+            "ticks_per_quarter": rat(scope.ticks_per_quarter),
+            "start": rat(scope.start),
+            "end": rat(scope.end),
+            "raw_span": _jsonable(scope.raw_span),
+            "source_path": scope.source_path,
+        },
+        "concept_ids": [str(c) for c in (obs.get("concept_ids") or [])] if isinstance(obs.get("concept_ids"), (list, tuple)) else [],
+        "limits": [str(x) for x in (obs.get("not_established") or [])] if isinstance(obs.get("not_established"), (list, tuple)) else [],
+        "mode": "lazy_full_observation",
+        "expansion_version": "r43-lazy-expansion/1",
+        "chantier": "r43-expansion-paresseuse-evidence",
+        "input_parameters": {
+            "categorization": "detector_pass_inputs",
+            "detector": obs.get("detector"),
+            "detector_version": _jsonable(obs.get("detector_version")),
+            "profile_declared": getattr(context, "profile_declared", None),
+        },
+    }
+
+
+def trait_from_observation(observation, index=0, context: _Context | None = None, *, evidence_level="full") -> Trait:
     context = context or _Context()
     obs = observation if isinstance(observation, dict) else {}
     fingerprint = context.source_fingerprint or canonical_fingerprint(observation)
@@ -528,6 +613,18 @@ def trait_from_observation(observation, index=0, context: _Context | None = None
         kind, kind_state = None, Availability.UNKNOWN
         observed_value, observed_state = None, Availability.UNKNOWN
 
+    ref = _expansion_ref_for(obs, index, observation_id, context)
+    if evidence_level == "traits":
+        alternatives = ()
+        alt_state = Availability.NOT_PROVIDED
+        observed_value = None
+        observed_state = Availability.NOT_PROVIDED
+        evidence_state = Availability.NOT_PROVIDED
+    elif evidence_level == "full":
+        evidence_state = Availability.AVAILABLE
+    else:
+        raise ValueError(f"unknown evidence level: {evidence_level!r} (supported: traits, full)")
+
     return Trait(
         trait_id=trait_id, kind=kind, kind_state=kind_state,
         detector=detector, detector_state=detector_state,
@@ -539,6 +636,7 @@ def trait_from_observation(observation, index=0, context: _Context | None = None
         alternatives=alternatives, alternatives_state=alt_state,
         limits=limits, limits_state=limits_state,
         observed=observed_value, observed_state=observed_state,
+        expansion_ref=ref, evidence_state=evidence_state,
         input_fingerprint=fingerprint, input_fingerprints=fingerprints,
         source_observation_id=observation_id, source_observation_index=index,
         source_observation_id_state=id_state,
@@ -572,23 +670,29 @@ def _report_context(report) -> _Context:
         score_ticks_per_quarter=Rational.from_value(score.get("ticks_per_quarter")) if score else None,
         score_end_tick=Rational.from_value(score.get("end_tick")) if score else None,
         has_midi_features=isinstance(features, dict),
+        profile_declared=(features.get("profile_declared") if isinstance(features, dict) else None),
     )
 
 
 def _note_ids_of(observed) -> set:
+    # Parcours itératif (même ensemble terminal, ordre sans effet — le
+    # jeu retourné est consommé par des tris/ensembles en aval) :
+    # l'ancien parcours récursif par observation coûtait ~2,6 s sur
+    # David (profil r42, 21 déc. 2026). Aucune clé nouvelle n'est lue.
+    _ID_KEYS = ("note_ids", "active_note_ids", "ids", "target_note_ids",
+                "inside_note_ids", "attack_note_ids")
     found = set()
-    def walk(value):
+    stack = [observed]
+    while stack:
+        value = stack.pop()
         if isinstance(value, dict):
             for key, item in value.items():
-                if key in ("note_ids", "active_note_ids", "ids", "target_note_ids",
-                           "inside_note_ids", "attack_note_ids") and isinstance(item, (list, tuple)):
+                if key in _ID_KEYS and isinstance(item, (list, tuple)):
                     found.update(str(i) for i in item if isinstance(i, str))
                 else:
-                    walk(item)
+                    stack.append(item)
         elif isinstance(value, (list, tuple)):
-            for item in value:
-                walk(item)
-    walk(observed)
+            stack.extend(value)
     return found
 
 
@@ -629,11 +733,17 @@ def _assembled_block(report, observations, context):
     operators.sort(key=lambda r: r["detector"])
 
     # -- proof identity: identical observed payload = one fact, several routes --
+    # (une passe fusionnée avec le parcours des note_ids ci-dessous :
+    # mêmes empreintes canoniques et mêmes ensembles, coût divisé par
+    # deux sur les opéras — profil r42, 21 déc. 2026)
     by_payload = {}
+    note_sets = []
     for i, o in enumerate(obs):
+        observed = o.get("observed")
+        note_sets.append(_note_ids_of(observed))
         if "observed" not in o:
             continue
-        by_payload.setdefault(canonical_fingerprint(o.get("observed")), []).append(i)
+        by_payload.setdefault(canonical_fingerprint(observed), []).append(i)
     exact_groups = [{"kind": "identical_observed_payload",
                      "observation_indices": idx,
                      "detectors": [obs[i].get("detector") for i in idx],
@@ -646,7 +756,6 @@ def _assembled_block(report, observations, context):
     # groups (same span and same note set): every member is a distinct
     # observation, but all routes in a component/group rest on common
     # source events, so none of them independently confirms another.
-    note_sets = [_note_ids_of(o.get("observed")) for o in obs]
     parent = list(range(len(obs)))
 
     def _find(x):
@@ -818,21 +927,27 @@ def _assembled_block(report, observations, context):
     }
 
 
-def report_from_v1(report) -> DoctoralAnalysisReport:
+def report_from_v1(report, *, evidence_level="full") -> DoctoralAnalysisReport:
+    if evidence_level not in ("traits", "full"):
+        raise ValueError(
+            f"unknown evidence level: {evidence_level!r} (supported: traits, full)")
     if not isinstance(report, dict):
         raise ValueError("report_from_v1 expects a v1 report mapping")
     if report.get("schema_version") == SCHEMA_VERSION:
         raise ValueError("Already a doctoral trait report; use loads()")
+    if report.get("schema_version") == TRAITS_SCHEMA_VERSION:
+        raise ValueError("Already a doctoral trait report; use loads()")
     context = _report_context(report)
     provenance = {
         "derivation": TRAIT_DERIVATION,
+        "evidence_level": evidence_level,
         "source_report_fingerprint": context.source_fingerprint,
         "coordinate_system": (
             "explicit in the observation when stated; otherwise identified "
             "from the source report MIDI features for MIDI-derived observations"),
         "v1_report_unchanged": True,
     }
-    if isinstance(report.get("observations"), list):
+    if isinstance(report.get("observations"), list) and evidence_level == "full":
         provenance["assemblage"] = _assembled_block(report, report["observations"], context)
 
     if "schema_version" in report and report["schema_version"] is not None:
@@ -856,7 +971,7 @@ def report_from_v1(report) -> DoctoralAnalysisReport:
     else:
         traits, index_rows = [], []
         for i, observation in enumerate(report["observations"]):
-            trait = trait_from_observation(observation, i, context)
+            trait = trait_from_observation(observation, i, context, evidence_level=evidence_level)
             traits.append(trait)
             obs = observation if isinstance(observation, dict) else {}
             raw_id = obs.get("id")
@@ -896,6 +1011,7 @@ def report_from_v1(report) -> DoctoralAnalysisReport:
         complete, complete_state = None, Availability.NOT_PROVIDED
 
     return DoctoralAnalysisReport(
+        schema_version=(TRAITS_SCHEMA_VERSION if evidence_level == "traits" else SCHEMA_VERSION),
         traits=traits, observation_index=index_rows, observations_state=obs_state,
         source_schema_version=source_version, source_schema_version_state=source_version_state,
         engine_version=engine_version, engine_version_state=engine_state,
@@ -905,6 +1021,7 @@ def report_from_v1(report) -> DoctoralAnalysisReport:
         input_modalities=modalities, input_modalities_state=modalities_state,
         limits=report_limits, limits_state=limits_state,
         complete_piece_analysis=complete, complete_piece_analysis_state=complete_state,
+        evidence_level=evidence_level,
         provenance=provenance,
     )
 
@@ -948,6 +1065,8 @@ def _trait_json(trait: Trait) -> dict:
     out["limits"] = _jsonable(list(trait.limits))
     _state_json(trait, out, "observed", None)
     out["observed"] = _jsonable(trait.observed)
+    out["evidence_state"] = Availability(trait.evidence_state).value
+    out["expansion_ref"] = _jsonable(trait.expansion_ref or {})
     out["input_fingerprint"] = trait.input_fingerprint
     out["input_fingerprints"] = _jsonable(trait.input_fingerprints)
     out["unmapped_source_fields"] = _jsonable(trait.unmapped_source_fields)
@@ -957,8 +1076,11 @@ def _trait_json(trait: Trait) -> dict:
 def to_json_value(report: DoctoralAnalysisReport) -> dict:
     if not isinstance(report, DoctoralAnalysisReport):
         raise TypeError("to_json_value expects a DoctoralAnalysisReport")
+    level = report.evidence_level or (report.provenance or {}).get("evidence_level") \
+        or ("full" if report.schema_version == SCHEMA_VERSION else "traits")
     out = {
         "schema_version": report.schema_version,
+        "evidence_level": level,
         "report_kind": "doctoral_analysis_traits",
         "trait_derivation": TRAIT_DERIVATION,
         "input_fingerprint": report.input_fingerprint,
@@ -1015,6 +1137,8 @@ def _trait_from_json(data) -> Trait:
         alternatives=tuple(data.get("alternatives") or ()), alternatives_state=state("alternatives"),
         limits=tuple(data.get("limits") or ()), limits_state=state("limits"),
         observed=data.get("observed"), observed_state=state("observed"),
+        expansion_ref=dict(data.get("expansion_ref") or {}),
+        evidence_state=Availability(data.get("evidence_state", "not_applicable")),
         input_fingerprint=data.get("input_fingerprint"),
         input_fingerprints=dict(data.get("input_fingerprints") or {}),
         source_observation_id=data.get("source_observation_id"),
@@ -1027,12 +1151,16 @@ def _trait_from_json(data) -> Trait:
 def from_json_value(data) -> DoctoralAnalysisReport:
     if not isinstance(data, dict):
         raise ValueError("Doctoral analysis report must be a JSON object")
-    if data.get("schema_version") != SCHEMA_VERSION:
+    if data.get("schema_version") not in (SCHEMA_VERSION, TRAITS_SCHEMA_VERSION):
         raise ValueError(
             f"Unsupported schema_version {data.get('schema_version')!r}; "
-            f"expected {SCHEMA_VERSION!r} (v1 reports use schema_version 1)")
+            f"expected {SCHEMA_VERSION!r} or {TRAITS_SCHEMA_VERSION!r} "
+            f"(v1 reports use schema_version 1)")
     def state(name):
         return Availability(data.get(name + "_state", "not_provided"))
+    prov = dict(data.get("provenance") or {})
+    level = data.get("evidence_level") or prov.get("evidence_level") \
+        or ("full" if data.get("schema_version") == SCHEMA_VERSION else "traits")
     return DoctoralAnalysisReport(
         schema_version=data["schema_version"],
         traits=tuple(_trait_from_json(t) for t in data.get("traits") or ()),
@@ -1050,27 +1178,186 @@ def from_json_value(data) -> DoctoralAnalysisReport:
         limits=tuple(data.get("limits") or ()), limits_state=state("limits"),
         complete_piece_analysis=data.get("complete_piece_analysis"),
         complete_piece_analysis_state=state("complete_piece_analysis"),
-        provenance=dict(data.get("provenance") or {}),
+        evidence_level=level,
+        provenance=prov,
     )
 
 
-def dumps(report: DoctoralAnalysisReport) -> str:
-    return json.dumps(to_json_value(report), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+def dumps(report: DoctoralAnalysisReport, *, pretty: bool = False) -> str:
+    """Serialize a doctoral report with the compact codec by default.
+
+    The historical ``anamu.doctoral-analysis/1`` dict is wrapped by
+    :mod:`anamu_analysis.compact_report` (own ``anamu.compact-report/2``
+    envelope since r43: interned notes/contexts plus the generalized
+    repeated lists/objects tables; the ``/1`` compact envelope remains
+    readable unchanged); :func:`loads` expands it back, and historical
+    ``/1`` files keep reading unchanged.  ``pretty=True`` is the
+    explicit, size-bounded option of the codec.  Light ``/2`` reports
+    (evidence_level ``traits``) carry expansion references instead of heavy
+    payloads and expand on demand via :func:`expand_report`.
+    """
+    from .compact_report import dumps_compact
+    return dumps_compact(to_json_value(report), pretty=pretty)
 
 
 def loads(text: str) -> DoctoralAnalysisReport:
-    return from_json_value(json.loads(text))
+    from .compact_report import loads_report_value
+    return from_json_value(loads_report_value(text))
 
 
-def write_report(path, report: DoctoralAnalysisReport) -> Path:
+def write_report(path, report: DoctoralAnalysisReport, *, pretty: bool = False) -> Path:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(dumps(report), encoding="utf-8")
+    target.write_text(dumps(report, pretty=pretty), encoding="utf-8")
     return target
 
 
 def read_report(path) -> DoctoralAnalysisReport:
     return loads(Path(path).read_text(encoding="utf-8"))
+
+
+def expand_report(report: DoctoralAnalysisReport, *, observations=None,
+                  trait_ids=None, detector=None, kind=None,
+                  source_report=None, detector_execution=None,
+                  harmonic_overviews=None):
+    """Targeted lazy expansion of a light traits report (r43).
+
+    ``observations`` are the full detector findings of the current run
+    (in-session) in detector order; each selected trait's stable
+    ``expansion_ref`` is resolved against them and verified
+    (kind/detector/span/concepts/limits concordant), otherwise an explicit
+    named ``ExpansionError`` is raised.  With no selector, every trait is
+    expanded (explicit ``full`` request); with ``trait_ids``/``detector``/
+    ``kind``, only the matching traits are materialized.  The result is a
+    full ``/1`` report identical (observed/alternatives/limits) to the
+    historical expansion for the selected traits.
+    """
+    if not isinstance(report, DoctoralAnalysisReport):
+        raise TypeError("expand_report expects a DoctoralAnalysisReport")
+    if observations is None:
+        raise ExpansionError(
+            "expansion_error[missing_observations]: expand_report requires "
+            "the recomputed detector findings (in-session features or one "
+            "out-of-session MIDI read)")
+    rows = {t.trait_id: t for t in report.traits}
+    by_ref_id = {(t.expansion_ref or {}).get("observation_id"): t
+                 for t in report.traits if (t.expansion_ref or {}).get("observation_id")}
+    selected = []
+    if trait_ids:
+        for tid in trait_ids:
+            trait = rows.get(tid) or by_ref_id.get(tid)
+            if trait is None:
+                raise ExpansionError(
+                    f"expansion_error[unknown_trait]: {tid!r} not among the published traits")
+            selected.append(trait)
+    else:
+        selected = list(report.traits)
+        if detector is not None:
+            selected = [t for t in selected if t.detector == detector]
+        if kind is not None:
+            selected = [t for t in selected if t.kind == kind]
+    out_traits = []
+    _selected_ids = {id(t) for t in selected}
+    for trait in report.traits:
+        if id(trait) not in _selected_ids:
+            out_traits.append(trait)
+            continue
+        ref = trait.expansion_ref or {}
+        if not ref:
+            raise ExpansionError(
+                f"expansion_error[missing_expansion_ref]: trait {trait.trait_id!r} "
+                "carries no stable expansion reference")
+        index = ref.get("observation_index")
+        if not isinstance(index, int) or isinstance(index, bool) or index < 0 or index >= len(observations):
+            raise ExpansionError(
+                f"expansion_error[reference_out_of_range]: trait {trait.trait_id!r} "
+                f"observation_index={index!r} out of range "
+                f"({len(observations)} recomputed findings)")
+        found = observations[index]
+        checks = []
+        if ref.get("kind") is not None and found.get("kind") != ref.get("kind"):
+            checks.append(f"kind expected {ref.get('kind')!r} got {found.get('kind')!r}")
+        if ref.get("detector") is not None and found.get("detector") != ref.get("detector"):
+            checks.append(f"detector expected {ref.get('detector')!r} got {found.get('detector')!r}")
+        if ref.get("observation_id") is not None and found.get("id") not in (None, ref.get("observation_id")):
+            checks.append(f"observation_id expected {ref.get('observation_id')!r} got {found.get('id')!r}")
+        if "concept_ids" in ref and list(found.get("concept_ids") or []) != list(ref.get("concept_ids") or []):
+            checks.append("concept_ids divergent")
+        if "limits" in ref and list(found.get("not_established") or []) != list(ref.get("limits") or []):
+            checks.append("limits divergent")
+        scope = trait.scope
+        def rat(r):
+            return [r.numerator, r.denominator] if r is not None else None
+        span = ref.get("span") or {}
+        if scope.scope_kind != span.get("scope_kind"):
+            checks.append(f"span.scope_kind expected {span.get('scope_kind')!r} got {scope.scope_kind!r}")
+        if rat(scope.start) != span.get("start") or rat(scope.end) != span.get("end"):
+            checks.append("span.start/end divergent")
+        if _jsonable(scope.raw_span) != span.get("raw_span"):
+            checks.append("span.raw_span divergent")
+        if checks:
+            raise ExpansionError(
+                f"expansion_error[reference_divergent]: trait {trait.trait_id!r} "
+                f"observation_index={index}: " + "; ".join(checks))
+        alternatives, alt_state = _list_field(found, "candidate_interpretations")
+        if "observed" in found:
+            observed_value, observed_state = _jsonable(found["observed"]), Availability.AVAILABLE
+        else:
+            observed_value, observed_state = None, Availability.NOT_PROVIDED
+        out_traits.append(Trait(
+            trait_id=trait.trait_id, kind=trait.kind, kind_state=trait.kind_state,
+            detector=trait.detector, detector_state=trait.detector_state,
+            detector_version=trait.detector_version,
+            detector_version_state=trait.detector_version_state,
+            claim_level=trait.claim_level, claim_level_state=trait.claim_level_state,
+            scope=trait.scope,
+            evidence_observation_ids=trait.evidence_observation_ids,
+            concept_ids=trait.concept_ids, concept_ids_state=trait.concept_ids_state,
+            alternatives=alternatives, alternatives_state=alt_state,
+            limits=trait.limits, limits_state=trait.limits_state,
+            observed=observed_value, observed_state=observed_state,
+            expansion_ref=ref, evidence_state=Availability.AVAILABLE,
+            input_fingerprint=trait.input_fingerprint,
+            input_fingerprints=trait.input_fingerprints,
+            source_observation_id=trait.source_observation_id,
+            source_observation_index=trait.source_observation_index,
+            source_observation_id_state=trait.source_observation_id_state,
+            unmapped_source_fields=trait.unmapped_source_fields,
+        ))
+    prov = dict(report.provenance or {})
+    prov["evidence_level"] = "full"
+    if not (trait_ids or detector is not None or kind is not None) and "assemblage" not in prov:
+        if source_report is not None:
+            prov["assemblage"] = _assembled_block(
+                source_report, list(observations), _report_context(source_report))
+        elif detector_execution is not None or harmonic_overviews is not None:
+            pseudo = {"detector_execution": detector_execution,
+                      "harmonic_overviews": harmonic_overviews}
+            ends = [t.scope.end for t in report.traits
+                    if t.scope.scope_kind == "whole_piece" and t.scope.end is not None]
+            ctx = _Context(has_midi_features=True,
+                           midi_end_tick=max(ends) if ends else None)
+            prov["assemblage"] = _assembled_block(pseudo, list(observations), ctx)
+    return DoctoralAnalysisReport(
+        schema_version=SCHEMA_VERSION,
+        traits=tuple(out_traits),
+        observation_index=report.observation_index,
+        observations_state=report.observations_state,
+        source_schema_version=report.source_schema_version,
+        source_schema_version_state=report.source_schema_version_state,
+        engine_version=report.engine_version, engine_version_state=report.engine_version_state,
+        knowledge_source_fingerprint=report.knowledge_source_fingerprint,
+        knowledge_source_fingerprint_state=report.knowledge_source_fingerprint_state,
+        input_fingerprint=report.input_fingerprint,
+        input_fingerprints=report.input_fingerprints,
+        input_modalities=report.input_modalities,
+        input_modalities_state=report.input_modalities_state,
+        limits=report.limits, limits_state=report.limits_state,
+        complete_piece_analysis=report.complete_piece_analysis,
+        complete_piece_analysis_state=report.complete_piece_analysis_state,
+        evidence_level="full",
+        provenance=prov,
+    )
 
 
 # ---------------------------------------------------------------------------

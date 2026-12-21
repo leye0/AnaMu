@@ -7,6 +7,7 @@ from collections import Counter
 import json
 import subprocess
 from c09_native import REV, CASES, pitched_projection
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.detectors import contrapuntal_context
@@ -55,7 +56,7 @@ sources=[('josquin-research-project/jrp-scores',REV,n,h) for n,h in CASES[:3]]
 sources += [('humdrum-tools/bach-wtc-fugues','5095752e0503c63663f28f4b8d21a5b6ea081a08',n,h) for n,h in [
     ('kern/wtc1f01.krn','3070752d4acc73f654f21e44ce11b4c9831e07b9'),
     ('kern/wtc1f04.krn','3008416080f634bb983abc401035ebf6e4de98d8')]]
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c03') as tmp:
     for repo,rev,name,digest in sources:
         with urlopen('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+name,timeout=30) as response:
             raw=response.read()

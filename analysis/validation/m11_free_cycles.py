@@ -8,6 +8,7 @@ from urllib.request import urlopen
 import json
 import sys
 
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.detectors import motif_development_context
 from anamu_analysis.midi_io import read_midi
 from anamu_analysis.kern_io import read_kern
@@ -68,7 +69,7 @@ def inspect(label,obs,notes):
              examples=list(examples.values()),relative_examples=list(pair_examples.values())[:12])
 
 if sys.argv[1]=='score':
-    with TemporaryDirectory() as temp:
+    with _run_tempdir('m11-free-cycles') as temp:
         path=Path(temp)/'wtc1f06.krn'
         with urlopen('https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/5095752e0503c63663f28f4b8d21a5b6ea081a08/kern/wtc1f06.krn',timeout=30) as stream:raw=stream.read()
         verify(raw,'573e2113a30397d17acc760ec4b8b8ed22705d6e');path.write_bytes(raw)

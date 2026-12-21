@@ -3,7 +3,10 @@ from hashlib import sha1
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
-import json, subprocess
+import json, subprocess, sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.compact_report import read_report_value
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 
 def emit(x):print(json.dumps(x,ensure_ascii=False),flush=True)
 def verify(path,digest):
@@ -11,9 +14,9 @@ def verify(path,digest):
     if sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=digest:raise ValueError('Source blob mismatch '+str(path))
 def run(args,out):
     p=subprocess.run(['anamu-analyze',*args,'--out',str(out)],check=True,capture_output=True,text=True)
-    return json.loads((out/'report.json').read_text()),json.loads(p.stdout)
+    return read_report_value(out/'report.json'),json.loads(p.stdout)
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c25') as tmp:
     folder=Path(tmp)
     for case,xml,mid,xdigest,mdigest in [
       ('enharmonic','udem/MTE-1221/partition-meme-touche-fa-diese-sol-bemol.musicxml','udem/MTE-1221/meme-touche-fa-diese-sol-bemol.mid','4f35db49cfa37d3c62e23a52f6a9c35d7d7fd094','17700a57c7d95f4dfb825c63042113fa8970d928'),

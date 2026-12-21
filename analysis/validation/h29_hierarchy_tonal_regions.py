@@ -34,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.run_workspace import resolve_run_root as _resolve_run_root, run_tempdir as _run_tempdir
 from h27_external_written import load, written_pass, SOURCES, REV, EWLD, EWLD_REV  # noqa: E402
 
 from anamu_analysis.notation_relations import analyze_score_notation  # noqa: E402
@@ -59,7 +60,7 @@ def overlap(a, b):
 
 
 def read_score(raw):
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h29-hierarchy-tonal-regions') as tmp:
         p = Path(tmp) / 'score.musicxml'
         p.write_bytes(raw)
         try:
@@ -176,7 +177,8 @@ def examine(label, report):
 
 
 def main():
-    out = Path(os.environ.get('RUNNER_TEMP', tempfile.gettempdir())) / 'h29-hierarchy-tonal-regions'
+    _rt = os.environ.get('RUNNER_TEMP', '').strip()
+    out = (Path(_rt) if _rt else _resolve_run_root() / 'anamu-runs') / 'h29-hierarchy-tonal-regions'
     out.mkdir(parents=True, exist_ok=True)
     sources = [(label, 'music21/corpus/' + path, blob, 'cuthbertLab/music21', REV)
                for label, path, blob in SOURCES]

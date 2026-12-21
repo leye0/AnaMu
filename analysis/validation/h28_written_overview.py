@@ -48,6 +48,7 @@ from pathlib import Path
 
 # Reuse h27 pinned loading / written pass without copying any corpus.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anamu_analysis.run_workspace import resolve_run_root as _resolve_run_root, run_tempdir as _run_tempdir
 from h27_external_written import (  # noqa: E402
     load, written_pass, EWLD, EWLD_REV, SOURCES, REV)
 
@@ -74,7 +75,7 @@ def joplin_source():
 
 def read_score(raw):
     """Native read first; literal written pass only on navigation refusal."""
-    with tempfile.TemporaryDirectory() as tmp:
+    with _run_tempdir('h28-written-overview') as tmp:
         p = Path(tmp) / 'score.musicxml'
         p.write_bytes(raw)
         try:
@@ -192,8 +193,8 @@ def overview_row(label, path, blob, repo, revision, load_path=None):
 
 
 def main():
-    out = Path(os.environ.get('RUNNER_TEMP', tempfile.gettempdir())) \
-        / 'h28-written-overview'
+    _rt = os.environ.get('RUNNER_TEMP', '').strip()
+    out = (Path(_rt) if _rt else _resolve_run_root() / 'anamu-runs') / 'h28-written-overview'
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for label, path, blob in EWLD:

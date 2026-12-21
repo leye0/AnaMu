@@ -2,6 +2,8 @@
 
 **439 entrées · 30 opéras · 11 compositeurs.** Fichiers, variantes et arrangements sont comptés séparément; voir les [limites](README.md). Les textes sont syllabiques. Les horodatages viennent des sources et ne sont pas une validation indépendante de l’alignement.
 
+> Budget de rapport (chantier 42, spec corrigée, 20 décembre 2026) : les deux plus gros `items/*/score.mid` du dépôt — `mutopia-1651-DavidEtJonathas-26` (56 171 o, 4 891 notes) et `mutopia-1363-HippolyteEtAricie-60` (48 404 o, 4 277 notes) — sont contrôlés par des plafonds explicites par produit dérivés des tailles mesurées (doctoral `traits.json` 119 571 286 / 90 730 487 o, plafond 126 615 552 o ; v1 `report.json` 101 095 409 / 78 824 568 o, plafond 106 797 466 o) ; le contrôle `analysis/validation/compact_report_budget.py` échoue explicitement, sans troncature, dès qu'un rapport complet dépasse le plafond de son produit, ce qui bloque la validation du répertoire produit (`r32-validation-repertoire-produit`). Métriques taille/temps/RAM et commandes : [compact-report-metrics](../../analysis/examples/compact-report-metrics.md).
+
 | Compositeur · opéra | Passage / incipit syllabique | Partition MIDI | Voix MIDI | Paroles | Repères temporels | Source |
 |---|---|---|---|---|---|---|
 | Claudio Monteverdi · L’Orfeo | O tu ch’innanzi morte | [Partition](items/mutopia-2246-main/score.mid) | [Voix](items/mutopia-2246-main/vocal.mid) | [Texte](items/mutopia-2246-main/lyrics-source.ly) | [TSV](items/mutopia-2246-main/lyrics-timed.tsv) | [mutopia-2246](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2246) |

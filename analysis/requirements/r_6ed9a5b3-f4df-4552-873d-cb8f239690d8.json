@@ -1,0 +1,1462 @@
+{
+  "requirement_id": "r_6ed9a5b3-f4df-4552-873d-cb8f239690d8",
+  "summary": "Borne d'exécution transversale ajoutée au chantier 42 : plafonds durs RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale par processus lourd (enveloppe cgroup v2 systemd-run --user --scope MemoryMax/CPUQuota/MemorySwapMax=0, repli superviseur borné), arrêt propre avec échec explicite mesuré en cas de dépassement, sérialisation des runs lourds maintenue avec métriques taille/temps/RAM pic/CPU publiées, intégration au CLI analyse/analyse-piece et au script de budget (correction du classement « léger » des opéras), application immédiate à 42.6 Équivalence sémantique sans changer ses critères, et validation finale sur les deux plus gros opéras avec dépassement forcé. Aucune fonctionnalité musicale nouvelle ; les 221 tâches acceptées et les tâches 40/41 sans run lourd propre sont conservées, les consommatrices de runs lourds sont mises à jour avec dépendances vers l'enveloppe.",
+  "chantiers": [
+    {
+      "key": "c_mxuzfs45_42",
+      "title": "Production compacte, bornée et auto-nettoyante des rapports d'analyse — plafonds d'exécution RAM/CPU ≤ 50 %",
+      "brief": "Chantier d'ingénierie de la représentation, du cycle de vie et désormais de l'exécution bornée, sans théorie musicale nouvelle : définir une fois notes et contextes dans une table référencée par identifiant, relations réduites à des références et propriétés propres, JSON compact par défaut (pretty-print réservé aux petits extraits explicites) ; budget vérifiable par produit pour le rapport complet d'un opéra avec métriques taille/temps/RAM sur les deux plus gros opéras ; temporaires confinés à l'espace imposé, purgés par run, quota total avec éviction des plus anciens ; analyses lourdes sérialisées. Extension r_6ed9a5b3 (21 décembre 2026) : aucun processus lourd lancé par un agent ne dépasse RAM ≤ 50 % de la RAM totale détectée ni CPU ≤ 50 % de la capacité totale (enveloppe cgroup v2 systemd-run --user MemoryMax/CPUQuota/MemorySwapMax=0, repli superviseur borné), surveillance avec arrêt propre et échec explicite mesuré, sérialisation maintenue avec métriques taille/temps/RAM pic/CPU publiées ; application immédiate à 42.6 (Équivalence sémantique, déjà à l'origine de deux gels : 4,8 Gio / 97 % CPU) dont les runs repassent sous ces plafonds sans changer ses critères sémantiques. Critère principal inchangé (temporaires bornés, traits expansés canoniquement identiques) plus : sur les deux plus gros opéras, pic RAM/CPU ≤ 50 % mesuré, machine responsive, dépassement forcé → arrêt propre explicite, jamais de gel. Dépendance préalable du chantier de génération 41 via la validation du chantier 40."
+    },
+    {
+      "key": "c_mxuzfs45_40",
+      "title": "Interface produit d'analyse : CLI pièce complète et traits doctoraux",
+      "brief": "Transformer le moteur d'analyse existant en produit unique `anamu-analyze analyse-piece` produisant traits multi-échelles localisés et projection markdown doctorale, sans réimplémenter la théorie livrée. Mise à jour r_e5b471f9 : les quatre premières tâches acceptées restent inchangées ; la confrontation aux analyses publiées et la validation du répertoire diversifié, qui relancent le CLI sur des œuvres complètes, ne s'exécutent plus sous l'ancien régime non borné mais après le chantier 42 (codec compact, budget par produit, quota/purge, sérialisation, équivalence prouvée). Mise à jour r_6ed9a5b3 : ces mêmes runs lourds passent en outre sous l'enveloppe RAM ≤ 50 % / CPU ≤ 50 % validée sur les deux plus gros opéras (r42-resource-caps-validation-operas), avec arrêt propre explicite en cas de dépassement ; compatibilité v1 et rendu doctoral préservées par adaptateur de lecture."
+    },
+    {
+      "key": "c_mxuzfs45_41",
+      "title": "Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42)",
+      "brief": "Construire, uniquement après l'outil 1 puis après le chantier 42 de production bornée des rapports, la génération musicale de bout en bout : prompt → Intent validé (LLM optionnel, chemin sans LLM préservé) → recherche de traits dans les analyses compactes de l'outil 1 (analyse à la demande bornée et sérialisée si morceau absent de l'index) → plan par les opérateurs communs → réalisation symbolique réanalysée en boucle sous budgets du chantier 42 → rendu sonore et mixage mesuré → révision humaine conditionnant l'acceptation. Critères inchangés : verrouillages, provenance, reproductibilité, confrontation Intent↔traits ; s'y ajoutent : aucun run lourd parallèle non borné, rapports ≤ budget par produit, temporaires purgés/quota respecté, et (r_6ed9a5b3) aucun processus lourd au-delà de RAM ≤ 50 % / CPU ≤ 50 % en pic mesuré via l'enveloppe du chantier 42, métriques publiées par étape."
+    }
+  ],
+  "tasks": [
+    {
+      "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Rythme harmonique, durée des fonctions et accentuation métrique » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r32-traits-schema",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r32-assemblage-traits",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r32-cli-analyse-piece",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r32-rapport-doctoral",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Interface produit d'analyse : CLI pièce complète et traits doctoraux » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r32-confrontation-analyses-exhaustives",
+      "action": "update",
+      "reason": "Bloquée : ses runs lourds sur œuvres complètes restent subordonnés à l'équivalence sémantique et, désormais, à l'enveloppe RAM/CPU ≤ 50 % validée sur les deux plus gros opéras (r42-resource-caps-validation-operas) ; jamais relancés en parallèle ni sans plafond.",
+      "chantier_id": "c_mxuzfs45_40",
+      "title": "Confronter les traits à des analyses exhaustives publiées",
+      "objective": "Permettre à un agent de vérifier si les traits produits ressemblent aux éléments d'analyses exhaustives et poussées existantes sur des morceaux classiques.",
+      "scope": "Constituer un petit corpus de références sourcées (analyses publiées identifiées par URL/publication, licence/provenance notées, extraits limités à ce que la licence permet — pas de copie d'œuvres). Grille de comparaison : élément publié → trait AnaMu correspondant (confirmé/partiel/absent/contradictoire avec justification localisée). Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/examples/traits-confrontation/",
+        "docs/STATUS.md"
+      ],
+      "acceptance_criteria": [
+        "Chaque référence publiée est tracée (titre, auteur/publication, locator, licence d'usage des extraits).",
+        "Le rapport de confrontation distingue traits confirmés, partiels, absents et contradictoires, sans transformer une grille en quota.",
+        "Les écarts alimentent une liste de lacunes explicites ; aucun palier AVANCEMENT n'est relevé sur la seule confrontation.",
+        "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42.",
+        "Aucun run lourd hors enveloppe bornée ≤ 50 % RAM / ≤ 50 % CPU (pic mesuré, sérialisé, métriques publiées) ; un dépassement produit un arrêt propre avec échec explicite, jamais un gel du PC."
+      ],
+      "validation": [
+        "Confrontation exécutée sur au moins deux morceaux classiques documentés ; relecture des écarts contre les traits JSON. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md).",
+        "Relecture des pics RAM/CPU publiés des runs de confrontation sous enveloppe avant toute conclusion."
+      ],
+      "depends_on": [
+        "r32-rapport-doctoral",
+        "r42-codec-compact-interning",
+        "r42-equivalence-semantique-compatibilite",
+        "r42-resource-caps-validation-operas"
+      ]
+    },
+    {
+      "key": "r32-validation-repertoire-produit",
+      "action": "update",
+      "reason": "Mise à jour : la validation sur répertoire diversifié relance des analyses sur œuvres complètes ; elle est subordonnée en plus du chantier 42 historique à la validation des plafonds RAM/CPU ≤ 50 % sur les deux plus gros opéras et au dépassement forcé propre (r42-resource-caps-validation-operas).",
+      "chantier_id": "c_mxuzfs45_40",
+      "title": "Validation du CLI produit sur répertoire diversifié",
+      "objective": "Démontrer le CLI produit sur un répertoire diversifié réel et consigner capacités et limites par modalité.",
+      "scope": "Parcours sur œuvres complètes variées déjà au dépôt/corpus autorisés (classique, jazz/grid, pédagogique), MIDI seul puis avec score/audio quand disponibles ; contre-cas (fichier vide, modalité absente, profil incohérent). Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/examples/traits-confrontation/",
+        "analysis/planning/WORK_PLAN.json"
+      ],
+      "acceptance_criteria": [
+        "Chaque parcours produit un dossier rapport + limites ; les échecs sont explicites et inhibent toute revendication.",
+        "La synthèse déposée distingue ce qui est démontré sur ces pièces de toute généralisation au répertoire entier.",
+        "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42.",
+        "Chaque run lourd de la validation respecte RAM ≤ 50 % et CPU ≤ 50 % en pic mesuré (machine responsive pendant le run) ; métriques taille/temps/RAM pic/CPU publiées par run, échec explicite en cas de dépassement."
+      ],
+      "validation": [
+        "Exécutions réelles documentées (commandes, commits, sorties relues) ; workflow musical dédié seulement si le local est impossible, selon AGENTS.md. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md).",
+        "Relecture des métriques RAM/CPU publiées par run sous enveloppe ; aucun run parallèle du même run pour contourner un plafond."
+      ],
+      "depends_on": [
+        "r32-confrontation-analyses-exhaustives",
+        "r42-codec-compact-interning",
+        "r42-budgets-metriques-dimensions",
+        "r42-cycle-vie-temporaires-quota",
+        "r42-concurrence-serialisation-budgets",
+        "r42-equivalence-semantique-compatibilite",
+        "r42-resource-caps-validation-operas"
+      ]
+    },
+    {
+      "key": "r32-intent-prompt-contrat",
+      "action": "keep",
+      "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) » conservée : son périmètre musical propre est inchangé par le besoin r_6ed9a5b3 ; elle ne lance pas elle-même d'analyse lourde d'œuvre complète et hérite des plafonds via ses dépendances (validation du répertoire / CLI borné), qui la précèdent dans le graphe. L'enveloppe générique r42-resource-caps-runner reste applicable à tout processus lourd qu'elle lancerait."
+    },
+    {
+      "key": "r32-recherche-traits-exemples",
+      "action": "update",
+      "reason": "Mise à jour : l'analyse à la demande des morceaux inspirants absents de l'index passe par le CLI borné du chantier 42 ; un run lourd ne peut plus être lancé hors enveloppe RAM/CPU ≤ 50 %.",
+      "chantier_id": "c_mxuzfs45_41",
+      "title": "Repérer les traits pertinents et analyser les morceaux inspirants",
+      "objective": "À partir de l'Intent, retrouver dans les analyses produites par l'outil 1 les traits et morceaux pertinents dont s'inspirer.",
+      "scope": "Index de rapports de traits (dossiers produits par r32-cli-analyse-piece) : recherche par critères Intent (domaine, échelle, fonction, forme, instrumentation déclarée), classement explicable, provenance par trait. Si un morceau pertinent fourni n'est pas encore indexé, analyse à la demande via l'outil 1 (r32-cli-analyse-piece) après vérification de l'accès licite au fichier, puis indexation du rapport produit ; à défaut de droit ou de fichier lisible, refus explicite. Alerte de proximité/similarité avec les œuvres sources ; aucune copie de passage par défaut, seulement des abstractions (plans, motifs transformables, textures). Le LLM peut proposer une reformulation de recherche, le classement reste déterministe et auditable. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/anamu/trait_index.py",
+        "analysis/anamu_analysis/traits.py"
+      ],
+      "acceptance_criteria": [
+        "Chaque suggestion cite les traits et pièces sources (IDs, empreintes, droits/limites).",
+        "Une alerte de similarité est émise quand les traits retenus proviennent d'une seule œuvre source identifiable.",
+        "Une pièce inspirante absente de l'index déclenche une analyse à la demande par l'outil 1 (droits vérifiés) avant indexation, ou un refus explicite motivé.",
+        "Recherche impossible (index vide) : échec explicite, pas d'invention de références.",
+        "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42.",
+        "Toute analyse à la demande déclenchée par cette tâche respecte RAM ≤ 50 % / CPU ≤ 50 % en pic mesuré, sérialisée sous enveloppe ; dépassement = refus/arrêt propre explicite, pas de lancement parallèle de contournement."
+      ],
+      "validation": [
+        "Recherche sur l'index construit à r32-validation-repertoire-produit pour 2-3 prompts contrastés ; relecture du classement. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md).",
+        "Relecture des métriques de l'enveloppe sur une analyse à la demande réelle bornée."
+      ],
+      "depends_on": [
+        "r32-intent-prompt-contrat",
+        "r42-codec-compact-interning",
+        "r42-cycle-vie-temporaires-quota",
+        "r42-concurrence-serialisation-budgets",
+        "r42-resource-caps-cli-integration"
+      ]
+    },
+    {
+      "key": "r32-plan-composition",
+      "action": "keep",
+      "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) » conservée : son périmètre musical propre est inchangé par le besoin r_6ed9a5b3 ; elle ne lance pas elle-même d'analyse lourde d'œuvre complète et hérite des plafonds via ses dépendances (validation du répertoire / CLI borné), qui la précèdent dans le graphe. L'enveloppe générique r42-resource-caps-runner reste applicable à tout processus lourd qu'elle lancerait."
+    },
+    {
+      "key": "r32-realisation-symbolique",
+      "action": "update",
+      "reason": "Mise à jour : la boucle réalisation → réanalyse relance le CLI produit sur pièces complètes ; ces réanalyses s'exécutent sous l'enveloppe RAM/CPU ≤ 50 % du chantier 42.",
+      "chantier_id": "c_mxuzfs45_41",
+      "title": "Réaliser la musique symbolique et la boucler avec l'analyse",
+      "objective": "Produire la réalisation (MusicalDocument/proposition, MIDI et MusicXML dérivés) puis la réanalyser avec l'outil 1 pour critique et révision.",
+      "scope": "Génération par les opérateurs noyau sous contraintes du plan (mélodie verrouillée supportée), proposition non adoptée sans validation ; export MIDI/MusicXML avec pertes déclarées via adaptateurs existants ; puis analyse par le CLI produit et rapport d'écarts Intent↔traits obtenus ; révision bornée proposée (patch), adoption explicite. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/anamu/composition_generation.py",
+        "analysis/anamu/integration/adaptateurs.py"
+      ],
+      "acceptance_criteria": [
+        "La réalisation produite est un artefact original traçable (seed, versions, plan, Intent).",
+        "La boucle analyse→critique→révision est démontrée sur au moins un cas où une révision corrige un écart détecté.",
+        "Les verrouillages Intent restent intacts dans toutes les révisions.",
+        "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42.",
+        "Les réanalyses de la boucle respectent RAM ≤ 50 % / CPU ≤ 50 % en pic mesuré (sérialisées, métriques publiées) ; un dépassement arrête proprement l'itération avec échec explicite, sans contournement par relance parallèle."
+      ],
+      "validation": [
+        "Run complet prompt→symbolique→réanalyse sur un prompt réel ; écarts relus avant tout rendu sonore. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md).",
+        "Relecture des pics RAM/CPU publiés d'une réanalyse réelle sous enveloppe."
+      ],
+      "depends_on": [
+        "r32-plan-composition",
+        "r42-codec-compact-interning",
+        "r42-cycle-vie-temporaires-quota",
+        "r42-concurrence-serialisation-budgets",
+        "r42-resource-caps-cli-integration"
+      ]
+    },
+    {
+      "key": "r32-choix-rendu-sonore",
+      "action": "keep",
+      "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) » conservée : son périmètre musical propre est inchangé par le besoin r_6ed9a5b3 ; elle ne lance pas elle-même d'analyse lourde d'œuvre complète et hérite des plafonds via ses dépendances (validation du répertoire / CLI borné), qui la précèdent dans le graphe. L'enveloppe générique r42-resource-caps-runner reste applicable à tout processus lourd qu'elle lancerait."
+    },
+    {
+      "key": "r32-rendu-instruments",
+      "action": "keep",
+      "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) » conservée : son périmètre musical propre est inchangé par le besoin r_6ed9a5b3 ; elle ne lance pas elle-même d'analyse lourde d'œuvre complète et hérite des plafonds via ses dépendances (validation du répertoire / CLI borné), qui la précèdent dans le graphe. L'enveloppe générique r42-resource-caps-runner reste applicable à tout processus lourd qu'elle lancerait."
+    },
+    {
+      "key": "r32-mixage-effets",
+      "action": "keep",
+      "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) » conservée : son périmètre musical propre est inchangé par le besoin r_6ed9a5b3 ; elle ne lance pas elle-même d'analyse lourde d'œuvre complète et hérite des plafonds via ses dépendances (validation du répertoire / CLI borné), qui la précèdent dans le graphe. L'enveloppe générique r42-resource-caps-runner reste applicable à tout processus lourd qu'elle lancerait."
+    },
+    {
+      "key": "r32-revision-humaine-sons",
+      "action": "keep",
+      "reason": "Tâche du chantier « Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42) » conservée : son périmètre musical propre est inchangé par le besoin r_6ed9a5b3 ; elle ne lance pas elle-même d'analyse lourde d'œuvre complète et hérite des plafonds via ses dépendances (validation du répertoire / CLI borné), qui la précèdent dans le graphe. L'enveloppe générique r42-resource-caps-runner reste applicable à tout processus lourd qu'elle lancerait."
+    },
+    {
+      "key": "r32-cli-generation-produit",
+      "action": "update",
+      "reason": "Mise à jour : le CLI de génération orchestre des analyses/réanalyses lourdes ; il doit les exécuter via l'enveloppe bornée du chantier 42 et journaliser les métriques, sans jamais lancer de processus lourd non plafonné.",
+      "chantier_id": "c_mxuzfs45_41",
+      "title": "CLI produit de génération guidée par prompt",
+      "objective": "Livrer la commande produit unique de génération : prompt → traits inspirants → plan → symbolique → son → paquet de révision humaine.",
+      "scope": "Nouvelle commande (ex. `anamu-compose` dans pyproject, ou sous-commande cli) avec options : prompt ou fichier Intent structuré, --no-llm, budget/seed, instruments déclarés, --out. Orchestre les étapes précédentes et la façade AnaMuClient existante ; chemin sans LLM obligatoire. Échecs par étape explicites, résumé sans revendication au-delà des artefacts produits et du verdict humain. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/anamu_analysis/cli.py",
+        "analysis/pyproject.toml",
+        "analysis/anamu/composition_generation.py"
+      ],
+      "acceptance_criteria": [
+        "Une seule commande produit dossier complet : Intent, traits sources, plan, MIDI/MusicXML, WAV stems+mix, mesures, fiche de révision en attente.",
+        "Le parcours sans LLM fonctionne de bout en bout avec un Intent structuré.",
+        "Aucun secret dans les artefacts ; modèle/graine/versions enregistrés pour reproductibilité.",
+        "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42.",
+        "Aucun processus lourd lancé par la commande de génération ne dépasse RAM ≤ 50 % / CPU ≤ 50 % (pic mesuré) ; métriques par étape publiées dans le dossier de run et échec explicite en cas de dépassement."
+      ],
+      "validation": [
+        "Exécution de bout en bout sur deux prompts contrastés (avec et sans LLM si configuré) ; relecture du dossier et des limites. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md).",
+        "Relecture des métriques d'enveloppe du dossier de run de bout en bout."
+      ],
+      "depends_on": [
+        "r32-revision-humaine-sons",
+        "r42-codec-compact-interning",
+        "r42-cycle-vie-temporaires-quota",
+        "r42-concurrence-serialisation-budgets",
+        "r42-resource-caps-cli-integration"
+      ]
+    },
+    {
+      "key": "r32-validation-generation-confrontation",
+      "action": "update",
+      "reason": "Mise à jour : la réanalyse des pièces générées pour la confrontation Intent↔traits s'effectue sous les plafonds RAM/CPU ≤ 50 % validés sur les opéras, en plus des budgets historiques du chantier 42.",
+      "chantier_id": "c_mxuzfs45_41",
+      "title": "Valider la génération par réanalyse et confrontation aux critères",
+      "objective": "Vérifier que les pièces générées possèdent les traits demandés, par réanalyse outil 1 et confrontation Intent↔traits, sous réserve du verdict humain d'écoute.",
+      "scope": "Pour chaque run de démonstration : réanalyse CLI produit de la pièce générée, table Intent→traits obtenus/manquants/contradictoires, mesures audio, et statut de révision humaine séparé. Les écarts alimentent le backlog du chantier ; aucun taux de réussite inventé. Contrainte du besoin r_e5b471f9 (chantier 42) : les runs lourds utilisent la représentation compacte, sont sérialisés sous budget explicite, écrivent dans l'espace temporaire imposé purgé/quota, et l'équivalence sémantique des traits est celle prouvée par r42-equivalence-semantique-compatibilite. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/examples/composition-runs/"
+      ],
+      "acceptance_criteria": [
+        "Chaque critère Intent est classé obtenu/partiel/absent/contradictoire avec preuves localisées.",
+        "Le verdict musical sonore reste distinct : traits symboliques conformes ≠ rendu accepté à l'écoute.",
+        "Les prompts, plans et rendus de démonstration sont conservés comme preuves datées du chantier.",
+        "Aucun run lourd n'est lancé en parallèle non borné ; aucun rapport ne dépasse le budget de 25 Mo ; le total des temporaires après runs reste dans le quota mesuré du chantier 42.",
+        "Les réanalyses de confrontation respectent RAM ≤ 50 % / CPU ≤ 50 % en pic mesuré (sérialisées, métriques publiées) ; dépassement = arrêt propre et échec explicite de la validation, jamais de gel."
+      ],
+      "validation": [
+        "Réanalyse complète des pièces générées de démonstration et relecture croisée avec les fiches de révision humaine. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md).",
+        "Relecture des pics RAM/CPU publiés des réanalyses sous enveloppe."
+      ],
+      "depends_on": [
+        "r32-cli-generation-produit",
+        "r42-codec-compact-interning",
+        "r42-cycle-vie-temporaires-quota",
+        "r42-concurrence-serialisation-budgets",
+        "r42-resource-caps-validation-operas"
+      ]
+    },
+    {
+      "key": "r42-audit-representation-et-temporaires",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Production compacte, bornée et auto-nettoyante des rapports d'analyse » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r42-codec-compact-interning",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Production compacte, bornée et auto-nettoyante des rapports d'analyse » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r42-budgets-metriques-dimensions",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Production compacte, bornée et auto-nettoyante des rapports d'analyse » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r42-cycle-vie-temporaires-quota",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Production compacte, bornée et auto-nettoyante des rapports d'analyse » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r42-concurrence-serialisation-budgets",
+      "action": "keep",
+      "reason": "Tâche acceptée (done) du chantier « Production compacte, bornée et auto-nettoyante des rapports d'analyse » : conservée inchangée et jamais rouverte. Le besoin r_6ed9a5b3 ajoute des plafonds d'exécution transversal en complémentaire (chantier 42) sans invalider ce travail ; là où la tâche lance des analyses lourdes, les nouvelles tâches r42-resource-caps-* portent la borne sans altérer la tâche acceptée."
+    },
+    {
+      "key": "r42-equivalence-semantique-compatibilite",
+      "action": "update",
+      "reason": "Bloquée, jamais relancée sous l'ancien régime : ses runs de confrontation (déjà 4,8 Gio / 97 % CPU mesurés, deux gels) repassent obligatoirement sous les plafonds RAM/CPU ≤ 50 % du chantier 42 avant toute nouvelle exécution, sans changer ses critères sémantiques d'équivalence canonique.",
+      "chantier_id": "c_mxuzfs45_42",
+      "title": "Équivalence sémantique et compatibilité lecteur après compaction",
+      "objective": "Prouver que le contenu sémantique des traits/relations est inchangé par la compaction et que tous les lecteurs existants continuent de lire les anciens rapports.",
+      "scope": "Comparaison canonique expansion(compact) == rapport actuel sur un corpus de pièces réelles du dépôt (petites pièces d'abord, puis les deux opéras de r42-budgets si leurs rapports sont conservés dans le quota) : comptages par kind de trait/relation, empreintes canoniques, alternatives/limites/preuves inchangées ; lecteur adaptateur expansant les références pour les consommateurs actuels (traits.loads, rendu doctoral markdown, validation h33/h30 qui relisent report.json) ; le markdown doctoral généré depuis les traits expansés est identique à celui généré avant compaction. Aucun changement de théorie ni de rendu doctoral au-delà de cette identité vérifiée. Contrainte transversale du besoin r_6ed9a5b3 (chantier 42) : tout run lourd d'analyse/confrontation sur œuvre complète s'exécute uniquement via l'enveloppe bornée (r42-resource-caps-runner, intégrée au CLI par r42-resource-caps-cli-integration), sérialisé (un à la fois), avec RAM ≤ 50 % de la RAM totale détectée et CPU ≤ 50 % de la capacité totale en pic mesuré, métriques taille/temps/RAM pic/CPU publiées, et arrêt propre avec échec explicite en cas de dépassement — jamais de relance parallèle du même run ni de gel de la machine. Aucun critère musical/semantique de la tâche n'est modifié par cette borne.",
+      "files": [
+        "analysis/anamu_analysis/traits.py",
+        "analysis/anamu_analysis/compact_report.py",
+        "analysis/anamu_analysis/cli.py",
+        "analysis/examples/compact-report-metrics.md"
+      ],
+      "acceptance_criteria": [
+        "L'égalité canonique expansion == original est démontrée trait par trait sur le corpus de confrontation, avec comptages et empreintes publiés ; tout écart est un échec bloquant, pas une approximation acceptée.",
+        "Les rapports v1 et doctoral /1 existants restent lisibles inchangés ; le rendu markdown depuis traits expansés est inchangé.",
+        "La validation du répertoire (r32-validation-repertoire-produit) et la génération (chantier 41) ne démarrent leurs runs lourds qu'après cette équivalence enregistrée.",
+        "Exécution uniquement sous l'enveloppe bornée du chantier 42 (r42-resource-caps-cli-integration) : pic RAM mesuré ≤ 50 % de la RAM totale détectée et pic CPU ≤ 50 % de la capacité totale sur tout le corpus de confrontation, métriques publiées ; tout dépassement arrête proprement le run avec échec explicite et aucun rapport partiel n'est promu. Les critères sémantiques ci-dessus (égalité canonique, compatibilité lecteurs, markdown inchangé) sont inchangés."
+      ],
+      "validation": [
+        "Exécution de la confrontation canonique sur le corpus déclaré et relecture des empreintes/comptages.",
+        "Relecture d'un ancien report.json v1 et d'un ancien rapport doctoral /1 par les lecteurs adaptés, sans modification des fichiers sources.",
+        "Mesures pic RAM/CPU publiées du run de confrontation sous enveloppe (p. ex. cgroup cpu.stat/memory.peak du scope ou repli superviseur), avec écart explicite si le plafond est atteint."
+      ],
+      "depends_on": [
+        "r42-codec-compact-interning",
+        "r42-budgets-metriques-dimensions",
+        "r42-resource-caps-cli-integration"
+      ]
+    },
+    {
+      "key": "r42-resource-caps-runner",
+      "action": "add",
+      "reason": "Nouvelle tâche du chantier 42 étendu par r_6ed9a5b3 : sans enveloppe d'exécution dure, les budgets actuels (taille de rapport, estimation heuristique input×64, verrou consultatif) ne couvrent ni RAM ni CPU et ont déjà gelé la machine deux fois (4,8 Gio / 97 % CPU mesurés).",
+      "chantier_id": "c_mxuzfs45_42",
+      "title": "Plafonds RAM/CPU durs par processus lourd : enveloppe cgroup v2 (systemd-run --user) et repli superviseur",
+      "objective": "Garantir par mécanisme (pas par discipline de prompt) qu'aucun processus lourd lancé par un agent ne dépasse RAM ≤ 50 % de la RAM totale détectée ni CPU ≤ 50 % de la capacité totale, avec arrêt propre et échec explicite en cas de dépassement.",
+      "scope": "Nouveau module d'exécution bornée (ex. analysis/anamu_analysis/resource_caps.py, réutilisant run_workspace pour l'espace imposé et le verrou) : (1) détection au démarrage — RAM totale (MemTotal /proc/meminfo), capacité CPU (os.sched_getaffinity) ; calcul MemoryMax = 50 % RAM totale (octets entiers), MemorySwapMax = 0, CPUQuota = 50 % (demi-cœur, échelle systemd). (2) Voie primaire Linux/systemd : systemd-run --user --scope -p MemoryMax=… -p MemorySwapMax=0 -p CPUQuota=50% autour de la commande lourde (scope, sans unit file, stdout/env/cwd hérités) ; vérification préalable de disponibilité (systemd-run --user répondeur) et refus explicite si la voie primaire est déclarée sans être disponible. (3) Repli portable superviseur quand systemd-run/cgroup v2 indisponible (CI, autre hôte) : processus fils en groupe dédié, sondage borné (≤0,5 s) de VmRSS+VmSwap de l'arbre (/proc/<pid>/status) et du temps CPU cumulé arbre (utime+stime) rapporté à la capacité totale, SIGTERM au dépassement puis SIGKILL du groupe après grâce bornée ; limite honnêtement déclarée comme surveillance/arrêt, pas comme plafond noyau. (4) Configuration par env/CLI bornée inférieurement : fractions RAM/CPU par défaut 0,5, refus explicite au-delà de 0,5 pour un run lourd ; plafond absolu RAM optionnel strictement inférieur pour les tests de dépassement forcé. (5) Enregistrement sobre des métriques (commande, caps calculés, pic RAM, pic/moyen CPU, wall, statut, motif d'arrêt) sous l'espace de run imposé ; aucune relance automatique. Aucun changement sémantique musical, aucun détecteur modifié.",
+      "files": [
+        "analysis/anamu_analysis/resource_caps.py",
+        "analysis/anamu_analysis/run_workspace.py"
+      ],
+      "acceptance_criteria": [
+        "Un processus lourd synthétique borné ne peut pas dépasser MemoryMax = 50 % de la RAM totale détectée ni CPUQuota = 50 % via la voie systemd-run --user --scope ; le pic mesuré (memory.peak / cpu.stat du scope, ou repli superviseur) est publié et ≤ au plafond.",
+        "En dépassement forcé (enveloppe de test strictement inférieure au plafond de production, ou allocateur synthétique), l'exécution s'arrête proprement : fils tué (SIGTERM puis SIGKILL borné en repli), code/statut d'échec explicite selon la cause (cap RAM, cap CPU, OOM du scope), métriques du pic jointes, machine restée responsive.",
+        "Sans systemd-run disponible, le repli superviseur applique les mêmes seuils 50 %/50 % (arrêt au dépassement sondé) et le rapport déclare le mécanisme réellement utilisé — jamais une garantie cgroup revendiquée à tort.",
+        "Une fraction configurée > 0,5 pour un run lourd est refusée explicitement avant lancement ; aucun temporaire n'est écrit hors de l'espace imposé (run_workspace)."
+      ],
+      "validation": [
+        "Exécution bornée réelle d'un allocateur/brûleur CPU synthétique sous enveloppe (petit, hors dépôt, sorties sous $TMPDIR imposé) : pics RAM/CPU mesurés, dépassement forcé → arrêt propre observé, sonde de réactivité (commande légère pendant le run) consignée.",
+        "Simulation d'indisponibilité systemd-run (forçage du repli par env) sur le même synthétique : arrêt au seuil sondé constaté.",
+        "Relecture : aucun chemin lourd du périmètre 42 ne lance de sous-processus sans enveloppe ni repli explicite (grep des lancements subprocess du module)."
+      ],
+      "depends_on": [
+        "r42-concurrence-serialisation-budgets"
+      ]
+    },
+    {
+      "key": "r42-resource-caps-cli-integration",
+      "action": "add",
+      "reason": "Nouvelle tâche du chantier 42 étendu par r_6ed9a5b3 : le garde actuel estime la RAM (input_bytes×64, sous-estimation ~×450 documentée) et classe « léger » tout MIDI ≤ 512 Kio — donc les deux plus gros opéras (48–56 Kio) échappent au verrou — sans aucun plafond CPU ni arrêt en cours de run ; l'intégration CLI ferme ces trois trous sans toucher à la théorie.",
+      "chantier_id": "c_mxuzfs45_42",
+      "title": "Intégration des plafonds au CLI d'analyse et au script budget : runs lourds sérialisés et bornés en RAM/CPU",
+      "objective": "Faire exécuter toute analyse lourde du CLI produit (analyse, analyse-piece) et du script de budget sous l'enveloppe RAM/CPU ≤ 50 %/≤ 50 %, avec sérialisation maintenue et métriques pic publiées, sans changer le contenu sémantique des rapports.",
+      "scope": "Intégration dans cli.py / run_workspace (garde heavy existante conservée et corrigée) : (1) classification « lourd » par nature de parcours (analyse/analyse-piece sur pièce complète, script de confrontation/équivalence déclaré lourd) indépendamment de la seule taille MIDI — le seuil input_bytes×64 et le seuil léger 512 Kio ne peuvent plus exonérer un opéra complet ; les parcours légers (lecture/expansion de rapports existants, petites pièces pédagogiques explicites) restent non verrouillés. (2) Exécution du moteur sous l'enveloppe r42-resource-caps-runner (ré-exécution du CLI en scope borné ou sous-processus enveloppé piloté par le CLI parent), verrou flock actuel maintenu : un seul run lourd à la fois par défaut, refus/attente explicites inchangés. (3) --allow-parallel-heavy ne lève que la sérialisation, jamais les plafonds RAM/CPU (avertissement stderr conservé) ; fractions > 0,5 refusées. (4) Échec par cap : sortie explicite nommée (code distinct documenté), aucun rapport partiel publié/promu (écriture temporaire puis promotion seulement en succès), métriques pic RAM/CPU/temps consignées dans le journal de run sobre existant / le résumé. (5) compact_report_budget.py lance ses sous-processus via la même enveloppe et publie, par produit et par entrée, RAM pic en octets et % de MemTotal, CPU pic/moyen en % de capacité, en plus de taille/temps existants ; les validations 40/41 existantes ne changent pas de dépendances hors ajout ci-dessus.",
+      "files": [
+        "analysis/anamu_analysis/cli.py",
+        "analysis/anamu_analysis/run_workspace.py",
+        "analysis/validation/compact_report_budget.py",
+        "analysis/examples/compact-report-metrics.md"
+      ],
+      "acceptance_criteria": [
+        "Un run analyse-piece (et analyse) sur œuvre complète ne démarre jamais hors enveloppe : les deux plus gros opéras du dépôt ne sont plus classés « légers » au seul motif de leur taille MIDI.",
+        "Deux runs lourds concurrents restent sérialisés par défaut (verrou existant) et --allow-parallel-heavy ne désactive pas les plafonds RAM/CPU.",
+        "Un dépassement de cap en cours de run produit un échec explicite avec pics mesurés, aucun rapport partiel promu comme succès, et la machine reste utilisable (pas de swap storm : MemorySwapMax=0 en voie cgroup).",
+        "Les métriques taille/temps/RAM pic existent désormais aussi en % RAM totale et % CPU de capacité, publiées par le script de budget pour les deux plus gros opéras."
+      ],
+      "validation": [
+        "Run sérialisé borné analyse-piece sur les deux plus gros opéras (une entrée à la fois, jamais relancé en parallèle) avec relecture des pics publiés.",
+        "Test borné de contention : second run lourd pendant le premier sur l'enveloppe de test → refus/attente explicite, sans lancer deux opéras en parallèle.",
+        "Relecture grep : aucun lancement de sous-processus d'analyse lourde du périmètre hors enveloppe."
+      ],
+      "depends_on": [
+        "r42-resource-caps-runner",
+        "r42-budgets-metriques-dimensions"
+      ]
+    },
+    {
+      "key": "r42-resource-caps-validation-operas",
+      "action": "add",
+      "reason": "Nouvelle tâche du chantier 42 étendu par r_6ed9a5b3 : c'est le critère d'acceptation du besoin (pic ≤ 50 %/≤ 50 % sur les deux plus gros opéras, machine responsive, dépassement forcé propre) ; sans elle, les plafonds resteraient une intention et 42.6/40/41 repartiraient sur des mesures non prouvées.",
+      "chantier_id": "c_mxuzfs45_42",
+      "title": "Validation d'acceptation : confrontation/analyse des deux plus gros opéras sous plafonds et dépassement forcé propre",
+      "objective": "Prouver sur les deux plus gros opéras du dépôt qu'un run complet de confrontation/analyse respecte RAM ≤ 50 % et CPU ≤ 50 % en pic mesuré, machine responsive pendant le run, et qu'un dépassement forcé produit un arrêt propre avec échec explicite — jamais un gel du PC.",
+      "scope": "Validation bornée dédiée (extension de compact_report_budget.py / rapport de métriques, exécution réelle autorisée par ce besoin, sans suite de tests nouvelle ni modification de la CI documentaire) : (1) runs sérialisés uniques, un à la fois, via l'enveloppe intégrée au CLI, sur les deux DESIGNATED existants (mutopia-1651 DavidEtJonathas-26, mutopia-1363 HippolyteEtAricie-60), produits doctoral et v1 mesurés séparément comme aujourd'hui ; la confrontation d'équivalence 42.6, si ses rapports sont relus, s'exécute dans le même régime sérialisé borné. (2) Mesures par run : RAM pic (memory.peak du scope ou ru_maxrss repli) rapportée à MemTotal détectée au démarrage, CPU pic et moyenne (cpu.stat usage_usec du scope ou rusage arbre) rapportés à la capacité totale (affinité), temps mural, taille des produits, commit et commandes ; sonde de réactivité pendant le run (ex. latence d'une commande légère bornée et/ou load average consignés à intervalles). (3) Dépassement forcé en test : enveloppe de test volontairement inférieure (plafond absolu réduit) sur un allocateur synthétique puis, si pertinent, sur une entrée réelle tronquée à domicile temporaire — arrêt propre attendu, statut d'échec explicite, aucun gel, aucun rapport promu. (4) Publication datée dans analysis/examples/compact-report-metrics.md (section plafonds d'exécution) ; temporaires purgés sous quota run_workspace, aucun artefact volumineux conservé sans --keep. Aucun changement des critères sémantiques de 42.6 ni des plafonds de taille par produit déjà publiés.",
+      "files": [
+        "analysis/validation/compact_report_budget.py",
+        "analysis/examples/compact-report-metrics.md",
+        "analysis/anamu_analysis/resource_caps.py"
+      ],
+      "acceptance_criteria": [
+        "Sur les deux plus gros opéras, chaque run complet (analyse-piece et analyse ; confrontation relue le cas échéant) affiche pic RAM ≤ 50 % MemTotal et pic CPU ≤ 50 % de la capacité totale, métriques publiées avec entrées/commit/commandes.",
+        "La machine est restée responsive pendant les runs (sonde de réactivité consignée, pas de swap storm) et les runs étaient sérialisés un à la fois.",
+        "Le dépassement forcé de test produit un arrêt propre : échec explicite nommé avec pics mesurés, fils arrêté, aucun gel du PC, aucun rapport partiel présenté comme succès.",
+        "Tout échec de plafond bloque les consommateurs aval (r32-validation-repertoire-produit, chantier 41) comme le fait déjà un dépassement de budget de taille."
+      ],
+      "validation": [
+        "Exécution du script de validation étendu sur les deux opéras désignés (sérialisé, unique par produit/entrée) et relecture croisée métriques/produits.",
+        "Exécution du cas de dépassement forcé borné et relecture du statut d'échec explicite + preuve de réactivité.",
+        "Vérification d'hygiène : temporaires sous racine imposée, quota respecté après purge, aucun artefact nouveau dans le dépôt hors métriques publiées."
+      ],
+      "depends_on": [
+        "r42-resource-caps-cli-integration",
+        "r42-equivalence-semantique-compatibilite"
+      ]
+    }
+  ]
+}
