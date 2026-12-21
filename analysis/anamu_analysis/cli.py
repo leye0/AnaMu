@@ -26,80 +26,15 @@ def _md_cell(value):
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def traits_markdown(traits_report, v1_report):
-    summary = traits_report.summary
-    assemblage = {}
-    if isinstance(getattr(traits_report, "provenance", None), dict):
-        block = traits_report.provenance.get("assemblage")
-        if isinstance(block, dict):
-            assemblage = block
-    modalities = traits_report.input_modalities if isinstance(traits_report.input_modalities, dict) else {}
-    not_interpreted = [name for name, info in modalities.items()
-                       if isinstance(info, dict) and info.get("state") == "provided_not_interpreted"]
-    complete = summary.get("complete_piece_analysis")
-    complete_label = {True: "établie par le rapport source", False: "non établie",
-                      None: "non fournie par le rapport source"}.get(complete, "inconnue")
-    lines = ["# AnaMu — traits d'analyse d'une pièce", "",
-             f"Entrée MIDI : `{v1_report['features']['input_path']}`. "
-             f"Profil déclaré : `{v1_report['features']['profile_declared']}`.",
-             f"Empreinte MIDI : `{v1_report['features']['sha256']}`.",
-             f"{v1_report['summary']['note_attacks']} attaques lues; "
-             f"{summary.get('observations', 0)} observations source, "
-             f"{summary.get('traits', 0)} traits dérivés sans ajout de fait musical.", "",
-             f"`complete_piece_analysis` : **{complete_label}** "
-             f"(valeur du rapport source : `{complete}`). Ce rapport ne revendique "
-             "l'analyse complète de la pièce que dans la mesure des traits "
-             "effectivement produits ci-dessous.", "",
-             "## Modalités d'entrée", "",
-             "| Modalité | État | Interprétation |", "|---|---|---|"]
-    for name in ("midi", "audio", "score", "lyrics", "context"):
-        info = modalities.get(name) if isinstance(modalities, dict) else None
-        if isinstance(info, dict):
-            lines.append(f"| {_md_cell(name)} | {_md_cell(info.get('state'))} | "
-                         f"{_md_cell(info.get('adapter_status') or '—')} |")
-        else:
-            lines.append(f"| {_md_cell(name)} | not_provided | — |")
-    if not_interpreted:
-        lines += ["", "Modalités fournies mais non interprétées par cette commande (limite explicite, "
-                  "aucune analyse fabriquée à partir d'elles) : "
-                  + ", ".join(f"`{n}`" for n in not_interpreted) + "."]
-    lines += ["", "## Traits produits", "",
-              "| Axe | Nombre |", "|---|---:|",
-              f"| Traits | {summary.get('traits', 0)} |",
-              f"| Observations source indexées | {summary.get('observations', 0)} |", "",
-              "### Par type de trait", "", "| Type | Traits |", "|---|---:|"]
-    lines += [f"| {_md_cell(k)} | {v} |" for k, v in sorted(summary.get("traits_by_kind", {}).items())] or \
-             ["| Aucun trait produit | 0 |"]
-    lines += ["", "### Par portée", "", "| Portée | Traits |", "|---|---:|"]
-    lines += [f"| {_md_cell(k)} | {v} |" for k, v in sorted(summary.get("traits_by_scope_kind", {}).items())] or \
-             ["| Aucune portée attestée | 0 |"]
-    scales = assemblage.get("scales_attested") if isinstance(assemblage.get("scales_attested"), list) else []
-    if scales:
-        lines += ["", "## Échelles attestées par un mécanisme émis", "",
-                  "| Échelle | État | Mécanismes cités |", "|---|---|---:|"]
-        for row in scales:
-            if isinstance(row, dict):
-                mech = row.get("mechanisms") if isinstance(row.get("mechanisms"), list) else []
-                lines.append(f"| {_md_cell(row.get('scale'))} | {_md_cell(row.get('state'))} | {len(mech)} |")
-    operators = assemblage.get("operators_invoked") if isinstance(assemblage.get("operators_invoked"), list) else []
-    if operators:
-        lines += ["", "## Opérateurs invoqués", "",
-                  "| Détecteur | Version | Statut d'exécution | Observations |", "|---|---|---|---:|"]
-        for row in operators:
-            if isinstance(row, dict):
-                version = row.get("detector_version")
-                lines.append(f"| {_md_cell(row.get('detector'))} | {_md_cell(version if version is not None else '—')} | "
-                             f"{_md_cell(row.get('execution_status'))} | {_md_cell(row.get('observation_count'))} |")
-    lines += ["", "## Limites", ""]
-    limits = [str(v) for v in (traits_report.limits or ())]
-    lines += [f"- {_md_cell(limit)}" for limit in limits] or ["- Aucune limite consignée dans le rapport source."]
-    if not_interpreted:
-        lines.append("- Modalités non interprétées : " + ", ".join(not_interpreted)
-                     + " (fournies mais non lues musicalement par cette commande).")
-    lines += ["", "Le détail mécanique de chaque trait (preuves, alternatives non sélectionnées, "
-              "empreintes et portées) est consigné dans le rapport JSON de traits produit par "
-              "cette commande (`--format json|both`).", ""]
-    return "\n".join(lines)
+def traits_markdown(traits_report, v1_report=None):
+    """Doctoral markdown rendered from traits only (see traits.render_markdown).
+
+    The historical signature accepted the v1 report; the doctoral renderer
+    deliberately ignores it so that no musical fact can enter the document
+    except through a trait of the ``DoctoralAnalysisReport``.
+    """
+    from .traits import render_markdown
+    return render_markdown(traits_report)
 
 
 def main(argv=None):
@@ -597,7 +532,7 @@ def main(argv=None):
                 write_json(out / "traits.json", to_json_value(traits_report))
                 outputs.append("traits.json")
             if args.format in ("md", "both"):
-                (out / "report.md").write_text(traits_markdown(traits_report, v1_report), encoding="utf-8")
+                (out / "report.md").write_text(traits_markdown(traits_report), encoding="utf-8")
                 outputs.append("report.md")
             traits_summary = traits_report.summary
             assemblage = traits_report.provenance.get("assemblage") if isinstance(traits_report.provenance, dict) else None
