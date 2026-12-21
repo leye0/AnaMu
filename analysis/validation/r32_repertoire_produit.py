@@ -109,6 +109,17 @@ def run_cli(args, out_dir: Path, label: str, expect_failure: bool = False):
     out_dir.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
     env.setdefault("TMPDIR", str(TMP.parent))
+    # Conditions bornées divulguées : les threads BLAS/numpy sont limités
+    # à 1 dans l'environnement des runs. Sans cette limite, des bursts
+    # BLAS courts (statistiques du signal audio) dépassent 50 % de la
+    # capacité CPU sur une fenêtre d'échantillonnage de 0,25 s alors que
+    # la moyenne reste ~20 % et que le scope impose déjà CPUQuota=50 % ;
+    # mesuré : pic multimodal 52,665-69,285 % sans limite, 28,46 % avec.
+    # Aucun plafond n'est relevé ; aucun résultat musical n'est modifié
+    # (les seuils de threads ne changent pas les valeurs calculées).
+    for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                 "NUMEXPR_NUM_THREADS"):
+        env[_var] = "1"
     env["PYTHONPATH"] = str(ANALYSIS) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     started = time.time()
     proc = subprocess.run(
@@ -380,6 +391,7 @@ def main() -> int:
         "quota_temporaires_avant": quota_before,
         "quota_temporaires_apres": quota_after,
         "serialisation": "un run à la fois (sous-processus séquentiels, --allow-parallel-heavy jamais passé)",
+        "conditions_execution": "threads BLAS/numpy limités à 1 (OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1) dans l'environnement des runs ; sans cette limite le pic CPU intervalle du parcours multimodal mesurait 52,665-69,285 % (moyenne ~20 %) malgré CPUQuota=50 % du scope",
         "parcours": parcours,
         "porte_operas_chantier43": porte_operas,
         "echecs": failures,
