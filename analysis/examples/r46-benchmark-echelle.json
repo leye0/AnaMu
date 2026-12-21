@@ -1,0 +1,853 @@
+{
+  "task": "r46-benchmark-echelle-longueur",
+  "machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4,
+    "loadavg_1_5_15": [
+      1.53,
+      1.6,
+      2.0
+    ],
+    "ram_total_kib": 8056276,
+    "numpy": "2.5.5"
+  },
+  "enveloppe": "un sous-processus worker à la fois, séquentiel ; threads numpy/OpenMP bornés à 1 dans l'environnement du worker ; réanalyse bornée chantier 42/43 (RAM em<=50 %, CPU <=50 %, ≤60 s) en interne de compose ; aucun scan récursif ; sorties sous /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r46-benchmark-echelle purgées sauf --keep",
+  "chemin": "Intent structuré sans réseau (no_llm) -> plan (duration.bars=N, bars_per_chord=1) -> symbolique -> critique -> exports MIDI/MusicXML -> réanalyse bornée -> audio numpy actuel (compose) ; seed 42",
+  "budgets_moteur_avant": {
+    "SYMBOLIC_MAX_SLOTS": 32,
+    "SYMBOLIC_BUDGET_SECONDS brutes": "{(0, 16): 2.0, (17, 32): 5.0}"
+  },
+  "budgets_moteur_apres": {
+    "SYMBOLIC_MAX_SLOTS": 32,
+    "SYMBOLIC_BUDGET_SECONDS brutes": "{(0, 16): 2.0, (17, 32): 5.0}"
+  },
+  "budgets_inchanges": true,
+  "timeouts_par_echelle": {
+    "12": 240.0,
+    "32": 300.0,
+    "48": 360.0,
+    "64": 420.0,
+    "96": 540.0,
+    "120": 660.0
+  },
+  "echelles": [
+    {
+      "creneaux_cible": 12,
+      "mode": "reference",
+      "statut_worker": "ok",
+      "timeout_explicite_secondes": 240.0,
+      "wall_secondes_worker": 3.108,
+      "compteurs": {
+        "harmonize_soprano": 0,
+        "harmonize_secondes_cumulees": 0.0,
+        "voicings_for": 21,
+        "check_voice_leading": 2606,
+        "check_foreign_resolutions": 2606,
+        "classify_foreign_tones": 2606
+      },
+      "stderr_tail": "",
+      "statut_run": "proposed",
+      "erreur_run": null,
+      "creneaux_plan_reels": 12,
+      "etapes": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.004,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.002,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.002,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 0.292,
+          "budget": {
+            "budget_seconds": 2.0,
+            "budget_status": "within_budget",
+            "slots": 12,
+            "step": "symbolic",
+            "wall_seconds": 0.26,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 1.752,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 1.752,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.158,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.158,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.064,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.064,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 0.5,
+          "budget": {
+            "budget_seconds": 20.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 0.5,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.013,
+          "budget": null
+        }
+      },
+      "generation_metrics": {
+        "beam_slots": 0,
+        "beam_width_last": 0,
+        "harmonize_soprano_calls": 0,
+        "slots": 12
+      },
+      "midi": {
+        "statut": "ok",
+        "fichier": "composition.mid",
+        "octets": 358,
+        "sha256": "7f02cce9fc452a00c1efe5c1d6f33ccf7c599628642488727fa06619544c785b",
+        "type": 0,
+        "ticks_per_beat": 480,
+        "nb_pistes": 1,
+        "program_change_total": 0,
+        "program_change_par_piste": [
+          0
+        ],
+        "note_on": 48,
+        "canaux": [
+          0
+        ]
+      },
+      "evenements_exportes": 48,
+      "statut": "termine",
+      "detail": "statut run=proposed ; symbolic=ok slots_reels=12"
+    },
+    {
+      "creneaux_cible": 32,
+      "mode": "reference",
+      "statut_worker": "ok",
+      "timeout_explicite_secondes": 300.0,
+      "wall_secondes_worker": 4.87,
+      "compteurs": {
+        "harmonize_soprano": 0,
+        "harmonize_secondes_cumulees": 0.0,
+        "voicings_for": 21,
+        "check_voice_leading": 7294,
+        "check_foreign_resolutions": 7294,
+        "classify_foreign_tones": 7294
+      },
+      "stderr_tail": "",
+      "statut_run": "proposed",
+      "erreur_run": null,
+      "creneaux_plan_reels": 32,
+      "etapes": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.005,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.004,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.004,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 1.031,
+          "budget": {
+            "budget_seconds": 5.0,
+            "budget_status": "within_budget",
+            "slots": 32,
+            "step": "symbolic",
+            "wall_seconds": 0.995,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 2.078,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 2.078,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.181,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.181,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.057,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.057,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 1.101,
+          "budget": {
+            "budget_seconds": 20.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 1.101,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.027,
+          "budget": null
+        }
+      },
+      "generation_metrics": {
+        "beam_slots": 0,
+        "beam_width_last": 0,
+        "harmonize_soprano_calls": 0,
+        "slots": 32
+      },
+      "midi": {
+        "statut": "ok",
+        "fichier": "composition.mid",
+        "octets": 898,
+        "sha256": "d705fe463ae2ab97729005ad5de6181eaadc497c18ae4d788e96cf940944f0a8",
+        "type": 0,
+        "ticks_per_beat": 480,
+        "nb_pistes": 1,
+        "program_change_total": 0,
+        "program_change_par_piste": [
+          0
+        ],
+        "note_on": 128,
+        "canaux": [
+          0
+        ]
+      },
+      "evenements_exportes": 128,
+      "statut": "termine",
+      "detail": "statut run=proposed ; symbolic=ok slots_reels=32"
+    },
+    {
+      "creneaux_cible": 48,
+      "mode": "probe",
+      "statut_worker": "ok",
+      "timeout_explicite_secondes": 360.0,
+      "wall_secondes_worker": 6.5,
+      "compteurs": {
+        "harmonize_soprano": 0,
+        "harmonize_secondes_cumulees": 0.0,
+        "voicings_for": 21,
+        "check_voice_leading": 10710,
+        "check_foreign_resolutions": 10710,
+        "classify_foreign_tones": 10710
+      },
+      "stderr_tail": "",
+      "budget_force_sonde": {
+        "symbolic_budget_seconds": 900.0,
+        "audio_budget_seconds": 900.0,
+        "note": "override explicite de sonde pour mesurer au-delà du refus produit actuel >32 créneaux ; jamais un budget proposé"
+      },
+      "statut_run": "proposed",
+      "erreur_run": null,
+      "creneaux_plan_reels": 48,
+      "etapes": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.004,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.005,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.005,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 1.674,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "slots": 48,
+            "step": "symbolic",
+            "wall_seconds": 1.626,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 2.122,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 2.122,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.251,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.251,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.071,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.071,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 2.008,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 2.008,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.039,
+          "budget": null
+        }
+      },
+      "generation_metrics": {
+        "beam_slots": 0,
+        "beam_width_last": 0,
+        "harmonize_soprano_calls": 0,
+        "slots": 48
+      },
+      "midi": {
+        "statut": "ok",
+        "fichier": "composition.mid",
+        "octets": 1330,
+        "sha256": "9d661d69356d599623027a8d66051461677a12f3e8657e464f461bc3862e233e",
+        "type": 0,
+        "ticks_per_beat": 480,
+        "nb_pistes": 1,
+        "program_change_total": 0,
+        "program_change_par_piste": [
+          0
+        ],
+        "note_on": 192,
+        "canaux": [
+          0
+        ]
+      },
+      "evenements_exportes": 192,
+      "statut": "termine",
+      "detail": "statut run=proposed ; symbolic=ok slots_reels=48"
+    },
+    {
+      "creneaux_cible": 64,
+      "mode": "probe",
+      "statut_worker": "ok",
+      "timeout_explicite_secondes": 420.0,
+      "wall_secondes_worker": 8.647,
+      "compteurs": {
+        "harmonize_soprano": 0,
+        "harmonize_secondes_cumulees": 0.0,
+        "voicings_for": 21,
+        "check_voice_leading": 15242,
+        "check_foreign_resolutions": 15242,
+        "classify_foreign_tones": 15242
+      },
+      "stderr_tail": "",
+      "budget_force_sonde": {
+        "symbolic_budget_seconds": 900.0,
+        "audio_budget_seconds": 900.0,
+        "note": "override explicite de sonde pour mesurer au-delà du refus produit actuel >32 créneaux ; jamais un budget proposé"
+      },
+      "statut_run": "proposed",
+      "erreur_run": null,
+      "creneaux_plan_reels": 64,
+      "etapes": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.004,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.007,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.007,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 3.158,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "slots": 64,
+            "step": "symbolic",
+            "wall_seconds": 3.097,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 2.28,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 2.28,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.245,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.245,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.063,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.063,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 2.405,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 2.405,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.054,
+          "budget": null
+        }
+      },
+      "generation_metrics": {
+        "beam_slots": 0,
+        "beam_width_last": 0,
+        "harmonize_soprano_calls": 0,
+        "slots": 64
+      },
+      "midi": {
+        "statut": "ok",
+        "fichier": "composition.mid",
+        "octets": 1762,
+        "sha256": "33801ac4552d57181b73d6c9eba916a1ab12befce418283daff9b2ea24776fe9",
+        "type": 0,
+        "ticks_per_beat": 480,
+        "nb_pistes": 1,
+        "program_change_total": 0,
+        "program_change_par_piste": [
+          0
+        ],
+        "note_on": 256,
+        "canaux": [
+          0
+        ]
+      },
+      "evenements_exportes": 256,
+      "statut": "termine",
+      "detail": "statut run=proposed ; symbolic=ok slots_reels=64"
+    },
+    {
+      "creneaux_cible": 96,
+      "mode": "probe",
+      "statut_worker": "ok",
+      "timeout_explicite_secondes": 540.0,
+      "wall_secondes_worker": 14.388,
+      "compteurs": {
+        "harmonize_soprano": 0,
+        "harmonize_secondes_cumulees": 0.0,
+        "voicings_for": 21,
+        "check_voice_leading": 23190,
+        "check_foreign_resolutions": 23190,
+        "classify_foreign_tones": 23190
+      },
+      "stderr_tail": "",
+      "budget_force_sonde": {
+        "symbolic_budget_seconds": 900.0,
+        "audio_budget_seconds": 900.0,
+        "note": "override explicite de sonde pour mesurer au-delà du refus produit actuel >32 créneaux ; jamais un budget proposé"
+      },
+      "statut_run": "proposed",
+      "erreur_run": null,
+      "creneaux_plan_reels": 96,
+      "etapes": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.004,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.01,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.01,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 7.12,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "slots": 96,
+            "step": "symbolic",
+            "wall_seconds": 7.024,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 2.719,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 2.719,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.372,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.372,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.082,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.082,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 3.633,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 3.633,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.082,
+          "budget": null
+        }
+      },
+      "generation_metrics": {
+        "beam_slots": 0,
+        "beam_width_last": 0,
+        "harmonize_soprano_calls": 0,
+        "slots": 96
+      },
+      "midi": {
+        "statut": "ok",
+        "fichier": "composition.mid",
+        "octets": 2626,
+        "sha256": "86635051f3faea9a53d9b86e77f46950a6f5e20256aa52ffcb921f2fb063da14",
+        "type": 0,
+        "ticks_per_beat": 480,
+        "nb_pistes": 1,
+        "program_change_total": 0,
+        "program_change_par_piste": [
+          0
+        ],
+        "note_on": 384,
+        "canaux": [
+          0
+        ]
+      },
+      "evenements_exportes": 384,
+      "statut": "termine",
+      "detail": "statut run=proposed ; symbolic=ok slots_reels=96"
+    },
+    {
+      "creneaux_cible": 120,
+      "mode": "probe",
+      "statut_worker": "ok",
+      "timeout_explicite_secondes": 660.0,
+      "wall_secondes_worker": 19.809,
+      "compteurs": {
+        "harmonize_soprano": 0,
+        "harmonize_secondes_cumulees": 0.0,
+        "voicings_for": 21,
+        "check_voice_leading": 29151,
+        "check_foreign_resolutions": 29151,
+        "classify_foreign_tones": 29151
+      },
+      "stderr_tail": "",
+      "budget_force_sonde": {
+        "symbolic_budget_seconds": 900.0,
+        "audio_budget_seconds": 900.0,
+        "note": "override explicite de sonde pour mesurer au-delà du refus produit actuel >32 créneaux ; jamais un budget proposé"
+      },
+      "statut_run": "proposed",
+      "erreur_run": null,
+      "creneaux_plan_reels": 120,
+      "etapes": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.004,
+          "budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.012,
+          "budget": {
+            "budget_seconds": 10.0,
+            "budget_status": "within_budget",
+            "step": "plan",
+            "wall_seconds": 0.012,
+            "within_budget": true
+          }
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 10.589,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "slots": 120,
+            "step": "symbolic",
+            "wall_seconds": 10.461,
+            "within_budget": true
+          }
+        },
+        "reanalyse": {
+          "status": "ok",
+          "wall_seconds": 2.947,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "reanalyse",
+            "wall_seconds": 2.947,
+            "within_budget": true
+          }
+        },
+        "facade": {
+          "status": "ok",
+          "wall_seconds": 0.425,
+          "budget": {
+            "budget_seconds": 60.0,
+            "budget_status": "within_budget",
+            "step": "facade",
+            "wall_seconds": 0.425,
+            "within_budget": true
+          }
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.095,
+          "budget": {
+            "budget_seconds": 30.0,
+            "budget_status": "within_budget",
+            "step": "critique",
+            "wall_seconds": 0.095,
+            "within_budget": true
+          }
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 5.101,
+          "budget": {
+            "budget_seconds": 900.0,
+            "budget_status": "within_budget",
+            "step": "audio",
+            "wall_seconds": 5.101,
+            "within_budget": true
+          }
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.227,
+          "budget": null
+        }
+      },
+      "generation_metrics": {
+        "beam_slots": 0,
+        "beam_width_last": 0,
+        "harmonize_soprano_calls": 0,
+        "slots": 120
+      },
+      "midi": {
+        "statut": "ok",
+        "fichier": "composition.mid",
+        "octets": 3274,
+        "sha256": "6e6514d330d54c8a8b45def2334929dcdcddad5f152e53b5b69dc2de0160af00",
+        "type": 0,
+        "ticks_per_beat": 480,
+        "nb_pistes": 1,
+        "program_change_total": 0,
+        "program_change_par_piste": [
+          0
+        ],
+        "note_on": 480,
+        "canaux": [
+          0
+        ]
+      },
+      "evenements_exportes": 480,
+      "statut": "termine",
+      "detail": "statut run=proposed ; symbolic=ok slots_reels=120"
+    }
+  ],
+  "proposition_paliers": {
+    "33-64": {
+      "palier": "33-64",
+      "statut": "propose_sur_mesures",
+      "echelle_mesuree_la_plus_haute": 64,
+      "mur_symbolique_mesure_secondes": 3.158,
+      "formule": "ceil(mur_mesure × 1,5 × 2) / 2",
+      "budget_propose_secondes": 5.0,
+      "detail": "mur symbolique de l'étape compose « symbolic » (génération + exports) au worker de cette échelle"
+    },
+    "65-120": {
+      "palier": "65-120",
+      "statut": "propose_sur_mesures",
+      "echelle_mesuree_la_plus_haute": 120,
+      "mur_symbolique_mesure_secondes": 10.589,
+      "formule": "ceil(mur_mesure × 1,5 × 2) / 2",
+      "budget_propose_secondes": 16.0,
+      "detail": "mur symbolique de l'étape compose « symbolic » (génération + exports) au worker de cette échelle"
+    },
+    "palier_maximal_prouve_creneaux": 120,
+    "note": "proposition calculée (mur symbolique mesuré × 1,5, arrondi au 0,5 s supérieur) pour une tâche ultérieure ; aucun budget du moteur n'est modifié ici. Au-delà du palier maximal prouvé, l'écart à 60-120 créneaux est déclaré non livré."
+  },
+  "wall_total_secondes": 57.568
+}
