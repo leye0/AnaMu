@@ -1,0 +1,28 @@
+{
+  "blocking_kinds": [],
+  "expected_chords": [
+    {
+      "quality": "maj",
+      "root_pc": 10
+    },
+    {
+      "quality": "min",
+      "root_pc": 5
+    }
+  ],
+  "gaps": [],
+  "notes": [],
+  "obtained_chords": [
+    {
+      "quality": "maj",
+      "root_pc": 10
+    },
+    {
+      "quality": "min",
+      "root_pc": 5
+    }
+  ],
+  "status": "ok",
+  "total_bars": "4",
+  "trait_kinds": []
+}
