@@ -36,7 +36,9 @@ binary tree contains that root span tautologically.
 """
 from collections import Counter
 from anamu_analysis.harmonic_hierarchy import parse_hierarchy,MAX_SYMBOLS
-from anamu_analysis.jazz_idioms import normalized_scopes,jazz_idiom_context
+from anamu_analysis.jazz_idioms import (normalized_scopes,jazz_idiom_context,
+                                         compare_paired_hierarchies,
+                                         _pairing_declaration)
 
 POLICIES=('beam_best','terminal_policy','metric_policy','metric_terminal_policy','right_branch','left_branch')
 FAMILIES=('complete_exact_prefix','open_exact_prefix',
@@ -117,12 +119,111 @@ class HierarchyComparison:
         self.counts=Counter();self.metrics={k:Counter() for k in POLICIES}
         self.reasons=Counter();self.relations=Counter();self.examples={}
         self.alignment=Counter()
+        self.paired=Counter();self.paired_examples={}
         self.families={name:{'counts':Counter(),'abstentions':Counter(),
                              'metrics':{p:Counter() for p in POLICIES},
                              'root_matches':Counter(),'nonadjacent':Counter(),
                              'idioms':{g:Counter() for g in ('blues_backbone','turnaround')},
                              'idiom_examples':{}}
                        for name in FAMILIES}
+    def compare_paired(self, left, right):
+        """Confront two explicitly paired entries, each counted in its own family.
+
+        ``left``/``right`` are ``(entry, score, symbols)`` triples with
+        complete trees on exact written prefixes.  The predicted tree of
+        each version and the reference constituents of each version are
+        confronted span by span through ``compare_paired_hierarchies``;
+        reference classifications go to the ``reference`` family and
+        predicted counts to ``predicted_tree``, per FAMILIES family, so
+        an exact open match never increments a complete counter.  Without
+        a declared pairing the status stays ``not_declared`` with
+        ``identity_basis='not_established'`` and common intent is never
+        established.  Entries that cannot be aligned abstain explicitly.
+        """
+        def spans_of(treetext, kind):
+            try: leaves, gold = (annotated_spans if kind == 'complete' else open_spans)(treetext)
+            except (KeyError, TypeError, ValueError, RecursionError):
+                return None, None, None
+            return leaves, gold, len(leaves)
+        titles = []
+        sides = []
+        for entry, score_, symbols_ in (left, right):
+            trees = entry.get('trees') or []
+            titles.append(entry.get('title'))
+            if not trees:
+                sides.append(None); continue
+            complete = spans_of(trees[0]['complete_constituent_tree'], 'complete')
+            open_ = spans_of(trees[0]['open_constituent_tree'], 'open')
+            labels = entry.get('chords') or []
+            scoped = list(normalized_scopes(symbols_[:complete[2]], symbols_[complete[2]-1]['span_ticks'][1])) if complete[1] else []
+            rows = scoped[0][1] if len(scoped) == 1 and len(scoped[0][1]) == complete[2] else None
+            parsed = parse_hierarchy(rows) if rows else {}
+            sides.append({'entry': entry, 'score': score_, 'symbols': symbols_,
+                          'complete': complete, 'open': open_, 'rows': rows,
+                          'parsed': parsed, 'labels': labels,
+                          'tree': (parsed.get('alternatives') or [None])[0]})
+        def ref_classify(gold_a, gold_b, n_a, n_b, family):
+            spans = sorted(set(gold_a) | set(gold_b))
+            rows_a, rows_b = sides[0]['rows'], sides[1]['rows']
+            tonic_a = rows_a[0]['root_pc'] if rows_a else 0
+            tonic_b = rows_b[0]['root_pc'] if rows_b else 0
+            from anamu_analysis.jazz_idioms import _span_profile, _classify_span_pair
+            out = []
+            for span in spans:
+                pa = _span_profile(rows_a, span, tonic_a, 'relative_to_first') if rows_a else []
+                pb = _span_profile(rows_b, span, tonic_b, 'relative_to_first') if rows_b else []
+                if not pa or not pb:
+                    cls, basis = 'partial_missing_bar', 'missing_symbols_on_one_side'
+                else:
+                    cls, basis = _classify_span_pair(pa, pb)
+                out.append({'span_indices': list(span), 'classification': cls,
+                            'classification_basis': basis, 'family': family,
+                            'reference_label_match': gold_a.get(span) == gold_b.get(span)})
+            return out
+        results = {'titles': titles, 'families': {}}
+        for family in FAMILIES:
+            kind = 'complete' if 'complete' in family else 'open'
+            restricted_a, restricted_b = {}, {}
+            ok = True
+            for idx, side in enumerate((sides[0] or {}, sides[1] or {})):
+                if side is None:
+                    ok = False; break
+                _leaves, gold, n = side[kind] if kind == 'complete' else side['open']
+                if gold is None:
+                    ok = False; break
+                restricted, _cross = restrict_to_domain(gold, n) if 'projected' in family else (gold, 0)
+                if idx == 0: restricted_a = restricted
+                else: restricted_b = restricted
+            if not ok or not sides[0] or not sides[1] or not sides[0]['rows'] or not sides[1]['rows']:
+                self.paired['abstained_unclassified_'+family] += 1
+                continue
+            rows_a, rows_b = sides[0]['rows'], sides[1]['rows']
+            pairing_state = _pairing_declaration(
+                {'pairing_mode': 'independent_paired_versions',
+                 'pairing_id': 'jht-paired:' + str(titles[0]) + ':' + str(titles[1]),
+                 'basis': 'caller-declared paired JHT entries'}, True)
+            pred = compare_paired_hierarchies(
+                rows_a, rows_b, pairing={'pairing_mode': 'independent_paired_versions',
+                    'pairing_id': pairing_state.get('pairing_id'),
+                    'basis': pairing_state.get('basis')},
+                tree_a=sides[0]['tree']['tree'] if sides[0]['tree'] else None,
+                tree_b=sides[1]['tree']['tree'] if sides[1]['tree'] else None,
+                family_a=family, family_b=family)
+            ref_rows = ref_classify(restricted_a, restricted_b,
+                                    sides[0][kind][2], sides[1][kind][2], family)
+            for row in pred['extent_classifications'] + ref_rows:
+                self.paired[family + ':' + row['classification']] += 1
+            tag = family + ':example'
+            if tag not in self.paired_examples:
+                self.paired_examples[tag] = {'titles': titles, 'family': family,
+                    'predicted': pred['extent_classifications'][:3],
+                    'reference': ref_rows[:3]}
+            results['families'][family] = {'predicted': pred,
+                'reference': ref_rows,
+                'pairing': pairing_state,
+                'same_compositional_intent': 'not_established'}
+        return results
+
     def _record_family(self,name,gold,preds,beam_preds,best_tree,labels,n,idioms,outside,title):
         fam=self.families[name];counts=fam['counts']
         counts['compared_trees']+=1;counts['compared_symbols']+=n
@@ -305,6 +406,12 @@ class HierarchyComparison:
             }
         return {'counts':dict(self.counts),'abstentions':dict(self.reasons),
                 'alignment':dict(self.alignment),
+                'paired':{'counts':dict(self.paired),
+                          'examples':self.paired_examples,
+                          'same_compositional_intent':'not_established',
+                          'pairing':'declared_pairing_only; without a declared pairing '
+                          "the status stays not_declared with "
+                          "identity_basis='not_established'"},
                 'families':families,
                 'metrics':{k:dict(v) for k,v in self.metrics.items()},
                 'relations':dict(self.relations),'nonadjacent_examples':self.examples,
