@@ -21,6 +21,10 @@ Points d'entrée principaux :
   classement des trois types sous contrat stable pour H35, avec statut
   épistémique explicite (vocabulaire historique non certifié : certification
   historique non établie, typage perceptif non évalué) ;
+  `installation_levels` / `installation_levels_from_comparisons` lisent
+  les niveaux d'installation Beaudet par-dessus ce contrat (continuation
+  observée, support en ticks, forme déclarée, jonctions typées), avec
+  statut explicite `not_established` quand la preuve manque ;
 - `confronter` : confrontation du pipeline de modulation aux constats datés
   des cas réels CM-212, MTE-1221 et OLART-234 (H06.f).
 
@@ -145,6 +149,15 @@ from .modulation import (
     ModulationReport,
     MultiPivotReading,
     PivotReading,
+    AFFILIATED_ZONE,
+    INSTALLATION_EPISTEMIC_STATUS,
+    INSTALLATION_LEVEL_NOT_ESTABLISHED,
+    INSTALLATION_LEVELS,
+    MAIN_ZONE,
+    SECONDARY_REAL_ZONE,
+    TRANSIT_ZONE,
+    InstallationComparison,
+    InstallationLevel,
     align_form_boundaries,
     analyze_junction,
     analyze_modulation,
@@ -153,6 +166,9 @@ from .modulation import (
     arbitration_label,
     confirm_center,
     example_report,
+    installation_level_label,
+    installation_levels,
+    installation_levels_from_comparisons,
     junction_kind_label,
     junction_type_contract,
     junction_type_epistemic_status,
@@ -338,6 +354,15 @@ __all__ = [
     "ModulationReport",
     "MultiPivotReading",
     "PivotReading",
+    "AFFILIATED_ZONE",
+    "INSTALLATION_EPISTEMIC_STATUS",
+    "INSTALLATION_LEVEL_NOT_ESTABLISHED",
+    "INSTALLATION_LEVELS",
+    "MAIN_ZONE",
+    "SECONDARY_REAL_ZONE",
+    "TRANSIT_ZONE",
+    "InstallationComparison",
+    "InstallationLevel",
     "align_form_boundaries",
     "analyze_junction",
     "analyze_modulation",
@@ -346,6 +371,9 @@ __all__ = [
     "arbitration_label",
     "confirm_center",
     "example_report",
+    "installation_level_label",
+    "installation_levels",
+    "installation_levels_from_comparisons",
     "junction_kind_label",
     "junction_type_contract",
     "junction_type_epistemic_status",
