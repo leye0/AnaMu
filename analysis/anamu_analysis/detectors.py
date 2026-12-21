@@ -472,9 +472,10 @@ def chromatic_context(features):
             last = max([row["span_ticks"][1]] + [r["span_ticks"][1] for r in row["enclosing_returns"]])
             first = min([row["span_ticks"][0]] + [r["span_ticks"][0] for r in row["enclosing_returns"]])
             elaboration_limits=["linked evidence over the same events, not independent confirmation",
-                        "exact diminished seventh collection, contiguous three-frame local context",
+                        "exact collections only (diminished seventh, augmented triad, enharmonic Ger+6/V7), contiguous three-slice local context",
                         "one source-line event differs from pitch reattack; source lines are not inferred voices",
                         "local return and enclosing tonal return do not establish structural rank",
+                        "exact neighbor motif is reported present or absent per family; it does not establish ornamental function",
                         "ornamental function, spelling and global key not established"]
             if row.get("neighbor_evidence_collection_level"):
                 elaboration_limits.append(

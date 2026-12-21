@@ -16,6 +16,33 @@ def directed_lines(before, after, pc, delta):
                   if pitch % 12 == pc and line in b and b[line]-pitch == delta)
 
 
+def exact_neighbor_motif(previous, current, following):
+    """Exact line-return motif shared by every exact collection family.
+
+    Requires the same source lines in all three frames, an exact return of
+    the preceding registered pitches after the middle frame, at least one
+    line held at pitch and at least one line moving by at most two
+    semitones into the middle frame and back. The middle pitch collection
+    must differ from the outer collection, so a repeated collection alone
+    is not a neighbor motif. This is line geometry only: it names no
+    ornamental function and no diminished/augmented/German identity.
+    """
+    if not (previous and current and following):
+        return None
+    a, b, c = (f.get('lines') for f in (previous, current, following))
+    if not a or not b or not c or a.keys() != b.keys() or b.keys() != c.keys():
+        return None
+    if a != c or pcs(previous) != pcs(following) or pcs(previous) == pcs(current):
+        return None
+    held = sorted(line for line in a if a[line] == b[line])
+    neighbors = sorted(line for line in a if 0 < abs(b[line]-a[line]) <= 2)
+    if not held or not neighbors or len(held) + len(neighbors) != len(a):
+        return None
+    return {'relation': 'common_tone_exact_neighbor_motif',
+            'stable_lines': held, 'neighbor_lines': neighbors,
+            'support': 'exact_return_of_lines'}
+
+
 def triad_modes(frame, root):
     return [mode for mode, third in (('major', 4), ('minor', 3))
             if collection(root, (0, third, 7)) == pcs(frame)]
@@ -37,15 +64,9 @@ def diminished_relations(previous, current, following):
                        'arrival_modes': modes, 'leading_tone_up_lines': rising,
                        'support': ('target_and_tendency' if modes and rising else
                                    'target_collection_only' if modes else 'target_not_observed')})
-    if previous and following and previous.get('lines') and current.get('lines') and following.get('lines'):
-        a, b, c = (f['lines'] for f in (previous, current, following))
-        if a == c and a.keys() == b.keys():
-            held = [line for line in a if a[line] == b[line]]
-            neighbors = [line for line in a if 0 < abs(b[line]-a[line]) <= 2]
-            if held and neighbors and len(held)+len(neighbors)==len(a) and pcs(previous) != pitches:
-                result.append({'relation': 'common_tone_diminished_neighbor_candidate',
-                               'stable_lines': sorted(held), 'neighbor_lines': sorted(neighbors),
-                               'support': 'exact_return_of_lines'})
+    motif = exact_neighbor_motif(previous, current, following)
+    if motif:
+        result.append(dict(motif, relation='common_tone_diminished_neighbor_candidate'))
     elif previous and following and any(f.get('lines') is None for f in (previous, current, following)):
         # No line correspondence is available (duplicate track/channel in
         # MIDI, non-singleton line in a score): only the outer collections
@@ -68,7 +89,7 @@ def diminished_relations(previous, current, following):
                            'common_pitch_classes_all_three': sorted(outer & pitches),
                            'outer_registered_multiset_equal': (
                                registered_multiset(previous) == registered_multiset(following)),
-                           'line_correspondence': 'unavailable_line'})
+                            'line_correspondence': 'unavailable_line'})
     return result
 
 
