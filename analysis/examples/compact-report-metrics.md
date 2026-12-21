@@ -791,3 +791,59 @@ observations. Aucune régénération de la référence n'a été utilisée comme
 preuve. Conséquence pour la porte suivante : aucun écart sémantique constaté ;
 la mise à jour de `r42-resource-caps-validation-operas` et la levée du gel ne
 sont pas bloquées par ce chantier.
+
+## Validation d'acceptation r42 des opéras sous plafonds (21 décembre 2026)
+
+Validation dédiée r42-resource-caps-validation-operas : runs sérialisés uniques
+sous `run_bounded` (scope systemd `kernel_enforced`, RAM/CPU ≤ 50 %/50 %,
+MemTotal 8 249 626 624 o, 4 cœurs) sur les deux opéras désignés
+(`mutopia-1651-DavidEtJonathas-26`, `mutopia-1363-HippolyteEtAricie-60`),
+chaque produit mesuré séparément (`analyse-piece` doctorale légère par défaut
+et `analyse` v1), commit `4657e229` (extension du script conservée ici :
+`--no-profile-detectors`, `--no-launch`, `--only` pour le bornage statique et
+le sérialisé par entrée ; sonde `analysis/validation/_r42_reactivity.py`).
+Verdict du run complet : **time_ceiling_exceeded** (code 124 de l'enveloppe,
+code 1 du script, `partial_report_promoted=false`, aucun rapport promu) —
+les deux opéras dépassent 60 s sous enveloppe sur les deux produits ; la
+machine est restée responsive (sonde pendant un run réel de 60 s : 4
+échantillons, latence `/usr/bin/true` max 2,4 ms, load1 ≤ 1,33, pswpin 10
+pages / pswpout 0 ; sonde longue hors run : latence max 4,6 ms). Aucun
+échec de plafond RAM/CPU : pics mesurés ci-dessous tous ≤ 10 % RAM / ≤ 28 %
+CPU par intervalle — l'enveloppe tient, le plafond qui bloque est le **temps**.
+
+| Entrée | Produit | Wall (s, enveloppe) | RAM pic % MemTotal | CPU moyen % cap. | CPU pic intervalle % cap. | Statut |
+|---|---|---|---|---|---|---|
+| DavidEtJonathas-26 | doctoral (`analyse-piece`) | 60,15–60,27 arrêté | 5,76–9,96 % | 12,48–12,50 % | 17,96–23,24 % | time_ceiling_exceeded |
+| DavidEtJonathas-26 | v1 (`analyse`) | 60,11 arrêté | 8,33 % | 12,50 % | 23,44 % | time_ceiling_exceeded |
+| HippolyteEtAricie-60 | doctoral (`analyse-piece`) | 60,25–60,37 arrêté | 6,92–8,27 % | 12,48–12,50 % | 18,34–27,08 % | time_ceiling_exceeded |
+| HippolyteEtAricie-60 | v1 (`analyse`) | 60,37 arrêté | 6,92 % | 12,48 % | 18,99 % | time_ceiling_exceeded |
+
+Tailles par défaut (produits régénérés hors verdict temps, historique r43 :
+doctoral léger David 24 399 516 o / Hippolyte 16 528 247 o ≤ 26 214 400 o ;
+artefact `full` Hippolyte 44 611 992 o publié séparément). Timings par module
+(repassées profilées moteur `profile_detectors=True`, mesure moteur seul
+hors sérialisation CLI : wall moteur David 23,82 s / Hippolyte 19,23 s,
+total détecteurs 15,65 / 12,28 s, dont `rhythmic_context` 14,27 s (91,2 %) /
+11,92 s (97,1 %) — la part dominante est quantifiée ; le goulot du run
+complet reste projection doctorale + sérialisation `/2` + markdown, pas les
+détecteurs). Équivalence : empreintes pré-scan figées (observations /
+`detector_execution` / `concept_plan`) reproduites à l'identique sur les deux
+opéras en passe `light_scan=True` (`prescan_equal=true`, traits scan
+13 829 / 9 429, `midi_reads=1`), expansion à la demande de traits
+`rhythmic_context` publiés égale aux observations historiques à l'ordinal
+(0 divergence sur l'échantillon). Dépassements forcés bornés : allocateur
+synthétique sous `MemoryMax=64 Mio` → `scope_oom` code 137, pic 21 049 344 o,
+wall 0,18 s, fils arrêté, aucun gel ; entrée réelle tronquée (20 000 o
+Hippolyte) sous `MemoryMax=256 Mio` → échec explicite code 2
+(`heavy_run_failed_under_caps`, pic 53 899 264 o = 0,65 %), staging jeté,
+rien promu ; plafond temps abaissé (10 s / 45 s) et relevage refusé avant
+lancement (90 s → `budget_ceiling_loosening_refused` code 127) reproduits.
+Conséquence portée par le verdict du script : tout échec bloque les
+consommateurs aval (`blocking = [r32-validation-repertoire-produit,
+generation]`) ; la porte 42/43 (≤ 60 s / ≤ 25 Mio sous enveloppe) **n'est
+pas tenue** sur les deux opéras — le gel « aucun nouveau module détecteur »
+reste en place et les consommateurs lourds 40/41 restent bloqués. Les
+plafonds ne sont pas desserrés.
+
+Métriques JSON sous `$TMPDIR/r42caps/` (purgées après publication) ; aucun
+artefact volumineux conservé dans le dépôt.
