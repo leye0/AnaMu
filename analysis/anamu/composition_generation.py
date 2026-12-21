@@ -1445,6 +1445,13 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
     voice_to_part = {str(v): str(p.get("part_id"))
                      for p in allocation if isinstance(p, Mapping)
                      for v in (p.get("voices") or ())}
+    # Ligne batterie r50 (voix "drums", canal 9) : touches nominales GM1,
+    # jamais des hauteurs mélodiques. La critique mélodique (partition par
+    # créneau/partie/voix, tons étrangers) ne s'applique pas à ses coups
+    # superposés — ils restent gardés par le garde canal 9 (touches GM1,
+    # canal, patrons publiés) ; ses revendications sont comptées ci-dessous.
+    drum_part_ids = {str(p.get("part_id")) for p in allocation
+                     if isinstance(p, Mapping) and p.get("drum_line")}
     slots_by_id = {str(s.get("slot_id")): s for s in genesis_slots}
     locked_ids = [str(i) for i in realisation.locked_event_ids]
     locked_index = {eid: i for i, eid in enumerate(locked_ids)}
@@ -1465,6 +1472,8 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
                 f"événement {eid!r} sans revendication par une partie déclarée")
             continue
         claims[part_id] = claims.get(part_id, 0) + 1
+        if part_id in drum_part_ids:
+            continue
         if slot_id is not None:
             dur = _fraction_value(event.get("duration"))
             if dur is not None:

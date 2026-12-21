@@ -577,12 +577,21 @@ def _resolve_declared_parts(
 def _part_for_event(
     resolved: list[dict[str, Any]], raw: Mapping[str, Any], event_id: str,
 ) -> list[dict[str, Any]]:
-    """Parties declarees revendiquant cet evenement (ids explicites ou voix portee)."""
+    """Parties declarees revendiquant cet evenement.
+
+    Revendication explicite d'abord : ``event_ids`` de la partie, ou
+    ``part_id`` porté par l'événement quand il nomme une partie résolue
+    (ligne batterie r50 : voix ``drums`` hors SATB, aucun ``voices`` —
+    sans ce lien les coups canal 9 seraient perdus comme hors partie).
+    À défaut, voix portée dans ``voices`` déclarées (chemin historique).
+    """
     voice = raw.get("voice")
     voice_key = voice.strip().lower() if isinstance(voice, str) and voice.strip() else None
+    event_part = str(raw.get("part_id") or "").strip() or None
     matched: list[dict[str, Any]] = []
     for part in resolved:
         if (event_id and event_id in part["event_ids"]) or (
+                event_part is not None and event_part == part["part_id"]) or (
                 voice_key is not None and voice_key in part["voices"]):
             matched.append(part)
     return matched
