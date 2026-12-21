@@ -36,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS = ROOT / "analysis"
 sys.path.insert(0, str(ANALYSIS))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.compact_report import read_report_value
 ENV = {**os.environ, "PYTHONPATH": str(ANALYSIS) + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
@@ -107,7 +108,7 @@ def main() -> int:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     emit({"checkout": commit})
 
-    with tempfile.TemporaryDirectory() as tmp_name:
+    with _run_tempdir('h30-dominant-phrase-intents') as tmp_name:
         tmp = Path(tmp_name)
 
         # --- 1. dominant_continuation sur HR-212 (gm1) ---

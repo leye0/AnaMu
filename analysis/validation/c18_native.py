@@ -3,13 +3,14 @@ import hashlib,json,subprocess,tempfile,urllib.request
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.compact_report import read_report_value
 REV='93183f6fdb9ab7aa1fa601e3aa200b40763469cf'
 CASES=[('inven01.krn','917eb097dc6f87b976487142c741d90a44de7134','spine:2',7),
        ('inven08.krn','1105ae4b155bf665a56307a021886080034bdadf','spine:2',5),
        ('sinfo01.krn','5ea88e0cc3653ffce4fc8c5e7f9860b124c6c814','spine:3',7),
        ('sinfo08.krn','810065ad28a78c8cd3918291a1327113c733a755','spine:2',6)]
-with tempfile.TemporaryDirectory() as tmp:
+with _run_tempdir('c18') as tmp:
     root=Path(tmp)
     for name,sha,spine,count in CASES:
         path=root/name
