@@ -31,7 +31,7 @@ Analyse d'impact : [analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1
 
 | # | Chantier | Statut | Avancement | Brief |
 |---|----------|--------|------------|-------|
-| 40 | `c_mxuzfs45_40` — Interface produit d'analyse : CLI pièce complète et traits doctoraux | À faire | 33 % | 40.2 — Assembler les opérateurs existants en traits multi-échelles | 2/6 tâches acceptées 
+| 40 | `c_mxuzfs45_40` — Interface produit d'analyse : CLI pièce complète et traits doctoraux | En cours | 33 % | 40.3 — CLI produit d'analyse d'une pièce (anamu-analyze) | 2/6 tâches acceptées 
 | 41 | `c_mxuzfs45_41` — Interface produit de génération musicale guidée par prompt (dépend du 40) | Bloqué | — | Prompt → `Intent` validé par le noyau (LLM optionnel en frontière, chemin sans LLM équivalent, `.env` gitignoré jamais commité) → traits/morceaux inspirants recherchés dans les analyses de l'outil 1 (ou analysés à la demande par l'outil 1 s'ils n'y figurent pas encore ; provenance, alertes de similarité) → plan et réalisation symbolique par les opérateurs communs, réanalysés en boucle → rendu sonore par instruments déclarés (stack simple choisie par licences + écoute) et mixage mesuré → **révision humaine des sons** conditionnant l'acceptation → confrontation finale Intent↔traits. | 0/10 tâches acceptées 
 
 <!-- BEGIN PRODUIT-40-41 -->
