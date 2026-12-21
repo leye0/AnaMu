@@ -89,6 +89,13 @@ MAX_PROMPT_CHARS = 20_000
 MAX_RESPONSE_BYTES = 1_000_000
 DEFAULT_TIMEOUT_SECONDS = 30.0
 MAX_TIMEOUT_SECONDS = 120.0
+# Réessais bornés (chantier 45) : 1 essai initial + au plus 2 réessais.
+MAX_ATTEMPTS = 3
+DEFAULT_TEMPERATURE = 0.0
+MAX_TEMPERATURE = 1.0
+# Sortie brute consignée par essai : tronquée à ce plafond explicite
+# (son sha256 et sa longueur d'origine sont toujours consignés).
+MAX_ATTEMPT_OUTPUT_CHARS = 2000
 MAX_DURATION_SECONDS = 7200.0
 MAX_STYLE_FRAME_CHARS = 120
 MAX_BARS = 10000
@@ -146,6 +153,40 @@ class Intent:
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+@dataclass(frozen=True)
+class AttemptRecord:
+    """Consignation d'un essai LLM : empreintes seulement, jamais le prompt.
+
+    ``raw_output`` est la sortie brute tronquée à MAX_ATTEMPT_OUTPUT_CHARS
+    (ou ``None`` si le transport a échoué sans sortie) ; ``truncated``
+    signale la troncature et ``raw_output_sha256``/len couvrent la sortie
+    intégrale. ``selected`` marque le premier candidat validé (choix retenu).
+    """
+
+    attempt: int
+    prompt_sha256: str
+    outcome: str  # "accepted" | "rejected" | "transport_failed"
+    errors: tuple[str, ...] = ()
+    raw_output: Optional[str] = None
+    raw_output_sha256: Optional[str] = None
+    raw_output_chars: int = 0
+    truncated: bool = False
+    selected: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "attempt": self.attempt,
+            "prompt_sha256": self.prompt_sha256,
+            "outcome": self.outcome,
+            "errors": list(self.errors),
+            "raw_output": self.raw_output,
+            "raw_output_sha256": self.raw_output_sha256,
+            "raw_output_chars": self.raw_output_chars,
+            "truncated": self.truncated,
+            "selected": self.selected,
+        }
+
+
 @dataclass
 class RunReport:
     """Traçabilité d'un run, sans secret ni prompt en clair."""
@@ -160,8 +201,16 @@ class RunReport:
     intent_sha256: Optional[str] = None
     llm_status: str = ""
     errors: list[str] = field(default_factory=list)
+    # Historique additif des essais LLM (chantier 45) : vide hors voie LLM.
+    attempts: list[AttemptRecord] = field(default_factory=list)
+    max_attempts: Optional[int] = None
+    temperature: Optional[float] = None
+    timeout_per_attempt_seconds: Optional[float] = None
+    global_budget_seconds: Optional[float] = None
+    selected_attempt: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
+        attempts = [a.to_dict() for a in self.attempts]
         return {
             "mode": self.mode,
             "llm_used": self.llm_used,
@@ -174,6 +223,12 @@ class RunReport:
             "intent_sha256": self.intent_sha256,
             "llm_status": self.llm_status,
             "errors": list(self.errors),
+            "attempts": attempts,
+            "max_attempts": self.max_attempts,
+            "temperature": self.temperature,
+            "timeout_per_attempt_seconds": self.timeout_per_attempt_seconds,
+            "global_budget_seconds": self.global_budget_seconds,
+            "selected_attempt": self.selected_attempt,
         }
 
 
@@ -185,6 +240,19 @@ class LLMConfig:
     api_key: str = ""
     api_version: str = ""
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
+    temperature: float = DEFAULT_TEMPERATURE
+
+    def __post_init__(self) -> None:
+        if not (0.0 <= float(self.temperature) <= MAX_TEMPERATURE):
+            raise ValueError(
+                f"température LLM hors borne [0, {MAX_TEMPERATURE:g}] : "
+                f"{self.temperature!r}"
+            )
+        if not (0.0 < float(self.timeout_seconds) <= MAX_TIMEOUT_SECONDS):
+            raise ValueError(
+                f"timeout LLM hors borne (0, {MAX_TIMEOUT_SECONDS:g}] : "
+                f"{self.timeout_seconds!r}"
+            )
 
     def public_status(self) -> dict[str, Any]:
         return {
@@ -686,7 +754,7 @@ def _http_transport(prompt: str, cfg: LLMConfig) -> str:
         "model": cfg.model,
         "messages": [{"role": "system", "content": _SYSTEM},
                      {"role": "user", "content": prompt.split("\n\nDemande :\n", 1)[-1]}],
-        "temperature": 0,
+        "temperature": float(cfg.temperature),
     }).encode("utf-8")
     req = urllib.request.Request(cfg.base_url, data=payload, method="POST")
     req.add_header("Content-Type", "application/json")
@@ -725,8 +793,19 @@ def _parse_llm_json(raw: str) -> Any:
 def intent_from_prompt(user_prompt: str, *, seed: int = 0,
                        transport: Optional[Transport] = None,
                        repo_root: Optional[Path] = None, cwd: Optional[Path] = None,
-                       environ: Optional[Mapping[str, str]] = None) -> tuple[Intent, RunReport]:
-    """Voie LLM : prompt -> candidat JSON -> validation noyau champ par champ."""
+                       environ: Optional[Mapping[str, str]] = None,
+                       max_attempts: int = MAX_ATTEMPTS) -> tuple[Intent, RunReport]:
+    """Voie LLM : prompt -> candidat JSON -> validation noyau, réessais bornés.
+
+    Au plus ``max_attempts`` essais séquentiels (défaut MAX_ATTEMPTS=3 = 1
+    initial + 2 réessais) ; entre essais, les motifs ``IntentRejected.errors``
+    du candidat précédent sont joints au prompt de correction. Le choix
+    retenu est le premier candidat validé ; une sortie hors schéma n'est
+    jamais exécutée ni promue — à épuisement, ``IntentRejected`` explicite
+    porte l'historique complet (``report.attempts``). Température bornée
+    (cfg, défaut 0, ≤ 1), timeout par essai ``cfg.timeout_seconds``, budget
+    global publié = max_attempts × timeout.
+    """
     cfg, status = load_llm_config(repo_root=repo_root, cwd=cwd, environ=environ)
     if cfg is None:
         raise LLMUnavailable(
@@ -734,23 +813,84 @@ def intent_from_prompt(user_prompt: str, *, seed: int = 0,
             " Fournir un Intent structuré via intent_from_structured().",
             status=status,
         )
-    prompt = build_prompt(user_prompt)
-    digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    if not isinstance(max_attempts, int) or isinstance(max_attempts, bool) \
+            or not (1 <= max_attempts <= MAX_ATTEMPTS):
+        raise IntentRejected(
+            [f"max_attempts: entier dans [1, {MAX_ATTEMPTS}] attendu, reçu {max_attempts!r}"]
+        )
+    base_prompt = build_prompt(user_prompt)
+    digest = hashlib.sha256(base_prompt.encode("utf-8")).hexdigest()
     report = RunReport(mode="llm", llm_used=True, seed=None, provider=cfg.provider,
                        model=cfg.model, api_version=cfg.api_version or None,
-                       prompt_sha256=digest, llm_status="configured")
-    raw = (transport or _http_transport)(prompt, cfg)
-    if not isinstance(raw, str):
-        report.errors.append("LLM: sortie non textuelle")
-        raise IntentRejected(report.errors, report=report)
-    candidate = _parse_llm_json(raw)
-    try:
-        intent = validate_intent(candidate)
-    except IntentRejected as exc:
-        report.errors = list(exc.errors)
-        raise IntentRejected(exc.errors, report=report) from None
-    report.intent_sha256 = intent.canonical_sha256()
-    return intent, report
+                       prompt_sha256=digest, llm_status="configured",
+                       max_attempts=max_attempts,
+                       temperature=float(cfg.temperature),
+                       timeout_per_attempt_seconds=float(cfg.timeout_seconds),
+                       global_budget_seconds=float(max_attempts) * float(cfg.timeout_seconds),
+                       selected_attempt=None)
+    call = transport or _http_transport
+    last_errors: list[str] = []
+    for attempt in range(1, max_attempts + 1):
+        if attempt == 1:
+            prompt = base_prompt
+        else:
+            motifs = "\n".join(f"- {e}" for e in last_errors)
+            prompt = (
+                base_prompt
+                + "\n\nCorrection requise : ta sortie précédente a été rejetée "
+                "pour ces motifs (schéma Intent) :\n" + motifs
+                + "\nRéponds uniquement avec l'objet JSON Intent corrigé, "
+                "sans notes ni markdown."
+            )
+        prompt_digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        try:
+            raw = call(prompt, cfg)
+        except Exception as exc:  # transport (dont LLMUnavailable HTTP) : échec nommé, jamais promu
+            report.attempts.append(AttemptRecord(
+                attempt=attempt, prompt_sha256=prompt_digest,
+                outcome="transport_failed", errors=(str(exc),)))
+            report.errors = [f"essai {attempt}: transport_failed — {exc}"]
+            raise IntentRejected(report.errors, report=report) from None
+        if not isinstance(raw, str):
+            report.attempts.append(AttemptRecord(
+                attempt=attempt, prompt_sha256=prompt_digest,
+                outcome="rejected", errors=("LLM: sortie non textuelle",),
+                raw_output=None))
+            report.errors = [f"essai {attempt}: LLM: sortie non textuelle"]
+            raise IntentRejected(report.errors, report=report)
+        raw_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        raw_bounded = raw[:MAX_ATTEMPT_OUTPUT_CHARS]
+        truncated = len(raw) > MAX_ATTEMPT_OUTPUT_CHARS
+        try:
+            candidate = _parse_llm_json(raw)
+            intent = validate_intent(candidate)
+        except IntentRejected as exc:
+            last_errors = list(exc.errors)
+            report.attempts.append(AttemptRecord(
+                attempt=attempt, prompt_sha256=prompt_digest,
+                outcome="rejected", errors=tuple(last_errors),
+                raw_output=raw_bounded, raw_output_sha256=raw_sha,
+                raw_output_chars=len(raw), truncated=truncated,
+                selected=False))
+            continue
+        report.attempts.append(AttemptRecord(
+            attempt=attempt, prompt_sha256=prompt_digest,
+            outcome="accepted", errors=(),
+            raw_output=raw_bounded, raw_output_sha256=raw_sha,
+            raw_output_chars=len(raw), truncated=truncated,
+            selected=True))
+        report.selected_attempt = attempt
+        report.intent_sha256 = intent.canonical_sha256()
+        report.errors = []
+        return intent, report
+    # Épuisement : échec explicite avec motifs par essai, rien n'est promu.
+    report.errors = [
+        f"essai {a.attempt}: " + "; ".join(a.errors) for a in report.attempts
+    ]
+    raise IntentRejected(
+        [f"épuisement des {max_attempts} essais LLM sans candidat valide"] + report.errors,
+        report=report,
+    )
 
 
 def resolve_intent(*, structured: Optional[Mapping[str, Any]] = None,
