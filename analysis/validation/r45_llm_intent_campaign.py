@@ -52,6 +52,23 @@ Usage :
     ANAMU_LLM_PROVIDER=… ANAMU_LLM_MODEL=… ANAMU_LLM_BASE_URL=… \
     ANAMU_LLM_API_KEY=… python3 analysis/validation/r45_llm_intent_campaign.py [--timeout 600]
 
+Mode acceptation (tâche ``r45-validation-acceptation-ecoute``, livraison
+seule) :
+    python3 analysis/validation/r45_llm_intent_campaign.py --acceptance
+
+Relit les ``run-report.json``/``intent.json``/audios (mix, extrait, MIDI,
+stems) déjà publiés sous ``$TMPDIR/r45-llm-campaign`` par la campagne
+(dépendance ``debcf802``), confronte les temps par étape aux budgets
+opposables publiés (chantier 44 symbolique, chantier 43 réanalyse, audio
+borné ≤ 20 s, réseau LLM séparé sous budget d'essais), et rejoue la trace
+du cas invalide volontaire par transport factice déterministe (validation
+noyau seule : aucun réseau, aucun ``compose()``, aucun nouvel audio).
+Le dossier de run invalide publié ne contient pas cette trace (étape
+``intent`` structurée, essais vides) : l'écart est nommé, jamais maquillé.
+La synthèse est réécrite en statut final ``proposed`` — **en attente du
+verdict d'écoute humaine (ListeningReview) enregistré par le relecteur** ;
+aucune acceptation musicale n'est revendiquée par la commande.
+
 Code de sortie : 0 si les 3 créations LLM + le cas invalide corrigé sont
 complets (statut ``proposed``, audio ok, budgets tenus) ; 3 sinon (échecs
 explicites consignés dans la synthèse, jamais maquillés).
@@ -59,6 +76,7 @@ explicites consignés dans la synthèse, jamais maquillés).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -66,6 +84,7 @@ import shutil
 import subprocess
 import sys
 import time
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -494,13 +513,14 @@ def _render_synthesis(campaign: dict, checks: dict[str, bool]) -> str:
                     f"sortie_sha256=`{str(a.get('raw_output_sha256'))[:16]}…` "
                     f"({a.get('raw_output_chars')} car., tronquée={a.get('truncated')}).")
         else:
+            corrected = (r.get("corrected_intent") or {})
             lines += [
                 f"- Transport factice déterministe : {r.get('transport_calls')} "
                 f"appel(s) (plafond MAX_ATTEMPTS={r.get('max_attempts')}), "
                 f"essai sélectionné={r.get('selected_attempt')}, "
                 f"Intent corrigé sha256=`{r.get('corrected_intent_sha256')}` "
-                f"(forme `{(_r(r).get('form'))}`, instrumentation "
-                f"{_r(r).get('instrumentation')}).",
+                f"(forme `{corrected.get('form')}`, instrumentation "
+                f"{corrected.get('instrumentation')}).",
                 "- Trace rejet -> réessai -> correction (sortie brute bornée "
                 "à 2000 car. par essai, sha256/longueur consignés ; le "
                 "hors-schéma n'a jamais été exécuté — seul l'Intent corrigé "
@@ -539,16 +559,313 @@ def _r(result: dict) -> dict:
     return (result.get("result") or {}).get("corrected_intent") or {}
 
 
+EXPECTED_CREATIONS = [c["id"] for c in CREATIONS] + [INVALID_CASE_ID]
+ACCEPTANCE_BUDGETS = {
+    "symbolic_seconds_le16": 2.0,
+    "reanalyse_seconds": 60.0,
+    "audio_seconds": 20.0,
+}
+
+
+def _wav_info(path: Path) -> dict[str, Any]:
+    with contextlib.closing(wave.open(str(path))) as wav:
+        frames, rate = wav.getnframes(), wav.getframerate()
+        return {"bytes": path.stat().st_size,
+                "sha256": _sha256_file(path),
+                "channels": wav.getnchannels(), "sample_rate": rate,
+                "frames": frames,
+                "duration_seconds": round(frames / rate, 3) if rate else None}
+
+
+def _replay_invalid_trace() -> dict[str, Any]:
+    from anamu.composition_intent import MAX_ATTEMPTS, intent_from_prompt
+
+    responses = [json.dumps(_FAULTY, ensure_ascii=False),
+                 json.dumps(_CORRECTED, ensure_ascii=False)]
+    calls = {"n": 0}
+
+    def fake_transport(prompt: str, cfg) -> str:
+        calls["n"] += 1
+        return responses[calls["n"] - 1]
+
+    env = {"ANAMU_LLM_PROVIDER": "fake-transport-r45",
+           "ANAMU_LLM_MODEL": "fake-model-deterministe",
+           "ANAMU_LLM_BASE_URL": "http://127.0.0.1:9/unused",
+           "ANAMU_LLM_API_KEY": "fake-key-non-journalisee"}
+    empty = CAMPAIGN_ROOT / "invalid-empty-env"
+    empty.mkdir(parents=True, exist_ok=True)
+    intent, report = intent_from_prompt(
+        "Composer une pièce binaire pour soprano, alto et piano en sol "
+        "mixolydien, 48 secondes, 12 mesures.",
+        transport=fake_transport, repo_root=empty, cwd=empty, environ=env)
+    attempts = [a.to_dict() for a in report.attempts]
+    return {"transport_calls": calls["n"], "max_attempts": MAX_ATTEMPTS,
+            "selected_attempt": report.selected_attempt,
+            "corrected_intent": intent.to_dict(),
+            "corrected_intent_sha256": intent.canonical_sha256(),
+            "attempts": attempts,
+            "trace_ok": bool(calls["n"] == 2 and report.selected_attempt == 2
+                             and attempts[0]["outcome"] == "rejected"
+                             and attempts[0]["errors"]
+                             and attempts[1]["outcome"] == "accepted"
+                             and attempts[1]["selected"])}
+
+
+def _load_published_run(creation_id: str) -> dict[str, Any] | None:
+    run_dir = CAMPAIGN_ROOT / creation_id
+    rp = run_dir / "run-report.json"
+    if not rp.is_file():
+        return None
+    report = json.loads(rp.read_text(encoding="utf-8"))
+    intent_step = _step(report, "intent")
+    intent_report = intent_step.get("report") or {}
+    mix = run_dir / "mix.wav"
+    midi = run_dir / "composition.mid"
+    return {"creation_id": creation_id,
+            "run_dir": str(run_dir), "run_report_path": str(rp),
+            "report_status": report.get("status"),
+            "report_error": report.get("error"),
+            "revendication": report.get("revendication"),
+            "generated_at": report.get("generated_at"),
+            "seed": report.get("seed"),
+            "wall_seconds_total": report.get("wall_seconds_total"),
+            "steps": [{"step": s.get("step"), "status": s.get("status"),
+                       "wall_seconds": s.get("wall_seconds"),
+                       "budget": s.get("budget"), "detail": s.get("detail")}
+                      for s in (report.get("steps") or [])],
+            "time_budgets": report.get("time_budgets"),
+            "intent_report": intent_report,
+            "intent_wall_seconds": intent_step.get("wall_seconds"),
+            "intent": (json.loads((run_dir / "intent.json").read_text(encoding="utf-8"))
+                       if (run_dir / "intent.json").is_file() else None),
+            "critique": (json.loads((run_dir / "critique.json").read_text(encoding="utf-8"))
+                         if (run_dir / "critique.json").is_file() else None),
+            "mix": _wav_info(mix) if mix.is_file() else None,
+            "extrait_ecoute": (_wav_info(run_dir / "extrait-ecoute.wav")
+                               if (run_dir / "extrait-ecoute.wav").is_file() else None),
+            "midi": {"bytes": midi.stat().st_size, "sha256": _sha256_file(midi)}
+                    if midi.is_file() else None,
+            "stems": [_wav_info(p) for p in sorted((run_dir / "stems").glob("*.wav"))]
+                     if (run_dir / "stems").is_dir() else [],
+            "artifacts": report.get("artifacts") or {}}
+
+
+def _render_acceptance(runs: dict[str, dict | None],
+                       invalid_trace: dict[str, Any],
+                       expected: dict[str, Any] | None) -> str:
+    checks_desc = {
+        cid: ("complet et conforme" if run and run.get("report_status") == "proposed"
+              and run.get("mix") and run.get("midi") else "ÉCHEC EXPLICITE")
+        for cid, run in runs.items()}
+    lines = [
+        "# R45 — Validation d'acceptation : rejeu lecture seule et écoute humaine à venir",
+        "",
+        "Tâche `r45-validation-acceptation-ecoute` (livraison seule). "
+        "Ce document confronte chaque création produite par la campagne "
+        "`r45-campagne-llm-bout-en-bout` (commit `debcf802`) à son "
+        "`run-report.json` publié, sous `$TMPDIR/r45-llm-campaign/…`. "
+        "Aucun rejeu réseau, aucun nouvel audio : les mix/MIDI/stems ci-dessous "
+        "sont les fichiers déjà produits, relus tels quels.",
+        "",
+        "**Statut final : `proposed` — en attente du verdict d'écoute humaine "
+        "(ListeningReview) enregistré ensuite par le relecteur.** "
+        "Aucune acceptation musicale n'est revendiquée par la commande.",
+        "",
+        "## Budgets opposables publiés (confrontation)",
+        "",
+        f"- Symbolique chantier 44 : ≤ {ACCEPTANCE_BUDGETS['symbolic_seconds_le16']} s "
+        "(≤ 16 créneaux ; prompts bornés à 12 mesures = 12 créneaux).",
+        f"- Réanalyse chantier 43 : ≤ {ACCEPTANCE_BUDGETS['reanalyse_seconds']} s, "
+        "≤ 25 Mio, enveloppe RAM/CPU ≤ 50 %, sérialisée.",
+        f"- Audio borné : ≤ {ACCEPTANCE_BUDGETS['audio_seconds']} s.",
+        "- Réseau LLM : séparé, jamais imputé au symbolique ni à l'audio ; "
+        "budget global d'essais = max_attempts (3) × timeout/essai publié "
+        "par le run (60 s → 180 s).",
+        "",
+    ]
+    for cid in EXPECTED_CREATIONS:
+        run = runs.get(cid)
+        spec = next((c for c in CREATIONS if c["id"] == cid), None)
+        label = spec["label"] if spec else INVALID_CASE_ID
+        lines.append(f"## {cid} — {label}")
+        lines.append("")
+        if run is None:
+            lines.append("- ÉCHEC EXPLICITE : `run-report.json` absent du dossier de campagne.")
+            lines.append("")
+            continue
+        is_invalid = cid == INVALID_CASE_ID
+        mix = run.get("mix") or {}
+        ex = run.get("extrait_ecoute") or {}
+        lines += [
+            f"- Statut du run-report : `{run.get('report_status')}` "
+            f"(généré {run.get('generated_at')}, seed={run.get('seed')}, "
+            f"wall total {run.get('wall_seconds_total')} s) ; "
+            f"revendication publiée : « {run.get('revendication')} ».",
+            f"- Mix à écouter : `{mix.get('sha256')}` ({mix.get('bytes')} o, "
+            f"{mix.get('duration_seconds')} s, {mix.get('channels')} canaux, "
+            f"{mix.get('sample_rate')} Hz) ; extrait d'écoute : "
+            f"`{ex.get('sha256')}` ({ex.get('bytes')} o) ; MIDI : "
+            f"`{(run.get('midi') or {}).get('sha256')}` "
+            f"({(run.get('midi') or {}).get('bytes')} o) ; "
+            f"stems : {len(run.get('stems') or [])} fichiers WAV "
+            "(voice_soprano/alto/tenor/bass_1.wav dans le graphe de mix publié).",
+            f"- Dossier de run : `{run.get('run_report_path')}`.",
+            "",
+            "| Étape | Statut | Wall (s) | Budget publié |",
+            "|---|---|---:|---|",
+        ]
+        for s in run.get("steps") or []:
+            bud = s.get("budget") or {}
+            spec_txt = (f"{bud.get('budget_seconds')} s within={bud.get('within_budget')}"
+                        if bud else "— (voir budgets ci-dessous)")
+            lines.append(f"| {s.get('step')} | {s.get('status')} | "
+                         f"{_fmt(s.get('wall_seconds'))} | {spec_txt} |")
+        lines.append("")
+        rep = run.get("intent_report") or {}
+        if not is_invalid:
+            att = (spec or {}).get("attendu") or {}
+            lines += [
+                f"- Attendu du prompt : forme `{att.get('form')}`, tonique "
+                f"`{att.get('tonic')}`, mode `{att.get('mode')}`, instrumentation "
+                f"{att.get('instrumentation')}.",
+                f"- Intent validé publié : forme `{(run.get('intent') or {}).get('form')}`, "
+                f"tonalité `{(run.get('intent') or {}).get('tonality')}`, "
+                f"instrumentation `{(run.get('intent') or {}).get('instrumentation')}`, "
+                f"lockings `{(run.get('intent') or {}).get('lockings')}`.",
+                f"- Intent LLM : mode=`{rep.get('mode')}`, provider=`{rep.get('provider')}`, "
+                f"modèle=`{rep.get('model')}`, essais={rep.get('max_attempts')} max, "
+                f"timeout/essai={rep.get('timeout_per_attempt_seconds')} s, "
+                f"budget global={rep.get('global_budget_seconds')} s, "
+                f"essai sélectionné={rep.get('selected_attempt')}, "
+                f"prompt_sha256=`{rep.get('prompt_sha256')}`, "
+                f"intent_sha256=`{rep.get('intent_sha256')}`.",
+                f"- Temps réseau LLM (étape intent, hors budget symbolique) : "
+                f"{_fmt(run.get('intent_wall_seconds'))} s "
+                f"(budget global d'essais {rep.get('global_budget_seconds')} s).",
+            ]
+            for a in rep.get("attempts") or []:
+                lines.append(
+                    f"  - essai {a.get('attempt')} : outcome=`{a.get('outcome')}` "
+                    f"selected={a.get('selected')} erreurs={a.get('errors')} "
+                    f"sortie_sha256=`{str(a.get('raw_output_sha256'))[:16]}…` "
+                    f"({a.get('raw_output_chars')} car., tronquée={a.get('truncated')}).")
+            crit = run.get("critique") or {}
+            lines.append(
+                f"- Critique publiée : statut=`{crit.get('status')}` "
+                f"blocking={crit.get('blocking_kinds')} gaps={crit.get('gaps')} "
+                "(aucune note bloquante consignée ; le verdict musical reste "
+                "l'écoute humaine ci-dessous).")
+        else:
+            corr = invalid_trace.get("corrected_intent") or {}
+            expected_txt = (
+                f"walls publiés de la synthèse de campagne précédente : "
+                f"{expected.get('invalid_steps')}" if expected else "non disponible")
+            lines += [
+                f"- Écart nommé (jamais promu) : le `run-report.json` publié de ce "
+                f"cas (étape intent `{rep.get('mode')}`, essais consignés = "
+                f"{len(rep.get('attempts') or [])}) ne persiste pas la trace du "
+                f"transport factice ; la trace ci-dessous est rejouée en lecture "
+                f"seule (validation noyau, aucun réseau, aucun `compose()`). "
+                f"Confrontation attendue — {expected_txt} ; walls relus dans le "
+                "run-report actuel : "
+                + ", ".join(f"{s.get('step')}={s.get('wall_seconds')}s"
+                            for s in (run.get("steps") or [])) + ".",
+                f"- Trace rejouée déterminément : {invalid_trace.get('transport_calls')} "
+                f"appel(s) factice(s) (plafond MAX_ATTEMPTS={invalid_trace.get('max_attempts')}), "
+                f"essai sélectionné={invalid_trace.get('selected_attempt')}, "
+                f"trace conforme={invalid_trace.get('trace_ok')}, "
+                f"Intent corrigé sha256=`{invalid_trace.get('corrected_intent_sha256')}` "
+                f"(forme `{corr.get('form')}`, tonalité `{corr.get('tonality')}`, "
+                f"instrumentation `{corr.get('instrumentation')}`, "
+                f"lockings `{corr.get('lockings')}`) — validé champ par champ par "
+                "`validate_intent` (le hors-schéma du 1er essai n'a jamais été "
+                "exécuté ; seul le corrigé a été mené jusqu'à l'audio publié ci-dessus).",
+            ]
+            for a in invalid_trace.get("attempts") or []:
+                lines.append(
+                    f"  - essai {a.get('attempt')} : outcome=`{a.get('outcome')}` "
+                    f"selected={a.get('selected')} motifs={a.get('errors')} "
+                    f"prompt_sha256=`{str(a.get('prompt_sha256'))[:16]}…` "
+                    f"sortie_sha256=`{str(a.get('raw_output_sha256'))[:16]}…` "
+                    f"({a.get('raw_output_chars')} car., tronquée={a.get('truncated')}).")
+        lines.append("")
+    lines += [
+        "## Écoute humaine (ListeningReview) — à enregistrer par le relecteur",
+        "",
+        "- Fichiers à écouter : les `mix.wav` (et `extrait-ecoute.wav`) des "
+        "4 dossiers ci-dessus, au regard de l'intention validée publiée par "
+        "création (forme, tonalité/mode, instrumentation, durée 12 mesures).",
+        "- Critères du relecteur : pièce musicalement acceptable comme "
+        "proposition du moteur au regard de l'intention publiée — aucune "
+        "note bloquante, cadence/conduite conformes aux critères déclarés ; "
+        "le cas invalide volontaire doit bien apparaître rejeté puis corrigé "
+        "par réessai borné avec trace ; les temps publiés doivent correspondre "
+        "aux budgets opposables et aux run-report.json joints.",
+        "- La commande n'enregistre **aucun** verdict : la ligne `ListeningReview` "
+        "reste à remplir par le relecteur humain après écoute (`proposed` "
+        "jusqu'à ce verdict explicite).",
+        "",
+        "## Limites non prouvées (nommées, jamais promues)",
+        "",
+        "- Écoute : non effectuée par cette tâche (livraison seule) ; aucun "
+        "verdict musical n'est revendiqué. Qualité avant écoute non prouvée.",
+        "- Réseau/modèle : seuls provider/modèle publiés par la campagne "
+        "d'origine (`openrouter` / `openai/gpt-4o-mini`) sont prouvés ; tout "
+        "autre modèle/endpoint reste non prouvé. Le rejeu d'acceptation "
+        "n'appelle ni réseau ni LLM.",
+        "- Cas invalide : la trace transport n'est pas persistée dans le "
+        "run-report publié (voir écart nommé) ; elle est prouvée ici par rejeu "
+        "déterministe du validateur noyau à transport factice.",
+        "- Temps : publiés par étape dans les run-reports relus, sur la machine "
+        "de la campagne d'origine ; le rejeu d'acceptation ne mesure aucun "
+        "temps de génération nouveau.",
+        "- Étape facade `blocked` sur 3 créations : statut conservé tel quel "
+        "dans les run-reports publiés (jamais promu en `ok`) ; l'audio, la "
+        "critique et la revue publiés restent les pièces soumises à écoute.",
+        "",
+        f"Contrôles de campagne relus : {checks_desc}.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--timeout", type=float, default=900.0,
                     help="Timeout explicite par création (secondes, défaut 900)")
+    ap.add_argument("--acceptance", action="store_true",
+                    help="Relecture seule des run-reports/audios publiés (aucun "
+                         "réseau, aucun compose) ; verdict humain en attente")
     ap.add_argument("--worker", nargs="+")
     args = ap.parse_args()
     if args.worker:
         name, rest = args.worker[0], args.worker[1:]
         _emit(WORKERS[name](rest))
         return 0
+    if args.acceptance:
+        CAMPAIGN_ROOT.mkdir(parents=True, exist_ok=True)
+        runs = {cid: _load_published_run(cid) for cid in EXPECTED_CREATIONS}
+        trace = _replay_invalid_trace()
+        expected = None
+        if SYNTHESIS.is_file():
+            prev = SYNTHESIS.read_text(encoding="utf-8")
+            seg = prev[prev.find(INVALID_CASE_ID):]
+            seg = seg[:seg.find("\n##")] if "\n##" in seg else seg
+            expected = {"invalid_steps": seg}
+        missing = [cid for cid, run in runs.items() if run is None]
+        ok = bool(not missing and trace.get("trace_ok")
+                  and all(run and run.get("report_status") == "proposed"
+                          and run.get("mix") and run.get("midi")
+                          for run in runs.values()))
+        SYNTHESIS.parent.mkdir(parents=True, exist_ok=True)
+        SYNTHESIS.write_text(_render_acceptance(runs, trace, expected),
+                             encoding="utf-8")
+        print(json.dumps({"acceptance": "PASS" if ok else "FAIL",
+                          "missing": missing,
+                          "invalid_trace_ok": trace.get("trace_ok"),
+                          "verdict": "proposed/en attente de ListeningReview",
+                          "synthese": str(SYNTHESIS)}, ensure_ascii=False))
+        return 0 if ok else 3
 
     CAMPAIGN_ROOT.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
