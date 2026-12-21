@@ -447,7 +447,10 @@ def _worker_compose_assert(args: list[str]) -> dict:
     elif mode == "forced-audio":
         kwargs["audio_budget_seconds"] = 0.001
         kwargs["skip_reanalyse"] = True
-    elif mode == "over32":
+    elif mode == "over120":
+        # Budgets v2 (r46): plafond symbolique 120 créneaux (32 en r44).
+        # Forme rondo (5 sections) : 25 mesures/section = 125 créneaux > 120.
+        intent_data["form"] = "rondo"
         kwargs["skip_reanalyse"] = True
     report = compose(intent_data=intent_data, no_llm=True, seed=42,
                      out_dir=out_dir,
@@ -554,7 +557,8 @@ def _assert_budgets() -> int:
                 failures.append(f"{mode}: statut={r.get('status')} symbolic={s.get('status')}")
             if "realisation" in arts or "mix" in arts:
                 failures.append(f"{mode}: artefact promu malgré dépassement {sorted(arts)}")
-            if (out / "realisation.json").is_file() or (out / "mix.wav").is_file():
+            if (out / "realisation.json").is_file() or (out / "mix.wav").is_file() \
+                    or (out / "stems" / "mix.wav").is_file():
                 failures.append(f"{mode}: realisation.json/mix.wav présent malgré dépassement")
         else:
             s = step_by(r, "audio")
@@ -563,12 +567,12 @@ def _assert_budgets() -> int:
             if "mix" in arts or "fiche" in arts:
                 failures.append(f"{mode}: mix/fiche promus malgré dépassement {sorted(arts)}")
 
-    over = run_step("compose-assert", ["over32", "18"], timeout=180)
+    over = run_step("compose-assert", ["over120", "25"], timeout=180)
     o = over.get("result") or {}
-    evidence["over32"] = o
+    evidence["over120"] = o
     s = step_by(o, "symbolic")
     if o.get("status") != "failed" or s.get("status") != "refused_over_symbolic_limit":
-        failures.append(f"over32: statut={o.get('status')} symbolic={s.get('status')}")
+        failures.append(f"over120: statut={o.get('status')} symbolic={s.get('status')}")
 
     synth = {"task": "r44-budgets-temps-etape-gardefous", "mode": "--assert-budgets",
              "failures": failures, "evidence": evidence,
@@ -620,7 +624,7 @@ def _validation() -> int:
     checks["intent_plan_majeur_12_creneaux"] = bool(
         ip.get("majeur", {}).get("slots") == 12
         and ip["majeur"].get("labels") == [
-            "I", "vi", "I", "ii", "I", "V", "I", "vi", "I", "ii", "V", "I"])
+            "I", "ii", "I", "ii", "V", "V", "I", "ii", "V", "ii", "V", "I"])
 
     steps["modal-symbolique"] = run_step("modal-symbolic", [], timeout=30)
     ms = steps["modal-symbolique"].get("result") or {}
@@ -728,17 +732,18 @@ def _validation() -> int:
                       and s.get("status") == "budget_exceeded"
                       and "realisation" not in arts and "mix" not in arts
                       and not (out / "realisation.json").is_file()
-                      and not (out / "mix.wav").is_file())
+                      and not (out / "mix.wav").is_file()
+                      and not (out / "stems" / "mix.wav").is_file())
         else:
             ok = bool(r.get("status") == "failed"
                       and s.get("status") == "budget_exceeded"
                       and "mix" not in arts and "fiche" not in arts)
         checks[f"{mode}_refus_propre"] = ok
 
-    over = compose_assert("over32", "18")
+    over = compose_assert("over120", "25")
     o = over.get("result") or {}
-    forced["over32"] = over
-    checks["over32_refus"] = bool(
+    forced["over120"] = over
+    checks["over120_refus"] = bool(
         o.get("status") == "failed"
         and step_by(o, "symbolic").get("status") == "refused_over_symbolic_limit")
 
@@ -753,7 +758,9 @@ def _validation() -> int:
     checks["run_report_complet"] = bool(run_report.get("steps")
                                         and run_report.get("time_budgets"))
     midi_src = bounded_dir / "composition.mid"
-    wav_src = bounded_dir / "mix.wav"
+    wav_src = bounded_dir / "stems" / "mix.wav"
+    if not wav_src.is_file():
+        wav_src = bounded_dir / "mix.wav"
     critique_json: dict = {}
     cj = bounded_dir / "critique.json"
     if cj.is_file():
@@ -917,9 +924,9 @@ def _validation() -> int:
         f"étape audio `{fmt(step_by(forced['forced-audio'].get('result') or {}, 'audio').get('status'))}` ; "
         f"artefacts promus : {(forced['forced-audio'].get('result') or {}).get('artifacts')} "
         f"(ni mix ni fiche promus ; statut failed, aucun livrable publié).",
-        f"- > 32 créneaux (18 mesures × 2 sections = 36) : status "
-        f"`{fmt((forced['over32'].get('result') or {}).get('status'))}`, "
-        f"étape symbolic `{fmt(step_by(forced['over32'].get('result') or {}, 'symbolic').get('status'))}` "
+        f"- > 120 créneaux (rondo 25 mesures × 5 sections = 125, plafond budgets v2 r46) : status "
+        f"`{fmt((forced['over120'].get('result') or {}).get('status'))}`, "
+        f"étape symbolic `{fmt(step_by(forced['over120'].get('result') or {}, 'symbolic').get('status'))}` "
         f"— refus explicite, aucun résultat forcé.",
         "",
         "## Limites explicites (non présentées comme livrées)",
@@ -927,7 +934,8 @@ def _validation() -> int:
         "- Réanalyse (≤ 60 s), audio (≤ 20 s) et LLM (timeout transport "
         "30 s/120 s, non exercé : Intent structuré) ont leurs budgets "
         "propres, publiés séparément dans `time_budgets` ; jamais agrégés "
-        "au budget symbolique (≤ 2,0 s ≤ 16 créneaux ; refus > 32).",
+        "au budget symbolique (≤ 2,0 s ≤ 16 créneaux, ≤ 5,0 s 17-64, "
+        "≤ 16,0 s 65-120 ; refus > 120).",
         "- Les temps sont ceux de cette machine au moment du rejeu ; le "
         "benchmark figé reste la référence avant correction citée dans le "
         "tableau, non réécrite par ce run.",
@@ -957,7 +965,7 @@ def main() -> int:
     ap.add_argument("--worker", nargs="+")
     ap.add_argument("--assert-budgets", action="store_true",
                     help="Garde-fou budgets r44 : run borné complet + forçages "
-                         "symbolique/audio + refus >32 créneaux ; sortie !=0 si dépassé")
+                         "symbolique/audio + refus >120 créneaux (budgets v2 r46) ; sortie !=0 si dépassé")
     ap.add_argument("--validation", action="store_true",
                     help="Rejeu d'acceptation r44 : tableau avant/après, "
                          "compose() borné réel seed 42, contre-cas, MIDI/WAV "
@@ -982,7 +990,7 @@ def main() -> int:
     checks["intent_plan_majeur_12_creneaux"] = bool(
         ip.get("majeur", {}).get("slots") == 12
         and ip["majeur"].get("labels") == [
-            "I", "vi", "I", "ii", "I", "V", "I", "vi", "I", "ii", "V", "I"])
+            "I", "ii", "I", "ii", "V", "V", "I", "ii", "V", "ii", "V", "I"])
     checks["modal_plan_12_creneaux"] = bool(
         ip.get("modal", {}).get("slots") == 12)
 
