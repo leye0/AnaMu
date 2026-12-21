@@ -441,7 +441,13 @@ def _diatonic_beaudet_classification(candidate):
         if type_number == 1:
             missing.append(
                 'symetrie_melodique_en_voix_non_etablie_requise_pour_le_type1')
-            type_number = None
+    if missing:
+        # Any named missing criterion (unrecognised dominant or tonic
+        # structure, model outside the reference couple, progression
+        # outside seconde/tierce, type-1 melodic symmetry, ...) annuls
+        # the type: no numbered type is emitted on a partial criteria
+        # match, and the caller keeps not_established.
+        type_number = None
     record = {
         'status': 'observed' if type_number is not None else 'not_established',
         'beaudet_type': type_number,
