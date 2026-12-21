@@ -7,20 +7,39 @@ import gzip
 import json
 import os
 from pathlib import Path
+import shutil
+import sys
+import time
 
 from .compact_report import dumps_compact, write_compact_report
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, write_coverage
+from .resource_caps import (EXIT_CAP_CPU, EXIT_CAP_RAM, EXIT_REFUSED,
+                            EXIT_TIMEOUT, ResourceCapRefused, run_bounded)
 from .run_workspace import (DEFAULT_EXPANSION_FACTOR, DEFAULT_LIGHT_MAX_BYTES,
                             DEFAULT_MAX_CONCURRENT, DEFAULT_MEMORY_BUDGET_MB,
                             DEFAULT_POLICY, DEFAULT_WAIT_TIMEOUT_SECONDS,
-                            env_float, env_int, guard_heavy_run,
+                            env_float, env_int, estimate_run, guard_heavy_run,
+                            is_heavy_by_nature,
                             RunWorkspace, resolve_run_root)
+
+RESOURCE_CAPS_CHILD_ENV = "ANAMU_RESOURCE_CAPS_CHILD"
 
 
 def _add_heavy_run_options(subparser):
-    """Serialisation/budget guard options for heavy full-piece runs."""
+    """Serialisation/budget/envelope options for heavy full-piece runs."""
     subparser.add_argument("--allow-parallel-heavy", action="store_true",
-                           help="Explicitly bypass heavy-run serialisation for this run (memory budget still applies)")
+                           help="Explicitly bypass heavy-run serialisation for this run only; the RAM/CPU envelope (<=50%% RAM, <=50%% CPU) and the estimated-memory budget still apply and are never lifted")
+    subparser.add_argument("--explicit-light-piece", action="store_true",
+                           help="Explicitly declare a small pedagogical piece: the run is then light (no lock, no envelope) only while its inputs stay below --heavy-light-max-bytes; without this declaration analyse/analyse-piece are heavy by nature whatever their MIDI size")
+    subparser.add_argument("--resource-ram-fraction", type=float,
+                           default=env_float("ANAMU_RESOURCE_RAM_FRACTION", 0.5),
+                           help="RAM cap as a fraction of total RAM for a heavy run (default 0.5; env ANAMU_RESOURCE_RAM_FRACTION; values > 0.5 refused before launch)")
+    subparser.add_argument("--resource-cpu-fraction", type=float,
+                           default=env_float("ANAMU_RESOURCE_CPU_FRACTION", 0.5),
+                           help="CPU cap as a fraction of total CPU capacity for a heavy run (default 0.5; env ANAMU_RESOURCE_CPU_FRACTION; values > 0.5 refused before launch)")
+    subparser.add_argument("--resource-caps-mode", choices=["auto", "systemd", "supervisor"],
+                           default=(os.environ.get("ANAMU_RESOURCE_MODE", "auto").strip() or "auto"),
+                           help="Resource-cap mechanism (default auto: systemd-run scope when available, else the labelled supervisor fallback; env ANAMU_RESOURCE_MODE)")
     subparser.add_argument("--heavy-max-concurrent", type=int,
                            default=env_int("ANAMU_HEAVY_MAX_CONCURRENT", DEFAULT_MAX_CONCURRENT),
                            help="Heavy run slots allowed at once (default 1; env ANAMU_HEAVY_MAX_CONCURRENT)")
@@ -29,7 +48,7 @@ def _add_heavy_run_options(subparser):
                            help="Estimated-memory budget in MiB for a heavy run, 0 disables (default 2048; env ANAMU_HEAVY_MEMORY_BUDGET_MB)")
     subparser.add_argument("--heavy-light-max-bytes", type=int,
                            default=env_int("ANAMU_HEAVY_LIGHT_MAX_BYTES", DEFAULT_LIGHT_MAX_BYTES),
-                           help="Total input size below which a run is light and never serialised (default 524288; env ANAMU_HEAVY_LIGHT_MAX_BYTES)")
+                           help="Total input size below which a run declared --explicit-light-piece is light and never serialised (default 524288; env ANAMU_HEAVY_LIGHT_MAX_BYTES); size alone never exempts a nature-heavy complete-piece run")
     subparser.add_argument("--heavy-expansion-factor", type=int,
                            default=env_int("ANAMU_HEAVY_EXPANSION_FACTOR", DEFAULT_EXPANSION_FACTOR),
                            help="Estimated memory per input byte for the budget check (default 64; env ANAMU_HEAVY_EXPANSION_FACTOR)")
@@ -44,6 +63,10 @@ def _add_heavy_run_options(subparser):
 
 
 def _heavy_guard(args, command, inputs):
+    # analyse/analyse-piece are heavy by nature (complete piece) unless
+    # the caller explicitly declared a small light piece; a size above
+    # the light threshold keeps the run heavy either way.
+    by_nature = is_heavy_by_nature(command) and not getattr(args, "explicit_light_piece", False)
     return guard_heavy_run(
         command, args.midi, inputs,
         light_max_bytes=args.heavy_light_max_bytes,
@@ -53,7 +76,156 @@ def _heavy_guard(args, command, inputs):
         policy=args.heavy_policy,
         wait_timeout=args.heavy_wait_timeout,
         lock_directory=args.heavy_lock_dir,
-        allow_parallel=args.allow_parallel_heavy)
+        allow_parallel=args.allow_parallel_heavy,
+        heavy_by_nature=by_nature)
+
+
+def _heavy_inputs(args):
+    if args.command == "analyse-piece":
+        return [args.midi, args.score, args.audio, args.context]
+    return [args.midi, getattr(args, "audio", None), getattr(args, "score", None),
+            getattr(args, "lyrics", None), getattr(args, "context", None)]
+
+
+def _argv_with_out(argv, new_out):
+    out, replaced, i = [], False, 0
+    while i < len(argv):
+        tok = argv[i]
+        if tok == "--out" and i + 1 < len(argv) and not replaced:
+            out += ["--out", str(new_out)]
+            i += 2
+            replaced = True
+            continue
+        if tok.startswith("--out=") and not replaced:
+            out.append(f"--out={new_out}")
+            replaced = True
+            i += 1
+            continue
+        out.append(tok)
+        i += 1
+    if not replaced:
+        out += ["--out", str(new_out)]
+    return out
+
+
+def _cap_exit_code(result):
+    """Named exit codes for a bounded run (see resource_caps)."""
+    status = result.get("status")
+    if status == "ok":
+        return int(result.get("exit_code") or 0)
+    if status == "cap_ram_exceeded":
+        return EXIT_CAP_RAM
+    if status == "cap_cpu_exceeded":
+        return EXIT_CAP_CPU
+    if status == "scope_oom":
+        return 137
+    if status == "timeout_exceeded":
+        return EXIT_TIMEOUT
+    if status == "supervisor_error":
+        return EXIT_CAP_RAM
+    code = result.get("exit_code")
+    return int(code) if code not in (None, 0) else 1
+
+
+def _peak_summary(result):
+    caps = result.get("caps") or {}
+    ram_total = caps.get("ram_total_bytes") or 0
+    cpu_total = caps.get("cpu_total_cores") or 0
+    peak_ram = int(result.get("peak_ram_bytes") or 0)
+    mean_cores = float(result.get("mean_cpu_cores") or 0.0)
+    peak_cores = float(result.get("peak_interval_cpu_cores") or 0.0)
+    return {
+        "status": result.get("status"),
+        "mechanism": result.get("mechanism"),
+        "kernel_enforced": bool(result.get("kernel_enforced")),
+        "supervision_only": bool(result.get("supervision_only")),
+        "peak_ram_bytes": peak_ram,
+        "ram_total_bytes": ram_total,
+        "peak_ram_percent_total": round(100.0 * peak_ram / ram_total, 4) if ram_total else None,
+        "memory_max_bytes": caps.get("memory_max_bytes"),
+        "cpu_total_cores": cpu_total,
+        "mean_cpu_cores": mean_cores,
+        "mean_cpu_percent_capacity": round(100.0 * mean_cores / cpu_total, 4) if cpu_total else None,
+        "peak_interval_cpu_cores": peak_cores,
+        "peak_interval_cpu_percent_capacity": round(100.0 * peak_cores / cpu_total, 4) if cpu_total else None,
+        "cpu_seconds": result.get("cpu_seconds"),
+        "wall_seconds": result.get("wall_seconds"),
+        "child_exit_code": result.get("exit_code"),
+    }
+
+
+def _promote_staging(staging_out, final_out):
+    final_out.mkdir(parents=True, exist_ok=True)
+    for item in sorted(Path(staging_out).iterdir()):
+        dest = final_out / item.name
+        if item.is_dir():
+            shutil.rmtree(dest, ignore_errors=True)
+        elif dest.exists() or dest.is_symlink():
+            dest.unlink()
+        shutil.move(str(item), str(dest))
+
+
+def _run_heavy_enveloped(args, effective_argv, final_out, workspace):
+    """Re-execute this CLI inside the RAM/CPU envelope; never returns.
+
+    The child (marked via ``ANAMU_RESOURCE_CAPS_CHILD``) is the process
+    that takes the heavy flock and runs the engine, writing to a
+    staging directory under the mandated run root.  Only on child
+    success are the staged reports promoted to ``final_out``; a cap
+    failure exits with its named distinct code, promotes nothing and
+    discards the staging directory.
+    """
+    stamp = time.strftime("%Y%m%dT%H%M%S", time.localtime())
+    staging_base = resolve_run_root() / "anamu-resource-staging" / f"{args.command}-{stamp}-{os.getpid()}"
+    staging_out = staging_base / "out"
+    metrics_dir = staging_base / "metrics"
+    staging_out.mkdir(parents=True, exist_ok=False)
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    child_argv = [sys.executable, "-m", "anamu_analysis",
+                  *_argv_with_out(effective_argv, staging_out)]
+    child_env = dict(os.environ)
+    child_env[RESOURCE_CAPS_CHILD_ENV] = "1"
+    analysis_root = str(Path(__file__).resolve().parents[1])
+    existing = child_env.get("PYTHONPATH", "").strip()
+    child_env["PYTHONPATH"] = analysis_root + (os.pathsep + existing if existing else "")
+    try:
+        result = run_bounded(
+            child_argv, mode=args.resource_caps_mode,
+            ram_fraction=args.resource_ram_fraction,
+            cpu_fraction=args.resource_cpu_fraction,
+            heavy=True, label=f"anamu-{args.command}",
+            run_dir=metrics_dir, env=child_env)
+    except ResourceCapRefused as exc:
+        shutil.rmtree(staging_base, ignore_errors=True)
+        if workspace is not None:
+            workspace.close()
+        print(json.dumps({"event": "resource_cap_refused_before_launch",
+                          "detail": str(exc), "exit_code": EXIT_REFUSED,
+                          "partial_report_promoted": False},
+                         ensure_ascii=False), file=sys.stderr, flush=True)
+        raise SystemExit(EXIT_REFUSED)
+    summary = _peak_summary(result)
+    code = _cap_exit_code(result)
+    if result.get("status") == "ok" and code == 0:
+        _promote_staging(staging_out, Path(final_out))
+        metrics_path = result.get("metrics_path")
+        if metrics_path and Path(metrics_path).is_file():
+            shutil.copyfile(metrics_path, Path(final_out) / "resource-caps.json")
+        shutil.rmtree(staging_base, ignore_errors=True)
+        print(json.dumps({"event": "resource_capped_run", "partial_report_promoted": True,
+                          **summary}, ensure_ascii=False), file=sys.stderr, flush=True)
+        if workspace is not None:
+            print(json.dumps({"run_workspace": workspace.close()}, ensure_ascii=False))
+        raise SystemExit(0)
+    print(json.dumps({"event": f"resource_cap_exceeded[{result.get('status')}]"
+                                if str(result.get("status", "")).startswith(("cap_", "scope_"))
+                                else "heavy_run_failed_under_caps",
+                      "exit_code": code, "partial_report_promoted": False, **summary},
+                     ensure_ascii=False), file=sys.stderr, flush=True)
+    shutil.rmtree(staging_base, ignore_errors=True)
+    if workspace is not None:
+        workspace.close()
+    raise SystemExit(code if code else 1)
 
 
 def output_directory(value, repo):
@@ -256,6 +428,35 @@ def main(argv=None):
     jazz_grid.add_argument("--source-label", help="Declared source of the local grid file (required unless every entry declares an identical source)")
     jazz_grid.add_argument("--out", type=Path, default=default_out("jazz-grid-study"))
     args = parser.parse_args(argv)
+    # Heavy full-piece runs never start in this process: the parent CLI
+    # re-executes itself inside the RAM/CPU envelope (resource_caps)
+    # around the marked child, which takes the heavy flock, runs the
+    # engine and writes only to a staging directory promoted here on
+    # success.  Classification is by route nature first (complete
+    # piece), so no input-size threshold can exempt such a run; only an
+    # explicitly declared small light piece stays in-process, unlocked
+    # and unenveloped, and only while it remains below the light size.
+    _effective_argv = list(sys.argv[1:] if argv is None else argv)
+    if getattr(args, "command", None) in ("analyse", "analyse-piece") \
+            and os.environ.get(RESOURCE_CAPS_CHILD_ENV) != "1":
+        _by_nature = is_heavy_by_nature(args.command) and not args.explicit_light_piece
+        _estimate = estimate_run(_heavy_inputs(args), args.heavy_light_max_bytes,
+                                 args.heavy_expansion_factor, heavy_by_nature=_by_nature)
+        if _estimate["is_heavy"]:
+            _label = "analysis" if args.command == "analyse" else "analyse-piece"
+            _is_default = Path(args.out).resolve() == default_out(_label).resolve()
+            _ws_obj = None
+            try:
+                if _is_default:
+                    _ws_obj = RunWorkspace(label=args.command, root=resolve_run_root(), keep=args.keep)
+                    _final_out = _ws_obj.create()
+                else:
+                    _final_out = output_directory(args.out, args.repo)
+            except (ValueError, OSError) as exc:
+                if _ws_obj is not None:
+                    _ws_obj.close()
+                parser.exit(2, "Analysis stopped: " + str(exc) + "\n")
+            _run_heavy_enveloped(args, _effective_argv, _final_out, _ws_obj)
     # Run-workspace lifecycle: ONLY the built-in default --out (never supplied
     # by the caller) is redirected into a dated workspace purged at exit
     # unless --keep/$ANAMU_RUN_KEEP/proof marking.  A caller-supplied --out is
