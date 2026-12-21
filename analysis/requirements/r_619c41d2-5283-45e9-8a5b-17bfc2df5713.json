@@ -1,0 +1,1399 @@
+{
+ "requirement_id": "r_619c41d2-5283-45e9-8a5b-17bfc2df5713",
+ "summary": "Bilan d'impact du besoin r_619c41d2 (analyse seulement, rien de livré) : le chemin LLM->Intent échoue car le prompt système de composition_intent.py énumère les vocabulaires sans types JSON exacts, sans règle de verrouillage au premier niveau et sans exemple valide, et l'adaptateur ne fait qu'un seul essai. Nouveau chantier 45 (5 tâches) : contrat de schéma explicite dérivé des constantes du validateur + exemple valide + motifs actionnables ; réessais bornés consignés (<=3 essais, budget explicite, jamais d'exécution hors schéma) ; garde-fou de contrat (forme exacte acceptée, fautives rejetées nommément, réessais comptés) ; campagne devagent >=3 créations LLM réelles jusqu'à l'audio + cas invalide volontaire corrigé, temps par étape publiés sous budgets chantiers 43/44 ; validation par rejeu + écoute humaine obligatoire (delivery_only). Les 248 tâches done du registre sont conservées inchangées (keep par id exact) ; schéma Intent, décisions du validateur et chemin --no-llm --intent inchangés ; LLM réel non exercé par ce bilan (aucun .env), non prouvé tant que la campagne n'a pas tourné.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_45",
+   "title": "Chemin LLM→Intent fiable : contrat de schéma explicite, réessais bornés et campagne de créations LLM de bout en bout",
+   "brief": "Rendre fiable et prouvé le chemin prompt->Intent du chantier 41 (besoin r_619c41d2, 21 décembre 2026) : le prompt système devient un contrat de schéma explicite dérivé des constantes du validateur (types JSON par champ, requis/facultatif, vocabulaires canoniques tonic/mode, verrouillables au premier niveau uniquement avec valeurs complètes valides — jamais de clé pointée type tonality.tonic ou duration.bars —, duration sans sous-champ verrouillable, instrumentation toujours liste non vide) avec exemple complet valide inséré ; les motifs de validate_intent deviennent actionnables (champ fautif + forme attendue) sans changer aucune décision d'acceptation ; l'adaptateur relance le modèle au plus 2 fois avec le motif de rejet, température/timeout bornés par essai et budget global explicite, chaque essai consigné (prompt haché, sortie brute bornée, motifs, issue, choix retenu) — jamais de secret ni de prompt en clair, jamais d'exécution hors schéma. Travaux : contrat de schéma et erreurs actionnables (r45-contrat-schema-prompt-intent) ; réessais bornés de l'adaptateur (r45-reessais-bornes-adaptateur) ; garde-fou du contrat (r45-test-contrat-intent : forme exacte acceptée, fautives rejetées nommément, réessais comptés) ; campagne devagent >= 3 créations LLM réelles distinctes jusqu'à l'audio + cas invalide volontaire rejeté puis corrigé, temps par étape publiés sous budgets des chantiers 43/44 (r45-campagne-llm-bout-en-bout) ; rejeu + écoute humaine obligatoire avant acceptation (r45-validation-acceptation-ecoute, G13). Garde-fous inchangés : le LLM ne produit jamais de notes, seulement un Intent validé champ par champ ; enveloppes RAM/CPU <= 50 %, un seul run lourd à la fois, timeouts explicites, sorties bornées dans l'espace temporaire imposé. Le brief du chantier 41 est étendu d'une phrase (contrat explicite + réessais bornés)."
+  },
+  {
+   "key": "c_mxuzfs45_41",
+   "title": "Interface produit de génération musicale guidée par prompt (dépend de l'outil 1 et du chantier 42)",
+   "brief": "Construire, uniquement après l'outil 1 puis après le chantier 42 de production bornée des rapports, la génération musicale de bout en bout : prompt → Intent validé (LLM optionnel, chemin sans LLM préservé) → recherche de traits dans les analyses compactes de l'outil 1 (analyse à la demande bornée et sérialisée si morceau absent de l'index) → plan par les opérateurs communs → réalisation symbolique réanalysée en boucle sous budgets du chantier 42 → rendu sonore et mixage mesuré → révision humaine conditionnant l'acceptation. Critères inchangés : verrouillages, provenance, reproductibilité, confrontation Intent↔traits ; s'y ajoutent : aucun run lourd parallèle non borné, rapports ≤ budget par produit, temporaires purgés/quota respecté, et (r_6ed9a5b3) aucun processus lourd au-delà de RAM ≤ 50 % / CPU ≤ 50 % en pic mesuré via l'enveloppe du chantier 42, métriques publiées par étape. Mise à jour r_5f175830 (21 décembre 2026) : les analyses/réanalyses lourdes passent par la passe de scan légère du chantier 43 — ≤ 60 s et ≤ 25 Mio prouvés par la porte opéras. Mise à jour r_5c11a61f (21 décembre 2026, analyse seulement) : la production symbolique bornée (Intent structuré ou LLM validé → plan → réalisation → critique → exports) est soumise au budget temps instantané du chantier 44 — ≤ 2,0 s pour ≤ 16 créneaux, ≤ 5 s pour ≤ 32 créneaux, mesuré par rejeu de la reproduction bornée ; les étapes légitimes lourdes (réanalyse chantier 43 ≤ 60 s, rendu audio chronométré séparément, appel LLM timeouté 30/120 s) restent bornées et publiées par étape, jamais confondues avec le budget symbolique ni relancées en parallèle. Mise à jour r_619c41d2 (21 décembre 2026, analyse seulement) : le chemin prompt->Intent est soumis au contrat de schéma explicite et aux réessais bornés du chantier 45 — prompt système dérivé des constantes du validateur (types JSON, verrouillage au premier niveau, exemple valide), motifs de rejet actionnables, au plus 3 essais consignés sous budget explicite, jamais d'exécution hors schéma ; schéma Intent, décisions du validateur et chemin --no-llm --intent inchangés."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1 « Sonorités, fondamentales, renversements et accords incomplet », statut done, id exact t_b7192187-7cf4-4d06-b649-5c808b7ea32d) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1 « Sonorités, fondamentales, renversements et accords incomplet », statut done, id exact t_b540db1d-91d7-4eba-a25e-585efb8b8c0a) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1 « Sonorités, fondamentales, renversements et accords incomplet », statut done, id exact t_93048092-9607-40a0-8bc0-848edeadbbc2) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_1 « Sonorités, fondamentales, renversements et accords incomplet », statut done, id exact t_51424966-136d-468d-8527-7bc0b8a77df0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4 « Cadences, demi-cadences, arrivées évitées et clôture », statut done, id exact t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4 « Cadences, demi-cadences, arrivées évitées et clôture », statut done, id exact t_828404e4-1f57-4397-98e2-f06e7e2960f8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4 « Cadences, demi-cadences, arrivées évitées et clôture », statut done, id exact t_94fda58f-c8c3-4c0f-82b0-c72322ad2868) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_4 « Cadences, demi-cadences, arrivées évitées et clôture », statut done, id exact t_ae1e98ab-b99d-4a7b-a35f-658ca950e233) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5 « Dominantes secondaires, tonicisation et cibles locales », statut done, id exact t_d107c38e-e9bf-4627-8b05-cb8ae596b774) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5 « Dominantes secondaires, tonicisation et cibles locales », statut done, id exact t_3b4ebeba-60e9-4868-858a-44c997083404) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5 « Dominantes secondaires, tonicisation et cibles locales », statut done, id exact t_57e7af9c-e0b7-418a-ab05-f5571c0e8654) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_5 « Dominantes secondaires, tonicisation et cibles locales », statut done, id exact t_49318ea3-3596-44e0-8bbd-b4d42c78acec) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6 « Modulation, pivots et confirmations multi-échelles », statut done, id exact t_8add70cd-f853-40ae-9d24-4d99c31528c7) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6 « Modulation, pivots et confirmations multi-échelles », statut done, id exact t_eba3bbed-782c-402a-b2f9-285d71a50d07) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6 « Modulation, pivots et confirmations multi-échelles », statut done, id exact t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6 « Modulation, pivots et confirmations multi-échelles », statut done, id exact t_a4fd2735-75a1-411a-8493-46418add7ece) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_6 « Modulation, pivots et confirmations multi-échelles », statut done, id exact t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_bebcbe7e-40e8-46dc-9056-30d57325c4a6) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_4a5cd582-c977-4171-a2db-81e741f19d42) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_80462417-c05a-4cc4-b65f-f2d71858b763) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_14238613-a68a-4ae0-99e6-53a6d819a461) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_7 « Sixte et quarte cadentielle, de passage, de pédale et arpégi », statut done, id exact t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9 « Emprunts modaux et échange majeur/mineur », statut done, id exact t_90bfd890-9b30-4423-b34c-e20775d0cc62) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9 « Emprunts modaux et échange majeur/mineur », statut done, id exact t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9 « Emprunts modaux et échange majeur/mineur », statut done, id exact t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9 « Emprunts modaux et échange majeur/mineur », statut done, id exact t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_9 « Emprunts modaux et échange majeur/mineur », statut done, id exact t_8b078cab-943e-45dc-bf44-6c5f44f2c06f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_c428b654-1836-4f75-bc68-d9bb86968999) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_39960b91-0149-4f20-a8d9-d8d301f4c06b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_2e7af238-2cb7-4ace-9955-8dc93fe055ba) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_670e43d2-c157-43bd-adef-5e6f93c42d76) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_6b6eb59c-aafb-421c-99ae-1b4545992790) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_1db34652-94a6-4c44-af6a-616503c9c5d1) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_10 « Septièmes diminuées, symétrie, note commune et réinterprétat », statut done, id exact t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_38eb4c66-c99a-45f2-b900-d48dbe9d301c) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_994c0c49-d182-4481-a17f-5be73d66ffb1) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_a533c3c9-4573-41f8-b193-60b7ae9e8312) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_0f869fb2-b9af-415e-94db-81824bc2f2c6) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_95b1a634-2169-417b-94b9-50b66b056e5f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_11 « Triades augmentées, ambiguïté de fondamentale et destination », statut done, id exact t_52f66992-e96e-44b3-9335-7035a63ff766) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12 « Sixtes augmentées italienne, française, allemande ; équivale », statut done, id exact t_73bd04be-18a0-4f21-8093-d590c861b456) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12 « Sixtes augmentées italienne, française, allemande ; équivale », statut done, id exact t_1519bc78-55f5-4fa1-b1c8-894f00174f79) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12 « Sixtes augmentées italienne, française, allemande ; équivale », statut done, id exact t_566e0a17-b01c-48ec-888a-40eeac077625) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12 « Sixtes augmentées italienne, française, allemande ; équivale », statut done, id exact t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_12 « Sixtes augmentées italienne, française, allemande ; équivale », statut done, id exact t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_4ba340ff-6240-4e3a-ad95-aeae53b5074b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_a690b8f4-04b9-49e2-8861-0cf28110c3d3) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_a1d73278-baae-4294-8a65-db50ea7be33d) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_ed89493f-308a-4def-9521-637f4664087c) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_76333c1e-4d64-4969-831d-ea6437805af3) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_3e4bc3b9-0830-4e6f-a236-6c00178854a8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_ce5ba998-b08e-4cbe-aef6-a90cd998e901) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_13 « Substitutions tritoniques et notes-guides », statut done, id exact t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_94323b05-dcda-496a-b50b-aa73dff606b6) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_27f68d94-c0c0-4202-bd83-d2dd36629fb4) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_fe231a75-fd67-4044-9629-6da3d6f01e81) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_d9542a01-f5b1-4386-86bb-e4dd5c397c06) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_f20b2542-021f-417b-8252-9a5f5a5b21ba) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_3 « Prédominantes, ii/IV, napolitaine, préparation de V », statut done, id exact t_4e54afaf-089e-4ca9-84d6-9373ef4be061) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14 « ii–V–I majeurs/mineurs, ii associés et préparations imbriqué », statut done, id exact t_100db659-9080-47d1-9f68-89ef484fc64f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14 « ii–V–I majeurs/mineurs, ii associés et préparations imbriqué », statut done, id exact t_20c35647-2db4-4120-be96-24f9c587645f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14 « ii–V–I majeurs/mineurs, ii associés et préparations imbriqué », statut done, id exact t_f58bc054-7e42-46e3-9a3d-a348304127dd) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14 « ii–V–I majeurs/mineurs, ii associés et préparations imbriqué », statut done, id exact t_feaa37a8-b66b-436a-bb8b-593789a9a81e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_14 « ii–V–I majeurs/mineurs, ii associés et préparations imbriqué », statut done, id exact t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_f59c040b-ed14-4744-9928-54c05748a455) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_f2032596-d5aa-42c0-b8df-9019b4ad1dde) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_024ddda3-6e3c-4a51-9952-f21910e4d39b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_6840d473-9add-4ae0-9c74-611aebef3e05) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_15 « Chaînes de dominantes et mouvements de fondamentales », statut done, id exact t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16 « Accords-gammes, coquilles, extensions et tensions disponible », statut done, id exact t_325b8634-a1c1-475b-a348-27bcb7917318) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16 « Accords-gammes, coquilles, extensions et tensions disponible », statut done, id exact t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16 « Accords-gammes, coquilles, extensions et tensions disponible », statut done, id exact t_37c32248-8ee8-458d-8d75-3320902e0d1e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16 « Accords-gammes, coquilles, extensions et tensions disponible », statut done, id exact t_88a9a107-5e76-4699-af03-023aa1bd6fc9) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_16 « Accords-gammes, coquilles, extensions et tensions disponible », statut done, id exact t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17 « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tensio », statut done, id exact t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17 « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tensio », statut done, id exact t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17 « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tensio », statut done, id exact t_9943a146-22dc-4156-9308-f2f2a28eaf1e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17 « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tensio », statut done, id exact t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_17 « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tensio », statut done, id exact t_ab5e0ebc-0949-4340-9cdc-74ac6694437d) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_18 « Notes mélodiques, notes étrangères et tensions contre un fon », statut done, id exact t_ab47b47b-adfe-41bb-8b29-f16b47199dfd) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_18 « Notes mélodiques, notes étrangères et tensions contre un fon », statut done, id exact t_0b7b111b-a489-4b8e-bb1e-d1b92084464a) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_18 « Notes mélodiques, notes étrangères et tensions contre un fon », statut done, id exact t_cfab20d0-0e97-4336-a586-955591ec4e59) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_f98434c1-70ce-41e3-97cd-ae406accdf2b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_4bb34798-5726-484a-8615-57f84aad9352) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_e65dafdf-5090-493c-923b-d44c7f4dda07) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_04051d7f-40b5-4a1d-809f-50be12dd8675) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_fcddc376-96fa-413d-96af-085876c9d6a8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_19 « Voicings enregistrés, omissions, doublures et redistribution », statut done, id exact t_5aed9142-d046-49e8-9555-6dcc2ec0f09b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20 « Réharmonisation d'une ligne invariante », statut done, id exact t_09aa0fd7-da02-47ee-b7a2-b55418173e43) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20 « Réharmonisation d'une ligne invariante », statut done, id exact t_840f6de8-3777-4384-9c1e-c47352b910da) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20 « Réharmonisation d'une ligne invariante », statut done, id exact t_0ec1bdf2-b4e8-47be-94cc-8510badb094e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20 « Réharmonisation d'une ligne invariante », statut done, id exact t_d688e238-10eb-4d97-a204-6ef58caf1426) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20 « Réharmonisation d'une ligne invariante », statut done, id exact t_2e6257fe-3fe0-47f4-9d0d-12416ee92886) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_20 « Réharmonisation d'une ligne invariante », statut done, id exact t_efd5922e-c151-444c-8b78-663cf2d63046) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21 « Structures constantes, quartes, secondes et parallélisme », statut done, id exact t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21 « Structures constantes, quartes, secondes et parallélisme », statut done, id exact t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21 « Structures constantes, quartes, secondes et parallélisme », statut done, id exact t_c6301031-1f41-4c27-946c-e0568e929036) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21 « Structures constantes, quartes, secondes et parallélisme », statut done, id exact t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21 « Structures constantes, quartes, secondes et parallélisme », statut done, id exact t_1356ddb9-2668-46ca-9f2b-77653196e71f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_21 « Structures constantes, quartes, secondes et parallélisme », statut done, id exact t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22 « Triades supérieures, accords composites et polyaccords », statut done, id exact t_6f631858-4d19-4f2f-a63b-77bc94690946) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22 « Triades supérieures, accords composites et polyaccords », statut done, id exact t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22 « Triades supérieures, accords composites et polyaccords », statut done, id exact t_0830618b-3864-4824-b3dc-7cea27aadc3b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22 « Triades supérieures, accords composites et polyaccords », statut done, id exact t_3e68e099-0747-493e-9ef5-647495faf494) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_22 « Triades supérieures, accords composites et polyaccords », statut done, id exact t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23 « Pédales, ostinatos et mobilité harmonique au-dessus d'un app », statut done, id exact t_7bf60a3f-f39a-44f3-a8ef-0080381f2313) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23 « Pédales, ostinatos et mobilité harmonique au-dessus d'un app », statut done, id exact t_c06d3239-6de1-4825-a0cb-9b9c11224c00) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23 « Pédales, ostinatos et mobilité harmonique au-dessus d'un app », statut done, id exact t_b3611efd-3c8a-4873-adc3-4870e68658fc) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23 « Pédales, ostinatos et mobilité harmonique au-dessus d'un app », statut done, id exact t_b47f6c5c-2aa9-4188-b120-93f8fa00d512) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_23 « Pédales, ostinatos et mobilité harmonique au-dessus d'un app », statut done, id exact t_0afea335-d497-4f0b-a529-e629be29b6e8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24 « Dominantes non fonctionnelles et harmonie de couleur », statut done, id exact t_a1e9b9be-a043-4e70-96b3-48f55104d0b3) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24 « Dominantes non fonctionnelles et harmonie de couleur », statut done, id exact t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24 « Dominantes non fonctionnelles et harmonie de couleur », statut done, id exact t_3cc851e7-41be-450d-8e5f-8fb4d6153b91) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24 « Dominantes non fonctionnelles et harmonie de couleur », statut done, id exact t_29ea1794-f67d-481c-842f-bca4f66f8166) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24 « Dominantes non fonctionnelles et harmonie de couleur », statut done, id exact t_7466eb42-8599-450d-85fe-0ebafdd15804) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_24 « Dominantes non fonctionnelles et harmonie de couleur », statut done, id exact t_883a41ae-d275-4600-b10b-3fbc93be97d7) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_200b6a4c-eced-44fd-b9cb-1fdff2794081) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_9b7bfe6e-a02a-42e6-97ff-193460ca0434) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_45515fe6-c2f2-40da-81d8-adef316e0e78) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_69341058-678f-4f16-86ec-25628d3bb9a0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_7ce61470-2e0c-4985-a62d-f1aed78792ed) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_73af59d5-73af-4da4-a4bc-096645a29190) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_9447cd00-2140-4e57-a2d8-a1e532917039) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_25 « Blues, harmonie de jazz non cadentielle et tournures idiomat », statut done, id exact t_4f89bdff-f6e0-4f39-9969-7557fa6f7399) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8 « Mineur naturel, harmonique, mélodique et inflexions de degré », statut done, id exact t_eec71f29-c76e-45db-ad04-c1a7688feba1) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8 « Mineur naturel, harmonique, mélodique et inflexions de degré », statut done, id exact t_c5845959-0aa7-4601-a369-2289e9da9e80) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8 « Mineur naturel, harmonique, mélodique et inflexions de degré », statut done, id exact t_a9b7127a-3487-4fa9-9280-5f37779f9c5f) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8 « Mineur naturel, harmonique, mélodique et inflexions de degré », statut done, id exact t_578217a3-ca86-482d-b20f-8f5cd119f4a7) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8 « Mineur naturel, harmonique, mélodique et inflexions de degré », statut done, id exact t_9306303d-e723-41b7-acae-bf6f353d55cf) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_8 « Mineur naturel, harmonique, mélodique et inflexions de degré », statut done, id exact t_ddafb54a-4197-4155-9b14-b135c8acda28) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_2512ea23-9d5a-4868-abfa-121d9d91a1a4) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_c2d015ad-4a26-4fb9-ba46-3770f79982ef) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_c838878f-256d-48f8-bf7a-b5059f0d1753) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_d1094f51-db67-4208-9209-c7b1b7d71592) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_26 « Prolongation harmonique, hiérarchie et réduction », statut done, id exact t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_35b94450-5697-4f5a-b035-813f78c5dcdc) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_fd113286-27d5-4384-ab9d-10447c6e59ea) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_e31b83a5-fba3-4e11-8d9a-3af4699e6201) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_1478dce2-c529-43fc-891a-2f57767f2ba5) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_efffbbe5-2222-4346-85b6-693578750f76) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_67206ed8-e7e6-44ae-815a-423cf658ee8b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_45df9778-0041-42c3-8fd5-31602127b3f0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_27 « Ambiguïtés de graphie, symboles et confrontation MIDI/partit », statut done, id exact t_699570e9-d0a2-495a-900f-f14c7f1f9214) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_28 « Analyse harmonique sur œuvres complètes et répertoire divers », statut done, id exact t_8b46334a-d624-462b-9c4c-a53c5acb5555) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_28 « Analyse harmonique sur œuvres complètes et répertoire divers », statut done, id exact t_fdf6cf12-9005-4cd2-b38a-553179bf9818) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_28 « Analyse harmonique sur œuvres complètes et répertoire divers », statut done, id exact t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29 « Convergence harmonique avec motifs, forme, rythme, contrepoi », statut done, id exact t_c6ffc394-f537-4788-8082-525828c84676) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29 « Convergence harmonique avec motifs, forme, rythme, contrepoi », statut done, id exact t_32a76a3f-9916-4449-ae40-20e1852acbf8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29 « Convergence harmonique avec motifs, forme, rythme, contrepoi », statut done, id exact t_1e88136a-e35e-47d3-9d83-9210ba450262) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29 « Convergence harmonique avec motifs, forme, rythme, contrepoi », statut done, id exact t_7f2bbe4a-8ccc-48a2-898d-9df12207d920) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_29 « Convergence harmonique avec motifs, forme, rythme, contrepoi », statut done, id exact t_25c379bb-10ff-4e34-b1c5-c2de723dc094) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_30 « Réemploi de l'intelligence harmonique pour évaluer des réali », statut done, id exact t_783338dc-fdd7-4603-b996-711aff13b68a) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_30 « Réemploi de l'intelligence harmonique pour évaluer des réali », statut done, id exact t_28da4256-42ac-4fe2-b3b4-760008201a07) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_30 « Réemploi de l'intelligence harmonique pour évaluer des réali », statut done, id exact t_24087ff3-0e5f-4a11-a5b5-902d617f01cb) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31 « Médiantes chromatiques, relations de tierces et régions éloi », statut done, id exact t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31 « Médiantes chromatiques, relations de tierces et régions éloi », statut done, id exact t_bb16fbec-c32d-41e3-a5df-1717f6233828) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31 « Médiantes chromatiques, relations de tierces et régions éloi », statut done, id exact t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_31 « Médiantes chromatiques, relations de tierces et régions éloi », statut done, id exact t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32 « Unités structurelles harmoniques (U.S.H.) et frontières fonc », statut done, id exact t_462d15b1-54ff-4159-88e3-e49c2b9f675b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32 « Unités structurelles harmoniques (U.S.H.) et frontières fonc », statut done, id exact t_a786265f-d86a-4e1c-bf80-904582e81892) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32 « Unités structurelles harmoniques (U.S.H.) et frontières fonc », statut done, id exact t_a85393a2-bcd3-403a-b955-8287875f44e3) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32 « Unités structurelles harmoniques (U.S.H.) et frontières fonc », statut done, id exact t_a99e3fa3-b37b-4e1d-a371-db938eff3a33) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_32 « Unités structurelles harmoniques (U.S.H.) et frontières fonc », statut done, id exact t_cc9e0699-c7d5-42a0-9533-c0d89223d87b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_4c5c2089-798f-4a6d-ad14-60333327ef20) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_adcffae6-3063-4027-b868-e0441d95fc51) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_e9111246-92d4-44fb-8641-0334ac845064) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_1c0be33b-db64-4306-bae3-545e934a2f94) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_be564074-56bb-436e-ab0a-8b6b3b868769) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_c4240e94-100d-4b06-a9a2-89a6667698c6) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_8f851593-1881-4fd9-bcf9-e4b626085aa0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_33 « Substitution, interpolation, déviation et réduction du cycle », statut done, id exact t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34 « Constantes, formules harmoniques, marches et leurs transform », statut done, id exact t_61fc9519-b8f1-453b-8b87-6366c2380e87) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34 « Constantes, formules harmoniques, marches et leurs transform », statut done, id exact t_9559811c-b882-4716-81db-2b0345c1e603) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34 « Constantes, formules harmoniques, marches et leurs transform », statut done, id exact t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34 « Constantes, formules harmoniques, marches et leurs transform », statut done, id exact t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34 « Constantes, formules harmoniques, marches et leurs transform », statut done, id exact t_bf6572df-feea-4f01-9ed7-cff9be887f8e) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_34 « Constantes, formules harmoniques, marches et leurs transform », statut done, id exact t_fb85b055-56ee-45dc-95cc-32eb6c9a050b) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35 « Installation et pivotement tonal : imbrication, jonction, ju », statut done, id exact t_28df7928-f01c-4cbd-8bd8-d1237452cbaa) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35 « Installation et pivotement tonal : imbrication, jonction, ju », statut done, id exact t_4d8f0ec2-591c-4463-b87c-97028239a915) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35 « Installation et pivotement tonal : imbrication, jonction, ju », statut done, id exact t_171212a5-53ec-40fe-8158-efa7179c9182) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_35 « Installation et pivotement tonal : imbrication, jonction, ju », statut done, id exact t_c6d95375-998d-4df1-90c7-ae7587bffe26) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_36 « Rythme harmonique, durée des fonctions et accentuation métri », statut done, id exact t_73e52172-4006-4123-94e1-a261a4af9121) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37 « Accords chromatiques de note commune et fonction ornementale », statut done, id exact t_29e523d3-7a7b-45ad-b322-bce09bbe5a98) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37 « Accords chromatiques de note commune et fonction ornementale », statut done, id exact t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37 « Accords chromatiques de note commune et fonction ornementale », statut done, id exact t_b0778d74-6366-4bda-ac02-2371c1ddb026) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_37 « Accords chromatiques de note commune et fonction ornementale », statut done, id exact t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38 « Harmonie modale de jazz, centres modaux et emprunts non fonc », statut done, id exact t_f866f97d-9226-4828-9afc-fe71fbee1434) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38 « Harmonie modale de jazz, centres modaux et emprunts non fonc », statut done, id exact t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38 « Harmonie modale de jazz, centres modaux et emprunts non fonc », statut done, id exact t_5df6d45e-6e31-46c9-bc0a-a3372cde2613) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38 « Harmonie modale de jazz, centres modaux et emprunts non fonc », statut done, id exact t_1442a1d6-2b4b-448d-a973-c7424019eb16) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38 « Harmonie modale de jazz, centres modaux et emprunts non fonc », statut done, id exact t_081d95da-75b5-4adf-9370-1dd2f1c3449c) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_38 « Harmonie modale de jazz, centres modaux et emprunts non fonc », statut done, id exact t_d2533af1-f138-4810-a569-8bc1b77cebbe) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39 « Tournures harmoniques de jazz, turnarounds et réharmonisatio », statut done, id exact t_e9658ea6-acd7-4670-a683-ae8e9f3fba03) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39 « Tournures harmoniques de jazz, turnarounds et réharmonisatio », statut done, id exact t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39 « Tournures harmoniques de jazz, turnarounds et réharmonisatio », statut done, id exact t_0aba418a-e1d7-4d1a-8a66-f070b9fda232) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_39 « Tournures harmoniques de jazz, turnarounds et réharmonisatio », statut done, id exact t_4a0b54f2-6820-41ce-8c04-6c707b843e21) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40 « Interface produit d'analyse : CLI pièce complète et traits d », statut done, id exact r32-traits-schema) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40 « Interface produit d'analyse : CLI pièce complète et traits d », statut done, id exact r32-assemblage-traits) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40 « Interface produit d'analyse : CLI pièce complète et traits d », statut done, id exact r32-cli-analyse-piece) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40 « Interface produit d'analyse : CLI pièce complète et traits d », statut done, id exact r32-rapport-doctoral) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40 « Interface produit d'analyse : CLI pièce complète et traits d », statut done, id exact r32-confrontation-analyses-exhaustives) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_40 « Interface produit d'analyse : CLI pièce complète et traits d », statut done, id exact r32-validation-repertoire-produit) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-intent-prompt-contrat) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-recherche-traits-exemples) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-plan-composition) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-realisation-symbolique) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-choix-rendu-sonore) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-rendu-instruments) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-mixage-effets) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-revision-humaine-sons) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-cli-generation-produit) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_41 « Interface produit de génération musicale guidée par prompt ( », statut done, id exact r32-validation-generation-confrontation) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-audit-representation-et-temporaires) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-codec-compact-interning) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-budgets-metriques-dimensions) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-cycle-vie-temporaires-quota) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-concurrence-serialisation-budgets) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-equivalence-semantique-compatibilite) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-resource-caps-runner) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-resource-caps-cli-integration) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_42 « Production compacte, bornée et auto-nettoyante des rapports  », statut done, id exact r42-resource-caps-validation-operas) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43 « Scan léger en une passe, expansion paresseuse de l'evidence  », statut done, id exact r43-profilage-timings-modules) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43 « Scan léger en une passe, expansion paresseuse de l'evidence  », statut done, id exact r43-scan-une-passe-traits-legers) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43 « Scan léger en une passe, expansion paresseuse de l'evidence  », statut done, id exact r43-expansion-paresseuse-evidence) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43 « Scan léger en une passe, expansion paresseuse de l'evidence  », statut done, id exact r43-internement-rhythmic-context-codec) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43 « Scan léger en une passe, expansion paresseuse de l'evidence  », statut done, id exact r43-equivalence-traits-statuts-scan) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_43 « Scan léger en une passe, expansion paresseuse de l'evidence  », statut done, id exact r43-budgets-temps-taille-modules) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_44 « Génération symbolique instantanée : DP de l'harmonisation, f », statut done, id exact r44-benchmark-reference-generation) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_44 « Génération symbolique instantanée : DP de l'harmonisation, f », statut done, id exact r44-harmonize-dp-memoisation) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_44 « Génération symbolique instantanée : DP de l'harmonisation, f », statut done, id exact r44-generation-incrementale-sans-revalidation) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_44 « Génération symbolique instantanée : DP de l'harmonisation, f », statut done, id exact r44-budgets-temps-etape-gardefous) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "keep",
+   "reason": "Tâche terminée et acceptée au registre (chantier c_mxuzfs45_44 « Génération symbolique instantanée : DP de l'harmonisation, f », statut done, id exact r44-validation-rejeu-ecoute) : conservée inchangée ; le besoin r_619c41d2 ajoute le chantier 45 (contrat de schéma explicite, réessais bornés, campagne LLM de bout en bout) sans invalider aucun objectif ni livrable existants."
+  },
+  {
+   "key": "r45-contrat-schema-prompt-intent",
+   "action": "add",
+   "reason": "Cause racine mesurée : le prompt système actuel (composition_intent.py, _SYSTEM, 1130 caractères) énumère les vocabulaires sans jamais donner les types JSON exacts, la règle de verrouillage au premier niveau ni d'exemple valide ; le modèle devine (instrumentation en chaîne, lockings pointés tonality.tonic/duration.bars) et validate_intent rejette de façon répétée.",
+   "chantier_id": "c_mxuzfs45_45",
+   "title": "Contrat de schéma explicite dans le prompt système Intent et erreurs actionnables",
+   "objective": "Rendre le prompt système capable de produire le schéma exact : types JSON par champ, requis/facultatif, vocabulaires canoniques, verrouillables au premier niveau uniquement avec valeurs complètes valides, durée sans sous-champ verrouillable, instrumentation toujours liste non vide ; insérer un exemple complet et valide d'Intent ; enrichir les motifs de rejet (champ fautif + forme attendue) sans changer aucune décision d'acceptation.",
+   "scope": "analysis/anamu/composition_intent.py uniquement (plus .env.example si des noms de bornes deviennent configurables, noms seuls) : prompt système construit depuis les constantes du module (INTENT_FIELDS, FORMS, INSTRUMENTS, MODES, canoniques TONICS, TRAITS, DURATION_FIELDS, TONALITY_FIELDS, LOCKABLE_FIELDS) — jamais une seconde source de vérité ; exemple valide construit via build_structured_intent donc validé par le même validate_intent ; motifs enrichis dans les validateurs de champs existants (mêmes acceptations/rejets, messages plus précis). Aucun champ de schéma ajouté/retiré, aucune coercition nouvelle, aucune théorie musicale dupliquée. Le chemin structuré --no-llm --intent est inchangé.",
+   "files": [
+    "analysis/anamu/composition_intent.py",
+    ".env.example"
+   ],
+   "acceptance_criteria": [
+    "Le prompt système documente, par champ : type JSON (liste vs objet vs chaîne), requis/facultatif, vocabulaire ou bornes ; instrumentation = liste non vide de chaînes du vocabulaire INSTRUMENTS ; duration = objet {target_seconds requis, tolerance_seconds?, bars?} ; tonality = objet {tonic canonique, mode canonique} ; lockings = objet à clés de premier niveau verrouillables uniquement, valeurs complètes valides du champ, jamais de clé pointée (tonality.tonic, duration.bars).",
+    "Un exemple complet et valide d'Intent est présent dans le prompt et passe validate_intent (construit par build_structured_intent).",
+    "Les formes fautives du besoin sont rejetées nommément avec la forme attendue : instrumentation en chaîne, lockings.{tonality.tonic,duration.bars}, duration sans target_seconds ou à valeur verrouillée invalide, tonic/mode hors vocabulaire.",
+    "Aucune décision d'acceptation/rejet de validate_intent ne change : mêmes candidats acceptés à l'identique, mêmes candidats rejetés (messages seulement enrichis).",
+    "Le chemin structuré sans LLM (--no-llm --intent) reste inchangé et fonctionne hors ligne."
+   ],
+   "validation": [
+    "Reproduction bornée du bilan rejouée (transport factice, aucun réseau) : formes fautives rejetées nommément avec forme attendue ; forme exacte complète acceptée et canonisée à l'identique.",
+    "Lecture ligne à ligne du prompt système généré : dérivé des constantes du module, exemple valide présent, aucune valeur de secret."
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r45-reessais-bornes-adaptateur",
+   "action": "add",
+   "reason": "intent_from_prompt actuel fait un seul appel au transport : le premier rejet IntentRejected est terminal alors que les motifs du validateur sont actionnables ; le besoin exige des réessais bornés avec motif renvoyé au modèle, budget global explicite et consignation par essai.",
+   "chantier_id": "c_mxuzfs45_45",
+   "title": "Réessais bornés de l'adaptateur LLM avec motifs de rejet et consignation par essai",
+   "objective": "Quand validate_intent rejette un candidat LLM, relancer le modèle au plus 2 fois (3 essais au total) en lui renvoyant les motifs de rejet, sous température et timeout bornés par essai et budget global explicite ; consigner chaque essai sans jamais exécuter une sortie hors schéma.",
+   "scope": "analysis/anamu/composition_intent.py : boucle bornée dans intent_from_prompt (MAX_ATTEMPTS=3 par défaut, température 0 par défaut bornée <=1, timeout par essai existant 30 s défaut/120 s max, budget global = essais x timeout publié) ; entre essais, les motifs IntentRejected.errors sont joints au prompt de correction ; RunReport gagne un historique additif d'essais (numéro, prompt_sha256, sortie brute tronquée à un plafond explicite et/ou son haché, motifs de rejet, issue accepted/rejected/transport_failed, choix retenu = premier candidat validé) ; épuisement des essais = IntentRejected explicite avec l'historique, aucun candidat hors schéma exécuté ni promu ; séquentiel, un seul run à la fois. Si composition_product doit publier l'historique au run-report.json produit, ajout additif borné sans changement de sémantique des étapes. Aucun secret ni prompt en clair dans les rapports (empreintes sha256 uniquement, règle déjà en vigueur).",
+   "files": [
+    "analysis/anamu/composition_intent.py",
+    "analysis/anamu/composition_product.py"
+   ],
+   "acceptance_criteria": [
+    "Avec un transport factice déterministe émettant d'abord une forme fautive nommée (instrumentation en chaîne ou lockings pointé) puis la forme corrigée, intent_from_prompt retourne l'Intent corrigé en <= 3 appels transport, avec trace des motifs du premier rejet.",
+    "Avec un transport factice émettant toujours une forme invalide, l'adaptateur s'arrête après exactement le plafond d'essais (compteur d'appels <= MAX_ATTEMPTS) et lève un échec explicite listant les motifs par essai ; aucun Intent partiel ni forcé n'est retourné.",
+    "Chaque essai est consigné : numéro, prompt_sha256, sortie brute bornée (tronquée au plafond déclaré), motifs de rejet, issue, et choix retenu ; température et timeout par essai et budget global sont publiés dans le rapport.",
+    "Aucune valeur de secret, aucun prompt en clair n'apparaissent dans RunReport ni dans les sorties ; seuls fournisseur/modèle/version et empreintes sont consignés.",
+    "Sans LLM configuré, le comportement explicite actuel est conservé (LLMUnavailable nommant l'absence, chemin structuré exigé) ; le chemin structuré --no-llm --intent est inchangé."
+   ],
+   "validation": [
+    "Transport factice injecté (aucun réseau) : cas invalide->valide corrigé en <= 3 essais avec trace ; cas invalide persistant échoue après exactement le plafond, compteur d'appels vérifié ; inspection du rapport : aucun secret ni prompt en clair, sorties bornées."
+   ],
+   "depends_on": [
+    "r45-contrat-schema-prompt-intent"
+   ]
+  },
+  {
+   "key": "r45-test-contrat-intent",
+   "action": "add",
+   "reason": "Critère (d) du besoin : un test qui verrouille le contrat (forme exacte acceptée, formes fautives rejetées nommément, réessais bornés respectés). Aucun test existant ne couvre composition_intent/validate_intent (recherche sans résultat dans tests/). AGENTS.md interdit de créer des suites de tests sans autorisation distincte : le plan prévoit un test pytest borné au module, décisionné explicitement ; à défaut d'autorisation, le même contenu est livré comme script de validation rejouable du dépôt.",
+   "chantier_id": "c_mxuzfs45_45",
+   "title": "Garde-fou du contrat Intent : forme exacte acceptée, formes fautives rejetées nommément, réessais bornés comptés",
+   "objective": "Verrouiller par un garde-fou rejouable du dépôt le contrat de schéma, les motifs actionnables et la borne de réessais, pour que toute évolution du prompt ou du schéma qui casserait le chemin LLM échoue explicitement.",
+   "scope": "Nouveau fichier tests/test_composition_intent_contract.py (pytest, transport factice injecté, aucun réseau, aucun .env requis) — ou, si l'autorisation distincte de tests n'est pas accordée, même contenu sous analysis/validation/r45_intent_contract.py rejouable en commande unique ; la forme retenue est décisionnée à l'exécution et nommée dans le bilan de la tâche. Couvre : forme exacte complète acceptée et canonisée ; formes fautives rejetées nommément avec forme attendue (instrumentation chaîne/liste vide/hors vocabulaire, lockings pointés tonality.tonic et duration.bars, duration sans target_seconds et valeur verrouillée invalide, tonic/mode hors vocabulaire, champ inconnu) ; prompt système contient types par champ + exemple valide passant validate_intent ; boucle de réessais comptée (invalide->valide <= plafond, invalide persistant = échec après exactement le plafond) ; aucun secret ni prompt en clair dans RunReport.",
+   "files": [
+    "tests/test_composition_intent_contract.py",
+    "analysis/validation/r45_intent_contract.py"
+   ],
+   "acceptance_criteria": [
+    "Le garde-fou passe vert : forme exacte acceptée, chaque forme fautive rejetée avec son motif nommé et la forme attendue.",
+    "Le prompt système généré contient les types JSON par champ, la règle de verrouillage au premier niveau et un exemple valide qui passe validate_intent.",
+    "Les réessais sont comptés : le compteur d'appels transport ne dépasse jamais le plafond, et l'épuisement produit un échec explicite sans Intent promu.",
+    "Aucun appel réseau, aucun .env requis : transport factice injecté uniquement ; les suites de tests du dépôt concernées restent vertes."
+   ],
+   "validation": [
+    "Exécution du garde-fou retenu (pytest du fichier de test, ou script de validation équivalent) avec sortie verte publiée ; rejeu des suites concernées du dépôt."
+   ],
+   "depends_on": [
+    "r45-contrat-schema-prompt-intent",
+    "r45-reessais-bornes-adaptateur"
+   ]
+  },
+  {
+   "key": "r45-campagne-llm-bout-en-bout",
+   "action": "add",
+   "reason": "Critère central du besoin : prouver le chemin LLM réel de bout en bout par plusieurs créations de suite dans devagent (au moins 3 prompts distincts jusqu'à l'audio, dont un cas invalide volontaire rejeté puis corrigé), temps par étape publiés et budgets du chantier 44 respectés. Aucun .env dans le worktree d'analyse : le LLM réel n'est pas exercé par ce bilan et reste à prouver par cette campagne.",
+   "chantier_id": "c_mxuzfs45_45",
+   "title": "Campagne devagent : créations LLM réelles de bout en bout jusqu'à l'audio, temps par étape publiés",
+   "objective": "Enchaîner dans un billet de campagne borné au moins 3 créations LLM réelles distinctes (formes, tonalités, instrumentations différentes) jusqu'à l'audio, plus un cas invalide volontaire prouvant rejet puis correction par réessai, avec temps par étape publiés (intent, plan, symbolique, réanalyse, audio, revue) sous les budgets des chantiers 43/44, échecs explicites consignés et aucun partiel promu.",
+   "scope": "Nouveau script analysis/validation/r45_llm_intent_campaign.py (patron r32_*/r44_*) pilotant composition_product.compose() : (1-3) prompts LLM réels distincts configurés par l'opérateur via .env (ex. sonate piano majeur, forme libre trio mineur modal, pièce vocale/instrumentale de tonalité/instrumentation distinctes) menés jusqu'à l'audio (stems+mix) ; (4) cas invalide volontaire par transport factice déterministe émettant d'abord la forme fautive nommée (chaîne au lieu de liste et/ou lockings pointés) puis la corrigée, prouvant rejet->réessai borné->Intent valide avec trace par essai. Chaque création publie intent (essais LLM inclus, temps réseau séparé), plan, symbolique, réanalyse, audio avec budgets opposables (symbolique chantier 44 <= 2,0 s/<=5 s, réanalyse chantier 43 <= 60 s/<=25 Mio, audio borné publié) ; un seul run lourd à la fois sous enveloppe RAM <= 50 % / CPU <= 50 %, timeouts explicites, sorties bornées dans l'espace temporaire imposé, aucun scan disque récursif. Synthèse analysis/examples/r45-llm-intent-campaign.md : succès complets, échecs explicites et motifs par création, aucun partiel promu comme succès ; si le LLM configuré ou le réseau manque, échec nommé explicite, jamais de succès simulé. La tâche livre les artefacts et s'arrête : l'acceptation musicale est l'écoute humaine de la tâche suivante.",
+   "files": [
+    "analysis/validation/r45_llm_intent_campaign.py",
+    "analysis/examples/r45-llm-intent-campaign.md"
+   ],
+   "acceptance_criteria": [
+    "Au moins 3 prompts LLM réels distincts (formes/tonalités/instrumentations différentes) sont enchaînés sans intervention manuelle jusqu'à l'audio, avec run-report.json par création (provider/modèle/empreintes, essais LLM consignés).",
+    "Le cas invalide volontaire est rejeté nommément (motifs du validateur) puis corrigé par réessai borné dans le plafond, avec trace par essai publiée ; les sorties hors schéma ne sont jamais exécutées.",
+    "Les temps par étape (intent, plan, symbolique, réanalyse, audio) sont publiés par création et dans leurs budgets : symbolique chantier 44, réanalyse chantier 43, audio borné ; le temps réseau LLM est publié séparément sous timeout/budget d'essais, jamais imputé au budget symbolique.",
+    "Tous les runs respectent les garde-fous : enveloppe RAM <= 50 % / CPU <= 50 %, sérialisation (un run lourd à la fois), timeouts explicites, sorties bornées dans l'espace temporaire imposé, aucun secret ni prompt en clair dans les rapports.",
+    "Succès complets, échecs explicites et motifs sont consignés dans la synthèse ; aucun résultat partiel n'est présenté comme un succès ; les limites non prouvées (réseau, modèle autre que configuré, qualité avant écoute) sont nommées."
+   ],
+   "validation": [
+    "Exécution complète du script de campagne avec le LLM configuré par l'opérateur ; relecture de la synthèse contre les run-report.json publiés (temps par étape, essais, motifs) ; rejeu du cas invalide volontaire et vérification de la trace rejet->réessai->correction."
+   ],
+   "depends_on": [
+    "r45-reessais-bornes-adaptateur",
+    "r45-test-contrat-intent"
+   ]
+  },
+  {
+   "key": "r45-validation-acceptation-ecoute",
+   "action": "add",
+   "reason": "L'acceptation musicale d'une génération guidée par prompt exige une révision humaine des sons produits (G13) ; la campagne produit les fichiers, seule l'écoute humaine peut accepter. Tâche delivery_only : elle livre les fichiers et bloque ensuite en attente du verdict, jamais relancée automatiquement.",
+   "chantier_id": "c_mxuzfs45_45",
+   "title": "Validation d'acceptation : rejeu de la campagne LLM et écoute humaine des créations produites",
+   "objective": "Rejouer la campagne complète, confronter chaque création (Intent validé, temps par étape, budgets) aux run-reports publiés, et soumettre les audios produits à l'écoute humaine avec verdict enregistré avant toute acceptation.",
+   "scope": "Rejeu du script r45 en mode acceptation + dossier de run dans l'espace temporaire imposé : les >= 3 créations LLM réelles et le cas invalide corrigé, chacune jusqu'à l'audio (MIDI/WAV/stems) avec synthèse temps par étape vs budgets (symbolique chantier 44, réanalyse chantier 43, audio borné, réseau LLM séparé sous budget d'essais). La tâche livre les fichiers sonores et la synthèse puis s'arrête : l'acceptation musicale est le verdict d'écoute humaine (ListeningReview) enregistré ensuite par le relecteur, jamais par la commande. Tout échec de campagne (LLM absent, réseau, budget dépassé, essai épuisé) est publié comme échec explicite avec motif, jamais promu.",
+   "files": [
+    "analysis/validation/r45_llm_intent_campaign.py",
+    "analysis/examples/r45-llm-intent-campaign.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque création livrée est produite par le parcours réel compose() prompt->Intent validé->plan->symbolique->réanalyse->audio, avec run-report.json complet (essais LLM, motifs, temps par étape, budgets) joint à la synthèse.",
+    "Le tableau temps par étape correspond aux budgets opposables publiés (chantier 44 symbolique, chantier 43 réanalyse, audio borné, réseau LLM séparé) ; tout dépassement ou échec est nommé sans partiel promu.",
+    "Le cas invalide volontaire montre la séquence complète rejet nommé -> réessais bornés -> Intent corrigé validé champ par champ, avec trace par essai (empreintes, motifs, issue).",
+    "Aucune acceptation musicale n'est revendiquée par la commande : statut final proposed/en attente de verdict humain explicite."
+   ],
+   "validation": [
+    "Rejeu complet du script de campagne en mode acceptation ; lecture ligne à ligne de la synthèse contre les run-report.json ; écoute humaine des WAV livrés (verdict enregistré par le relecteur)."
+   ],
+   "depends_on": [
+    "r45-campagne-llm-bout-en-bout"
+   ],
+   "human_review": {
+    "required": true,
+    "files": [
+     "analysis/examples/r45-llm-intent-campaign.md"
+    ],
+    "criteria": [
+     "Écoute des audios des créations LLM de la campagne : chaque pièce produite (prompts distincts, formes/tonalités/instrumentations différentes) est musicalement acceptable comme proposition du moteur au regard de l'intention validée publiée — aucune note bloquante, cadence/conduite conformes aux critères déclarés dans la synthèse.",
+     "Comparaison aux refus attendus : le cas invalide volontaire est bien rejeté puis corrigé par réessai borné avec trace, et tout échec de campagne publié est un échec explicite, non un résultat forcé ou partiel promu.",
+     "Les temps par étape publiés dans la synthèse correspondent aux budgets opposables (symbolique chantier 44, réanalyse chantier 43, audio borné, réseau LLM séparé) et aux run-report.json joints ; tout reste non prouvé est nommé sans être présenté comme livré."
+    ]
+   },
+   "delivery_only": true
+  }
+ ]
+}
