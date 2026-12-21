@@ -4,7 +4,7 @@ Rejeu par `analysis/validation/r47_replay_sections.py` (sous-processus unique bo
 
 **Statut revendiqué : proposition en attente.** Aucune acceptation musicale n'est revendiquée par ce rejeu ; l'écoute humaine est le chantier 46.
 
-- Vocabulaire consommé : `anamu.composition-vocabulary/1` ; unités explicites demandées et validées : ['texture_couches_synchrones', 'paire_contrepoint_note_contre_note'].
+- Vocabulaire consommé : `anamu.composition-vocabulary/2` ; unités explicites demandées et validées : ['texture_couches_synchrones', 'paire_contrepoint_note_contre_note'].
 - Plan : `proposed` (executable=True) ; réalisation : `proposed` ; critique : `ok` (blocking=[]).
 - Écarts de relecture (concept annoncé non retrouvé, nommés jamais maquillés) : `[]`.
 
@@ -13,11 +13,11 @@ Rejeu par `analysis/validation/r47_replay_sections.py` (sous-processus unique bo
 | Étape | Secondes | Budget |
 |---|---:|---|
 | intent (structuré, sans LLM) | 0.0 | ~0 (validé champ par champ) |
-| plan (vocabulaire chargé) | 0.009 | inclus au rejeu |
-| symbolique (generate_realisation) | 0.208 | ≤ 2.0 s (tenu) |
-| critique | 0.064 | — |
+| plan (vocabulaire chargé) | 0.015 | inclus au rejeu |
+| symbolique (generate_realisation) | 0.215 | ≤ 2.0 s (tenu) |
+| critique | 0.063 | — |
 | exports MIDI/MusicXML | 0.026 | — |
-| wall total du rejeu (sous-processus) | 0.641 | timeout explicite 60 s |
+| wall total du rejeu (sous-processus) | 0.68 | timeout explicite 60 s |
 
 ## Table d'instanciation section par section
 
