@@ -544,9 +544,14 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
         return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
                        started_all)
     steps.append(_step("plan", "ok", started=t0,
-                       detail=f"sections={len(plan.sections)} executable=True",
+                       detail=(f"sections={len(plan.sections)} executable=True "
+                               f"vocabulaire={((plan.sources or {}).get('vocabulary') or {}).get('status')}"),
                        artifact="plan.json",
                        extra={"plan_sha256": plan.canonical_sha256(),
+                              "vocabulary": dict((plan.sources or {}).get("vocabulary") or {}),
+                              "generic_unproven_slots_total": sum(
+                                  len(s.get("generic_unproven_slots") or [])
+                                  for s in plan.sections),
                               "budget": _budget_row("plan", time.monotonic() - t0,
                                                     PLAN_BUDGET_SECONDS),
                               "slots": sum(len(s.get("chord_labels") or [])

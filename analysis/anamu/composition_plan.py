@@ -36,21 +36,27 @@ incompatible avec un verrou ou une contrainte stricte reconnue est
 relecture, jamais applicable silencieusement.
 
 Consommation du vocabulaire r47 (chantier 47, ``anamu.composition_vocabulary``)
-: chaque emplacement d'accord est choisi par le schéma prouvé
-``schema_predominant_dominante`` (chemin prédominant → dominante, concepts
-``harmony.predominant_path`` / ``harmony.dominant_continuation``) ou, aux
-articulations (fermeture de section non finale, clôture finale), par le
-schéma prouvé ``cadence_schema_arrivee`` (``harmony.cadential_arrival_shape``
-/ ``form.cadential_trajectory``), la forme finale restant soumise comme avant
-à l'évaluateur de cadence du domaine. Chaque section cite ses unités choisies
-(``concept_id`` + ``evidence_ref`` vérifiables au garde-fou
-``r47_plan_guard``). Le cycle générique historique (``_fill_labels``) ne sert
-plus que de repli explicite : tout emplacement qu'il remplit est libellé
-``generic_unproven`` dans la section, le journal de décisions et le rapport
-de trajectoire — jamais présenté comme choix prouvé. Sans vocabulaire
-chargé, tout le plan est en repli générique libellé (compatibilité des
-anciens parcours) ; une unité inconnue ou hypothèse demandée explicitement
-est refusée nommément (``PlanRejected``). Les motifs issus de ``trait_index``
+: par défaut (r48, ``vocabulary=None``), le registre versionné du dépôt est
+chargé ; chaque emplacement n'est libellé ``vocabulary`` que si une
+combinatoire prouvée gouverne son choix : adjacence prédominant→dominant
+et continuation dominante pré-terminale (``schema_predominant_dominante``,
+concepts ``harmony.predominant_path`` / ``harmony.dominant_continuation``),
+ou queue de cadence aux articulations (``cadence_schema_arrivee``,
+``harmony.cadential_arrival_shape`` / ``form.cadential_trajectory``), la
+forme finale restant soumise comme avant à l'évaluateur de cadence du
+domaine. L'alternance intérieure résiduelle est ``generic_unproven`` même
+vocabulaire chargé ; ``chord_label_fill`` ∈ {``vocabulary_prouve``,
+``mixte_<n>_generic_unproven``, ``generic_unproven``}. Chaque section cite
+ses unités choisies (``concept_id`` + ``evidence_ref`` vérifiables au
+garde-fou ``r47_plan_guard``). Le cycle générique historique
+(``_fill_labels``) ne sert plus que de repli explicite nommé
+(``generic_fallback_explicit`` journalisé : paramètre explicite forcé ou
+registre par défaut illisible motivé) : tout emplacement qu'il remplit est
+libellé ``generic_unproven`` dans la section, le journal de décisions et le
+rapport de trajectoire — jamais présenté comme choix prouvé, jamais de plan
+générique silencieux. Un vocabulaire explicite illisible/invalide ou une
+unité inconnue/hypothèse demandée explicitement est refusée nommément
+(``PlanRejected``, inchangé r47). Les motifs issus de ``trait_index``
 restent ``declare_only`` (la génération ne les réalise pas comme matériau) :
 aucun statut ``realise`` n'est émis par le planificateur, et un motif sans
 unité prouvée correspondante au vocabulaire est ``refuse_nom`` ou libellé
@@ -472,11 +478,8 @@ def _degree_labels_modal(tonic: str, mode: str) -> dict[int, str]:
 def _fill_labels(labels_by_role: dict[str, str], count: int, closing: str, cadence_kind: str) -> list[str]:
     """Repli générique historique — n'est plus la source par défaut (r47).
 
-    Conservé uniquement comme repli explicite libellé ``generic_unproven``
-    quand le vocabulaire prouvé ne couvre pas un emplacement (ou n'est pas
-    chargé). L'appelant doit journaliser chaque emplacement produit ici
-    comme ``generic_unproven`` ; le garde-fou r47 refuse tout accord issu de
-    ce cycle présenté comme choix prouvé.
+    Conservé uniquement comme repli explicite nommé ``generic_fallback_explicit``
+    (r48 : paramètre explicite forcé ou registre par défaut illisible).
     """
     prefix_cycle = [labels_by_role["tonic"], labels_by_role["submediant"], labels_by_role["tonic"], labels_by_role["predominant"]]
     if closing == "final" and cadence_kind == "plagal":
@@ -536,14 +539,40 @@ def _vocabulary_source(citation: Mapping[str, Any]) -> dict[str, Any]:
             "concept_id": citation["concept_id"], "evidence_ref": dict(citation["evidence_ref"])}
 
 
+def _vocabulary_head_tail_len(count: int, closing: str, cadence_kind: str) -> tuple[int, int]:
+    """(head_len, tail_len) d'une section — frontière unique tête/queue.
+
+    La queue est l'articulation gouvernée par ``cadence_schema_arrivee`` ;
+    la tête est la zone ``schema_predominant_dominante`` où seuls
+    l'adjacence prédominant→dominant et la continuation dominante
+    pré-terminale sont gouvernées (r48).
+    """
+    if closing == "final" and cadence_kind == "plagal":
+        tail_len = 2
+    elif closing == "final":
+        tail_len = 3 if count >= 3 else 2
+    elif closing == "open":
+        tail_len = 1
+    else:
+        tail_len = 1
+    tail_len = min(tail_len, count)
+    return count - tail_len, tail_len
+
+
 def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str,
-                                 cadence_kind: str, vocabulary: Any) -> tuple[list[str], list[dict[str, Any]], list[str]]:
+                                 cadence_kind: str, vocabulary: Any) -> tuple[list[str], list[dict[str, Any]], list[str], list[int]]:
     """Choisit les étiquettes d'une section depuis des unités prouvées r47.
 
     Retourne (étiquettes, citations des unités consommatrices, concepts
-    couverts). Les emplacements que le schéma prouvé ne couvre pas retombent
-    sur le cycle générique et leurs indices sont retournés pour libellage
-    ``generic_unproven`` par l'appelant — jamais de choix silencieux.
+    couverts, indices génériques). Seuls sont gouvernés par une
+    combinatoire prouvée (r48, provenance honnête) : l'adjacence
+    prédominant→dominant, la continuation dominante pré-terminale
+    (``schema_predominant_dominante``) et la queue de cadence aux
+    articulations (``cadence_schema_arrivee``). L'alternance intérieure
+    résiduelle, les queues sans citation de cadence et les têtes sans
+    schéma citable sont retournées dans les indices génériques pour
+    libellage ``generic_unproven`` par l'appelant — jamais de choix
+    silencieux ni de repli repeint en prouvé.
     """
     schema_citations = _vocabulary_citations(vocabulary, _VOCAB_SCHEMA_UNIT, _VOCAB_SCHEMA_CONCEPTS)
     cadence_citations = _vocabulary_citations(vocabulary, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
@@ -553,7 +582,7 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
         if cit not in citations:
             citations.append(cit); concepts.append(cit["concept_id"])
     if count <= 0:
-        return [], citations, concepts
+        return [], citations, concepts, []
     # Queue d'articulation (schéma de cadence prouvé), selon la clôture.
     if closing == "final" and cadence_kind == "plagal":
         tail = [roles["plagal_predominant"], roles["tonic"]]
@@ -565,32 +594,111 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
     else:
         tail = [roles["predominant"]]
     tail = tail[-count:] if count < len(tail) else tail
-    head_room = count - len(tail) if cadence_citations or schema_citations else 0
-    generic_indices: list[int] = list(range(head_room, count)) if not (cadence_citations or schema_citations) else []
+    head_len, tail_len = _vocabulary_head_tail_len(count, closing, cadence_kind)
+    head_room = head_len
+    governed: set[int] = set()
+    generic: list[int] = []
     if not schema_citations:
         # Schéma prédominant → dominante indisponible : tête générique libellée.
         head = [roles["tonic"], roles["submediant"], roles["tonic"], roles["predominant"]]
         body = [head[i % len(head)] for i in range(head_room)]
-        return body + tail, citations, concepts + []
-    # Tête prouvée : alternance tonique/prédominante préparant la dominante
-    # (chemin prédominant), dominante en position pré-terminale quand la
-    # place le permet (continuation dominante vers l'arrivée).
-    body: list[str] = []
-    for i in range(head_room):
-        slot_from_tail = head_room - i
-        if slot_from_tail == 1 and head_room >= 2:
-            body.append(roles["dominant"])          # continuation dominante
-        elif i % 2 == 0:
-            body.append(roles["tonic"])
-        else:
-            body.append(roles["predominant"])       # chemin prédominant
-    return body + tail, citations, concepts
+        generic.extend(range(head_room))
+    else:
+        # Corps alternant (choix mécanique résiduel) ; seuls l'adjacence
+        # prédominant→dominant et la continuation dominante (position
+        # immédiatement avant la queue, quand elle est prédominante) sont
+        # gouvernés. Tout le reste de la tête est générique (r48).
+        body: list[str] = []
+        for i in range(head_room):
+            slot_from_tail = head_room - i
+            if slot_from_tail == 1 and head_room >= 2:
+                body.append(roles["dominant"])          # continuation dominante
+            elif i % 2 == 0:
+                body.append(roles["tonic"])
+            else:
+                body.append(roles["predominant"])       # alternance résiduelle
+        for i in range(head_room):
+            slot_from_tail = head_room - i
+            if slot_from_tail == 1 and head_room >= 2:
+                governed.add(i)  # continuation dominante pré-terminale
+            if body[i] == roles["predominant"] and i + 1 < head_room and body[i + 1] == roles["dominant"]:
+                governed.add(i); governed.add(i + 1)  # adjacence prédominant→dominant
+            # Adjacence prédominant→dominant franchissant la frontière
+            # tête→queue (prédominant en fin de tête, queue dominée par la
+            # dominante de cadence) : gouvernée par le schéma prédominant.
+            if i == head_room - 1 and body[i] == roles["predominant"] and tail and tail[0] == roles["dominant"]:
+                governed.add(i)
+        generic.extend(i for i in range(head_room) if i not in governed)
+    # Queue gouvernée seulement si le schéma de cadence est citable ;
+    # queue de clôture finale dont le prédominant d'ouverture est aussi
+    # l'adjacence prédominant→dominant est gouvernée par le schéma.
+    queue_start = count - tail_len
+    if cadence_citations:
+        governed.update(range(queue_start, count))
+    else:
+        generic.extend(range(queue_start, count))
+        if closing == "final" and schema_citations and tail and cadence_kind != "plagal":
+            # Ouverture de queue prédominant→dominant (tail[0]→tail[1]).
+            if len(tail) >= 2 and tail[0] == roles["predominant"] and tail[1] == roles["dominant"]:
+                governed.add(queue_start); governed.add(queue_start + 1)
+                generic = [g for g in generic if g not in governed]
+    generic = sorted(set(generic) - governed)
+    return body + tail, citations, concepts, generic
 
 
 
 
 _VOCABULARY_CACHE: Optional[dict[str, Any]] = None
 _VOCABULARY_PATH = None
+_DEFAULT_VOCABULARY_CACHE: Optional[Any] = None
+
+
+def _chord_label_fill(generic_slots: Sequence[int], chord_count: int) -> str:
+    """État de remplissage honnête (r48) : trois états seulement.
+
+    - ``generic_unproven`` : tous les emplacements génériques ;
+    - ``vocabulary_prouve`` : aucun emplacement générique ;
+    - ``mixte_<n>_generic_unproven`` : mixte, n = nombre d'emplacements
+      génériques nommés dans ``generic_unproven_slots``.
+    """
+    n_generic = len(generic_slots)
+    if chord_count > 0 and n_generic >= chord_count:
+        return "generic_unproven"
+    if n_generic == 0:
+        return "vocabulary_prouve"
+    return f"mixte_{n_generic}_generic_unproven"
+
+
+def _vocab_fill_detail(generic_slots: Sequence[int], chord_count: int,
+                       vocab_loaded: bool) -> str:
+    fill = _chord_label_fill(generic_slots, chord_count)
+    if fill == "generic_unproven":
+        return (("repli explicite nomme generic_fallback_explicit (r48) : cycle "
+                 "_fill_labels integralement libelle generic_unproven, aucun choix "
+                 "presente comme prouve")
+                if not vocab_loaded else
+                ("aucun emplacement gouverne par une combinatoire prouvee : cycle/"
+                 "alternance residuale integralement libelle generic_unproven"))
+    if fill == "vocabulary_prouve":
+        return ("tous les emplacements gouvernes par une combinatoire prouvee "
+                "(adjacence predominant->dominant, continuation dominante ou queue "
+                "de cadence aux articulations) ; relus par les evaluateurs communs")
+    return (f"remplissage {fill} (r48) : seuls l'adjacence predominant->dominant, la "
+            "continuation dominante pre-terminale et la queue de cadence aux "
+            "articulations sont libelles vocabulary ; l'alternance interieure "
+            "residuelle est generic_unproven")
+
+
+def _load_default_vocabulary_cached(load_vocabulary: Any) -> Any:
+    """Registre versionné par défaut (r48), mis en cache module.
+
+    ``load_vocabulary`` lève ``VocabularyRejected`` si le registre est
+    illisible ; l'appelant décide alors du repli explicite nommé.
+    """
+    global _DEFAULT_VOCABULARY_CACHE
+    if _DEFAULT_VOCABULARY_CACHE is None:
+        _DEFAULT_VOCABULARY_CACHE = load_vocabulary()
+    return _DEFAULT_VOCABULARY_CACHE
 
 
 def _load_composition_vocabulary() -> Optional[dict[str, Any]]:
@@ -617,9 +725,9 @@ def _vocabulary_units_for_section(section_key: str, role: str, closing: str, *,
 
     Sélection par rôle/clôture uniquement parmi ``units_prouvees`` via
     :func:`select_vocabulary_units` (refus nommé sinon) ; jamais une
-    hypothèse promue. Le remplissage intérieur des étiquettes reste le
-    cycle ``_fill_labels`` et est libellé ``generic_unproven`` par la
-    section, jamais présenté comme trajectoire composée prouvée.
+    hypothèse promue. Le remplissage intérieur des étiquettes est libellé
+    par emplacement (r48) : gouverné = ``vocabulary``, résiduel =
+    ``generic_unproven``, jamais présenté comme trajectoire composée prouvée.
     """
     vocabulary = _load_composition_vocabulary()
     if vocabulary is None:
@@ -783,8 +891,9 @@ def _figuration_block_for_section(section_id: str, section_key: str,
 
 def build_composition_plan(intent: Any, search_result: Any = None, llm_parameters: Any = None, *,
                            default_bars_per_section: int = 8, vocabulary: Any = None,
-                           vocabulary_unit_ids: Optional[Sequence[str]] = None) -> CompositionPlan:
-    """Construit le plan typé. ``intent`` : ``Intent`` validé ouMapping (validé ici).
+                           vocabulary_unit_ids: Optional[Sequence[str]] = None,
+                           generic_fallback_explicit: bool = False) -> CompositionPlan:
+    """Construit le plan typé. ``intent`` : ``Intent`` validé ou ``Mapping`` (validé ici).
 
     ``search_result`` : sortie de ``trait_index.search`` (traits retenus,
     alertes) ou ``None`` (provenance limitée à l'Intent, signalé).
@@ -793,7 +902,10 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     ``vocabulary`` : registre r47 (``anamu.composition_vocabulary`` — objet
     ``CompositionVocabulary``, mapping brut ou chemin) consommé pour choisir
     les unités par section avec citation concept+preuve ; ``None`` (défaut
-    historique) = repli générique entièrement libellé ``generic_unproven``.
+    r48) charge le registre versionné du dépôt par défaut.
+    ``generic_fallback_explicit`` : repli générique explicite nommé
+    (compatibilité/contre-cas) — force ``_fill_labels`` journalisé
+    ``generic_fallback_explicit`` ; jamais le défaut.
     ``vocabulary_unit_ids`` : sélection explicite supplémentaire, validée
     strictement (unité hypothèse/inconnue/sans preuve = ``PlanRejected``).
     """
@@ -822,20 +934,39 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     conflicts: list[dict[str, Any]] = [dict(c) for c in param_conflicts]
     limits: list[str] = []
 
-    # --- vocabulaire r47 : chargement borné, sélection stricte --------------- #
+    # --- vocabulaire r47 : défaut branché (r48), repli explicite nommé ------ #
+    # vocabulary=None charge le registre versionné par défaut (cache module).
+    # Un registre explicite illisible/invalide lève PlanRejected (refus nommé
+    # r47 inchangé, jamais un repli silencieux). Le registre par défaut
+    # illisible ou le forçage explicite generic_fallback_explicit basculent
+    # en repli générique intégralement libellé, journalisé ci-dessous.
     vocab_obj = None
     vocab_block: dict[str, Any] = {"status": "not_loaded", "schema_version": None,
-                                   "source": None, "extra_units": [], "extra_citations": []}
+                                   "source": None, "extra_units": [], "extra_citations": [],
+                                   "fallback": None, "fallback_reason": None}
     explicit_citations: list[dict[str, Any]] = []
-    if vocabulary is not None or vocabulary_unit_ids:
+    _generic_fallback_reason: Optional[str] = None
+    _vocab_load_error: Optional[str] = None
+    if generic_fallback_explicit:
+        _generic_fallback_reason = ("generic_fallback_explicit=True force par l'appelant "
+                                    "(compatibilite/contre-cas r48)")
+    else:
         from anamu.composition_vocabulary import (CompositionVocabulary, VocabularyRejected,
                                                   load_vocabulary)
+        _explicit_vocab = vocabulary is not None or bool(vocabulary_unit_ids)
         try:
-            vocab_obj = (vocabulary if isinstance(vocabulary, CompositionVocabulary)
-                         else load_vocabulary(vocabulary))
+            if isinstance(vocabulary, CompositionVocabulary):
+                vocab_obj = vocabulary
+            elif vocabulary is not None:
+                vocab_obj = load_vocabulary(vocabulary)
+            else:
+                vocab_obj = _load_default_vocabulary_cached(load_vocabulary)
         except VocabularyRejected as exc:
-            raise PlanRejected(str(exc)) from exc
-        if vocabulary_unit_ids:
+            if _explicit_vocab:
+                raise PlanRejected(str(exc)) from exc
+            _vocab_load_error = str(exc)
+            _generic_fallback_reason = f"defaut r48 : registre versionne illisible ({exc})"
+        if vocab_obj is not None and vocabulary_unit_ids:
             try:
                 selected_units = vocab_obj.select_units(list(vocabulary_unit_ids))
             except VocabularyRejected as exc:
@@ -843,10 +974,23 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             for unit in selected_units:
                 for concept_id in unit.get("concept_ids") or []:
                     explicit_citations.append(vocab_obj.citation_for(str(unit.get("id")), str(concept_id)))
-        vocab_block = {"status": "loaded", "schema_version": vocab_obj.version,
-                       "source": vocab_obj.source_path,
-                       "extra_units": [str(u.get("id")) for u in vocab_obj.select_units(list(vocabulary_unit_ids or []))] if vocabulary_unit_ids else [],
-                       "extra_citations": explicit_citations}
+        if vocab_obj is not None:
+            vocab_block = {"status": "loaded", "schema_version": vocab_obj.version,
+                           "source": vocab_obj.source_path,
+                           "extra_units": [str(u.get("id")) for u in vocab_obj.select_units(list(vocabulary_unit_ids or []))] if vocabulary_unit_ids else [],
+                           "extra_citations": explicit_citations,
+                           "fallback": None, "fallback_reason": None}
+        elif _generic_fallback_reason:
+            vocab_block = {"status": "not_loaded", "schema_version": None,
+                           "source": None, "extra_units": [], "extra_citations": [],
+                           "fallback": "generic_fallback_explicit",
+                           "fallback_reason": _generic_fallback_reason}
+    if generic_fallback_explicit:
+        vocab_obj = None
+        vocab_block = {"status": "not_loaded", "schema_version": None,
+                       "source": None, "extra_units": [], "extra_citations": [],
+                       "fallback": "generic_fallback_explicit",
+                       "fallback_reason": _generic_fallback_reason}
 
     def add_decision(kind: str, summary: str, sources: list[dict[str, Any]], status: str = "declared", **extra: Any) -> dict[str, Any]:
         decision = {"id": f"{len(decisions) + 1:03d}-{kind}", "kind": kind, "summary": summary,
@@ -855,6 +999,16 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         decision.update(extra)
         decisions.append(decision)
         return decision
+
+    if vocab_block.get("fallback") == "generic_fallback_explicit":
+        add_decision("generic_fallback_explicit",
+                     f"repli generique explicite nomme (r48) : {_generic_fallback_reason} ; "
+                     "tout le plan est libelle generic_unproven, aucun choix presente comme prouve",
+                     [{"source_kind": "plan_default", "parameter": "generic_fallback_explicit",
+                       "value": "generic_unproven"}],
+                     "declared", fallback_reason=_generic_fallback_reason,
+                     load_error=_vocab_load_error,
+                     vocabulary_status=vocab_block.get("status"))
 
     # --- cadence finale : verrou > contrainte stricte > trait désiré > défaut #
     lockings_traits = [str(t) for t in (lockings.get("desired_motifs_traits") or [])] if isinstance(lockings, Mapping) else []
@@ -1034,9 +1188,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                               "generic_unproven_slots": list(prior.get("generic_unproven_slots") or []),
                                               "vocabulary_unit_details": _vocab_block["vocabulary_units"],
                                               "vocabulary_status": _vocab_block["vocabulary_status"],
-                                              "chord_label_fill": ("generic_unproven" if (prior.get("generic_unproven_slots") or [])
-                                                                   else "vocabulary_prouve_r47"),
-                                              "fill_detail": _vocab_block["fill_detail"],
+                                               "chord_label_fill": _chord_label_fill(
+                                                   list(prior.get("generic_unproven_slots") or []),
+                                                   len(labels)),
+                                               "fill_detail": _vocab_fill_detail(
+                                                   list(prior.get("generic_unproven_slots") or []),
+                                                   len(labels), vocab_obj is not None),
                                               "figuration": _figuration_block}
             sections.append(section_record); flat_labels.extend(labels)
             reprise_sources = [_intent_source("form")]
@@ -1055,53 +1212,62 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                               "sources": [_intent_source("form"), param_source("bars_per_chord")]})
             chord_count = 2
         if vocab_obj is not None:
-            labels, vocab_citations, _covered = _fill_labels_from_vocabulary(
+            labels, vocab_citations, _covered, generic_from_fill = _fill_labels_from_vocabulary(
                 roles, chord_count, closing, final_cadence, vocab_obj)
-            provenance_by_slot: list[dict[str, Any]] = [
-                {"origin": "vocabulary", "unit_id": c["unit_id"], "concept_id": c["concept_id"],
-                 "evidence_ref": c["evidence_ref"]}
-                for c in vocab_citations for _ in [0]]  # placeholder remplacé ci-dessous
-            # Origine par emplacement : tête = schéma prédominant→dominante,
-            # queue d'articulation = schéma de cadence ; repli = générique.
             schema_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_SCHEMA_UNIT]
             cadence_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_CADENCE_UNIT]
-            generic_slots: list[int] = []
+            head_len, tail_len = _vocabulary_head_tail_len(chord_count, closing, final_cadence)
+            governed_queue = bool(cadence_cits)
+            generic_set = set(generic_from_fill)
             label_origins: list[dict[str, Any]] = []
-            if not schema_cits and not cadence_cits:
-                generic_slots = list(range(chord_count))
-                label_origins = [{"origin": "generic_unproven"} for _ in labels]
-            else:
-                # Reconstitue la frontière tête/queue comme _fill_labels_from_vocabulary.
-                if closing == "final" and final_cadence == "plagal":
-                    tail_len = 2
-                elif closing == "final":
-                    tail_len = 3 if chord_count >= 3 else 2
-                elif closing == "open":
-                    tail_len = 1
-                else:
-                    tail_len = 1
-                tail_len = min(tail_len, chord_count)
-                head_len = chord_count - tail_len
-                if not schema_cits:
-                    generic_slots.extend(range(head_len))
-                for pos in range(chord_count):
-                    if pos < head_len and schema_cits:
-                        cit = schema_cits[pos % len(schema_cits)]
+            for pos in range(chord_count):
+                if pos in generic_set:
+                    label_origins.append({"origin": "generic_unproven"})
+                elif pos < head_len:
+                    # Tête gouvernée : adjacence prédominant→dominant ou
+                    # continuation dominante (schema_predominant_dominante).
+                    if not schema_cits:
+                        label_origins.append({"origin": "generic_unproven"})
+                        generic_set.add(pos)
+                        continue
+                    # Concept selon le rôle gouverné : dominante pré-terminale
+                    # = continuation, prédominant d'adjacence = chemin prédominant.
+                    if labels[pos] == roles.get("dominant"):
+                        wanted = "harmony.dominant_continuation"
+                    else:
+                        wanted = "harmony.predominant_path"
+                    cit = next((c for c in schema_cits if c["concept_id"] == wanted), schema_cits[0])
+                    label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                          "concept_id": cit["concept_id"],
+                                          "evidence_ref": cit["evidence_ref"]})
+                elif governed_queue:
+                    # Queue d'articulation gouvernée par le schéma de cadence.
+                    if not cadence_cits:
+                        label_origins.append({"origin": "generic_unproven"})
+                        generic_set.add(pos)
+                        continue
+                    cit = cadence_cits[0]
+                    label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                          "concept_id": cit["concept_id"],
+                                          "evidence_ref": cit["evidence_ref"]})
+                elif pos >= head_len and schema_cits and closing == "final" and final_cadence != "plagal":
+                    # Queue finale sans citation de cadence mais dont
+                    # l'ouverture est l'adjacence prédominant→dominant.
+                    rel = pos - head_len
+                    if rel in (0, 1) and len(labels) > pos:
+                        wanted = ("harmony.predominant_path" if labels[pos] == roles.get("predominant")
+                                  else "harmony.dominant_continuation")
+                        cit = next((c for c in schema_cits if c["concept_id"] == wanted), schema_cits[0])
                         label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
-                                              "concept_id": cit["concept_id"], "evidence_ref": cit["evidence_ref"]})
-                    elif cadence_cits:
-                        cit = cadence_cits[pos % len(cadence_cits)] if pos >= head_len else cadence_cits[0]
-                        label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
-                                              "concept_id": cit["concept_id"], "evidence_ref": cit["evidence_ref"]})
+                                              "concept_id": cit["concept_id"],
+                                              "evidence_ref": cit["evidence_ref"]})
                     else:
                         label_origins.append({"origin": "generic_unproven"})
-                        if pos not in generic_slots:
-                            generic_slots.append(pos)
-            if not cadence_cits and closing in ("open", "middle", "final"):
-                # Queue sans schéma de cadence citable : libellée générique.
-                generic_slots = sorted(set(generic_slots) | set(range(head_len, chord_count)) if schema_cits else set(generic_slots))
-                for pos in range(head_len, chord_count):
-                    label_origins[pos] = {"origin": "generic_unproven"}
+                        generic_set.add(pos)
+                else:
+                    label_origins.append({"origin": "generic_unproven"})
+                    generic_set.add(pos)
+            generic_slots = sorted(generic_set)
             vocabulary_units = sorted({c["unit_id"] for c in vocab_citations})
         else:
             labels = _fill_labels(roles, chord_count, closing, final_cadence)
@@ -1125,8 +1291,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                          "generic_unproven_slots": sorted(generic_slots),
                                          "vocabulary_unit_details": _vocab_block["vocabulary_units"],
                                          "vocabulary_status": _vocab_block["vocabulary_status"],
-                                         "chord_label_fill": ("generic_unproven" if generic_slots else "vocabulary_prouve_r47"),
-                                         "fill_detail": _vocab_block["fill_detail"],
+                                          "chord_label_fill": _chord_label_fill(generic_slots, len(labels)),
+                                          "fill_detail": _vocab_fill_detail(generic_slots, len(labels), vocab_obj is not None),
                                          "figuration": _figuration_block}
         sections.append(section_block)
         if vocab_citations:
@@ -1215,8 +1381,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                   "ou unité hypothèse refusé nommément au plan.")
     limits.append("vocabulaire r47 consomme par section (analysis/knowledge/"
                   "composition_vocabulary.json) : chaque section cite ses unites "
-                  "prouvees avec concept_id+evidence_ref ; le cycle _fill_labels "
-                  "interieur est libelle generic_unproven, jamais silencieux.")
+                  "prouvees avec concept_id+evidence_ref ; provenances honnetes par "
+                  "emplacement (r48) : seuls adjacence predominant->dominant, "
+                  "continuation dominante et queue de cadence sont libelles "
+                  "vocabulary, l'alternance interieure residuelle et le repli "
+                  "_fill_labels sont generic_unproven nommes, jamais silencieux.")
 
     # --- motifs : abstractions des traits retenus, jamais des passages ------- #
     motifs: list[dict[str, Any]] = []
@@ -1423,11 +1592,14 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : "
         "hypothèses explicites, pas des faits de la demande.",
         "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
-        "vocabulaire r47 : " + ("registre chargé, unités citées par section avec concept_id+evidence_ref ; "
-                                  "tout emplacement restant est libellé generic_unproven."
+        "vocabulaire r47 : " + ("registre chargé (défaut r48 ou explicite), unités citées par "
+                                  "section avec concept_id+evidence_ref ; seuls les emplacements "
+                                  "gouvernés sont libellés vocabulary, l'alternance intérieure "
+                                  "résiduelle est generic_unproven nommée."
                                   if vocab_obj is not None else
-                                  "aucun vocabulaire chargé : tous les emplacements sont libellés "
-                                  "generic_unproven (repli explicite, jamais silencieux).")
+                                  "repli générique explicite nommé (generic_fallback_explicit "
+                                  "journalisé) : tous les emplacements sont libellés "
+                                  "generic_unproven, jamais silencieux.")
         + " motifs de trait_index : statut declare_only (jamais realise par le plan).",
     ])
     conflicts = list({json.dumps(c, sort_keys=True, ensure_ascii=False): c for c in conflicts}.values())
