@@ -1,0 +1,2962 @@
+{
+  "schema_version": "anamu.composition-vocabulary/1",
+  "task_id": "r47-hierarchie-hv-vocabulaire",
+  "source": "analysis/knowledge/composition_inventory.json (seul inventaire r47 ; aucune nouvelle analyse ad hoc)",
+  "levels": [
+    {
+      "id": "evenement_note",
+      "nom": "événement / note",
+      "concept_ids": [
+        "notation.key_events",
+        "rhythm.notated_grid",
+        "pitch.support_attacks",
+        "pitch.support_duration"
+      ],
+      "preuves": [
+        {
+          "concept_id": "notation.key_events",
+          "detector": "event_inventory",
+          "detector_version": 1,
+          "path": "analysis/examples/harmony.md",
+          "line": 27
+        },
+        {
+          "concept_id": "rhythm.notated_grid",
+          "detector": "notated_timing",
+          "detector_version": 1,
+          "path": "analysis/examples/harmony.md",
+          "line": 41
+        },
+        {
+          "concept_id": "pitch.support_attacks",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.support_duration",
+          "detector": "pitch_paired_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "event_inventory",
+        "notated_timing",
+        "pitch_collection_context",
+        "pitch_paired_context"
+      ]
+    },
+    {
+      "id": "sonorite_voicing",
+      "nom": "sonorité / voicing",
+      "concept_ids": [
+        "harmony.sonority",
+        "harmony.lowest_pitch",
+        "harmony.registered_voicing",
+        "texture.exact_voicing_reallocation",
+        "pitch.vertical_collection"
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.sonority",
+          "detector": "sonority_candidates",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 17
+        },
+        {
+          "concept_id": "harmony.lowest_pitch",
+          "detector": "sonority_candidates",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 17
+        },
+        {
+          "concept_id": "harmony.registered_voicing",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "texture.exact_voicing_reallocation",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.vertical_collection",
+          "detector": "pitch_paired_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "sonority_candidates",
+        "sonority_candidates",
+        "jazz_voicing_context",
+        "jazz_voicing_context",
+        "pitch_paired_context"
+      ]
+    },
+    {
+      "id": "accord_fonction_en_contexte",
+      "nom": "accord / fonction en contexte",
+      "concept_ids": [
+        "harmony.functional_unit_candidate",
+        "harmony.predominant_path",
+        "harmony.six_four_context",
+        "harmony.dominant_continuation",
+        "harmony.notated_six_four_context",
+        "harmony.persistent_bass_support"
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.functional_unit_candidate",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.predominant_path",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "harmony.six_four_context",
+          "detector": "contextual_six_four",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.dominant_continuation",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.notated_six_four_context",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/composite-harmony-execution.md",
+          "line": 9
+        },
+        {
+          "concept_id": "harmony.persistent_bass_support",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "jazz_voicing_context",
+        "tonal_context",
+        "contextual_six_four",
+        "tonal_continuation",
+        "score_notation_context",
+        "contrapuntal_context"
+      ]
+    },
+    {
+      "id": "ligne_melodie_tons_etrangers",
+      "nom": "ligne / mélodie et tons étrangers",
+      "concept_ids": [
+        "voices.pair_motion_geometry",
+        "voices.aligned_note_against_note",
+        "voices.independence",
+        "motif.cross_line_transformation",
+        "pitch.scale_membership",
+        "harmony.chromatic_elaboration_context",
+        "harmony.diminished_context",
+        "harmony.augmented_sixth_variants"
+      ],
+      "preuves": [
+        {
+          "concept_id": "voices.pair_motion_geometry",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "voices.aligned_note_against_note",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "voices.independence",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.cross_line_transformation",
+          "detector": "cross_line_melodic",
+          "detector_version": 1,
+          "path": "analysis/examples/autonomous-motif-families-execution.md",
+          "line": 21
+        },
+        {
+          "concept_id": "pitch.scale_membership",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.chromatic_elaboration_context",
+          "detector": "chromatic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.diminished_context",
+          "detector": "chromatic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.augmented_sixth_variants",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        }
+      ],
+      "operateurs_existants": [
+        "contrapuntal_context",
+        "contrapuntal_context",
+        "contrapuntal_context",
+        "cross_line_melodic",
+        "pitch_collection_context",
+        "chromatic_context",
+        "chromatic_context",
+        "tonal_context"
+      ]
+    },
+    {
+      "id": "motif_cellule_transformations",
+      "nom": "motif / cellule et transformations",
+      "concept_ids": [
+        "motif.adjacent_cell_sequence",
+        "motif.exact_recurrence",
+        "motif.internal_alignment",
+        "motif.prefix_variation",
+        "motif.direct_pitch_transposition",
+        "motif.ordered_rewriting",
+        "motif.piecewise_transformations",
+        "motif.transformation_network",
+        "motif.combined_rewrites",
+        "motif.segmented_rewrites"
+      ],
+      "preuves": [
+        {
+          "concept_id": "motif.adjacent_cell_sequence",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.exact_recurrence",
+          "detector": "exact_recurrence",
+          "detector_version": 1,
+          "path": "analysis/examples/compact-report-metrics.md",
+          "line": 184
+        },
+        {
+          "concept_id": "motif.internal_alignment",
+          "detector": "motif_development_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.prefix_variation",
+          "detector": "motif_development_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.direct_pitch_transposition",
+          "detector": "motif_direct_transposition_context",
+          "detector_version": 1,
+          "path": "analysis/examples/direct-transposition-closure.md",
+          "line": 7
+        },
+        {
+          "concept_id": "motif.ordered_rewriting",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.piecewise_transformations",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.transformation_network",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.combined_rewrites",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.segmented_rewrites",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "formal_context",
+        "exact_recurrence",
+        "motif_development_context",
+        "motif_development_context",
+        "motif_direct_transposition_context",
+        "motif_family_context",
+        "motif_family_context",
+        "motif_family_context",
+        "motif_family_context",
+        "motif_family_context"
+      ]
+    },
+    {
+      "id": "phrase_unite_fonctionnelle_cadence",
+      "nom": "phrase / unité fonctionnelle et cadence",
+      "concept_ids": [
+        "form.harmonic_phrase_hierarchy",
+        "memory.harmonic_expectation_interaction",
+        "harmony.cadential_arrival_shape",
+        "form.cadential_trajectory",
+        "harmony.terminal_dominant_direction",
+        "harmony.cadential_anchor_alignment"
+      ],
+      "preuves": [
+        {
+          "concept_id": "form.harmonic_phrase_hierarchy",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+          "line": 11
+        },
+        {
+          "concept_id": "memory.harmonic_expectation_interaction",
+          "detector": "memory_context",
+          "detector_version": 1,
+          "path": "analysis/examples/harmonic-convergence-native-execution.md",
+          "line": 5
+        },
+        {
+          "concept_id": "harmony.cadential_arrival_shape",
+          "detector": "cadential_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.cadential_trajectory",
+          "detector": "cadential_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.terminal_dominant_direction",
+          "detector": "cadential_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.cadential_anchor_alignment",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "tonal_continuation",
+        "memory_context",
+        "cadential_context",
+        "cadential_context",
+        "cadential_context",
+        "jazz_voicing_context"
+      ]
+    },
+    {
+      "id": "section_forme_region_tonale",
+      "nom": "section / forme et région tonale",
+      "concept_ids": [
+        "form.attack_block_order",
+        "form.independent_returns",
+        "form.contrasting_continuations",
+        "pitch.collection_regions_duration",
+        "pitch.collection_regions_attacks",
+        "harmony.tonal_installation_evidence",
+        "harmony.diatonic_pivot",
+        "harmony.tonicization",
+        "harmony.modulation"
+      ],
+      "preuves": [
+        {
+          "concept_id": "form.attack_block_order",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.independent_returns",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.contrasting_continuations",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.collection_regions_duration",
+          "detector": "pitch_paired_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.collection_regions_attacks",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.tonal_installation_evidence",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "harmony.diatonic_pivot",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "harmony.tonicization",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.modulation",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "formal_context",
+        "formal_context",
+        "formal_context",
+        "pitch_paired_context",
+        "pitch_collection_context",
+        "tonal_context",
+        "tonal_context",
+        "tonal_continuation",
+        "tonal_continuation"
+      ]
+    },
+    {
+      "id": "oeuvre_trajectoire",
+      "nom": "œuvre / trajectoire",
+      "concept_ids": [
+        "memory.within_work_continuation",
+        "memory.contextual_continuation",
+        "form.harmonic_reduction_metric",
+        "form.written_harmonic_phrase_hierarchy",
+        "form.local_linear_reduction"
+      ],
+      "preuves": [
+        {
+          "concept_id": "memory.within_work_continuation",
+          "detector": "memory_context",
+          "detector_version": 1,
+          "path": "analysis/examples/harmonic-convergence-native-execution.md",
+          "line": 5
+        },
+        {
+          "concept_id": "memory.contextual_continuation",
+          "detector": "relational_memory_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.harmonic_reduction_metric",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.written_harmonic_phrase_hierarchy",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/composite-harmony-execution.md",
+          "line": 9
+        },
+        {
+          "concept_id": "form.local_linear_reduction",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ],
+      "operateurs_existants": [
+        "memory_context",
+        "relational_memory_context",
+        "tonal_continuation",
+        "score_notation_context",
+        "contrapuntal_context"
+      ]
+    },
+    {
+      "id": "texture_couches",
+      "nom": "texture / couches (transversal, admis car opérateurs prouvés)",
+      "concept_ids": [
+        "orchestration.active_texture_density",
+        "orchestration.synchronized_layer_relation",
+        "orchestration.layer_inventory_transition",
+        "voices.polyphonic_rhythmic_roles",
+        "rhythm.layer_pulse_relation"
+      ],
+      "preuves": [
+        {
+          "concept_id": "orchestration.active_texture_density",
+          "detector": "orchestral_texture_context",
+          "detector_version": 1,
+          "path": "analysis/examples/reorchestration-material-execution.md",
+          "line": 7
+        },
+        {
+          "concept_id": "orchestration.synchronized_layer_relation",
+          "detector": "orchestral_texture_context",
+          "detector_version": 1,
+          "path": "analysis/examples/reorchestration-material-execution.md",
+          "line": 7
+        },
+        {
+          "concept_id": "orchestration.layer_inventory_transition",
+          "detector": "orchestral_texture_context",
+          "detector_version": 1,
+          "path": "analysis/examples/reorchestration-material-execution.md",
+          "line": 7
+        },
+        {
+          "concept_id": "voices.polyphonic_rhythmic_roles",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "rhythm.layer_pulse_relation",
+          "detector": "pulse_context",
+          "detector_version": 1,
+          "path": "analysis/examples/compact-report-metrics.md",
+          "line": 359
+        }
+      ],
+      "operateurs_existants": [
+        "orchestral_texture_context",
+        "orchestral_texture_context",
+        "orchestral_texture_context",
+        "contrapuntal_context",
+        "pulse_context"
+      ]
+    }
+  ],
+  "units_prouvees": [
+    {
+      "id": "evenement_attaque_duree",
+      "niveau": "evenement_note",
+      "nom": "événement d'attaque et durée portée",
+      "status": "prouve",
+      "concept_ids": [
+        "notation.key_events",
+        "pitch.support_attacks",
+        "pitch.support_duration"
+      ],
+      "conditions_emploi": [
+        "attaque/durée encodées dans l'entrée MIDI ou notée"
+      ],
+      "combinatoire_horizontale": [
+        "durées portées et attaques ordonnées dans la ligne"
+      ],
+      "combinatoire_verticale": [
+        "touches coattaquées lues comme support vertical de la date (pitch.support_attacks)"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "portée de durée observée",
+          "concept_id": "pitch.support_duration",
+          "evidence_ref": {
+            "path": "analysis/examples/anchor-preserving-figuration.md",
+            "line": 3,
+            "concept_id": "pitch.support_duration"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "notation.key_events",
+          "detector": "event_inventory",
+          "detector_version": 1,
+          "path": "analysis/examples/harmony.md",
+          "line": 27
+        },
+        {
+          "concept_id": "pitch.support_attacks",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.support_duration",
+          "detector": "pitch_paired_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "grille_notation_metrique",
+      "niveau": "evenement_note",
+      "nom": "grille de notation et temps noté",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.notated_grid",
+        "notation.grouped_attack_positions"
+      ],
+      "conditions_emploi": [
+        "grille explicite dans la source (mesures/positions groupées)"
+      ],
+      "combinatoire_horizontale": [
+        "positions groupées séquencées sur la grille"
+      ],
+      "combinatoire_verticale": [
+        "attaques simultanées repérées par position groupée"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "groupement des positions d'attaque",
+          "concept_id": "notation.grouped_attack_positions",
+          "evidence_ref": {
+            "path": "analysis/examples/combined-rewrites-execution.md",
+            "line": 15,
+            "concept_id": "notation.grouped_attack_positions"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "rhythm.notated_grid",
+          "detector": "notated_timing",
+          "detector_version": 1,
+          "path": "analysis/examples/harmony.md",
+          "line": 41
+        },
+        {
+          "concept_id": "notation.grouped_attack_positions",
+          "detector": "score_entry_context",
+          "detector_version": 1,
+          "path": "analysis/examples/combined-rewrites-execution.md",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "sonorite_classes_hauteurs",
+      "niveau": "sonorite_voicing",
+      "nom": "sonorité en classes de hauteurs",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.sonority",
+        "pitch.vertical_collection"
+      ],
+      "conditions_emploi": [
+        "tranche/sonorité simultanée lisible dans l'entrée"
+      ],
+      "combinatoire_horizontale": [
+        "successions de sonorités (chaîne horizontale de tranches)"
+      ],
+      "combinatoire_verticale": [
+        "collection verticale à la date, indépendamment de la fonction"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "lecture en classes de hauteurs",
+          "concept_id": "harmony.sonority",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 17,
+            "concept_id": "harmony.sonority"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "harmony.sonority",
+          "detector": "sonority_candidates",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 17
+        },
+        {
+          "concept_id": "pitch.vertical_collection",
+          "detector": "pitch_paired_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "voicing_position_grave",
+      "niveau": "sonorite_voicing",
+      "nom": "voicing et position grave / renversement candidat",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.lowest_pitch",
+        "harmony.registered_voicing"
+      ],
+      "conditions_emploi": [
+        "sonorité avec grave identifiable"
+      ],
+      "combinatoire_horizontale": [
+        "voicing repris d'une sonorité à l'autre par conservation des registres"
+      ],
+      "combinatoire_verticale": [
+        "registre et grave déterminent le renversement candidat"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "renversement candidat depuis la position grave",
+          "concept_id": "harmony.lowest_pitch",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 17,
+            "concept_id": "harmony.lowest_pitch"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "harmony.lowest_pitch",
+          "detector": "sonority_candidates",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 17
+        },
+        {
+          "concept_id": "harmony.registered_voicing",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "voicing_reallocation_exacte",
+      "niveau": "sonorite_voicing",
+      "nom": "réallocation exacte de voicing",
+      "status": "prouve",
+      "concept_ids": [
+        "texture.exact_voicing_reallocation"
+      ],
+      "conditions_emploi": [
+        "même collection, autre répartition entre voix/instruments"
+      ],
+      "combinatoire_horizontale": [
+        "réallocation enchaînée dans la succession"
+      ],
+      "combinatoire_verticale": [
+        "mêmes classes, autre distribution verticale"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "réallocation exacte attestée",
+          "concept_id": "texture.exact_voicing_reallocation",
+          "evidence_ref": {
+            "path": "analysis/examples/altered-dominant-execution.md",
+            "line": 3,
+            "concept_id": "texture.exact_voicing_reallocation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "texture.exact_voicing_reallocation",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "accord_fonction_en_contexte",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "accord/fonction en contexte (unité fonctionnelle candidate)",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.functional_unit_candidate"
+      ],
+      "conditions_emploi": [
+        "contexte tonal/jazz présent dans l'entrée ; candidat, jamais fonction unique déduite d'une collection seule"
+      ],
+      "combinatoire_horizontale": [
+        "unités enchaînées par continuations dominantes/prédominantes"
+      ],
+      "combinatoire_verticale": [
+        "accord lu dans son contexte vertical et temporel"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "promotion d'unité fonctionnelle candidate",
+          "concept_id": "harmony.functional_unit_candidate",
+          "evidence_ref": {
+            "path": "analysis/examples/altered-dominant-execution.md",
+            "line": 3,
+            "concept_id": "harmony.functional_unit_candidate"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Une collection seule ne suffit pas à déduire une fonction unique (conservée candidate).",
+          "evidence_ref": {
+            "path": "analysis/examples/ush-segmentation-execution.md",
+            "line": 7,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.functional_unit_candidate",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "schema_predominant_dominante",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "schéma prédominant → dominante",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.predominant_path",
+        "harmony.dominant_continuation"
+      ],
+      "conditions_emploi": [
+        "cadre tonal avec dominante identifiable ou préparation prédominante"
+      ],
+      "combinatoire_horizontale": [
+        "prédominante puis dominante en séquence"
+      ],
+      "combinatoire_verticale": [
+        "préparation verticale de la dominante"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "chemin prédominant",
+          "concept_id": "harmony.predominant_path",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.predominant_path"
+          }
+        },
+        {
+          "nom": "continuation dominante",
+          "concept_id": "harmony.dominant_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.dominant_continuation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Arrivée déceptive sans mode tonique compatible : aucune frontière authentique créée.",
+          "evidence_ref": {
+            "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+            "line": 7,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.predominant_path",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "harmony.dominant_continuation",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "six_four_contextuel",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "six-quatre contextuel (lectures concurrentes)",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.six_four_context",
+        "harmony.notated_six_four_context",
+        "harmony.persistent_bass_support"
+      ],
+      "conditions_emploi": [
+        "figure triadique 6/4 exacte sur tranches actives ; lectures concurrentes conservées"
+      ],
+      "combinatoire_horizontale": [
+        "résolution simultanée ou décalée vers la cible"
+      ],
+      "combinatoire_verticale": [
+        "basse persistante ou grave déplacé selon la lecture"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "résolution contextuelle du six-quatre",
+          "concept_id": "harmony.six_four_context",
+          "evidence_ref": {
+            "path": "analysis/examples/anchor-preserving-figuration.md",
+            "line": 3,
+            "concept_id": "harmony.six_four_context"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Les lectures cadence/passage/pédale/arpégiation restent concurrentes et non exclusives.",
+          "evidence_ref": {
+            "path": "analysis/examples/six-four-closure-execution.md",
+            "line": 7,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.six_four_context",
+          "detector": "contextual_six_four",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.notated_six_four_context",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/composite-harmony-execution.md",
+          "line": 9
+        },
+        {
+          "concept_id": "harmony.persistent_bass_support",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "paire_contrepoint_note_contre_note",
+      "niveau": "ligne_melodie_tons_etrangers",
+      "nom": "paire de voix, note contre note, indépendance",
+      "status": "prouve",
+      "concept_ids": [
+        "voices.aligned_note_against_note",
+        "voices.independence",
+        "voices.pair_motion_geometry"
+      ],
+      "conditions_emploi": [
+        "deux lignes avec attaques alignées ou comparables"
+      ],
+      "combinatoire_horizontale": [
+        "mouvement de paire dans le temps"
+      ],
+      "combinatoire_verticale": [
+        "intervalle vertical entre les deux lignes à chaque attaque commune"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "géométrie de mouvement de paire",
+          "concept_id": "voices.pair_motion_geometry",
+          "evidence_ref": {
+            "path": "analysis/examples/contextual-continuation-execution.md",
+            "line": 3,
+            "concept_id": "voices.pair_motion_geometry"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "voices.aligned_note_against_note",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "voices.independence",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "voices.pair_motion_geometry",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "ligne_tons_etrangers",
+      "niveau": "ligne_melodie_tons_etrangers",
+      "nom": "ligne mélodique et tons étrangers en contexte",
+      "status": "prouve",
+      "concept_ids": [
+        "pitch.scale_membership",
+        "harmony.chromatic_elaboration_context",
+        "harmony.diminished_context",
+        "harmony.augmented_sixth_variants",
+        "motif.cross_line_transformation"
+      ],
+      "conditions_emploi": [
+        "collection de référence ou contexte chromatique présent"
+      ],
+      "combinatoire_horizontale": [
+        "tons étrangers traversent la ligne ou migrent entre lignes"
+      ],
+      "combinatoire_verticale": [
+        "note étrangère lue contre la sonorité verticale simultanée"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "élaboration chromatique en contexte",
+          "concept_id": "harmony.chromatic_elaboration_context",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.chromatic_elaboration_context"
+          }
+        },
+        {
+          "nom": "transformation mélodique inter-lignes",
+          "concept_id": "motif.cross_line_transformation",
+          "evidence_ref": {
+            "path": "analysis/examples/autonomous-motif-families-execution.md",
+            "line": 21,
+            "concept_id": "motif.cross_line_transformation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "pitch.scale_membership",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.chromatic_elaboration_context",
+          "detector": "chromatic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.diminished_context",
+          "detector": "chromatic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.augmented_sixth_variants",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "motif.cross_line_transformation",
+          "detector": "cross_line_melodic",
+          "detector_version": 1,
+          "path": "analysis/examples/autonomous-motif-families-execution.md",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "id": "motif_cellule_adjacente",
+      "niveau": "motif_cellule_transformations",
+      "nom": "cellule adjacente et alignement interne",
+      "status": "prouve",
+      "concept_ids": [
+        "motif.adjacent_cell_sequence",
+        "motif.internal_alignment"
+      ],
+      "conditions_emploi": [
+        "cellule détectée avec alignement interne mesurable"
+      ],
+      "combinatoire_horizontale": [
+        "cellules adjacentes en séquence"
+      ],
+      "combinatoire_verticale": [
+        "cellule superposée à une autre ligne/sonorité"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "séquence de cellules adjacentes",
+          "concept_id": "motif.adjacent_cell_sequence",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "motif.adjacent_cell_sequence"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "motif.adjacent_cell_sequence",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.internal_alignment",
+          "detector": "motif_development_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "motif_reprise_exacte",
+      "niveau": "motif_cellule_transformations",
+      "nom": "motif : reprise exacte / récurrence maximale",
+      "status": "prouve",
+      "concept_ids": [
+        "motif.exact_recurrence"
+      ],
+      "conditions_emploi": [
+        "récurrence littérale dans l'entrée"
+      ],
+      "combinatoire_horizontale": [
+        "reprise à date ultérieure de la même cellule"
+      ],
+      "combinatoire_verticale": [
+        "reprise contre nouvelle sonorité verticale"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "récurrence exacte",
+          "concept_id": "motif.exact_recurrence",
+          "evidence_ref": {
+            "path": "analysis/examples/compact-report-metrics.md",
+            "line": 184,
+            "concept_id": "motif.exact_recurrence"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "motif.exact_recurrence",
+          "detector": "exact_recurrence",
+          "detector_version": 1,
+          "path": "analysis/examples/compact-report-metrics.md",
+          "line": 184
+        }
+      ]
+    },
+    {
+      "id": "motif_transformation_ordonnee",
+      "niveau": "motif_cellule_transformations",
+      "nom": "motif : transformations ordonnées, directes et par morceaux",
+      "status": "prouve",
+      "concept_ids": [
+        "motif.direct_pitch_transposition",
+        "motif.ordered_rewriting",
+        "motif.piecewise_transformations",
+        "motif.prefix_variation"
+      ],
+      "conditions_emploi": [
+        "motif source identifié ; transformation bornée à celles attestées"
+      ],
+      "combinatoire_horizontale": [
+        "transposition directe, réécriture ordonnée, variation de préfixe en séquence"
+      ],
+      "combinatoire_verticale": [
+        "transformation appliquée sous contrainte de la verticalité présente"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "transposition directe de hauteur",
+          "concept_id": "motif.direct_pitch_transposition",
+          "evidence_ref": {
+            "path": "analysis/examples/direct-transposition-closure.md",
+            "line": 7,
+            "concept_id": "motif.direct_pitch_transposition"
+          }
+        },
+        {
+          "nom": "réécriture ordonnée",
+          "concept_id": "motif.ordered_rewriting",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "motif.ordered_rewriting"
+          }
+        },
+        {
+          "nom": "variation de préfixe",
+          "concept_id": "motif.prefix_variation",
+          "evidence_ref": {
+            "path": "analysis/examples/anchor-preserving-figuration.md",
+            "line": 3,
+            "concept_id": "motif.prefix_variation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "motif.direct_pitch_transposition",
+          "detector": "motif_direct_transposition_context",
+          "detector_version": 1,
+          "path": "analysis/examples/direct-transposition-closure.md",
+          "line": 7
+        },
+        {
+          "concept_id": "motif.ordered_rewriting",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.piecewise_transformations",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.prefix_variation",
+          "detector": "motif_development_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "motif_reseau_transformations",
+      "niveau": "motif_cellule_transformations",
+      "nom": "motif : réseau et réécritures combinées/segmentées",
+      "status": "prouve",
+      "concept_ids": [
+        "motif.transformation_network",
+        "motif.combined_rewrites",
+        "motif.segmented_rewrites"
+      ],
+      "conditions_emploi": [
+        "plusieurs variantes attestées reliées en réseau"
+      ],
+      "combinatoire_horizontale": [
+        "combinaisons et segments réécrits enchaînés"
+      ],
+      "combinatoire_verticale": [
+        "variantes confrontées à la même verticalité"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "réseau de transformations",
+          "concept_id": "motif.transformation_network",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "motif.transformation_network"
+          }
+        },
+        {
+          "nom": "réécritures segmentées",
+          "concept_id": "motif.segmented_rewrites",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "motif.segmented_rewrites"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "motif.transformation_network",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.combined_rewrites",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "motif.segmented_rewrites",
+          "detector": "motif_family_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "phrase_hierarchie_harmonique",
+      "niveau": "phrase_unite_fonctionnelle_cadence",
+      "nom": "hiérarchie harmonique de phrase (partitions concurrentes)",
+      "status": "prouve",
+      "concept_ids": [
+        "form.harmonic_phrase_hierarchy"
+      ],
+      "conditions_emploi": [
+        "arrivées candidates et coupes candidates présentes ; partitions alternatives conservées"
+      ],
+      "combinatoire_horizontale": [
+        "unités ordonnées par coupes candidates successives"
+      ],
+      "combinatoire_verticale": [
+        "arrivées intérieures contenues ou traversant les coupes"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "raffinement strict entre partitions",
+          "concept_id": "form.harmonic_phrase_hierarchy",
+          "evidence_ref": {
+            "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+            "line": 11,
+            "concept_id": "form.harmonic_phrase_hierarchy"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Le raffinement exige l'inclusion de toutes les coupes ; sinon les partitions restent concurrentes/non emboîtées.",
+          "evidence_ref": {
+            "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+            "line": 7,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "form.harmonic_phrase_hierarchy",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "cadence_schema_arrivee",
+      "niveau": "phrase_unite_fonctionnelle_cadence",
+      "nom": "schéma de cadence / forme d'arrivée",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.cadential_arrival_shape",
+        "form.cadential_trajectory",
+        "harmony.terminal_dominant_direction",
+        "harmony.cadential_anchor_alignment"
+      ],
+      "conditions_emploi": [
+        "appui dominant et cible d'arrivée observables ; pont cadentiel sous conditions du noyau"
+      ],
+      "combinatoire_horizontale": [
+        "trajectoire cadentielle orientée vers l'arrivée"
+      ],
+      "combinatoire_verticale": [
+        "alignement d'ancre cadentielle sur la verticale d'arrivée"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "forme d'arrivée cadentielle",
+          "concept_id": "harmony.cadential_arrival_shape",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.cadential_arrival_shape"
+          }
+        },
+        {
+          "nom": "trajectoire cadentielle",
+          "concept_id": "form.cadential_trajectory",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "form.cadential_trajectory"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Promotion racine-tierce seulement sous concordance du pont cadentiel natif (H29).",
+          "evidence_ref": {
+            "path": "analysis/examples/harmonic-convergence-native-execution.md",
+            "line": 33,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.cadential_arrival_shape",
+          "detector": "cadential_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.cadential_trajectory",
+          "detector": "cadential_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.terminal_dominant_direction",
+          "detector": "cadential_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.cadential_anchor_alignment",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "texture_couches_synchrones",
+      "niveau": "texture_couches",
+      "nom": "texture : couches synchronisées et densité active",
+      "status": "prouve",
+      "concept_ids": [
+        "orchestration.active_texture_density",
+        "orchestration.synchronized_layer_relation",
+        "orchestration.layer_inventory_transition",
+        "voices.polyphonic_rhythmic_roles",
+        "rhythm.layer_pulse_relation"
+      ],
+      "conditions_emploi": [
+        "plusieurs couches/instruments identifiables"
+      ],
+      "combinatoire_horizontale": [
+        "transition d'inventaire de couches dans le temps"
+      ],
+      "combinatoire_verticale": [
+        "couches superposées et rôles rythmiques polyphoniques"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "relation de couches synchronisées",
+          "concept_id": "orchestration.synchronized_layer_relation",
+          "evidence_ref": {
+            "path": "analysis/examples/reorchestration-material-execution.md",
+            "line": 7,
+            "concept_id": "orchestration.synchronized_layer_relation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "orchestration.active_texture_density",
+          "detector": "orchestral_texture_context",
+          "detector_version": 1,
+          "path": "analysis/examples/reorchestration-material-execution.md",
+          "line": 7
+        },
+        {
+          "concept_id": "orchestration.synchronized_layer_relation",
+          "detector": "orchestral_texture_context",
+          "detector_version": 1,
+          "path": "analysis/examples/reorchestration-material-execution.md",
+          "line": 7
+        },
+        {
+          "concept_id": "orchestration.layer_inventory_transition",
+          "detector": "orchestral_texture_context",
+          "detector_version": 1,
+          "path": "analysis/examples/reorchestration-material-execution.md",
+          "line": 7
+        },
+        {
+          "concept_id": "voices.polyphonic_rhythmic_roles",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "rhythm.layer_pulse_relation",
+          "detector": "pulse_context",
+          "detector_version": 1,
+          "path": "analysis/examples/compact-report-metrics.md",
+          "line": 359
+        }
+      ]
+    },
+    {
+      "id": "section_forme_retours_contrastes",
+      "niveau": "section_forme_region_tonale",
+      "nom": "section/forme : ordre de blocs, retours indépendants, continuations contrastées",
+      "status": "prouve",
+      "concept_ids": [
+        "form.attack_block_order",
+        "form.independent_returns",
+        "form.contrasting_continuations"
+      ],
+      "conditions_emploi": [
+        "blocs/sections observables dans l'entrée"
+      ],
+      "combinatoire_horizontale": [
+        "ordre de blocs, retours et continuations contrastées en séquence"
+      ],
+      "combinatoire_verticale": [
+        "sections superposées comme retours contre contexte présent"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "retours indépendants",
+          "concept_id": "form.independent_returns",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "form.independent_returns"
+          }
+        },
+        {
+          "nom": "continuations contrastées",
+          "concept_id": "form.contrasting_continuations",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "form.contrasting_continuations"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "form.attack_block_order",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.independent_returns",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.contrasting_continuations",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "region_tonale_installation_pivot",
+      "niveau": "section_forme_region_tonale",
+      "nom": "région tonale : installation, pivot diatonique, tonicisation/modulation",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.tonal_installation_evidence",
+        "harmony.diatonic_pivot",
+        "harmony.tonicization",
+        "harmony.modulation"
+      ],
+      "conditions_emploi": [
+        "centre/région ancrés ; niveau d'installation seulement si continuation observée"
+      ],
+      "combinatoire_horizontale": [
+        "pivot puis installation/prolongation de la région"
+      ],
+      "combinatoire_verticale": [
+        "centre installé lu contre les sonorités de la région"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "pivot diatonique",
+          "concept_id": "harmony.diatonic_pivot",
+          "evidence_ref": {
+            "path": "analysis/examples/aug6-witnesses-execution.md",
+            "line": 23,
+            "concept_id": "harmony.diatonic_pivot"
+          }
+        },
+        {
+          "nom": "tonicisation",
+          "concept_id": "harmony.tonicization",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.tonicization"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Faute de preuve de continuation, le niveau reste not_established et ne doit pas être promu zone installée.",
+          "evidence_ref": {
+            "path": "analysis/examples/h35-installation-levels-execution.md",
+            "line": 12,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.tonal_installation_evidence",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "harmony.diatonic_pivot",
+          "detector": "tonal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/aug6-witnesses-execution.md",
+          "line": 23
+        },
+        {
+          "concept_id": "harmony.tonicization",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.modulation",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "oeuvre_reduction_trajectoire",
+      "niveau": "oeuvre_trajectoire",
+      "nom": "œuvre : réduction, mémoire et trajectoire",
+      "status": "prouve",
+      "concept_ids": [
+        "memory.within_work_continuation",
+        "memory.contextual_continuation",
+        "form.harmonic_reduction_metric",
+        "form.written_harmonic_phrase_hierarchy",
+        "form.local_linear_reduction"
+      ],
+      "conditions_emploi": [
+        "œuvre/entrée complète avec continuations et réductions candidates"
+      ],
+      "combinatoire_horizontale": [
+        "continuation dans l'œuvre et réduction métrique en séquence"
+      ],
+      "combinatoire_verticale": [
+        "réductions locales superposées aux appuis globaux"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "continuation dans l'œuvre",
+          "concept_id": "memory.within_work_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/harmonic-convergence-native-execution.md",
+            "line": 5,
+            "concept_id": "memory.within_work_continuation"
+          }
+        },
+        {
+          "nom": "réduction linéaire locale",
+          "concept_id": "form.local_linear_reduction",
+          "evidence_ref": {
+            "path": "analysis/examples/contextual-continuation-execution.md",
+            "line": 3,
+            "concept_id": "form.local_linear_reduction"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Sur BWV 846 (H32), la lecture coattaque stricte donne 1 ancre, 0 unité, 0 partition : incompatibilité de cette lecture avec l'unité fonctionnelle sur cette pièce.",
+          "evidence_ref": {
+            "path": "analysis/examples/bwv846-ush-execution.md",
+            "line": 58,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "memory.within_work_continuation",
+          "detector": "memory_context",
+          "detector_version": 1,
+          "path": "analysis/examples/harmonic-convergence-native-execution.md",
+          "line": 5
+        },
+        {
+          "concept_id": "memory.contextual_continuation",
+          "detector": "relational_memory_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.harmonic_reduction_metric",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        },
+        {
+          "concept_id": "form.written_harmonic_phrase_hierarchy",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/composite-harmony-execution.md",
+          "line": 9
+        },
+        {
+          "concept_id": "form.local_linear_reduction",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ]
+    }
+  ],
+  "unites_hypotheses": [
+    {
+      "id": "hyp_fonction_cadence_globale",
+      "nom": "fonction / cadence / hiérarchie de phrase globales",
+      "status": "hypothese_a_verifier",
+      "concept_ids": [
+        "harmony.function",
+        "harmony.cadence",
+        "form.phrase_hierarchy"
+      ],
+      "preuves": [],
+      "note": "Concepts sans_preuve à l'inventaire r47 : jamais sélectionnables comme prouvés."
+    },
+    {
+      "id": "hyp_identite_thematique",
+      "nom": "identité thématique du motif",
+      "status": "hypothese_a_verifier",
+      "concept_ids": [
+        "motif.thematic_identity"
+      ],
+      "preuves": [],
+      "note": "Concept sans_preuve à l'inventaire r47."
+    },
+    {
+      "id": "hyp_voicing_spectral",
+      "nom": "voicing spectral / audio",
+      "status": "hypothese_a_verifier",
+      "concept_ids": [
+        "orchestration.conditional_spectral_voicing",
+        "audio.spectral_distribution"
+      ],
+      "preuves": [],
+      "note": "Concepts declare_seul, voie spectrale/audio : hors langage MIDI symbolique prouvé, jamais promus ici."
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_contenance_phrase_accord",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "phrase_hierarchie_harmonique",
+      "to_unite": "accord_fonction_en_contexte",
+      "status": "prouve",
+      "concept_id": "form.harmonic_phrase_hierarchy",
+      "evidence_ref": {
+        "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+        "line": 11,
+        "concept_id": "form.harmonic_phrase_hierarchy"
+      }
+    },
+    {
+      "id": "rel_sequence_cellules",
+      "kind": "sequence",
+      "type_hv": "horizontal",
+      "from_unite": "motif_cellule_adjacente",
+      "to_unite": "motif_reprise_exacte",
+      "status": "prouve",
+      "concept_id": "motif.adjacent_cell_sequence",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "motif.adjacent_cell_sequence"
+      }
+    },
+    {
+      "id": "rel_superposition_sonorite_voicing",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "sonorite_classes_hauteurs",
+      "to_unite": "voicing_position_grave",
+      "status": "prouve",
+      "concept_id": "harmony.sonority",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 17,
+        "concept_id": "harmony.sonority"
+      }
+    },
+    {
+      "id": "rel_transformation_motifs",
+      "kind": "transformation",
+      "type_hv": "horizontal",
+      "from_unite": "motif_transformation_ordonnee",
+      "to_unite": "motif_reseau_transformations",
+      "status": "prouve",
+      "concept_id": "motif.transformation_network",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "motif.transformation_network"
+      }
+    },
+    {
+      "id": "rel_reprise_section",
+      "kind": "reprise_variation",
+      "type_hv": "horizontal",
+      "from_unite": "section_forme_retours_contrastes",
+      "to_unite": "motif_reprise_exacte",
+      "status": "prouve",
+      "concept_id": "form.independent_returns",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "form.independent_returns"
+      }
+    },
+    {
+      "id": "rel_contenance_oeuvre_phrase",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "oeuvre_reduction_trajectoire",
+      "to_unite": "phrase_hierarchie_harmonique",
+      "status": "prouve",
+      "concept_id": "form.local_linear_reduction",
+      "evidence_ref": {
+        "path": "analysis/examples/contextual-continuation-execution.md",
+        "line": 3,
+        "concept_id": "form.local_linear_reduction"
+      }
+    },
+    {
+      "id": "rel_sequence_pred_cadence",
+      "kind": "sequence",
+      "type_hv": "horizontal",
+      "from_unite": "schema_predominant_dominante",
+      "to_unite": "cadence_schema_arrivee",
+      "status": "prouve",
+      "concept_id": "harmony.cadential_arrival_shape",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "harmony.cadential_arrival_shape"
+      }
+    },
+    {
+      "id": "rel_superposition_texture",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "texture_couches_synchrones",
+      "to_unite": "sonorite_classes_hauteurs",
+      "status": "prouve",
+      "concept_id": "orchestration.synchronized_layer_relation",
+      "evidence_ref": {
+        "path": "analysis/examples/reorchestration-material-execution.md",
+        "line": 7,
+        "concept_id": "orchestration.synchronized_layer_relation"
+      }
+    },
+    {
+      "id": "rel_contact_evenement_sonorite",
+      "kind": "sequence",
+      "type_hv": "vertical",
+      "from_unite": "evenement_attaque_duree",
+      "to_unite": "sonorite_classes_hauteurs",
+      "status": "prouve",
+      "concept_id": "pitch.support_attacks",
+      "evidence_ref": {
+        "path": "analysis/examples/anchor-preserving-figuration.md",
+        "line": 3,
+        "concept_id": "pitch.support_attacks"
+      }
+    },
+    {
+      "id": "rel_transformation_ligne_motif",
+      "kind": "transformation",
+      "type_hv": "horizontal",
+      "from_unite": "ligne_tons_etrangers",
+      "to_unite": "motif_transformation_ordonnee",
+      "status": "prouve",
+      "concept_id": "motif.cross_line_transformation",
+      "evidence_ref": {
+        "path": "analysis/examples/autonomous-motif-families-execution.md",
+        "line": 21,
+        "concept_id": "motif.cross_line_transformation"
+      }
+    },
+    {
+      "id": "rel_hv_sixfour_accord",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "six_four_contextuel",
+      "to_unite": "accord_fonction_en_contexte",
+      "status": "prouve",
+      "concept_id": "harmony.six_four_context",
+      "evidence_ref": {
+        "path": "analysis/examples/anchor-preserving-figuration.md",
+        "line": 3,
+        "concept_id": "harmony.six_four_context"
+      }
+    },
+    {
+      "id": "rel_region_phrase",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "region_tonale_installation_pivot",
+      "to_unite": "phrase_hierarchie_harmonique",
+      "status": "prouve",
+      "concept_id": "harmony.tonal_installation_evidence",
+      "evidence_ref": {
+        "path": "analysis/examples/aug6-witnesses-execution.md",
+        "line": 23,
+        "concept_id": "harmony.tonal_installation_evidence"
+      }
+    },
+    {
+      "id": "rel_hyp_fonction_globale",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "phrase_hierarchie_harmonique",
+      "to_unite": "hyp_fonction_cadence_globale",
+      "status": "hypothese_a_verifier",
+      "note": "harmony.function / harmony.cadence / form.phrase_hierarchy sont sans_preuve à l'inventaire : relation non sélectionnable comme prouvée."
+    },
+    {
+      "id": "rel_hyp_theme_identite",
+      "kind": "reprise_variation",
+      "type_hv": "horizontal",
+      "from_unite": "motif_reprise_exacte",
+      "to_unite": "hyp_identite_thematique",
+      "status": "hypothese_a_verifier",
+      "note": "motif.thematic_identity est sans_preuve à l'inventaire."
+    },
+    {
+      "id": "rel_hyp_voicing_spectral",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "texture_couches_synchrones",
+      "to_unite": "hyp_voicing_spectral",
+      "status": "hypothese_a_verifier",
+      "note": "orchestration.conditional_spectral_voicing est declare_seul et hors langage symbolique prouvé."
+    }
+  ],
+  "points_de_contact": [
+    {
+      "niveau": "phrase_unite_fonctionnelle_cadence",
+      "nom": "cadence (arrivée cadentielle)",
+      "unite": "cadence_schema_arrivee",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "harmony.cadential_arrival_shape"
+      }
+    },
+    {
+      "niveau": "phrase_unite_fonctionnelle_cadence",
+      "nom": "ponctuation (coupe candidate de partition)",
+      "unite": "phrase_hierarchie_harmonique",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md",
+        "line": 11,
+        "concept_id": "form.harmonic_phrase_hierarchy"
+      }
+    },
+    {
+      "niveau": "section_forme_region_tonale",
+      "nom": "articulation formelle (frontière/retour de section)",
+      "unite": "section_forme_retours_contrastes",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "form.independent_returns"
+      }
+    },
+    {
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "articulation prédominant→dominante",
+      "unite": "schema_predominant_dominante",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/aug6-witnesses-execution.md",
+        "line": 23,
+        "concept_id": "harmony.predominant_path"
+      }
+    },
+    {
+      "niveau": "evenement_note",
+      "nom": "ponctuation métrique (position groupée)",
+      "unite": "grille_notation_metrique",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/combined-rewrites-execution.md",
+        "line": 15,
+        "concept_id": "notation.grouped_attack_positions"
+      }
+    },
+    {
+      "niveau": "oeuvre_trajectoire",
+      "nom": "ponctuation globale (réduction métrique)",
+      "unite": "oeuvre_reduction_trajectoire",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "form.harmonic_reduction_metric"
+      }
+    }
+  ],
+  "not_promues": [
+    {
+      "concept_id": "harmony.function",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "harmony.cadence",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "motif.thematic_identity",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "rhythm.accent_grouping",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "rhythm.microtiming",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "orchestration.local_roles",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "orchestration.register",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "sound.masking",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "form.phrase_hierarchy",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "form.adaptive_transition",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "vocal.text_alignment",
+      "statut_inventaire": "sans_preuve",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "sound.cc64_command_contrast",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.signal_energy",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.relative_envelope_transition",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.spectral_distribution",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.targeted_harmonic_peaks",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.level_and_spectrum_contrast",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.corresponding_signal_residual",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.sum_energy_interaction",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.midi_clock_projection",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.post_release_observed_energy",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.finite_window_decay_thresholds",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.frequency_grid_projection",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.erb_frequency_proximity",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.conditional_spectral_roughness",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.spectral_interval_scan",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "orchestration.conditional_spectral_voicing",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "orchestration.spectral_scenario_sensitivity",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.relative_pulse_recurrence",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "audio.subdivision_energy_relief",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "orchestration.directed_spectral_proximity",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    },
+    {
+      "concept_id": "orchestration.temporal_layer_competition",
+      "statut_inventaire": "declare_seul",
+      "note": "absent des unités prouvées ; reste au catalogue (voir composition-language.md)"
+    }
+  ],
+  "catalogue_sans_combinatoire_prouvee_dans_cette_synthese": [
+    {
+      "concept_id": "harmony.augmented_symmetry",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.diminished_symmetry",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.function",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "harmony.cadence",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "harmony.modal_mixture",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.suspension",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.thematic_identity",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "rhythm.accent_grouping",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "rhythm.microtiming",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "orchestration.local_roles",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "orchestration.register",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "sound.velocity",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "sound.sustain",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "sound.masking",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "form.phrase_hierarchy",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "form.adaptive_transition",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "vocal.text_alignment",
+      "statut_inventaire": "sans_preuve"
+    },
+    {
+      "concept_id": "harmony.enharmonic_sixth_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.tritone_substitution",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.ornament",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.rhythmic_relation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.metric_hierarchy",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.subdivision_alternatives",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.interlayer_timing",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.performance_timing_profile",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.preparation_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.measure_period_recurrence",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.local_spacing_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.attack_rate_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.reference_projection",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.two_measure_timeline",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.metric_grouping_change",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.competing_pulse_levels",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.contextual_pulse_evidence",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.encoded_grouping",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.grid_residual",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.cross_boundary_cycle",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "rhythm.metric_clock_relation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "orchestration.reciprocal_exchange",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "orchestration.register_anchor_exchange",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.anchor_preserving_figuration",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.independent_profile_contrasts",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.displaced_layer_entry",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.written_harmonic_reduction_metric",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.harmonic_return_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.phrase_role_combination",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.reference_entry_coverage",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.root_motion_chain",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.opening_extent_alternatives",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.recurring_entry_accompaniment",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_entry_variants",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.notated_entry_architecture",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.notated_arrival_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.explicit_notated_response_templates",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_endpoint_variants",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_thematic_variants",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.collection_class",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.collection_transformations",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.ordered_twelve_attacks",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.collection_regions_attacks",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.collection_regions_duration",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.inversion_pair_evidence",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "pitch.layer_support_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.extended_chord_scale_candidates",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.jazz_guide_arrivals",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "orchestration.registral_layer_geometry",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "orchestration.reorchestrated_material",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "orchestration.active_harmonic_conservation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "percussion.attack_layout",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "percussion.source_reallocation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "percussion.nominal_key_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "percussion.gate_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "sound.cc64_command_contrast",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "performance.declared_action_budget",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "performance.declared_transition",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "notation.written_concert_pitch",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.notated_enharmonic_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.notated_guide_resolution",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "notation.unpitched_part_layout",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "notation.exact_score_midi_alignment",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "audio.signal_energy",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.relative_envelope_transition",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.spectral_distribution",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.targeted_harmonic_peaks",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.level_and_spectrum_contrast",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.corresponding_signal_residual",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.sum_energy_interaction",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.midi_clock_projection",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.post_release_observed_energy",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.finite_window_decay_thresholds",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.frequency_grid_projection",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.erb_frequency_proximity",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.conditional_spectral_roughness",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.spectral_interval_scan",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "orchestration.conditional_spectral_voicing",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "orchestration.spectral_scenario_sensitivity",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.relative_pulse_recurrence",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "audio.subdivision_energy_relief",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "orchestration.directed_spectral_proximity",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "orchestration.temporal_layer_competition",
+      "statut_inventaire": "declare_seul"
+    },
+    {
+      "concept_id": "memory.harmonic_expectation_interaction",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "memory.relational_continuation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.extended_dominant_path",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.associated_ii_preparation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.cyclic_process",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.diminished_extended_arrival",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.melodic_role_against_background",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.minor_collection_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.altered_dominant_tension_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_fragment_lineage",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.reharmonized_invariant_line",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.constant_layer_structure",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.layered_triad_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.neapolitan_preparation",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.deceptive_mode_arrival",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.third_related_sonorities",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.functional_cycle_intervention",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.formula_variants",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.beaudet_catalogue_motifs",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.multi_sonority_sequence",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.dominant_context_contrast",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.autonomous_families",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_family_axes",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.octave_exchange",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.pair_suspension_phases",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.clausula_geometry",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.articulation_boundaries",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.entry_companion_association",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.observed_pair_disposition",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_interval_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_dissonance_trajectories",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_patient_network",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.family_variation_bridges",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_family_variation_bridges",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_companion_associations",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_register_exchange",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.sparse_family_variants",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_sparse_family_variants",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_transformation_network",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.modal_endpoint_evidence",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.attack_sampled_envelope",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.measured_block_returns",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_suspension_units",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.shared_agent_suspensions",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.augmented_triad_destinations",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.modal_bass_center",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_proportional_prefixes",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_section_modal_endpoints",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.written_motion_geometry",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "voices.unison_order_trajectory",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_direct_pitch_transposition",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_piecewise_transformations",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.harmonic_register_continuity",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "form.written_harmonic_register_continuity",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_ordered_rewriting",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.free_extent_alternatives",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_free_extent_alternatives",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_formal_extent_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_combined_rewrites",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.notated_dominant_degree",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "harmony.written_symbol_context",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_segmented_rewrites",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.reduction_alternatives",
+      "statut_inventaire": "prouve"
+    },
+    {
+      "concept_id": "motif.notated_reduction_alternatives",
+      "statut_inventaire": "prouve"
+    }
+  ],
+  "counts": {
+    "unites_prouvees": 20,
+    "unites_hypotheses": 3,
+    "relations": 15,
+    "relations_prouvees": 12,
+    "relations_hypothese": 3,
+    "concepts_prouves_utilises_dans_au_moins_une_unite": 56,
+    "concepts_hors_unites_prouvees": 164
+  }
+}
