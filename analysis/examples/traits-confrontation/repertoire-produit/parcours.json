@@ -1,7 +1,7 @@
 {
   "task": "r32-validation-repertoire-produit",
-  "commit": "f566b7a01bb18152485dee277f3dafa75d2ade37",
-  "generated_at": "2026-12-21T06:34:59",
+  "commit": "b0c583a1d8d477923b97a00653817e7ccd03ca9e",
+  "generated_at": "2026-12-21T06:42:13",
   "plafonds": {
     "rapport_par_defaut_bytes": 26214400,
     "temps_mural_secondes": 60.0,
@@ -54,18 +54,18 @@
       "resultat": {
         "run": "analyse-piece-opera-david-midi-seul",
         "exit_code": 124,
-        "wall_seconds_total": 60.26,
+        "wall_seconds_total": 60.321,
         "files_bytes": {},
         "stdout_tail": "",
-        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T063301-116270.scope; invocation ID: 3dded13d872b45dabf06fec26fe3e238\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"timeout_exceeded\", \"exit_code\": -15, \"peak_ram_bytes\": 1031741440, \"mean_cpu_cores\": 0.9985, \"wall_seconds\": 60.0897, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063301-116270/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 124, \"partial_report_promoted\": false, \"status\": \"timeout_exceeded\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 1031741440, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 12.5065, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9985, \"mean_cpu_percent_capacity\": 24.9625, \"peak_interval_cpu_cores\": 1.1479, \"peak_interval_cpu_percent_capacity\": 28.6975, \"cpu_seconds\": 60.0, \"wall_seconds\": 60.0897, \"child_exit_code\": -15}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T063928-119353.scope; invocation ID: da0daa5bf07a4c3eb5c145b43c6f5316\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"timeout_exceeded\", \"exit_code\": -15, \"peak_ram_bytes\": 1031831552, \"mean_cpu_cores\": 0.9985, \"wall_seconds\": 60.1504, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063928-119353/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 124, \"partial_report_promoted\": false, \"status\": \"timeout_exceeded\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 1031831552, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 12.5076, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9985, \"mean_cpu_percent_capacity\": 24.9625, \"peak_interval_cpu_cores\": 1.2225, \"peak_interval_cpu_percent_capacity\": 30.5625, \"cpu_seconds\": 60.06, \"wall_seconds\": 60.1504, \"child_exit_code\": -15}\n",
         "envelope": {
           "status": null,
           "mechanism": null,
-          "peak_ram_percent_total": 12.5065,
-          "peak_interval_cpu_percent_capacity": 28.6975,
+          "peak_ram_percent_total": 12.5076,
+          "peak_interval_cpu_percent_capacity": 30.5625,
           "mean_cpu_percent_capacity": 24.9625,
-          "wall_seconds": 60.0897,
-          "peak_ram_bytes": 1031741440.0
+          "wall_seconds": 60.1504,
+          "peak_ram_bytes": 1031831552.0
         },
         "expected_failure": false
       },
@@ -97,22 +97,22 @@
       "resultat": {
         "run": "analyse-piece-opera-hippolyte-midi-seul",
         "exit_code": 0,
-        "wall_seconds_total": 44.833,
+        "wall_seconds_total": 44.479,
         "files_bytes": {
           "report.md": 2963647,
-          "resource-caps.json": 2527,
-          "traits.json": 16528248
+          "resource-caps.json": 2528,
+          "traits.json": 16528251
         },
-        "stdout_tail": ",\n  \"traits_by_scope_kind\": {\n    \"span\": 9419,\n    \"whole_piece\": 10\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063401-116289/out\"\n}\n",
-        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T063401-116289.scope; invocation ID: a79b88a1f0764fe2993a172d3357a683\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 792051712, \"mean_cpu_cores\": 0.993, \"wall_seconds\": 44.672, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063401-116289/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 792051712, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 9.6011, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.993, \"mean_cpu_percent_capacity\": 24.825, \"peak_interval_cpu_cores\": 1.0738, \"peak_interval_cpu_percent_capacity\": 26.845, \"cpu_seconds\": 44.36, \"wall_seconds\": 44.672, \"child_exit_code\": 0}\n",
+        "stdout_tail": ",\n  \"traits_by_scope_kind\": {\n    \"span\": 9419,\n    \"whole_piece\": 10\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064028-119372/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064028-119372.scope; invocation ID: c89d1368ad904b9985b32f926c08fadb\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 792059904, \"mean_cpu_cores\": 0.9928, \"wall_seconds\": 44.3174, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064028-119372/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 792059904, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 9.6012, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9928, \"mean_cpu_percent_capacity\": 24.82, \"peak_interval_cpu_cores\": 1.0946, \"peak_interval_cpu_percent_capacity\": 27.365, \"cpu_seconds\": 44.0, \"wall_seconds\": 44.3174, \"child_exit_code\": 0}\n",
         "envelope": {
           "status": "ok",
           "mechanism": "systemd-run-scope",
-          "peak_ram_percent_total": 9.6011,
-          "peak_interval_cpu_percent_capacity": 26.845,
-          "mean_cpu_percent_capacity": 24.825,
-          "wall_seconds": 44.672,
-          "peak_ram_bytes": 792051712.0
+          "peak_ram_percent_total": 9.6012,
+          "peak_interval_cpu_percent_capacity": 27.365,
+          "mean_cpu_percent_capacity": 24.82,
+          "wall_seconds": 44.3174,
+          "peak_ram_bytes": 792059904.0
         },
         "expected_failure": false
       },
@@ -174,22 +174,151 @@
         },
         "evidence_level": "traits",
         "detector_profile_top": {
-          "total_seconds_wall": 11.539494687018305,
+          "total_seconds_wall": 11.44470588999684,
           "top3": [
             {
               "detector": "rhythmic_context",
-              "seconds_wall": 11.192126146001101,
+              "seconds_wall": 11.0958468539975,
               "observations_emitted": 8745
             },
             {
               "detector": "maximal_recurrence_context",
-              "seconds_wall": 0.3029154540017771,
+              "seconds_wall": 0.30306299900257727,
               "observations_emitted": 11
             },
             {
               "detector": "exact_recurrence",
-              "seconds_wall": 0.03859722400011378,
+              "seconds_wall": 0.03985857500083512,
               "observations_emitted": 669
+            }
+          ],
+          "n_detectors": 41
+        }
+      },
+      "limites": [
+        "Rapport par défaut = traits seuls (evidence_level='traits') ; evidence complète seulement à la demande.",
+        "Modalités non fournies ou non interprétées : voir input_modalities relu ci-dessus ; aucune interprétation au-delà des adaptateurs restreints.",
+        "Démonstration sur cette pièce seulement : aucune généralisation au répertoire entier."
+      ]
+    },
+    {
+      "id": "opera-david-json-seul",
+      "famille": "classique/opera — David, MIDI seul, format JSON seul (isolement du coût markdown)",
+      "type_run": "lourd_enveloppe",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid --midi-profile unknown --profile-detectors --format json --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-opera-david-json-seul",
+      "entree": "corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid",
+      "entree_bytes": 56171,
+      "entree_sha256": "203fb0df67095d92863ff718fe59a46ca7608d9e6b486e5cc45f6758a05abb5b",
+      "modalites_attendues": "MIDI seul ; rapport traits JSON uniquement, aucun markdown produit",
+      "audio_derive": null,
+      "resultat": {
+        "run": "analyse-piece-opera-david-json-seul",
+        "exit_code": 0,
+        "wall_seconds_total": 45.164,
+        "files_bytes": {
+          "resource-caps.json": 2555,
+          "traits.json": 24399519
+        },
+        "stdout_tail": "},\n  \"traits_by_scope_kind\": {\n    \"point\": 3,\n    \"span\": 13821,\n    \"whole_piece\": 5\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064114-119386/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064114-119386.scope; invocation ID: 685f9f1cf62e44448772f01495efd551\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 873738240, \"mean_cpu_cores\": 0.9928, \"wall_seconds\": 44.9955, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064114-119386/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 873738240, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 10.5912, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9928, \"mean_cpu_percent_capacity\": 24.82, \"peak_interval_cpu_cores\": 1.1526, \"peak_interval_cpu_percent_capacity\": 28.815, \"cpu_seconds\": 44.67, \"wall_seconds\": 44.9955, \"child_exit_code\": 0}\n",
+        "envelope": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "peak_ram_percent_total": 10.5912,
+          "peak_interval_cpu_percent_capacity": 28.815,
+          "mean_cpu_percent_capacity": 24.82,
+          "wall_seconds": 44.9955,
+          "peak_ram_bytes": 873738240.0
+        },
+        "expected_failure": false
+      },
+      "verdicts_plafonds": {
+        "ram_le_50pct": true,
+        "cpu_le_50pct_pic": true,
+        "rapport_defaut_le_25Mio": true,
+        "temps_le_60s": true
+      },
+      "faits_et_limites_relus": {
+        "rapport_present": true,
+        "traits": 13829,
+        "observations": 13829,
+        "traits_by_kind": {
+          "agogic_context_contrast": 519,
+          "contextual_pulse_grid": 293,
+          "cross_boundary_pulse": 60,
+          "declared_timing": 1,
+          "encoded_velocity_distribution": 1,
+          "floating_pulse_run": 16,
+          "hypermetric_competing_groupings": 34,
+          "hypermetric_grouping_change": 39,
+          "layer_pulse_relation": 468,
+          "layer_timing_change": 11,
+          "layer_timing_return": 37,
+          "layer_translation_context": 653,
+          "literal_sustain_commands": 1,
+          "local_spacing_contrast": 310,
+          "measure_period_recurrence": 55,
+          "metric_clock_change": 3,
+          "metric_displacement_context": 1451,
+          "metric_grouping_context": 100,
+          "midi_inventory": 1,
+          "multiaxis_accent_context": 291,
+          "multiscale_density_profile": 4,
+          "ordered_layer_lag": 1754,
+          "partial_layer_correspondence": 3636,
+          "performance_timing_profile": 16,
+          "rational_subdivision_context": 1632,
+          "reference_layer_gap": 49,
+          "rhythmic_arrival_context": 15,
+          "rhythmic_grid_profile": 1451,
+          "rhythmic_preparation_contrast": 4,
+          "rhythmic_transformed_preparation": 1,
+          "source_partition_maximal_recurrence": 12,
+          "source_partition_recurrence": 893,
+          "two_measure_timeline": 2,
+          "unequal_pair_context": 16
+        },
+        "complete_piece_analysis": false,
+        "input_modalities": {
+          "audio": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "context": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "lyrics": {
+            "state": "not_provided",
+            "adapter_status": null
+          },
+          "midi": {
+            "state": "parsed",
+            "adapter_status": null
+          },
+          "score": {
+            "state": "not_provided",
+            "adapter_status": null
+          }
+        },
+        "evidence_level": "traits",
+        "detector_profile_top": {
+          "total_seconds_wall": 15.675515335005912,
+          "top3": [
+            {
+              "detector": "rhythmic_context",
+              "seconds_wall": 14.291007880001416,
+              "observations_emitted": 12389
+            },
+            {
+              "detector": "pulse_context",
+              "seconds_wall": 0.7781318870001996,
+              "observations_emitted": 528
+            },
+            {
+              "detector": "maximal_recurrence_context",
+              "seconds_wall": 0.5482042820003699,
+              "observations_emitted": 12
             }
           ],
           "n_detectors": 41
@@ -214,22 +343,22 @@
       "resultat": {
         "run": "analyse-piece-jazz-grille-voicing-midi-seul",
         "exit_code": 0,
-        "wall_seconds_total": 3.007,
+        "wall_seconds_total": 3.013,
         "files_bytes": {
           "report.md": 210845,
-          "resource-caps.json": 2511,
-          "traits.json": 663019
+          "resource-caps.json": 2510,
+          "traits.json": 663017
         },
-        "stdout_tail": "},\n  \"traits_by_scope_kind\": {\n    \"span\": 356,\n    \"whole_piece\": 13\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063447-116303/out\"\n}\n",
-        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T063447-116303.scope; invocation ID: 60a83b8a6190413781dfac978b4d5ada\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 74797056, \"mean_cpu_cores\": 0.8896, \"wall_seconds\": 2.8553, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063447-116303/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 74797056, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.9067, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8896, \"mean_cpu_percent_capacity\": 22.24, \"peak_interval_cpu_cores\": 1.1474, \"peak_interval_cpu_percent_capacity\": 28.685, \"cpu_seconds\": 2.54, \"wall_seconds\": 2.8553, \"child_exit_code\": 0}\n",
+        "stdout_tail": "},\n  \"traits_by_scope_kind\": {\n    \"span\": 356,\n    \"whole_piece\": 13\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"score\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064201-119399/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064201-119399.scope; invocation ID: 9dd84ed51d1141a5b8a61cc69293c42a\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 75055104, \"mean_cpu_cores\": 0.882, \"wall_seconds\": 2.8459, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064201-119399/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 75055104, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.9098, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.882, \"mean_cpu_percent_capacity\": 22.05, \"peak_interval_cpu_cores\": 1.1509, \"peak_interval_cpu_percent_capacity\": 28.7725, \"cpu_seconds\": 2.51, \"wall_seconds\": 2.8459, \"child_exit_code\": 0}\n",
         "envelope": {
           "status": "ok",
           "mechanism": "systemd-run-scope",
-          "peak_ram_percent_total": 0.9067,
-          "peak_interval_cpu_percent_capacity": 28.685,
-          "mean_cpu_percent_capacity": 22.24,
-          "wall_seconds": 2.8553,
-          "peak_ram_bytes": 74797056.0
+          "peak_ram_percent_total": 0.9098,
+          "peak_interval_cpu_percent_capacity": 28.7725,
+          "mean_cpu_percent_capacity": 22.05,
+          "wall_seconds": 2.8459,
+          "peak_ram_bytes": 75055104.0
         },
         "expected_failure": false
       },
@@ -292,21 +421,21 @@
         },
         "evidence_level": "traits",
         "detector_profile_top": {
-          "total_seconds_wall": 0.3508988669855171,
+          "total_seconds_wall": 0.34484394498940674,
           "top3": [
             {
               "detector": "rhythmic_context",
-              "seconds_wall": 0.3254417479984113,
+              "seconds_wall": 0.3194948899981682,
               "observations_emitted": 321
             },
             {
               "detector": "pulse_context",
-              "seconds_wall": 0.02241644199966686,
+              "seconds_wall": 0.02230571600011899,
               "observations_emitted": 9
             },
             {
               "detector": "maximal_recurrence_context",
-              "seconds_wall": 0.0017950640030903742,
+              "seconds_wall": 0.00180270499913604,
               "observations_emitted": 6
             }
           ],
@@ -339,22 +468,22 @@
       "resultat": {
         "run": "analyse-piece-pedagogique-midi-score-audio",
         "exit_code": 0,
-        "wall_seconds_total": 3.294,
+        "wall_seconds_total": 3.339,
         "files_bytes": {
           "report.md": 211563,
-          "resource-caps.json": 2877,
-          "traits.json": 683214
+          "resource-caps.json": 2879,
+          "traits.json": 683218
         },
-        "stdout_tail": "n\": 2,\n    \"whole_piece\": 19\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": \"decoded_pcm_signal_observations\"\n    },\n    \"score\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": \"restricted_linear_musicxml\"\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063450-116308/out\"\n}\n",
-        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T063450-116308.scope; invocation ID: ca201914adf44c288de2db141a06bf67\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 140201984, \"mean_cpu_cores\": 0.8349, \"wall_seconds\": 3.138, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063450-116308/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 140201984, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 1.6995, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8349, \"mean_cpu_percent_capacity\": 20.8725, \"peak_interval_cpu_cores\": 1.538, \"peak_interval_cpu_percent_capacity\": 38.45, \"cpu_seconds\": 2.62, \"wall_seconds\": 3.138, \"child_exit_code\": 0}\n",
+        "stdout_tail": "n\": 2,\n    \"whole_piece\": 19\n  },\n  \"scales_attested\": {},\n  \"input_modalities\": {\n    \"midi\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": null\n    },\n    \"audio\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": \"decoded_pcm_signal_observations\"\n    },\n    \"score\": {\n      \"state\": \"parsed\",\n      \"adapter_status\": \"restricted_linear_musicxml\"\n    },\n    \"lyrics\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    },\n    \"context\": {\n      \"state\": \"not_provided\",\n      \"adapter_status\": null\n    }\n  },\n  \"not_interpreted_modalities\": [],\n  \"complete_piece_analysis\": false,\n  \"outputs\": [\n    \"traits.json\",\n    \"report.md\"\n  ],\n  \"out\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064204-119404/out\"\n}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064204-119404.scope; invocation ID: 2a7a409a1efc432288895190bdfbf941\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 140234752, \"mean_cpu_cores\": 0.8375, \"wall_seconds\": 3.1761, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064204-119404/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 140234752, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 1.6999, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8375, \"mean_cpu_percent_capacity\": 20.9375, \"peak_interval_cpu_cores\": 1.0951, \"peak_interval_cpu_percent_capacity\": 27.3775, \"cpu_seconds\": 2.66, \"wall_seconds\": 3.1761, \"child_exit_code\": 0}\n",
         "envelope": {
           "status": "ok",
           "mechanism": "systemd-run-scope",
-          "peak_ram_percent_total": 1.6995,
-          "peak_interval_cpu_percent_capacity": 38.45,
-          "mean_cpu_percent_capacity": 20.8725,
-          "wall_seconds": 3.138,
-          "peak_ram_bytes": 140201984.0
+          "peak_ram_percent_total": 1.6999,
+          "peak_interval_cpu_percent_capacity": 27.3775,
+          "mean_cpu_percent_capacity": 20.9375,
+          "wall_seconds": 3.1761,
+          "peak_ram_bytes": 140234752.0
         },
         "expected_failure": false
       },
@@ -424,21 +553,21 @@
         },
         "evidence_level": "traits",
         "detector_profile_top": {
-          "total_seconds_wall": 0.25200226900415146,
+          "total_seconds_wall": 0.2936467790095776,
           "top3": [
             {
               "detector": "rhythmic_context",
-              "seconds_wall": 0.21018117399944458,
+              "seconds_wall": 0.2515597630008415,
               "observations_emitted": 339
             },
             {
               "detector": "score_notation_context",
-              "seconds_wall": 0.022344217002682853,
+              "seconds_wall": 0.022268658001848962,
               "observations_emitted": 13
             },
             {
               "detector": "pulse_context",
-              "seconds_wall": 0.01765030899696285,
+              "seconds_wall": 0.017981826000323053,
               "observations_emitted": 0
             }
           ],
@@ -463,7 +592,7 @@
       "resultat": {
         "run": "analyse-piece-pedagogique-exemple-leger",
         "exit_code": 0,
-        "wall_seconds_total": 1.982,
+        "wall_seconds_total": 1.985,
         "files_bytes": {
           "report.md": 260974,
           "traits.json": 481716
@@ -638,18 +767,18 @@
       "resultat": {
         "run": "contre-cas-fichier-vide",
         "exit_code": 2,
-        "wall_seconds_total": 1.298,
+        "wall_seconds_total": 1.215,
         "files_bytes": {},
         "stdout_tail": "",
-        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T063456-116324.scope; invocation ID: d9f252c284dc44aba805c12314a1292b\nAnalysis stopped: \n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"failed\", \"exit_code\": 2, \"peak_ram_bytes\": 53755904, \"mean_cpu_cores\": 0.8721, \"wall_seconds\": 1.1352, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063456-116324/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 2, \"partial_report_promoted\": false, \"status\": \"failed\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 53755904, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6516, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8721, \"mean_cpu_percent_capacity\": 21.8025, \"peak_interval_cpu_cores\": 1.2221, \"peak_interval_cpu_percent_capacity\": 30.5525, \"cpu_seconds\": 0.99, \"wall_seconds\": 1.1352, \"child_exit_code\": 2}\n",
+        "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T064209-119422.scope; invocation ID: 79f2af361ebe4713b845166b7642c63e\nAnalysis stopped: \n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"failed\", \"exit_code\": 2, \"peak_ram_bytes\": 53895168, \"mean_cpu_cores\": 0.897, \"wall_seconds\": 1.059, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064209-119422/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 2, \"partial_report_promoted\": false, \"status\": \"failed\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 53895168, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6533, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.897, \"mean_cpu_percent_capacity\": 22.425, \"peak_interval_cpu_cores\": 1.1377, \"peak_interval_cpu_percent_capacity\": 28.4425, \"cpu_seconds\": 0.95, \"wall_seconds\": 1.059, \"child_exit_code\": 2}\n",
         "envelope": {
           "status": null,
           "mechanism": null,
-          "peak_ram_percent_total": 0.6516,
-          "peak_interval_cpu_percent_capacity": 30.5525,
-          "mean_cpu_percent_capacity": 21.8025,
-          "wall_seconds": 1.1352,
-          "peak_ram_bytes": 53755904.0
+          "peak_ram_percent_total": 0.6533,
+          "peak_interval_cpu_percent_capacity": 28.4425,
+          "mean_cpu_percent_capacity": 22.425,
+          "wall_seconds": 1.059,
+          "peak_ram_bytes": 53895168.0
         },
         "expected_failure": true
       },
@@ -667,7 +796,7 @@
       "resultat": {
         "run": "contre-cas-modalite-score-absente",
         "exit_code": 2,
-        "wall_seconds_total": 0.444,
+        "wall_seconds_total": 0.442,
         "files_bytes": {},
         "stdout_tail": "",
         "stderr_tail": "Analysis stopped: input_missing[score]: /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/partition-absente.musicxml\n",
@@ -696,7 +825,7 @@
       "resultat": {
         "run": "contre-cas-profil-non-supporte",
         "exit_code": 2,
-        "wall_seconds_total": 0.114,
+        "wall_seconds_total": 0.113,
         "files_bytes": {},
         "stdout_tail": "",
         "stderr_tail": "                    [--resource-cpu-fraction RESOURCE_CPU_FRACTION]\n                                               [--resource-caps-mode {auto,systemd,supervisor}]\n                                               [--resource-time-ceiling-seconds RESOURCE_TIME_CEILING_SECONDS]\n                                               [--resource-size-ceiling-bytes RESOURCE_SIZE_CEILING_BYTES]\n                                               [--heavy-max-concurrent HEAVY_MAX_CONCURRENT]\n                                               [--heavy-memory-budget-mb HEAVY_MEMORY_BUDGET_MB]\n                                               [--heavy-light-max-bytes HEAVY_LIGHT_MAX_BYTES]\n                                               [--heavy-expansion-factor HEAVY_EXPANSION_FACTOR]\n                                               [--heavy-policy {refuse,wait}]\n                                               [--heavy-wait-timeout HEAVY_WAIT_TIMEOUT]\n                                               [--heavy-lock-dir HEAVY_LOCK_DIR]\n                                               midi\npython3 -m anamu_analysis analyse-piece: error: argument --midi-profile/--profile: invalid choice: 'gm2' (choose from 'unknown', 'gm1')\n",
@@ -721,22 +850,22 @@
       "id": "contre-cas-audio-invalide",
       "famille": "audio invalide (fichier MIDI passé comme audio)",
       "type_run": "contre_cas",
-      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid --audio /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-contre-audio-invalide",
+      "commande": "python3 -m anamu_analysis analyse-piece /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/berklee/AR-201/grille-voicing-jazz.mid --audio /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/berklee/AR-201/grille-voicing-jazz.mid --out /mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-repertoire/out-contre-audio-invalide",
       "resultat": {
         "run": "contre-cas-audio-invalide",
         "exit_code": 2,
-        "wall_seconds_total": 1.568,
+        "wall_seconds_total": 1.588,
         "files_bytes": {},
         "stdout_tail": "",
-        "stderr_tail": "e161de8f35e4405c8668b6fbf74aed2b\nAnalysis stopped: Audio decode failed: /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid: Invalid data found when processing input\n\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"failed\", \"exit_code\": 2, \"peak_ram_bytes\": 66748416, \"mean_cpu_cores\": 0.861, \"wall_seconds\": 1.4053, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T063457-116331/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 2, \"partial_report_promoted\": false, \"status\": \"failed\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 66748416, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.8091, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.861, \"mean_cpu_percent_capacity\": 21.525, \"peak_interval_cpu_cores\": 1.0756, \"peak_interval_cpu_percent_capacity\": 26.89, \"cpu_seconds\": 1.21, \"wall_seconds\": 1.4053, \"child_exit_code\": 2}\n",
+        "stderr_tail": "n ID: 8f935070dc444d6c8533af7a611b5d56\nAnalysis stopped: Audio decode failed: /mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r32-validation-repertoire-produit/docs/courses/berklee/AR-201/grille-voicing-jazz.mid: Invalid data found when processing input\n\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"failed\", \"exit_code\": 2, \"peak_ram_bytes\": 66871296, \"mean_cpu_cores\": 0.8603, \"wall_seconds\": 1.4297, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T064211-119430/metrics/resource-caps.json\"}\n{\"event\": \"heavy_run_failed_under_caps\", \"exit_code\": 2, \"partial_report_promoted\": false, \"status\": \"failed\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 66871296, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.8106, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.8603, \"mean_cpu_percent_capacity\": 21.5075, \"peak_interval_cpu_cores\": 1.1947, \"peak_interval_cpu_percent_capacity\": 29.8675, \"cpu_seconds\": 1.23, \"wall_seconds\": 1.4297, \"child_exit_code\": 2}\n",
         "envelope": {
           "status": null,
           "mechanism": null,
-          "peak_ram_percent_total": 0.8091,
-          "peak_interval_cpu_percent_capacity": 26.89,
-          "mean_cpu_percent_capacity": 21.525,
-          "wall_seconds": 1.4053,
-          "peak_ram_bytes": 66748416.0
+          "peak_ram_percent_total": 0.8106,
+          "peak_interval_cpu_percent_capacity": 29.8675,
+          "mean_cpu_percent_capacity": 21.5075,
+          "wall_seconds": 1.4297,
+          "peak_ram_bytes": 66871296.0
         },
         "expected_failure": true
       },
@@ -755,6 +884,14 @@
     "cpu_le_50pct_pic": true,
     "timings_par_module_pres": false,
     "tenue": false
+  },
+  "porte_david_json_seul": {
+    "exit_ok": true,
+    "rapport_defaut_le_25Mio": true,
+    "temps_le_60s": true,
+    "timings_par_module_pres": true,
+    "note": "format JSON seul : ne se substitue pas au produit par défaut (both) du script budget canonique",
+    "tenue": true
   },
   "echecs": [
     {
