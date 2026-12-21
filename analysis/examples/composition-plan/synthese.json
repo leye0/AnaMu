@@ -1,0 +1,1528 @@
+{
+  "task": "r32-plan-composition",
+  "generated_by": "analysis/validation/r32_plan_composition.py",
+  "commit_context": "worktree courant (voir git log)",
+  "serialisation": "analyses à la demande séquentielles via ensure_piece_indexed (CLI enveloppé, un à la fois) ; plans et évaluations en mémoire",
+  "wall_seconds": 40.45,
+  "quota_temporaires_avant": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "quota_temporaires_apres": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "analyses_a_la_demande": [
+    {
+      "id": "muth151-exemple",
+      "entree": "docs/courses/mcgill/MUTH-151/exemple.mid",
+      "resultat": {
+        "status": "indexed",
+        "already_indexed": false,
+        "piece_id": "muth151-exemple",
+        "midi_sha256": "sha256:2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+        "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+        "stored_report": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-plan-composition/reports/muth151_exemple-traits.json",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_measured_by_caller": 1.406,
+          "wall_seconds": 1.2135,
+          "peak_ram_bytes": 57847808,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.7012,
+          "peak_interval_cpu_cores": 1.1566,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 28.915,
+          "mean_cpu_cores": 0.9065,
+          "mean_cpu_percent_capacity": 22.6625,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 156274,
+          "exit_code": 0,
+          "quota_temporaires_avant_bytes": 3983,
+          "quota_temporaires_apres_bytes": 3983,
+          "quota_bytes": 536870912,
+          "within_quota": true
+        },
+        "quota_within": true
+      }
+    },
+    {
+      "id": "muth251-diminue",
+      "entree": "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
+      "resultat": {
+        "status": "indexed",
+        "already_indexed": false,
+        "piece_id": "muth251-diminue",
+        "midi_sha256": "sha256:cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+        "report_input_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+        "stored_report": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-plan-composition/reports/muth251_diminue-traits.json",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_measured_by_caller": 1.94,
+          "wall_seconds": 1.7885,
+          "peak_ram_bytes": 68919296,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.8354,
+          "peak_interval_cpu_cores": 1.159,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 28.975,
+          "mean_cpu_cores": 0.9449,
+          "mean_cpu_percent_capacity": 23.6225,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 640329,
+          "exit_code": 0,
+          "quota_temporaires_avant_bytes": 3983,
+          "quota_temporaires_apres_bytes": 3983,
+          "quota_bytes": 536870912,
+          "within_quota": true
+        },
+        "quota_within": true
+      }
+    },
+    {
+      "id": "ar201-grille-voicing",
+      "entree": "docs/courses/berklee/AR-201/grille-voicing-jazz.mid",
+      "resultat": {
+        "status": "indexed",
+        "already_indexed": false,
+        "piece_id": "ar201-grille-voicing",
+        "midi_sha256": "sha256:ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+        "report_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+        "stored_report": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-plan-composition/reports/ar201_grille_voicing-traits.json",
+        "metrics": {
+          "status": "ok",
+          "mechanism": "systemd-run-scope",
+          "wall_seconds_measured_by_caller": 2.511,
+          "wall_seconds": 2.351,
+          "peak_ram_bytes": 74084352,
+          "ram_total_bytes": 8249626624,
+          "peak_ram_percent_total": 0.898,
+          "peak_interval_cpu_cores": 1.1518,
+          "cpu_total_cores": 4,
+          "peak_interval_cpu_percent_capacity": 28.795,
+          "mean_cpu_cores": 0.8634,
+          "mean_cpu_percent_capacity": 21.585,
+          "memory_max_bytes": 4124813312,
+          "cpu_quota_cores_cap": 2.0,
+          "report_bytes": 653484,
+          "exit_code": 0,
+          "quota_temporaires_avant_bytes": 3983,
+          "quota_temporaires_apres_bytes": 3983,
+          "quota_bytes": 536870912,
+          "within_quota": true
+        },
+        "quota_within": true
+      }
+    }
+  ],
+  "recherches": [
+    {
+      "id": "plan-reprise-recurrence",
+      "status": "ok",
+      "alerts": [],
+      "suggestions": [
+        {
+          "rank": 1,
+          "piece_id": "ar201-grille-voicing",
+          "score": 30.0,
+          "declared_facets_only": false,
+          "cited_trait_ids": [
+            "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+          ]
+        },
+        {
+          "rank": 2,
+          "piece_id": "muth251-diminue",
+          "score": 30.0,
+          "declared_facets_only": false,
+          "cited_trait_ids": [
+            "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence"
+          ]
+        },
+        {
+          "rank": 3,
+          "piece_id": "muth151-exemple",
+          "score": 25.0,
+          "declared_facets_only": false,
+          "cited_trait_ids": [
+            "trait:8e6e31df011c970c:000043:layer_timing_return"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan-variation-sequence-modulation",
+      "status": "ok",
+      "alerts": [
+        {
+          "code": "similarity_single_source",
+          "severity": "high",
+          "piece_id": "muth151-exemple",
+          "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+          "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+          "cited_trait_ids": [
+            "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+          ],
+          "message": "Tous les traits retenus proviennent d'une seule œuvre source identifiable : risque de proximité/similarité. N'utiliser que des abstractions (plans, motifs transformables, textures) et diversifier les sources avant toute réalisation dérivée.",
+          "source_passage_copied": false
+        }
+      ],
+      "suggestions": [
+        {
+          "rank": 1,
+          "piece_id": "muth151-exemple",
+          "score": 20.0,
+          "declared_facets_only": false,
+          "cited_trait_ids": [
+            "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+          ]
+        },
+        {
+          "rank": 2,
+          "piece_id": "ar201-grille-voicing",
+          "score": 15.0,
+          "declared_facets_only": true,
+          "cited_trait_ids": []
+        },
+        {
+          "rank": 3,
+          "piece_id": "muth251-diminue",
+          "score": 15.0,
+          "declared_facets_only": true,
+          "cited_trait_ids": []
+        }
+      ]
+    },
+    {
+      "id": "plan-distant-modal",
+      "status": "ok",
+      "alerts": [],
+      "suggestions": [
+        {
+          "rank": 1,
+          "piece_id": "ar201-grille-voicing",
+          "score": 15.0,
+          "declared_facets_only": true,
+          "cited_trait_ids": []
+        },
+        {
+          "rank": 2,
+          "piece_id": "muth151-exemple",
+          "score": 15.0,
+          "declared_facets_only": true,
+          "cited_trait_ids": []
+        },
+        {
+          "rank": 3,
+          "piece_id": "muth251-diminue",
+          "score": 15.0,
+          "declared_facets_only": true,
+          "cited_trait_ids": []
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-reprise-recurrence",
+      "search_status": "ok",
+      "plan": {
+        "status": "proposed",
+        "executable": true,
+        "plan_sha256": "6e2c9c7b43016a0b9e1f7343e78a4f224f1d341c281369b615557f6b583d4e71",
+        "intent_canonical_sha256": "9691736df448ebf592ba673654c7f69a6fba1f38991c5432bfaf88c9f41721a0",
+        "key": {
+          "tonic": "D",
+          "mode": "minor",
+          "evaluation_stack": "harmony.major_minor",
+          "evaluators": [
+            "anamu.harmony.chords.realize",
+            "anamu.harmony.progression.analyze",
+            "anamu.harmony.functions.predominant_candidates",
+            "anamu.rootmotion.compose.compose_dominant_chain"
+          ]
+        },
+        "plan_parameters": {
+          "accepted": {},
+          "rejected": [],
+          "effective": {
+            "bars_per_section": 8,
+            "bars_per_chord": 2,
+            "predominant_seventh": false,
+            "dominant_chain_depth": 1,
+            "texture_density": "moderate",
+            "meter_numerator": 4,
+            "meter_denominator": 4,
+            "tempo_bpm": null
+          },
+          "whitelist": [
+            "bars_per_chord",
+            "bars_per_section",
+            "dominant_chain_depth",
+            "meter_denominator",
+            "meter_numerator",
+            "predominant_seventh",
+            "tempo_bpm",
+            "texture_density"
+          ]
+        },
+        "sources": {
+          "index_fingerprint": "sha256:beec33f2e1565e012fadf0180e54410b368253a1135ccddeb4ac0389903d5ad2",
+          "trait_count": 3,
+          "traits": [
+            {
+              "piece_id": "ar201-grille-voicing",
+              "trait_id": "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence",
+              "kind": "source_partition_maximal_recurrence",
+              "abstraction_type": "motif_transformable",
+              "provenance": {
+                "piece_id": "ar201-grille-voicing",
+                "report_input_fingerprint": "sha256:b2559f2513c2ee3f44bfbfeb9d70624ec49705b084c719613ce904e0559b5ab1",
+                "report_file_sha256": "sha256:8d264a83397200bf7fda14754387060bce87b180cc992f26804cefde8247b279",
+                "midi_sha256": "ee72fc8dfefbfc8ce9ed649cce01587f8bed459c813c3dd6c6c81e44f4770e23",
+                "evidence_observation_ids": [
+                  "observation:000331"
+                ]
+              },
+              "source_passage_copied": false
+            },
+            {
+              "piece_id": "muth151-exemple",
+              "trait_id": "trait:8e6e31df011c970c:000043:layer_timing_return",
+              "kind": "layer_timing_return",
+              "abstraction_type": "texture",
+              "provenance": {
+                "piece_id": "muth151-exemple",
+                "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+                "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+                "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+                "evidence_observation_ids": [
+                  "observation:000043"
+                ]
+              },
+              "source_passage_copied": false
+            },
+            {
+              "piece_id": "muth251-diminue",
+              "trait_id": "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence",
+              "kind": "source_partition_maximal_recurrence",
+              "abstraction_type": "motif_transformable",
+              "provenance": {
+                "piece_id": "muth251-diminue",
+                "report_input_fingerprint": "sha256:01d30af4f86838a03e44cac623b05913d7583d70e2bc50fa4a078facd999e376",
+                "report_file_sha256": "sha256:5f3842e97d85bc6f106152f71a56e17066f84f4b35ecd07f335887026e7b620e",
+                "midi_sha256": "cddb231e649703c5b110ca70a1d7ca9e1041a524da5387556feceed7ba1f3027",
+                "evidence_observation_ids": [
+                  "observation:000340"
+                ]
+              },
+              "source_passage_copied": false
+            }
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "S1",
+            "key": "couplet-1",
+            "role": "couplet",
+            "bars": 8,
+            "chord_labels": [
+              "i",
+              "VI",
+              "i",
+              "ii°"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": null,
+            "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)"
+          },
+          {
+            "section_id": "S2",
+            "key": "couplet-2",
+            "role": "couplet",
+            "bars": 8,
+            "chord_labels": [
+              "i",
+              "VI",
+              "i",
+              "ii°"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": null,
+            "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)"
+          },
+          {
+            "section_id": "S3",
+            "key": "couplet-3",
+            "role": "couplet",
+            "bars": 8,
+            "chord_labels": [
+              "i",
+              "ii°",
+              "V",
+              "i"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": "authentic",
+            "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)"
+          }
+        ],
+        "harmonic_trajectory": {
+          "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+          "roles": {
+            "tonic": "i",
+            "predominant": "ii°",
+            "plagal_predominant": "iv",
+            "dominant": "V",
+            "submediant": "VI"
+          },
+          "flat_chord_labels": [
+            "i",
+            "VI",
+            "i",
+            "ii°",
+            "i",
+            "VI",
+            "i",
+            "ii°",
+            "i",
+            "ii°",
+            "V",
+            "i"
+          ],
+          "dominant_chain": null
+        },
+        "motifs_and_transformations": [
+          {
+            "cell_id": "cell-01",
+            "type": "motif_transformable",
+            "description": "[motif_transformable] source_partition_maximal_recurrence via maximal_recurrence_context (portée span) — inspiration limitée à l'abstraction : transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence) ; aucun passage source n'est repris.",
+            "transform_hint": "transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence)",
+            "source_passage_copied": false,
+            "section_id": "S1",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "ar201-grille-voicing",
+                "trait_id": "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+              }
+            ]
+          },
+          {
+            "cell_id": "cell-02",
+            "type": "texture",
+            "description": "[texture] layer_timing_return via rhythmic_context (portée span) — inspiration limitée à l'abstraction : transposer, séquencer ou varier ses propres matériaux ; aucun passage source n'est repris.",
+            "transform_hint": "transposer, séquencer ou varier ses propres matériaux",
+            "source_passage_copied": false,
+            "section_id": "S2",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "muth151-exemple",
+                "trait_id": "trait:8e6e31df011c970c:000043:layer_timing_return"
+              }
+            ]
+          },
+          {
+            "cell_id": "cell-03",
+            "type": "motif_transformable",
+            "description": "[motif_transformable] source_partition_maximal_recurrence via maximal_recurrence_context (portée whole_piece) — inspiration limitée à l'abstraction : transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence) ; aucun passage source n'est repris.",
+            "transform_hint": "transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence)",
+            "source_passage_copied": false,
+            "section_id": "S3",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "muth251-diminue",
+                "trait_id": "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence"
+              }
+            ]
+          }
+        ],
+        "rhythm": {
+          "meter": {
+            "numerator": 4,
+            "denominator": 4,
+            "source": "plan_default"
+          },
+          "harmonic_rhythm_bars_per_chord": 2,
+          "total_bars": 24,
+          "tempo_bpm": null,
+          "duration_estimate": {
+            "status": "unknown_no_tempo"
+          }
+        },
+        "texture_and_roles": {
+          "density": "moderate",
+          "roles": [
+            {
+              "instrument": "piano",
+              "declared_role": "harmonie"
+            }
+          ],
+          "trait_texture_cells": [
+            "cell-02"
+          ]
+        },
+        "constraints": {
+          "strict_locked_fields": [],
+          "strict_recognized": [],
+          "forbidden_chord_labels": [],
+          "free_text_constraints": [
+            {
+              "text": "abstraction seule, aucune copie de passage",
+              "interpretation": "texte libre conservé, non interprété mécaniquement"
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "id": "001-cadence_finale",
+            "kind": "cadence_finale",
+            "status": "declared",
+            "summary": "cadence finale visée : authentic (défaut déclaré du planificateur)",
+            "sources": [
+              {
+                "source_kind": "plan_default",
+                "parameter": "final_cadence",
+                "value": "authentic"
+              }
+            ]
+          },
+          {
+            "id": "002-forme_et_sections",
+            "kind": "forme_et_sections",
+            "status": "declared",
+            "summary": "forme strophic : 3 sections, 24 mesures déclarées au total",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "form"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_section"
+              }
+            ]
+          },
+          {
+            "id": "003-cadence_finale_evaluee",
+            "kind": "cadence_finale_evaluee",
+            "status": "evaluated",
+            "summary": "section finale couplet-3 : cadence authentic confirmée par l'évaluateur commun (anamu.harmony.progression.analyze (+ harmony.chords.realize))",
+            "sources": [
+              {
+                "source_kind": "plan_default",
+                "parameter": "final_cadence",
+                "value": "authentic"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "tonality"
+              }
+            ]
+          },
+          {
+            "id": "004-trajectoire_harmonique",
+            "kind": "trajectoire_harmonique",
+            "status": "evaluated",
+            "summary": "12 emplacements d'accords sur 24 mesures (rythme harmonique déclaré : 1 accord / 2 mesure(s))",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "tonality"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "duration"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_chord"
+              }
+            ]
+          },
+          {
+            "id": "005-motif_transformable",
+            "kind": "motif_transformable",
+            "status": "declared",
+            "summary": "cellule cell-01 (S1) : transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence)",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "ar201-grille-voicing",
+                "trait_id": "trait:b2559f2513c2ee3f:000331:source_partition_maximal_recurrence"
+              }
+            ]
+          },
+          {
+            "id": "006-texture_trait",
+            "kind": "texture_trait",
+            "status": "declared",
+            "summary": "trait trait:8e6e31df011c970c:000043:layer_timing_return : indication de texture en S2 (abstraction seule)",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "muth151-exemple",
+                "trait_id": "trait:8e6e31df011c970c:000043:layer_timing_return"
+              }
+            ]
+          },
+          {
+            "id": "007-motif_transformable",
+            "kind": "motif_transformable",
+            "status": "declared",
+            "summary": "cellule cell-03 (S3) : transformer le motif abstrait (transposition, inversion, augmentation/diminution, séquence)",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "muth251-diminue",
+                "trait_id": "trait:01d30af4f86838a0:000340:source_partition_maximal_recurrence"
+              }
+            ]
+          },
+          {
+            "id": "008-rythme_metrique",
+            "kind": "rythme_metrique",
+            "status": "declared",
+            "summary": "mesure déclarée 4/4, 1 accord / 2 mesure(s), tempo inconnu (durée non convertie)",
+            "sources": [
+              {
+                "source_kind": "plan_default",
+                "parameter": "meter_numerator"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "meter_denominator"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_chord"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "duration"
+              }
+            ]
+          },
+          {
+            "id": "009-texture_roles",
+            "kind": "texture_roles",
+            "status": "declared",
+            "summary": "rôles déclarés pour 1 instrument(s) de l'Intent, densité moderate",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "instrumentation"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "texture_density"
+              }
+            ]
+          }
+        ],
+        "conflicts": [],
+        "alerts": [],
+        "limits": [
+          "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+          "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+          "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source."
+        ]
+      },
+      "roundtrip_sha256_equal": true
+    },
+    {
+      "id": "plan-variation-sequence-modulation",
+      "search_status": "ok",
+      "plan": {
+        "status": "proposed",
+        "executable": true,
+        "plan_sha256": "b7d9ad634b1918143da25c9e529d7c953bbd08861f3a0aed9e3e2b615dd6efb6",
+        "intent_canonical_sha256": "2df0b1801c235cc41cf693b85fbcaa1acf52c93f5590d7d75eaf3feacff5f9b0",
+        "key": {
+          "tonic": "C",
+          "mode": "major",
+          "evaluation_stack": "harmony.major_minor",
+          "evaluators": [
+            "anamu.harmony.chords.realize",
+            "anamu.harmony.progression.analyze",
+            "anamu.harmony.functions.predominant_candidates",
+            "anamu.rootmotion.compose.compose_dominant_chain"
+          ]
+        },
+        "plan_parameters": {
+          "accepted": {
+            "bars_per_chord": 1,
+            "predominant_seventh": true
+          },
+          "rejected": [
+            {
+              "parameter": "notes",
+              "value": "'C E G'",
+              "reason": "paramètre hors liste blanche du plan (aucune note, aucun champ libre accepté)"
+            },
+            {
+              "parameter": "tempo_bpm",
+              "value": "999",
+              "reason": "nombre dans [20, 240] attendu"
+            }
+          ],
+          "effective": {
+            "bars_per_section": 8,
+            "bars_per_chord": 1,
+            "predominant_seventh": true,
+            "dominant_chain_depth": 1,
+            "texture_density": "moderate",
+            "meter_numerator": 4,
+            "meter_denominator": 4,
+            "tempo_bpm": null
+          },
+          "whitelist": [
+            "bars_per_chord",
+            "bars_per_section",
+            "dominant_chain_depth",
+            "meter_denominator",
+            "meter_numerator",
+            "predominant_seventh",
+            "tempo_bpm",
+            "texture_density"
+          ]
+        },
+        "sources": {
+          "index_fingerprint": "sha256:beec33f2e1565e012fadf0180e54410b368253a1135ccddeb4ac0389903d5ad2",
+          "trait_count": 1,
+          "traits": [
+            {
+              "piece_id": "muth151-exemple",
+              "trait_id": "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation",
+              "kind": "rhythmic_transformed_preparation",
+              "abstraction_type": "plan",
+              "provenance": {
+                "piece_id": "muth151-exemple",
+                "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+                "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+                "midi_sha256": "2d3cb176ae945231de64507e6122bddae023c954e2e868671fa273c0c8b93021",
+                "evidence_observation_ids": [
+                  "observation:000067"
+                ]
+              },
+              "source_passage_copied": false
+            }
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "S1",
+            "key": "A",
+            "role": "exposition",
+            "bars": 8,
+            "chord_labels": [
+              "I",
+              "vi",
+              "I",
+              "ii",
+              "I",
+              "vi",
+              "V7/II",
+              "V"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": "half",
+            "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)"
+          },
+          {
+            "section_id": "S2",
+            "key": "B",
+            "role": "developpement",
+            "bars": 8,
+            "chord_labels": [
+              "I",
+              "vi",
+              "I",
+              "ii",
+              "I",
+              "ii",
+              "V",
+              "I"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": "authentic",
+            "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)"
+          }
+        ],
+        "harmonic_trajectory": {
+          "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+          "roles": {
+            "tonic": "I",
+            "predominant": "ii",
+            "plagal_predominant": "IV",
+            "dominant": "V",
+            "submediant": "vi"
+          },
+          "flat_chord_labels": [
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "I",
+            "vi",
+            "V7/II",
+            "V",
+            "I",
+            "vi",
+            "I",
+            "ii",
+            "I",
+            "ii",
+            "V",
+            "I"
+          ],
+          "dominant_chain": {
+            "proposed_labels_source": [
+              "V7/ii"
+            ],
+            "harmony_labels": [
+              "V7/II"
+            ],
+            "declared_target_harmony_label": null,
+            "reevaluation_confirmed": true,
+            "notice": "proposition bornée : nœuds issus de tonicization.secondary.applied_chain, racines relues par harmony.chords.realize et chaîne réévaluée par rootmotion.symbolic ; la cible déclarée n'est incluse ni dans les dominantes ni présentée comme résolue, aucun verdict cadentiel, conduite des voix hors périmètre"
+          }
+        },
+        "motifs_and_transformations": [
+          {
+            "cell_id": "cell-01",
+            "type": "plan",
+            "description": "[plan] rhythmic_transformed_preparation via rhythmic_context (portée span) — inspiration limitée à l'abstraction : réutiliser la fonction organisationnelle (départ, tension, arrivée) avec ses propres notes ; aucun passage source n'est repris.",
+            "transform_hint": "réutiliser la fonction organisationnelle (départ, tension, arrivée) avec ses propres notes",
+            "source_passage_copied": false,
+            "section_id": "S1",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "muth151-exemple",
+                "trait_id": "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+              }
+            ]
+          }
+        ],
+        "rhythm": {
+          "meter": {
+            "numerator": 4,
+            "denominator": 4,
+            "source": "plan_default"
+          },
+          "harmonic_rhythm_bars_per_chord": 1,
+          "total_bars": 16,
+          "tempo_bpm": null,
+          "duration_estimate": {
+            "status": "unknown_no_tempo"
+          }
+        },
+        "texture_and_roles": {
+          "density": "moderate",
+          "roles": [
+            {
+              "instrument": "piano",
+              "declared_role": "harmonie"
+            }
+          ],
+          "trait_texture_cells": []
+        },
+        "constraints": {
+          "strict_locked_fields": [],
+          "strict_recognized": [
+            {
+              "text": "cadence finale authentique exigée",
+              "cadence_kind": "authentic"
+            }
+          ],
+          "forbidden_chord_labels": [],
+          "free_text_constraints": [
+            {
+              "text": "cadence finale authentique exigée",
+              "interpretation": "texte libre conservé, non interprété mécaniquement"
+            },
+            {
+              "text": "abstraction seule, aucune copie de passage",
+              "interpretation": "texte libre conservé, non interprété mécaniquement"
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "id": "001-cadence_finale",
+            "kind": "cadence_finale",
+            "status": "declared",
+            "summary": "cadence finale visée : authentic (contrainte stricte Intent)",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "constraints"
+              }
+            ]
+          },
+          {
+            "id": "002-forme_et_sections",
+            "kind": "forme_et_sections",
+            "status": "declared",
+            "summary": "forme binary : 2 sections, 16 mesures déclarées au total",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "form"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_section"
+              }
+            ]
+          },
+          {
+            "id": "003-modulation",
+            "kind": "modulation",
+            "status": "evaluated",
+            "summary": "chaîne de dominantes appliquées vers None insérée en section 0",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "desired_motifs_traits"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "dominant_chain_depth"
+              }
+            ]
+          },
+          {
+            "id": "004-cadence_finale_evaluee",
+            "kind": "cadence_finale_evaluee",
+            "status": "evaluated",
+            "summary": "section finale B : cadence authentic confirmée par l'évaluateur commun (anamu.harmony.progression.analyze (+ harmony.chords.realize))",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "constraints"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "tonality"
+              }
+            ]
+          },
+          {
+            "id": "005-trajectoire_harmonique",
+            "kind": "trajectoire_harmonique",
+            "status": "evaluated",
+            "summary": "16 emplacements d'accords sur 16 mesures (rythme harmonique déclaré : 1 accord / 1 mesure(s))",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "tonality"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "duration"
+              },
+              {
+                "source_kind": "llm_parameter",
+                "parameter": "bars_per_chord"
+              }
+            ]
+          },
+          {
+            "id": "006-organisation_conforme_trait",
+            "kind": "organisation_conforme_trait",
+            "status": "declared",
+            "summary": "trait trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation : organisation reprise comme abstraction en S1",
+            "sources": [
+              {
+                "source_kind": "trait",
+                "piece_id": "muth151-exemple",
+                "trait_id": "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+              }
+            ]
+          },
+          {
+            "id": "007-trait_desire_sans_source",
+            "kind": "trait_desire_sans_source",
+            "status": "unresolved",
+            "summary": "sequence : aucun trait source concordant retenu pour cette demande",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "desired_motifs_traits"
+              }
+            ]
+          },
+          {
+            "id": "008-rythme_metrique",
+            "kind": "rythme_metrique",
+            "status": "declared",
+            "summary": "mesure déclarée 4/4, 1 accord / 1 mesure(s), tempo inconnu (durée non convertie)",
+            "sources": [
+              {
+                "source_kind": "plan_default",
+                "parameter": "meter_numerator"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "meter_denominator"
+              },
+              {
+                "source_kind": "llm_parameter",
+                "parameter": "bars_per_chord"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "duration"
+              }
+            ]
+          },
+          {
+            "id": "009-texture_roles",
+            "kind": "texture_roles",
+            "status": "declared",
+            "summary": "rôles déclarés pour 1 instrument(s) de l'Intent, densité moderate",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "instrumentation"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "texture_density"
+              }
+            ]
+          }
+        ],
+        "conflicts": [],
+        "alerts": [
+          {
+            "code": "similarity_single_source",
+            "severity": "high",
+            "piece_id": "muth151-exemple",
+            "report_input_fingerprint": "sha256:8e6e31df011c970c9ebb98c63dc2e69d209fc9c094b834375380d66a3f7a5221",
+            "report_file_sha256": "sha256:0d4a1ea0dde062325efdfb7919cff228636fdfc67f81c0dfd5b104be5d5364ae",
+            "cited_trait_ids": [
+              "trait:8e6e31df011c970c:000067:rhythmic_transformed_preparation"
+            ],
+            "message": "Tous les traits retenus proviennent d'une seule œuvre source identifiable : risque de proximité/similarité. N'utiliser que des abstractions (plans, motifs transformables, textures) et diversifier les sources avant toute réalisation dérivée.",
+            "source_passage_copied": false
+          }
+        ],
+        "limits": [
+          "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+          "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+          "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source."
+        ]
+      },
+      "roundtrip_sha256_equal": true
+    },
+    {
+      "id": "plan-distant-modal",
+      "search_status": "ok",
+      "plan": {
+        "status": "proposed",
+        "executable": true,
+        "plan_sha256": "820c82251a261fccd46381b866fb96b92d46d4ad0af68b0e1b21cb0ddad58d3e",
+        "intent_canonical_sha256": "cef5e41890b092afc8780ca0fb0c00c89541fcb356c5771e30bcea6515cff532",
+        "key": {
+          "tonic": "F",
+          "mode": "dorian",
+          "evaluation_stack": "tonal.modal",
+          "evaluators": [
+            "anamu.tonal.degrees",
+            "anamu.tonal.function.realize_roman",
+            "anamu.tonal.journey.read_chord_all",
+            "anamu.domains.harmony.cadences.classify_cadence"
+          ]
+        },
+        "plan_parameters": {
+          "accepted": {},
+          "rejected": [],
+          "effective": {
+            "bars_per_section": 8,
+            "bars_per_chord": 2,
+            "predominant_seventh": false,
+            "dominant_chain_depth": 1,
+            "texture_density": "moderate",
+            "meter_numerator": 4,
+            "meter_denominator": 4,
+            "tempo_bpm": null
+          },
+          "whitelist": [
+            "bars_per_chord",
+            "bars_per_section",
+            "dominant_chain_depth",
+            "meter_denominator",
+            "meter_numerator",
+            "predominant_seventh",
+            "tempo_bpm",
+            "texture_density"
+          ]
+        },
+        "sources": {
+          "index_fingerprint": "sha256:beec33f2e1565e012fadf0180e54410b368253a1135ccddeb4ac0389903d5ad2",
+          "trait_count": 0,
+          "traits": []
+        },
+        "sections": [
+          {
+            "section_id": "S1",
+            "key": "exposition",
+            "role": "sujet",
+            "bars": 8,
+            "chord_labels": [
+              "i",
+              "vi°",
+              "i",
+              "v"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": "none",
+            "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence"
+          },
+          {
+            "section_id": "S2",
+            "key": "episode",
+            "role": "divertissement",
+            "bars": 8,
+            "chord_labels": [
+              "i",
+              "vi°",
+              "i",
+              "IV"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": "none",
+            "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence"
+          },
+          {
+            "section_id": "S3",
+            "key": "reexposition",
+            "role": "retour",
+            "bars": 8,
+            "chord_labels": [
+              "i",
+              "IV",
+              "v",
+              "i"
+            ],
+            "reuse_of_section_key": null,
+            "cadence_at_final": "imperfect_authentic",
+            "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence"
+          }
+        ],
+        "harmonic_trajectory": {
+          "evaluator": "anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence",
+          "roles": {
+            "tonic": "i",
+            "predominant": "IV",
+            "plagal_predominant": "IV",
+            "dominant": "v",
+            "submediant": "vi°"
+          },
+          "flat_chord_labels": [
+            "i",
+            "vi°",
+            "i",
+            "v",
+            "i",
+            "vi°",
+            "i",
+            "IV",
+            "i",
+            "IV",
+            "v",
+            "i"
+          ],
+          "dominant_chain": null
+        },
+        "motifs_and_transformations": [],
+        "rhythm": {
+          "meter": {
+            "numerator": 4,
+            "denominator": 4,
+            "source": "plan_default"
+          },
+          "harmonic_rhythm_bars_per_chord": 2,
+          "total_bars": 24,
+          "tempo_bpm": null,
+          "duration_estimate": {
+            "status": "unknown_no_tempo"
+          }
+        },
+        "texture_and_roles": {
+          "density": "moderate",
+          "roles": [
+            {
+              "instrument": "piano",
+              "declared_role": "harmonie"
+            }
+          ],
+          "trait_texture_cells": []
+        },
+        "constraints": {
+          "strict_locked_fields": [],
+          "strict_recognized": [],
+          "forbidden_chord_labels": [],
+          "free_text_constraints": [
+            {
+              "text": "abstraction seule, aucune copie de passage",
+              "interpretation": "texte libre conservé, non interprété mécaniquement"
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "id": "001-cadence_finale",
+            "kind": "cadence_finale",
+            "status": "declared",
+            "summary": "cadence finale visée : authentic (trait désiré Intent)",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "desired_motifs_traits"
+              }
+            ]
+          },
+          {
+            "id": "002-forme_et_sections",
+            "kind": "forme_et_sections",
+            "status": "declared",
+            "summary": "forme fugue : 3 sections, 24 mesures déclarées au total",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "form"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_section"
+              }
+            ]
+          },
+          {
+            "id": "003-cadence_finale_evaluee",
+            "kind": "cadence_finale_evaluee",
+            "status": "evaluated",
+            "summary": "section finale reexposition : cadence imperfect_authentic confirmée par l'évaluateur commun (anamu.tonal.function.realize_roman + tonal.journey.read_chord_all + domains.harmony.cadences.classify_cadence)",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "desired_motifs_traits"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "tonality"
+              }
+            ]
+          },
+          {
+            "id": "004-trajectoire_harmonique",
+            "kind": "trajectoire_harmonique",
+            "status": "evaluated",
+            "summary": "12 emplacements d'accords sur 24 mesures (rythme harmonique déclaré : 1 accord / 2 mesure(s))",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "tonality"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "duration"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_chord"
+              }
+            ]
+          },
+          {
+            "id": "005-trait_desire_sans_source",
+            "kind": "trait_desire_sans_source",
+            "status": "unresolved",
+            "summary": "contrepoint : aucun trait source concordant retenu pour cette demande",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "desired_motifs_traits"
+              }
+            ]
+          },
+          {
+            "id": "006-trait_desire_sans_source",
+            "kind": "trait_desire_sans_source",
+            "status": "unresolved",
+            "summary": "imitation : aucun trait source concordant retenu pour cette demande",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "desired_motifs_traits"
+              }
+            ]
+          },
+          {
+            "id": "007-rythme_metrique",
+            "kind": "rythme_metrique",
+            "status": "declared",
+            "summary": "mesure déclarée 4/4, 1 accord / 2 mesure(s), tempo inconnu (durée non convertie)",
+            "sources": [
+              {
+                "source_kind": "plan_default",
+                "parameter": "meter_numerator"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "meter_denominator"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "bars_per_chord"
+              },
+              {
+                "source_kind": "intent_field",
+                "field": "duration"
+              }
+            ]
+          },
+          {
+            "id": "008-texture_roles",
+            "kind": "texture_roles",
+            "status": "declared",
+            "summary": "rôles déclarés pour 1 instrument(s) de l'Intent, densité moderate",
+            "sources": [
+              {
+                "source_kind": "intent_field",
+                "field": "instrumentation"
+              },
+              {
+                "source_kind": "plan_default",
+                "parameter": "texture_density"
+              }
+            ]
+          }
+        ],
+        "conflicts": [],
+        "alerts": [],
+        "limits": [
+          "mode modal : l'harmonisation documentaire SATB (harmony.major_minor uniquement) n'est pas applicable ; la trajectoire est relue par tonal.journey et domains.harmony.cadences.",
+          "recherche fournie sans trait cité retenu : aucune abstraction source ; les demandes de traits restent des préférences Intent non sourceées.",
+          "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+          "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+          "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source."
+        ]
+      },
+      "roundtrip_sha256_equal": true
+    }
+  ],
+  "contre_cas": {
+    "verrou_cadence_authentique_vs_stricte_plagale": {
+      "status": "conflicted",
+      "executable": false,
+      "conflicts": [
+        {
+          "kind": "locked_vs_strict_cadence",
+          "detail": "verrouillage cadence=authentic contredit la contrainte stricte plagal",
+          "sources": [
+            {
+              "source_kind": "locked_field",
+              "field": "desired_motifs_traits"
+            },
+            {
+              "source_kind": "intent_field",
+              "field": "constraints"
+            }
+          ]
+        }
+      ]
+    },
+    "accord_interdit_requis_par_cadence": {
+      "status": "conflicted",
+      "executable": false,
+      "conflicts": [
+        {
+          "kind": "strict_forbidden_chord",
+          "detail": "accord V interdit par contrainte stricte mais requis par la cadence authentique visée",
+          "sources": [
+            {
+              "source_kind": "intent_field",
+              "field": "constraints"
+            }
+          ]
+        },
+        {
+          "kind": "strict_forbidden_chord",
+          "detail": "section A : accord(s) interdit(s) présent(s) ['V']",
+          "sources": [
+            {
+              "source_kind": "intent_field",
+              "field": "constraints"
+            }
+          ]
+        }
+      ]
+    },
+    "parametre_contre_verrou_duree": {
+      "status": "conflicted",
+      "executable": false,
+      "conflicts": [
+        {
+          "kind": "locked_override_attempt",
+          "parameter": "bars_per_section",
+          "value": "4",
+          "detail": "bars_per_section modifierait le nombre de mesures verrouillé (duration.bars)",
+          "sources": [
+            {
+              "source_kind": "locked_field",
+              "field": "duration"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "parameter": "bars_per_section",
+          "value": "4",
+          "reason": "bars_per_section modifierait le nombre de mesures verrouillé (duration.bars)"
+        }
+      ]
+    },
+    "traceabilite_rompue": {
+      "status": "rejected",
+      "detail": "décisions sans source traçable : décision '001-cadence_finale' sans source"
+    }
+  },
+  "harmonisation_documentaire": {
+    "source": "corpus/opera/items/mutopia-249-MF4-ArieScore-1/score.mid",
+    "source_sha256": "sha256:67c4d8cb7350a40edb8d736940c1b6afcc081eb413f8a084b1b2f20c919f2c24",
+    "document_source_sha256": "67c4d8cb7350a40edb8d736940c1b6afcc081eb413f8a084b1b2f20c919f2c24",
+    "locked_event_ids": [
+      "track:8:event:11",
+      "track:8:event:13",
+      "track:8:event:15",
+      "track:8:event:17",
+      "track:8:event:19"
+    ],
+    "locked_pitches": [
+      70,
+      70,
+      70,
+      69,
+      67
+    ],
+    "plan_generique": {
+      "plan_status": "proposed",
+      "flat_chord_labels_first5": [
+        "I",
+        "vi",
+        "I",
+        "V",
+        "I"
+      ],
+      "evaluation": {
+        "status": "infeasible",
+        "feasible": false,
+        "key": {
+          "tonic": "A#",
+          "mode": "major"
+        },
+        "chords": [
+          "I",
+          "vi",
+          "I",
+          "V",
+          "I"
+        ],
+        "locked_event_ids": [
+          "track:8:event:11",
+          "track:8:event:13",
+          "track:8:event:15",
+          "track:8:event:17",
+          "track:8:event:19"
+        ],
+        "proposal_count": 0,
+        "proposals": [],
+        "conflicts": [
+          {
+            "step_index": 4,
+            "event_id": "track:8:event:19",
+            "roman": "I",
+            "pitch": 67,
+            "reason": "hauteur verrouillee 67 (pc 7) hors des classes de l'accord I [10, 2, 5]",
+            "chord_pcs": [
+              10,
+              2,
+              5
+            ],
+            "bass_pc": 10
+          }
+        ],
+        "evaluation_operator": "anamu.application.harmonization.harmonization_document_proposals",
+        "limits": [
+          "impossibilite declaree par pas : aucune proposition n'est fabriquee",
+          "document de base inchange ; aucun evenement n'est ajoute"
+        ]
+      }
+    },
+    "controle_progression_connue": {
+      "chords": [
+        "I",
+        "I",
+        "I",
+        "V",
+        "IV"
+      ],
+      "key": "Bb",
+      "status": "proposed",
+      "feasible": true,
+      "proposal_count": 2,
+      "proposal_ok": [
+        true,
+        true
+      ],
+      "conflicts": []
+    },
+    "document_events_unchanged_after_evaluations": true
+  },
+  "harmonisation_plan_modal": {
+    "status": "not_applicable_modal",
+    "proposals": 0,
+    "detail": "harmonization_document_proposals exige une clé harmony majeure/mineure ; le plan modal est relue par tonal.journey uniquement.",
+    "conflicts": []
+  },
+  "limits": [
+    "Pièces pédagogiques courtes et passage d'opéra : la validation prouve le parcours plan/évaluateurs sur entrées réelles, pas une qualité compositionnelle générale.",
+    "Les étiquettes génériques du plan ne sont pas alignées sur une mélodie verrouillée existante : l'infeasible rapporté est le comportement attendu de l'opérateur, et le contrôle feasible utilise la progression connue de la verticale C09.",
+    "Mode modal : harmonisation documentaire SATB non applicable (opérateur harmony majeure/mineure) ; trajectoire relue par tonal.journey + classify_cadence.",
+    "Rapports complets purgés sous $TMPDIR/r32-plan-composition après mesure (sauf --keep) ; seuls IDs/empreintes/métriques sont déposés ici."
+  ]
+}
