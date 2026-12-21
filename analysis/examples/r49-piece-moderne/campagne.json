@@ -1,0 +1,902 @@
+{
+  "task": "r49-campagne-piece-moderne",
+  "machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4
+  },
+  "commande": "timeout 600 python3 analysis/validation/r49_campaign_moderne.py",
+  "enveloppe": "un worker séquentiel, threads bornés à 1, timeout explicite 300 s pour la génération, 180 s pour le contre-cas moteur, sorties sous $TMPDIR puis copies uniques commitées",
+  "budgets_publies": {
+    "version": "anamu.composition-time-budgets/2",
+    "max_slots_prouve": 120,
+    "paliers": {
+      "0-16": 2.0,
+      "17-32": 5.0,
+      "33-64": 5.0,
+      "65-120": 16.0
+    },
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "audio_seconds": 20.0,
+    "conversion_par_conversion_seconds": 20.0,
+    "llm": "aucun réseau (no_llm=True, Intent structuré)"
+  },
+  "intent": {
+    "schema_version": "1.0",
+    "style_frame": "r49 piece moderne, cadence finale authentique",
+    "form": "through_composed",
+    "instrumentation": [
+      "flute",
+      "guitar",
+      "piano"
+    ],
+    "duration": {
+      "target_seconds": 120,
+      "bars": 40
+    },
+    "tonality": {
+      "tonic": "G",
+      "mode": "major"
+    },
+    "desired_motifs_traits": [
+      "cadence_authentique"
+    ],
+    "constraints": [],
+    "acceptance_criteria": [
+      "cadence finale authentique relue sans écart"
+    ]
+  },
+  "plan_parameters": {
+    "bars_per_chord": 1,
+    "tempo_bpm": 112,
+    "figuration_by_section": {
+      "S1": {
+        "flute": "arpege",
+        "guitar": "pulsation",
+        "piano": "plaque"
+      },
+      "S2": {
+        "flute": "passage",
+        "guitar": "arpege",
+        "piano": "pulsation"
+      },
+      "S3": {
+        "flute": "none",
+        "guitar": "pulsation",
+        "piano": "plaque"
+      },
+      "S4": {
+        "flute": "passage",
+        "guitar": "arpege",
+        "piano": "arpege"
+      }
+    }
+  },
+  "seed": 42,
+  "wall_seconds": 6.594,
+  "run_status": "proposed",
+  "run_error": null,
+  "sources_vocabulary": {
+    "extra_citations": [],
+    "extra_units": [],
+    "fallback": null,
+    "fallback_reason": null,
+    "schema_version": "anamu.composition-vocabulary/2",
+    "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r49-campagne-piece-moderne/analysis/knowledge/composition_vocabulary.json",
+    "status": "loaded"
+  },
+  "corps_errors_r49_strict": [],
+  "slots": 40,
+  "metrics": {
+    "slots": 40,
+    "total_events": 530,
+    "skeleton_events": 160,
+    "figured_events": 370,
+    "events_by_part": {
+      "flute_1": 110,
+      "guitar_1": 320,
+      "piano_1": 100
+    },
+    "events_by_pattern": {
+      "arpege": 240,
+      "none": 10,
+      "passage": 60,
+      "plaque": 20,
+      "pulsation": 200
+    },
+    "distinct_onsets": 200,
+    "figuration_patterns_by_section": {
+      "S1": {
+        "flute": "arpege",
+        "guitar": "pulsation",
+        "piano": "plaque"
+      },
+      "S2": {
+        "flute": "passage",
+        "guitar": "arpege",
+        "piano": "pulsation"
+      },
+      "S3": {
+        "flute": "none",
+        "guitar": "pulsation",
+        "piano": "plaque"
+      },
+      "S4": {
+        "flute": "passage",
+        "guitar": "arpege",
+        "piano": "arpege"
+      }
+    },
+    "duration_partition": {
+      "checked_slot_part_voice_lines": 160,
+      "failures": [],
+      "ok": true,
+      "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+    }
+  },
+  "midi_relu": {
+    "type": 1,
+    "nb_pistes": 3,
+    "pistes": [
+      {
+        "index": 0,
+        "nom": "flute_1",
+        "programmes": [
+          {
+            "canal": 0,
+            "programme": 73
+          }
+        ],
+        "note_on": 110
+      },
+      {
+        "index": 1,
+        "nom": "guitar_1",
+        "programmes": [
+          {
+            "canal": 1,
+            "programme": 24
+          }
+        ],
+        "note_on": 320
+      },
+      {
+        "index": 2,
+        "nom": "piano_1",
+        "programmes": [
+          {
+            "canal": 2,
+            "programme": 0
+          }
+        ],
+        "note_on": 100
+      }
+    ],
+    "sha256": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
+    "octets": 4428
+  },
+  "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "soundfont": {
+      "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+      "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+      "taille_octets": 148398306,
+      "licence": "MIT"
+    },
+    "midi_entree_sha256": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
+    "mix_sha256_entree_midi": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
+    "mix_sha256_sortie": "e6d8d2793df368328c8591390a509c576696c168089cf3d7ff14516ef76f8f18",
+    "conversions": [
+      {
+        "label": "stem:flute_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.913,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 87.714671,
+        "ecart_duree_secondes": 2.000431
+      },
+      {
+        "label": "stem:guitar_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.735,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 87.714671,
+        "ecart_duree_secondes": 2.000431
+      },
+      {
+        "label": "stem:piano_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.825,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 87.714671,
+        "ecart_duree_secondes": 2.000431
+      },
+      {
+        "label": "mix",
+        "statut": "converti",
+        "temps_mural_secondes": 1.213,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 87.714671,
+        "ecart_duree_secondes": 2.000431
+      }
+    ],
+    "pistes": [
+      {
+        "nom_piste": "flute_1",
+        "part_id": "flute_1",
+        "programme_gm": 73,
+        "canal": 0,
+        "evenements_note_on": 110,
+        "sha256": "8797ce7ab0741f9a3ab50550eca549cc48660c6d68e06b131585a8e7ca9c408a",
+        "octets": 15472912,
+        "duree_wav_secondes": 87.714671,
+        "statut": "converti"
+      },
+      {
+        "nom_piste": "guitar_1",
+        "part_id": "guitar_1",
+        "programme_gm": 24,
+        "canal": 1,
+        "evenements_note_on": 320,
+        "sha256": "de98dea8cd9d43dca1554f569c5d641def4fd141136fe3d16f206d9ae6c053dd",
+        "octets": 15472912,
+        "duree_wav_secondes": 87.714671,
+        "statut": "converti"
+      },
+      {
+        "nom_piste": "piano_1",
+        "part_id": "piano_1",
+        "programme_gm": 0,
+        "canal": 2,
+        "evenements_note_on": 100,
+        "sha256": "f3c281bb0eaffc44dd3651ee6466c3ab402035696399243459776bdc274ee4fc",
+        "octets": 15472912,
+        "duree_wav_secondes": 87.714671,
+        "statut": "converti"
+      }
+    ]
+  },
+  "timings": {
+    "intent": {
+      "status": "ok",
+      "wall_seconds": 0.0,
+      "budget_seconds": null,
+      "within_budget": null
+    },
+    "traits": {
+      "status": "skipped",
+      "wall_seconds": 0.004,
+      "budget_seconds": null,
+      "within_budget": null
+    },
+    "plan": {
+      "status": "ok",
+      "wall_seconds": 0.084,
+      "budget_seconds": 10.0,
+      "within_budget": true
+    },
+    "symbolic": {
+      "status": "ok",
+      "wall_seconds": 1.779,
+      "budget_seconds": 5.0,
+      "within_budget": true
+    },
+    "reanalyse": {
+      "status": "skipped",
+      "wall_seconds": 0.0,
+      "budget_seconds": null,
+      "within_budget": null
+    },
+    "facade": {
+      "status": "skipped",
+      "wall_seconds": 0.011,
+      "budget_seconds": 60.0,
+      "within_budget": true
+    },
+    "critique": {
+      "status": "ok",
+      "wall_seconds": 0.136,
+      "budget_seconds": 30.0,
+      "within_budget": true
+    },
+    "audio": {
+      "status": "ok",
+      "wall_seconds": 4.038,
+      "budget_seconds": 20.0,
+      "within_budget": true
+    },
+    "review": {
+      "status": "ok",
+      "wall_seconds": 0.135,
+      "budget_seconds": null,
+      "within_budget": null
+    }
+  },
+  "depasseurs_budget_nommes": [],
+  "generic_unproven": {
+    "piece": {
+      "slots": 40,
+      "generic": 12,
+      "generic_share": 0.3,
+      "par_section": {
+        "S1": [
+          0,
+          3,
+          6
+        ],
+        "S2": [
+          0,
+          3,
+          6
+        ],
+        "S3": [
+          0,
+          3,
+          6
+        ],
+        "S4": [
+          0,
+          3,
+          6
+        ]
+      }
+    },
+    "avant_benchmark_fige_sonate96": {
+      "slots": 96,
+      "generic": 85,
+      "generic_share": 0.8854,
+      "source": "analysis/examples/r49-benchmark-avant-promotion.json"
+    },
+    "apres_corps_entier_sonate96_deja_publie": {
+      "slots": 96,
+      "generic": 33,
+      "generic_share": 0.3438,
+      "source": "analysis/examples/r49-planificateur-corps-entier.json"
+    },
+    "limite_comparaison": "benchmarks de demandes différentes (sonate96 figée vs pièce moderne 40 créneaux) : la part de la pièce n'est pas un contre-factuel même-pièce"
+  },
+  "relecture_sections": [
+    {
+      "section_id": "S1",
+      "key": "section-1",
+      "role": "sequence",
+      "bars": 10,
+      "closing": "open",
+      "chord_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "V"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "V"
+      ],
+      "slots_match_plan": true,
+      "generic_unproven_slots": [
+        0,
+        3,
+        6
+      ],
+      "chord_label_fill": "mixte_3_generic_unproven",
+      "label_origins_vocabulaire": 7,
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "citation_anomalies": [],
+      "paires_gouvernees_predominant_dominante": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "figuration_patterns_by_part": {
+        "flute": "arpege",
+        "guitar": "pulsation",
+        "piano": "plaque"
+      },
+      "events_by_part": {
+        "flute_1": 40,
+        "guitar_1": 80,
+        "piano_1": 10
+      },
+      "parties_sans_evenement_sur_tous_les_creaneaux": [],
+      "evaluation_cadence_at_final": "half",
+      "readback_concepts": {
+        "harmony.predominant_path": {
+          "status": "retrouve",
+          "how": "étiquette prédominante en tête de section relue dans les slots"
+        },
+        "harmony.dominant_continuation": {
+          "status": "retrouve",
+          "how": "dominante (V) en position d'approche relue dans les slots"
+        },
+        "harmony.cadential_arrival_shape": {
+          "status": "retrouve",
+          "how": "cadence_at_final='half' et slots == étiquettes du plan"
+        },
+        "form.cadential_trajectory": {
+          "status": "retrouve",
+          "how": "trajectoire relue : slots == étiquettes du plan, dans l'ordre"
+        }
+      },
+      "ecarts_concepts": []
+    },
+    {
+      "section_id": "S2",
+      "key": "section-2",
+      "role": "sequence",
+      "bars": 10,
+      "closing": "middle",
+      "chord_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "ii"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "ii"
+      ],
+      "slots_match_plan": true,
+      "generic_unproven_slots": [
+        0,
+        3,
+        6
+      ],
+      "chord_label_fill": "mixte_3_generic_unproven",
+      "label_origins_vocabulaire": 7,
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "citation_anomalies": [],
+      "paires_gouvernees_predominant_dominante": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "figuration_patterns_by_part": {
+        "flute": "passage",
+        "guitar": "arpege",
+        "piano": "pulsation"
+      },
+      "events_by_part": {
+        "flute_1": 30,
+        "guitar_1": 80,
+        "piano_1": 40
+      },
+      "parties_sans_evenement_sur_tous_les_creaneaux": [],
+      "evaluation_cadence_at_final": null,
+      "readback_concepts": {
+        "harmony.predominant_path": {
+          "status": "retrouve",
+          "how": "étiquette prédominante en tête de section relue dans les slots"
+        },
+        "harmony.dominant_continuation": {
+          "status": "retrouve",
+          "how": "dominante (V) en position d'approche relue dans les slots"
+        },
+        "harmony.cadential_arrival_shape": {
+          "status": "ecart",
+          "how": "cadence_at_final=None et slots == étiquettes du plan"
+        },
+        "form.cadential_trajectory": {
+          "status": "retrouve",
+          "how": "trajectoire relue : slots == étiquettes du plan, dans l'ordre"
+        }
+      },
+      "ecarts_concepts": [
+        "harmony.cadential_arrival_shape"
+      ]
+    },
+    {
+      "section_id": "S3",
+      "key": "section-3",
+      "role": "sequence",
+      "bars": 10,
+      "closing": "middle",
+      "chord_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "ii"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "ii"
+      ],
+      "slots_match_plan": true,
+      "generic_unproven_slots": [
+        0,
+        3,
+        6
+      ],
+      "chord_label_fill": "mixte_3_generic_unproven",
+      "label_origins_vocabulaire": 7,
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "citation_anomalies": [],
+      "paires_gouvernees_predominant_dominante": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "figuration_patterns_by_part": {
+        "flute": "none",
+        "guitar": "pulsation",
+        "piano": "plaque"
+      },
+      "events_by_part": {
+        "flute_1": 10,
+        "guitar_1": 80,
+        "piano_1": 10
+      },
+      "parties_sans_evenement_sur_tous_les_creaneaux": [],
+      "evaluation_cadence_at_final": null,
+      "readback_concepts": {
+        "harmony.predominant_path": {
+          "status": "retrouve",
+          "how": "étiquette prédominante en tête de section relue dans les slots"
+        },
+        "harmony.dominant_continuation": {
+          "status": "retrouve",
+          "how": "dominante (V) en position d'approche relue dans les slots"
+        },
+        "harmony.cadential_arrival_shape": {
+          "status": "ecart",
+          "how": "cadence_at_final=None et slots == étiquettes du plan"
+        },
+        "form.cadential_trajectory": {
+          "status": "retrouve",
+          "how": "trajectoire relue : slots == étiquettes du plan, dans l'ordre"
+        }
+      },
+      "ecarts_concepts": [
+        "harmony.cadential_arrival_shape"
+      ]
+    },
+    {
+      "section_id": "S4",
+      "key": "section-4",
+      "role": "sequence",
+      "bars": 10,
+      "closing": "final",
+      "chord_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I"
+      ],
+      "obtained_labels": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I"
+      ],
+      "slots_match_plan": true,
+      "generic_unproven_slots": [
+        0,
+        3,
+        6
+      ],
+      "chord_label_fill": "mixte_3_generic_unproven",
+      "label_origins_vocabulaire": 7,
+      "unites_citees_par_position": [
+        "cadence_schema_arrivee",
+        "grille_notation_metrique",
+        "r49_collections_hauteurs_regions",
+        "r49_metrique_hierarchie_groupement",
+        "r49_rythme_periodes_subdivisions",
+        "schema_predominant_dominante",
+        "sonorite_classes_hauteurs"
+      ],
+      "citation_anomalies": [],
+      "paires_gouvernees_predominant_dominante": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "figuration_patterns_by_part": {
+        "flute": "passage",
+        "guitar": "arpege",
+        "piano": "arpege"
+      },
+      "events_by_part": {
+        "flute_1": 30,
+        "guitar_1": 80,
+        "piano_1": 40
+      },
+      "parties_sans_evenement_sur_tous_les_creaneaux": [],
+      "evaluation_cadence_at_final": "authentic",
+      "readback_concepts": {
+        "harmony.predominant_path": {
+          "status": "retrouve",
+          "how": "étiquette prédominante en tête de section relue dans les slots"
+        },
+        "harmony.dominant_continuation": {
+          "status": "retrouve",
+          "how": "dominante (V) en position d'approche relue dans les slots"
+        },
+        "harmony.cadential_arrival_shape": {
+          "status": "retrouve",
+          "how": "cadence_at_final='authentic' et slots == étiquettes du plan"
+        },
+        "form.cadential_trajectory": {
+          "status": "retrouve",
+          "how": "trajectoire relue : slots == étiquettes du plan, dans l'ordre"
+        }
+      },
+      "ecarts_concepts": []
+    }
+  ],
+  "ecarts_relecture_nommes": {
+    "cadential_arrival_shape_sections_intermediaires": [
+      "S2",
+      "S3"
+    ],
+    "note": "cadence_at_final=None sur S2/S3 (sections non finales open/final) : harmonie.cadential_arrival_shape annoncée par citation de section mais sans articulation finale relue — écart nommé, slots == plan néanmoins"
+  },
+  "silences_mesures": {
+    "S1": {
+      "parties_partiellement_silencieuses": [],
+      "evenements_par_partie": {
+        "flute_1": 40,
+        "guitar_1": 80,
+        "piano_1": 10
+      }
+    },
+    "S2": {
+      "parties_partiellement_silencieuses": [],
+      "evenements_par_partie": {
+        "flute_1": 30,
+        "guitar_1": 80,
+        "piano_1": 40
+      }
+    },
+    "S3": {
+      "parties_partiellement_silencieuses": [],
+      "evenements_par_partie": {
+        "flute_1": 10,
+        "guitar_1": 80,
+        "piano_1": 10
+      }
+    },
+    "S4": {
+      "parties_partiellement_silencieuses": [],
+      "evenements_par_partie": {
+        "flute_1": 30,
+        "guitar_1": 80,
+        "piano_1": 40
+      }
+    }
+  },
+  "n_creaneaux_entiereent_vides": 0,
+  "ecarts_moderne_nommes": {
+    "noms_sections_chanson": {
+      "annonce": "intro/couplet/refrain/bridge",
+      "trouve": "section-1..4 / sequence (forme through_composed)",
+      "preuve_statut": "hypothèse hyp_structures_chanson_actuelle (d_detecteur_nouveau_requis_gel_r43) : aucun concept_id de chanson dans les 236 concepts r49",
+      "sonde_rondo_refrain": "forme rondo essayée en sonde bornée préalable : generation_infeasible, non rejouée"
+    },
+    "metriques_changeantes": {
+      "annonce": "métriques changeantes ou silences écrits",
+      "trouve": "métrique unique globale {'denominator': 4, 'numerator': 4, 'source': 'plan_default'} sur les 4 sections",
+      "preuve_statut": "rhythm.metric_grouping_change prouvé (registre r49-concept-proofs) mais aucun changement écrit : le paramètre de métrique du plan est global"
+    },
+    "silences_ecrits": {
+      "annonce": "silences comme événements",
+      "trouve": "aucun créneau vide ; aucune partie silencieuse sur un créneau entier au-delà de sa figuration (voir silences_mesures)",
+      "preuve_statut": "motif.measured_block_returns prouvé mais non instancié : le générateur n'émet aucun repos"
+    },
+    "role_soliste_nomme": {
+      "annonce": "rôles alternés/solo",
+      "trouve": "alternance de figuration par partie et par section (patterns publiés) ; aucun solo : toutes les parties jouent dans chaque section",
+      "preuve_statut": "hypothèse hyp_roles_solo_nommes (d_detecteur_nouveau_requis_gel_r43) ; les alternances prouvées orchestration.* ne sont pas revendiquées comme solo"
+    }
+  },
+  "roles_declares_texture": [
+    {
+      "declared_role": "melodie_principale",
+      "instrument": "flute"
+    },
+    {
+      "declared_role": "harmonie",
+      "instrument": "guitar"
+    },
+    {
+      "declared_role": "basse",
+      "instrument": "piano"
+    }
+  ],
+  "artefacts_publies": {
+    "piece-moderne.mid": {
+      "sha256": "8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77",
+      "octets": 4428
+    },
+    "piece-moderne-mix.wav": {
+      "sha256": "e6d8d2793df368328c8591390a509c576696c168089cf3d7ff14516ef76f8f18",
+      "octets": 15472912
+    }
+  },
+  "critique_status": "ok",
+  "reanalyse_status": "skipped",
+  "contre_cas_moteur_absent": {
+    "status": "echec",
+    "motif": "moteur_midi_absent:timidity+fluidsynth",
+    "wall_seconds": 0.484,
+    "exit_code": 0,
+    "stderr_tail": "",
+    "aucun_wav": true,
+    "mix_statut": "echec"
+  },
+  "checks": [
+    {
+      "check": "budgets_publies_v2",
+      "ok": true,
+      "detail": "{\"<=16_slots_seconds\": 2.0, \"17-32_slots_seconds\": 5.0, \"33-64_slots_seconds\": 5.0, \"65-120_slots_seconds\": 16.0, \"max_slots\": 120, \"slots\": 40, \"published_budget_seconds\": 5.0, \"benchmark_provenance\": {\"source\": \"analysis/examples/r46-benchmark-echelle.md\", \"machine\": \"Linux-6.17.0-35-generic-x86_6"
+    },
+    {
+      "check": "piece_proposed_dans_budgets",
+      "ok": true,
+      "detail": "status=proposed sym=ok budget={'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 40, 'step': 'symbolic', 'wall_seconds': 1.662, 'within_budget': True} critique=ok audio=ok err=None"
+    },
+    {
+      "check": "vocabulaire_etendu_charge_par_defaut",
+      "ok": true,
+      "detail": "status=loaded version=anamu.composition-vocabulary/2"
+    },
+    {
+      "check": "corps_entier_r49_strict",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "check": "programmes_gm_relus_midi",
+      "ok": true,
+      "detail": "{'flute_1': (73, 0), 'guitar_1': (24, 1), 'piano_1': (0, 2)} vs {'flute_1': (73, 0), 'guitar_1': (24, 1), 'piano_1': (0, 2)}"
+    },
+    {
+      "check": "programmes_gm_relus_rapport_rendu",
+      "ok": true,
+      "detail": "{'flute_1': (73, 0), 'guitar_1': (24, 1), 'piano_1': (0, 2)} vs {'flute_1': (73, 0), 'guitar_1': (24, 1), 'piano_1': (0, 2)}"
+    },
+    {
+      "check": "mix_sha_entree_identique",
+      "ok": true,
+      "detail": "mix_entree=8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77 midi=8ac2721ab29bde7627d1660ab6bcb6355c531613d17f21f778b97c6a8b72cd77"
+    },
+    {
+      "check": "conversions_dans_budget",
+      "ok": true,
+      "detail": "[{\"argv\": [\"/usr/bin/timidity\", \"-c\", \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r49-campagne-piece-moderne/piece/stems/timidity-gm.cfg\", \"-Ow\", \"-o\", \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r49-campagne-piece-moderne/piece/stems/.midi-montage/flute_1.wav\", \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r49-campagne-piece-moderne/piece/ste"
+    },
+    {
+      "check": "stems_convertis",
+      "ok": true,
+      "detail": "pistes=[('flute_1', 'converti'), ('guitar_1', 'converti'), ('piano_1', 'converti')]"
+    },
+    {
+      "check": "relecture_sections_slots_concepts",
+      "ok": true,
+      "detail": "match=[True, True, True, True] ecarts_nommes_cadence_sections_intermediaires=['S2', 'S3'] autres_ecarts=[] anomalies=[[], [], [], []]"
+    },
+    {
+      "check": "densite_publiee",
+      "ok": true,
+      "detail": "{\"slots\": 40, \"total_events\": 530, \"events_by_part\": {\"flute_1\": 110, \"guitar_1\": 320, \"piano_1\": 100}, \"distinct_onsets\": 200}"
+    },
+    {
+      "check": "contre_moteur_absent_refus_nomme",
+      "ok": true,
+      "detail": "echec motif=moteur_midi_absent:timidity+fluidsynth aucun_wav=True"
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
