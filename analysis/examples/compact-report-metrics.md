@@ -539,3 +539,82 @@ atteintes sur les 3 pièces pédagogiques (opéras : 29–42 Mio légers car
 explicitement « visée », ratio conforme). CLI vérifiée : défaut `traits`
 effectif, `--evidence full` explicite seulement, expansion hors session d’un
 trait `rhythmic_context` exacte, erreur nommée sur référence inconnue.
+
+## Internement généralisé du codec — schéma `anamu.compact-report/2` (r43, 21 décembre 2026)
+
+Le codec compact gagne deux tables, `lists` et `objects`, au-dessus de la
+projection `/1` (notes/contextes inchangée) : toute liste ou tout dict du
+payload `/1` dont le contenu canonique complet (JSON à clés triées, ordre
+des listes préservé) se répète au moins deux fois et dont l’économie
+estimée est positive (≥ 48 o canoniques, déduction des marqueurs) est
+défini une fois et référencé par `{"$list": …}` / `{"$obj": …}`. La
+déduplication est exacte par contenu canonique complet (vérification de la
+chaîne canonique de chaque occurrence internée) : collision de référence,
+conflit d’id de note (comportement `/1` conservé), marqueur du codec dans
+le payload d’origine, référence manquante ou cyclique sont des erreurs
+explicites `ValueError`, jamais un écrasement. Les définitions à référence
+unique retenue sont ré-inlinées (aucune définition `lists`/`objects`
+conservée n’a moins de deux références retenues). Aucun détecteur n’est
+modifié et rien n’est tronqué ni regroupé de façon lossy : les alternatives
+restent des occurrences distinctes sauf identité canonique. L’enveloppe
+`/2` embarque ses statistiques par table (`statistics`) : définitions,
+références, octets de définitions/références/occurrences, économie
+stage-1 relative, occurrences stage-1 et part `rhythmic_context`.
+`compact_value(…, schema_version="anamu.compact-report/1")` émet encore
+l’enveloppe `/1` historique ; `/1`, v1 et doctoral `/1` restent lus
+inchangés par `expand_value`/`read_report_value`/`traits.loads`. Le défaut
+d’écriture passe en `/2` (`dumps_compact`, `write_compact_report`,
+`traits.dumps`, producteurs CLI via `cli.write_json`).
+
+Validation `analysis/validation/r43_compact_v2.py` (base `92376ed5` + codec
+/2 du chantier ; runs sérialisés uniques sous `resource_caps` ≤ 50 % RAM/CPU,
+commandes : `--estimate-only`, corpus léger `--include-gm1-medium`, puis les
+deux opéras `--include-big-operas --only …`) : aller-retour exact
+`expand(compact(x)) == x` canoniquement égal sur v1, doctoral complet
+et doctoral léger (`traits`), en mémoire et par fichier, empreintes
+publiées par le script ; statistiques embarquées re-comptées sans écart via
+`table_statistics` ; fichiers historiques v1/doctoral `/1` pleins et
+enveloppes `/1` relus inchangés ; erreurs explicites vérifiées (conflit
+d’id de note `/1` et `/2`, collision de marqueur, référence manquante,
+référence cyclique) ; producteur CLI réel (`analyse-piece --evidence full`
+léger) écrit une enveloppe `anamu.compact-report/2` relue en doctoral `/1`.
+Pics d’enveloppe mesurés : opéras 31,3 % / 23,8 % de la RAM totale,
+pic CPU par intervalle ≤ 20 % — sous les plafonds du chantier 42.
+
+### Deux opéras désignés — avant/après (octets canoniques)
+
+| Pièce | Produit | Plain canonique | Compact `/1` | Compact `/2` (défaut) | Ratio `/2` vs `/1` |
+|---|---|---|---|---|---|
+| DavidEtJonathas-26 (13 829 obs) | v1 | 100 894 744 | 101 095 595 | **49 593 728** | ×2,04 |
+| DavidEtJonathas-26 | doctoral complet | 133 368 283 | 133 368 449 | **67 365 463** | ×1,98 |
+| DavidEtJonathas-26 | doctoral léger (traits) | 42 423 988 | 42 424 156 | **24 389 183** | ×1,74 |
+| HippolyteEtAricie-60 (9 429 obs) | v1 | 78 651 269 | 78 824 754 | **33 169 817** | ×2,38 |
+| HippolyteEtAricie-60 | doctoral complet | 100 397 327 | 100 397 493 | **44 602 413** | ×2,25 |
+| HippolyteEtAricie-60 | doctoral léger (traits) | 29 367 118 | 29 367 286 | **16 518 669** | ×1,78 |
+
+### Définitions, occurrences et part `rhythmic_context` (produit v1)
+
+| Pièce | Table | Définitions | Occurrences stage-1 | Références retenues | Octets économisés (stage-1 rel.) | Part `rhythmic_context` des occurrences / octets stage-1 |
+|---|---|---|---|---|---|---|
+| David-26 | `lists` | 13 415 | 110 216 | 98 091 | 24 714 156 | 100 299 / 110 216 ; 48 109 026 / 51 689 024 o |
+| David-26 | `objects` | 12 147 | 222 378 | 66 372 | 12 403 379 | 209 053 / 222 378 ; 39 555 022 / 48 816 130 o |
+| Hippolyte-60 | `lists` | 9 128 | 79 107 | 78 660 | 27 165 771 | 77 645 / 79 107 ; 53 314 828 / 53 496 498 o |
+| Hippolyte-60 | `objects` | 4 132 | 137 843 | 20 349 | 1 918 151 | 136 989 / 137 843 ; 24 019 874 / 24 252 982 o |
+
+Les observations `rhythmic_context` portent 89 352 334 o canoniques sur
+David-26 (90,7 % des octets d’observations ; 12 389 observations) et
+74 702 162 o sur Hippolyte-60 (97,6 % ; 8 745 observations) : les listes
+`attacks`/`note_ids` et équivalentes, les sous-objets `pulse_levels` /
+`accent_grid_profiles` et les candidats dupliqués entre `observed` et
+`candidate_interpretations` (canoniquement identiques) sont définis une
+seule fois dans les tables et référencés partout — c’est le levier mesuré
+ci-dessus, combiné au scan léger pour le produit par défaut (doctoral
+léger : 24,4 / 16,5 Mio après `/2`). Sur le corpus léger déclaré (3 petites
+pièces + David-39, variante gm1 de Phaeton-49), mêmes égalités exactes ;
+David-39 v1 : 41 065 967 o en `/1` → 17 924 062 o en `/2` (listes :
+3 850 définitions, 28 734 références retenues, 16 249 999 o économisés
+stage-1 relatifs, dont 28 031 occurrences `rhythmic_context`).
+Note de suivi : `analysis/validation/compact_report_budget.py` marque
+encore l’ancien schéma `/1` dans son contrôle d’en-tête ; sa mise à jour
+vers `/2` relève du chantier budgets r43 dépendant, sans effet sur les
+lecteurs ci-dessus.

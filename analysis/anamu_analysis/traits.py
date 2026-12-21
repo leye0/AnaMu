@@ -1137,9 +1137,11 @@ def dumps(report: DoctoralAnalysisReport, *, pretty: bool = False) -> str:
     """Serialize a doctoral report with the compact codec by default.
 
     The historical ``anamu.doctoral-analysis/1`` dict is wrapped by
-    :mod:`anamu_analysis.compact_report` (own ``anamu.compact-report/1``
-    envelope, interned notes/contexts); :func:`loads` expands it back, and
-    historical ``/1`` files keep reading unchanged.  ``pretty=True`` is the
+    :mod:`anamu_analysis.compact_report` (own ``anamu.compact-report/2``
+    envelope since r43: interned notes/contexts plus the generalized
+    repeated lists/objects tables; the ``/1`` compact envelope remains
+    readable unchanged); :func:`loads` expands it back, and historical
+    ``/1`` files keep reading unchanged.  ``pretty=True`` is the
     explicit, size-bounded option of the codec.  Light ``/2`` reports
     (evidence_level ``traits``) carry expansion references instead of heavy
     payloads and expand on demand via :func:`expand_report`.
