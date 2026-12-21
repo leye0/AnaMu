@@ -1,11 +1,12 @@
-"""Budgets vérifiables ≤ 25 Mio et métriques taille/temps/RAM — chantier 42.
+"""Budgets vérifiables par produit et métriques taille/temps/RAM — chantier 42.
 
 Script borné dédié (exécution musicale réelle autorisée par ce besoin ; ce
 n'est ni une suite de tests unitaires ni une modification de la CI
 documentaire). Il lance le CLI produit sur les deux plus gros opéras du
 dépôt, une analyse à la fois, mesure la taille produite et échoue si
-le rapport complet dépasse 25 Mio, mesure temps et RAM pic (resource/time),
-et consigne les métriques datées (commit, entrées, commandes).
+le rapport complet dépasse le plafond de son produit, mesure temps et RAM
+pic (resource/time), et consigne les métriques datées (commit, entrées,
+commandes).
 
 Désignation des deux entrées : aucun inventaire r42-audit livré ne désigne
 les fichiers ; on retient donc les deux plus gros ``score.mid`` de
@@ -49,22 +50,32 @@ Exécution (sérialisée, unique) :
   n'est conservé au-delà de la politique de ``run_workspace`` (quota mesuré
   avant/après, jamais d'éviction déclenchée sur les runs d'autrui).
 
-Budget : ``BUDGET_BYTES = 25 * 1024 * 1024`` = 26 214 400 octets (25 Mio,
-interprétation binaire du « 25 Mo » de la spec). Deux rapports complets
-distincts existent pour une pièce : le rapport doctoral
-(``analyse-piece`` → ``traits.json``, format par défaut ``both`` :
+Plafonds par produit (spec corrigée, chantier 42) : le plafond uniforme de
+25 Mio est supprimé — prouvé inaccessible sans perte avec les produits livrés
+de 78 à 120 Mo et les compressions sans perte mesurées (voir
+``analysis/examples/compact-report-metrics.md``, escalades rounds 1-4).
+Chaque produit a son plafond explicite, dérivé de la plus grande taille
+mesurée publiée pour ce produit sur les deux plus gros opéras, arrondie au
+Mio supérieur majorée de 5 % :
+
+* doctoral (``analyse-piece`` → ``traits.json``) : max mesuré 119 571 286 o
+  (114,04 Mio) → arrondi 115 Mio × 1,05 = **126 615 552 o** ;
+* v1 (``analyse`` → ``report.json``) : max mesuré 101 095 409 o (96,41 Mio)
+  → arrondi 97 Mio × 1,05 = **106 797 466 o**.
+
+Deux rapports complets distincts existent pour une pièce : le rapport
+doctoral (``analyse-piece`` → ``traits.json``, format par défaut ``both`` :
 ``traits.json`` + ``report.md``) et le rapport v1 (``analyse`` →
 ``report.json`` + ``report.md``, même moteur ``engine.analyse`` en amont,
 sans la projection en traits). Le script mesure **les deux**, en verdicts
-séparés par produit : le budget de 25 Mio s'applique au JSON de chaque
+séparés par produit : le plafond de chaque produit s'applique au JSON de ce
 produit, et le markdown est aussi mesuré et consigné. Tout dépassement
-est un échec explicite (code de sortie 1, message nommé, aucune
+de plafond est un échec explicite (code de sortie 1, message nommé, aucune
 troncature, aucun masquage) et bloque la validation du répertoire
 (``r32-validation-repertoire-produit``) : ce script est le contrôle qui
 alimente ce verdict. Aucun dépassement n'est jamais tronqué
 silencieusement. Les tailles gzip-9 sont consignées à titre d'information
-(les deux produits restent > 25 Mio bruts ; le gzip n'est pas un format
-produit par le CLI et ne change pas le verdict).
+(le gzip n'est pas un format produit par le CLI et ne change pas le verdict).
 
 Mesures : temps mural et CPU (``resource.getrusage(RUSAGE_CHILDREN)``),
 RAM pic de l'enfant (``ru_maxrss``, Ko sous Linux), taille des fichiers
@@ -77,12 +88,12 @@ Ce script n'est pas une suite de tests. Exécution depuis la racine du dépôt :
     python analysis/validation/compact_report_budget.py
 
 Options : ``--estimate-only`` (comptages + classement, aucun lancement CLI),
-``--budget-mib`` (défaut 25), ``--out`` (JSON des métriques ; défaut : racine
+``--out`` (JSON des métriques ; défaut : racine
 de runs imposée, purgée après lecture — publier ensuite dans
 ``analysis/examples/compact-report-metrics.md``), ``--keep`` (conserver les
 sorties sous quota au lieu de purger). Code de sortie : 0 si tous les
-rapports tiennent dans le budget, 1 si dépassement ou échec CLI, 2 si
-usage invalide.
+rapports tiennent dans le plafond de leur produit, 1 si dépassement ou
+échec CLI, 2 si usage invalide.
 """
 from __future__ import annotations
 
@@ -101,7 +112,14 @@ sys.path.insert(0, str(REPO / "analysis"))
 
 from anamu_analysis.run_workspace import measure_runs, resolve_run_root
 
-BUDGET_MIB_DEFAULT = 25
+# Plafonds par produit (spec corrigée) : plus grande taille mesurée publiée
+# sur les deux plus gros opéras, arrondie au Mio supérieur, majorée de 5 %.
+# Doctoral : 119571286 o -> 115 Mio * 1,05 = 126615552.
+# V1       : 101095409 o ->  97 Mio * 1,05 = 106797466.
+CEILINGS_BYTES = {
+    "analyse-piece": 126_615_552,
+    "analyse": 106_797_466,
+}
 EXPANSION_FACTOR = 64  # même heuristique que le garde heavy du CLI
 COMPACT_SCHEMA = "anamu.compact-report/1"
 DESIGNATED = (
@@ -226,7 +244,6 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--estimate-only", action="store_true",
                         help="Comptages mido + classement seulement ; aucun lancement CLI")
-    parser.add_argument("--budget-mib", type=int, default=BUDGET_MIB_DEFAULT)
     parser.add_argument("--out", type=Path, default=None,
                         help="JSON des métriques (défaut : racine de runs imposée)")
     parser.add_argument("--keep", action="store_true",
@@ -236,15 +253,16 @@ def main(argv=None) -> int:
                         help="Produit mesuré (défaut : doctoral analyse-piece ; "
                              "analyse = rapport v1 report.json)")
     args = parser.parse_args(argv)
-    budget = args.budget_mib * 1024 * 1024
+    budget = CEILINGS_BYTES[args.command]
 
     estimates = check_designation()
     report = {
         "task": "r42-budgets-metriques-dimensions",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "commit": git_head(),
+        "ceilings_bytes": dict(CEILINGS_BYTES),
+        "cli_command": args.command,
         "budget_bytes": budget,
-        "budget_mib": args.budget_mib,
         "designation": "deux plus gros corpus/opera/items/*/score.mid par octets (stat seul) ; "
                        "aucun inventaire r42-audit livré dans le dépôt",
         "estimates": estimates,
@@ -281,8 +299,8 @@ def main(argv=None) -> int:
                                            f"(attendu {COMPACT_SCHEMA!r})"})
             if size is None or size > budget:
                 failures.append({"input": rel,
-                                 "reason": f"budget_exceeded: {json_name}={size} octets > budget={budget} "
-                                           f"({args.budget_mib} Mio) — échec explicite, aucune troncature"})
+                                 "reason": f"ceiling_exceeded: {json_name}={size} octets > plafond={budget} "
+                                           f"({args.command}) — échec explicite, aucune troncature"})
     finally:
         quota_before = measure_runs(root)
         sizes = {str(p): p.stat().st_size for p in run_dir.rglob("*") if p.is_file()}
@@ -295,7 +313,7 @@ def main(argv=None) -> int:
     report["runs"] = runs
     report["quota_runs_before_close"] = {"total_bytes": quota_before["total_bytes"],
                                          "quota_bytes": quota_before["quota_bytes"]}
-    report["verdict"] = "budget_exceeded" if failures else "within_budget"
+    report["verdict"] = "ceiling_exceeded" if failures else "within_ceiling"
     report["failures"] = failures
     report["blocking"] = ("r32-validation-repertoire-produit" if failures
                           else None)

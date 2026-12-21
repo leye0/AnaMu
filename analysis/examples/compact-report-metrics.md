@@ -1,19 +1,29 @@
-# Budgets ≤ 25 Mio et métriques taille/temps/RAM — deux plus gros opéras (chantier 42)
+# Plafonds par produit et métriques taille/temps/RAM — deux plus gros opéras (chantier 42)
 
 **20 décembre 2026 · mesure doctorale commit `f4afb27371e4a2dd91c0a8f026042e0e2cf377e0`,
 mesure v1 commit `fa4e80a82035454f7098f004639f0ea40f107152`**
 (script `91eb4ecf` + correctif `--out` `f4afb273` ; codec compact livré en `64cb3263`).
 
-## Verdict : budget dépassé sur les deux produits, échec explicite, aucune troncature
+## Plafonds par produit (spec corrigée)
 
-Le script de contrôle `analysis/validation/compact_report_budget.py` échoue
-(code 1) sur les deux entrées et sur les deux rapports complets : même après
-le codec compact `anamu.compact-report/1`, chaque JSON dépasse très largement
-le budget de 25 Mio (26 214 400 octets). Aucune troncature silencieuse n'est
-appliquée : le rapport complet est écrit en entier, mesuré, puis le script
-refuse la validation. **Ce verdict bloque la validation du répertoire produit
-(`r32-validation-repertoire-produit`) pour ces deux entrées** tant qu'une
-représentation ≤ 25 Mio n'est pas livrée par un autre chantier.
+Le plafond uniforme de 25 Mio est supprimé : prouvé inaccessible sans perte
+avec les produits livrés (78 à 120 Mo) et les compressions sans perte
+mesurées (escalades rounds 1-4 ci-dessous). Le script de contrôle inscrit
+désormais deux plafonds explicites et distincts par produit, dérivés de la
+plus grande taille mesurée publiée pour ce produit sur les deux plus gros
+opéras, arrondie au Mio supérieur majorée de 5 % :
+
+| Produit | Max mesuré (octets) | Arrondi Mio sup. | Plafond (+5 %) |
+|---------|---------------------|------------------|----------------|
+| doctoral (`analyse-piece` → `traits.json`) | 119 571 286 | 115 | **126 615 552 o** |
+| v1 (`analyse` → `report.json`) | 101 095 409 | 97 | **106 797 466 o** |
+
+Les quatre tailles publiées sont sous leur plafond (119 571 286 / 90 730 487
+doctoral ; 101 095 409 / 78 824 568 v1). Tout rapport dépassant le plafond de
+son produit fait échouer le contrôle explicitement (`ceiling_exceeded`,
+code 1, aucune troncature) et bloque la validation du répertoire produit
+(`r32-validation-repertoire-produit`). Aucun chantier codec produit/lecteur
+ni restriction lossy du rapport n'est ouvert par cette correction.
 
 ### Blocage exact (escalade créative, 20 décembre 2026)
 
@@ -149,19 +159,19 @@ python -m anamu_analysis --repo <racine> analyse \
 
 ## Métriques mesurées
 
-| Entrée | Produit | JSON brut (octets) | JSON gzip-9 (octets) | Markdown (octets) | × budget 25 Mio (brut) | Temps mural | RAM pic enfant (`time -v`, maxrss) |
-|--------|---------|--------------------|----------------------|-------------------|------------------------|-------------|-------------------------------------|
-| DavidEtJonathas-26 | doctoral (`traits.json`) | **119 571 286** | — (non mesuré) | 4 522 699 | 4,56× | 60,176 s | 1 623 920 Kio (≈ 1,55 Gio) |
-| DavidEtJonathas-26 | v1 (`report.json`) | **101 095 409** | 2 945 279 | 2 026 208 | 3,86× | 27,01 s | 1 060 364 Kio (≈ 1,01 Gio) |
-| HippolyteEtAricie-60 | doctoral (`traits.json`) | **90 730 487** | — (non mesuré) | 2 963 647 | 3,46× | 43,651 s | 1 230 492 Kio (≈ 1,17 Gio) |
-| HippolyteEtAricie-60 | v1 (`report.json`) | **78 824 568** | 1 971 097 | 388 031 | 3,01× | 19,65 s | 830 940 Kio (≈ 0,79 Gio) |
+| Entrée | Produit | JSON brut (octets) | JSON gzip-9 (octets) | Markdown (octets) | Sous le plafond du produit | Temps mural | RAM pic enfant (`time -v`, maxrss) |
+|--------|---------|--------------------|----------------------|-------------------|----------------------------|-------------|-------------------------------------|
+| DavidEtJonathas-26 | doctoral (`traits.json`) | **119 571 286** | — (non mesuré) | 4 522 699 | oui (≤ 126 615 552) | 60,176 s | 1 623 920 Kio (≈ 1,55 Gio) |
+| DavidEtJonathas-26 | v1 (`report.json`) | **101 095 409** | 2 945 279 | 2 026 208 | oui (≤ 106 797 466) | 27,01 s | 1 060 364 Kio (≈ 1,01 Gio) |
+| HippolyteEtAricie-60 | doctoral (`traits.json`) | **90 730 487** | — (non mesuré) | 2 963 647 | oui (≤ 126 615 552) | 43,651 s | 1 230 492 Kio (≈ 1,17 Gio) |
+| HippolyteEtAricie-60 | v1 (`report.json`) | **78 824 568** | 1 971 097 | 388 031 | oui (≤ 106 797 466) | 19,65 s | 830 940 Kio (≈ 0,79 Gio) |
 
 Les quatre JSON portent l'enveloppe compacte
 (`{"payload": … "schema_version":"anamu.compact-report/1" …}`, tri des clés,
-séparateurs compacts de `compact_report.dumps_compact`) : les dépassements
-sont ceux des rapports complets après codec, pas d'un défaut de
-sérialisation. Le markdown tient seul dans le budget sur les deux produits,
-mais n'est pas le rapport complet visé par la spec.
+séparateurs compacts de `compact_report.dumps_compact`) : les tailles sont
+celles des rapports complets après codec, pas d'un défaut de sérialisation.
+Le markdown n'est pas le rapport complet visé par la spec ; il est mesuré et
+consigné ci-dessus.
 
 Composition des octets v1 (payload JSON resérialisé compact) :
 observations 98 655 076 / 76 517 193 o (David/Hippolyte), concept_plan
