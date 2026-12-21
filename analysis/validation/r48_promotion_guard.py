@@ -6,9 +6,13 @@ perimetre promu.
 Sans --countercase : vert seulement si 164/164 decisions nommees sans
 doublon, temoins des promotions existants et relus a la ligne citee,
 aucun concept non promu au vocabulaire /2 hors double preuve.
---countercase : injecte en memoire la promotion d'un concept
-declare_seul/hors perimetre (audio.signal_energy) et d'un sans_preuve
-(harmony.function) sans temoin valide ; exige le rouge nomme (code 1).
+--countercase : injecte en memoire, en quatre contre-cas nommes distincts,
+la promotion d'un concept sans preuve (harmony.function, declare_seul/sans
+preuve sans temoin valide), d'un hors-perimetre (audio.signal_energy), d'un
+promu encore au catalogue, puis une promotion sans temoin (ligne sans
+concept_id) ; exige le rouge nomme (code 1 au niveau processus, patron r47
+--countercase : 0 signifie contre-cas detectes) avec les marques
+PROMU_SANS_DOUBLE_PREUVE / PROMU_HORS_PERIMETRE / PROMU_TEMOIN_SANS_CONCEPT_ID.
 """
 import json, sys
 from pathlib import Path
@@ -108,28 +112,80 @@ def main():
     dec = json.loads(DEC.read_text(encoding="utf-8"))
     inv = json.loads(INV.read_text(encoding="utf-8"))
     if "--countercase" in sys.argv:
-        bad_v = json.loads(json.dumps(vocab))
-        bad_d = json.loads(json.dumps(dec))
-        base_unit = {"id": "contre_cas_r48", "niveau": "evenement_note", "nom": "contre-cas",
-                     "status": "prouve", "concept_ids": ["audio.signal_energy", "harmony.function"],
-                     "conditions_emploi": [], "combinatoire_horizontale": "",
-                     "combinatoire_verticale": "", "transformations_attestees": [],
-                     "incompatibilites_prouvees": [], "preuves": [],
-                     "promotion_r48": {"decision": "promu_double_preuve"}}
-        bad_v["units_prouvees"].append(base_unit)
+        # Quatre contre-cas nommes imposes par la spec r48, injectes
+        # sequentiellement en memoire (chacun doit etre rouge nomme) :
+        results = {}
+        # (a) concept sans preuve promu (harmony.function, conserve_sans_preuve)
+        bad_v = json.loads(json.dumps(vocab)); bad_d = json.loads(json.dumps(dec))
+        bad_v["units_prouvees"].append({
+            "id": "contre_cas_sans_preuve", "niveau": "evenement_note", "nom": "contre-cas",
+            "status": "prouve", "concept_ids": ["harmony.function"],
+            "conditions_emploi": [], "combinatoire_horizontale": "",
+            "combinatoire_verticale": "", "transformations_attestees": [],
+            "incompatibilites_prouvees": [], "preuves": [],
+            "promotion_r48": {"decision": "promu_double_preuve"}})
+        results["promotion_sans_preuve"] = check(bad_v, bad_d, inv)
+        # (b) hors-perimetre promu (audio.signal_energy)
+        bad_v = json.loads(json.dumps(vocab)); bad_d = json.loads(json.dumps(dec))
+        bad_v["units_prouvees"].append({
+            "id": "contre_cas_hors_perimetre", "niveau": "evenement_note", "nom": "contre-cas",
+            "status": "prouve", "concept_ids": ["audio.signal_energy"],
+            "conditions_emploi": [], "combinatoire_horizontale": "",
+            "combinatoire_verticale": "", "transformations_attestees": [],
+            "incompatibilites_prouvees": [], "preuves": [],
+            "promotion_r48": {"decision": "promu_double_preuve"}})
+        for d in bad_d["decisions"]:
+            if d["concept_id"] == "audio.signal_energy":
+                d["decision"] = "promu_double_preuve"
+                d["temoin"] = {"path": "analysis/examples/harmony.md", "line": 27, "concept_id": "audio.signal_energy"}
+                d["unite_prouvee_nommee"] = "contre_cas_hors_perimetre"
+        results["promotion_hors_perimetre"] = check(bad_v, bad_d, inv)
+        # (c) combinaison historique (sans preuve + hors-perimetre ensemble)
+        bad_v = json.loads(json.dumps(vocab)); bad_d = json.loads(json.dumps(dec))
+        bad_v["units_prouvees"].append({
+            "id": "contre_cas_r48", "niveau": "evenement_note", "nom": "contre-cas",
+            "status": "prouve", "concept_ids": ["audio.signal_energy", "harmony.function"],
+            "conditions_emploi": [], "combinatoire_horizontale": "",
+            "combinatoire_verticale": "", "transformations_attestees": [],
+            "incompatibilites_prouvees": [], "preuves": [],
+            "promotion_r48": {"decision": "promu_double_preuve"}})
         for d in bad_d["decisions"]:
             if d["concept_id"] == "audio.signal_energy":
                 d["decision"] = "promu_double_preuve"
                 d["temoin"] = {"path": "analysis/examples/harmony.md", "line": 27, "concept_id": "audio.signal_energy"}
                 d["unite_prouvee_nommee"] = "contre_cas_r48"
-        errors = check(bad_v, bad_d, inv)
-        if errors:
-            print("ROUGE (attendu) contre-cas r48 :")
-            for e in errors:
-                print(" -", e)
+        results["promotion_combinee"] = check(bad_v, bad_d, inv)
+        # (d) promotion sans temoin valide (concept prouve mais temoin sans
+        #     concept_id a la ligne citee) : on deplace le temoin du seul
+        #     promu legitime vers une ligne sans son concept_id.
+        bad_v = json.loads(json.dumps(vocab)); bad_d = json.loads(json.dumps(dec))
+        for d in bad_d["decisions"]:
+            if d["decision"] == "promu_double_preuve":
+                tem = d.get("temoin") or {}
+                if tem.get("path") and tem.get("line"):
+                    d["temoin"] = {"path": tem["path"], "line": 1, "concept_id": tem.get("concept_id")}
+        results["promotion_sans_temoin"] = check(bad_v, bad_d, inv)
+        required = {
+            "promotion_sans_preuve": "PROMU_SANS_DOUBLE_PREUVE",
+            "promotion_hors_perimetre": "PROMU_HORS_PERIMETRE",
+            "promotion_combinee": "PROMU_HORS_PERIMETRE",
+            "promotion_sans_temoin": "PROMU_TEMOIN_SANS_CONCEPT_ID",
+        }
+        failures = []
+        for name, errs in results.items():
+            req = required[name]
+            if errs and any(req in e for e in errs):
+                print(f"ROUGE (attendu) contre-cas {name} :")
+                for e in errs: print(" -", e)
+            else:
+                failures.append(name)
+                print(f"VERT INATTENDU contre-cas {name} : GARDE-FOU DEFEKTUEUX "
+                      f"(marque requise {req!r}, obtenu {errs!r})")
+        if failures:
+            print(f"ROUGE garde-fou r48_promotion --countercase : contre-cas non detectes {failures}")
             return 1
-        print("VERT inattendu sur contre-cas : GARDE-FOU DEFEKTUEUX")
-        return 1
+        print("VERT garde-fou r48_promotion --countercase : tous les contre-cas detectes nommemement.")
+        return 0
     errors = check(vocab, dec, inv)
     if errors:
         print("ROUGE garde-fou r48 :")

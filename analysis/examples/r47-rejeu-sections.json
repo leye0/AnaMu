@@ -2,12 +2,12 @@
   "task": "r47-planificateur-vocabulaire-rejeu",
   "generated_by": "analysis/validation/r47_replay_sections.py",
   "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute = chantier 46)",
-  "wall_seconds_total": 0.641,
+  "wall_seconds_total": 0.68,
   "timings": {
     "intent_seconds": 0.0,
-    "plan_seconds": 0.009,
-    "symbolic_seconds": 0.208,
-    "critique_seconds": 0.064,
+    "plan_seconds": 0.015,
+    "symbolic_seconds": 0.215,
+    "critique_seconds": 0.063,
     "exports_seconds": 0.026
   },
   "budgets": {
@@ -19,7 +19,7 @@
     "symbolic_budget_respected": true
   },
   "host_budget_note": "réanalyse (chantier 43, ≤60 s) séparée et non imputée au symbolique ; ce rejeu ne relance pas de réanalyse complète, il relit par critique_realisation sur la réalisation générée",
-  "vocabulary_version": "anamu.composition-vocabulary/1",
+  "vocabulary_version": "anamu.composition-vocabulary/2",
   "extra_units_requested": [
     "texture_couches_synchrones",
     "paire_contrepoint_note_contre_note"
