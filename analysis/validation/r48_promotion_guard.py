@@ -51,14 +51,22 @@ def check(vocab, dec, inv):
         errors.append(f"DECISIONS_COUNT: {len(decisions)} lignes, {len(by_id)} concepts != 164")
     # Catalogue d'origine (vocabulaire /1) = 164 concepts hors unites ; en /2,
     # le concept promu en sort : l'union catalogue actuel + promus doit valoir 164.
+    # Extension r49 (additive, decisions r48 historisees non reecrites) : les
+    # concepts promus sous promotion_r49 quittent aussi le catalogue sans
+    # devenir des promotions double preuve r48 ; l'invariant historique
+    # catalogue + promus_r48 + promus_r49 = 164 reste ferme.
     catalogue = {e["concept_id"] for e in vocab.get("catalogue_sans_combinatoire_prouvee_dans_cette_synthese") or []}
     promoted = {c for u in vocab.get("units_prouvees") or []
                 for c in (u.get("concept_ids") or []) if (u.get("promotion_r48") or {})}
-    if promoted:
+    promoted_r49 = {c for u in vocab.get("units_prouvees") or []
+                    for c in (u.get("concept_ids") or []) if (u.get("promotion_r49") or {})}
+    if promoted_r49 & (catalogue | promoted):
+        errors.append(f"CONCEPT_PROMU_R49_ENCORE_CATALOGUE_OU_R48: {sorted(promoted_r49 & (catalogue | promoted))}")
+    if promoted or promoted_r49:
         if catalogue & promoted:
             errors.append(f"CONCEPT_PROMU_ENCORE_CATALOGUE: {sorted(catalogue & promoted)}")
-        if len(catalogue | promoted) != 164:
-            errors.append(f"CATALOGUE_PROMUS_COUNT: {len(catalogue | promoted)} != 164")
+        if len(catalogue | promoted | promoted_r49) != 164:
+            errors.append(f"CATALOGUE_PROMUS_COUNT: {len(catalogue | promoted | promoted_r49)} != 164")
     else:
         if len(catalogue) != 164:
             errors.append(f"CATALOGUE_COUNT: {len(catalogue)} != 164")
