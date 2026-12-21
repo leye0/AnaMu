@@ -783,6 +783,326 @@ def export_legacy(
     return events, report
 
 
+def midi_file_bytes(
+    document: MusicalDocument | None,
+    *,
+    horloge_attendue: str = DEFAULT_CLOCK,
+) -> tuple[bytes, RapportConversion]:
+    """Ecrit les notes representables en fichier SMF type 0 (pertes declarees).
+
+    Reutilise :func:`export_midi_notes` sans rien ajouter : seuls les
+    evenements acceptes deviennent des couples note-on/note-off en ticks
+    entiers ; tout evenement refuse (hors grille, duree inconnue, horloge
+    differente, hauteur invalide) reste declare dans le rapport, jamais
+    quantifie ni invente. Le canal d'origine est conserve quand il est
+    connu ; aucun canal n'est invente et aucune voix n'est deduite du canal
+    ou de la graphie. La signature metrique et le tempo du document ne sont
+    restitues que s'ils figurent explicitement dans le payload
+    (``meter`` / ``tempo_bpm``) ; sinon leur absence est une perte declaree.
+    """
+    import io
+
+    import mido
+
+    notes, report = export_midi_notes(document, horloge_attendue=horloge_attendue)
+    pertes = {f"midi:{p.champ}:{i}": p for i, p in enumerate(report.pertes)}
+    ppq = report.ticks_par_noire
+    midi = mido.MidiFile(type=0, ticks_per_beat=ppq)
+    track = mido.MidiTrack()
+    midi.tracks.append(track)
+    meter = (document.payload.get("meter") if document is not None else None) or {}
+    num = meter.get("numerator") if isinstance(meter, Mapping) else None
+    den = meter.get("denominator") if isinstance(meter, Mapping) else None
+    if isinstance(num, int) and isinstance(den, int) and num > 0 and den > 0:
+        track.append(mido.MetaMessage(
+            "time_signature", numerator=num, denominator=den, time=0))
+    else:
+        pertes["midi:meter"] = Perte(
+            champ="meter",
+            raison="metre absent du document : aucune signature metrique ecrite au MIDI, "
+            "absence declaree (aucun 4/4 invente)",
+            cible="midi",
+        )
+    tempo_bpm = document.payload.get("tempo_bpm") if document is not None else None
+    if isinstance(tempo_bpm, (int, float)) and not isinstance(tempo_bpm, bool) and tempo_bpm > 0:
+        track.append(mido.MetaMessage(
+            "set_tempo", tempo=int(round(60_000_000 / float(tempo_bpm))), time=0))
+    timed: list[tuple[int, int, int, Any]] = []
+    sequence = 0
+    for note in notes:
+        channel = note["channel"] if note["channel"] is not None else 0
+        timed.append((note["onset_tick"], 1, sequence, mido.Message(
+            "note_on", note=note["pitch"], velocity=note["velocity"], channel=channel, time=0)))
+        sequence += 1
+        timed.append((note["release_tick"], 0, sequence, mido.Message(
+            "note_off", note=note["pitch"], velocity=64, channel=channel, time=0)))
+        sequence += 1
+    timed.sort(key=lambda item: (item[0], item[1], item[2]))
+    cursor = 0
+    for tick, _order, _seq, message in timed:
+        message.time = tick - cursor
+        cursor = tick
+        track.append(message)
+    track.append(mido.MetaMessage("end_of_track", time=0))
+    buffer = io.BytesIO()
+    midi.save(file=buffer)
+    ordered = tuple(pertes[k] for k in sorted(pertes))
+    return buffer.getvalue(), RapportConversion(
+        sens="export_midi_fichier", source=report.source, entrees=report.entrees,
+        produits=report.produits, pertes=ordered, rejets=report.rejets,
+        horloge=report.horloge, ticks_par_noire=ppq, exact=report.exact,
+    )
+
+
+_NATURAL_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+
+#: duree en noires -> (type MusicXML, nombre de points) supportes a l'export.
+_MUSICXML_TYPES: dict[Fraction, tuple[str, int]] = {
+    Fraction(4): ("whole", 0),
+    Fraction(3): ("half", 1),
+    Fraction(2): ("half", 0),
+    Fraction(3, 2): ("quarter", 1),
+    Fraction(1): ("quarter", 0),
+    Fraction(3, 4): ("eighth", 1),
+    Fraction(1, 2): ("eighth", 0),
+    Fraction(1, 4): ("16th", 0),
+    Fraction(1, 8): ("32nd", 0),
+}
+
+
+def _musicxml_spelling(
+    spelling: Any, pitch: int
+) -> tuple[str, int, int] | None:
+    """(step, alter, octave) exacts depuis graphie + hauteur MIDI ; None sinon."""
+    if not isinstance(spelling, str) or not spelling:
+        return None
+    step = spelling[0].upper()
+    if step not in _NATURAL_PC or step != spelling[0]:
+        return None
+    suffix = spelling[1:]
+    alter = 0
+    for char in suffix:
+        if char == "#":
+            alter += 1
+        elif char == "b":
+            alter -= 1
+        elif char.isdigit():
+            continue
+        else:
+            return None
+    remainder = pitch - _NATURAL_PC[step] - alter
+    if remainder % 12 != 0:
+        return None
+    return step, alter, remainder // 12 - 1
+
+
+def export_musicxml(
+    document: MusicalDocument | None,
+    *,
+    horloge_attendue: str = DEFAULT_CLOCK,
+) -> tuple[bytes, RapportConversion]:
+    """Exporte un document canonique en MusicXML score-partwise borne.
+
+    Une partie par voix declaree (soprano/alto/tenor/basse puis les autres
+    par ordre alphabetique) ; aucune voix n'est deduite du canal. Seuls les
+    evenements representables exactement sont ecrits : graphie connue et
+    coherente avec la hauteur (step/alter/octave derives sans arrondi),
+    duree connue sur la grille de divisions et de type simple ou pointe
+    supporteuses, horloge attendue, evenement contenu dans une mesure
+    (aucune liaison inter-mesures inventee). Tout evenement refuse est
+    declare dans le rapport, jamais ecrit approximativement. Les silences
+    de remplissage internes a une mesure sont une necessite de notation,
+    pas une perte ; les evenements refuses laissent la mesure incomplete,
+    ce qui est declare. L'armure et la clef ne sont pas ecrites (aucune
+    table de tonalites dupliquee ici) : pertes declarees systematiques.
+    Audition/interpretation : aucune.
+    """
+    import re as _re
+    import xml.etree.ElementTree as ET
+
+    pertes: dict[str, Perte] = {}
+
+    def _perte(key: str, champ: str, raison: str, ids: tuple[str, ...] = ()) -> None:
+        pertes[key] = Perte(champ=champ, raison=raison, cible="musicxml", evenements=ids)
+
+    _perte("clef", "clef",
+           "clef non ecrite : aucune decision de notation inventee")
+    _perte("armure", "key_signature",
+           "armure non ecrite : aucune table de tonalites dupliquee dans l'adaptateur")
+    if document is None:
+        _perte("document", "document", "document absent : partition vide declaree")
+        root = ET.Element("score-partwise", {"version": "4.0"})
+        ET.SubElement(root, "part-list")
+        body = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        return body, RapportConversion(
+            sens="export_musicxml", source="", entrees=0, produits=0,
+            pertes=tuple(pertes[k] for k in sorted(pertes)), horloge=horloge_attendue,
+            exact=False,
+        )
+
+    ppq_raw = document.payload.get("ticks_per_quarter")
+    ppq = ppq_raw if isinstance(ppq_raw, int) and ppq_raw > 0 else DEFAULT_TICKS_PER_QUARTER
+    meter = document.payload.get("meter") if isinstance(document.payload.get("meter"), Mapping) else {}
+    num = meter.get("numerator") if isinstance(meter, Mapping) else None
+    den = meter.get("denominator") if isinstance(meter, Mapping) else None
+    if not (isinstance(num, int) and isinstance(den, int) and num > 0 and den > 0):
+        _perte("metre", "meter",
+               "metre absent du document : 4/4 suppose declare, jamais presente comme lu")
+        num, den = 4, 4
+    bar_quarters = Fraction(num * 4, den)
+    raw_events = document.payload.get("events") or ()
+    entries = len(raw_events)
+    exact = True
+    by_voice: dict[str, list[tuple[Fraction, Fraction, int, str, Any]]] = {}
+    for raw in raw_events:
+        if not isinstance(raw, Mapping):
+            _perte(f"evenement:{len(pertes)}", "events",
+                   "evenement non structure : refuse, jamais interprete")
+            exact = False
+            continue
+        event_id = str(raw.get("id", ""))
+        clock = str(raw.get("clock_id") or horloge_attendue)
+        if clock != horloge_attendue:
+            _perte(f"horloge:{event_id}", "clock_id",
+                   f"horloge {clock!r} differente de {horloge_attendue!r} sans TimeMap : refuse",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        pitch = raw.get("pitch")
+        if not isinstance(pitch, int) or isinstance(pitch, bool) or not 0 <= pitch <= 127:
+            _perte(f"hauteur:{event_id}", "pitch", "hauteur invalide : refuse",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        spelled = _musicxml_spelling(raw.get("spelling"), int(pitch))
+        if spelled is None:
+            _perte(f"graphie:{event_id}", "spelling",
+                   "graphie inconnue ou incoherente avec la hauteur : refuse, "
+                   "aucune lettre inventee depuis le seul MIDI",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        if raw.get("duration") is None:
+            _perte(f"duree:{event_id}", "duration",
+                   "duree inconnue : refuse, aucune duree inventee",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        try:
+            start, _ = to_exact(raw.get("start", [0, 1]), ppq)
+            duration, _ = to_exact(raw.get("duration"), ppq)
+        except ValidationFailed:
+            _perte(f"temps:{event_id}", "start/duration", "temps illisible : refuse",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        if start < 0 or duration <= 0 or (duration * ppq).denominator != 1 \
+                or duration not in _MUSICXML_TYPES:
+            _perte(f"type:{event_id}", "duration",
+                   "duree nulle, negative, hors grille ou de type non supporte : refuse, "
+                   "jamais arrondie",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        measure_end = (int(start / bar_quarters) + 1) * bar_quarters
+        if start + duration > measure_end:
+            _perte(f"mesure:{event_id}", "measure",
+                   "evenement traversant une mesure : refuse, aucune liaison inventee",
+                   (event_id,) if event_id else ())
+            exact = False
+            continue
+        voice = str(raw.get("voice") or UNKNOWN_VOICE)
+        by_voice.setdefault(voice, []).append((start, duration, int(pitch), event_id, spelled))
+
+    ordered_voices = [v for v in ("soprano", "alto", "tenor", "bass") if v in by_voice]
+    ordered_voices += sorted(v for v in by_voice if v not in ("soprano", "alto", "tenor", "bass"))
+    if not ordered_voices:
+        ordered_voices = [UNKNOWN_VOICE]
+        by_voice[UNKNOWN_VOICE] = []
+
+    root = ET.Element("score-partwise", {"version": "4.0"})
+    part_list = ET.SubElement(root, "part-list")
+    part_ids: dict[str, str] = {}
+    for index, voice in enumerate(ordered_voices, start=1):
+        pid = f"P{index}"
+        part_ids[voice] = pid
+        score_part = ET.SubElement(part_list, "score-part", {"id": pid})
+        ET.SubElement(score_part, "part-name").text = voice
+
+    def _append_note(measure_el: Any, duration: Fraction, pitch_spelled: Any) -> None:
+        note_el = ET.SubElement(measure_el, "note")
+        if pitch_spelled is None:
+            ET.SubElement(note_el, "rest")
+        else:
+            step, alter, octave = pitch_spelled
+            pitch_el = ET.SubElement(note_el, "pitch")
+            ET.SubElement(pitch_el, "step").text = step
+            if alter:
+                ET.SubElement(pitch_el, "alter").text = str(alter)
+            ET.SubElement(pitch_el, "octave").text = str(octave)
+        ET.SubElement(note_el, "duration").text = str(int(duration * ppq))
+        type_name, dots = _MUSICXML_TYPES[duration]
+        ET.SubElement(note_el, "type").text = type_name
+        for _ in range(dots):
+            ET.SubElement(note_el, "dot")
+
+    def _append_rests(measure_el: Any, gap: Fraction) -> None:
+        remaining = gap
+        for chunk in (Fraction(4), Fraction(3), Fraction(2), Fraction(3, 2),
+                      Fraction(1), Fraction(3, 4), Fraction(1, 2), Fraction(1, 4),
+                      Fraction(1, 8)):
+            while remaining >= chunk:
+                _append_note(measure_el, chunk, None)
+                remaining -= chunk
+        if remaining:
+            _perte(f"reste:{len(pertes)}", "rest",
+                   "trou de mesure non representable en types simples : mesure incomplete declaree")
+
+    produits = 0
+    for voice in ordered_voices:
+        part_el = ET.SubElement(root, "part", {"id": part_ids[voice]})
+        events = sorted(by_voice[voice], key=lambda item: (item[0], item[2], item[3]))
+        max_measures = 1
+        for start, duration, _pitch, _eid, _sp in events:
+            max_measures = max(max_measures, int(start / bar_quarters) + 1)
+        # Mesures vides finales evitees : on n'ecrit que jusqu'a la derniere note.
+        for measure_index in range(max_measures):
+            measure_el = ET.SubElement(part_el, "measure", {"number": str(measure_index + 1)})
+            if measure_index == 0:
+                attributes = ET.SubElement(measure_el, "attributes")
+                ET.SubElement(attributes, "divisions").text = str(ppq)
+                time_el = ET.SubElement(attributes, "time")
+                ET.SubElement(time_el, "beats").text = str(num)
+                ET.SubElement(time_el, "beat-type").text = str(den)
+            measure_start = measure_index * bar_quarters
+            cursor = measure_start
+            measure_end = measure_start + bar_quarters
+            for start, duration, _pitch, _eid, spelled in events:
+                if not (measure_start <= start < measure_end):
+                    continue
+                if start < cursor:
+                    _perte(f"chevauchement:{_eid}", "measure",
+                           "attaque avant la fin de la note precedente dans la meme voix : "
+                           "refusee a l'ecriture, jamais decalee",
+                           (_eid,) if _eid else ())
+                    exact = False
+                    continue
+                if start > cursor:
+                    _append_rests(measure_el, start - cursor)
+                _append_note(measure_el, duration, spelled)
+                cursor = start + duration
+                produits += 1
+            if cursor < measure_end and measure_index == max_measures - 1:
+                _append_rests(measure_el, measure_end - cursor)
+    body = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    report = RapportConversion(
+        sens="export_musicxml", source=document.document_id, entrees=entries,
+        produits=produits, pertes=tuple(pertes[k] for k in sorted(pertes)),
+        horloge=horloge_attendue, ticks_par_noire=ppq, exact=exact,
+    )
+    return body, report
+
+
 __all__ = [
     "DEFAULT_CLOCK",
     "DEFAULT_TICKS_PER_QUARTER",
@@ -799,6 +1119,8 @@ __all__ = [
     "document_to_tonal_chords",
     "export_legacy",
     "export_midi_notes",
+    "export_musicxml",
     "import_legacy",
+    "midi_file_bytes",
     "to_exact",
 ]
