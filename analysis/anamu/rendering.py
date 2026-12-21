@@ -47,6 +47,11 @@ import hashlib
 import json
 import math
 import re
+import shutil
+import subprocess
+import tempfile
+import time
+import wave
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from pathlib import Path
@@ -55,7 +60,7 @@ from typing import Any
 EXTRA_AUDIO = "audio"
 INSTALL_HINT = "pip install 'anamu-analysis[audio]'  (extra optionnel : numpy>=1.26)"
 
-RENDERING_VERSION = "1.1.0"
+RENDERING_VERSION = "1.2.0"
 STEMS_SCHEMA_VERSION = "anamu.rendering-stems/1"
 DEFAULT_SAMPLE_RATE = 44100
 DEFAULT_CHANNELS = 2
@@ -767,6 +772,707 @@ def render_document_stems(
     return rapport
 
 
+# --------------------------------------------------------------------------- #
+# Backend MIDI reel (chantier 46) : Timidity++/FluidSynth + SoundFont GM local
+#
+# Backend SEPARE du backend numpy ci-dessus : jamais melanges dans un meme
+# rapport (schema_version distinct, libelle ``midi-reel-*``). Le mix est la
+# conversion du fichier MIDI complet d'entree (meme sha256 que le fichier
+# publie par l'appelant) ; chaque stem est la conversion d'un MIDI solo
+# construit depuis la meme piste (autres pistes retirees a la construction),
+# meme horloge/tempo. Decouverte bornee : ``shutil.which``, sonde de version
+# sous timeout explicite, SoundFont GM local resolu depuis la configuration
+# systeme Timidity ou un chemin declare par option (jamais telecharge),
+# sha256+taille+licence citee depuis le fichier/paquet de licence local.
+# Echec nomme (moteur absent, SoundFont absente/illisible, timeout, code de
+# sortie non nul) : AUCUN WAV presente comme rendu de reference, aucun
+# artefact partiel promu (les conversions sont jouées en zone de montage
+# puis promues seulement si TOUTES reussissent), aucun repli numpy silencieux.
+# --------------------------------------------------------------------------- #
+
+MIDI_SCHEMA_VERSION = "anamu.rendering-midi-stems/1"
+MIDI_BACKEND_LABEL = "midi-reel"
+VERSION_PROBE_TIMEOUT_SECONDS = 10.0
+CONVERSION_TIMEOUT_SECONDS = 20.0
+TIMIDITY_CONFIG_PATH = Path("/etc/timidity/timidity.cfg")
+MIDI_ENGINE_CANDIDATES = ("timidity", "fluidsynth")
+
+MIDI_LIMITATIONS: tuple[str, ...] = (
+    "rendu MIDI reel par conversion SoundFont GM : le timbre est celui de la banque "
+    "SoundFont locale resolue (GM generique), jamais un instrument reel ni une "
+    "fidelite instrumentale revendiquee au-dela du programme GM relu dans le MIDI",
+    "aucune jouabilite humaine prouvee ni suggeree : la conversion ne dit rien du "
+    "doigte, du confort, des tenues possibles ni de la faisabilite physique",
+    "aucune interpretation prouvee : phrasing, vibrato, respiration et articulation "
+    "jouée ne sont pas produits au-dela de ce que le MIDI d'entree et le moteur "
+    "de conversion en font ; aucune voix n'est synthetisee comme voix chantée",
+    "le mix de reference est la conversion directe du MIDI complet d'entree (meme "
+    "sha256) ; chaque stem est la conversion d'un MIDI solo construit depuis la "
+    "meme piste, meme horloge et meme carte de tempo, jamais un filtrage audio "
+    "apres coup de la piste",
+    "la duree WAV est confrontee a la duree MIDI attendue (tempo relu dans le "
+    "MIDI d'entree) ; l'ecart publie au rapport inclut notamment la queue de "
+    "resonance ajoutee par le moteur de conversion",
+    "moteur et SoundFont sont decouverts localement et bornes (which, sonde de "
+    "version timeoutee, config systeme ou chemin declare) ; aucun telechargement, "
+    "aucun repli sur la synthese numpy-locale dans ce backend",
+)
+
+
+class MidiRenderError(RuntimeError):
+    """Echec nomme du backend MIDI reel (motif stable, ex. moteur_midi_absent:timidity)."""
+
+    def __init__(self, motif: str):
+        super().__init__(motif)
+        self.motif = motif
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _wav_info(path: Path) -> dict[str, Any] | None:
+    try:
+        with wave.open(str(path), "rb") as handle:
+            frames = handle.getnframes()
+            rate = handle.getframerate()
+            return {
+                "frames": frames,
+                "sample_rate": rate,
+                "channels": handle.getnchannels(),
+                "sample_width_octets": handle.getsampwidth(),
+                "duree_secondes": round(frames / rate, 6) if rate else None,
+            }
+    except Exception:
+        return None
+
+
+def _licence_soundfont(sf2_path: Path) -> dict[str, Any]:
+    """Licence citee depuis un fichier de licence local (jamais inventee)."""
+    candidates: list[Path] = []
+    for name in ("COPYING", "LICENSE", "LICENCE", "LICENSE.txt", "COPYING.txt"):
+        candidates.append(sf2_path.parent / name)
+    stem = sf2_path.name.lower()
+    if "fluid" in stem:
+        candidates.append(Path("/usr/share/doc/fluid-soundfont-gm/copyright"))
+        candidates.append(Path("/usr/share/doc/fluid-soundfont/copyright"))
+    sanstitre = re.sub(r"[^a-z0-9]+", "-", sf2_path.stem.lower()).strip("-")
+    if sanstitre:
+        candidates.append(Path(f"/usr/share/doc/{sanstitre}/copyright"))
+    for candidate in candidates:
+        try:
+            if candidate.is_file():
+                text = candidate.read_text(encoding="utf-8", errors="replace")[:200_000]
+                break
+        except OSError:
+            continue
+    else:
+        return {
+            "licence": None,
+            "licence_source": None,
+            "licence_extrait": None,
+            "note": "aucun fichier de licence local trouve pour ce SoundFont : "
+                    "licence non citee, jamais inventee",
+        }
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    licence = None
+    after = cleaned
+    match = re.search(r"License:?\s*(.{0,80})", cleaned, re.I)
+    if match:
+        after = match.group(0)
+    for ident, pattern in (
+        ("MIT", r"\bMIT\b"),
+        ("LGPL-2.1+", r"LGPL"),
+        ("GPL", r"\bGPL\b"),
+        ("Apache-2.0", r"Apache"),
+        ("BSD", r"\bBSD\b"),
+    ):
+        if re.search(pattern, after) or re.search(pattern, cleaned):
+            if re.search(pattern, after):
+                licence = ident
+                break
+            if licence is None:
+                licence = ident
+    return {
+        "licence": licence or "UNKNOWN (fichier de licence lu, identifiant non reconnu)",
+        "licence_source": str(candidate),
+        "licence_extrait": cleaned[:600],
+        "note": "licence citee depuis le fichier de licence local du paquet SoundFont",
+    }
+
+
+def _timidity_config_soundfonts(config_path: Path) -> tuple[list[Path], list[str], list[Path]]:
+    """Parse borne la config systeme Timidity : (dirs, noms de fontes, fichiers visites)."""
+    dirs: list[str] = []
+    fonts: list[str] = []
+    visited: list[Path] = []
+    queue: list[Path] = [config_path]
+    seen: set[Path] = set()
+    while queue and len(visited) < 16:
+        current = queue.pop(0)
+        try:
+            resolved = current.resolve()
+        except OSError:
+            continue
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        try:
+            text = current.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        visited.append(current)
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split(None, 1)
+            keyword = parts[0].lower() if parts else ""
+            rest = parts[1] if len(parts) > 1 else ""
+            if keyword == "dir" and rest.strip():
+                dirs.append(rest.strip().strip('"'))
+            elif keyword == "source" and rest.strip():
+                queue.append(Path(rest.strip().strip('"')))
+            else:
+                match = re.search(r'%font\s+"([^"]+)"', line) or re.search(r"%font\s+(\S+)", line)
+                if match:
+                    fonts.append(match.group(1))
+    return dirs, fonts, visited
+
+
+def _resolve_soundfont(soundfont_path: Any, timidity_config: Path) -> dict[str, Any]:
+    if soundfont_path is not None:
+        path = Path(soundfont_path)
+        if not path.is_file():
+            raise MidiRenderError(f"soundfont_absente:{path}")
+        try:
+            with path.open("rb") as handle:
+                handle.read(1)
+        except OSError as exc:
+            raise MidiRenderError(f"soundfont_illisible:{path} ({exc})") from exc
+        source = "option explicite (chemin declare par l'appelant)"
+        configs_vus: list[str] = []
+    else:
+        dirs, fonts, visited = _timidity_config_soundfonts(Path(timidity_config))
+        configs_vus = [str(p) for p in visited]
+        path = None
+        for font in fonts:
+            font_path = Path(font)
+            if font_path.is_absolute() and font_path.is_file():
+                path = font_path
+                break
+            for directory in dirs:
+                candidate = Path(directory) / font
+                if candidate.is_file():
+                    path = candidate
+                    break
+            if path is not None:
+                break
+        if path is None:
+            raise MidiRenderError(
+                "soundfont_absente:aucun SoundFont GM resolu depuis la configuration "
+                f"systeme Timidity ({timidity_config}) ni chemin declare par option")
+        source = f"config systeme Timidity ({'; '.join(configs_vus) or timidity_config})"
+    info = {
+        "chemin": str(path),
+        "taille_octets": path.stat().st_size,
+        "sha256": _sha256_file(path),
+        "source_resolution": source,
+        "config_timidity_vues": configs_vus,
+        **_licence_soundfont(path),
+    }
+    return info
+
+
+def discover_midi_engine(engine: str = "auto", soundfont_path: Any = None, *,
+                         version_timeout: float = VERSION_PROBE_TIMEOUT_SECONDS,
+                         timidity_config: Path = TIMIDITY_CONFIG_PATH) -> dict[str, Any]:
+    """Decouverte bornee du moteur MIDI reel et du SoundFont GM local.
+
+    Lève :class:`MidiRenderError` nomme si le binaire est absent
+    (``moteur_midi_absent:<nom>``), si la sonde de version timeoute/echeue,
+    ou si le SoundFont est absent/illisible. Aucun telechargement.
+    """
+    name_requested = str(engine or "auto").lower()
+    if name_requested not in ("auto",) + MIDI_ENGINE_CANDIDATES:
+        raise MidiRenderError(f"moteur_midi_inconnu:{engine}")
+    candidates = MIDI_ENGINE_CANDIDATES if name_requested == "auto" else (name_requested,)
+    chosen_name = chosen_path = None
+    for candidate in candidates:
+        found = shutil.which(candidate)
+        if found:
+            chosen_name, chosen_path = candidate, found
+            break
+    if chosen_name is None:
+        raise MidiRenderError("moteur_midi_absent:" + "+".join(candidates))
+    try:
+        probe = subprocess.run([chosen_path, "--version"], capture_output=True,
+                               text=True, timeout=float(version_timeout))
+    except subprocess.TimeoutExpired as exc:
+        raise MidiRenderError(
+            f"moteur_midi_version_timeout:{chosen_name} (>{float(version_timeout):g} s)") from exc
+    except OSError as exc:
+        raise MidiRenderError(f"moteur_midi_absent:{chosen_name} ({exc})") from exc
+    output = (probe.stdout or "") + (probe.stderr or "")
+    version_line = next((ln.strip() for ln in output.splitlines() if ln.strip()), "")
+    if probe.returncode != 0 and not version_line:
+        raise MidiRenderError(
+            f"moteur_midi_version_echec:{chosen_name} (code de sortie {probe.returncode})")
+    soundfont = _resolve_soundfont(soundfont_path, Path(timidity_config))
+    return {
+        "nom": chosen_name,
+        "moteur": f"{MIDI_BACKEND_LABEL}-{chosen_name}",
+        "chemin_binaire": chosen_path,
+        "version": version_line or f"{chosen_name} (version non rapportee par --version)",
+        "code_sortie_sonde_version": probe.returncode,
+        "sonde_version_timeout_secondes": float(version_timeout),
+        "soundfont": soundfont,
+    }
+
+
+def _read_midi_tracks(midi_bytes: bytes) -> tuple[Any, dict[str, Any]]:
+    import io
+
+    import mido
+
+    midi_file = mido.MidiFile(file=io.BytesIO(midi_bytes))
+    pistes: list[dict[str, Any]] = []
+    for index, track in enumerate(midi_file.tracks):
+        nom = None
+        programmes: list[dict[str, int]] = []
+        note_on = 0
+        for msg in track:
+            if msg.is_meta:
+                if msg.type == "track_name" and nom is None:
+                    nom = str(msg.name)
+            elif msg.type == "program_change":
+                programmes.append({"programme": int(msg.program), "canal": int(msg.channel)})
+            elif msg.type == "note_on" and int(getattr(msg, "velocity", 0)) > 0:
+                note_on += 1
+        pistes.append({
+            "index_piste": index,
+            "nom_piste": nom,
+            "part_id": nom,
+            "programme_gm": programmes[0]["programme"] if programmes else None,
+            "canal": programmes[0]["canal"] if programmes else None,
+            "programmes_relues": programmes,
+            "evenements_note_on": note_on,
+        })
+    try:
+        duree_attendue = float(midi_file.length)
+    except Exception:
+        duree_attendue = None
+    infos = {
+        "type": int(midi_file.type),
+        "ticks_per_beat": int(midi_file.ticks_per_beat),
+        "nb_pistes": len(midi_file.tracks),
+        "duree_attendue_secondes": (round(duree_attendue, 6)
+                                    if duree_attendue is not None else None),
+        "pistes": pistes,
+    }
+    return midi_file, infos
+
+
+def _solo_midi_bytes(midi_file: Any, track_index: int) -> bytes:
+    import io
+
+    import mido
+
+    solo = mido.MidiFile(type=1, ticks_per_beat=midi_file.ticks_per_beat)
+    track = mido.MidiTrack()
+    for msg in midi_file.tracks[track_index]:
+        track.append(copy.deepcopy(msg))
+    if not track or track[-1].type != "end_of_track":
+        track.append(mido.MetaMessage("end_of_track", time=0))
+    solo.tracks.append(track)
+    buffer = io.BytesIO()
+    solo.save(file=buffer)
+    return buffer.getvalue()
+
+
+def _build_timidity_config(sf2_path: Path, destination: Path) -> Path:
+    name = sf2_path.name
+    if '"' in name:
+        raise MidiRenderError(f"soundfont_illisible:{sf2_path} (nom de fichier avec guillemet)")
+    lines = [f"dir {sf2_path.parent}", "bank 0"]
+    lines.extend(f'{program} %font "{name}" 0 {program}' for program in range(128))
+    destination.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return destination
+
+
+def _conversion_argv(engine_info: dict[str, Any], timidity_config_file: Path | None,
+                     wav_path: Path, midi_path: Path, sample_rate: int | None) -> list[str]:
+    exe = str(engine_info["chemin_binaire"])
+    if engine_info["nom"] == "timidity":
+        argv = [exe]
+        if timidity_config_file is not None:
+            argv += ["-c", str(timidity_config_file)]
+        argv += ["-Ow", "-o", str(wav_path), str(midi_path)]
+        return argv
+    # fluidsynth : rendu rapide vers fichier, SoundFont local declare en argv.
+    argv = [exe, "-ni", "-F", str(wav_path)]
+    if sample_rate:
+        argv += ["-r", str(int(sample_rate))]
+    argv += [str(engine_info["soundfont"]["chemin"]), str(midi_path)]
+    return argv
+
+
+def _run_conversion(*, label: str, engine_info: dict[str, Any],
+                    timidity_config_file: Path | None, midi_in: Path, wav_out: Path,
+                    timeout_seconds: float, sample_rate: int | None,
+                    pistes_relues: list[dict[str, Any]],
+                    duree_midi_attendue: float | None) -> dict[str, Any]:
+    argv = _conversion_argv(engine_info, timidity_config_file, wav_out, midi_in, sample_rate)
+    entree_sha = _sha256_file(midi_in)
+    row: dict[str, Any] = {
+        "label": label,
+        "statut": "echec",
+        "motif_echec": None,
+        "moteur": engine_info["moteur"],
+        "version_moteur": engine_info["version"],
+        "argv": argv,
+        "entree_midi": {"fichier": midi_in.name, "sha256": entree_sha,
+                        "octets": midi_in.stat().st_size},
+        "sortie_wav": None,
+        "temps_mural_secondes": None,
+        "budget_secondes": float(timeout_seconds),
+        "dans_budget": False,
+        "duree_midi_attendue_secondes": duree_midi_attendue,
+        "duree_wav_secondes": None,
+        "ecart_duree_secondes": None,
+        "pistes_relues_dans_l_entree": pistes_relues,
+        "artefact_promu": False,
+    }
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True,
+                              timeout=float(timeout_seconds))
+    except subprocess.TimeoutExpired:
+        row["temps_mural_secondes"] = round(time.monotonic() - started, 3)
+        row["motif_echec"] = (f"conversion_timeout:{label} "
+                              f"(>{float(timeout_seconds):g} s, budget publie par conversion)")
+        return row
+    except OSError as exc:
+        row["temps_mural_secondes"] = round(time.monotonic() - started, 3)
+        row["motif_echec"] = f"moteur_midi_absent:{engine_info['nom']} ({exc})"
+        return row
+    wall = round(time.monotonic() - started, 3)
+    row["temps_mural_secondes"] = wall
+    row["dans_budget"] = wall <= float(timeout_seconds)
+    if proc.returncode != 0:
+        tail = re.sub(r"\s+", " ", (proc.stderr or proc.stdout or "")).strip()[-300:]
+        row["motif_echec"] = (f"conversion_echec:{label} (code de sortie "
+                              f"{proc.returncode}; sortie moteur : {tail or 'aucune'})")
+        return row
+    if not wav_out.is_file() or wav_out.stat().st_size == 0:
+        row["motif_echec"] = f"conversion_sans_wav:{label} (aucun WAV produit par le moteur)"
+        return row
+    info = _wav_info(wav_out)
+    if info is None:
+        row["motif_echec"] = f"conversion_wav_illisible:{label} (WAV produit non relu)"
+        return row
+    row["sortie_wav"] = {"fichier": wav_out.name, "chemin": str(wav_out),
+                         "sha256": _sha256_file(wav_out), "octets": wav_out.stat().st_size,
+                         **info}
+    row["duree_wav_secondes"] = info["duree_secondes"]
+    if duree_midi_attendue is not None and info["duree_secondes"] is not None:
+        row["ecart_duree_secondes"] = round(info["duree_secondes"] - duree_midi_attendue, 6)
+        row["confrontation_duree"] = (
+            "duree WAV confrontee a la duree MIDI attendue lue dans l'entree "
+            "(tempo de la carte du MIDI) ; l'ecart inclut la queue ajoutee par le moteur")
+    row["statut"] = "converti"
+    return row
+
+
+def render_midi_stems(midi_path: Any, output_dir: Any = None, *,
+                      engine: str = "auto", soundfont_path: Any = None,
+                      conversion_timeout_seconds: float = CONVERSION_TIMEOUT_SECONDS,
+                      version_timeout: float = VERSION_PROBE_TIMEOUT_SECONDS,
+                      timidity_config: Path = TIMIDITY_CONFIG_PATH,
+                      sample_rate: int | None = None,
+                      mix: bool = True) -> dict[str, Any]:
+    """Convertit un MIDI complet en stems solo + mix par le moteur MIDI reel.
+
+    Le mix est la conversion du MIDI complet ``midi_path`` (sha256 d'entree
+    publie au rapport, identique au fichier de l'appelant) ; chaque piste
+    relue avec des notes produit un MIDI solo (autres pistes retirees a la
+    construction, meme horloge/tempo) puis un stem WAV converti de ce solo.
+    ``output_dir=None`` convertit en fichiers temporaires puis nettoie (les
+    champs ``fichier`` sont alors nuls, les sha256 publiés).
+
+    Toute conversion en echec est nommee au rapport et l'ensemble est un
+    echec global : aucun WAV n'est promu dans ``output_dir`` (zone de
+    montage purgée), jamais un repli numpy silencieux.
+    """
+    source = Path(midi_path)
+    if not source.is_file():
+        raise ValueError(f"midi_path introuvable : {source}")
+    midi_bytes = source.read_bytes()
+    entree_sha = hashlib.sha256(midi_bytes).hexdigest()
+
+    pistes_inputs: list[dict[str, Any]] = []
+    midi_infos: dict[str, Any] = {"fichier": source.name, "sha256": entree_sha,
+                                  "octets": len(midi_bytes)}
+    midi_file = None
+    rapport: dict[str, Any] = {
+        "schema_version": MIDI_SCHEMA_VERSION,
+        "backend": MIDI_BACKEND_LABEL,
+        "moteur": None,
+        "versions": _versions(),
+        "moteur_detail": None,
+        "soundfont": None,
+        "midi_entree": midi_infos,
+        "budget_conversion_secondes_par_conversion": float(conversion_timeout_seconds),
+        "sonde_version_timeout_secondes": float(version_timeout),
+        "statut": "echec",
+        "motif_echec": None,
+        "pistes": [],
+        "mix": {"statut": "non_demande", "fichier": None, "motif_echec": None},
+        "conversions": [],
+        "compteurs": {"pistes": 0, "pistes_converties": 0, "conversions": 0,
+                      "conversions_en_echec": 0},
+        "limites": list(MIDI_LIMITATIONS),
+    }
+
+    def empty_piste_rows(motif: str) -> list[dict[str, Any]]:
+        rows = []
+        for piste in pistes_inputs:
+            rows.append({
+                **piste,
+                "statut": "echec",
+                "motif_echec": motif,
+                "fichier": None,
+                "fichier_midi_solo": None,
+                "sha256": None,
+                "octets": None,
+                "duree_wav_secondes": None,
+                "conversion": None,
+            })
+        return rows
+
+    def finish() -> dict[str, Any]:
+        rapport["compteurs"] = {
+            "pistes": len(rapport["pistes"]),
+            "pistes_converties": sum(1 for p in rapport["pistes"] if p["statut"] == "converti"),
+            "conversions": len(rapport["conversions"]),
+            "conversions_en_echec": sum(1 for c in rapport["conversions"]
+                                         if c["statut"] != "converti"),
+        }
+        if output_dir is not None:
+            out_dir = Path(output_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            rapport_path = out_dir / "rapport-rendu.json"
+            rapport_path.write_text(
+                json.dumps(rapport, indent=1, ensure_ascii=False, sort_keys=True) + "\n",
+                encoding="utf-8")
+            rapport["rapport_fichier"] = str(rapport_path)
+        return rapport
+
+    try:
+        midi_file, track_infos = _read_midi_tracks(midi_bytes)
+    except Exception as exc:
+        motif = f"midi_entree_illisible:{type(exc).__name__}: {exc}"
+        rapport["motif_echec"] = motif
+        rapport["mix"] = {"statut": "echec", "fichier": None, "motif_echec": motif}
+        return finish()
+    pistes_inputs = track_infos.pop("pistes")
+    midi_infos.update(track_infos)
+    rapport["midi_entree"] = midi_infos
+
+    try:
+        engine_info = discover_midi_engine(engine, soundfont_path,
+                                           version_timeout=version_timeout,
+                                           timidity_config=Path(timidity_config))
+    except MidiRenderError as exc:
+        rapport["motif_echec"] = exc.motif
+        rapport["pistes"] = empty_piste_rows(exc.motif)
+        rapport["mix"] = {"statut": "echec", "fichier": None, "motif_echec": exc.motif,
+                          "sha256_entree_midi": entree_sha}
+        return finish()
+    rapport["moteur"] = engine_info["moteur"]
+    rapport["moteur_detail"] = {k: v for k, v in engine_info.items() if k != "soundfont"}
+    rapport["soundfont"] = engine_info["soundfont"]
+    sf2_path = Path(engine_info["soundfont"]["chemin"])
+
+    out_dir = Path(output_dir) if output_dir is not None else None
+    tmp_root = None
+    if out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        staging = out_dir / ".midi-montage"
+        shutil.rmtree(staging, ignore_errors=True)
+    else:
+        base_tmp = Path(tempfile.gettempdir())
+        staging = Path(tempfile.mkdtemp(prefix="anamu-midi-montage-", dir=base_tmp))
+        tmp_root = staging
+    solo_dir = staging / "midi-solo"
+    solo_dir.mkdir(parents=True, exist_ok=True)
+    conversions: list[dict[str, Any]] = []
+    piste_rows: list[dict[str, Any]] = []
+    used_slugs: set[str] = set()
+    timidity_cfg: Path | None = None
+    try:
+        if engine_info["nom"] == "timidity":
+            # Config publiee a cote du rapport quand un dossier de sortie est
+            # fourni (l'argv consigne pointe alors vers un fichier conserve).
+            cfg_destination = (out_dir / "timidity-gm.cfg" if out_dir is not None
+                               else staging / "timidity-gm.cfg")
+            timidity_cfg = _build_timidity_config(sf2_path, cfg_destination)
+        for piste in pistes_inputs:
+            index = piste["index_piste"]
+            slug_base = _slug(piste["nom_piste"] or f"piste-{index}")
+            slug = slug_base
+            if slug in used_slugs:
+                slug = f"{slug_base}_{index}"
+            used_slugs.add(slug)
+            row: dict[str, Any] = {
+                **piste,
+                "statut": "echec",
+                "motif_echec": None,
+                "fichier": None,
+                "fichier_midi_solo": None,
+                "sha256": None,
+                "octets": None,
+                "duree_wav_secondes": None,
+                "conversion": None,
+            }
+            piste_rows.append(row)
+            if piste["evenements_note_on"] <= 0:
+                row["motif_echec"] = ("piste_sans_evenement: aucun evenement note dans "
+                                      "cette piste relue dans le MIDI d'entree")
+                continue
+            solo_bytes = _solo_midi_bytes(midi_file, index)
+            solo_path = solo_dir / f"{slug}.mid"
+            solo_path.write_bytes(solo_bytes)
+            wav_staging = staging / f"{slug}.wav"
+            conversion = _run_conversion(
+                label=f"stem:{slug}", engine_info=engine_info,
+                timidity_config_file=timidity_cfg, midi_in=solo_path,
+                wav_out=wav_staging, timeout_seconds=conversion_timeout_seconds,
+                sample_rate=sample_rate, pistes_relues=[piste],
+                duree_midi_attendue=track_infos["duree_attendue_secondes"])
+            conversions.append(conversion)
+            row["conversion"] = {
+                "argv": conversion["argv"],
+                "temps_mural_secondes": conversion["temps_mural_secondes"],
+                "budget_secondes": conversion["budget_secondes"],
+                "dans_budget": conversion["dans_budget"],
+                "sha256_entree_midi": conversion["entree_midi"]["sha256"],
+                "sha256_sortie_wav": (conversion["sortie_wav"]["sha256"]
+                                      if conversion["sortie_wav"] else None),
+                "duree_wav_secondes": conversion["duree_wav_secondes"],
+                "duree_midi_attendue_secondes": conversion["duree_midi_attendue_secondes"],
+                "ecart_duree_secondes": conversion["ecart_duree_secondes"],
+            }
+            if conversion["statut"] != "converti":
+                row["motif_echec"] = conversion["motif_echec"]
+                continue
+            row["statut"] = "converti"
+            row["_staging_wav"] = str(wav_staging)
+            row["_staging_solo"] = str(solo_path)
+            row["sha256"] = conversion["sortie_wav"]["sha256"]
+            row["octets"] = conversion["sortie_wav"]["octets"]
+            row["duree_wav_secondes"] = conversion["duree_wav_secondes"]
+
+        mix_row: dict[str, Any] = {"statut": "non_demande", "fichier": None,
+                                   "motif_echec": None}
+        if mix:
+            mix_wav_staging = staging / "mix.wav"
+            mix_conversion = _run_conversion(
+                label="mix", engine_info=engine_info,
+                timidity_config_file=timidity_cfg, midi_in=source,
+                wav_out=mix_wav_staging, timeout_seconds=conversion_timeout_seconds,
+                sample_rate=sample_rate, pistes_relues=pistes_inputs,
+                duree_midi_attendue=track_infos["duree_attendue_secondes"])
+            conversions.append(mix_conversion)
+            mix_row = {
+                "statut": ("converti" if mix_conversion["statut"] == "converti" else "echec"),
+                "motif_echec": mix_conversion["motif_echec"],
+                "fichier": None,
+                "sha256_entree_midi": entree_sha,
+                "sha256": (mix_conversion["sortie_wav"]["sha256"]
+                           if mix_conversion["sortie_wav"] else None),
+                "octets": (mix_conversion["sortie_wav"]["octets"]
+                           if mix_conversion["sortie_wav"] else None),
+                "duree_wav_secondes": mix_conversion["duree_wav_secondes"],
+                "duree_midi_attendue_secondes":
+                    mix_conversion["duree_midi_attendue_secondes"],
+                "ecart_duree_secondes": mix_conversion["ecart_duree_secondes"],
+                "conversion": {
+                    "argv": mix_conversion["argv"],
+                    "temps_mural_secondes": mix_conversion["temps_mural_secondes"],
+                    "budget_secondes": mix_conversion["budget_secondes"],
+                    "dans_budget": mix_conversion["dans_budget"],
+                    "sha256_entree_midi": mix_conversion["entree_midi"]["sha256"],
+                    "sha256_sortie_wav": (mix_conversion["sortie_wav"]["sha256"]
+                                          if mix_conversion["sortie_wav"] else None),
+                },
+                "_staging_wav": str(mix_wav_staging)
+                if mix_conversion["statut"] == "converti" else None,
+            }
+
+        echecs = [c["motif_echec"] for c in conversions if c["statut"] != "converti"]
+        piste_echecs = [p["motif_echec"] for p in piste_rows if p["statut"] != "converti"]
+        if echecs or piste_echecs:
+            motifs = list(dict.fromkeys([str(m) for m in echecs + piste_echecs if m]))
+            rapport["motif_echec"] = "; ".join(motifs)
+            for row in piste_rows:
+                row.pop("_staging_wav", None)
+                row.pop("_staging_solo", None)
+            mix_row.pop("_staging_wav", None)
+            rapport["pistes"] = piste_rows
+            rapport["mix"] = mix_row
+            rapport["conversions"] = conversions
+            # Aucun artefact partiel promu : la zone de montage est purgee
+            # par le finally ci-dessous, les WAV ne sont jamais deplaces.
+            return finish()
+
+        # Promotion atomique de l'ensemble converti seulement.
+        for row in piste_rows:
+            wav_staging = Path(row.pop("_staging_wav"))
+            solo_staging = Path(row.pop("_staging_solo"))
+            row["conversion"]["fichier_midi_solo_sha256"] = _sha256_file(solo_staging)
+            if out_dir is not None:
+                final_wav = out_dir / wav_staging.name
+                shutil.move(str(wav_staging), str(final_wav))
+                final_solo_dir = out_dir / "midi-solo"
+                final_solo_dir.mkdir(parents=True, exist_ok=True)
+                final_solo = final_solo_dir / solo_staging.name
+                shutil.move(str(solo_staging), str(final_solo))
+                row["fichier"] = str(final_wav)
+                row["fichier_midi_solo"] = str(final_solo)
+                for conversion in conversions:
+                    if conversion["sortie_wav"] and \
+                            conversion["sortie_wav"]["fichier"] == wav_staging.name:
+                        conversion["sortie_wav"]["chemin"] = str(final_wav)
+        for conversion in conversions:
+            conversion["artefact_promu"] = out_dir is not None
+        if mix:
+            mix_staging = Path(mix_row.pop("_staging_wav"))
+            if out_dir is not None:
+                final_mix = out_dir / "mix.wav"
+                shutil.move(str(mix_staging), str(final_mix))
+                mix_row["fichier"] = str(final_mix)
+                for conversion in conversions:
+                    if conversion["sortie_wav"] and \
+                            conversion["sortie_wav"]["fichier"] == "mix.wav":
+                        conversion["sortie_wav"]["chemin"] = str(final_mix)
+        else:
+            mix_row.pop("_staging_wav", None)
+        rapport["statut"] = "ok"
+        rapport["pistes"] = piste_rows
+        rapport["mix"] = mix_row
+        rapport["conversions"] = conversions
+        return finish()
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+        if tmp_root is not None:
+            shutil.rmtree(tmp_root, ignore_errors=True)
+
+
 def _versions() -> dict[str, Any]:
     versions: dict[str, Any] = {"rendering": RENDERING_VERSION}
     try:
@@ -787,9 +1493,30 @@ def _versions() -> dict[str, Any]:
 def rendering_capabilities() -> dict[str, Any]:
     """Capacités déclarées sans importer numpy : sûr pour le noyau symbolique."""
     return {
-        "moteur_defaut": "synthese-numpy-locale",
+        "moteur_defaut": "midi-reel (chemin produit de reference, --audio-engine midi) ; "
+                         "synthese-numpy-locale uniquement en explicite (--audio-engine numpy)",
         "extra_optionnel": EXTRA_AUDIO,
         "install_hint": INSTALL_HINT,
+        "backend_midi_reel": {
+            "fonction": "render_midi_stems",
+            "schema_version": MIDI_SCHEMA_VERSION,
+            "backend": MIDI_BACKEND_LABEL,
+            "moteurs": "timidity|fluidsynth decouverts par shutil.which (sonde de version "
+                       "timeoutee 10 s par defaut)",
+            "soundfont": "SoundFont GM local resolu depuis la config systeme Timidity "
+                         "(/etc/timidity/timidity.cfg) ou un chemin declare par option ; "
+                         "jamais telecharge ; sha256+taille+licence locale au rapport",
+            "mix": "conversion du MIDI complet d'entree (meme sha256 que le fichier publie)",
+            "stems": "conversion d'un MIDI solo par piste relue (autres pistes retirees a "
+                     "la construction, meme horloge/tempo)",
+            "budget_conversion_secondes_par_conversion": CONVERSION_TIMEOUT_SECONDS,
+            "echec_nommes": ["moteur_midi_absent:<nom>", "soundfont_absente:<chemin>",
+                             "soundfont_illisible:<chemin>", "conversion_timeout:<label>",
+                             "conversion_echec:<label>"],
+            "repli_numpy": "aucun : le mode numpy requiert un choix explicite "
+                           "(--audio-engine numpy), libelle synthese-numpy-locale",
+            "limites": list(MIDI_LIMITATIONS),
+        },
         "rendu_par_piste": {
             "fonction": "render_document_stems",
             "schema_version": STEMS_SCHEMA_VERSION,
@@ -820,10 +1547,18 @@ __all__ = [
     "render_document_audio",
     "document_to_wav",
     "render_document_stems",
+    "render_midi_stems",
+    "discover_midi_engine",
+    "MidiRenderError",
     "rendering_capabilities",
     "EXTRA_AUDIO",
     "INSTALL_HINT",
     "STEMS_SCHEMA_VERSION",
+    "MIDI_SCHEMA_VERSION",
+    "MIDI_BACKEND_LABEL",
+    "MIDI_LIMITATIONS",
+    "VERSION_PROBE_TIMEOUT_SECONDS",
+    "CONVERSION_TIMEOUT_SECONDS",
     "TIMBRE_PROFILES",
     "ARTICULATION_SCALES",
     "STEMS_LIMITATIONS",
