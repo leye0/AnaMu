@@ -45,6 +45,43 @@ its candidate interpretations as ``alternatives`` without selecting one,
 its ``limits`` (the source ``not_established`` list), its ``concept_ids``,
 and input fingerprints (canonical-JSON SHA-256 of the source report and of
 the individual input modalities present in the source).
+
+Assemblage (additive, same schema version)
+------------------------------------------
+On top of the one-observation-to-one-trait derivation above, converting a
+whole v1 report also assembles the observations in ``provenance`` (the
+historical JSON keys stay intact; older readers ignore the extra keys):
+
+* ``operators_invoked`` -- one row per detector actually invoiced for the
+  piece (``detector_execution``), with its status and, when it ran, the
+  ``detector``/``detector_version`` carried by its observations;
+* ``evidence_groups`` -- deduplication by proof identity: observations
+  whose ``observed`` payload is byte-identical are a single fact emitted
+  by several routes and are listed once per route, never twice.  Traits
+  sharing source note IDs (``note_ids``/``active_note_ids``/``ids``/
+  ``target_note_ids``/``inside_note_ids``/``attack_note_ids`` in their
+  ``observed``) or a shared ``harmonic_overview`` arrival reading are
+  declared ``non_independent`` (mirroring ``harmonic_overview``'s own
+  ``_independence`` and its "same source events ... are not independent
+  proof" limit) -- co-location never establishes independence;
+* ``scales_attested`` -- the DOM scales (note, phrase, section, work)
+  each backed by a concrete emitted mechanism on this piece: note
+  traits exist only where an observation targets a single note,
+  phrase traits only where a phrase-hierarchy observation emits
+  partition units (concurrent alternatives preserved, none selected),
+  section traits only where a section observation was emitted, work
+  traits only for whole-piece observations / overview scopes.  A scale
+  with no such mechanism is reported ``not_attested`` with its reason,
+  never invented;
+* ``assembled_traits`` -- overview arrival readings (one fact per tick
+  and target, however many bases) and phrase-partition units are
+  surfaced as references to the source observations already present;
+  they add no new musical claim and re-state no observation.
+
+No musical theory is reimplemented here: every trait, group and scale
+row cites the existing operator that produced it (detector name and
+version from the observation), or the ``harmonic_overview`` synthesis
+already computed by ``engine.analyse`` from those same observations.
 """
 from __future__ import annotations
 
@@ -58,10 +95,13 @@ from typing import Any
 
 SCHEMA_VERSION = "anamu.doctoral-analysis/1"
 TRAIT_DERIVATION = "v1_observations_to_traits/1"
+ASSEMBLY_VERSION = "assemblage_traits/1"
+OVERVIEW_OPERATOR = "harmonic_overview (anamu_analysis.harmonic_overview.harmonic_overview)"
 
 __all__ = [
     "SCHEMA_VERSION",
     "TRAIT_DERIVATION",
+    "ASSEMBLY_VERSION",
     "Availability",
     "Rational",
     "Scope",
@@ -533,6 +573,249 @@ def _report_context(report) -> _Context:
     )
 
 
+def _note_ids_of(observed) -> set:
+    found = set()
+    def walk(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key in ("note_ids", "active_note_ids", "ids", "target_note_ids",
+                           "inside_note_ids", "attack_note_ids") and isinstance(item, (list, tuple)):
+                    found.update(str(i) for i in item if isinstance(i, str))
+                else:
+                    walk(item)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                walk(item)
+    walk(observed)
+    return found
+
+
+def _assembled_block(report, observations, context):
+    """Operators invoked, proof-identity groups, attested scales, assembled traits.
+
+    Pure re-reading of the v1 report: no observation is recomputed and no
+    musical claim is added (see module docstring).
+    """
+    obs = [o if isinstance(o, dict) else {} for o in observations]
+    versions = {}
+    for o in obs:
+        det = _str_or_none(o.get("detector"))
+        if det and "detector_version" in o:
+            versions.setdefault(det, o.get("detector_version"))
+
+    # -- operators actually invoked for this piece --
+    operators = []
+    execution = report.get("detector_execution") if isinstance(report, dict) else None
+    if isinstance(execution, list):
+        for row in execution:
+            if not isinstance(row, dict) or not _str_or_none(row.get("id")):
+                continue
+            det = row["id"]
+            operators.append({
+                "detector": det,
+                "detector_version": _jsonable(versions.get(det)) if det in versions else None,
+                "detector_version_state": (Availability.AVAILABLE.value if det in versions
+                                           else Availability.NOT_PROVIDED.value),
+                "execution_status": row.get("status"),
+                "observation_count": row.get("observation_count"),
+            })
+    else:
+        for det in sorted(versions):
+            operators.append({"detector": det, "detector_version": _jsonable(versions[det]),
+                              "detector_version_state": Availability.AVAILABLE.value,
+                              "execution_status": None, "observation_count": None})
+    operators.sort(key=lambda r: r["detector"])
+
+    # -- proof identity: identical observed payload = one fact, several routes --
+    by_payload = {}
+    for i, o in enumerate(obs):
+        if "observed" not in o:
+            continue
+        by_payload.setdefault(canonical_fingerprint(o.get("observed")), []).append(i)
+    exact_groups = [{"kind": "identical_observed_payload",
+                     "observation_indices": idx,
+                     "detectors": [obs[i].get("detector") for i in idx],
+                     "counted_as": "single_fact_multiple_routes",
+                     "independence": "not_established"}
+                    for idx in by_payload.values() if len(idx) > 1]
+
+    # -- shared evidence routes (source notes / overview readings) --
+    # Connected components over shared source notes, plus exact-slice
+    # groups (same span and same note set): every member is a distinct
+    # observation, but all routes in a component/group rest on common
+    # source events, so none of them independently confirms another.
+    note_sets = [_note_ids_of(o.get("observed")) for o in obs]
+    parent = list(range(len(obs)))
+
+    def _find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    by_note = {}
+    for i, notes in enumerate(note_sets):
+        for n in notes:
+            if n in by_note:
+                ra, rb = _find(by_note[n]), _find(i)
+                if ra != rb:
+                    parent[ra] = rb
+            else:
+                by_note[n] = i
+    components = {}
+    for i in range(len(obs)):
+        components.setdefault(_find(i), []).append(i)
+    shared_components = [{"observation_indices": idx,
+                          "detectors": sorted({obs[i].get("detector") for i in idx if obs[i].get("detector")}),
+                          "size": len(idx),
+                          "independence": "not_established",
+                          "basis": "shared_source_note_ids_connected_component"}
+                         for idx in components.values() if len(idx) > 1]
+    shared_components.sort(key=lambda r: (-r["size"], r["observation_indices"]))
+
+    by_slice = {}
+    for i, o in enumerate(obs):
+        if note_sets[i]:
+            by_slice.setdefault((tuple(o.get("span_ticks") or []), frozenset(note_sets[i])), []).append(i)
+    slice_groups = [{"span_ticks": _jsonable(list(span)),
+                     "observation_indices": idx,
+                     "detectors": sorted({obs[i].get("detector") for i in idx if obs[i].get("detector")}),
+                     "note_ids": sorted(notes),
+                     "independence": "not_established",
+                     "basis": "same_span_and_same_source_note_ids"}
+                    for (span, notes), idx in by_slice.items() if len(idx) > 1]
+    slice_groups.sort(key=lambda r: (-len(r["observation_indices"]), str(r["span_ticks"])))
+
+    overviews = report.get("harmonic_overviews") if isinstance(report, dict) else None
+    overview_readings = []
+    if isinstance(overviews, list):
+        for ov in overviews:
+            if not isinstance(ov, dict):
+                continue
+            for a in ov.get("arrivals") or []:
+                if not isinstance(a, dict):
+                    continue
+                idx = sorted({r.get("observation_index") for r in a.get("readings") or []
+                              if isinstance(r, dict) and isinstance(r.get("observation_index"), int)})
+                if len(idx) > 1:
+                    overview_readings.append({
+                        "tick": a.get("tick"), "observation_indices": idx,
+                        "bases": sorted({r.get("basis") for r in a.get("readings") or []
+                                         if isinstance(r, dict) and isinstance(r.get("basis"), str)}),
+                        "independence": "not_established",
+                        "basis": "shared_harmonic_overview_arrival_reading",
+                        "operator": OVERVIEW_OPERATOR})
+    overview_readings.sort(key=lambda r: (str(r["tick"]), r["observation_indices"]))
+
+    # -- scales attested by an emitted mechanism on this piece --
+    note_trait_idx = [i for i, o in enumerate(obs)
+                      if isinstance(o.get("observed"), dict)
+                      and isinstance(o["observed"].get("target_note_ids"), list)
+                      and len(o["observed"]["target_note_ids"]) == 1]
+    phrase_alternatives = []
+    for i, o in enumerate(obs):
+        if o.get("kind") not in ("harmonic_phrase_hierarchy", "written_harmonic_phrase_hierarchy"):
+            continue
+        for cand in o.get("candidate_interpretations") or []:
+            if not isinstance(cand, dict):
+                continue
+            for alt in cand.get("alternatives") or []:
+                if isinstance(alt, dict) and alt.get("units"):
+                    phrase_alternatives.append({
+                        "observation_index": i, "detector": o.get("detector"),
+                        "detector_version": _jsonable(o.get("detector_version")),
+                        "alternative_id": alt.get("id"),
+                        "policies": alt.get("policies"),
+                        "selection": alt.get("selection"),
+                        "units": [_jsonable(u.get("span_ticks")) for u in alt.get("units") or []
+                                  if isinstance(u, dict)]})
+
+    def _scale(name, mechanisms):
+        return {"scale": name,
+                "state": "attested" if mechanisms else "not_attested",
+                "mechanisms": mechanisms}
+
+    section_idx = [i for i, o in enumerate(obs) if "section" in str(o.get("kind") or "")]
+    whole_idx = [i for i, o in enumerate(obs)
+                 if isinstance(o.get("span_ticks"), (list, tuple)) and len(o["span_ticks"]) == 2
+                 and context.midi_end_tick is not None
+                 and Rational.from_value(o["span_ticks"][0]) == Rational(0)
+                 and Rational.from_value(o["span_ticks"][1]) == context.midi_end_tick]
+    scales = [
+        _scale("note", [{"observation_index": i, "kind": obs[i].get("kind"),
+                         "detector": obs[i].get("detector"),
+                         "detector_version": _jsonable(obs[i].get("detector_version")),
+                         "note_id": obs[i]["observed"]["target_note_ids"][0]} for i in note_trait_idx]),
+        _scale("phrase", phrase_alternatives),
+        _scale("section", [{"observation_index": i, "kind": obs[i].get("kind"),
+                            "detector": obs[i].get("detector"),
+                            "detector_version": _jsonable(obs[i].get("detector_version"))} for i in section_idx]),
+        _scale("whole_piece", [{"observation_index": i, "kind": obs[i].get("kind"),
+                                "detector": obs[i].get("detector"),
+                                "detector_version": _jsonable(obs[i].get("detector_version"))} for i in whole_idx]),
+    ]
+
+    assembled = []
+    if isinstance(overviews, list):
+        for ov in overviews:
+            if not isinstance(ov, dict):
+                continue
+            for a in ov.get("arrivals") or []:
+                if not isinstance(a, dict):
+                    continue
+                refs = sorted({r.get("observation_index") for r in a.get("readings") or []
+                               if isinstance(r, dict) and isinstance(r.get("observation_index"), int)})
+                assembled.append({
+                    "assembled_kind": "overview_arrival",
+                    "tick": a.get("tick"),
+                    "coordinate_system": ov.get("coordinate_system"),
+                    "observation_indices": refs,
+                    "bases": sorted({r.get("basis") for r in a.get("readings") or []
+                                     if isinstance(r, dict) and isinstance(r.get("basis"), str)}),
+                    "center_candidates": _jsonable(a.get("center_candidates")),
+                    "status": a.get("status"),
+                    "operator": OVERVIEW_OPERATOR,
+                    "counted_as": "single_fact_per_tick_and_target",
+                    "independence": "not_established"})
+    for p in phrase_alternatives:
+        assembled.append({
+            "assembled_kind": "phrase_partition_unit",
+            "observation_index": p["observation_index"],
+            "detector": p["detector"], "detector_version": p["detector_version"],
+            "alternative_id": p["alternative_id"], "policies": p["policies"],
+            "selection": p["selection"], "units": p["units"],
+            "counted_as": "concurrent_alternatives_never_selected",
+            "independence": "not_established"})
+    assembled.sort(key=lambda r: (r["assembled_kind"], str(r.get("tick")), str(r.get("observation_index"))))
+
+    return {
+        "assembly_version": ASSEMBLY_VERSION,
+        "operators_invoked": operators,
+        "evidence_groups": {
+            "identical_observed_groups": exact_groups,
+            "shared_note_components": shared_components,
+            "shared_slice_groups": slice_groups,
+            "shared_overview_readings": overview_readings,
+            "note": "co-located routes share source events; independence is never established from co-location alone (harmonic_overview limit)",
+        },
+        "scales_attested": scales,
+        "assembled_traits": assembled,
+        "counts": {
+            "observations": len(obs),
+            "operators_invoked": len(operators),
+            "identical_observed_groups": len(exact_groups),
+            "shared_note_components": len(shared_components),
+            "shared_slice_groups": len(slice_groups),
+            "shared_overview_readings": len(overview_readings),
+            "assembled_traits": len(assembled),
+            "note_traits": len(note_trait_idx),
+            "phrase_alternatives": len(phrase_alternatives),
+            "section_observations": len(section_idx),
+            "whole_piece_observations": len(whole_idx),
+        },
+    }
+
+
 def report_from_v1(report) -> DoctoralAnalysisReport:
     if not isinstance(report, dict):
         raise ValueError("report_from_v1 expects a v1 report mapping")
@@ -547,6 +830,8 @@ def report_from_v1(report) -> DoctoralAnalysisReport:
             "from the source report MIDI features for MIDI-derived observations"),
         "v1_report_unchanged": True,
     }
+    if isinstance(report.get("observations"), list):
+        provenance["assemblage"] = _assembled_block(report, report["observations"], context)
 
     if "schema_version" in report and report["schema_version"] is not None:
         source_version, source_version_state = _jsonable(report["schema_version"]), Availability.AVAILABLE
