@@ -93,6 +93,9 @@
     "stem_absent_refuse_paquet": true,
     "negatif_sans_motif_refuse": true,
     "tout_deploye_par_piece": true,
+    "signature_importee_tracee": true,
+    "signature_perimee_refusee": true,
+    "signature_vierge_import_refusee": true,
     "verdict_negatif_trace": true,
     "revision_bornee_proposee_une_fois": true,
     "revision_bornee_applicable_a_la_demande": true,
@@ -104,7 +107,7 @@
     "fiche_livree_en_attente_sans_verdict": true,
     "paquet_livre_wav_ecoutables_sha_conformes": true
   },
-  "wall_seconds": 25.25,
+  "wall_seconds": 33.82,
   "limites": [
     "Aucune écoute humaine réelle : l'agent prépare (stems+mix mesurés, plan, écarts) et la fiche livrée reste en_attente — le chantier n'est clos qu'après écoute + signature d'un humain distinct du préparateur.",
     "Le relecteur de validation est simulé pour exercer les blocages ; ce n'est pas une écoute et ne vaut pas acceptation.",

@@ -932,6 +932,7 @@ REVIEW_SCHEMA_VERSION = "anamu.composition-review/1"
 REVIEW_VERSION = "1.0"
 FICHE_FILENAME = "fiche-revision.json"
 FICHE_MD_FILENAME = "fiche-revision.md"
+SIGNATURE_FILENAME = "SIGNATURE.md"
 PAQUET_LISTING = "paquet-ecoute.json"
 MAX_REPLIES_PER_RUN = 1  # au plus une révision bornée proposée par verdict négatif
 
@@ -1143,9 +1144,130 @@ signé par un humain distinct du préparateur, avec la date d'écoute.
 ## Chaîne d'audit
 {audit}
 
+## Signer cette fiche (protocole humain, hors JSON)
+Écoutez chaque pièce listée ci-dessus, puis remplissez `SIGNATURE.md` dans ce
+dossier (identité, date d'écoute, un verdict par pièce, commentaires) et
+remettez-le à l'opérateur qui lance `import_humaine_signature(run_dir,
+reponse_path)` — ou appelez directement `record_human_verdict`. L'agent ne
+remplit jamais ce fichier à votre place ; une signature importée sans
+identité distincte du préparateur est refusée, comme un verdict direct.
+
 ## Limites
 """ + "\n".join(f"- {lim}" for lim in fiche.get("limites") or ())
     (run_dir / FICHE_MD_FILENAME).write_text(md + "\n", encoding="utf-8")
+    # Gabarit régénéré si absent ou périmé (sha de fiche dans le gabarit != fiche
+    # courante) — jamais s'il contient déjà une identité remplie.
+    sig_path = run_dir / SIGNATURE_FILENAME
+    stale = True
+    if sig_path.is_file():
+        existing = sig_path.read_text(encoding="utf-8")
+        parsed_sig = _parse_signature_text(existing)
+        stale = not parsed_sig["fields"].get("identite_humaine") \
+            and parsed_sig["fields"].get("fiche_sha256_attendu") != fiche.get("fiche_sha256")
+    if stale:
+        _write_signature_template(run_dir, fiche)
+
+
+def _write_signature_template(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Gabarit de réponse humaine à remplir (jamais pré-signé par l'agent)."""
+    lines_pieces = "\n".join(
+        f"- fichier: {p['fichier']} | verdict: " for p in fiche.get("pieces") or ())
+    text = f"""# Réponse de révision humaine — NE PAS REMPLIR PAR L'AGENT
+
+Écoutez chaque WAV de `{PAQUET_LISTING}` (sha256 dans la fiche), remplissez
+ci-dessous, puis remettez ce fichier à l'opérateur qui lance
+`import_humaine_signature(run_dir, reponse_path)`. Remplacez chaque ligne
+`verdict:` par `ecoute`, `accepte`, `a_reviser` ou `rejete`.
+
+fiche_sha256_attendu: {fiche.get('fiche_sha256')}
+identite_humaine:
+ecoute_le:
+commentaire_libre:
+commentaire_par_instrument:
+
+## Verdicts par pièce
+{lines_pieces}
+"""
+    (run_dir / SIGNATURE_FILENAME).write_text(text, encoding="utf-8")
+
+
+_SIG_FIELDS = ("fiche_sha256_attendu", "identite_humaine", "ecoute_le",
+               "commentaire_libre", "commentaire_par_instrument")
+
+
+def _parse_signature_text(text: str) -> dict[str, Any]:
+    """Parse le gabarit rempli : champs `cle: valeur` + lignes `- fichier: X | verdict: Y`."""
+    fields: dict[str, str] = {}
+    verdicts: dict[str, str] = {}
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if line.startswith("- fichier:"):
+            body = line[len("- fichier:"):].strip()
+            fichier, _, rest = body.partition("|")
+            verdict = rest.split(":", 1)[-1].strip() if ":" in rest else ""
+            verdicts[fichier.strip()] = verdict
+            continue
+        for key in _SIG_FIELDS:
+            if line.startswith(key + ":"):
+                fields[key] = line[len(key) + 1:].strip()
+    return {"fields": fields, "verdicts": verdicts}
+
+
+def import_humaine_signature(run_dir: Any, reponse_path: Any) -> dict[str, Any]:
+    """Importe une réponse humaine remplie (SIGNATURE.md) dans la fiche.
+
+    Chemin humain du protocole — pas un raccourci d'agent : l'identité et la
+    date d'écoute viennent du fichier rempli par l'humain, la fiche visée est
+    revérifiée par sha (une réponse pour une autre fiche/rendu est refusée),
+    un verdict négatif exige un commentaire, et chaque verdict passe par
+    :func:`record_human_verdict` (mêmes refus : préparateur, identité-agent,
+    pièce hors paquet). L'historique distingue `import_signature`.
+    """
+    run_dir = Path(run_dir)
+    reponse_path = Path(reponse_path)
+    if not reponse_path.is_file():
+        raise GenerationRejected(f"reponse humaine absente : {reponse_path}")
+    fiche = load_fiche(run_dir)
+    parsed = _parse_signature_text(reponse_path.read_text(encoding="utf-8"))
+    fields = parsed["fields"]
+    if fields.get("fiche_sha256_attendu") != fiche.get("fiche_sha256"):
+        raise GenerationRejected(
+            "signature refusee : fiche_sha256_attendu ne correspond pas à la fiche "
+            f"({fields.get('fiche_sha256_attendu')!r} vs {fiche.get('fiche_sha256')!r}) — "
+            "reponse pour une autre fiche/rendu, ou fiche modifiée depuis")
+    human = _check_human_identity(fields.get("identite_humaine"),
+                                  field="identite_humaine")
+    listened_at = (fields.get("ecoute_le") or "").strip()
+    if not listened_at:
+        raise GenerationRejected("signature refusee : ecoute_le requis dans la reponse")
+    if not parsed["verdicts"]:
+        raise GenerationRejected("signature refusee : aucun verdict par piece rempli")
+    free_text = (fields.get("commentaire_libre") or "").strip()
+    by_inst_text = (fields.get("commentaire_par_instrument") or "").strip()
+    by_inst: dict[str, Any] = {}
+    if by_inst_text:
+        for chunk in by_inst_text.split(";"):
+            instrument, _, texte = chunk.partition(":")
+            if instrument.strip() and texte.strip():
+                by_inst.setdefault(instrument.strip(), []).append(
+                    {"texte": texte.strip()})
+    # Valider tous les verdicts avant d'écrire quoi que ce soit (pas de
+    # signature partiellement appliquée en cas de ligne invalide).
+    for fichier, verdict in parsed["verdicts"].items():
+        if verdict not in VERDICTS:
+            raise GenerationRejected(
+                f"signature refusee : verdict {verdict!r} pour {fichier!r} "
+                f"(attendus {VERDICTS})")
+    for fichier, verdict in parsed["verdicts"].items():
+        comments = [{"texte": free_text}] if free_text else []
+        fiche = record_human_verdict(
+            run_dir, piece=fichier, verdict=verdict, human_identity=human,
+            listened_at=listened_at, comments_free=comments,
+            comments_by_instrument=by_inst)
+        fiche["chaine_audit"][-1]["detail"] += " via=import_signature"
+        fiche["fiche_sha256"] = _fiche_sha256(fiche)
+        _write_fiche(run_dir, fiche)
+    return fiche
 
 
 def load_fiche(run_dir: Any) -> dict[str, Any]:
