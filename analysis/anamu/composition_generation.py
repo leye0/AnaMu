@@ -431,6 +431,7 @@ class Realisation:
     revisions: tuple[Mapping[str, Any], ...] = ()
     conflicts: tuple[Mapping[str, Any], ...] = ()
     limits: tuple[str, ...] = ()
+    metrics: Mapping[str, Any] = ()
 
     @property
     def feasible(self) -> bool:
@@ -455,6 +456,7 @@ class Realisation:
             "events": json.loads(json.dumps(
                 list(self.document.payload.get("events") or ()), ensure_ascii=False,
                 default=str)),
+            "metrics": dict(self.metrics),
         }
 
     def export_midi(self) -> tuple[bytes, dict[str, Any]]:
@@ -585,6 +587,10 @@ def generate_realisation(
     events: list[dict[str, Any]] = []
     voicings_by_slot: list[dict[str, int]] = []
     soprano: list[int] = []
+    generation_metrics: dict[str, Any] = {
+        "slots": len(slots), "harmonize_soprano_calls": 0,
+        "beam_slots": 0, "beam_width_last": 0,
+    }
 
     if locked_pitches and not conflicts:
         soprano = list(locked_pitches)
@@ -601,6 +607,7 @@ def generate_realisation(
             harmonized = harmonize_soprano(
                 key, soprano, romans, limit=1,
                 origin="composition_generation.locked_melody")
+            generation_metrics["harmonize_soprano_calls"] += 1
             if not harmonized:
                 for index, (slot, pitch) in enumerate(zip(slots, soprano)):
                     if pitch % 12 not in [int(pc) for pc in slot["pcs"]]:
@@ -640,6 +647,7 @@ def generate_realisation(
                 harmonized = harmonize_soprano(
                     key, soprano, romans, limit=1,
                     origin="composition_generation.free")
+                generation_metrics["harmonize_soprano_calls"] += 1
                 if not harmonized:
                     conflicts.append({"kind": "free_generation_exhausted",
                                       "detail": "soprano choisie mais harmonize_soprano "
@@ -735,6 +743,7 @@ def generate_realisation(
                      "patch": patch} if patch else
                     {"revision": revision, "parent_sha256": parent_sha256}),),
         conflicts=tuple(conflicts), limits=tuple(limits),
+        metrics=generation_metrics,
     )
 
 
