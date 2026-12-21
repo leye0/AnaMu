@@ -52,7 +52,7 @@ FORMS = frozenset({
 INSTRUMENTS = frozenset({
     "bassoon", "cello", "choir", "clarinet", "double_bass", "flute",
     "guitar", "harp", "horn", "oboe", "organ", "percussion", "piano",
-    "timpani", "trombone", "trumpet", "tuba", "viola", "violin",
+    "timpani", "trombone", "trumpet", "tuba", "viola", "violin", "drums",
     "voice_alto", "voice_bass", "voice_soprano", "voice_tenor",
 })
 

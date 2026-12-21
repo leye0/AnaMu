@@ -128,6 +128,15 @@ FIGURATION_PARAMETER_ALIAS = "figuration"
 #: homorythmique historique, conservé par défaut quand le paramètre absent.
 FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence")
 FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
+#: Patrons de batterie par section (chantier 50) : touches nominales GM1
+#: canal 9 publiees par le generateur, gouvernees par l'unite prouvee
+#: ``r50_batterie_canal9_dispersion`` (percussion_context v1, temoins
+#: OPERC-160/OMPRD-386/OCMUS-105). ``backbeat`` = GM38 aux temps 2 et 4 ;
+#: ``charleston`` = GM42 a chaque croche + GM44 pedale au temps 1 ;
+#: ``backbeat_charleston`` = superposition des deux. Jamais de swing percu
+#: promu : les rapports de ticks restent ceux de la grille declaree.
+FIGURATION_PATTERNS_PERCUSSION = ("silence", "backbeat", "charleston", "backbeat_charleston")
+PERCUSSION_PARTS = frozenset({"percussion", "timpani", "drums"})
 FIGURATION_PATTERN_ALIASES = {
     "squelette": "none", "homorythmique": "none", "homorythmic": "none",
     "arpeggio": "arpege", "arpège": "arpege", "arpegio": "arpege",
@@ -137,6 +146,10 @@ FIGURATION_PATTERN_ALIASES = {
     "pulsation": "pulsation", "pulse": "pulsation",
     "silence": "silence", "rest": "silence", "soupir": "silence",
     "tacet": "silence", "repos": "silence",
+    "backbeat": "backbeat", "charleston": "charleston", "hi_hat": "charleston",
+    "charleston_pedale": "charleston",
+    "backbeat_charleston": "backbeat_charleston", "batterie": "backbeat_charleston",
+    "drums": "backbeat_charleston",
 }
 FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
 
@@ -145,7 +158,8 @@ def canonical_figuration_pattern(value: Any) -> Optional[str]:
     if not isinstance(value, str):
         return None
     key = value.strip().lower()
-    if key in FIGURATION_PATTERNS_MELODIC or key in FIGURATION_PATTERNS_PIANO:
+    if key in FIGURATION_PATTERNS_MELODIC or key in FIGURATION_PATTERNS_PIANO \
+            or key in FIGURATION_PATTERNS_PERCUSSION:
         return key
     return FIGURATION_PATTERN_ALIASES.get(key)
 
@@ -181,7 +195,8 @@ def _figuration_parameter_problem(value: Any) -> Optional[str]:
                 return f"figuration_by_section.{section_key} : clé de partie illisible {part_key!r}"
             pattern = pat.get("pattern") if isinstance(pat, Mapping) else pat
             if canonical_figuration_pattern(pattern) is None:
-                allowed = sorted(set(FIGURATION_PATTERNS_MELODIC) | set(FIGURATION_PATTERNS_PIANO))
+                allowed = sorted(set(FIGURATION_PATTERNS_MELODIC) | set(FIGURATION_PATTERNS_PIANO)
+                                 | set(FIGURATION_PATTERNS_PERCUSSION))
                 return (f"figuration_by_section.{section_key}.{part_key} : patron "
                         f"{pattern!r} hors vocabulaire de patrons {allowed} "
                         "ou sans unité prouvée associée ; refus nommé, jamais promu")
@@ -1594,8 +1609,19 @@ def _resolve_figuration_pattern(part_key: str, entry: Any,
     raw_pattern = entry.get("pattern") if isinstance(entry, Mapping) else entry
     claimed_unit = entry.get("vocabulary_unit") if isinstance(entry, Mapping) else None
     pattern = canonical_figuration_pattern(raw_pattern)
-    category = "piano" if str(part_key).strip().lower() in FIGURATION_PIANO_PARTS else "melodique"
-    allowed = FIGURATION_PATTERNS_PIANO if category == "piano" else FIGURATION_PATTERNS_MELODIC
+    key = str(part_key).strip().lower()
+    if key in PERCUSSION_PARTS:
+        category = "percussion"
+    elif key in FIGURATION_PIANO_PARTS:
+        category = "piano"
+    else:
+        category = "melodique"
+    if category == "percussion":
+        allowed = FIGURATION_PATTERNS_PERCUSSION
+    elif category == "piano":
+        allowed = FIGURATION_PATTERNS_PIANO
+    else:
+        allowed = FIGURATION_PATTERNS_MELODIC
     base: dict[str, Any] = {"pattern": pattern, "declared_pattern": raw_pattern,
                             "category": category, "claimed_vocabulary_unit": claimed_unit,
                             "status": "prouve", "unit_ids": [], "citations": []}
@@ -1667,7 +1693,8 @@ def _figuration_block_for_section(section_id: str, section_key: str,
                                "part_key": part_key, "pattern": resolved.get("declared_pattern")})
     else:
         for instrument in declared:
-            patterns[instrument] = _resolve_figuration_pattern(instrument, "none", vocabulary)
+            _default = "backbeat_charleston" if str(instrument).strip().lower() in PERCUSSION_PARTS else "none"
+            patterns[instrument] = _resolve_figuration_pattern(instrument, _default, vocabulary)
     return {"status": "declared" if entry else "homorythmique_defaut",
             "matched_by": matched_by,
             "patterns_by_part": patterns,

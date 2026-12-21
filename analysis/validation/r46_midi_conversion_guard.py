@@ -37,9 +37,14 @@ Cas couverts (spec r46-garde-fou-conversion-midi) :
 4. ``numpy_libelle`` — mode numpy explicite (``render_document_stems``) :
    libelle ``synthese-numpy-locale`` et aucun champ revendiquant le backend
    MIDI reel (ni ``midi-reel``, ni ``programme_gm`` par piste).
-5. ``instrument_sans_programme`` — instrument sans programme GM declare
-   (cle inconnue et cle percussion) : refus nomme en amont a l'export par
-   parties, aucun programme par defaut invente (partie exclue + perte).
+5. ``instrument_sans_programme`` — instrument melodique sans programme GM
+   declare (cle inconnue) : refus nomme en amont a l'export par parties,
+   aucun programme par defaut invente (partie exclue + perte). Depuis le
+   chantier 50 (canal 9), la cle ``percussion`` (comme ``drums`` /
+   ``timpani``) n'est plus un refus : elle est allouee au canal 9 sans
+   programme melodique — gardee par
+   ``analysis/validation/r50_percussion_guard.py`` ; ce cas r46 ne
+   reverifie donc que la cle melodique inconnue.
 
 Aucun quota n'est invente : la tolerance de duree est la queue mesuree du
 moteur reel sur ce depot (2,000454 s, cf. bilan), bornee par
@@ -363,7 +368,6 @@ def main() -> int:
         refus: list[str] = []
         for cle, attendu_mot in (
             ("instrument_inconnu_r46", "sans programme GM declare"),
-            ("percussion", "sans programme melodique alloue"),
         ):
             _b, rep_export = _midi_bytes(doc, [
                 {"part_id": "violon", "instrument_key": "violin", "voices": ["violin"]},
@@ -377,8 +381,9 @@ def main() -> int:
         _record(
             "instrument_sans_programme",
             not refus,
-            ("cle inconnue et cle percussion refusees en amont a l'export par parties "
-             "(perte programme nommee, rapport non exact, aucun programme par defaut)"
+            ("cle inconnue refusee en amont a l'export par parties "
+             "(perte programme nommee, rapport non exact, aucun programme par defaut) ; "
+             "cle percussion allouee canal 9 depuis r50, gardee par r50_percussion_guard"
              if not refus else f"ecarts: {refus}"),
             {},
         )
