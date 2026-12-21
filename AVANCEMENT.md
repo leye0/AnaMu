@@ -47,6 +47,8 @@ Analyse d'impact : [analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1
 
 Quatrième dispatch re-vérifié indépendamment (21 décembre 2026, analyse seulement, plan inchangé) : modal dorien plan 0,061 s / génération 0,008 s `proposed`, majeur libre tué à 30 s (exit 124) sans résultat ; code toujours fautif (`harmonize.py:127`, `composition_generation.py:221`), aucun `r44_*` livré, chantier 44 toujours à exécuter, rien de nouveau livré.
 
+Cinquième dispatch re-vérifié indépendamment (21 décembre 2026, analyse seulement, plan inchangé sur le fond) : modal dorien plan 0,074 s / génération 0,012 s `proposed`, majeur libre tué à 25 s (exit 124) sans résultat ; code toujours fautif (`harmonize.py:127`, `composition_generation.py:221`), aucun `r44_*` livré, clés `keep` du plan JSON alignées sur les ids exacts du registre, chantier 44 toujours à exécuter, rien de nouveau livré.
+
 <!-- BEGIN PRODUIT-40-41 -->
 Sections réservées aux agents des chantiers 40 et 41 : y consigner, au fil des livraisons, les commandes réelles exécutées, les pièces analysées/générées, les écarts constatés et les verdicts de révision humaine. Ne pas y inscrire de palier tant que le parcours correspondant n'est pas démontré sur pièces réelles.
 <!-- END PRODUIT-40-41 -->
