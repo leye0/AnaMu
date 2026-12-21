@@ -1,0 +1,37 @@
+{
+  "acceptance_criteria": [
+    "cadence finale authentique",
+    "forme binaire A-B avec reprise du theme"
+  ],
+  "constraints": [
+    "cadence authentique exigee"
+  ],
+  "desired_motifs_traits": [
+    "cadence_authentique",
+    "reprise_du_theme"
+  ],
+  "duration": {
+    "bars": 8,
+    "target_seconds": 120.0,
+    "tolerance_seconds": 60.0
+  },
+  "form": "binary",
+  "instrumentation": [
+    "cello",
+    "flute",
+    "viola"
+  ],
+  "lockings": {
+    "duration": {
+      "bars": 8,
+      "target_seconds": 120.0,
+      "tolerance_seconds": 60.0
+    }
+  },
+  "schema_version": "1.0",
+  "style_frame": "classique",
+  "tonality": {
+    "mode": "major",
+    "tonic": "C"
+  }
+}

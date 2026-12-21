@@ -1,0 +1,484 @@
+{
+  "artifacts": {
+    "critique": "critique.json",
+    "facade": "facade.json",
+    "fiche": "fiche-revision.json",
+    "intent": "intent.json",
+    "midi": "composition.mid",
+    "mix": "mix.wav",
+    "musicxml": "composition.musicxml",
+    "plan": "plan.json",
+    "realisation": "realisation.json",
+    "stems": "stems/"
+  },
+  "critique": "ok",
+  "error": null,
+  "facade": "blocked",
+  "generated_at": "2026-12-21T13:05:21Z",
+  "limits": [
+    "Intent valide champ par champ par le noyau ; le LLM (si utilise) n'a produit aucune note, seulement un candidat JSON au meme schema",
+    "proposition non adoptée : adoption explicite requise (adopt_realisation) après critique sans écart bloquant",
+    "créneaux d'accords = durée pleine du créneau ; aucune figuration interne inventée au-delà de la texture déclarée du plan",
+    "statut final = proposition en attente de revision humaine ; aucune ecoute ni acceptation revendiquee par la commande",
+    "reanalyse = traits seuls (evidence par defaut), rapport compact <= 25 Mio ; enveloppe RAM <= 50 % / CPU <= 50 %, temps <= 60 s, serialisee",
+    "en cas de refus/depassement : echec explicite nomme, aucun rapport partiel promu, aucune relance parallele du meme run"
+  ],
+  "quota_temporaires": {
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "total_bytes": 3983,
+    "within_quota": true
+  },
+  "reanalyse": "ok",
+  "revendication": "artefacts produits et verdict humain en attente seulement ; aucune ecoute ni acceptation revendiquee",
+  "run_dir": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a",
+  "schema_version": "anamu.composition-product/1",
+  "seed": 42,
+  "status": "proposed",
+  "steps": [
+    {
+      "artifact": "intent.json",
+      "detail": "mode=structured llm_used=False",
+      "intent_sha256": "96d7bfabc1126a4a5fd6da73a2f43bfe62650f0275a5f1f3ddceedf9fa9d2c32",
+      "report": {
+        "adapter_version": "1.0",
+        "api_version": null,
+        "errors": [],
+        "intent_sha256": "96d7bfabc1126a4a5fd6da73a2f43bfe62650f0275a5f1f3ddceedf9fa9d2c32",
+        "llm_status": "LLM absent : configuration incomplète (manquent : ANAMU_LLM_PROVIDER, ANAMU_LLM_MODEL, ANAMU_LLM_BASE_URL) ; fournir un Intent structuré déterministe.",
+        "llm_used": false,
+        "mode": "structured",
+        "model": null,
+        "prompt_sha256": null,
+        "provider": null
+      },
+      "status": "ok",
+      "step": "intent",
+      "wall_seconds": 0.001
+    },
+    {
+      "detail": "aucun index ni rapport de traits fourni : traits skippes explicitement (plan sur le seul Intent, provenance limitee)",
+      "status": "skipped",
+      "step": "traits",
+      "wall_seconds": 0.004
+    },
+    {
+      "artifact": "plan.json",
+      "detail": "sections=2 executable=True",
+      "plan_sha256": "311bef1efa30345035cdd357e1c14012a793ee68df078b6b3880d0790cdb77a6",
+      "status": "ok",
+      "step": "plan",
+      "wall_seconds": 0.002
+    },
+    {
+      "artifact": "composition.mid",
+      "detail": "status=proposed events=16",
+      "document_id": "realisation-1fcf220c74f9a276",
+      "midi": {
+        "bytes": 142,
+        "report": {
+          "entrees": 16,
+          "exact": true,
+          "horloge": "score-qn",
+          "pertes": [
+            {
+              "champ": "spelling",
+              "cible": "midi",
+              "raison": "la graphie n'est pas representable en MIDI : conservee dans le document, perdue ici"
+            }
+          ],
+          "pertes_declarees": true,
+          "produits": 16,
+          "rejets": [],
+          "sens": "export_midi_fichier",
+          "source": "realisation-1fcf220c74f9a276",
+          "ticks_par_noire": 480
+        },
+        "sha256": "sha256:405b9417561566687d0a1ad442dadd461fb946a7c85e24508c682c145d46a38c"
+      },
+      "musicxml": {
+        "bytes": 396,
+        "report": {
+          "entrees": 16,
+          "exact": false,
+          "horloge": "score-qn",
+          "pertes": [
+            {
+              "champ": "key_signature",
+              "cible": "musicxml",
+              "raison": "armure non ecrite : aucune table de tonalites dupliquee dans l'adaptateur"
+            },
+            {
+              "champ": "clef",
+              "cible": "musicxml",
+              "raison": "clef non ecrite : aucune decision de notation inventee"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-alto"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-bass"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-soprano"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-tenor"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-alto"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-bass"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-soprano"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-tenor"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-alto"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-bass"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-soprano"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-tenor"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-alto"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-bass"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-soprano"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            },
+            {
+              "champ": "duration",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-tenor"
+              ],
+              "raison": "duree nulle, negative, hors grille ou de type non supporte : refuse, jamais arrondie"
+            }
+          ],
+          "pertes_declarees": true,
+          "produits": 0,
+          "rejets": [],
+          "sens": "export_musicxml",
+          "source": "realisation-1fcf220c74f9a276",
+          "ticks_par_noire": 480
+        },
+        "sha256": "sha256:2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5"
+      },
+      "realisation_sha256": "b40edac56de7e204abcf4c9d8ab83a30d19a9020789027030552373fdb384631",
+      "status": "ok",
+      "step": "symbolic",
+      "wall_seconds": 0.107
+    },
+    {
+      "artifact": "reanalyse/traits.json",
+      "detail": "traits seuls, rapport 67314 o <= 25 Mio",
+      "metrics": {
+        "cpu_quota_cores_cap": 2.0,
+        "cpu_total_cores": 4,
+        "exit_code": 0,
+        "mean_cpu_cores": 0.9014,
+        "mechanism": "systemd-run-scope",
+        "memory_max_bytes": 4124813312,
+        "peak_interval_cpu_cores": 1.1542,
+        "peak_interval_cpu_percent_capacity": 28.855,
+        "peak_ram_bytes": 56324096,
+        "peak_ram_percent_total": 0.6827,
+        "ram_total_bytes": 8249626624,
+        "report_bytes": 67314,
+        "status": "ok",
+        "wall_seconds": 1.1871,
+        "wall_seconds_caller": 1.512
+      },
+      "result": {
+        "exit_code": 0,
+        "metrics": {
+          "cpu_quota_cores_cap": 2.0,
+          "cpu_total_cores": 4,
+          "exit_code": 0,
+          "mean_cpu_cores": 0.9014,
+          "mechanism": "systemd-run-scope",
+          "memory_max_bytes": 4124813312,
+          "peak_interval_cpu_cores": 1.1542,
+          "peak_interval_cpu_percent_capacity": 28.855,
+          "peak_ram_bytes": 56324096,
+          "peak_ram_percent_total": 0.6827,
+          "ram_total_bytes": 8249626624,
+          "report_bytes": 67314,
+          "status": "ok",
+          "wall_seconds": 1.1871,
+          "wall_seconds_caller": 1.512
+        },
+        "module_count": 41,
+        "module_timings": [
+          {
+            "detector": "rhythmic_context",
+            "observations_emitted": 21,
+            "seconds_wall": 0.026568746001430554
+          },
+          {
+            "detector": "pulse_context",
+            "observations_emitted": 0,
+            "seconds_wall": 0.001295836002100259
+          },
+          {
+            "detector": "maximal_recurrence_context",
+            "observations_emitted": 1,
+            "seconds_wall": 9.45270003285259e-05
+          },
+          {
+            "detector": "clock_context",
+            "observations_emitted": 0,
+            "seconds_wall": 7.860700134187937e-05
+          },
+          {
+            "detector": "exact_recurrence",
+            "observations_emitted": 0,
+            "seconds_wall": 4.9802998546510935e-05
+          },
+          {
+            "detector": "velocity_commands",
+            "observations_emitted": 1,
+            "seconds_wall": 4.947300112689845e-05
+          },
+          {
+            "detector": "event_inventory",
+            "observations_emitted": 1,
+            "seconds_wall": 1.7582002328708768e-05
+          },
+          {
+            "detector": "notated_timing",
+            "observations_emitted": 1,
+            "seconds_wall": 1.677200270933099e-05
+          },
+          {
+            "detector": "sustain_commands",
+            "observations_emitted": 1,
+            "seconds_wall": 6.0109996411483735e-06
+          },
+          {
+            "detector": "motif_development_context",
+            "observations_emitted": 0,
+            "seconds_wall": 5.690999387297779e-06
+          },
+          {
+            "detector": "motif_family_context",
+            "observations_emitted": 0,
+            "seconds_wall": 2.7649984986055642e-06
+          },
+          {
+            "detector": "formal_context",
+            "observations_emitted": 0,
+            "seconds_wall": 2.3840002540964633e-06
+          },
+          {
+            "detector": "motif_direct_transposition_context",
+            "observations_emitted": 0,
+            "seconds_wall": 2.0039988157805055e-06
+          },
+          {
+            "detector": "sonority_candidates",
+            "observations_emitted": 0,
+            "seconds_wall": 1.944001269293949e-06
+          },
+          {
+            "detector": "memory_context",
+            "observations_emitted": 0,
+            "seconds_wall": 1.6230005712714046e-06
+          },
+          {
+            "detector": "percussion_context",
+            "observations_emitted": 0,
+            "seconds_wall": 1.5520017768722028e-06
+          }
+        ],
+        "report_bytes": 67314,
+        "status": "ok",
+        "wall_seconds_caller": 1.512
+      },
+      "status": "ok",
+      "step": "reanalyse",
+      "wall_seconds": 1.517
+    },
+    {
+      "artifact": "facade.json",
+      "detail": "facade bloque explicite (entrees manquantes nommees) ; statut conserve tel quel, jamais promu",
+      "facade": {
+        "detail": "facade bloque explicite (entrees manquantes nommees) ; statut conserve tel quel, jamais promu",
+        "errors": [
+          "specification d'intention invalide: harmonic intent requires 1–64 constraints"
+        ],
+        "missing_inputs": [],
+        "result_status": "blocked",
+        "run_id": "run-7e35f71619c2f9fb",
+        "status": "blocked"
+      },
+      "status": "blocked",
+      "step": "facade",
+      "wall_seconds": 0.146
+    },
+    {
+      "artifact": "critique.json",
+      "blocking_kinds": [],
+      "critique_status": "ok",
+      "detail": "status=ok blocking=[] revision_bornee=none",
+      "revision_proposee": {
+        "status": "none"
+      },
+      "status": "ok",
+      "step": "critique",
+      "wall_seconds": 0.061
+    },
+    {
+      "detail": "4 stem(s) + mix (graphe serialise)",
+      "mix": {
+        "fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/mix.wav",
+        "mesures_finales": {
+          "canaux": 2,
+          "duree_secondes": 16.5,
+          "echantillons_au_plafond": 0,
+          "echantillons_superieurs_a_1": 0,
+          "frames": 363825,
+          "pic": 0.413361,
+          "pic_dbfs": -7.673,
+          "premier_depassement": null,
+          "rms": 0.129931,
+          "rms_dbfs": -17.726
+        }
+      },
+      "status": "ok",
+      "stems": [
+        {
+          "fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/stems/voice_soprano_1.wav",
+          "instrument": "voice_soprano",
+          "role": "stem",
+          "track_id": "voice_soprano_1"
+        },
+        {
+          "fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/stems/voice_alto_1.wav",
+          "instrument": "voice_alto",
+          "role": "stem",
+          "track_id": "voice_alto_1"
+        },
+        {
+          "fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/stems/voice_tenor_1.wav",
+          "instrument": "voice_tenor",
+          "role": "stem",
+          "track_id": "voice_tenor_1"
+        },
+        {
+          "fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-confrontation-generation/run-a/stems/voice_bass_1.wav",
+          "instrument": "voice_bass",
+          "role": "stem",
+          "track_id": "voice_bass_1"
+        }
+      ],
+      "step": "audio",
+      "wall_seconds": 0.353
+    },
+    {
+      "artifact": "fiche-revision.json",
+      "detail": "fiche en_attente (verdicts={})",
+      "fiche_sha256": "9520f71259b8c8e7ed8609600aa2179107d8cf823fc10184cbe1d5fb445ab4db",
+      "fiche_statut": "en_attente",
+      "status": "ok",
+      "step": "review",
+      "wall_seconds": 0.009
+    }
+  ],
+  "version": "1.0",
+  "versions": {
+    "numpy": "2.5.5",
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "product": "1.0",
+    "product_schema": "anamu.composition-product/1",
+    "python": "3.14.6"
+  },
+  "wall_seconds_total": 2.203
+}

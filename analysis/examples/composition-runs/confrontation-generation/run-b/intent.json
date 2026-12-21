@@ -1,0 +1,37 @@
+{
+  "acceptance_criteria": [
+    "cadence finale plagale",
+    "tonalite F dorien respectee"
+  ],
+  "constraints": [
+    "cadence plagale exigee"
+  ],
+  "desired_motifs_traits": [
+    "cadence_plagale"
+  ],
+  "duration": {
+    "bars": 4,
+    "target_seconds": 120.0,
+    "tolerance_seconds": 60.0
+  },
+  "form": "free",
+  "instrumentation": [
+    "voice_alto",
+    "voice_bass",
+    "voice_soprano",
+    "voice_tenor"
+  ],
+  "lockings": {
+    "duration": {
+      "bars": 4,
+      "target_seconds": 120.0,
+      "tolerance_seconds": 60.0
+    }
+  },
+  "schema_version": "1.0",
+  "style_frame": "modal",
+  "tonality": {
+    "mode": "dorian",
+    "tonic": "F"
+  }
+}

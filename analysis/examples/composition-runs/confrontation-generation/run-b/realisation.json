@@ -1,0 +1,296 @@
+{
+  "conflicts": [],
+  "document_id": "realisation-3be95b40fa1a6025",
+  "events": [
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-soprano",
+      "pitch": 65,
+      "roman": "IV",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        0,
+        1
+      ],
+      "voice": "soprano"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-alto",
+      "pitch": 58,
+      "roman": "IV",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        0,
+        1
+      ],
+      "voice": "alto"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-tenor",
+      "pitch": 50,
+      "roman": "IV",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        0,
+        1
+      ],
+      "voice": "tenor"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-1",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-0-bass",
+      "pitch": 46,
+      "roman": "IV",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        0,
+        1
+      ],
+      "voice": "bass"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-soprano",
+      "pitch": 65,
+      "roman": "i",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        8,
+        1
+      ],
+      "voice": "soprano"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-alto",
+      "pitch": 56,
+      "roman": "i",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        8,
+        1
+      ],
+      "voice": "alto"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-tenor",
+      "pitch": 48,
+      "roman": "i",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        8,
+        1
+      ],
+      "voice": "tenor"
+    },
+    {
+      "clock_id": "score-qn",
+      "derived_from_slot": "S1-2",
+      "duration": [
+        8,
+        1
+      ],
+      "generation_revision": 0,
+      "id": "gen-r0-1-bass",
+      "pitch": 41,
+      "roman": "i",
+      "source": "composition_generation",
+      "spelling": "unknown",
+      "spelling_unknown": true,
+      "start": [
+        8,
+        1
+      ],
+      "voice": "bass"
+    }
+  ],
+  "genesis": {
+    "extra": {
+      "parent_sha256": null,
+      "plan_roles": {
+        "dominant": "v",
+        "plagal_predominant": "IV",
+        "predominant": "IV",
+        "submediant": "vi°",
+        "tonic": "i"
+      },
+      "plan_sections": [
+        {
+          "cadence_at_final": "plagal",
+          "key": "A",
+          "reuse_of_section_key": null,
+          "section_id": "S1"
+        }
+      ],
+      "revision": 0
+    },
+    "intent": {
+      "acceptance_criteria": [
+        "cadence finale plagale",
+        "tonalite F dorien respectee"
+      ],
+      "constraints": [
+        "cadence plagale exigee"
+      ],
+      "desired_motifs_traits": [
+        "cadence_plagale"
+      ],
+      "duration": {
+        "bars": 4,
+        "target_seconds": 120.0,
+        "tolerance_seconds": 60.0
+      },
+      "form": "free",
+      "instrumentation": [
+        "voice_alto",
+        "voice_bass",
+        "voice_soprano",
+        "voice_tenor"
+      ],
+      "lockings": {
+        "duration": {
+          "bars": 4,
+          "target_seconds": 120.0,
+          "tolerance_seconds": 60.0
+        }
+      },
+      "schema_version": "1.0",
+      "style_frame": "modal",
+      "tonality": {
+        "mode": "dorian",
+        "tonic": "F"
+      }
+    },
+    "intent_canonical_sha256": "6e44346031b5f6329b9530050a62c1ec81a758b7a221c7acc01278976b2430a7",
+    "mode": "free",
+    "plan_canonical_sha256": "c911cffdb96dd0f3c84ff90f24f1f3c39ec71f13b95c44bc4a5e62fd879f18f4",
+    "seed": 3,
+    "versions": {
+      "generation_schema": "anamu.composition-generation/1",
+      "generation_version": "1.0",
+      "intent_schema": "1.0",
+      "plan_schema": "anamu.composition-plan/1"
+    }
+  },
+  "limits": [
+    "proposition non adoptée : adoption explicite requise (adopt_realisation) après critique sans écart bloquant",
+    "créneaux d'accords = durée pleine du créneau ; aucune figuration interne inventée au-delà de la texture déclarée du plan",
+    "mode modal : voicing direct depuis tonal Chord.stack, non relu par check_voice_leading (opérateur harmony majeure/mineure)"
+  ],
+  "locked_event_ids": [],
+  "revisions": [
+    {
+      "parent_sha256": null,
+      "revision": 0
+    }
+  ],
+  "schema_version": "anamu.composition-generation/1",
+  "slots": [
+    {
+      "chord_label": "IV",
+      "duration": [
+        8,
+        1
+      ],
+      "evaluator": "anamu.tonal.function.realize_roman",
+      "pcs": [
+        10,
+        2,
+        5
+      ],
+      "quality": "maj",
+      "reuse_of_section_key": null,
+      "root_pc": 10,
+      "section_id": "S1",
+      "section_key": "A",
+      "slot_id": "S1-1",
+      "start": [
+        0,
+        1
+      ]
+    },
+    {
+      "chord_label": "i",
+      "duration": [
+        8,
+        1
+      ],
+      "evaluator": "anamu.tonal.function.realize_roman",
+      "pcs": [
+        5,
+        8,
+        0
+      ],
+      "quality": "min",
+      "reuse_of_section_key": null,
+      "root_pc": 5,
+      "section_id": "S1",
+      "section_key": "A",
+      "slot_id": "S1-2",
+      "start": [
+        8,
+        1
+      ]
+    }
+  ],
+  "status": "proposed"
+}
