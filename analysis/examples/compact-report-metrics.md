@@ -1117,3 +1117,48 @@ inchangé : porte tenue sur le défaut doctoral léger (les deux
 opéras), non tenue sur le v1 complet — gel maintenu pour le v1,
 plafonds non desserrés, refus créatifs du passage précédent
 consignés sans réouverture.**
+
+### Repli documenté (21 décembre 2026, commit `0de21b1d`)
+
+La voie créative est épuisée sur mesure (quota corrigée, projections
+optimisées à sortie identique, fusion codec refusée sans gain) ; ce
+repli tranche sans inventer. Critères **impossibles dans le périmètre
+actuel**, avec cause attestée :
+
+- **Critère 5, volet `analyse` (v1 complet)** — impossible sans
+  changer le format ou desserrer un plafond : David v1 arrêté à
+  60,22 s sous enveloppe (codec `/2` 51,2 s mesurés sur 7,1 M de
+  nœuds, moteur 17,9 s ; fusion refusée sur mesure : 52,5 s contre
+  51,4 s) et Hippolyte v1 à 33 169 818 o > 26 214 400 o (taille
+  inhérente du rapport v1 complet après `/2`, r43-compact-v2 :
+  ×2,38 seulement). Le schéma `/1` écrit en 9,1 s mais fait
+  101 086 803 o — hors plafond taille et changement de format.
+  Cause : `compact_report.py` (codec `/2` historique, livré inchangé)
+  × entrées désignées (David 56 171 o / 4 891 notes, Hippolyte
+  48 404 o) × plafonds 60 s / 26 214 400 o (non desserrés).
+- **Critère 8** — conséquence directe du précédent : le gel
+  « aucun nouveau module détecteur » ne peut pas être levé tant que
+  la porte v1 n'est pas tenue ; les consommateurs aval restent
+  bloqués sur échec nommé pour le v1.
+
+Critères **tenus et vérifiables** (preuves ci-dessus, HEAD
+`13c82be8` puis `0de21b1d` sans changement de code) : enveloppe
+RAM/CPU ≤ 50 %/50 % sur les 4 runs (RAM ≤ 12,52 %, CPU pic ≤ 30,39 %,
+kernel-enforced), sonde de réactivité (latence `true` ≤ 2,3 ms,
+pswpout 0, runs sérialisés), dépassements forcés propres (137/2/127),
+blocage aval sur échec, **porte défaut doctoral léger tenue sur les
+deux opéras** (David 57,44 s / 24 389 184 o, Hippolyte 44,34 s /
+16 528 247 o, `within_ceiling`), timings par module publiés
+(`rhythmic_context` 91,3 % / 97,3 %), équivalence pré-scan intacte.
+
+**Correction de spec minimale proposée** (rend la tâche terminable
+sans desserrer aucun plafond) : restreindre le critère 5 au produit
+**par défaut** — le rapport doctoral léger (`analyse-piece`,
+`evidence_level='traits'`) — pour les deux opéras, et publier le v1
+complet (`analyse`) comme artefact expansé à la demande **hors
+plafond par défaut**, à l'instar de l'actuel `evidence='full'`
+(44 611 992 o Hippolyte, déjà publié séparément) : tailles et temps
+v1 publiés à titre mesuré, verdict temps/taille du script budget
+inchangé sur le défaut, gel levé pour le défaut seul. À défaut de
+cette correction, la tâche reste **blocked** sur le v1 : la voie
+codec (nouveau format ou algorithme) est un chantier distinct.
