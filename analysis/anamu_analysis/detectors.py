@@ -79,7 +79,7 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
-from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation, attach_neighbor_to_ornamental
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, confront_tonal_region_hierarchy, attach_resolution_evidence
@@ -474,9 +474,10 @@ def chromatic_context(features):
             result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
                 ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
                 limits=["linked evidence over the same events, not independent confirmation",
-                        "exact diminished seventh collection, contiguous three-frame local context",
+                        "exact collections only (diminished seventh, augmented triad, enharmonic Ger+6/V7), contiguous three-slice local context",
                         "one source-line event differs from pitch reattack; source lines are not inferred voices",
                         "local return and enclosing tonal return do not establish structural rank",
+                        "exact neighbor motif is reported present or absent per family; it does not establish ornamental function",
                         "ornamental function, spelling and global key not established"]))
         for row in augmented_triad_context(segment):
             result.append(finding("chromatic_context", "augmented_triad_context",
@@ -1593,13 +1594,16 @@ def jazz_voicing_context(features, ornament_episodes=()):
         'recurrences pair consecutive compatible templates and may share one boundary anchor',
         'sequence models of two to six bass-anchored collections of at least three classes; promoted dyads remain boundaries',
         'fifth-only models require initial rhythmic symmetry and contrasting shapes or a dominant-seventh fifth edge',
-        'diatonic sequence candidates reuse the shared degree_readings primitive under each declared candidate tonic and single collection (major, natural/harmonic/melodic minor): immediate reproduction at one palier (plus or minus one scale degree, constant), model of at least two sonorities, quality of every sonority and its per-position change exposed; concurrent tonic/collection candidates are kept without electing a centre, the chromatic-exact path is unchanged, and no modulation, tonal sequence type or voice identity is deduced from the diatonic displacement',
-        'no inferred voice identity, complete chord segmentation, tonal sequence type, modulation or phrase verdict']
+        'bounded anchored internal variation on the chromatic path (chantier 34): a model of at least three sonorities whose first and last positions reproduce exactly (same relative shape, one constant chromatic displacement) may vary at interior positions only; every deviating position is enumerated in internal_deviations with expected vs observed shape and root, the model block itself is never rewritten to absorb a deviation, exact candidates carry internal_deviations explicitly empty, and parallel dominant endings whose head or tail does not anchor exactly are never promoted; systematic diatonic quality variation remains the separate diatonic candidate and is not duplicated here',
+        'diatonic sequence candidates reuse the shared degree_readings primitive under each declared candidate tonic and single collection (major, natural/harmonic/melodic minor): immediate reproduction at one palier (plus or minus one scale degree, constant), model of at least two sonorities, quality of every sonority and its per-position change exposed; concurrent tonic/collection candidates are kept without electing a centre, the chromatic-exact path is unchanged, and no modulation or voice identity is deduced from the diatonic displacement',
+        'beaudet marche classification (chantier 34, verified at the source 2026-12-20: marche.htm, classification-marche.htm fig.21, tripartite.htm): a numbered type (1-12 = model kind droit/retrograde/combinaison x progression seconde/tierce x direction descendante/ascendante) is emitted only on the diatonic path when every criterion is observed on fields already exposed by the candidate (model degrees and degree_readings roots forming the V-I reference couple, signed degree displacement, dominant/tonic structures of fig.20 restricted to the pitch-class sets read unambiguously), conditional on the candidate tonic/collection which stays not established; type 1 additionally abstains because the melodic voice symmetry required by the definition page is not established (voice_identity stays not_established); chromatic candidates (exact, anchored-variation and active-slice) always abstain with the missing criteria named (bass-anchored fundamentals only, progression interval in scale degrees not established without a declared collection or spelling), and no modulation is ever deduced from a type',
+        'tripartite structure (tripartite.htm): the model block and reproduction blocks are exposed from the candidate blocks; the closing formula is attested only when a tonic-arrival formula reading in the same harmonic_syntax call starts exactly at the last reproduction anchor, otherwise the closing part stays not_established with the missing criterion named; concurrent closing readings are kept in closing_formula_candidates without election beyond catalogue-first ordering',
+        'no inferred voice identity, complete chord segmentation, modulation or phrase verdict']
     beaudet_limits = syntax_limits + [
         'eleven named catalogue templates (motifs 1, 2, 3, 6, 7, 8, 11, 12, 13, 16) encoded beside the nine generic templates, which are unchanged and keep catalogue_identity not_established',
         'a beaudet reading leaves not_established only with its named motif and verified source record; motifs needing a secondary dominant, Neapolitan, inversion, optional chord or two-stave counterpoint stay explicitly unencoded',
         'beaudet kernels are read only on realised tonic arrivals; unwitnessed motifs abstain explicitly (beaudet_motif_report), never a fabricated reading',
-        'combinations (melange) and the twelve marche types as named Beaudet types are verified at the source but not established here; generic diatonic candidates carry their own basis without any Beaudet type name']
+        'combinations (melange) stay not encoded (illustrated on scores, not schematic degree figures); the twelve marche types are encoded only under their three stated classification criteria on the diatonic path, with chromatic candidates, potential type 1, models outside the V-I reference couple or of more than three sonorities, unrecognised dominant/tonic structures, and tripartite closings without a tonic-arrival formula starting at the last reproduction anchor abstaining explicitly by named missing criteria (beaudet_marche_classification, tripartite_structure)']
     result.append(finding('jazz_voicing_context','harmonic_syntax_scope',[],
         {k:v for k,v in syntax.items() if k!='relations'},[0,features['end_tick']],limits=syntax_limits))
     for row in syntax['relations']:
@@ -1924,7 +1928,7 @@ def score_notation_context(report, features=None):
                     "insufficient simultaneous written guides are not a certified rootless shell",
                     "idiom and hierarchy links are co-location witnesses, not proof of function or voicing",
                     "MIDI spelling not inferred"]))
-    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
+    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling","common_tone_diminished_neighbors")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
             dict(summarize_written_harmony(written_harmony),coordinate_system="score_ticks",
@@ -1994,6 +1998,9 @@ def score_notation_context(report, features=None):
         score["ticks_per_quarter"],"score_ticks",
         list(written_phrase_roles(score,reduction_frames,SCALES)), [0,score["end_tick"]]))
     phrase = next((f for f in result if f['kind']=='harmonic_phrase_hierarchy'),None)
+    written_ornamental_rows = attach_neighbor_to_ornamental(
+        list(ornamental_harmony_context(reduction_frames)),
+        written_harmony.get("common_tone_diminished_neighbors") or [])
     declared = next((f for f in result if f['kind']=='declared_harmonic_hierarchy'),None)
     if phrase and declared:
         confront_phrase_hierarchy(hierarchies,phrase['candidate_interpretations'][0])
@@ -2011,6 +2018,13 @@ def score_notation_context(report, features=None):
         result.append(finding("score_notation_context","notated_percussion_layout",
             ["notation.unpitched_part_layout"],dict(row,coordinate_system="score_ticks",
                 ticks_per_quarter=score["ticks_per_quarter"]),limits=["physical performer count","playing gesture","acoustic decay"]))
+    for row in written_ornamental_rows:
+        result.append(finding("score_notation_context","written_chromatic_elaboration_comparison",
+            ["harmony.chromatic_elaboration_context","harmony.notated_enharmonic_context"],
+            row,row["span_ticks"],candidates=[row],
+            limits=limits+["written neighbor evidence is joined on exact middle frame_index and score_ticks span only; no candidate is fabricated at a leading-tone slice",
+                "written_spelling_certified is false and harmonic_function is not_established on the joined neighbor block",
+                "local neighbor return and enclosing return do not establish ornamental function or structural rank"]))
     if report["midi_alignment"] is not None:
         result.append(finding("score_notation_context","exact_score_midi_comparison",
             ["notation.exact_score_midi_alignment"],report["midi_alignment"],

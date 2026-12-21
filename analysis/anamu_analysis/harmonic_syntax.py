@@ -27,6 +27,63 @@ one-palier displacement in scale degrees while the quality of each
 sonority varies by position. Concurrent tonic/collection candidates
 are kept; no centre, modulation or voice identity is established by
 the shift.
+
+Beaudet marche classification (chantier 34, verified at the source on
+20 December 2026: ``marche.htm``, ``classification-marche.htm`` with
+its figure 21 ``revuef17.jpg``, ``tripartite.htm``,
+``marche-tonal.htm``, ``marche-modulante.htm``): the twelve types are
+the combinations of three criteria stated on the classification
+page -- (1) the play of the model's real fundamentals as an imitation
+of the reference V--I couple, straight (V--I, ``droit``), retrograde
+(I--V, ``retrograde``) or combined (I--V--I, ``combinaison``);
+(2) the nature of the progression interval between stations, a
+second or a third; (3) the direction, descending (types 1--6) or
+ascending (7--12). Figure 21 was read station by station (model,
+R1, R2 fundamentals on the bass staff; octave placement in the
+figure is schematic, the pitch-class/degree relations are the
+criterion): 1 droit/seconde/descendante, 2 droit/tierce/descendante,
+3 retrograde/seconde/descendante, 4 retrograde/tierce/descendante,
+5 combinaison/seconde/descendante, 6 combinaison/tierce/descendante,
+7 droit/seconde/ascendante, 8 droit/tierce/ascendante,
+9 retrograde/seconde/ascendante, 10 retrograde/tierce/ascendante,
+11 combinaison/seconde/ascendante, 12 combinaison/tierce/ascendante.
+Models of more than three sonorities, and models not corresponding
+to the reference couple, are excluded from the classification by
+the source itself. A numbered type is emitted only on the diatonic
+path, where the fundamentals are the shared ``degree_readings``
+roots under a declared candidate tonic and single collection, every
+classification criterion below is observed on fields already exposed
+by the candidate, and the dominant/tonic chord structures match
+Beaudet's figure 20 (the seven admitted dominant structures, of
+which only the pitch-class sets read unambiguously at the source --
+perfect major, dominant seventh, minor-seventh/diminished-fifth,
+diminished seventh -- are treated as satisfied; the tonic role is a
+perfect major or minor triad). Type 1 additionally requires, by the
+definition page, a symmetric treatment at the melodic and rhythmic
+plans: the rhythmic plan is exposed (timing profiles), the melodic
+plan in identified voices is not established by this engine
+(``voice_identity`` stays ``not_established``), so a potential type
+1 abstains with that criterion named. Chromatic candidates (exact
+or anchored-variation, coattack or active-slice) never receive a
+numbered type here: their fundamentals are bass-anchored only, and
+the progression interval in scale degrees is not established
+without a declared collection or spelling; their classification
+record names those missing criteria instead. No modulation is ever
+deduced from a type (the modulation page requires extrinsic
+context beyond the marche itself).
+
+Tripartite structure (``tripartite.htm``): model, one or more
+reproductions, and a closing formula taken from the last chord of
+the last reproduction, outside the imitation process, generally a
+catalogue formula designating the tonality. Candidates therefore
+expose ``tripartite_structure`` with the model block, the
+reproduction blocks (already in ``blocks``) and a closing formula
+only when a tonic-arrival formula reading computed in the same
+``harmonic_syntax`` call starts exactly at the last reproduction
+anchor; otherwise the closing part stays ``not_established`` with
+the missing criterion named. See
+``analysis/examples/h34-classification-marches-execution.md`` for
+the dated source inspection, image hashes and the real parcours.
 """
 from collections import defaultdict
 from .functional_units import CYCLE, clear, degree_readings
@@ -187,11 +244,370 @@ BEAUDET_MOTIFS_NOT_ENCODED = {
     20: 'two-stave reversible counterpoint (20a-20g), not degree patterns',
 }
 BEAUDET_COMBINATIONS_NOT_ENCODED = (
-    'melange.htm (motif combinations) and classification-marche.htm '
-    '(12 marche types) verified at the source but not encoded here: '
-    'combinations are illustrated on scores, not schematic degree '
-    'figures, and marche types need classified model/reproduction '
-    'geometry beyond the existing multi-sonority sequence candidates')
+    'melange.htm (motif combinations) verified at the source but not '
+    'encoded here: combinations are illustrated on scores, not '
+    'schematic degree figures. The twelve marche types of '
+    'classification-marche.htm are encoded only under the three stated '
+    'classification criteria on the diatonic path (see '
+    'BEAUDET_MARCHE_TYPES); every candidate not meeting all of them '
+    'keeps tonal_sequence_type_and_modulation=not_established with '
+    'the missing criteria named in beaudet_marche_classification')
+
+# --- Marche classification (chantier 34) ---------------------------------
+# Source pages and figures read directly on 20 December 2026. Image
+# hashes are SHA-256 of the files fetched from the URLs below; the
+# figure-21 transcription (M/R1/R2 fundamentals per type) is consigned
+# in analysis/examples/h34-classification-marches-execution.md.
+_MARCHE_PAGE = 'https://bw.musique.umontreal.ca/nm/marche.htm'
+_CLASSIFICATION_PAGE = 'https://bw.musique.umontreal.ca/nm/classification-marche.htm'
+_TRIPARTITE_PAGE = 'https://bw.musique.umontreal.ca/nm/tripartite.htm'
+_MARCHE_TONAL_PAGE = 'https://bw.musique.umontreal.ca/nm/marche-tonal.htm'
+_MARCHE_MODULANTE_PAGE = 'https://bw.musique.umontreal.ca/nm/marche-modulante.htm'
+_CLASSIFICATION_IMAGE = 'https://bw.musique.umontreal.ca/graph/revuef17.jpg'
+_CLASSIFICATION_IMAGE_SHA256 = (
+    'bf04f5ca6cf32f0011b743265e63500b79c5d377b64f94de17ae78ae6ecd3af5')
+_FIGURE17_IMAGE = 'https://bw.musique.umontreal.ca/graph/revuef09.jpg'
+_FIGURE17_SHA256 = (
+    'a549d6e774bdd702f847681e4e1733eb23ec7e64c61e0f727fbe71df4b691d06')
+_FIGURE18_IMAGE = 'https://bw.musique.umontreal.ca/graph/revuef10.jpg'
+_FIGURE18_SHA256 = (
+    '0cff9d8cf3129ea1ff395c8e576e5eab32916d8885495936bc261d50fc069dab')
+_FIGURE19_IMAGE = 'https://bw.musique.umontreal.ca/graph/revuef11.jpg'
+_FIGURE19_SHA256 = (
+    '7b069f8c459399344dd4ff83030bacd0e9a6b56f73db3fa1890f5e29338e74a4')
+_FIGURE20_IMAGE = 'https://bw.musique.umontreal.ca/graph/armuqe02-7accordsV.jpg'
+_FIGURE20_SHA256 = (
+    'ff23e4b35127ecffbaa4636f420849467b19179405d7f536e84d3a3d8213d572')
+
+BEAUDET_MARCHE_TYPES = {
+    1: ('droit', 'seconde', 'descendante'),
+    2: ('droit', 'tierce', 'descendante'),
+    3: ('retrograde', 'seconde', 'descendante'),
+    4: ('retrograde', 'tierce', 'descendante'),
+    5: ('combinaison', 'seconde', 'descendante'),
+    6: ('combinaison', 'tierce', 'descendante'),
+    7: ('droit', 'seconde', 'ascendante'),
+    8: ('droit', 'tierce', 'ascendante'),
+    9: ('retrograde', 'seconde', 'ascendante'),
+    10: ('retrograde', 'tierce', 'ascendante'),
+    11: ('combinaison', 'seconde', 'ascendante'),
+    12: ('combinaison', 'tierce', 'ascendante'),
+}
+# Dominant structures admitted in the V role (figure 20), restricted to
+# the pitch-class sets whose labels/figures read unambiguously; the
+# remaining admitted structures (diminished-fifth triad, major/minor
+# ninth dominants) are not treated as satisfied here, so a candidate
+# whose V-role sonority has one of those shapes abstains by name.
+BEAUDET_DOMINANT_STRUCTURES = {
+    (0, 4, 7): 'parfait_majeur',
+    (0, 4, 7, 10): 'septieme_de_dominante',
+    (0, 3, 6, 10): 'septieme_mineure_quinte_diminuee',
+    (0, 3, 6, 9): 'septieme_diminuee',
+}
+BEAUDET_TONIC_STRUCTURES = {
+    (0, 4, 7): 'parfait_majeur',
+    (0, 3, 7): 'parfait_mineur',
+}
+
+
+def _beaudet_marche_source():
+    return {
+        'marche_definition_page': _MARCHE_PAGE,
+        'classification_page': _CLASSIFICATION_PAGE,
+        'classification_figure21_image': _CLASSIFICATION_IMAGE,
+        'classification_figure21_sha256': _CLASSIFICATION_IMAGE_SHA256,
+        'figure17_droit_image': _FIGURE17_IMAGE,
+        'figure17_sha256': _FIGURE17_SHA256,
+        'figure18_retrograde_image': _FIGURE18_IMAGE,
+        'figure18_sha256': _FIGURE18_SHA256,
+        'figure19_combinaison_image': _FIGURE19_IMAGE,
+        'figure19_sha256': _FIGURE19_SHA256,
+        'figure20_dominant_structures_image': _FIGURE20_IMAGE,
+        'figure20_sha256': _FIGURE20_SHA256,
+        'tripartite_page': _TRIPARTITE_PAGE,
+        'marche_tonal_page': _MARCHE_TONAL_PAGE,
+        'marche_modulante_page': _MARCHE_MODULANTE_PAGE,
+        'verified_on': '2026-12-20',
+    }
+
+
+def _signed_pc(step):
+    step %= 12
+    return step - 12 if step > 6 else step
+
+
+def _diatonic_beaudet_classification(candidate):
+    """Numbered Beaudet type for one diatonic candidate, or named abstention.
+
+    Every criterion is read on fields already exposed by the candidate
+    (model degrees and roots from the shared ``degree_readings``
+    positions, the signed degree displacement, per-position quality
+    intervals, timing profiles). The classification is conditional on
+    the candidate tonic/collection, which stay not established:
+    concurrent candidates are kept and none is elected. Modulation is
+    never deduced from the type.
+    """
+    model_degrees = list(candidate.get('model_degrees') or [])
+    positions = candidate.get('positions') or []
+    model_positions = sorted((p for p in positions
+                              if p.get('block_index') == 0),
+                             key=lambda p: p.get('position_in_model', 0))
+    model_roots = [p.get('root_pc') for p in model_positions]
+    displacement = candidate.get('degree_displacement')
+    missing = []
+    criteria = {
+        'basis': candidate.get('basis'),
+        'candidate_tonic_pc': candidate.get('candidate_tonic_pc'),
+        'candidate_collection': candidate.get('candidate_mode'),
+        'candidate_mode_family': candidate.get('candidate_mode_family'),
+        'tonic_established': False,
+        'model_degrees': model_degrees,
+        'model_root_pcs': model_roots,
+        'model_quality_intervals': [list(p.get('quality_intervals') or [])
+                                    for p in model_positions],
+        'degree_displacement': displacement,
+        'model_size': candidate.get('model_size'),
+        'first_reproduction_timing_equal':
+            candidate.get('first_reproduction_timing_equal'),
+        'internal_onset_profiles': candidate.get('internal_onset_profiles'),
+    }
+    model_kind = None
+    dominant_index = tonic_indices = None
+    pc_intervals = degree_steps = None
+    if len(model_degrees) != len(model_roots) or len(model_degrees) < 2:
+        missing.append('fondamentales_du_modele_non_lisibles_sur_la_candidate')
+    else:
+        pc_intervals = [(b - a) % 12 for a, b in
+                        zip(model_roots, model_roots[1:])]
+        degree_steps = [(b - a) % 7 for a, b in
+                        zip(model_degrees, model_degrees[1:])]
+        criteria['model_pc_intervals'] = pc_intervals
+        criteria['model_degree_steps_mod7'] = degree_steps
+        if len(model_degrees) == 2 and degree_steps == [3] and pc_intervals == [5]:
+            model_kind = 'droit'
+            dominant_index, tonic_indices = 0, [1]
+        elif len(model_degrees) == 2 and degree_steps == [4] and pc_intervals == [7]:
+            model_kind = 'retrograde'
+            tonic_indices, dominant_index = [0], 1
+        elif (len(model_degrees) == 3 and degree_steps == [4, 3]
+              and pc_intervals == [7, 5]):
+            model_kind = 'combinaison'
+            tonic_indices, dominant_index = [0, 2], 1
+        elif len(model_degrees) > 3:
+            missing.append(
+                'modele_de_plus_de_trois_sonorites_exclu_de_la_classification')
+        else:
+            missing.append(
+                'modele_ne_correspondant_pas_au_couple_V_I_de_reference_'
+                'droit_retrograde_ou_combinaison')
+    progression = direction = None
+    if displacement in (-1, 1):
+        progression = 'seconde'
+        direction = 'descendante' if displacement < 0 else 'ascendante'
+    elif displacement in (-2, 2):
+        progression = 'tierce'
+        direction = 'descendante' if displacement < 0 else 'ascendante'
+    else:
+        missing.append(
+            'intervalle_de_progression_hors_seconde_ou_tierce_en_degres')
+    criteria['progression_interval'] = progression
+    criteria['direction'] = direction
+    criteria['model_kind'] = model_kind
+    type_number = None
+    if model_kind is not None:
+        dominant_quality = tuple(
+            model_positions[dominant_index].get('quality_intervals') or ())
+        criteria['dominant_role_position'] = dominant_index
+        criteria['dominant_role_quality_intervals'] = list(dominant_quality)
+        criteria['dominant_role_structure'] = BEAUDET_DOMINANT_STRUCTURES.get(
+            dominant_quality, 'not_established')
+        if dominant_quality not in BEAUDET_DOMINANT_STRUCTURES:
+            missing.append(
+                'structure_de_dominante_non_reconnue_dans_figure20_%s'
+                % (list(dominant_quality),))
+        for index in tonic_indices:
+            quality = tuple(
+                model_positions[index].get('quality_intervals') or ())
+            criteria.setdefault('tonic_role_quality_intervals', []).append(
+                list(quality))
+            if quality not in BEAUDET_TONIC_STRUCTURES:
+                missing.append(
+                    'structure_de_tonique_non_parfaite_au_role_I_%s'
+                    % (list(quality),))
+        for number, (kind, prog, dirn) in BEAUDET_MARCHE_TYPES.items():
+            if (kind, prog, dirn) == (model_kind, progression, direction):
+                type_number = number
+                break
+        if type_number == 1:
+            missing.append(
+                'symetrie_melodique_en_voix_non_etablie_requise_pour_le_type1')
+    if missing:
+        # Any named missing criterion (unrecognised dominant or tonic
+        # structure, model outside the reference couple, progression
+        # outside seconde/tierce, type-1 melodic symmetry, ...) annuls
+        # the type: no numbered type is emitted on a partial criteria
+        # match, and the caller keeps not_established.
+        type_number = None
+    record = {
+        'status': 'observed' if type_number is not None else 'not_established',
+        'beaudet_type': type_number,
+        'model_kind': model_kind,
+        'progression_interval': progression,
+        'direction': direction,
+        'criteria': criteria,
+        'missing_criteria': missing,
+        'modulation': 'not_established',
+        'source': _beaudet_marche_source(),
+    }
+    return record
+
+
+def _chromatic_beaudet_classification(candidate, basis_detail):
+    """Named abstention for chromatic candidates: criteria are incomplete.
+
+    Pitch-class facts already exposed by the candidate (bass steps,
+    reproduction shift, timing profiles, internal deviations) are
+    cited, but the real fundamentals are bass-anchored only and the
+    progression interval in scale degrees needs a declared collection
+    or spelling, neither of which the chromatic path establishes. A
+    potential type 1 additionally lacks the melodic voice symmetry
+    required by the definition page. No type is invented from the
+    pitch-class pattern alone.
+    """
+    blocks = candidate.get('blocks') or []
+    model_roots = [a.get('root_pc') for a in blocks[0]] if blocks else []
+    shift = candidate.get('reproduction_shift_pc')
+    missing = [
+        'fondamentales_reelles_non_etablies_basse_ancree_seulement',
+        'intervalle_de_progression_en_degres_non_etabli_sans_collection_'
+        'declaree_ni_orthographe',
+    ]
+    if candidate.get('internal_deviations'):
+        missing.append(
+            'reproduction_chromatique_variee_positions_internes_deviantes')
+    if (len(model_roots) == 2 and candidate.get('model_bass_pc_steps') == [5]
+            and shift is not None and _signed_pc(shift) in (-2, -1)):
+        missing.append(
+            'symetrie_melodique_en_voix_non_etablie_visee_type1_potentiel')
+    if len(model_roots) > 3:
+        missing.append(
+            'modele_de_plus_de_trois_sonorites_exclu_de_la_classification')
+    criteria = {
+        'basis': candidate.get('variation_basis') or basis_detail,
+        'model_size': candidate.get('model_size'),
+        'model_bass_root_pcs': model_roots,
+        'model_bass_pc_steps': candidate.get('model_bass_pc_steps'),
+        'reproduction_shift_pc': shift,
+        'reproduction_shift_signed_pc': (
+            _signed_pc(shift) if shift is not None else None),
+        'first_reproduction_timing_equal':
+            candidate.get('first_reproduction_timing_equal'),
+        'internal_onset_profiles': candidate.get('internal_onset_profiles'),
+        'internal_deviation_count': len(
+            candidate.get('internal_deviations') or []),
+    }
+    return {
+        'status': 'not_established',
+        'beaudet_type': None,
+        'model_kind': None,
+        'progression_interval': None,
+        'direction': None,
+        'criteria': criteria,
+        'missing_criteria': missing,
+        'modulation': 'not_established',
+        'source': _beaudet_marche_source(),
+    }
+
+
+def _tripartite_structure(blocks, closing=None):
+    """Model / reproductions / closing formula, per ``tripartite.htm``.
+
+    The model block and the reproduction blocks are the candidate's
+    own ``blocks`` (first block, then the reproductions; the source
+    allows the last reproduction to be only begun, which the candidate
+    generation does not use here). The closing formula is attested
+    only when a formula reading starting at the last reproduction
+    anchor is supplied by the caller.
+    """
+    def _block(index, anchors):
+        return {'block_index': index,
+                'role': 'modele' if index == 0 else 'reproduction',
+                'anchor_ticks': [a.get('tick') for a in anchors],
+                'anchor_root_pcs': [a.get('root_pc') for a in anchors]}
+    structure_blocks = [_block(i, b) for i, b in enumerate(blocks or [])]
+    missing = []
+    if closing is None:
+        closing_value = 'not_established'
+        missing.append(
+            'formule_de_cloture_non_etablie_aucune_formule_en_arrivee_'
+            'tonique_ne_commence_au_dernier_accord_de_la_derniere_'
+            'reproduction_dans_les_lectures_presentes')
+    else:
+        closing_value = closing
+    return {
+        'status': 'observed' if closing is not None else 'not_established',
+        'model': structure_blocks[0] if structure_blocks else 'not_established',
+        'reproductions': structure_blocks[1:],
+        'closing_formula': closing_value,
+        'missing_criteria': missing,
+        'source_page': _TRIPARTITE_PAGE,
+    }
+
+
+def _attach_tripartite_closing(relations, formulas):
+    """Fill the closing part from formula readings starting at the last anchor.
+
+    A closing formula is attested only by a tonic-arrival formula
+    reading (generic template or named Beaudet catalogue motif) whose
+    first position is exactly the last anchor of the candidate's last
+    reproduction block, matching tick and attack group when both are
+    exposed. Beaudet catalogue readings are listed first; several
+    concurrent readings are kept in ``closing_formula_candidates``
+    and none is elected beyond that ordering.
+    """
+    by_start = {}
+    for f in formulas:
+        positions = f.get('positions') or []
+        if not positions or f.get('terminal') != 'tonic_arrival':
+            continue
+        first = positions[0]
+        anchor = first.get('anchor') or {}
+        key = (anchor.get('tick'), anchor.get('attack_group_index'))
+        by_start.setdefault(key, []).append(f)
+    for candidate in relations:
+        if candidate.get('kind') not in (
+                'multi_sonority_sequence_candidate',
+                'diatonic_sequence_candidate'):
+            continue
+        blocks = candidate.get('blocks') or []
+        if not blocks or not blocks[-1]:
+            continue
+        last = blocks[-1][-1]
+        matches = by_start.get((last.get('tick'),
+                                last.get('attack_group_index'))) or []
+        if not matches:
+            continue
+        def _rank(f):
+            return (0 if f.get('kind') == 'beaudet_formula_candidate' else 1,
+                    f.get('span_ticks') or [])
+        matches = sorted(matches, key=_rank)
+        summaries = []
+        for f in matches:
+            summaries.append({
+                'name': f.get('name'), 'kind': f.get('kind'),
+                'span_ticks': f.get('span_ticks'),
+                'terminal': f.get('terminal'),
+                'catalogue_identity': f.get('catalogue_identity'),
+                'beaudet_motif': f.get('beaudet_motif'),
+                'anchor_ticks': [(p.get('anchor') or {}).get('tick')
+                                   for p in f.get('positions') or []],
+            })
+        structure = candidate.setdefault(
+            'tripartite_structure', _tripartite_structure(blocks))
+        structure['status'] = 'observed'
+        structure['closing_formula'] = summaries[0]
+        structure['closing_formula_candidates'] = summaries
+        structure['missing_criteria'] = []
 
 
 def _beaudet_source_record(name):
@@ -221,6 +637,159 @@ def shape(anchor):
 def evidence(anchor):
     return {k:anchor[k] for k in ('tick','attack_group_index','root_pc','keys',
                                    'active_keys','note_ids','held_note_ids')}
+
+
+def active_slice_anchors(features, min_pitch_classes=3):
+    """Anchor format of ``harmonic_anchors`` on literal active slices.
+
+    One anchor per stable active slice (every onset/release boundary, as
+    in ``jazz_idioms._midi_active_frames``): ``keys`` and ``active_keys``
+    both carry the complete active sonority at the slice date, ``root_pc``
+    is its lowest registered key class, ``note_ids`` lists every active
+    note of the slice and ``held_note_ids`` those already sounding before
+    it. Only slices with at least ``min_pitch_classes`` distinct pitch
+    classes are kept, so promoted root-third dyads (two classes) never
+    enter a marche model through this basis either. Percussion-channel
+    notes and notes without a positive gate are excluded, never repaired.
+    No voice, line or function is inferred from a slice: the reading is
+    the literal collection sounding at the date, kept distinct from the
+    coattack basis (``harmonic_paths.harmonic_anchors``) which requires
+    ``keys == active_keys`` at a coattack date.
+    """
+    if min_pitch_classes not in (2, 3):
+        raise ValueError('Expected two or three distinct pitch classes')
+    notes = [n for n in features.get('notes') or []
+             if n.get('channel') != 9 and n.get('release_tick') is not None
+             and n['release_tick'] > n['onset_tick']]
+    ticks = sorted({n['onset_tick'] for n in notes} |
+                   {n['release_tick'] for n in notes})
+    attack_ticks = sorted({n['onset_tick'] for n in notes})
+    group_index = {t: i for i, t in enumerate(attack_ticks)}
+    anchors = []
+    for start, end in zip(ticks, ticks[1:]):
+        active = [n for n in notes
+                  if n['onset_tick'] < end and n['release_tick'] > start]
+        if not active:
+            continue
+        keys = sorted(n['midi_key'] for n in active)
+        if len({k % 12 for k in keys}) < min_pitch_classes:
+            continue
+        newcomers = [n for n in active if n['onset_tick'] == start]
+        carried = [n for n in active if n['onset_tick'] < start]
+        anchors.append({'tick': start,
+                        'attack_group_index': group_index.get(start,
+                            len(attack_ticks)),
+                        'keys': keys,
+                        'root_pc': min(keys) % 12,
+                        'note_ids': [n['id'] for n in active],
+                        'held_note_ids': [n['id'] for n in carried],
+                        'active_keys': list(keys),
+                        'slice_span_ticks': [start, end],
+                        'attack_note_ids_at_slice': [n['id'] for n in newcomers],
+                        'anchor_basis': 'active_slice'})
+    return anchors
+
+
+def _active_slice_shape(anchor):
+    """Bass-anchored shape on the literal slice collection (no ``clear``)."""
+    pcs = {k % 12 for k in anchor.get('active_keys') or []}
+    if len(pcs) < 3 or not anchor.get('active_keys'):
+        return None
+    root = anchor['root_pc']
+    return tuple(sorted({(k - root) % 12 for k in anchor['active_keys']}))
+
+
+def _active_slice_evidence(anchor):
+    row = evidence(anchor)
+    row['slice_span_ticks'] = list(anchor.get('slice_span_ticks') or
+                                    [anchor['tick'], anchor['tick']])
+    row['attack_note_ids_at_slice'] = list(
+        anchor.get('attack_note_ids_at_slice') or [])
+    row['anchor_basis'] = anchor.get('anchor_basis', 'active_slice')
+    return row
+
+
+def active_slice_sequence_candidates(anchors, ppq, max_gap_quarters=4):
+    """Multi-sonority marche on active slices, distinct from coattacks.
+
+    Same exact-chromatic-transposition contract as
+    ``sequence_candidates`` (model of two to six sonorities, immediate
+    reproduction at a non-zero chromatic shift, identical bass-anchored
+    shapes, at least two distinct model roots, internal timing and
+    registered bass exposed, fifth-only guard with timing symmetry and
+    contrasting shapes or a dominant-seventh fifth edge), but the shape
+    is read on the literal active slice collection, so a sonority whose
+    notes are not coattacked can still form a model position. Slices
+    with fewer than three pitch classes are never model positions, and
+    no voice identity is inferred from a slice. ``blocks`` exposes, per
+    position, tick, slice span, collection, root class and note ids,
+    exactly as the coattack path exposes its anchors.
+    """
+    shapes = [_active_slice_shape(a) for a in anchors]
+    roots = [a['root_pc'] for a in anchors]
+    ticks = [a['tick'] for a in anchors]
+    linked = [0 < b - a <= ppq * max_gap_quarters
+              for a, b in zip(ticks, ticks[1:])]
+    for n in range(2, MAX_SEQUENCE_LENGTH + 1):
+        for i in range(len(anchors) - 2 * n + 1):
+            j = i + n; end = j + n
+            if not all(linked[i:end - 1]) or None in shapes[i:end]:
+                continue
+            if shapes[i:j] != shapes[j:end] or len(set(roots[i:j])) < 2:
+                continue
+            shift = (roots[j] - roots[i]) % 12
+            if not shift or any((roots[k + n] - roots[k]) % 12 != shift
+                                for k in range(i, j)):
+                continue
+            steps = [(roots[k + 1] - roots[k]) % 12 for k in range(i, j - 1)]
+            fifth_only = all(s in (5, 7) for s in steps)
+            timing = [ticks[k] - ticks[i] for k in range(i, j)] == \
+                     [ticks[k] - ticks[j] for k in range(j, end)]
+            dominant_edges = [k for k in range(i, j - 1)
+                              if any(q == 'seventh' and (r + 5) % 12 == roots[k + 1]
+                                     for r, q in dominant_roots(
+                                         anchors[k].get('active_keys') or []))]
+            if fifth_only and (not timing or
+                               (len(set(shapes[i:j])) == 1 and not dominant_edges)):
+                continue
+            if i >= n and all(linked[i - n:j - 1]) and \
+                    shapes[i - n:i] == shapes[i:j] and \
+                    all((roots[k + n] - roots[k]) % 12 == shift
+                        for k in range(i - n, i)):
+                continue
+            k = end
+            while k + n <= len(anchors) and all(linked[k - 1:k + n - 1]) and \
+                    shapes[k:k + n] == shapes[i:j] and \
+                    all((roots[t] - roots[t - n]) % 12 == shift
+                        for t in range(k, k + n)):
+                k += n
+            blocks = [anchors[t:t + n] for t in range(i, k, n)]
+            bass_moves = [[min(y['active_keys']) - min(x['active_keys'])
+                           for x, y in zip(a, b)]
+                          for a, b in zip(blocks, blocks[1:])]
+            candidate = {'kind': 'active_slice_sequence_candidate',
+                    'anchor_basis': 'active_slice',
+                    'span_ticks': [ticks[i], ticks[k - 1]],
+                    'span_slice_ticks': [anchors[i]['slice_span_ticks'][0],
+                                         anchors[k - 1]['slice_span_ticks'][1]],
+                    'model_size': n, 'model_bass_pc_steps': steps,
+                    'reproduction_shift_pc': shift,
+                    'model_has_dominant_seventh_fifth_edges': dominant_edges,
+                    'fifth_only': fifth_only,
+                    'internal_onset_profiles': [[a['tick'] - block[0]['tick']
+                                                 for a in block] for block in blocks],
+                    'first_reproduction_timing_equal': timing,
+                    'registered_bass_displacements': bass_moves,
+                    'blocks': [[_active_slice_evidence(a) for a in block]
+                               for block in blocks],
+                    'voice_identity': 'not_established',
+                    'tonal_sequence_type_and_modulation': 'not_established'}
+            candidate['beaudet_marche_classification'] = (
+                _chromatic_beaudet_classification(
+                    candidate, 'active_slice_chromatic_exact_transposition'))
+            candidate['tripartite_structure'] = _tripartite_structure(
+                candidate['blocks'])
+            yield candidate
 
 
 MAX_JUMP_ELISIONS=1
@@ -473,6 +1042,32 @@ def formula_recurrences(formulas):
             prior=b
 
 
+def _sequence_deviation(model_anchor, model_index, model_shape, model_root,
+                        repro_anchor, repro_index, repro_shape, shift,
+                        position_in_model, block_index):
+    """One non-conforming reproduction position, never silently absorbed.
+
+    The expected relative shape is the model shape transposed by
+    ``shift`` from the model root; the expected root is the model root
+    plus ``shift``. Every disagreement (shape, root or both) is exposed
+    with its expected and observed values.
+    """
+    expected_root=(model_root+shift)%12
+    return {'kind':'internal_deviation','position_in_model':position_in_model,
+            'block_index':block_index,
+            'model_anchor_index':model_index,
+            'reproduction_anchor_index':repro_index,
+            'model_shape':list(model_shape),'expected_shape':list(model_shape),
+            'observed_shape':list(repro_shape),
+            'model_root_pc':model_root,'expected_root_pc':expected_root,
+            'observed_root_pc':repro_anchor['root_pc'],
+            'root_deviation_pc':(repro_anchor['root_pc']-expected_root)%12,
+            'shape_deviates':repro_shape!=model_shape,
+            'root_deviates':repro_anchor['root_pc']!=expected_root,
+            'model_anchor':evidence(model_anchor),
+            'reproduction_anchor':evidence(repro_anchor)}
+
+
 def sequence_candidates(anchors, ppq, max_gap_quarters=4):
     """Adjacent multi-sonority model and reproduction, not one-chord planing.
 
@@ -480,21 +1075,81 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
     registered bass, without asserting inferred voice identity or a tonal key.
     Fifth-cycle-only models need temporal symmetry and at least two shapes or
     actual dominant-seventh-to-fifth bass motion inside the model.
+
+    Bounded internal variation (chantier 34): when the exact path fails,
+    a model of at least three sonorities may be reproduced with some
+    interior positions varying, provided the first and last positions
+    reproduce exactly (same relative shape, root displaced by the one
+    reproduction shift) -- d'un demi-ton à l'autre, la tête et la queue
+    ancrent l'identité du modèle et le parallélisme d'une seule
+    sonorité, ou une fin en dominantes parallèles, ne sont jamais
+    promus. Every deviating interior position is enumerated in
+    ``internal_deviations`` with its expected shape/root and observed
+    shape/root; the model identity itself (``blocks`` first block) is
+    never rewritten to absorb a deviation. Exact candidates keep
+    ``internal_deviations == []`` explicitly. The systematic quality
+    variation of a diatonic displacement is a separate candidate
+    (``diatonic_sequence_candidates``) and is not duplicated here: the
+    shift here is one constant chromatic displacement. Extension
+    blocks after the first reproduction follow the same rule pairwise
+    (their own first position measured against the previous block, all
+    deviations enumerated), and a suffix-suppression starting at an
+    earlier start is skipped exactly as on the exact path.
     """
     shapes=[shape(a) for a in anchors]
     roots=[a['root_pc'] for a in anchors]
     ticks=[a['tick'] for a in anchors]
     linked=[0<b-a<=ppq*max_gap_quarters for a,b in zip(ticks,ticks[1:])]
+
+    def is_exact_pair(model_start, repro_start, n, shift):
+        return (all(linked[model_start:repro_start+n])
+                and all(shapes[repro_start+o]==shapes[model_start+o]
+                        for o in range(n))
+                and all((roots[repro_start+o]-roots[model_start+o])%12==shift
+                        for o in range(n)))
+
+    def anchored_variation(model_start, repro_start, n, shift):
+        """Deviations of one block pair, or None if not an anchored variation.
+
+        First and last positions must match exactly (shape and root
+        displacement); interior positions may deviate and are each
+        enumerated. Requires at least one interior deviation (an exact
+        pair is the historical path, not a variation).
+        """
+        if n<3 or not all(linked[model_start:repro_start+n]):
+            return None
+        for o in (0,n-1):
+            if shapes[repro_start+o]!=shapes[model_start+o]:
+                return None
+            if (roots[repro_start+o]-roots[model_start+o])%12!=shift:
+                return None
+        deviations=[]
+        for o in range(1,n-1):
+            if shapes[repro_start+o]!=shapes[model_start+o] \
+                    or (roots[repro_start+o]-roots[model_start+o])%12!=shift:
+                deviations.append(_sequence_deviation(
+                    anchors[model_start+o],model_start+o,shapes[model_start+o],roots[model_start+o],
+                    anchors[repro_start+o],repro_start+o,shapes[repro_start+o],shift,o,
+                    (repro_start-model_start)//n))
+        return deviations or None
+
     for n in range(2,MAX_SEQUENCE_LENGTH+1):
         for i in range(len(anchors)-2*n+1):
             j=i+n; end=j+n
             if not all(linked[i:end-1]) or None in shapes[i:end]:
                 continue
-            if shapes[i:j]!=shapes[j:end] or len(set(roots[i:j]))<2:
+            if len(set(roots[i:j]))<2:
                 continue
             shift=(roots[j]-roots[i])%12
-            if not shift or any((roots[k+n]-roots[k])%12!=shift for k in range(i,j)):
+            if not shift:
                 continue
+            exact=shapes[i:j]==shapes[j:end] and all((roots[k+n]-roots[k])%12==shift for k in range(i,j))
+            deviations=[]
+            if not exact:
+                found=anchored_variation(i,j,n,shift)
+                if found is None:
+                    continue
+                deviations=found
             steps=[(roots[k+1]-roots[k])%12 for k in range(i,j-1)]
             fifth_only=all(s in (5,7) for s in steps)
             timing=[ticks[k]-ticks[i] for k in range(i,j)]==[ticks[k]-ticks[j] for k in range(j,end)]
@@ -503,21 +1158,44 @@ def sequence_candidates(anchors, ppq, max_gap_quarters=4):
             if fifth_only and (not timing or (len(set(shapes[i:j]))==1 and not dominant_edges)):
                 continue
             # Do not repeat the same shifted block when it is just the suffix
-            # of a longer equal-shift run of this model length.
+            # of a longer equal-shift run of this model length. The same
+            # suppression applies across the exact/varied boundary: a
+            # varied pair whose start is the suffix of an exact run of
+            # the same shift already yielded the extended span.
             if i>=n and all(linked[i-n:j-1]) and shapes[i-n:i]==shapes[i:j] and all((roots[k+n]-roots[k])%12==shift for k in range(i-n,i)):
                 continue
+            if not exact and i>=n and (is_exact_pair(i-n,i,n,shift) or anchored_variation(i-n,i,n,shift) is not None):
+                continue
             k=end
-            while k+n<=len(anchors) and all(linked[k-1:k+n-1]) and shapes[k:k+n]==shapes[i:j] and all((roots[t]-roots[t-n])%12==shift for t in range(k,k+n)):
+            all_deviations=list(deviations)
+            while k+n<=len(anchors) and all(linked[k-1:k+n-1]) and None not in shapes[k:k+n]:
+                pair_shift=(roots[k]-roots[k-n])%12
+                if not pair_shift or pair_shift!=shift:
+                    break
+                if is_exact_pair(k-n,k,n,pair_shift):
+                    k+=n
+                    continue
+                following=anchored_variation(k-n,k,n,pair_shift)
+                if following is None:
+                    break
+                all_deviations.extend(following)
                 k+=n
             blocks=[anchors[t:t+n] for t in range(i,k,n)]
             bass_moves=[[min(y['keys'])-min(x['keys']) for x,y in zip(a,b)] for a,b in zip(blocks,blocks[1:])]
-            yield {'kind':'multi_sonority_sequence_candidate','span_ticks':[ticks[i],ticks[k-1]],
+            candidate={'kind':'multi_sonority_sequence_candidate','span_ticks':[ticks[i],ticks[k-1]],
                    'model_size':n,'model_bass_pc_steps':steps,'reproduction_shift_pc':shift,
                    'model_has_dominant_seventh_fifth_edges':dominant_edges,'fifth_only':fifth_only,
                    'internal_onset_profiles':[ [a['tick']-block[0]['tick'] for a in block] for block in blocks],
                    'first_reproduction_timing_equal':timing,'registered_bass_displacements':bass_moves,
                    'blocks':[[evidence(a) for a in block] for block in blocks],
+                   'internal_deviations':all_deviations,
+                   'variation_basis':('exact_chromatic_transposition' if not all_deviations
+                                       else 'anchored_internal_variation'),
                    'tonal_sequence_type_and_modulation':'not_established'}
+            candidate['beaudet_marche_classification']=(
+                _chromatic_beaudet_classification(candidate,'chromatic_coattack'))
+            candidate['tripartite_structure']=_tripartite_structure(candidate['blocks'])
+            yield candidate
 
 
 DIATONIC_QUALITY_NAMES = {
@@ -709,32 +1387,41 @@ def diatonic_sequence_candidates(anchors, ppq, max_gap_quarters=4):
                                 'chromatic_root_shift_pc': (repro_entry['root_pc'] - model_entry['root_pc']) % 12})
                         bass_moves = [[min(y['keys']) - min(x['keys']) for x, y in zip(a, b)]
                                       for a, b in zip(blocks, blocks[1:])]
-                        yield {'kind': 'diatonic_sequence_candidate',
-                               'basis': 'diatonic_degree_displacement',
-                               'span_ticks': [ticks[i], ticks[end - 1]],
-                               'candidate_tonic_pc': tonic,
-                               'candidate_mode': mode,
-                               'candidate_mode_family': family,
-                               'tonic_established': False,
-                               'model_size': n,
-                               'block_count': len(blocks),
-                               'degree_displacement_mod7': delta,
-                               'degree_displacement': delta if delta <= 3 else delta - 7,
-                               'model_degrees': list(model_degrees),
-                               'reproduction_degrees': list(reproduction_degrees),
-                               'block_degrees': [list(d) for d in block_degrees],
-                               'model_root_pc_steps': model_steps,
-                               'model_has_dominant_seventh_fifth_edges': dominant_edges,
-                               'fifth_only': fifth_only,
-                               'quality_changes_by_position': quality_changes,
-                               'positions': positions,
-                               'internal_onset_profiles': [[a['tick'] - block[0]['tick'] for a in block] for block in blocks],
-                               'first_reproduction_timing_equal': timing,
-                               'registered_bass_displacements': bass_moves,
-                               'blocks': [[evidence(a) for a in block] for block in blocks],
-                               'modulation': 'not_established',
-                               'voice_identity': 'not_established',
-                               'tonal_sequence_type_and_modulation': 'not_established'}
+                        candidate = {'kind': 'diatonic_sequence_candidate',
+                                'basis': 'diatonic_degree_displacement',
+                                'span_ticks': [ticks[i], ticks[end - 1]],
+                                'candidate_tonic_pc': tonic,
+                                'candidate_mode': mode,
+                                'candidate_mode_family': family,
+                                'tonic_established': False,
+                                'model_size': n,
+                                'block_count': len(blocks),
+                                'degree_displacement_mod7': delta,
+                                'degree_displacement': delta if delta <= 3 else delta - 7,
+                                'model_degrees': list(model_degrees),
+                                'reproduction_degrees': list(reproduction_degrees),
+                                'block_degrees': [list(d) for d in block_degrees],
+                                'model_root_pc_steps': model_steps,
+                                'model_has_dominant_seventh_fifth_edges': dominant_edges,
+                                'fifth_only': fifth_only,
+                                'quality_changes_by_position': quality_changes,
+                                'positions': positions,
+                                'internal_onset_profiles': [[a['tick'] - block[0]['tick'] for a in block] for block in blocks],
+                                'first_reproduction_timing_equal': timing,
+                                'registered_bass_displacements': bass_moves,
+                                'blocks': [[evidence(a) for a in block] for block in blocks],
+                                'modulation': 'not_established',
+                                'voice_identity': 'not_established',
+                                'tonal_sequence_type_and_modulation': 'not_established'}
+                        candidate['beaudet_marche_classification'] = (
+                            _diatonic_beaudet_classification(candidate))
+                        if candidate['beaudet_marche_classification']['beaudet_type'] is not None:
+                            candidate['tonal_sequence_type_and_modulation'] = (
+                                'beaudet_marche_type_%s'
+                                % candidate['beaudet_marche_classification']['beaudet_type'])
+                        candidate['tripartite_structure'] = _tripartite_structure(
+                            candidate['blocks'])
+                        yield candidate
 
 
 def interpolated_sequence_relations(units, sequences):
@@ -801,7 +1488,22 @@ def interpolated_sequence_relations(units, sequences):
                    'catalogue_identity':'not_established'}
 
 
-def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False, allow_jump=False):
+def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=False, allow_jump=False, active_slice_anchors_input=None):
+    """Historical coattack path by default; active slices only on request.
+
+    With ``active_slice_anchors_input`` (a distinct anchor list built by
+    ``active_slice_anchors``), exact-chromatic marche candidates are
+    additionally read on those literal active slices under the separate
+    kind ``active_slice_sequence_candidate``; the coattack relations,
+    counts and order are unchanged, and the active-slice relations are
+    appended after them without entering the interpolated-sequence
+    crossing. The default (no such input) keeps the historical
+    relations and counts, including HR-216, and adds the Beaudet
+    marche classification abstentions and tripartite structure
+    records described in the module docstring; a tripartite closing
+    formula is filled here, in this call only, when a tonic-arrival
+    formula reading starts at a candidate's last reproduction anchor.
+    """
     if ppq<=0 or max_gap_quarters<=0:
         raise ValueError('Positive PPQ and horizon required')
     if len(anchors)>MAX_ANCHORS or units['status']!='observed':
@@ -829,13 +1531,23 @@ def harmonic_syntax(anchors, units, ppq, max_gap_quarters=4, include_beaudet=Fal
         relations.append(r)
         if len(relations)>MAX_OCCURRENCES:
             return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
+    active_slice_sequence_count=0
+    if active_slice_anchors_input is not None:
+        for r in active_slice_sequence_candidates(active_slice_anchors_input,ppq,max_gap_quarters):
+            relations.append(r)
+            active_slice_sequence_count+=1
+            if len(relations)>MAX_OCCURRENCES:
+                return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
     report = beaudet_motif_report(units, beaudet_readings) if include_beaudet else None
     for r in beaudet_readings:
         relations.append(r)
         if len(relations)>MAX_OCCURRENCES:
             return {'status':'blocked_relation_budget','anchor_count':len(anchors),'relations':[]}
+    _attach_tripartite_closing(relations, list(generic_formulas)+list(beaudet_readings))
     return {'status':'observed','anchor_count':len(anchors),'formula_count':len(generic_formulas),
             'diatonic_sequence_count':diatonic_sequence_count,
+            'active_slice_anchor_count':len(active_slice_anchors_input) if active_slice_anchors_input is not None else 0,
+            'active_slice_sequence_count':active_slice_sequence_count,
             'beaudet_motif_count':len(beaudet_readings) if include_beaudet else 0,
             'beaudet_motif_report':report,
             'allow_jump':allow_jump,'max_gap_quarters':max_gap_quarters,'relations':relations}
