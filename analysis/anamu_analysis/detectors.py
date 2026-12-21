@@ -2304,6 +2304,48 @@ DETECTORS = {
 
 
 def _profile_jsonable(value):
+    # Fast path (même sortie canonique, cf. traits._jsonable) : un
+    # conteneur composé uniquement de types JSON natifs à clés str est
+    # déjà sérialisable tel quel ; conversion complète historique dès
+    # qu'une valeur non native (Fraction, set, clé non-str…) apparaît.
+    t = type(value)
+    if t is dict or isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if type(k) is not str:
+                return _profile_jsonable_slow(value)
+            tv = type(v)
+            if tv is dict or tv is list:
+                conv = _profile_jsonable(v)
+                if conv is _PROFILE_NON_NATIVE:
+                    return _profile_jsonable_slow(value)
+                out[k] = conv
+            elif v is None or tv in (str, int, float, bool):
+                out[k] = v
+            else:
+                return _profile_jsonable_slow(value)
+        return out
+    if t is list or isinstance(value, list):
+        out = []
+        for v in value:
+            tv = type(v)
+            if tv is dict or tv is list:
+                conv = _profile_jsonable(v)
+                if conv is _PROFILE_NON_NATIVE:
+                    return _profile_jsonable_slow(value)
+                out.append(conv)
+            elif v is None or tv in (str, int, float, bool):
+                out.append(v)
+            else:
+                return _profile_jsonable_slow(value)
+        return out
+    return _profile_jsonable_slow(value)
+
+
+_PROFILE_NON_NATIVE = object()
+
+
+def _profile_jsonable_slow(value):
     if value is None or isinstance(value, (str, int, bool)):
         return value
     if isinstance(value, float):
@@ -2311,11 +2353,11 @@ def _profile_jsonable(value):
     if isinstance(value, Fraction):
         return {"$fraction": [value.numerator, value.denominator]}
     if isinstance(value, dict):
-        return {str(k): _profile_jsonable(v) for k, v in value.items()}
+        return {str(k): _profile_jsonable_slow(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [_profile_jsonable(v) for v in value]
+        return [_profile_jsonable_slow(v) for v in value]
     if isinstance(value, (set, frozenset)):
-        return [_profile_jsonable(v) for v in sorted(value, key=repr)]
+        return [_profile_jsonable_slow(v) for v in sorted(value, key=repr)]
     return str(value)
 
 
