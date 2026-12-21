@@ -6,6 +6,7 @@ from hashlib import sha1
 from collections import Counter
 import json
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 
 REV='6f362fbd4af3fb91e158f186957bb83a50961e97'
@@ -47,7 +48,7 @@ def pitched_projection(raw):
 
 if __name__=='__main__':
     emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-    with TemporaryDirectory() as tmp:
+    with _run_tempdir('c09') as tmp:
         for name,expected in CASES:
             try:
                 with urlopen('https://raw.githubusercontent.com/josquin-research-project/jrp-scores/'+REV+'/'+name,timeout=30) as response:

@@ -43,6 +43,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analysis"))
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 
 SOURCE = "corpus/opera/items/mutopia-249-MF4-ArieScore-1/score.mid"
 EXPECTED_SHA256 = "67c4d8cb7350a40edb8d736940c1b6afcc081eb413f8a084b1b2f20c919f2c24"
@@ -160,7 +161,7 @@ def main() -> int:
         note_secondes=[round(start_s, 6), round(end_s, 6)],
     )
 
-    with TemporaryDirectory(prefix="c06-feedback-") as tmp:
+    with _run_tempdir('c06-feedback') as tmp:
         tmp_path = Path(tmp)
         base_wav = tmp_path / "base-triangle.wav"
         variant_wav = tmp_path / "variante-saw.wav"

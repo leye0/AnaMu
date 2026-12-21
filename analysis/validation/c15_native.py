@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 from anamu_analysis.score_entries import analyse_score_entries
 
@@ -66,7 +67,7 @@ def summarize(report,name,route):
           'counts':dict(counts),'global_comparisons':[{'policies':x['policies'],'relation':x['relation'],'only_first':len(x['only_first_ids']),'only_second':len(x['only_second_ids'])} for x in h['global_comparisons']], 'examples':examples})
 
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'scope':'C15 contrapuntal hierarchy'})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c15') as tmp:
     for name,digest in CASES:
         with urlopen('https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/'+REV+'/kern/'+name,timeout=30) as response:
             raw=response.read()

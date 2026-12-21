@@ -31,11 +31,18 @@ Livraison bornée de `r42-cycle-vie-temporaires-quota` (2026-12-20), sur l'inven
   `knowledge.json.gz` préexistant) au lieu de `indent=2`.
 - **`traits.dumps`** : sérialisation compacte triée (même schéma
   `anamu.doctoral-analysis/1`, lecture inchangée).
-- **`validation/run.py`** : sortie locale sous la racine imposée
-  (`anamu-runs/anamu-musical/`) au lieu de `analysis/.cache/anamu-musical` ;
-  `RUNNER_TEMP` (GitHub Actions) reste accepté comme choix explicite de l'hôte ;
-  `execution.json` compact ; quota appliqué en début/fin de run ; queues de
-  journaux déjà bornées (12 000 caractères par cas) inchangées.
+- **`validation/run.py`** : sortie locale sous la racine imposée dans un
+  dossier **daté** `anamu-runs/anamu-musical-<date>-<pid>/` (créé par
+  `dated_run_dir`, jamais un dossier fixe partagé ; `folder.mkdir(exist_ok=True)`
+  par cas) au lieu de `analysis/.cache/anamu-musical` ; **purgé en fin de run
+  par défaut**, conservé seulement sur opt-in explicite (`$ANAMU_RUN_KEEP=1`) ;
+  `RUNNER_TEMP` (GitHub Actions) reste accepté comme choix explicite de l'hôte,
+  auquel cas le dossier daté n'est pas purgé localement : le workflow le
+  téléverse en artefact (`${{ runner.temp }}/anamu-runs/anamu-musical-*`)
+  avant toute purge, et la rétention y est alors celle de l'artefact (14 j) ;
+  `execution.json` compact ; quota appliqué en début/fin de run et total mesuré
+  publié (`runs_total_bytes` / `runs_evictable_bytes` vs `runs_quota_bytes`) ;
+  queues de journaux déjà bornées (12 000 caractères par cas) inchangées.
 - **`h33_cycle_interventions_execution.py`** : défaut `OUT_BASE` réorienté vers
   la racine imposée (`$H33_OUT` explicite inchangé).
 
@@ -55,20 +62,24 @@ des sources épinglées dans le temporaire, inventoriés au §7 de l'audit :
 `h26_register_witness_search` (+ `h33…` ci-dessus). Les 3 sites déjà conformes
 (`h31_*` avec `dir=`) sont inchangés.
 
-### Backlog (inventorié, non migré dans cette tâche)
+### Correction de revue (2026-12-21) : backlog migré
 
-Sites `TemporaryDirectory()` sans `dir=` restants, à migrer par la même
-recette (`from anamu_analysis.run_workspace import run_tempdir`) lors d'un
-chantier dédié, sans réécriture massive ici : `c03_native`, `c06_feedback_native`,
+Les 22 sites `TemporaryDirectory()` sans `dir=` précédemment inventoriés en
+backlog sont désormais migrés par la même recette (`_run_tempdir(<label>)`,
+purge par défaut sous la racine imposée) : `c03_native`, `c06_feedback_native`,
 `c09_native`, `c09_vertical_native`, `c10_native`, `c11_closure_native`,
 `c14_native`, `c15_native`, `c16_native`, `c17_native`, `c18_native`,
 `c19_native`, `c22_native`, `h27_external_written`, `h28_written_overview`,
 `h29_hierarchy_tonal_regions`, `h30_dominant_phrase_intents`,
-`h30_score_ticks_intents`, `h32_bwv846_ush`, `m09_contextual_ornaments`
-(22 sites). Ces scripts héritent aujourd'hui de `$TMPDIR`/défaut système ;
-sous l'hôte courant `$TMPDIR` est déjà le chemin imposé, mais ce n'est pas
-garanti partout — d'où l'inscription au backlog plutôt qu'une affirmation
-de conformité.
+`h30_score_ticks_intents`, `h32_bwv846_ush`, `m09_contextual_ornaments`.
+Les sorties explicites de `h27/h28/h29` (`$RUNNER_TEMP/...`, sinon
+`tempfile.gettempdir()`) sont réorientées : `$RUNNER_TEMP` explicite accepté,
+sinon racine imposée `anamu-runs/…`. Il ne reste dans `analysis/validation/`
+aucun `TemporaryDirectory()` sans `dir=` imposé et aucun `gettempdir()`
+(grep vérifié). Le module `run_workspace.py` intègre en outre, sans les
+remplacer, la sérialisation des analyses lourdes (`guard_heavy_run`, flock,
+budget mémoire) livrée en parallèle sur le même fichier : les deux contrats
+cohabitent dans l'en-tête du module.
 
 ## Dépendance externe — diagnostic opencode de l'hôte (hors dépôt)
 
