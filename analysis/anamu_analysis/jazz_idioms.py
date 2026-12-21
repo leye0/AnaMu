@@ -720,6 +720,162 @@ def compare_blues_windows(a, b, pairing=None, transpose_mode=None, declared_pair
             'same_compositional_intent': 'not_established'}
 
 
+# ---------------------------------------------------------------------------
+# Paired predicted-hierarchy confrontation: the declared-pairing contract
+# above applied to the predicted trees of two explicitly paired versions,
+# not only to blues windows.  Homologous extents are classified with the
+# same four names as the bar contract; nothing about a common intent is
+# deduced.
+# ---------------------------------------------------------------------------
+
+def _span_profile(rows, span, tonic_pc, transpose_mode):
+    """Relative profile of one row sequence over a span (start, end).
+
+    Profiles are relative to a caller-declared tonic, or absolute when
+    ``transpose_mode='absolute'``.  Relative spans are normalized by the
+    total span ticks, never by a printed measure.
+    """
+    start, end = span
+    total = end - start
+    profile = []
+    for row in rows[start:end]:
+        rel_pc = ((row['root_pc'] - tonic_pc) % 12
+                  if transpose_mode != 'absolute' else row['root_pc'])
+        degrees = [list(d) for d in row.get('degree_coordinates') or []]
+        profile.append({
+            'relative_pc': rel_pc,
+            'root_pc': row['root_pc'],
+            'quality': row.get('quality'),
+            'kind': row.get('kind'),
+            'degrees': degrees,
+            'relative_span': [(row['span_ticks'][0] - start) / total,
+                              (row['span_ticks'][1] - start) / total],
+            'direction_indices': list(row.get('direction_indices') or [])})
+    return profile
+
+
+def _span_signature(profile):
+    return [(r['relative_pc'], r['quality'], r['degrees'], r['relative_span'])
+            for r in profile]
+
+
+def _classify_span_pair(left_profile, right_profile):
+    """Classify one homologous extent pair; shared with the bar contract."""
+    same_rhythm = _span_signature(left_profile) == _span_signature(right_profile)
+    anchor = [(r['relative_pc'], r['quality'], r['degrees']) for r in left_profile]
+    anchor_r = [(r['relative_pc'], r['quality'], r['degrees']) for r in right_profile]
+    if same_rhythm and anchor == anchor_r:
+        return ('unchanged', 'identical_relative_pc_quality_degrees_and_relative_spans')
+    if anchor == anchor_r:
+        return ('transformed_harmonic_rhythm_only',
+                'same_relative_pc_quality_degrees_different_relative_spans')
+    if len(left_profile) == len(right_profile) and all(
+            a['relative_span'] == b['relative_span']
+            for a, b in zip(left_profile, right_profile)) \
+            and any(a['relative_pc'] != b['relative_pc'] or a['quality'] != b['quality']
+                    for a, b in zip(left_profile, right_profile)):
+        return ('transformed_root_or_quality',
+                'same_relative_spans_different_relative_pc_or_quality')
+    return ('transformed_root_or_quality',
+            'different_relative_pc_quality_or_degree_structure')
+
+
+def _tree_extents(tree):
+    """Predicted constituent extents of a hierarchy tree, root included."""
+    if not tree or not tree.get('children'):
+        return {}
+    extents = {}
+    for child in tree['children']:
+        extents.update(_tree_extents(child))
+    span = tuple(tree['span_indices'])
+    extents[span] = {'head_index': tree['head_index'],
+                     'head_direction_indices': tree.get('head_direction_indices'),
+                     'relation': tree.get('relation'),
+                     'head_root_pc': tree.get('head_root_pc'),
+                     'head_quality': tree.get('head_quality'),
+                     'score': tree.get('score')}
+    return extents
+
+
+def compare_paired_hierarchies(rows_a, rows_b, pairing=None, *,
+                               transpose_mode=None, declared_pairing=None,
+                               tree_a=None, tree_b=None,
+                               reference_spans_a=None, reference_spans_b=None,
+                               family_a='predicted_tree', family_b='predicted_tree'):
+    """Compare two explicitly paired versions' predicted hierarchies.
+
+    Declared pairing only: without one the status stays ``not_declared``
+    with ``identity_basis='not_established'`` and common intent is never
+    established, in every case.  Each homologous extent (span indices,
+    compared in the union of internal extents of both trees and, in the
+    JHT comparator, of the reference constituents) receives exactly one
+    of the shared classifications ``unchanged``,
+    ``transformed_root_or_quality``, ``transformed_harmonic_rhythm_only``
+    or ``partial_missing_bar`` (an extent whose symbols are absent on one
+    side).  ``transpose_mode='relative_to_first'`` (default) compares
+    profiles relative to each version's first root; ``'absolute'``
+    compares pitch classes as written.  Predicted extents stay in
+    ``predicted_tree`` and reference constituents in ``reference``;
+    family counters are never merged across the complete/open/projected
+    families by the caller.
+    """
+    a_rows = list(rows_a or [])
+    b_rows = list(rows_b or [])
+    if transpose_mode is None:
+        transpose_mode = 'relative_to_first'
+    pairing_state = _pairing_declaration(pairing, declared_pairing is not None)
+    tonic_a = a_rows[0]['root_pc'] if a_rows else 0
+    tonic_b = b_rows[0]['root_pc'] if b_rows else 0
+    exp_a = _tree_extents(tree_a) if tree_a else {}
+    exp_b = _tree_extents(tree_b) if tree_b else {}
+    # Span union keeps the two classification sources separate: predicted
+    # extents are classified by their own subtree presence; reference
+    # constituents are only ever recorded as spans elsewhere.
+    all_spans = sorted(set(exp_a) | set(exp_b))
+    classifications = []
+    missing = []
+    for span in all_spans:
+        left = _span_profile(a_rows, span, tonic_a, transpose_mode)
+        right = _span_profile(b_rows, span, tonic_b, transpose_mode)
+        row = {'span_indices': list(span),
+               'first_head_index': (exp_a.get(span) or {}).get('head_index'),
+               'second_head_index': (exp_b.get(span) or {}).get('head_index'),
+               'first_present': span in exp_a,
+               'second_present': span in exp_b,
+               'first': left, 'second': right}
+        if not left or not right:
+            if not left:
+                missing.append({'span_indices': list(span), 'missing_side': 'first'})
+            if not right:
+                missing.append({'span_indices': list(span), 'missing_side': 'second'})
+            row['classification'] = 'partial_missing_bar'
+            row['classification_basis'] = 'missing_symbols_on_one_side'
+            classifications.append(row)
+            continue
+        cls, basis = _classify_span_pair(left, right)
+        row['classification'] = cls
+        row['classification_basis'] = basis
+        classifications.append(row)
+    changed = [c for c in classifications
+               if c['classification'] != 'unchanged']
+    unchanged = sum(1 for c in classifications if c['classification'] == 'unchanged')
+    return {'kind': 'paired_hierarchy_comparison',
+            'pairing': pairing_state,
+            'same_compositional_intent': 'not_established',
+            'transpose_mode': transpose_mode,
+            'first_family': family_a, 'second_family': family_b,
+            'first_symbol_count': len(a_rows), 'second_symbol_count': len(b_rows),
+            'tonic_displacement_pc': (tonic_b - tonic_a) % 12,
+            'extent_classifications': classifications,
+            'changed_extents': changed,
+            'unchanged_extent_count': unchanged,
+            'counts': dict(Counter(c['classification'] for c in classifications)),
+            'missing_extents': missing,
+            'comparison_scope': ('partial_missing_bar' if missing else 'complete'),
+            'comparison_complete': not missing,
+            'expanded_extent_count': len(all_spans)}
+
+
 def _boundary_tick(value):
     if isinstance(value, Fraction) and value.denominator == 1:
         return int(value)
