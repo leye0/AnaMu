@@ -85,6 +85,24 @@ serait une optimisation du moteur, hors du périmètre de cette tâche de
 validation ; elle est consignée ici comme piste précise pour un chantier
 moteur, non appliquée.
 
+Profilage fin de l'expansion (Hippolyte, en processus, cProfile —
+durées gonflées par l'instrumentation, parts relatives significatives) :
+`expand_report` cumule 32,97 s, dont `_assembled_block`
+(`traits.py:699`) 14,63 s — dont `_report_context` (`traits.py:647`)
+12,37 s, qui refait l'empreinte canonique du rapport v1 complet
+(`canonical_fingerprint`, 9 430 appels, 18,94 s cumulés enchevêtrés) —
+et les conversions `_jsonable`/`_is_native_json` par trait.
+Le rendu markdown lui-même ne coûte que 0,07 s sur Hippolyte.
+Deux optimisations naïves ont été réfutées par la mesure : injecter un
+assemblage précalculé est impossible (ni le rapport v1 ni les traits
+légers ne le portent — vérifié sur jazz et MUTH-251, injection testée
+sans effet) ; réutiliser l'empreinte pré-scan des traits légers à la
+place de l'empreinte canonique complète changerait l'empreinte du
+rapport expansé en présence de profilage (elle l'inclut), donc la
+sortie — écarté. Toute optimisation restante touche aux empreintes
+canoniques et à l'équivalence r42/r43 : c'est un chantier moteur
+dédié, explicitement non mené ici.
+
 ## Parcours exécutés (exécution séquentielle finale consignée dans parcours.json)
 
 | Parcours | Entrée | Mur | `traits.json` | RAM pic | CPU pic intervalle | Timings module |
@@ -153,10 +171,13 @@ promu (timeout David, contre-cas) sont extraites du JSON consigné en
    (~94 s au total, chaque run ≤60 s mais le `both` en une invocation
    reste >60 s), rendu markdown depuis traits légers (document dégradé,
    rejeté sur preuve), `expand-traits` en second pas (relance les
-   détecteurs et n'écrit que du JSON, aucun markdown). Le levier restant
+   détecteurs et n'écrit que du JSON, aucun markdown), injection d'un
+   assemblage précalculé (impossible : ni v1 ni traits légers ne le
+   portent, vérifié sur jazz/MUTH-251), réemploi de l'empreinte pré-scan
+   (changerait l'empreinte du rapport expansé profilé, écarté). Le levier restant
    est une optimisation moteur de l'expansion par trait
-   (`traits.py:1219`, ~1,16 ms/trait mesuré sur jazz), hors périmètre
-   de cette tâche de validation.
+   (`traits.py:1219`, profilée : assemblage et empreintes canoniques
+   dominent l'expansion), hors périmètre de cette tâche de validation.
 2. **Environnement par défaut (sans limite de threads BLAS)** : le pic CPU
    intervalle du parcours multimodal a dépassé 50 % lors d'exécutions
    antérieures le même jour (52,665 % MP3 direct, 69,285 % WAV). La
