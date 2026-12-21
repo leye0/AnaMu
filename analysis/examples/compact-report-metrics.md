@@ -618,3 +618,115 @@ Note de suivi : `analysis/validation/compact_report_budget.py` marque
 encore l’ancien schéma `/1` dans son contrôle d’en-tête ; sa mise à jour
 vers `/2` relève du chantier budgets r43 dépendant, sans effet sur les
 lecteurs ci-dessus.
+
+## Budgets opposables temps+taille — r43 (21 décembre 2026)
+
+Le script budget `analysis/validation/compact_report_budget.py` devient
+le contrôle temps+taille opposable du chantier 43. **Plafonds courants
+(opposables, serrement monotone)** : temps mural ≤ **60 s** par run
+complet (chaque produit, chaque opéra désigné) à l’enveloppe 42.8
+RAM/CPU ≤ 50 %/≤ 50 %, et taille du JSON **par défaut** ≤ **25 Mio =
+26 214 400 octets**. Pour `analyse-piece`, le rapport par défaut est le
+doctoral léger (`evidence_level='traits'`, défaut CLI depuis le scan
+léger). L’artefact `evidence='full'` expansé à la demande est mesuré et
+publié séparément, sans jamais se substituer au défaut plafonné. Les
+plafonds historiques 42.3 par produit (doctoral 126 615 552 o, v1
+106 797 466 o) n’apparaissent plus que comme **historique fermé** dans
+`CEILING_HISTORY` du script et dans les métriques publiées
+(`--estimate-only` les publie sous `ceiling_history[0].state =
+closed_historical`, le plafond courant sous `current_opposable`).
+
+Mécanisme : `anamu_analysis.resource_caps.validate_budget_ceilings`
+(60 s / 26 214 400 o) refuse **avant lancement** tout relevage
+configuration (flags `--time-ceiling-seconds` /
+`--size-ceiling-bytes` du script budget, `--resource-time-ceiling-seconds`
+/ `--resource-size-ceiling-bytes` du CLI, env
+`ANAMU_RESOURCE_TIME_CEILING_SECONDS` / `ANAMU_RESOURCE_SIZE_CEILING_BYTES`)
+au-delà des plafonds pour un run lourd (`budget_ceiling_loosening_refused`,
+code 127, aucun rapport promu) ; un abaissement en test est autorisé et
+produit l’échec nommé attendu. Le script passe le plafond temps
+effectif à `run_bounded` comme timeout : un dépassement temps est
+arrêté par le scope/superviseur (`time_ceiling_exceeded`, code 124 de
+l’enveloppe, code 1 du script). Échecs nommés distincts, code 1, aucun
+rapport partiel promu, aucune troncature : `time_ceiling_exceeded`,
+`size_ceiling_exceeded`, `capacity_ram_exceeded` /
+`capacity_cpu_exceeded` (125/126/137). Timings par module : le run
+maintient l’instrumentation r43 (`--profile-detectors`, `detector_profile`
+porté par la provenance doctorale / le payload v1) et le script les
+joint à chaque métrique (`detector_timings`) ainsi qu’au résumé publié.
+Tout dépassement bloque les consommateurs aval via le verdict :
+`blocking = [r32-validation-repertoire-produit, generation]`.
+
+`--estimate-only` (commit de mesure `6a3da40b`, machine 4 cœurs,
+MemTotal 8 249 626 624 o) publie `ceilings_bytes=26214400`,
+`time_ceiling_seconds=60.0`, `size_ceiling_bytes=26214400` et
+l’historique monotone complet (ci-dessus), sans lancer le CLI.
+
+### Runs sérialisés sous enveloppe — verdict réel (deux opéras désignés)
+
+Commandes (racine du dépôt, `TMPDIR` imposé, une passe sérialisée,
+jamais relancée) :
+
+```bash
+PYTHONPATH=$PWD/analysis python analysis/validation/compact_report_budget.py \
+  --command analyse-piece --keep --out $TMPDIR/r43-budget/opera-doctoral-default.json
+systemd-run --user --scope -p MemoryMax=50% -p CPUQuota=50% -- \
+  python analysis/validation/compact_report_budget.py \
+  --command analyse-piece --keep --out $TMPDIR/r43-budget/opera-doctoral-enveloped.json
+```
+
+**Verdict opposable : `time_ceiling_exceeded` (les deux opéras
+désignés, produit doctoral par défaut).** DavidEtJonathas-26 est arrêté
+à 60,28 s (pic RAM 497 389 568 o = 6,03 % de MemTotal, CPU moyen
+12,49 % de la capacité des 4 cœurs, scope systemd) sans rapport
+promu ; la seconde passe enveloppée reproduit 60,41 s (485 355 520 o =
+5,88 %, 12,44 %). Le script s’arrête au premier échec (sérialisation,
+jamais relancé) : Hippolyte n’est pas lancé dans ce mode. La mesure
+`full` Hippolyte sous le même plafond temps échoue de même à 60,26 s
+(682 479 616 o = 8,27 %), rien promu.
+
+Taille du rapport par défaut : les deux opéras tiennent **dans le
+plafond taille de 25 Mio** — DavidEtJonathas-26 : 24 399 516 o
+(23,27 Mio) ; HippolyteEtAricie-60 : 16 528 247 o (15,76 Mio) —
+mesurés sur les rapports légers `/2` produits par le CLI hors verdict
+temps (profil maintenu, mêmes entrées) : le blocage est ici le
+**temps**, pas la taille. L’artefact expansé complet (`evidence='full'`,
+Hippolyte) fait 44 611 992 o (42,55 Mio), publié séparément, hors
+plafond défaut. Timings par module joints (détecteurs) : David —
+`rhythmic_context` 14,52 s / 12 389 obs. / 89 352 334 o sérialisés,
+`pulse_context` 0,79 s, `maximal_recurrence_context` 0,55 s, total
+détecteurs 15,93 s ; Hippolyte — `rhythmic_context` 11,22 s /
+8 745 obs. / 74 702 162 o, `maximal_recurrence_context` 0,31 s,
+`exact_recurrence` 0,04 s, total 11,57 s. Le temps mural complet
+(≥ 60 s sous enveloppe pour David, 76,2 s mesuré hors plafond ;
+Hippolyte 55,3 s hors enveloppe) dépasse le plafond de 60 s : le
+goulot n’est pas les détecteurs (16/12 s) mais la projection
+doctorale + sérialisation `/2` + markdown du run complet. **Le
+verdict bloque donc la validation du répertoire et la génération**
+pour ces entrées tant que le run complet ne tient pas en 60 s — le
+plafond n’est pas desserré.
+
+| Entrée | Produit par défaut | Temps mural (enveloppe) | Taille défaut (o) | RAM pic % MemTotal | CPU moy. % capacité | Timings détecteurs (total) |
+|---|---|---|---|---|---|---|
+| DavidEtJonathas-26 | doctoral léger (`traits.json`) | 60,28 s arrêté (> 60 s) | 24 399 516 ≤ 26 214 400 | 6,03 % | 12,49 % | 15,93 s |
+| HippolyteEtAricie-60 | doctoral léger (`traits.json`) | 60,26 s arrêté (`full`) ; 55,3 s hors enveloppe | 16 528 247 ≤ 26 214 400 | 8,27 % (`full`) | 12,49 % | 11,57 s |
+
+### Cas forcés bornés observés
+
+- Temps abaissé (`--time-ceiling-seconds 5`, David) :
+  `time_ceiling_exceeded`, wall 5,13 s, pic RAM 91 344 896 o
+  (1,11 %), exit 1, `partial_report_promoted=false`, aucun fichier
+  rapport dans le dossier gardé (`--keep` : seuls logs +
+  `resource-caps.json` de l’enveloppe), verdict bloquant joint.
+- Taille abaissée (`--size-ceiling-bytes 1000`, fonction `run_one`
+  sur Hippolyte-25) : `size_ceiling_exceeded`, taille par défaut
+  61 627 o > 1 000, wall 2,88 s, timings par module présents
+  (total 0,09 s, `rhythmic_context` en tête), exit implicite du
+  verdict, `partial_report_promoted=false`, dossier de sortie vide.
+- Relevage refusé avant lancement : `--time-ceiling-seconds 120`
+  (script) et `ANAMU_RESOURCE_SIZE_CEILING_BYTES=99999999` (env) →
+  `budget_ceiling_loosening_refused`, code 127, aucun lancement ;
+  `--resource-time-ceiling-seconds 120` au CLI → même refus 127.
+- Capacité RAM/CPU : inchangée du chantier 42.8 (codes nommés
+  124/125/126/137 repris tels quels, `capacity_ram_exceeded` /
+  `capacity_cpu_exceeded` au verdict du script).
