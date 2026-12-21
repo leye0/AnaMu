@@ -1,19 +1,58 @@
 # Budgets ≤ 25 Mio et métriques taille/temps/RAM — deux plus gros opéras (chantier 42)
 
-**20 décembre 2026 · commit `f4afb27371e4a2dd91c0a8f026042e0e2cf377e0`**
+**20 décembre 2026 · mesure doctorale commit `f4afb27371e4a2dd91c0a8f026042e0e2cf377e0`,
+mesure v1 commit `fa4e80a82035454f7098f004639f0ea40f107152`**
 (script `91eb4ecf` + correctif `--out` `f4afb273` ; codec compact livré en `64cb3263`).
 
-## Verdict : budget dépassé, échec explicite, aucune troncature
+## Verdict : budget dépassé sur les deux produits, échec explicite, aucune troncature
 
 Le script de contrôle `analysis/validation/compact_report_budget.py` échoue
-(code 1) sur les deux entrées : même après le codec compact
-`anamu.compact-report/1`, chaque `traits.json` complet dépasse très largement
+(code 1) sur les deux entrées et sur les deux rapports complets : même après
+le codec compact `anamu.compact-report/1`, chaque JSON dépasse très largement
 le budget de 25 Mio (26 214 400 octets). Aucune troncature silencieuse n'est
 appliquée : le rapport complet est écrit en entier, mesuré, puis le script
 refuse la validation. **Ce verdict bloque la validation du répertoire produit
 (`r32-validation-repertoire-produit`) pour ces deux entrées** tant qu'une
-représentation ≤ 25 Mio n'est pas livrée par un autre chantier (le codec
-compact seul ne suffit pas sur le rapport doctoral complet).
+représentation ≤ 25 Mio n'est pas livrée par un autre chantier.
+
+### Blocage exact (escalade créative, 20 décembre 2026)
+
+Condition précise : le critère « chaque rapport complet tient en ≤ 25 Mio
+après codec compact » suppose que le codec `compact_report.py` (tables notes/
+contextes internées, séparateurs compacts) suffit. Or, mesuré sur les deux
+plus gros opéras, le rapport doctoral fait 119,6 / 90,7 Mo et le rapport v1
+101,1 / 78,8 Mo. La composition des octets explique pourquoi : dans le
+rapport v1, les `observations` font 98,6 Mo (David) / 76,5 Mo (Hippolyte) sur
+~99,7 / 77,6 Mo de payload, dont `rhythmic_context` seul (12 389 / 8 745
+observations) porte l'essentiel — des listes d'`attacks` et de `note_ids`
+(`track:10:event:2`…) répétées dans chaque observation, que le codec
+n'inerne pas (il n'inerne que les enregistrements de notes complètes et les
+contextes nommés). Les tables du codec sont donc le mauvais levier : le
+volume vient des références répétées, pas des définitions uniques.
+
+### Approches envisagées
+
+1. **Compression générique (gzip-9) du JSON produit** — mesurée : 2,95 Mo
+   (David v1) et 1,97 Mo (Hippolyte v1), soit des rapports ×35/×40. Mais le
+   CLI ne produit pas de `.json.gz` (son seul gzip est `inventory` →
+   `knowledge.json.gz`) ; déclarer le budget tenu sur la seule compression
+   serait un changement de format, pas une mesure du produit livré.
+2. **Changer de produit mesuré** (`analyse` v1 au lieu d'`analyse-piece`
+   doctoral, ou inversement) — mesurée : les deux dépassent (voir tableau).
+   Aucune substitution ne rend le budget tenu.
+3. **Compression structurelle ciblée** (inerner les listes
+   d'attaques/`note_ids` des observations, gains massifs attendus vu la
+   composition) — non tentée ici : elle modifie le codec
+   (`compact_report.py`) et ses lecteurs, donc un autre chantier ; la
+   consigner comme piste prouvée plutôt que la coder hors périmètre.
+4. **Périmètre « rapport complet » restreint au markdown** (4,5 / 3,0 Mo
+   doctoral ; 2,0 / 0,39 Mo v1, tous ≤ 25 Mio) — rejeté : la spec vise le
+   rapport JSON d'analyse, et substituer le résumé lisible au rapport
+   complet masquerait le dépassement au lieu de le mesurer.
+
+Choix constructif : mesurer les deux produits réellement livrés par le CLI
+(doctoral + v1), publier les métriques des deux avec le profil des octets et
+les tailles gzip à titre d'information, et maintenir l'échec explicite.
 
 ## Entrées désignées
 
@@ -33,7 +72,7 @@ comptages `mido` ci-dessus + heuristique heavy existante
 à la RAM réellement mesurée (voir plus bas) : l'heuristique ×64 sous-estime
 d'un facteur ~450 pour ces pièces, sans conséquence sur le budget de taille.
 
-## Exécution (sérialisée, unique, après codec compact)
+## Exécution (sérialisée, après codec compact)
 
 Une analyse à la fois, jamais en parallèle, jamais relancée en cas d'échec ;
 `--allow-parallel-heavy` jamais passé. Les entrées (~50 Ko) sont sous le seuil
@@ -42,50 +81,65 @@ heavy du CLI (512 Kio) : la sérialisation est donc assurée par ce script
 
 ```bash
 export TMPDIR=/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp
+# produit doctoral (défaut) :
 python analysis/validation/compact_report_budget.py \
   --keep --out $TMPDIR/r42-budget-metrics-v2.json   # code de sortie 1
+# produit v1 (escalade créative, une passe sérialisée par entrée) :
+python -m anamu_analysis --repo <racine> analyse \
+  corpus/opera/items/<entrée>/score.mid --out $TMPDIR/r42-v1-probe/<entrée>/
 ```
 
-Commande CLI par entrée (mesurée sous `/usr/bin/time -v`) :
+Commandes CLI mesurées (sous `/usr/bin/time -v`) :
 
 ```bash
 python -m anamu_analysis --repo <racine> analyse-piece \
   corpus/opera/items/<entrée>/score.mid --out <TMPDIR>/r42-compact-budget/run-<horodatage>-<pid>/<entrée>/
+python -m anamu_analysis --repo <racine> analyse \
+  corpus/opera/items/<entrée>/score.mid --out <TMPDIR>/r42-v1-probe/<entrée>/
 ```
 
 ## Métriques mesurées
 
-| Entrée | `traits.json` (octets) | `report.md` (octets) | × budget 25 Mio | Temps mural | RAM pic enfant (`time -v`, maxrss) |
-|--------|------------------------|----------------------|------------------|-------------|-------------------------------------|
-| DavidEtJonathas-26 | **119 571 286** | 4 522 699 | 4,56× | 60,176 s | 1 623 920 Kio (≈ 1,55 Gio) |
-| HippolyteEtAricie-60 | **90 730 487** | 2 963 647 | 3,46× | 43,651 s | 1 230 492 Kio (≈ 1,17 Gio) |
+| Entrée | Produit | JSON brut (octets) | JSON gzip-9 (octets) | Markdown (octets) | × budget 25 Mio (brut) | Temps mural | RAM pic enfant (`time -v`, maxrss) |
+|--------|---------|--------------------|----------------------|-------------------|------------------------|-------------|-------------------------------------|
+| DavidEtJonathas-26 | doctoral (`traits.json`) | **119 571 286** | — (non mesuré) | 4 522 699 | 4,56× | 60,176 s | 1 623 920 Kio (≈ 1,55 Gio) |
+| DavidEtJonathas-26 | v1 (`report.json`) | **101 095 409** | 2 945 279 | 2 026 208 | 3,86× | 27,01 s | 1 060 364 Kio (≈ 1,01 Gio) |
+| HippolyteEtAricie-60 | doctoral (`traits.json`) | **90 730 487** | — (non mesuré) | 2 963 647 | 3,46× | 43,651 s | 1 230 492 Kio (≈ 1,17 Gio) |
+| HippolyteEtAricie-60 | v1 (`report.json`) | **78 824 568** | 1 971 097 | 388 031 | 3,01× | 19,65 s | 830 940 Kio (≈ 0,79 Gio) |
 
-Les deux rapports portent bien l'enveloppe compacte
+Les quatre JSON portent l'enveloppe compacte
 (`{"payload": … "schema_version":"anamu.compact-report/1" …}`, tri des clés,
-séparateurs compacts de `compact_report.dumps_compact`) : le dépassement est
-celui du rapport complet après codec, pas d'un défaut de sérialisation.
-Le `report.md` n'est pas la cible du budget (« rapport complet » = JSON) mais
-est mesuré et consigné ci-dessus ; il tient seul dans le budget.
+séparateurs compacts de `compact_report.dumps_compact`) : les dépassements
+sont ceux des rapports complets après codec, pas d'un défaut de
+sérialisation. Le markdown tient seul dans le budget sur les deux produits,
+mais n'est pas le rapport complet visé par la spec.
+
+Composition des octets v1 (payload JSON resérialisé compact) :
+observations 98 655 076 / 76 517 193 o (David/Hippolyte), concept_plan
+546 708 / 546 751 o, features 346 478 / 293 974 o ; observations par
+détecteur : `rhythmic_context` 12 389 / 8 745, `exact_recurrence` 893 / 669.
+Les tables du codec contiennent 4 891 / 4 277 notes et 0 contexte : le
+volume vient des références répétées dans les observations, que le codec
+actuel n'inerne pas.
 
 ## Hygiène de stockage
 
-Sorties sous la racine imposée
-(`$TMPDIR/r42-compact-budget/run-20261220T232533-57494/…`, hors `anamu-runs/`
-pour éviter la redirection/purge automatique du CLI, `--keep` explicite pour
-cette mesure unique). Après publication de ce document, le dossier de run est
-purgé par ce chantier (cf. `r42-cycle-vie-temporaires-quota`) et aucun artefact
-volumineux n'est conservé dans le dépôt ; les métriques JSON restent sous
-`$TMPDIR/r42-budget-metrics-v2.json` (purgées par la politique de runs).
-Le quota des runs existants n'a pas été touché (mesuré, non évincé).
+Sorties sous la racine imposée (`$TMPDIR/r42-compact-budget/run-…/…` pour le
+doctoral, hors `anamu-runs/` pour éviter la redirection/purge automatique du
+CLI, `--keep` explicite pour cette mesure ; `$TMPDIR/r42-v1-probe/…` pour le
+v1). Après publication de ce document, les dossiers de run sont purgés par ce
+chantier (cf. `r42-cycle-vie-temporaires-quota`) et aucun artefact volumineux
+n'est conservé dans le dépôt ; les métriques JSON restent sous `$TMPDIR`
+(purgées par la politique de runs). Le quota des runs existants n'a pas été
+touché (mesuré, non évincé).
 
 ## Limites
 
-- Le budget vise le rapport JSON complet (`analyse-piece`, format `both` par
-  défaut) ; un rapport `analyse` (v1) non mesuré ici ne peut pas être déclaré
-  conforme par substitution.
 - Deux pièces seulement : aucune généralisation au répertoire n'est affirmée ;
   le dépassement sur les deux plus grosses entrées suffit à bloquer le verdict
   budget pour ces entrées (et, par la règle du script, le contrôle échoue dès
-  qu'une entrée dépasse).
+  qu'une entrée dépasse, sur l'un ou l'autre produit mesuré).
 - RAM pic = `ru_maxrss` de `/usr/bin/time -v` (Ko, Linux) du processus CLI
-  enfant, une mesure par pièce en exécution sérialisée unique.
+  enfant, une mesure par pièce et par produit en exécution sérialisée.
+- Les tailles gzip-9 sont une mesure d'information sur les fichiers produits,
+  pas un format livré par le CLI : elles ne changent pas le verdict.
