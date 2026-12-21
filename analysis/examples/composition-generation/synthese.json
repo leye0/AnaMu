@@ -1,0 +1,1101 @@
+{
+  "task": "r32-realisation-symbolique",
+  "generated_by": "analysis/validation/r32_realisation_symbolique.py",
+  "serialisation": "générations en mémoire ; réanalyses outil 1 séquentielles via reanalyse_bounded (enveloppe RAM/CPU 50 %, 60 s, 25 Mio), jamais parallèles",
+  "quota_temporaires_avant": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "cas_libre": {
+    "plan_executable": true,
+    "realisation": {
+      "status": "proposed",
+      "document_id": "realisation-67a20ae7709c924d",
+      "canonical_sha256": "c8d79c7750bf995315683582f333a0e23432f80ec00b94f1451a82c73185d0b4",
+      "genesis": {
+        "mode": "free",
+        "seed": 42,
+        "versions": {
+          "intent_schema": "1.0",
+          "plan_schema": "anamu.composition-plan/1",
+          "generation_schema": "anamu.composition-generation/1",
+          "generation_version": "1.0"
+        },
+        "plan_canonical_sha256": "5e92093ae6946fb8fcf3b1c657699ed77217f7d9a7a913f25a63dc48f216bc51",
+        "intent_canonical_sha256": "b733708b2230a856a92e1f97836513d3cbb8b726570fe9c57a6f2841fa3a1649"
+      },
+      "event_count": 32,
+      "slots": [
+        {
+          "slot_id": "S1-1",
+          "chord_label": "I",
+          "root_pc": 0,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-2",
+          "chord_label": "vi",
+          "root_pc": 9,
+          "quality": "min"
+        },
+        {
+          "slot_id": "S1-3",
+          "chord_label": "I",
+          "root_pc": 0,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-4",
+          "chord_label": "V",
+          "root_pc": 7,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S2-1",
+          "chord_label": "I",
+          "root_pc": 0,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S2-2",
+          "chord_label": "ii",
+          "root_pc": 2,
+          "quality": "min"
+        },
+        {
+          "slot_id": "S2-3",
+          "chord_label": "V",
+          "root_pc": 7,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S2-4",
+          "chord_label": "I",
+          "root_pc": 0,
+          "quality": "maj"
+        }
+      ],
+      "locked_event_ids": [],
+      "revisions": [
+        {
+          "revision": 0,
+          "parent_sha256": null
+        }
+      ],
+      "conflicts": [],
+      "midi": {
+        "sha256": "sha256:210636e94161a809a94ea8d971f749e563abd55a12404ed0367fdba8d0fa0a67",
+        "bytes": 250,
+        "report": {
+          "sens": "export_midi_fichier",
+          "source": "realisation-67a20ae7709c924d",
+          "entrees": 32,
+          "produits": 32,
+          "pertes": [
+            {
+              "champ": "spelling",
+              "raison": "la graphie n'est pas representable en MIDI : conservee dans le document, perdue ici",
+              "cible": "midi"
+            }
+          ],
+          "rejets": [],
+          "horloge": "score-qn",
+          "ticks_par_noire": 480,
+          "exact": true,
+          "pertes_declarees": true
+        }
+      },
+      "musicxml": {
+        "sha256": "sha256:1e699bb3acd1b65418945088f90af7709b00e4b0d68fee9e5abe107efe019bad",
+        "bytes": 5109,
+        "report": {
+          "sens": "export_musicxml",
+          "source": "realisation-67a20ae7709c924d",
+          "entrees": 32,
+          "produits": 32,
+          "pertes": [
+            {
+              "champ": "key_signature",
+              "raison": "armure non ecrite : aucune table de tonalites dupliquee dans l'adaptateur",
+              "cible": "musicxml"
+            },
+            {
+              "champ": "clef",
+              "raison": "clef non ecrite : aucune decision de notation inventee",
+              "cible": "musicxml"
+            }
+          ],
+          "rejets": [],
+          "horloge": "score-qn",
+          "ticks_par_noire": 480,
+          "exact": true,
+          "pertes_declarees": true
+        }
+      }
+    },
+    "critique": {
+      "status": "ok",
+      "blocking_kinds": [],
+      "total_bars": "8"
+    },
+    "reanalyse": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds_caller": 1.318,
+      "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T071456-142977.scope; invocation ID: 7dee52668c714c8994a31ae856f6de95\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 57323520, \"mean_cpu_cores\": 0.9006, \"wall_seconds\": 1.177, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T071456-142977/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 57323520, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6949, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9006, \"mean_cpu_percent_capacity\": 22.515, \"peak_interval_cpu_cores\": 1.0802, \"peak_interval_cpu_percent_capacity\": 27.005, \"cpu_seconds\": 1.06, \"wall_seconds\": 1.177, \"child_exit_code\": 0}\n",
+      "report_bytes": 85220,
+      "metrics": {
+        "status": "ok",
+        "mechanism": "systemd-run-scope",
+        "wall_seconds": 1.177,
+        "wall_seconds_caller": 1.318,
+        "peak_ram_bytes": 57323520,
+        "ram_total_bytes": 8249626624,
+        "peak_ram_percent_total": 0.6949,
+        "peak_interval_cpu_cores": 1.0802,
+        "cpu_total_cores": 4,
+        "peak_interval_cpu_percent_capacity": 27.005,
+        "mean_cpu_cores": 0.9006,
+        "memory_max_bytes": 4124813312,
+        "cpu_quota_cores_cap": 2.0,
+        "report_bytes": 85220,
+        "exit_code": 0
+      },
+      "module_timings": [
+        {
+          "detector": "rhythmic_context",
+          "seconds_wall": 0.0343909419971169,
+          "observations_emitted": 34
+        },
+        {
+          "detector": "pulse_context",
+          "seconds_wall": 0.0024591719993622974,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "clock_context",
+          "seconds_wall": 9.171700003207661e-05,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "velocity_commands",
+          "seconds_wall": 6.213000233401544e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "event_inventory",
+          "seconds_wall": 3.552799898898229e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "notated_timing",
+          "seconds_wall": 2.011900141951628e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "sustain_commands",
+          "seconds_wall": 6.813002983108163e-06,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "motif_development_context",
+          "seconds_wall": 6.5730018832255155e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_family_context",
+          "seconds_wall": 4.539000656222925e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_direct_transposition_context",
+          "seconds_wall": 3.0960000003688037e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "sonority_candidates",
+          "seconds_wall": 2.9959992389194667e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "formal_context",
+          "seconds_wall": 2.745000529102981e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "memory_context",
+          "seconds_wall": 2.6849993446376175e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_metric_context",
+          "seconds_wall": 2.3049979063216597e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "orchestral_texture_context",
+          "seconds_wall": 2.034001227002591e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "percussion_context",
+          "seconds_wall": 1.963999238796532e-06,
+          "observations_emitted": 0
+        }
+      ],
+      "module_count": 41,
+      "traits_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-realisation-symbolique/libre/reanalyse/traits.json"
+    },
+    "traits_obtenus": {
+      "kinds": [
+        "declared_timing",
+        "encoded_velocity_distribution",
+        "literal_sustain_commands",
+        "metric_displacement_context",
+        "midi_inventory",
+        "multiaxis_accent_context",
+        "multiscale_density_profile",
+        "performance_timing_profile",
+        "rational_subdivision_context",
+        "rhythmic_grid_profile"
+      ],
+      "module_timings_present": true,
+      "module_timings_top": [
+        {
+          "detector": "rhythmic_context",
+          "seconds_wall": 0.0343909419971169,
+          "observations_emitted": 34
+        },
+        {
+          "detector": "pulse_context",
+          "seconds_wall": 0.0024591719993622974,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "clock_context",
+          "seconds_wall": 9.171700003207661e-05,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "velocity_commands",
+          "seconds_wall": 6.213000233401544e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "event_inventory",
+          "seconds_wall": 3.552799898898229e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "notated_timing",
+          "seconds_wall": 2.011900141951628e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "sustain_commands",
+          "seconds_wall": 6.813002983108163e-06,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "motif_development_context",
+          "seconds_wall": 6.5730018832255155e-06,
+          "observations_emitted": 0
+        }
+      ],
+      "module_count": 41,
+      "statistics_keys": [
+        "intern_min_bytes",
+        "plain_canonical_bytes",
+        "rhythmic_context_stage1",
+        "stage1_repeated",
+        "tables"
+      ]
+    },
+    "critique_avec_kinds_note": []
+  },
+  "cas_verrouille": {
+    "plan_labels": [
+      [
+        "i",
+        "VI",
+        "ii°",
+        "V",
+        "i"
+      ]
+    ],
+    "v1": {
+      "status": "infeasible",
+      "document_id": "realisation-141e2ecd06c35619",
+      "canonical_sha256": "d4d39384b846904fdaa89d914a8e6d4ea104241ff83accf273dcb1c34e406431",
+      "genesis": {
+        "mode": "locked_melody",
+        "seed": 7,
+        "versions": {
+          "intent_schema": "1.0",
+          "plan_schema": "anamu.composition-plan/1",
+          "generation_schema": "anamu.composition-generation/1",
+          "generation_version": "1.0"
+        },
+        "plan_canonical_sha256": "a2189eb8b6efe180fc8afb27a2488a71ad4596d810c8315f86ceea0011c623ac",
+        "intent_canonical_sha256": "bfd758b90e751b5f9057338e1b32fc8f89e6be21c9340c08036a8d1455486062"
+      },
+      "event_count": 5,
+      "slots": [
+        {
+          "slot_id": "S1-1",
+          "chord_label": "i",
+          "root_pc": 2,
+          "quality": "min"
+        },
+        {
+          "slot_id": "S1-2",
+          "chord_label": "VI",
+          "root_pc": 10,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-3",
+          "chord_label": "ii°",
+          "root_pc": 4,
+          "quality": "dim"
+        },
+        {
+          "slot_id": "S1-4",
+          "chord_label": "V",
+          "root_pc": 9,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-5",
+          "chord_label": "i",
+          "root_pc": 2,
+          "quality": "min"
+        }
+      ],
+      "locked_event_ids": [
+        "lock-0",
+        "lock-1",
+        "lock-2",
+        "lock-3",
+        "lock-4"
+      ],
+      "revisions": [
+        {
+          "revision": 0,
+          "parent_sha256": null
+        }
+      ],
+      "conflicts": [
+        {
+          "kind": "locked_pitch_not_in_chord",
+          "slot_id": "S1-3",
+          "slot_index": 2,
+          "pitch": 69,
+          "chord_label": "ii°",
+          "pcs": [
+            4,
+            7,
+            10
+          ],
+          "detail": "hauteur verrouillée hors des classes de l'accord planifié à ce créneau (l'opérateur harmonize_soprano n'a produit aucune réalisation)"
+        }
+      ],
+      "midi": {},
+      "musicxml": {}
+    },
+    "critique_v1": {
+      "status": "blocked",
+      "blocking_kinds": [
+        "generation_infeasible"
+      ]
+    },
+    "adoption_v1_refusee": "adoption refusée : réalisation infaisable ou écarts bloquants ['generation_infeasible'] ; proposition non adoptée",
+    "patch": {
+      "schema_version": "anamu.composition-generation/1",
+      "status": "proposed",
+      "operations": [
+        {
+          "kind": "replace_chord_label",
+          "slot_index": 2,
+          "from_label": "ii°",
+          "to_label": "V",
+          "gap_kind": "generation_infeasible",
+          "locked_pitch": 69
+        }
+      ],
+      "blocked": [],
+      "labels_before": [
+        "i",
+        "VI",
+        "ii°",
+        "V",
+        "i"
+      ]
+    },
+    "patch_verrou_duree_refuse": {
+      "schema_version": "anamu.composition-generation/1",
+      "status": "blocked",
+      "operations": [],
+      "blocked": [
+        {
+          "gap_kind": "locked_duration_bars_mismatch",
+          "reason": "duration.bars est verrouillé dans l'Intent : aucune révision d'étiquettes ne peut corriger le nombre de mesures"
+        }
+      ],
+      "labels_before": [
+        "i",
+        "VI",
+        "ii°",
+        "V",
+        "i"
+      ]
+    },
+    "v2": {
+      "status": "proposed",
+      "document_id": "realisation-938456633a509314",
+      "canonical_sha256": "588b379b04af89e21bec605beb6572c6268dd482fe9d376be574645c5dbca667",
+      "genesis": {
+        "mode": "locked_melody",
+        "seed": 7,
+        "versions": {
+          "intent_schema": "1.0",
+          "plan_schema": "anamu.composition-plan/1",
+          "generation_schema": "anamu.composition-generation/1",
+          "generation_version": "1.0"
+        },
+        "plan_canonical_sha256": "a2189eb8b6efe180fc8afb27a2488a71ad4596d810c8315f86ceea0011c623ac",
+        "intent_canonical_sha256": "bfd758b90e751b5f9057338e1b32fc8f89e6be21c9340c08036a8d1455486062"
+      },
+      "event_count": 20,
+      "slots": [
+        {
+          "slot_id": "S1-1",
+          "chord_label": "i",
+          "root_pc": 2,
+          "quality": "min"
+        },
+        {
+          "slot_id": "S1-2",
+          "chord_label": "VI",
+          "root_pc": 10,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-3",
+          "chord_label": "V",
+          "root_pc": 9,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-4",
+          "chord_label": "V",
+          "root_pc": 9,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-5",
+          "chord_label": "i",
+          "root_pc": 2,
+          "quality": "min"
+        }
+      ],
+      "locked_event_ids": [
+        "lock-0",
+        "lock-1",
+        "lock-2",
+        "lock-3",
+        "lock-4"
+      ],
+      "revisions": [
+        {
+          "revision": 1,
+          "parent_sha256": "d4d39384b846904fdaa89d914a8e6d4ea104241ff83accf273dcb1c34e406431",
+          "patch": {
+            "schema_version": "anamu.composition-generation/1",
+            "status": "proposed",
+            "operations": [
+              {
+                "kind": "replace_chord_label",
+                "slot_index": 2,
+                "from_label": "ii°",
+                "to_label": "V",
+                "gap_kind": "generation_infeasible",
+                "locked_pitch": 69
+              }
+            ],
+            "blocked": [],
+            "labels_before": [
+              "i",
+              "VI",
+              "ii°",
+              "V",
+              "i"
+            ]
+          }
+        }
+      ],
+      "conflicts": [],
+      "midi": {
+        "sha256": "sha256:5fa5ecd8b14ab744137029bae6f40d8e75500401b41b9579048f94f25ca1e85c",
+        "bytes": 169,
+        "report": {
+          "sens": "export_midi_fichier",
+          "source": "realisation-938456633a509314",
+          "entrees": 20,
+          "produits": 20,
+          "pertes": [
+            {
+              "champ": "spelling",
+              "raison": "la graphie n'est pas representable en MIDI : conservee dans le document, perdue ici",
+              "cible": "midi"
+            }
+          ],
+          "rejets": [],
+          "horloge": "score-qn",
+          "ticks_par_noire": 480,
+          "exact": true,
+          "pertes_declarees": true
+        }
+      },
+      "musicxml": {
+        "sha256": "sha256:740bfcb35c090ecf6563b77f5ce23500253ab70b698bf512987e3aa9f54acac3",
+        "bytes": 2665,
+        "report": {
+          "sens": "export_musicxml",
+          "source": "realisation-938456633a509314",
+          "entrees": 20,
+          "produits": 15,
+          "pertes": [
+            {
+              "champ": "key_signature",
+              "raison": "armure non ecrite : aucune table de tonalites dupliquee dans l'adaptateur",
+              "cible": "musicxml"
+            },
+            {
+              "champ": "clef",
+              "raison": "clef non ecrite : aucune decision de notation inventee",
+              "cible": "musicxml"
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "lock-0"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "lock-1"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "lock-2"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "lock-3"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "lock-4"
+              ]
+            }
+          ],
+          "rejets": [],
+          "horloge": "score-qn",
+          "ticks_par_noire": 480,
+          "exact": false,
+          "pertes_declarees": true
+        }
+      }
+    },
+    "critique_v2": {
+      "status": "ok",
+      "blocking_kinds": []
+    },
+    "verrouillages_verbatim": true,
+    "intent_lockings": {
+      "tonality": {
+        "tonic": "D",
+        "mode": "minor"
+      }
+    },
+    "reanalyse": {
+      "status": "ok",
+      "exit_code": 0,
+      "wall_seconds_caller": 1.487,
+      "stderr_tail": "Running as unit: anamu-anamu-analyse-piece-20261221T071457-142982.scope; invocation ID: 45eac043d3334dbcad55e108a90374f8\n{\"event\": \"resource_capped_run\", \"mechanism\": \"systemd-run-scope\", \"status\": \"ok\", \"exit_code\": 0, \"peak_ram_bytes\": 56582144, \"mean_cpu_cores\": 0.9055, \"wall_seconds\": 1.3252, \"metrics_path\": \"/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-resource-staging/analyse-piece-20261221T071457-142982/metrics/resource-caps.json\"}\n{\"event\": \"resource_capped_run\", \"partial_report_promoted\": true, \"status\": \"ok\", \"mechanism\": \"systemd-run-scope\", \"kernel_enforced\": true, \"supervision_only\": false, \"peak_ram_bytes\": 56582144, \"ram_total_bytes\": 8249626624, \"peak_ram_percent_total\": 0.6859, \"memory_max_bytes\": 4124813312, \"cpu_total_cores\": 4, \"mean_cpu_cores\": 0.9055, \"mean_cpu_percent_capacity\": 22.6375, \"peak_interval_cpu_cores\": 1.0785, \"peak_interval_cpu_percent_capacity\": 26.9625, \"cpu_seconds\": 1.2, \"wall_seconds\": 1.3252, \"child_exit_code\": 0}\n",
+      "report_bytes": 35856,
+      "metrics": {
+        "status": "ok",
+        "mechanism": "systemd-run-scope",
+        "wall_seconds": 1.3252,
+        "wall_seconds_caller": 1.487,
+        "peak_ram_bytes": 56582144,
+        "ram_total_bytes": 8249626624,
+        "peak_ram_percent_total": 0.6859,
+        "peak_interval_cpu_cores": 1.0785,
+        "cpu_total_cores": 4,
+        "peak_interval_cpu_percent_capacity": 26.9625,
+        "mean_cpu_cores": 0.9055,
+        "memory_max_bytes": 4124813312,
+        "cpu_quota_cores_cap": 2.0,
+        "report_bytes": 35856,
+        "exit_code": 0
+      },
+      "module_timings": [
+        {
+          "detector": "rhythmic_context",
+          "seconds_wall": 0.015814850998140173,
+          "observations_emitted": 7
+        },
+        {
+          "detector": "pulse_context",
+          "seconds_wall": 0.0009392959982506,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "clock_context",
+          "seconds_wall": 6.976499935262837e-05,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "velocity_commands",
+          "seconds_wall": 5.398400026024319e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "notated_timing",
+          "seconds_wall": 2.0729999960167333e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "event_inventory",
+          "seconds_wall": 1.9768001948250458e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "sustain_commands",
+          "seconds_wall": 7.735001418041065e-06,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "motif_development_context",
+          "seconds_wall": 5.581001460086554e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_family_context",
+          "seconds_wall": 4.9390000640414655e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "sonority_candidates",
+          "seconds_wall": 3.727000148501247e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_direct_transposition_context",
+          "seconds_wall": 3.326000296510756e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "memory_context",
+          "seconds_wall": 2.7960013539996e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "formal_context",
+          "seconds_wall": 2.534998202463612e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "motif_metric_context",
+          "seconds_wall": 2.3950015020091087e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "jazz_voicing_context",
+          "seconds_wall": 2.164000761695206e-06,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "contextual_six_four",
+          "seconds_wall": 2.143999154213816e-06,
+          "observations_emitted": 0
+        }
+      ],
+      "module_count": 41,
+      "traits_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r32-realisation-symbolique/verrouillee/reanalyse/traits.json"
+    },
+    "traits_obtenus": {
+      "kinds": [
+        "contextual_pulse_grid",
+        "declared_timing",
+        "encoded_velocity_distribution",
+        "literal_sustain_commands",
+        "metric_displacement_context",
+        "midi_inventory",
+        "multiaxis_accent_context",
+        "multiscale_density_profile",
+        "performance_timing_profile",
+        "rational_subdivision_context",
+        "rhythmic_grid_profile"
+      ],
+      "module_timings_present": true,
+      "module_timings_top": [
+        {
+          "detector": "rhythmic_context",
+          "seconds_wall": 0.015814850998140173,
+          "observations_emitted": 7
+        },
+        {
+          "detector": "pulse_context",
+          "seconds_wall": 0.0009392959982506,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "clock_context",
+          "seconds_wall": 6.976499935262837e-05,
+          "observations_emitted": 0
+        },
+        {
+          "detector": "velocity_commands",
+          "seconds_wall": 5.398400026024319e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "notated_timing",
+          "seconds_wall": 2.0729999960167333e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "event_inventory",
+          "seconds_wall": 1.9768001948250458e-05,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "sustain_commands",
+          "seconds_wall": 7.735001418041065e-06,
+          "observations_emitted": 1
+        },
+        {
+          "detector": "motif_development_context",
+          "seconds_wall": 5.581001460086554e-06,
+          "observations_emitted": 0
+        }
+      ],
+      "module_count": 41,
+      "statistics_keys": [
+        "intern_min_bytes",
+        "plain_canonical_bytes",
+        "rhythmic_context_stage1",
+        "stage1_repeated",
+        "tables"
+      ]
+    },
+    "adoptee": "adopted"
+  },
+  "cas_modal": {
+    "realisation": {
+      "status": "proposed",
+      "document_id": "realisation-3e7b30f267b1bdbb",
+      "canonical_sha256": "29475d7e7c9b16945e0f9c8af49b5ab7dfabe7be4b28b8f6fdcae67123dae513",
+      "genesis": {
+        "mode": "free",
+        "seed": 3,
+        "versions": {
+          "intent_schema": "1.0",
+          "plan_schema": "anamu.composition-plan/1",
+          "generation_schema": "anamu.composition-generation/1",
+          "generation_version": "1.0"
+        },
+        "plan_canonical_sha256": "302c45905f7be50bc5077e920e3a25aaec556d77ab18b906bab6b01b8610e6bb",
+        "intent_canonical_sha256": "dff04f1c2b8aecb15f98c827071fe34ef231ca334cdc8fc0baa8f4aea6344189"
+      },
+      "event_count": 16,
+      "slots": [
+        {
+          "slot_id": "S1-1",
+          "chord_label": "i",
+          "root_pc": 5,
+          "quality": "min"
+        },
+        {
+          "slot_id": "S1-2",
+          "chord_label": "IV",
+          "root_pc": 10,
+          "quality": "maj"
+        },
+        {
+          "slot_id": "S1-3",
+          "chord_label": "v",
+          "root_pc": 0,
+          "quality": "min"
+        },
+        {
+          "slot_id": "S1-4",
+          "chord_label": "i",
+          "root_pc": 5,
+          "quality": "min"
+        }
+      ],
+      "locked_event_ids": [],
+      "revisions": [
+        {
+          "revision": 0,
+          "parent_sha256": null
+        }
+      ],
+      "conflicts": [],
+      "midi": {
+        "sha256": "sha256:b8026654571626c5528fd8ebb329537bb7cfcd9a3d40dcdebdb18cd18402f1b2",
+        "bytes": 142,
+        "report": {
+          "sens": "export_midi_fichier",
+          "source": "realisation-3e7b30f267b1bdbb",
+          "entrees": 16,
+          "produits": 16,
+          "pertes": [
+            {
+              "champ": "spelling",
+              "raison": "la graphie n'est pas representable en MIDI : conservee dans le document, perdue ici",
+              "cible": "midi"
+            }
+          ],
+          "rejets": [],
+          "horloge": "score-qn",
+          "ticks_par_noire": 480,
+          "exact": true,
+          "pertes_declarees": true
+        }
+      },
+      "musicxml": {
+        "sha256": "sha256:2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5",
+        "bytes": 396,
+        "report": {
+          "sens": "export_musicxml",
+          "source": "realisation-3e7b30f267b1bdbb",
+          "entrees": 16,
+          "produits": 0,
+          "pertes": [
+            {
+              "champ": "key_signature",
+              "raison": "armure non ecrite : aucune table de tonalites dupliquee dans l'adaptateur",
+              "cible": "musicxml"
+            },
+            {
+              "champ": "clef",
+              "raison": "clef non ecrite : aucune decision de notation inventee",
+              "cible": "musicxml"
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-alto"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-bass"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-soprano"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-0-tenor"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-alto"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-bass"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-soprano"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-1-tenor"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-alto"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-bass"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-soprano"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-2-tenor"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-alto"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-bass"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-soprano"
+              ]
+            },
+            {
+              "champ": "spelling",
+              "raison": "graphie inconnue ou incoherente avec la hauteur : refuse, aucune lettre inventee depuis le seul MIDI",
+              "cible": "musicxml",
+              "evenements": [
+                "gen-r0-3-tenor"
+              ]
+            }
+          ],
+          "rejets": [],
+          "horloge": "score-qn",
+          "ticks_par_noire": 480,
+          "exact": false,
+          "pertes_declarees": true
+        }
+      }
+    },
+    "critique": {
+      "status": "ok",
+      "blocking_kinds": []
+    }
+  },
+  "contre_cas_plan_conflicted": {
+    "plan_status": "conflicted",
+    "refus_generation": "plan non exécutable (status='conflicted', conflits=['locked_vs_strict_cadence']) : aucune génération silencieuse"
+  },
+  "quota_temporaires_apres": {
+    "root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs",
+    "total_bytes": 3983,
+    "evictable_bytes": 3983,
+    "quota_bytes": 536870912,
+    "runs": [
+      {
+        "name": "h33",
+        "path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/anamu-runs/h33",
+        "bytes": 3983,
+        "mtime": 1797830710.5670514,
+        "proof_protected": false
+      }
+    ]
+  },
+  "checks": {
+    "libre_proposed_then_adopted": true,
+    "libre_reanalyse_ok": true,
+    "libre_exports_exact": true,
+    "verrouille_v1_infeasible": true,
+    "verrouille_patch_corrige": true,
+    "verrouille_verbatim": true,
+    "verrouille_adoptee_apres_critique_ok": true,
+    "garde_fou_verrou_duree": true,
+    "verrouille_reanalyse_ok": true,
+    "modal_genere": true,
+    "plan_conflicted_refuse": true
+  },
+  "wall_seconds": 3.8,
+  "limits": [
+    "Cas libres/modal : plans génériques courts (4-8 créneaux), pas de recherche de traits en amont (étape plan déjà validée par r32_plan_composition).",
+    "Mélodie verrouillée originale de validation (5 notes), pas un passage d'œuvre : la correction démontre le mécanisme patch→révision, pas la qualité d'une harmonisation réelle.",
+    "MusicXML modal : 0 note écrite (graphie inconnue déclarée) ; MIDI modal écrit depuis les classes tonal.function.",
+    "Réanalyses sur pièces générées minuscules : métriques d'enveloppe prouvées sur ces runs, pas extrapolées aux gros opéras (porte r42 déjà validée).",
+    "Rapports traits complets purgés sous $TMPDIR/r32-realisation-symbolique après mesure (sauf --keep) ; seuls kinds/métriques sont déposés ici."
+  ]
+}
