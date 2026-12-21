@@ -617,6 +617,8 @@ def tonal_context(features):
                     "at least four quarter notes of observed support and five distinct pitch classes",
                     "attack counts and clipped note ticks distinct; no acoustic sustain through gaps",
                     "compatible rotation is conditional on bass as center; same collection has other centers",
+                    "per-source-line melody confrontation on the same counted frames: attacks and clipped ticks by degree interval from the conditional bass pitch class, outside notes per candidate and line, first/last pitch per line; a line with no counted note in the span is an explicit abstention",
+                    "characteristic degrees are per-line outside-collection facts only (e.g. raised-sixth notes against the aeolian rotation on the conditional center): no melodic mode verdict and no line elects the modal center",
                     "no established modal center, function, cadence, historical mode or style"]))
     # Same recurring-bass span: keep the strict cadential shapes and the
     # adjacent dominant edges concurrent with the bass-conditioned rotations.
@@ -632,6 +634,7 @@ def tonal_context(features):
                          "cadential_candidates": row["cadential_candidates"],
                          "dominant_edge_candidates": row["dominant_edge_candidates"]}],
             limits=["strict cadential shapes reuse cadential_arrivals unchanged; adjacent dominant edges reuse dominant_relation and are not cadence shapes",
+                    "per-source-line melody confrontation of the modal span is carried through in observed unchanged; it elects no center either",
                     "an arrival frame starting exactly at the span end is at_span_end, not closure of the span; interior arrivals are not promoted",
                     "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
                     "absence of a cadential candidate does not refute modal compatibility, and vice versa",
