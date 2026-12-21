@@ -210,12 +210,14 @@ def markdown_report(report):
     lines += ["", "## Interprétations chromatiques concurrentes", ""]
     chromatic_labels = {"diminished_leading_tone_reading": "sensible diminuée",
         "common_tone_diminished_neighbor_candidate": "diminué de voisinage à note commune",
+        "diminished_neighbor_collection_candidate": "diminué de voisinage (collection seule)",
         "german_sixth_preparation_candidate": "sixte allemande vers dominante",
         "enharmonic_dominant_seventh_reading": "septième de dominante enharmonique"}
     support_labels = {"target_and_tendency": "cible et sensible ascendante observées",
         "target_collection_only": "collection cible observée, mouvement non établi",
         "target_not_observed": "cible immédiate non observée",
         "exact_return_of_lines": "retour exact des lignes",
+        "collection_level_return": "retour de collection seule, correspondance de lignes indisponible",
         "converging_lines_and_goal": "convergence chromatique et basse cible observées",
         "convergence_not_established": "convergence non établie",
         "target_collection_observed": "collection cible observée"}

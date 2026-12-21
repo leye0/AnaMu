@@ -67,6 +67,29 @@ def diminished_relations(previous, current, following):
     motif = exact_neighbor_motif(previous, current, following)
     if motif:
         result.append(dict(motif, relation='common_tone_diminished_neighbor_candidate'))
+    elif previous and following and any(f.get('lines') is None for f in (previous, current, following)):
+        # No line correspondence is available (duplicate track/channel in
+        # MIDI, non-singleton line in a score): only the outer collections
+        # can be compared. Never pair pitches into invented voices; the
+        # candidate stays at collection level, distinct from the exact
+        # line return above. Contiguity is preserved when spans are known.
+        spans = [f.get('span') for f in (previous, current, following)]
+        contiguous = (any(s is None for s in spans)
+                      or (spans[0][1] == spans[1][0] and spans[1][1] == spans[2][0]))
+        def registered_multiset(frame):
+            multiset = frame.get('registered_multiset')
+            return sorted(multiset) if multiset is not None else sorted(frame['keys'])
+        outer = pcs(previous)
+        if contiguous and outer and outer == pcs(following) and outer != pitches:
+            result.append({'relation': 'diminished_neighbor_collection_candidate',
+                           'evidence_level': 'collection_level',
+                           'support': 'collection_level_return',
+                           'outer_pitch_classes': sorted(outer),
+                           'inner_pitch_classes': sorted(pitches),
+                           'common_pitch_classes_all_three': sorted(outer & pitches),
+                           'outer_registered_multiset_equal': (
+                               registered_multiset(previous) == registered_multiset(following)),
+                            'line_correspondence': 'unavailable_line'})
     return result
 
 
