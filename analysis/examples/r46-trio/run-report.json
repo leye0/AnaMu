@@ -1,0 +1,1384 @@
+{
+  "task": "r46-campagne-sonate-trio-vocal",
+  "case": "trio",
+  "label": "Trio violon/violoncelle/piano",
+  "seed": 42,
+  "generated_by": "analysis/validation/r46_campaign_sonate.py",
+  "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute humaine = tâche suivante)",
+  "commande": "python3 analysis/validation/r46_campaign_sonate.py (worker trio, timeout 300 s)",
+  "run_status": "proposed",
+  "run_error": null,
+  "wall_seconds": 5.519,
+  "timings": {
+    "intent": {
+      "status": "ok",
+      "wall_seconds": 0.0,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    },
+    "traits": {
+      "status": "skipped",
+      "wall_seconds": 0.003,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    },
+    "plan": {
+      "status": "ok",
+      "wall_seconds": 0.018,
+      "budget_seconds": 10.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "symbolic": {
+      "status": "ok",
+      "wall_seconds": 1.053,
+      "budget_seconds": 5.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "reanalyse": {
+      "status": "skipped",
+      "wall_seconds": 0.0,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    },
+    "facade": {
+      "status": "skipped",
+      "wall_seconds": 0.01,
+      "budget_seconds": 60.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "critique": {
+      "status": "ok",
+      "wall_seconds": 0.103,
+      "budget_seconds": 30.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "audio": {
+      "status": "ok",
+      "wall_seconds": 3.903,
+      "budget_seconds": 20.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "review": {
+      "status": "ok",
+      "wall_seconds": 0.084,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    }
+  },
+  "time_budgets_publies": {
+    "audio": "plafond déterministe publié, hors budget symbolique",
+    "audio_seconds": 20.0,
+    "critique_seconds": 30.0,
+    "excluded_from_symbolic": [
+      "intent_llm_network",
+      "reanalyse",
+      "audio"
+    ],
+    "facade_seconds": 60.0,
+    "llm": {
+      "excluded_from_symbolic": true,
+      "timeout_default_seconds": 30.0,
+      "timeout_max_seconds": 120.0
+    },
+    "plan_seconds": 10.0,
+    "reanalyse": "chantier 43 : ≤60 s, ≤25 Mio, enveloppe 50 %, hors budget symbolique",
+    "reanalyse_seconds": 60.0,
+    "symbolic": {
+      "17-32_slots_seconds": 5.0,
+      "33-64_slots_seconds": 5.0,
+      "65-120_slots_seconds": 16.0,
+      "<=16_slots_seconds": 2.0,
+      "benchmark_provenance": {
+        "envelope": "un worker sequentiel a la fois, threads bornes a 1, reanalyse bornee chantier 42/43 interne",
+        "formula": "ceil(mur_mesure x 1,5 x 2) / 2",
+        "machine": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39, python 3.14.6, 4 cpus, numpy 2.5.5",
+        "max_proven_slots": 120,
+        "measured": {
+          "120_slots_wall_seconds": 10.589,
+          "64_slots_wall_seconds": 3.158
+        },
+        "source": "analysis/examples/r46-benchmark-echelle.md"
+      },
+      "max_slots": 120,
+      "published_budget_seconds": 5.0,
+      "slots": 36
+    },
+    "version": "anamu.composition-time-budgets/2"
+  },
+  "budgets": {
+    "symbolic_seconds_palier": 5.0,
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "reanalyse_seconds_separee": 60.0,
+    "audio_seconds": 20.0,
+    "conversion_midi_par_conversion_seconds": 20.0,
+    "llm_separe": "no_llm=True (Intent structuré) : aucun appel réseau ; timeout LLM publié 30 s/120 s hors symbolique si configuré"
+  },
+  "slots": 36,
+  "metrics": {
+    "slots": 36,
+    "total_events": 348,
+    "skeleton_events": 144,
+    "figured_events": 204,
+    "events_by_part": {
+      "cello_1": 36,
+      "piano_1": 216,
+      "violin_1": 96
+    },
+    "events_by_pattern": {
+      "arpege": 144,
+      "none": 48,
+      "passage": 36,
+      "plaque": 24,
+      "pulsation": 96
+    },
+    "distinct_onsets": 132,
+    "figuration_patterns_by_section": {
+      "S1": {
+        "cello": "none",
+        "piano": "plaque",
+        "violin": "none"
+      },
+      "S2": {
+        "cello": "none",
+        "piano": "pulsation",
+        "violin": "passage"
+      },
+      "S3": {
+        "cello": "none",
+        "piano": "arpege",
+        "violin": "arpege"
+      }
+    },
+    "duration_partition": {
+      "checked_slot_part_voice_lines": 144,
+      "failures": [],
+      "ok": true,
+      "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+    }
+  },
+  "midi_relu": {
+    "type": 1,
+    "nb_pistes": 3,
+    "pistes": [
+      {
+        "index": 0,
+        "nom": "cello_1",
+        "programmes": [
+          {
+            "canal": 0,
+            "programme": 42
+          }
+        ],
+        "note_on": 36
+      },
+      {
+        "index": 1,
+        "nom": "piano_1",
+        "programmes": [
+          {
+            "canal": 1,
+            "programme": 0
+          }
+        ],
+        "note_on": 216
+      },
+      {
+        "index": 2,
+        "nom": "violin_1",
+        "programmes": [
+          {
+            "canal": 2,
+            "programme": 40
+          }
+        ],
+        "note_on": 96
+      }
+    ],
+    "sha256": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+    "octets": 2925
+  },
+  "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "moteur_detail": {
+      "chemin_binaire": "/usr/bin/timidity",
+      "code_sortie_sonde_version": 0,
+      "moteur": "midi-reel-timidity",
+      "nom": "timidity",
+      "sonde_version_timeout_secondes": 10.0,
+      "version": "TiMidity++ version 2.14.0"
+    },
+    "soundfont": {
+      "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+      "config_timidity_vues": [
+        "/etc/timidity/timidity.cfg",
+        "/etc/timidity/fluidr3_gm.cfg"
+      ],
+      "licence": "MIT",
+      "licence_extrait": "This package was debianized by Toby Smithe <tsmithe@ubuntu.com> on Fri, 08 Feb 2008 00:08:09 +0000. It was downloaded from <http://www.musescore.org/download/fluid-soundfont.tar.gz> Upstream Author: Frank Wen <getfrank@gmail.com> Copyright: Copyright © 2000-2002, 2008 Frank Wen Copyright © 2008 Toby Smithe Contributors (quoting from README): \"Fluid was constructed in part from samples found in the public domain that I edited/cleaned/remixed/programmed and largely from recordings of my own and in conjunction with the people below who helped along the way: Suren M. Seron Scott Hanan Steve Aupper",
+      "licence_source": "/usr/share/doc/fluid-soundfont-gm/copyright",
+      "note": "licence citee depuis le fichier de licence local du paquet SoundFont",
+      "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+      "source_resolution": "config systeme Timidity (/etc/timidity/timidity.cfg; /etc/timidity/fluidr3_gm.cfg)",
+      "taille_octets": 148398306
+    },
+    "midi_entree_sha256": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+    "mix_sha256_entree_midi": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+    "mix_sha256_sortie": "7cad78af62ee207a9b84eac7066aacd104ec8acd0db095dfb68630d59a6aa21b",
+    "conversions": [
+      {
+        "label": "stem:cello_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.685,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      },
+      {
+        "label": "stem:piano_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.835,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      },
+      {
+        "label": "stem:violin_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.847,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      },
+      {
+        "label": "mix",
+        "statut": "converti",
+        "temps_mural_secondes": 1.242,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      }
+    ],
+    "pistes": [
+      {
+        "nom_piste": "cello_1",
+        "part_id": "cello_1",
+        "programme_gm": 42,
+        "canal": 0,
+        "evenements_note_on": 36,
+        "sha256": "48b45bf52a44ef6826608b7623152b4e838acebc9b255ad3e9613282b4559625",
+        "octets": 13053724,
+        "duree_wav_secondes": 74.000454,
+        "statut": "converti"
+      },
+      {
+        "nom_piste": "piano_1",
+        "part_id": "piano_1",
+        "programme_gm": 0,
+        "canal": 1,
+        "evenements_note_on": 216,
+        "sha256": "9030902e552fffcdc7c71b5b32168f04b7be3a501de7b18aac75e30e953fbecf",
+        "octets": 13053724,
+        "duree_wav_secondes": 74.000454,
+        "statut": "converti"
+      },
+      {
+        "nom_piste": "violin_1",
+        "part_id": "violin_1",
+        "programme_gm": 40,
+        "canal": 2,
+        "evenements_note_on": 96,
+        "sha256": "989d528b6ebe675ad7ff5e679f9b104055207594c6deb535e95b37f73696d6ab",
+        "octets": 13053724,
+        "duree_wav_secondes": 74.000454,
+        "statut": "converti"
+      }
+    ]
+  },
+  "modulation": {},
+  "critique_status": "ok",
+  "reanalyse_status": "skipped",
+  "instanciation": {
+    "sections": [
+      {
+        "section_id": "S1",
+        "key": "A",
+        "role": "exposition",
+        "bars": 12,
+        "closing": "open",
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "V"
+        ],
+        "obtained_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "V"
+        ],
+        "slots_match_plan": true,
+        "vocabulary_units": [],
+        "vocabulary_unit_details": {
+          "section_forme_retours_contrastes": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "section_forme_region_tonale",
+            "citations": 3,
+            "concepts": [
+              "form.attack_block_order",
+              "form.contrasting_continuations",
+              "form.independent_returns"
+            ]
+          },
+          "accord_fonction_en_contexte": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "accord_fonction_en_contexte",
+            "citations": 1,
+            "concepts": [
+              "harmony.functional_unit_candidate"
+            ]
+          },
+          "schema_predominant_dominante": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "accord_fonction_en_contexte",
+            "citations": 2,
+            "concepts": [
+              "harmony.dominant_continuation",
+              "harmony.predominant_path"
+            ]
+          },
+          "phrase_hierarchie_harmonique": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "phrase_unite_fonctionnelle_cadence",
+            "citations": 1,
+            "concepts": [
+              "form.harmonic_phrase_hierarchy"
+            ]
+          },
+          "cadence_schema_arrivee": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "phrase_unite_fonctionnelle_cadence",
+            "citations": 4,
+            "concepts": [
+              "form.cadential_trajectory",
+              "harmony.cadential_anchor_alignment",
+              "harmony.cadential_arrival_shape",
+              "harmony.terminal_dominant_direction"
+            ]
+          }
+        },
+        "generic_unproven_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "chord_label_fill": "generic_unproven",
+        "label_origins": [
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          }
+        ],
+        "figuration": {
+          "errors": [],
+          "matched_by": "section_id",
+          "patterns_by_part": {
+            "cello": {
+              "category": "melodique",
+              "citations": [
+                {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "evidence_ref": {
+                    "concept_id": "voices.pair_motion_geometry",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "evidence_ref": {
+                    "concept_id": "voices.aligned_note_against_note",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.independence",
+                  "evidence_ref": {
+                    "concept_id": "voices.independence",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "none",
+              "pattern": "none",
+              "status": "prouve",
+              "unit_ids": [
+                "paire_contrepoint_note_contre_note"
+              ]
+            },
+            "piano": {
+              "category": "piano",
+              "citations": [
+                {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.synchronized_layer_relation",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "orchestration.active_texture_density",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.active_texture_density",
+                    "detector": "orchestral_texture_context",
+                    "detector_version": 1,
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.layer_inventory_transition",
+                    "detector": "orchestral_texture_context",
+                    "detector_version": 1,
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "evidence_ref": {
+                    "concept_id": "voices.polyphonic_rhythmic_roles",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "evidence_ref": {
+                    "concept_id": "rhythm.layer_pulse_relation",
+                    "detector": "pulse_context",
+                    "detector_version": 1,
+                    "line": 359,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "detector": "pitch_paired_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "plaque",
+              "pattern": "plaque",
+              "status": "prouve",
+              "unit_ids": [
+                "texture_couches_synchrones",
+                "sonorite_classes_hauteurs"
+              ]
+            },
+            "violin": {
+              "category": "melodique",
+              "citations": [
+                {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "evidence_ref": {
+                    "concept_id": "voices.pair_motion_geometry",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "evidence_ref": {
+                    "concept_id": "voices.aligned_note_against_note",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.independence",
+                  "evidence_ref": {
+                    "concept_id": "voices.independence",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "none",
+              "pattern": "none",
+              "status": "prouve",
+              "unit_ids": [
+                "paire_contrepoint_note_contre_note"
+              ]
+            }
+          },
+          "status": "declared",
+          "vocabulary_schema": "anamu.composition-vocabulary/1"
+        },
+        "evaluation_cadence_at_final": "half",
+        "evaluation_cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 11,
+            "kind": "half",
+            "label": "I-V",
+            "notes": [
+              "demi-cadence : suite ouverte sur V",
+              "V non préparée par une pré-dominante"
+            ]
+          }
+        ],
+        "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "readback": {},
+        "ecarts": [],
+        "hypothese_units": []
+      },
+      {
+        "section_id": "S2",
+        "key": "B",
+        "role": "developpement",
+        "bars": 12,
+        "closing": "middle",
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii"
+        ],
+        "obtained_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii"
+        ],
+        "slots_match_plan": true,
+        "vocabulary_units": [],
+        "vocabulary_unit_details": {
+          "section_forme_retours_contrastes": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "section_forme_region_tonale",
+            "citations": 3,
+            "concepts": [
+              "form.attack_block_order",
+              "form.contrasting_continuations",
+              "form.independent_returns"
+            ]
+          },
+          "accord_fonction_en_contexte": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "accord_fonction_en_contexte",
+            "citations": 1,
+            "concepts": [
+              "harmony.functional_unit_candidate"
+            ]
+          },
+          "schema_predominant_dominante": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "accord_fonction_en_contexte",
+            "citations": 2,
+            "concepts": [
+              "harmony.dominant_continuation",
+              "harmony.predominant_path"
+            ]
+          },
+          "phrase_hierarchie_harmonique": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "phrase_unite_fonctionnelle_cadence",
+            "citations": 1,
+            "concepts": [
+              "form.harmonic_phrase_hierarchy"
+            ]
+          },
+          "cadence_schema_arrivee": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "phrase_unite_fonctionnelle_cadence",
+            "citations": 4,
+            "concepts": [
+              "form.cadential_trajectory",
+              "harmony.cadential_anchor_alignment",
+              "harmony.cadential_arrival_shape",
+              "harmony.terminal_dominant_direction"
+            ]
+          },
+          "region_tonale_installation_pivot": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "section_forme_region_tonale",
+            "citations": 4,
+            "concepts": [
+              "harmony.diatonic_pivot",
+              "harmony.modulation",
+              "harmony.tonal_installation_evidence",
+              "harmony.tonicization"
+            ]
+          },
+          "motif_transformation_ordonnee": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "motif_cellule_transformations",
+            "citations": 4,
+            "concepts": [
+              "motif.direct_pitch_transposition",
+              "motif.ordered_rewriting",
+              "motif.piecewise_transformations",
+              "motif.prefix_variation"
+            ]
+          }
+        },
+        "generic_unproven_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "chord_label_fill": "generic_unproven",
+        "label_origins": [
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          }
+        ],
+        "figuration": {
+          "errors": [],
+          "matched_by": "section_id",
+          "patterns_by_part": {
+            "cello": {
+              "category": "melodique",
+              "citations": [
+                {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "evidence_ref": {
+                    "concept_id": "voices.pair_motion_geometry",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "evidence_ref": {
+                    "concept_id": "voices.aligned_note_against_note",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.independence",
+                  "evidence_ref": {
+                    "concept_id": "voices.independence",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "none",
+              "pattern": "none",
+              "status": "prouve",
+              "unit_ids": [
+                "paire_contrepoint_note_contre_note"
+              ]
+            },
+            "piano": {
+              "category": "piano",
+              "citations": [
+                {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.synchronized_layer_relation",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "orchestration.active_texture_density",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.active_texture_density",
+                    "detector": "orchestral_texture_context",
+                    "detector_version": 1,
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.layer_inventory_transition",
+                    "detector": "orchestral_texture_context",
+                    "detector_version": 1,
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "evidence_ref": {
+                    "concept_id": "voices.polyphonic_rhythmic_roles",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "evidence_ref": {
+                    "concept_id": "rhythm.layer_pulse_relation",
+                    "detector": "pulse_context",
+                    "detector_version": 1,
+                    "line": 359,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "pulsation",
+              "pattern": "pulsation",
+              "status": "prouve",
+              "unit_ids": [
+                "texture_couches_synchrones"
+              ]
+            },
+            "violin": {
+              "category": "melodique",
+              "citations": [
+                {
+                  "concept_id": "harmony.chromatic_elaboration_context",
+                  "evidence_ref": {
+                    "concept_id": "harmony.chromatic_elaboration_context",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "motif.cross_line_transformation",
+                  "evidence_ref": {
+                    "concept_id": "motif.cross_line_transformation",
+                    "line": 21,
+                    "path": "analysis/examples/autonomous-motif-families-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.scale_membership",
+                  "evidence_ref": {
+                    "concept_id": "pitch.scale_membership",
+                    "detector": "pitch_collection_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.diminished_context",
+                  "evidence_ref": {
+                    "concept_id": "harmony.diminished_context",
+                    "detector": "chromatic_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.augmented_sixth_variants",
+                  "evidence_ref": {
+                    "concept_id": "harmony.augmented_sixth_variants",
+                    "detector": "tonal_context",
+                    "detector_version": 1,
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "passage",
+              "pattern": "passage",
+              "status": "prouve",
+              "unit_ids": [
+                "ligne_tons_etrangers"
+              ]
+            }
+          },
+          "status": "declared",
+          "vocabulary_schema": "anamu.composition-vocabulary/1"
+        },
+        "evaluation_cadence_at_final": null,
+        "evaluation_cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          }
+        ],
+        "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "readback": {},
+        "ecarts": [],
+        "hypothese_units": []
+      },
+      {
+        "section_id": "S3",
+        "key": "A",
+        "role": "reprise",
+        "bars": 12,
+        "closing": "final",
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I"
+        ],
+        "obtained_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I"
+        ],
+        "slots_match_plan": true,
+        "vocabulary_units": [],
+        "vocabulary_unit_details": {
+          "section_forme_retours_contrastes": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "section_forme_region_tonale",
+            "citations": 3,
+            "concepts": [
+              "form.attack_block_order",
+              "form.contrasting_continuations",
+              "form.independent_returns"
+            ]
+          },
+          "accord_fonction_en_contexte": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "accord_fonction_en_contexte",
+            "citations": 1,
+            "concepts": [
+              "harmony.functional_unit_candidate"
+            ]
+          },
+          "schema_predominant_dominante": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "accord_fonction_en_contexte",
+            "citations": 2,
+            "concepts": [
+              "harmony.dominant_continuation",
+              "harmony.predominant_path"
+            ]
+          },
+          "phrase_hierarchie_harmonique": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "phrase_unite_fonctionnelle_cadence",
+            "citations": 1,
+            "concepts": [
+              "form.harmonic_phrase_hierarchy"
+            ]
+          },
+          "cadence_schema_arrivee": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "phrase_unite_fonctionnelle_cadence",
+            "citations": 4,
+            "concepts": [
+              "form.cadential_trajectory",
+              "harmony.cadential_anchor_alignment",
+              "harmony.cadential_arrival_shape",
+              "harmony.terminal_dominant_direction"
+            ]
+          },
+          "motif_reprise_exacte": {
+            "status": "annonce_sans_relecture_critique",
+            "niveau": "motif_cellule_transformations",
+            "citations": 1,
+            "concepts": [
+              "motif.exact_recurrence"
+            ]
+          }
+        },
+        "generic_unproven_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "chord_label_fill": "generic_unproven",
+        "label_origins": [
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          },
+          {
+            "origin": "generic_unproven"
+          }
+        ],
+        "figuration": {
+          "errors": [],
+          "matched_by": "section_id",
+          "patterns_by_part": {
+            "cello": {
+              "category": "melodique",
+              "citations": [
+                {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "evidence_ref": {
+                    "concept_id": "voices.pair_motion_geometry",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "evidence_ref": {
+                    "concept_id": "voices.aligned_note_against_note",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "voices.independence",
+                  "evidence_ref": {
+                    "concept_id": "voices.independence",
+                    "detector": "contrapuntal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "none",
+              "pattern": "none",
+              "status": "prouve",
+              "unit_ids": [
+                "paire_contrepoint_note_contre_note"
+              ]
+            },
+            "piano": {
+              "category": "piano",
+              "citations": [
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "detector": "pitch_paired_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.support_duration",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_duration",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                },
+                {
+                  "concept_id": "notation.key_events",
+                  "evidence_ref": {
+                    "concept_id": "notation.key_events",
+                    "detector": "event_inventory",
+                    "detector_version": 1,
+                    "line": 27,
+                    "path": "analysis/examples/harmony.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.support_attacks",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_attacks",
+                    "detector": "pitch_collection_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "arpege",
+              "pattern": "arpege",
+              "status": "prouve",
+              "unit_ids": [
+                "sonorite_classes_hauteurs",
+                "evenement_attaque_duree"
+              ]
+            },
+            "violin": {
+              "category": "melodique",
+              "citations": [
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "detector": "pitch_paired_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.support_duration",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_duration",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                },
+                {
+                  "concept_id": "notation.key_events",
+                  "evidence_ref": {
+                    "concept_id": "notation.key_events",
+                    "detector": "event_inventory",
+                    "detector_version": 1,
+                    "line": 27,
+                    "path": "analysis/examples/harmony.md"
+                  }
+                },
+                {
+                  "concept_id": "pitch.support_attacks",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_attacks",
+                    "detector": "pitch_collection_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                }
+              ],
+              "claimed_vocabulary_unit": null,
+              "declared_pattern": "arpege",
+              "pattern": "arpege",
+              "status": "prouve",
+              "unit_ids": [
+                "sonorite_classes_hauteurs",
+                "evenement_attaque_duree"
+              ]
+            }
+          },
+          "status": "declared",
+          "vocabulary_schema": "anamu.composition-vocabulary/1"
+        },
+        "evaluation_cadence_at_final": "authentic",
+        "evaluation_cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 11,
+            "kind": "authentic",
+            "label": "V-I",
+            "notes": [
+              "qualité de la cadence selon la voix supérieure : voir voices",
+              "tonique fondamentale : candidat cadence authentique parfaite"
+            ]
+          }
+        ],
+        "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "readback": {},
+        "ecarts": [],
+        "hypothese_units": []
+      }
+    ],
+    "ecarts": [],
+    "vocabulary_anomalies": [],
+    "motifs": [],
+    "limits_plan": [
+      "figuration par section (r46 roles/figuration) : paramètre additif figuration_by_section validé par la liste blanche (jamais de notes), résolu en unités prouvées du vocabulaire versionné ; absent = squelette homorythmique historique inchangé ; patron sans preuve ou unité hypothèse refusé nommément au plan.",
+      "vocabulaire r47 consomme par section (analysis/knowledge/composition_vocabulary.json) : chaque section cite ses unites prouvees avec concept_id+evidence_ref ; le cycle _fill_labels interieur est libelle generic_unproven, jamais silencieux.",
+      "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+      "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+      "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+      "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+      "vocabulaire r47 : aucun vocabulaire chargé : tous les emplacements sont libellés generic_unproven (repli explicite, jamais silencieux). motifs de trait_index : statut declare_only (jamais realise par le plan)."
+    ]
+  },
+  "artefacts_publies": {
+    "plan": {
+      "fichier": "trio-plan.json",
+      "sha256": "28aba0621fdd51f9711923fc84980daf92e178f9bf95c39f8d1b8155a1c1e793",
+      "octets": 110256
+    },
+    "midi": {
+      "fichier": "trio.mid",
+      "sha256": "e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89",
+      "octets": 2925
+    },
+    "musicxml": {
+      "fichier": "trio.musicxml",
+      "sha256": "42407f98ac2d9533162da17d3ded452778fb9accef72b471c433ed4f7822b1ab",
+      "octets": 37561
+    },
+    "mix": {
+      "fichier": "trio-mix.wav",
+      "sha256": "7cad78af62ee207a9b84eac7066aacd104ec8acd0db095dfb68630d59a6aa21b",
+      "octets": 13053724
+    }
+  },
+  "stems_publies": {
+    "cello_1": {
+      "fichier": "trio_cello_1.wav",
+      "sha256": "48b45bf52a44ef6826608b7623152b4e838acebc9b255ad3e9613282b4559625",
+      "octets": 13053724
+    },
+    "piano_1": {
+      "fichier": "trio_piano.wav",
+      "sha256": "9030902e552fffcdc7c71b5b32168f04b7be3a501de7b18aac75e30e953fbecf",
+      "octets": 13053724
+    },
+    "violin_1": {
+      "fichier": "trio_violin.wav",
+      "sha256": "989d528b6ebe675ad7ff5e679f9b104055207594c6deb535e95b37f73696d6ab",
+      "octets": 13053724
+    }
+  }
+}
