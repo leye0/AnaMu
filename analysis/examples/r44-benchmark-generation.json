@@ -21,12 +21,12 @@
     "intent-plan": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds": 0.469,
+      "wall_seconds": 0.585,
       "timeout_seconds": 30,
       "result": {
         "majeur": {
           "intent_secondes": 0.0,
-          "plan_secondes": 0.169,
+          "plan_secondes": 0.153,
           "plan_status": "proposed",
           "executable": true,
           "slots": 12,
@@ -48,7 +48,7 @@
         },
         "modal": {
           "intent_secondes": 0.0,
-          "plan_secondes": 0.069,
+          "plan_secondes": 0.205,
           "plan_status": "proposed",
           "executable": true,
           "slots": 12,
@@ -74,13 +74,13 @@
     "modal-symbolique": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds": 0.528,
+      "wall_seconds": 0.505,
       "timeout_seconds": 30,
       "result": {
-        "plan_secondes": 0.104,
-        "generation_secondes": 0.01,
+        "plan_secondes": 0.066,
+        "generation_secondes": 0.009,
         "critique_secondes": 0.003,
-        "exports_secondes": 0.05,
+        "exports_secondes": 0.059,
         "status": "proposed",
         "slots": [
           "i",
@@ -115,15 +115,15 @@
     "majeur-libre": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds": 234.917,
-      "timeout_seconds": 240.0,
+      "wall_seconds": 0.813,
+      "timeout_seconds": 30.0,
       "result": {
-        "generation_secondes": 234.568,
+        "generation_secondes": 0.496,
         "status": "proposed",
         "compteurs": {
           "harmonize_soprano": 218,
-          "voicings_for": 1735,
-          "check_voice_leading": 14922837,
+          "voicings_for": 1271,
+          "check_voice_leading": 12302,
           "harmonize_par_longueur": {
             "1": 5,
             "2": 20,
@@ -138,14 +138,14 @@
             "11": 16,
             "12": 21
           },
-          "harmonize_secondes_cumulees": 234.2987020200162
+          "harmonize_secondes_cumulees": 0.40308705610368634
         }
       },
       "stderr_tail": "",
       "compteurs_finaux": {
         "harmonize_soprano": 218,
-        "voicings_for": 1735,
-        "check_voice_leading": 14922837,
+        "voicings_for": 1271,
+        "check_voice_leading": 12302,
         "harmonize_par_longueur": {
           "1": 5,
           "2": 20,
@@ -160,19 +160,18 @@
           "11": 16,
           "12": 21
         },
-        "harmonize_secondes_cumulees": 234.2987020200162
+        "harmonize_secondes_cumulees": 0.40308705610368634
       },
       "appels_cumules_jusqua_longueur_11": 197,
-      "note_run": "statut ok après 234,917 s (juste sous le timeout explicite 240 s) ; bilan figé : > 240 s tuée sans résultat ; dans les deux cas très loin du budget ≤ 2 s",
-      "temps_harmonize_cumule": 234.2987020200162
+      "temps_harmonize_cumule": 0.40308705610368634
     },
     "melodie-verrouillee-infaisable": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds": 0.453,
+      "wall_seconds": 0.309,
       "timeout_seconds": 30,
       "result": {
-        "generation_secondes": 0.003,
+        "generation_secondes": 0.002,
         "status": "infeasible",
         "conflits": [
           "locked_pitch_not_in_chord"
@@ -216,21 +215,21 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 20.053,
+              "wall_seconds": 0.303,
               "timeout_seconds": 90,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
-              "secondes_harmonize": 19.746,
+              "secondes_harmonize": 0.006,
               "premier_candidat": null,
               "stderr_tail": ""
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 19.689,
+              "wall_seconds": 0.304,
               "timeout_seconds": 90,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
-              "secondes_harmonize": 19.417,
+              "secondes_harmonize": 0.006,
               "premier_candidat": null,
               "stderr_tail": ""
             }
@@ -282,7 +281,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.273,
+              "wall_seconds": 0.299,
               "timeout_seconds": 15,
               "nb_candidats": 1,
               "attendu_ancien_code": 1,
@@ -353,11 +352,11 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.268,
+              "wall_seconds": 0.302,
               "timeout_seconds": 15,
               "nb_candidats": 16,
               "attendu_ancien_code": 16,
-              "secondes_harmonize": 0.004,
+              "secondes_harmonize": 0.005,
               "premier_candidat": [
                 [
                   64,
@@ -465,7 +464,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.271,
+              "wall_seconds": 0.3,
               "timeout_seconds": 15,
               "nb_candidats": 1,
               "attendu_ancien_code": 1,
@@ -524,11 +523,11 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.267,
+              "wall_seconds": 0.271,
               "timeout_seconds": 15,
               "nb_candidats": 16,
               "attendu_ancien_code": 16,
-              "secondes_harmonize": 0.004,
+              "secondes_harmonize": 0.003,
               "premier_candidat": [
                 [
                   64,
@@ -608,7 +607,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.261,
+              "wall_seconds": 0.292,
               "timeout_seconds": 15,
               "nb_candidats": 1,
               "attendu_ancien_code": 1,
@@ -625,7 +624,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.269,
+              "wall_seconds": 0.258,
               "timeout_seconds": 15,
               "nb_candidats": 5,
               "attendu_ancien_code": 5,
@@ -662,7 +661,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.278,
+              "wall_seconds": 0.259,
               "timeout_seconds": 15,
               "nb_candidats": 1,
               "attendu_ancien_code": 1,
@@ -685,7 +684,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.274,
+              "wall_seconds": 0.281,
               "timeout_seconds": 15,
               "nb_candidats": 16,
               "attendu_ancien_code": 16,
@@ -731,7 +730,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.277,
+              "wall_seconds": 0.257,
               "timeout_seconds": 15,
               "nb_candidats": 1,
               "attendu_ancien_code": 1,
@@ -760,7 +759,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.279,
+              "wall_seconds": 0.267,
               "timeout_seconds": 15,
               "nb_candidats": 16,
               "attendu_ancien_code": 16,
@@ -815,7 +814,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.262,
+              "wall_seconds": 0.261,
               "timeout_seconds": 15,
               "nb_candidats": 1,
               "attendu_ancien_code": 1,
@@ -850,7 +849,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.285,
+              "wall_seconds": 0.313,
               "timeout_seconds": 15,
               "nb_candidats": 16,
               "attendu_ancien_code": 16,
@@ -908,7 +907,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.295,
+              "wall_seconds": 0.296,
               "timeout_seconds": 15,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
@@ -918,7 +917,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.264,
+              "wall_seconds": 0.297,
               "timeout_seconds": 15,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
@@ -949,7 +948,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.267,
+              "wall_seconds": 0.297,
               "timeout_seconds": 15,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
@@ -959,7 +958,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.277,
+              "wall_seconds": 0.294,
               "timeout_seconds": 15,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
@@ -996,7 +995,7 @@
           "limites": {
             "1": {
               "status": "ok",
-              "wall_seconds": 0.281,
+              "wall_seconds": 0.271,
               "timeout_seconds": 15,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
@@ -1006,7 +1005,7 @@
             },
             "16": {
               "status": "ok",
-              "wall_seconds": 0.316,
+              "wall_seconds": 0.298,
               "timeout_seconds": 15,
               "nb_candidats": 0,
               "attendu_ancien_code": 0,
@@ -1029,28 +1028,28 @@
     "reanalyse-minuscule": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds": 2.773,
+      "wall_seconds": 4.037,
       "timeout_seconds": 90,
       "result": {
         "status": "ok",
-        "wall_seconds_caller": 2.453,
-        "report_bytes": 121733,
+        "wall_seconds_caller": 3.702,
+        "report_bytes": 121730,
         "detail": null,
         "metrics": {
           "status": "ok",
           "mechanism": "systemd-run-scope",
-          "wall_seconds": 1.902,
-          "wall_seconds_caller": 2.453,
-          "peak_ram_bytes": 65159168,
+          "wall_seconds": 3.212,
+          "wall_seconds_caller": 3.702,
+          "peak_ram_bytes": 78495744,
           "ram_total_bytes": 8249626624,
-          "peak_ram_percent_total": 0.7898,
-          "peak_interval_cpu_cores": 1.0873,
+          "peak_ram_percent_total": 0.9515,
+          "peak_interval_cpu_cores": 1.0898,
           "cpu_total_cores": 4,
-          "peak_interval_cpu_percent_capacity": 27.1825,
-          "mean_cpu_cores": 0.7676,
+          "peak_interval_cpu_percent_capacity": 27.245,
+          "mean_cpu_cores": 0.7596,
           "memory_max_bytes": 4124813312,
           "cpu_quota_cores_cap": 2.0,
-          "report_bytes": 121733,
+          "report_bytes": 121730,
           "exit_code": 0
         }
       },
@@ -1059,10 +1058,10 @@
     "compose-modal-audio": {
       "status": "ok",
       "exit_code": 0,
-      "wall_seconds": 1.424,
+      "wall_seconds": 1.777,
       "timeout_seconds": 120,
       "result": {
-        "wall_secondes": 1.082,
+        "wall_secondes": 1.433,
         "status": "proposed",
         "steps": [
           {
@@ -1073,12 +1072,12 @@
           {
             "step": "traits",
             "status": "skipped",
-            "wall_seconds": 0.04
+            "wall_seconds": 0.024
           },
           {
             "step": "plan",
             "status": "ok",
-            "wall_seconds": 0.066
+            "wall_seconds": 0.064
           },
           {
             "step": "symbolic",
@@ -1103,12 +1102,12 @@
           {
             "step": "audio",
             "status": "ok",
-            "wall_seconds": 0.906
+            "wall_seconds": 1.277
           },
           {
             "step": "review",
             "status": "ok",
-            "wall_seconds": 0.014
+            "wall_seconds": 0.013
           }
         ]
       },
@@ -1117,8 +1116,8 @@
   },
   "compteurs_majeur_tues_ou_finaux": {
     "harmonize_soprano": 218,
-    "voicings_for": 1735,
-    "check_voice_leading": 14922837,
+    "voicings_for": 1271,
+    "check_voice_leading": 12302,
     "harmonize_par_longueur": {
       "1": 5,
       "2": 20,
@@ -1133,7 +1132,7 @@
       "11": 16,
       "12": 21
     },
-    "harmonize_secondes_cumulees": 234.2987020200162
+    "harmonize_secondes_cumulees": 0.40308705610368634
   },
   "checks": {
     "intent_plan_majeur_12_creneaux": true,
@@ -1148,7 +1147,7 @@
     "reanalyse_bornee_ok": true,
     "compose_modal_audio_ok": true
   },
-  "wall_seconds": 285.276,
+  "wall_seconds": 13.75,
   "limits": [
     "Le timeout majeur libre de ce run (--major-timeout, défaut 240 s) borne la reproduction : un statut timeout est le symptôme figé reproduit, pas un échec du benchmark ; après correction par les tâches DP/incrémental, le même rejeu doit terminer vite avec les mêmes verdicts dorés.",
     "Les temps dorés du préfixe fautif sont ceux de l'ancien code sur cette machine au run de dépôt ; la référence du bilan (19,390 s) reste citée comme chiffre figé indépendant.",
