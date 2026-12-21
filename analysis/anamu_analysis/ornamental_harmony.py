@@ -165,6 +165,7 @@ def _comparison_row(frames, i, a, b, c, families, by_middle, wider, window_note=
     reduction = by_middle.get(i)
     motif = exact_neighbor_motif(a, b, c)
     neighbor = [r for r in diminished if r['relation'] == 'common_tone_diminished_neighbor_candidate']
+    collection_neighbor = [r for r in diminished if r['relation'] == 'diminished_neighbor_collection_candidate']
     arrivals = [r for r in diminished if r.get('arrival_modes')]
     # Exact-neighbor motif presence/absence is stated per family: the
     # diminished family keeps its historical candidate when present;
@@ -199,6 +200,10 @@ def _comparison_row(frames, i, a, b, c, families, by_middle, wider, window_note=
         pattern = 'both_neighbor_and_target'
     elif neighbor:
         pattern = 'neighbor_return'
+    elif collection_neighbor and arrivals:
+        pattern = 'both_neighbor_and_target_collection_level'
+    elif collection_neighbor:
+        pattern = 'neighbor_return_collection_level'
     elif arrivals:
         pattern = 'different_target'
     elif has_immediate or has_deferred:
@@ -223,4 +228,10 @@ def _comparison_row(frames, i, a, b, c, families, by_middle, wider, window_note=
            'family_destinations': {name: {'immediate': f.get('immediate_destinations', []),
                                            'deferred': f.get('deferred_destinations', [])}
                                    for name, f in readings_by_family.items()}}
+    if collection_neighbor:
+        # Separate from the exact line return: no voice correspondence
+        # is asserted at collection level.
+        row['neighbor_evidence_collection_level'] = collection_neighbor
+    if any(f.get('lines') is None for f in (a, b, c)) and not stable:
+        row['stable_registered_lines_status'] = 'unavailable_line'
     return row
