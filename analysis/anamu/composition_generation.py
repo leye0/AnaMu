@@ -766,6 +766,13 @@ def generate_realisation(
                              or s.get("cadence_at_final")}
                             for s in plan.sections],
                          "plan_roles": dict(plan.harmonic_trajectory.get("roles") or {}),
+                         "instanciation_hv_by_section": {
+                             str(s.get("section_id")): dict(s.get("instanciation_hv") or {})
+                             for s in plan.sections
+                             if isinstance(s.get("instanciation_hv"), Mapping)},
+                         "instanciation_hv_piece": dict(
+                             (plan.harmonic_trajectory.get("instanciation_hv_piece") or {})
+                             if isinstance(plan.harmonic_trajectory, Mapping) else {}),
                          "declared_parts_allocation": [dict(p) for p in declared_parts],
                          "figuration_by_section": {
                              sid: {"status": blk.get("status"),
