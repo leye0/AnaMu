@@ -116,7 +116,14 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
     repli multi-lignes, ou lignes déjà revendiquées par une partie
     antérieure) et une ligne du squelette sans partie sont des conflits
     nommés : jamais de partie ``voice_*`` de remplissage silencieuse.
+    Exception r50 canal 9 : une partie déclarée sur une clé percussion
+    (``percussion``/``timpani``/``drums``) reçoit une ligne batterie
+    (``drums``, canal 9, sans voix SATB) au lieu du conflit
+    ``declared_part_without_line`` ; le refus reste le sort correct d'une
+    clé mélodique inconnue sans ligne.
     """
+    from anamu.midi_programs import PERCUSSION_CHANNEL, is_percussion_key
+
     parts: list[dict[str, Any]] = []
     claimed: dict[str, str] = {}
     conflicts: list[dict[str, Any]] = []
@@ -127,6 +134,11 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
             continue
         counts[instrument] = counts.get(instrument, 0) + 1
         part_id = f"{instrument}_{counts[instrument]}"
+        if is_percussion_key(instrument):
+            parts.append({"part_id": part_id, "instrument_key": instrument,
+                          "voices": [], "primary_voices": [],
+                          "drum_line": True, "canal": PERCUSSION_CHANNEL})
+            continue
         primary = PRIMARY_LINE_ALLOCATION.get(instrument) or ()
         voices = [v for v in primary if v not in claimed]
         for voice in voices:
@@ -143,7 +155,7 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
                 claimed[voice] = fallback["part_id"]
             unclaimed = []
     for part in parts:
-        if not part["voices"]:
+        if not part["voices"] and not part.get("drum_line"):
             conflicts.append({
                 "kind": "declared_part_without_line",
                 "part_id": part["part_id"], "instrument_key": part["instrument_key"],
@@ -160,7 +172,9 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
     voice_to_part = {voice: next(p for p in parts if p["part_id"] == pid)
                      for voice, pid in claimed.items()}
     public_parts = [{"part_id": p["part_id"], "instrument_key": p["instrument_key"],
-                     "voices": list(p["voices"])} for p in parts]
+                     "voices": list(p["voices"]),
+                     **({"drum_line": True, "canal": p["canal"]} if p.get("drum_line") else {})}
+                    for p in parts]
     return public_parts, voice_to_part, conflicts
 
 
@@ -205,6 +219,31 @@ def _scale_step_up(pitch: int, tonic_pc: int, mode: str) -> int:
         if (pitch + step) % 12 in allowed:
             return pitch + step
     return pitch + 1
+
+
+def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fraction) -> list[tuple[int, Fraction, Fraction]]:
+    """Coups (touche GM1, debut, duree) d'un patron batterie sur un creneau.
+
+    Echelle declaree sur la duree du creneau prise pour une mesure complete :
+    backbeat GM38 aux quarts 1 et 3 de la mesure (temps 2 et 4), duree 1/4 ;
+    charleston GM42 a chaque croche de la mesure (8 coups, duree 1/8) +
+    pedale GM44 au depart (duree 1/8) ; superposition pour
+    backbeat_charleston. Un slot sans duree connue ne produit aucun coup
+    (refus nomme en amont).
+    """
+    if slot_duration <= 0:
+        return []
+    hits: list[tuple[int, Fraction, Fraction]] = []
+    eighth = slot_duration / 8
+    quarter = slot_duration / 4
+    if pattern in ("charleston", "backbeat_charleston"):
+        for _i in range(8):
+            hits.append((42, slot_start + eighth * _i, eighth))
+        hits.append((44, slot_start, eighth))
+    if pattern in ("backbeat", "backbeat_charleston"):
+        for _i in (1, 3):
+            hits.append((38, slot_start + quarter * _i, quarter))
+    return hits
 
 
 def _figuration_pitches(pattern: str, anchor: int, pcs: Sequence[int],
@@ -283,6 +322,12 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
     la métrique de leur section, et les changements de métrique aux frontières
     de section sont publiés (``meter_changes``, quarts exacts) pour l'export
     MIDI. Sans override, comportement historique inchangé (métrique globale).
+
+    r50 (chantier 50) : calendrier intra-section ``meter_at_slot`` du plan —
+    chaque créneau daté porte sa métrique effective par position et tout
+    changement intra-section est publié dans ``meter_changes`` avec la
+    position et le début exacts (fractions), jamais seulement à une frontière
+    de section. Sans calendrier intra-section, datation historique inchangée.
     """
     params = plan.parameters.get("effective") or {}
     bars_per_chord = int(params.get("bars_per_chord") or 1)
@@ -309,10 +354,28 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
         meters_by_section[str(section.get("section_id"))] = {
             "numerator": num, "denominator": den}
         prev_meter = (num, den)
-        quarters_per_bar = Fraction(num * 4, den)
-        slot_quarters = quarters_per_bar * bars_per_chord
+        slot_meter_at = section.get("meter_at_slot") if isinstance(section.get("meter_at_slot"), Mapping) else {}
         labels = list(section.get("chord_labels") or [])
         for index, label in enumerate(labels):
+            _slot_meter = slot_meter_at.get(str(index)) or slot_meter_at.get(index)
+            if isinstance(_slot_meter, Mapping):
+                _snum = int(_slot_meter.get("numerator") or num)
+                _sden = int(_slot_meter.get("denominator") or den)
+                if index > 0 or (num, den) != (_snum, _sden):
+                    if (_snum, _sden) != prev_meter:
+                        meter_changes.append({
+                            "section_id": str(section.get("section_id")),
+                            "scope": "intra_section", "position": index,
+                            "start_quarters": [cursor.numerator, cursor.denominator],
+                            "numerator": _snum, "denominator": _sden})
+                _eff_num, _eff_den = _snum, _sden
+                prev_meter = (_snum, _sden)
+            else:
+                _eff_num, _eff_den = num, den
+                if index == 0 and prev_meter is not None and False:
+                    pass
+            quarters_per_bar = Fraction(_eff_num * 4, _eff_den)
+            slot_quarters = quarters_per_bar * bars_per_chord
             pcs, root_pc, quality, evaluator = chord_pcs(plan, str(label))
             slots.append({
                 "slot_id": f"{section.get('section_id')}-{index + 1}",
@@ -324,7 +387,7 @@ def _slot_plan(plan: CompositionPlan) -> tuple[list[dict[str, Any]], dict[str, A
                 "root_pc": root_pc,
                 "quality": quality,
                 "evaluator": evaluator,
-                "meter": {"numerator": num, "denominator": den},
+                "meter": {"numerator": _eff_num, "denominator": _eff_den},
                 "start": [cursor.numerator, cursor.denominator],
                 "duration": [slot_quarters.numerator, slot_quarters.denominator],
             })
@@ -648,6 +711,9 @@ class Realisation:
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def to_dict(self) -> dict[str, Any]:
+        drum_touches_by_part = {str(p.get("part_id")): list(p.get("drum_touches") or ())
+                                for p in (self.document.payload.get("declared_parts") or ())
+                                if isinstance(p, Mapping) and p.get("drum_line")}
         return {
             "schema_version": GENERATION_SCHEMA_VERSION,
             "status": self.status,
@@ -662,6 +728,9 @@ class Realisation:
                 list(self.document.payload.get("events") or ()), ensure_ascii=False,
                 default=str)),
             "metrics": dict(self.metrics),
+            **({"drum_patterns": dict(self.metrics.get("drum_patterns") or {},
+                                     ),
+                "drum_touches_by_part": drum_touches_by_part} if drum_touches_by_part else {}),
         }
 
     def export_midi(self) -> tuple[bytes, dict[str, Any]]:
@@ -684,7 +753,9 @@ class Realisation:
                 claims.setdefault(pid, []).append(str(event["id"]))
             parties = [{"part_id": p["part_id"], "instrument_key": p["instrument_key"],
                         "voices": list(p.get("voices") or ()),
-                        "event_ids": claims.get(p["part_id"], [])}
+                        "event_ids": claims.get(p["part_id"], []),
+                        **({"touches": list(p.get("drum_touches") or ())}
+                           if p.get("drum_line") else {})}
                        for p in declared if isinstance(p, Mapping)]
         data, report = midi_file_bytes(self.document, parties=parties)
         return data, {"sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
@@ -937,6 +1008,7 @@ def generate_realisation(
               for e in locked_events]
     _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
     _rests: list[dict[str, Any]] = []
+    _drum_patterns_published: dict[str, Any] = {}
     if status != "infeasible":
         from anamu.application.harmonization import _produced_spelling
         _slot_roman_cache: dict[tuple[Any, str], Any] = dict(_LAST_BEAM_ROMANS)
@@ -961,6 +1033,15 @@ def generate_realisation(
         _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
         _line_sequences: dict[tuple[str, str], dict[str, list[Any]]] = {}
         _rests: list[dict[str, Any]] = []
+        _silences_dates_by_section = {
+            str(_sec.get("section_id")): list(_sec.get("silences_dates") or [])
+            for _sec in plan.sections if isinstance(_sec, Mapping)}
+        _silence_slot_keys: set[tuple[str, str]] = set()
+        for _sid, _dates in _silences_dates_by_section.items():
+            for _d in _dates:
+                if isinstance(_d, Mapping):
+                    _silence_slot_keys.add((str(_sid), str(_d.get("part") or ""),
+                                            int(_d.get("position") or 0)))
 
         for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
             label = str(slot["chord_label"])
@@ -991,7 +1072,13 @@ def generate_realisation(
                     if isinstance(_patterns, Mapping) else None
                 _pattern = str((_resolved or {}).get("pattern") or "none") \
                     if isinstance(_resolved, Mapping) else "none"
-                if _pattern == "silence":
+                _slot_pos = index - sum(len(list(_s.get("chord_labels") or []))
+                                        for _s in plan.sections[:0])
+                _pos_in_section = int(str(slot["slot_id"]).rsplit("-", 1)[-1]) - 1 \
+                    if "-" in str(slot["slot_id"]) else index
+                _fine_silence = (str(slot.get("section_id")),
+                                 str(_part["instrument_key"]), _pos_in_section) in _silence_slot_keys
+                if _pattern == "silence" or _fine_silence:
                     _rests.append({
                         "section_id": str(slot.get("section_id")),
                         "slot_id": str(slot["slot_id"]),
@@ -1002,6 +1089,8 @@ def generate_realisation(
                         "duration": ([_slot_duration.numerator, _slot_duration.denominator]
                                      if _slot_duration is not None else slot.get("duration")),
                         "pattern": "silence",
+                        "fine": bool(_fine_silence) and _pattern != "silence",
+                        "position": _pos_in_section,
                     })
                     _partition_expected.pop(
                         (str(slot["slot_id"]), _part["part_id"], voice_name), None)
@@ -1068,6 +1157,80 @@ def generate_realisation(
                     _line["labels"].append(label)
                     _line["slot_ids"].append(slot["slot_id"])
                     _line["pcs"].append(list(slot.get("pcs") or []))
+
+        _drum_parts = [p for p in declared_parts if isinstance(p, Mapping) and p.get("drum_line")]
+        _drum_patterns_published: dict[str, Any] = {}
+        for _dpart in _drum_parts:
+            _dkey = str(_dpart.get("instrument_key"))
+            _collected: dict[str, dict[str, Any]] = {}
+            _dtouches: set[int] = set()
+            for _sidx, slot in enumerate(slots):
+                _sstart = _fraction_value(slot.get("start")) or Fraction(0)
+                _sdur = _fraction_value(slot.get("duration"))
+                _sec = str(slot.get("section_id"))
+                _resolved_pat = (_fig_by_section.get(_sec) or {}).get("patterns_by_part") or {}
+                _rpat = _resolved_pat.get(_dkey) if isinstance(_resolved_pat, Mapping) else None
+                _pname = str((_rpat or {}).get("pattern") or "backbeat_charleston") \
+                    if isinstance(_rpat, Mapping) else "backbeat_charleston"
+                if _pname == "silence":
+                    continue
+                if _pname == "none":
+                    _pname = "backbeat_charleston"
+                if _pname not in ("backbeat", "charleston", "backbeat_charleston"):
+                    conflicts.append({
+                        "kind": "drum_pattern_unknown",
+                        "slot_id": slot.get("slot_id"), "part_id": str(_dpart.get("part_id")),
+                        "detail": f"patron batterie {_pname!r} inconnu pour la partie "
+                                  f"{_dpart.get('part_id')!r} : refus nomme, aucun coup invente"})
+                    continue
+                if _sdur is None:
+                    conflicts.append({
+                        "kind": "drum_slot_duration_unknown",
+                        "slot_id": slot.get("slot_id"), "part_id": str(_dpart.get("part_id")),
+                        "detail": "duree du creneau inconnue : patron batterie refuse nomme "
+                                  "(coups non datables)"})
+                    continue
+                _sec_entry = _collected.setdefault(_sec, {
+                    "pattern": _pname, "slot_ids": [], "touches": set(), "hits": []})
+                _sec_entry["slot_ids"].append(str(slot.get("slot_id")))
+                for _hit_idx, (_touch, _hstart, _hdur) in enumerate(
+                        _drum_hits_for_pattern(_pname, _sstart, _sdur)):
+                    _dtouches.add(int(_touch))
+                    _sec_entry["touches"].add(int(_touch))
+                    _sec_entry["hits"].append({
+                        "touch": int(_touch),
+                        "start": [_hstart.numerator, _hstart.denominator],
+                        "duration": [_hdur.numerator, _hdur.denominator]})
+                    events.append({
+                        "id": f"gen-r{revision}-drum-{_sidx}-{_hit_idx}",
+                        "pitch": int(_touch),
+                        "start": [_hstart.numerator, _hstart.denominator],
+                        "duration": [_hdur.numerator, _hdur.denominator],
+                        "voice": "drums",
+                        "spelling": "unknown",
+                        "spelling_unknown": True,
+                        "clock_id": DEFAULT_CLOCK,
+                        "source": "composition_generation",
+                        "derived_from_slot": str(slot.get("slot_id")),
+                        "generation_revision": revision,
+                        "part_id": str(_dpart.get("part_id")),
+                        "instrument_key": _dkey,
+                        "figuration_pattern": _pname,
+                        "figuration_role": "drum_hit",
+                        "drum_touch": int(_touch),
+                        "canal": 9,
+                    })
+            _drum_patterns_published[str(_dpart.get("part_id"))] = {
+                "canal": 9,
+                "touches_gm1": sorted(_dtouches),
+                "patterns_by_section": {
+                    _sid: {"pattern": _e["pattern"],
+                           "touches_gm1": sorted(_e["touches"]),
+                           "slot_ids": _e["slot_ids"],
+                           "hits": _e["hits"]}
+                    for _sid, _e in sorted(_collected.items())},
+            }
+        generation_metrics["drum_patterns"] = _drum_patterns_published
 
         if not modal:
             from anamu.harmony.voices import classify_foreign_tones
@@ -1171,6 +1334,13 @@ def generate_realisation(
         },
     })
 
+    _drum_touches_by_part: dict[str, list[int]] = {}
+    for _dp in declared_parts:
+        if isinstance(_dp, Mapping) and _dp.get("drum_line"):
+            _published = (_drum_patterns_published if status != "infeasible" else {}).get(
+                str(_dp.get("part_id"))) or {}
+            _drum_touches_by_part[str(_dp.get("part_id"))] = list(
+                _published.get("touches_gm1") or [])
     payload: dict[str, Any] = {
         "document_id": _document_id(plan, seed, revision),
         "events": events,
@@ -1184,7 +1354,11 @@ def generate_realisation(
         "generation": {"genesis": genesis,
                        "slots": [dict(s) for s in slots],
                        "locked_event_ids": [str(i) for i in locked_event_ids]},
-        "declared_parts": [dict(p) for p in declared_parts],
+        "declared_parts": [
+            {**dict(p),
+             **({"drum_touches": _drum_touches_by_part.get(str(p.get("part_id")), [])}
+                if isinstance(p, Mapping) and p.get("drum_line") else {})}
+            for p in declared_parts],
         "figuration": {
             "patterns_by_section": _figuration_patterns_by_section,
             "resolved_by_section": {
@@ -1197,7 +1371,8 @@ def generate_realisation(
                         "distinct_onsets": generation_metrics.get("distinct_onsets"),
                         "rests": generation_metrics.get("rests"),
                         "silences_by_section": generation_metrics.get("silences_by_section"),
-                        "duration_partition_ok": generation_metrics["duration_partition"]["ok"]},
+                        "duration_partition_ok": generation_metrics["duration_partition"]["ok"],
+                        "drum_patterns": generation_metrics.get("drum_patterns") or {}},
         },
     }
     if plan.parameters.get("effective", {}).get("tempo_bpm") is not None:
@@ -1270,6 +1445,13 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
     voice_to_part = {str(v): str(p.get("part_id"))
                      for p in allocation if isinstance(p, Mapping)
                      for v in (p.get("voices") or ())}
+    # Ligne batterie r50 (voix "drums", canal 9) : touches nominales GM1,
+    # jamais des hauteurs mélodiques. La critique mélodique (partition par
+    # créneau/partie/voix, tons étrangers) ne s'applique pas à ses coups
+    # superposés — ils restent gardés par le garde canal 9 (touches GM1,
+    # canal, patrons publiés) ; ses revendications sont comptées ci-dessous.
+    drum_part_ids = {str(p.get("part_id")) for p in allocation
+                     if isinstance(p, Mapping) and p.get("drum_line")}
     slots_by_id = {str(s.get("slot_id")): s for s in genesis_slots}
     locked_ids = [str(i) for i in realisation.locked_event_ids]
     locked_index = {eid: i for i, eid in enumerate(locked_ids)}
@@ -1290,6 +1472,8 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
                 f"événement {eid!r} sans revendication par une partie déclarée")
             continue
         claims[part_id] = claims.get(part_id, 0) + 1
+        if part_id in drum_part_ids:
+            continue
         if slot_id is not None:
             dur = _fraction_value(event.get("duration"))
             if dur is not None:

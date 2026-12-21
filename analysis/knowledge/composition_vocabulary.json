@@ -1,7 +1,7 @@
 {
   "schema_version": "anamu.composition-vocabulary/2",
-  "task_id": "r47-hierarchie-hv-vocabulaire + r48-promotion-164-decisions (promotion double preuve) + r49-vocabulaire-etendu-hierarchie (180 concepts r49-prouves : 53 deja en unites relues + 127 promus r49 ; 5 grandfather r47/r48 maintenus (dont memory.harmonic_expectation_interaction rattache a phrase_hierarchie_harmonique))",
-  "source": "analysis/knowledge/composition_inventory.json (seul inventaire r47 ; aucune nouvelle analyse ad hoc) ; extension r49 : analysis/knowledge/r49-concept-proofs.json (classe prouve par concept : détecteur DETECTORS v1 + témoin + span dans l'analyse citée)",
+  "task_id": "r47-hierarchie-hv-vocabulaire + r48-promotion-164-decisions (promotion double preuve) + r49-vocabulaire-etendu-hierarchie (180 concepts r49-prouves : 53 deja en unites relues + 127 promus r49 ; 5 grandfather r47/r48 maintenus (dont memory.harmonic_expectation_interaction rattache a phrase_hierarchie_harmonique)) + r50-vocabulaire-etendu-genres (28+3 prouves r50 : 1 promotion nette metric_clock_relation + 5 unites de relecture sur preuves r50 citees ; 68 hors-unites r49 et 5 grandfather rejuges nomineement, jamais de promotion silencieuse)",
+  "source": "analysis/knowledge/composition_inventory.json (seul inventaire r47 ; aucune nouvelle analyse ad hoc) ; extension r49 : analysis/knowledge/r49-concept-proofs.json (classe prouve par concept : détecteur DETECTORS v1 + témoin + span dans l'analyse citée) ; extension r50 : analysis/knowledge/r50-concept-proofs.json + r50-genre-proofs.json (triplet strict detecteur v1/temoin depot/span ticks ; swing OPERC-160 en rapports de ticks, swing percu jamais promu)",
   "levels": [
     {
       "id": "evenement_note",
@@ -102,7 +102,8 @@
         "rhythm.performance_timing_profile",
         "rhythm.preparation_contrast",
         "rhythm.local_spacing_contrast",
-        "rhythm.attack_rate_contrast"
+        "rhythm.attack_rate_contrast",
+        "rhythm.metric_clock_relation"
       ],
       "preuves": [
         {
@@ -216,11 +217,19 @@
           "detector_version": 1,
           "path": "analysis/examples/compact-report-metrics.md",
           "line": 36
+        },
+        {
+          "concept_id": "rhythm.metric_clock_relation",
+          "detector": "clock_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 66
         }
       ],
       "operateurs_existants": [
         "rhythmic_context",
-        "pulse_context"
+        "pulse_context",
+        "clock_context"
       ]
     },
     {
@@ -4718,6 +4727,504 @@
         "classe_r49": "prouve",
         "detecteur_version": 1
       }
+    },
+    {
+      "id": "r50_rythme_swing_subdivisions_ticks",
+      "niveau": "temps_pulsion_groupement",
+      "nom": "rapports de ticks de subdivisions inégales (swing-texte mesurer en ticks, jamais swing perçu promu)",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.subdivision_alternatives",
+        "rhythm.competing_pulse_levels",
+        "rhythm.metric_grouping_change",
+        "rhythm.encoded_grouping"
+      ],
+      "conditions_emploi": [
+        "rapports de ticks lus sur span localise d'une analyse du depot (OPERC-160 swing, OCMUS-105 six-croches) ; la preuve porte sur la geometrie quantifiee des dates, jamais sur le swing percu, le groove entendu ou le laid-back",
+        "swing percu explicitement non promu : incompatibilite prouvee ci-dessous (CM-320/AR-340/PW-111 via r50-preuves-rythme-percussion.md lignes 46-47)"
+      ],
+      "combinatoire_horizontale": [
+        "subdivisions concurrentes et changement de groupement intra-section sequences sur les spans cites (rhythmic_context v1, kinds unequal_pair_context / rhythmic_grid_profile)",
+        "couples croches OPERC-160 : 240/240 (1:1), 320/160 (2:1), 288/192 (3:2) ticks, PPQ 480, 120 BPM — rapports publies sans interpretation stylistique"
+      ],
+      "combinatoire_verticale": [
+        "pulsations concurrentes superposees aux spans cites (rhythmic_context v1) ; confrontation bornee au span ticks de l'analyse citee"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "subdivision inegale lue en rapports de ticks (240/240, 320/160, 288/192)",
+          "concept_id": "rhythm.subdivision_alternatives",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 56,
+            "concept_id": "rhythm.subdivision_alternatives"
+          }
+        },
+        {
+          "nom": "changement de groupement intra-section (12/8 vers 6/4, ticks 0-2880)",
+          "concept_id": "rhythm.metric_grouping_change",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 58,
+            "concept_id": "rhythm.metric_grouping_change"
+          }
+        },
+        {
+          "nom": "groupement encode 6/8 vers 3/4 (ticks 0-1440)",
+          "concept_id": "rhythm.encoded_grouping",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 59,
+            "concept_id": "rhythm.encoded_grouping"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Swing percu/groove/laid-back JAMAIS inferes du seul patron quantifie : limites CM-320/AR-340/PW-111 conservees, le detecteur emet 'no stylistic or perceptual swing identification'.",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 46,
+            "note": ""
+          }
+        },
+        {
+          "description": "rhythm.microtiming percu reste sans_preuve (decision d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43) : les offsets quantifies lus en octets (P-MICROQUANT) ne prouvent pas le microtiming percu.",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 89,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "rhythm.subdivision_alternatives",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 56
+        },
+        {
+          "concept_id": "rhythm.competing_pulse_levels",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 57
+        },
+        {
+          "concept_id": "rhythm.metric_grouping_change",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 58
+        },
+        {
+          "concept_id": "rhythm.encoded_grouping",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 59
+        }
+      ],
+      "promotion_r50": {
+        "decision": "promu_preuve_r50",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "classe_r50": "prouve",
+        "detecteur_version": 1,
+        "detecteurs": [
+          "rhythmic_context"
+        ]
+      }
+    },
+    {
+      "id": "r50_horloge_metrique_ticks",
+      "niveau": "temps_pulsion_groupement",
+      "nom": "relation d'horloge metrique (equivalence/changement d'horloge en ticks)",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.metric_clock_relation"
+      ],
+      "conditions_emploi": [
+        "relation relevee par clock_context v1 avec span ticks localise (OCMUS-105 six-croches-6-8-vers-3-4, tick 5760, preuves r50 ligne 66)"
+      ],
+      "combinatoire_horizontale": [
+        "changement d'horloge metrique sequence au tick cite dans l'analyse r50"
+      ],
+      "combinatoire_verticale": [
+        "superposition bornee au span de l'analyse citee (clock_context v1, kind metric_clock_change)"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "changement d'horloge metrique au tick 5760",
+          "concept_id": "rhythm.metric_clock_relation",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 66,
+            "concept_id": "rhythm.metric_clock_relation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Aucune equivalence d'horloge hors span cite n'est prouvee : la relation vaut pour le temoin/l'analyse cites, pas comme prescription de tempo.",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 66,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "rhythm.metric_clock_relation",
+          "detector": "clock_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 66
+        }
+      ],
+      "promotion_r50": {
+        "decision": "promu_preuve_r50",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "classe_r50": "prouve",
+        "detecteur_version": 1,
+        "detecteurs": [
+          "clock_context"
+        ],
+        "concepts_promus_nets": [
+          "rhythm.metric_clock_relation"
+        ]
+      }
+    },
+    {
+      "id": "r50_batterie_canal9_dispersion",
+      "niveau": "texture_couches",
+      "nom": "batterie canal 9 relue : dispositions d'attaques, reallocation, contrastes de cles nominales et de gate (patrons GM)",
+      "status": "prouve",
+      "concept_ids": [
+        "percussion.attack_layout",
+        "percussion.source_reallocation",
+        "percussion.nominal_key_contrast",
+        "percussion.gate_contrast"
+      ],
+      "conditions_emploi": [
+        "dispositions relevees par percussion_context v1 sur spans ticks localises des analyses r50 (OCMUS-105, OPERC-160, OMPRD-386) ; canal 9 / touches nominales GM lus comme cles, jamais comme gestes joues"
+      ],
+      "combinatoire_horizontale": [
+        "patrons canal 9 sequences par bloques cites : flam (gaps 0/24/48 ticks), charleston/pedale GM46/GM44, ghost notes GM38 velocites 26/58/101 — constats octets bornes a leur patron, aucun concept flam/ghost separe promu"
+      ],
+      "combinatoire_verticale": [
+        "superposition bornee aux spans des analyses citees (percussion_context v1) ; backbeat GM38 inchange lu comme reference verticale du patron cite"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "disposition d'attaques canal 9 (ticks 0-1920, contre-rythme 3-contre-2 linearise)",
+          "concept_id": "percussion.attack_layout",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 62,
+            "concept_id": "percussion.attack_layout"
+          }
+        },
+        {
+          "nom": "reallocation de source (roulement simple/double doigte, 128 notes GM38 canal 9, ticks 0-15360)",
+          "concept_id": "percussion.source_reallocation",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 63,
+            "concept_id": "percussion.source_reallocation"
+          }
+        },
+        {
+          "nom": "contraste de cles nominales a grille invariante (OMPRD-386, ticks 0-15360)",
+          "concept_id": "percussion.nominal_key_contrast",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 64,
+            "concept_id": "percussion.nominal_key_contrast"
+          }
+        },
+        {
+          "nom": "contraste de gate (charleston gate fermeture, OMPRD-386, ticks 0-15360)",
+          "concept_id": "percussion.gate_contrast",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 65,
+            "concept_id": "percussion.gate_contrast"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Pas d'inference de geste de pedale/doigte au-dela des touches nominales GM : le doigte et la main ne sont pas encodes en MIDI (decision d_main_non_encodee_midi pour piano.latin_cycle_hand_role_split).",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 72,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "percussion.attack_layout",
+          "detector": "percussion_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 62
+        },
+        {
+          "concept_id": "percussion.source_reallocation",
+          "detector": "percussion_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 63
+        },
+        {
+          "concept_id": "percussion.nominal_key_contrast",
+          "detector": "percussion_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 64
+        },
+        {
+          "concept_id": "percussion.gate_contrast",
+          "detector": "percussion_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 65
+        }
+      ],
+      "promotion_r50": {
+        "decision": "promu_preuve_r50",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "classe_r50": "prouve",
+        "detecteur_version": 1,
+        "detecteurs": [
+          "percussion_context"
+        ]
+      }
+    },
+    {
+      "id": "r50_grille_notation_alignement_temoin",
+      "niveau": "evenement_note",
+      "nom": "grille notee, evenements-cles et alignement partition/MIDI relus sur temoins r50 (swing OPERC-160, partition CM-343)",
+      "status": "prouve",
+      "concept_ids": [
+        "notation.key_events",
+        "rhythm.notated_grid",
+        "notation.written_concert_pitch",
+        "notation.unpitched_part_layout",
+        "notation.exact_score_midi_alignment"
+      ],
+      "conditions_emploi": [
+        "grille/alignement releves sur spans cites : OPERC-160 swing (ticks 0-23040) et partition CM-343 (288/288 attaques concordantes, 18 attaques/mesure) ; deux grandfather r47/r48 (notation.key_events, rhythm.notated_grid) rejuges ici : promus r50 sur preuve r50 citee, plus grandfather silencieux"
+      ],
+      "combinatoire_horizontale": [
+        "evenements-cles ordonnes sur la grille declaree (4/4, PPQ 480, tempo declare) des analyses citees"
+      ],
+      "combinatoire_verticale": [
+        "positions groupees verticales lues sur les spans cites ; alignement partition/MIDI borne au temoin CM-343 apparie"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "grille declaree sur span ticks 0-23040 (tempo/PPQ declares)",
+          "concept_id": "rhythm.notated_grid",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 60,
+            "concept_id": "rhythm.notated_grid"
+          }
+        },
+        {
+          "nom": "evenements-cles 144 notes canal 9 sur ticks 0-23040",
+          "concept_id": "notation.key_events",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 61,
+            "concept_id": "notation.key_events"
+          }
+        },
+        {
+          "nom": "alignement exact partition/MIDI 288/288 concordantes (CM-343)",
+          "concept_id": "notation.exact_score_midi_alignment",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 69,
+            "concept_id": "notation.exact_score_midi_alignment"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "L'alignement exact vaut pour le temoin CM-343 apparie ; il ne prouve ni transposition d'instrument hors partition citee, ni lecture main/doigte.",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 69,
+            "note": ""
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "notation.key_events",
+          "detector": "event_inventory",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 61
+        },
+        {
+          "concept_id": "rhythm.notated_grid",
+          "detector": "notated_timing",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 60
+        },
+        {
+          "concept_id": "notation.written_concert_pitch",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 67
+        },
+        {
+          "concept_id": "notation.unpitched_part_layout",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 68
+        },
+        {
+          "concept_id": "notation.exact_score_midi_alignment",
+          "detector": "score_notation_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 69
+        }
+      ],
+      "promotion_r50": {
+        "decision": "promu_preuve_r50",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "classe_r50": "prouve",
+        "detecteur_version": 1,
+        "detecteurs": [
+          "event_inventory",
+          "notated_timing",
+          "score_notation_context"
+        ]
+      }
+    },
+    {
+      "id": "r50_jazz_guides_prouves",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "arrivees de notes-guides jazz prouvees (HR-114) — blues/comping/section rythmique non promus",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.jazz_guide_arrivals"
+      ],
+      "conditions_emploi": [
+        "arrivees de guides relevees par jazz_voicing_context v1 sur le temoin HR-114 (fond la7 [45,57,61,64,67] stable ticks 3840-5664, altered-dominant-execution ligne 9) ; preuve heritee r49 re-verifiee en r50-genres"
+      ],
+      "combinatoire_horizontale": [
+        "substitution de dominante conservant deux notes-guides, sequencee dans l'analyse citee (pas de blues/comping infere)"
+      ],
+      "combinatoire_verticale": [
+        "superposition bornee au span cite (jazz_voicing_context v1) : le fond et l'extension sont lus conjointement, sans attribution de role de section"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "arrivee de guides sur fond la7 stable ticks 3840-5664 (HR-114)",
+          "concept_id": "harmony.jazz_guide_arrivals",
+          "evidence_ref": {
+            "path": "analysis/examples/altered-dominant-execution.md",
+            "line": 9,
+            "concept_id": "harmony.jazz_guide_arrivals"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Aucune promotion par analogie aux voisins jazz sans preuve : blues, comping et section rythmique restent sans_preuve en decisions nommees (extension_r50.decisions_genres_sans_preuve), 0 promotion par analogie au registre r50-genres.",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-genres-idiomatismes.md",
+            "line": 15
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.jazz_guide_arrivals",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        }
+      ],
+      "promotion_r50": {
+        "decision": "promu_preuve_r50",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "classe_r50": "prouve",
+        "detecteur_version": 1,
+        "detecteurs": [
+          "jazz_voicing_context"
+        ]
+      }
+    },
+    {
+      "id": "r50_echanges_reciproques_alternance_prouvee",
+      "niveau": "texture_couches",
+      "nom": "echanges reciproques prouves entre couches (alternances, jamais role soliste nomme)",
+      "status": "prouve",
+      "concept_ids": [
+        "orchestration.reciprocal_exchange"
+      ],
+      "conditions_emploi": [
+        "alternance relevee par formal_context v1 sur MUTH-151 (sentence-periode-hybride) ; l'unite prouve l'alternance entre couches, pas le role nomme solo (decision d_detecteur_nouveau_requis_gel_r43, lacune.role_solo_nomme)"
+      ],
+      "combinatoire_horizontale": [
+        "echanges reciproques sequences dans l'analyse citee (adjacent-cell-sequences)"
+      ],
+      "combinatoire_verticale": [
+        "superposition des couches en alternance bornee aux spans cites (formal_context v1)"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "echange reciproque entre couches (MUTH-151)",
+          "concept_id": "orchestration.reciprocal_exchange",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 11,
+            "concept_id": "orchestration.reciprocal_exchange"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Alternance prouvee != role soliste nomme : hyp_roles_solo_nommes reste hypothese_a_verifier, lacune.role_solo_nomme sans_preuve en decision nommee.",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-genres-idiomatismes.md",
+            "line": 25
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "orchestration.reciprocal_exchange",
+          "detector": "formal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ],
+      "promotion_r50": {
+        "decision": "promu_preuve_r50",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "classe_r50": "prouve",
+        "detecteur_version": 1,
+        "detecteurs": [
+          "formal_context"
+        ]
+      }
     }
   ],
   "unites_hypotheses": [
@@ -5170,6 +5677,117 @@
       "to_unite": "hyp_roles_solo_nommes",
       "status": "hypothese_a_verifier",
       "note": "Alternances prouvées entre couches ≠ rôle soliste nommé (lacune r49, décision d_detecteur_nouveau_requis_gel_r43)."
+    },
+    {
+      "id": "rel_r50_superposition_swing_horloge",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "r50_rythme_swing_subdivisions_ticks",
+      "to_unite": "r50_horloge_metrique_ticks",
+      "status": "prouve",
+      "concept_id": "rhythm.metric_clock_relation",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 66,
+        "concept_id": "rhythm.metric_clock_relation"
+      }
+    },
+    {
+      "id": "rel_r50_superposition_batterie_metrique",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "r50_batterie_canal9_dispersion",
+      "to_unite": "r50_rythme_swing_subdivisions_ticks",
+      "status": "prouve",
+      "concept_id": "rhythm.competing_pulse_levels",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 57,
+        "concept_id": "rhythm.competing_pulse_levels"
+      }
+    },
+    {
+      "id": "rel_r50_contenance_grille_swing",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "r50_grille_notation_alignement_temoin",
+      "to_unite": "r50_rythme_swing_subdivisions_ticks",
+      "status": "prouve",
+      "concept_id": "rhythm.subdivision_alternatives",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 56,
+        "concept_id": "rhythm.subdivision_alternatives"
+      }
+    },
+    {
+      "id": "rel_r50_sequence_swing_batterie",
+      "kind": "sequence",
+      "type_hv": "horizontal",
+      "from_unite": "r50_rythme_swing_subdivisions_ticks",
+      "to_unite": "r50_batterie_canal9_dispersion",
+      "status": "prouve",
+      "concept_id": "percussion.attack_layout",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 62,
+        "concept_id": "percussion.attack_layout"
+      }
+    },
+    {
+      "id": "rel_r50_superposition_guides_accord",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "r50_jazz_guides_prouves",
+      "to_unite": "accord_fonction_en_contexte",
+      "status": "prouve",
+      "concept_id": "harmony.jazz_guide_arrivals",
+      "evidence_ref": {
+        "path": "analysis/examples/altered-dominant-execution.md",
+        "line": 3,
+        "concept_id": "harmony.jazz_guide_arrivals"
+      }
+    },
+    {
+      "id": "rel_r50_reprise_echanges_texture",
+      "kind": "reprise_variation",
+      "type_hv": "horizontal",
+      "from_unite": "r50_echanges_reciproques_alternance_prouvee",
+      "to_unite": "texture_couches_synchrones",
+      "status": "prouve",
+      "concept_id": "orchestration.reciprocal_exchange",
+      "evidence_ref": {
+        "path": "analysis/examples/adjacent-cell-sequences.md",
+        "line": 3,
+        "concept_id": "orchestration.reciprocal_exchange"
+      }
+    },
+    {
+      "id": "rel_r50_hyp_swing_percu",
+      "kind": "sequence",
+      "type_hv": "horizontal",
+      "from_unite": "r50_rythme_swing_subdivisions_ticks",
+      "to_unite": "hyp_voicing_spectral",
+      "status": "hypothese_a_verifier",
+      "note": "Swing percu/groove jamais promu (limites CM-320/AR-340/PW-111) ; aucune relation prouvee vers le percu."
+    },
+    {
+      "id": "rel_r50_hyp_latin_samba",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "r50_batterie_canal9_dispersion",
+      "to_unite": "hyp_structures_chanson_actuelle",
+      "status": "hypothese_a_verifier",
+      "note": "Clave/samba/bossa et formes chanson nommees sans_preuve en decisions nommees (extension_r50) ; jamais promus par analogie au canal 9."
+    },
+    {
+      "id": "rel_r50_hyp_rock_funk",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "r50_batterie_canal9_dispersion",
+      "to_unite": "hyp_roles_solo_nommes",
+      "status": "hypothese_a_verifier",
+      "note": "Rock/funk sans aucune attestation (decision c_sans_fondement_fragmentaire) et solo nomme sans_preuve ; le patron canal 9 prouve ne les prouve pas."
     }
   ],
   "points_de_contact": [
@@ -5282,6 +5900,51 @@
         "line": 3,
         "concept_id": "harmony.jazz_guide_arrivals"
       }
+    },
+    {
+      "niveau": "temps_pulsion_groupement",
+      "nom": "point de contact horloge metrique (changement au tick cite)",
+      "unite": "r50_horloge_metrique_ticks",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 66,
+        "concept_id": "rhythm.metric_clock_relation"
+      }
+    },
+    {
+      "niveau": "texture_couches",
+      "nom": "point de contact batterie canal 9 (disposition d'attaques GM)",
+      "unite": "r50_batterie_canal9_dispersion",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 62,
+        "concept_id": "percussion.attack_layout"
+      }
+    },
+    {
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "point de contact guides jazz (arrivee HR-114)",
+      "unite": "r50_jazz_guides_prouves",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/altered-dominant-execution.md",
+        "line": 9,
+        "concept_id": "harmony.jazz_guide_arrivals"
+      }
+    },
+    {
+      "niveau": "temps_pulsion_groupement",
+      "nom": "swing percu / groove entendu (non promu)",
+      "unite": "r50_rythme_swing_subdivisions_ticks",
+      "status": "hypothese_a_verifier",
+      "evidence_ref": {
+        "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+        "line": 46,
+        "concept_id": "rhythm.subdivision_alternatives"
+      },
+      "note": "Rapports de ticks prouves ; swing percu jamais promu (CM-320/AR-340/PW-111)."
     }
   ],
   "not_promues": [
@@ -5500,10 +6163,6 @@
       "statut_inventaire": "sans_preuve"
     },
     {
-      "concept_id": "rhythm.metric_clock_relation",
-      "statut_inventaire": "prouve"
-    },
-    {
       "concept_id": "sound.cc64_command_contrast",
       "statut_inventaire": "declare_seul"
     },
@@ -5593,13 +6252,13 @@
     }
   ],
   "counts": {
-    "unites_prouvees": 49,
+    "unites_prouvees": 55,
     "unites_hypotheses": 5,
-    "relations": 30,
-    "relations_prouvees": 25,
-    "relations_hypothese": 5,
-    "concepts_prouves_utilises_dans_au_moins_une_unite": 185,
-    "concepts_hors_unites_prouvees": 68
+    "relations": 39,
+    "relations_prouvees": 31,
+    "relations_hypothese": 8,
+    "concepts_prouves_utilises_dans_au_moins_une_unite": 186,
+    "concepts_hors_unites_prouvees": 67
   },
   "figuration_patterns": {
     "none": {
@@ -5640,6 +6299,27 @@
         "r49_familles_motif_variations"
       ],
       "note": "repos ecrit : partie tacet sur la section entiere (aucun evenement emis) ; grille_notation_metrique (rhythm.notated_grid : attaques et silences releves par rapport a la grille declaree) + motif.measured_block_returns (bloc mesure sans attaque, dans les unites r49_familles_motif_variations)"
+    },
+    "backbeat": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "backbeat GM38 aux temps 2 et 4 du slot (touches nominales GM1 canal 9, percussion_context v1) ; temoin OPERC-160 (backbeat GM38 lu comme reference verticale) ; aucun swing percu promu"
+    },
+    "charleston": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "charleston GM42 a chaque croche + pedale GM44 au temps 1 (touches nominales GM1 canal 9, percussion_context v1) ; temoins OPERC-160 GM44/GM46 et OMPRD-386 gate fermeture ; aucune geste de pedale inferé au-dela des touches nommees"
+    },
+    "backbeat_charleston": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "batterie par defaut r50 : backbeat GM38 temps 2/4 + charleston GM42 croches + pedale GM44 temps 1, superposition bornee au slot (percussion_context v1, unite r50_batterie_canal9_dispersion)"
     }
   },
   "extension_r49": {
@@ -5653,5 +6333,708 @@
       "structures intro/couplet/refrain/bridge (noms de sections de chanson actuelle)",
       "rôles solistes nommés (solo) comme concept"
     ]
+  },
+  "extension_r50": {
+    "registres_preuves": [
+      "analysis/knowledge/r50-concept-proofs.json",
+      "analysis/knowledge/r50-genre-proofs.json"
+    ],
+    "perimetre_r50": "35 concepts rythme/percussion/notation (r50-concept-proofs, perimetre ferme) + 21 lignes genres/idiomatismes/hors-perimetre (r50-genre-proofs) ; 28+3 prouves triplet strict (detecteur DETECTORS v1 + temoin depot + span ticks), reste en decisions nommees",
+    "unites_r50": 6,
+    "concepts_promus_net_r50": [
+      "rhythm.metric_clock_relation"
+    ],
+    "concepts_rejuges_promus_sur_preuve_r50_dans_nouvelles_unites": [
+      "notation.key_events",
+      "rhythm.notated_grid",
+      "harmony.jazz_guide_arrivals",
+      "orchestration.reciprocal_exchange",
+      "percussion.attack_layout",
+      "percussion.source_reallocation",
+      "percussion.nominal_key_contrast",
+      "percussion.gate_contrast",
+      "notation.written_concert_pitch",
+      "notation.unpitched_part_layout",
+      "notation.exact_score_midi_alignment",
+      "rhythm.subdivision_alternatives",
+      "rhythm.competing_pulse_levels",
+      "rhythm.metric_grouping_change",
+      "rhythm.encoded_grouping"
+    ],
+    "decisions_genres_sans_preuve": [
+      {
+        "concept_id": "arranging.vocal_groove_relay_across_voices",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "OCWPR-334 atteste relais du groove entre voix ; aucun detecteur v1 ne nomme ce relais vocal (les alternances generiques prouvees ne le nomment pas). Decision (d) conservee."
+      },
+      {
+        "concept_id": "electroacoustic.fixed_vs_live_association",
+        "classe_r50": "hors_perimetre",
+        "decision_code": "d_hors_perimetre_midi_actuel",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "CM-357 atteste fixe/live : fait de dispositif audio, hors observable MIDI actuel. Decision (d) r49 conservee, classe hors perimetre explicite."
+      },
+      {
+        "concept_id": "electroacoustic.sound_to_form_abstraction",
+        "classe_r50": "hors_perimetre",
+        "decision_code": "d_hors_perimetre_midi_actuel",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "21M-361 atteste abstraction son->forme : matiere audio/spectrale, hors observable MIDI actuel. Decision (d) r49 conservee, classe hors perimetre explicite."
+      },
+      {
+        "concept_id": "guitar.idiomatic_voicings",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_doigte_non_encode_midi",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "CM-225 atteste voicings idiomatiques (MIDI_PROXY/CONTEXT) avec exemple.mid precisant que le fichier encode les hauteurs, pas cordes/doigtes/capodastre/resonances ; un meme pitch MIDI admet plusieurs positions. Doigte/cordes non encodes : decision (d) conservee, hors preuve malgre le temoin present."
+      },
+      {
+        "concept_id": "jazz.aaba_form_development",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "CM-371 atteste forme AABA par comparaison des phrases ; aucun detecteur v1 n'emet AABA nomme (formal_context/motif_family prouvent des relations generiques, jamais le label AABA). Pas de promotion par analogie form.* ; detecteur nouveau requis."
+      },
+      {
+        "concept_id": "jazz.blues_comping_coordination",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "MUEN-592 atteste coordination harmonique d'un blues et comping (Apprentissage 1-2, exemple.mid present) mais aucun detecteur des 41 v1 n'emet blues/comping : la grille blues 12 mesures et l'interaction comping/solo ne sont pas l'emission jazz_guide_arrivals. Decision r49/r50-rythme conservee ; detecteur nouveau requis. Renvoi campagne chantier 25/r50-campagne-genres."
+      },
+      {
+        "concept_id": "jazz.extended_chords_ninth_to_thirteenth",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "MTE-1315 atteste accords etendus/cycle ii-V-I ; aucun detecteur v1 n'emet extension 9-13 nommee ni cycle jazz comme tel (sonority candidates generiques insuffisants). Decision (d) conservee."
+      },
+      {
+        "concept_id": "jazz.orchestra_vertical_chord_arrangement_function",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "21M-342 atteste fonctions d'arrangement sur meme accord vertical ; aucun detecteur v1 ne distingue ces fonctions. Decision (d) conservee, jamais inferee de jazz_voicing_context."
+      },
+      {
+        "concept_id": "jazz.rhythm_section_entry_alignment",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "AR-340 atteste section rythmique et alignement des entrees ; aucun detecteur v1 ne nomme alignement de section (basse/batterie/piano) : percussion_context prouve attaque/layout canal 9 (r50) ne suffit pas a nommer l'alignement jazz. Decision r49 conservee, jamais promu par analogie percussion."
+      },
+      {
+        "concept_id": "jazz.vocal_four_part_rhythm",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "MUEN-563 atteste rythme decale/quatre parties vocales jazz (intonation/diction requises = audio) ; aucun detecteur v1 ne nomme cette coordination vocale. Hors preuve MIDI locale ; decision r49 conservee."
+      },
+      {
+        "concept_id": "lacune.formes_chanson_intro_couplet_refrain_bridge",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "Lacune r49 nommee telle quelle : aucun concept intro/couplet/refrain/bridge-chanson dans les 220+16 (les bridges existants sont des passerelles motiviques, faux amis). Les equivalents generiques form.* prouvent des relations formelles, jamais ces roles nommes de chanson actuelle. Detecteur nouveau requis ; aucun concept cree."
+      },
+      {
+        "concept_id": "lacune.rock_funk",
+        "classe_r50": "sans_preuve",
+        "decision_code": "c_sans_fondement_fragmentaire",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "Recherche fermee : aucun concept_id rock/funk dans concepts.json (220), les 16 nouveaux r49, ni la couverture r50 (attestations/headings) ; aucun cours ne nomme rock/funk dans un heading d'apprentissage (pitch.ordered_twelve_attacks est un faux ami dodécaphonique). Aucun fragment cite donc aucune attestation etablie : ligne sans preuve nommee, renvoi a r50-campagne-genres pour preuve nouvelle. Auc"
+      },
+      {
+        "concept_id": "lacune.role_solo_nomme",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "Lacune r49 nommee : aucun concept solo dans les 220+16. Alternances generiques prouvees seules : orchestration.reciprocal_exchange et register_anchor_exchange (formal_context v1, temoin MUTH-151, span adjacent-cell-sequences:11). Elles ecrivent l'echange de roles sans jamais nommer un solo ; le role soliste nomme exigerait un detecteur nouveau."
+      },
+      {
+        "concept_id": "lacune.samba_bossa_clave_montuno_mh252_ar111",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "Aucun concept samba/bossa/clave/montuno dans concepts.json (220) ni les 16 nouveaux r49 (verifie id+nom). MHIS-252 est lacune_nommee sans syllabus propre attribue (OPIAN-300 liste distincte, aucun transfert) ; AR-111 nomme bossa/capverdien en contre-cas d'ecoute (Song for My Father / Girl from Ipanema, ressource parallele, hors programme AR-111) sans concept. Le role bossa piano/guitare d'OPIAN-30"
+      },
+      {
+        "concept_id": "lacune.technique_violon",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_technique_non_encodee_midi",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "CM-341 atteste voicing/contraintes des cordes frottees (violon/alto/violoncelle/contrebasse) et limites explicites : quatre canaux GM montrent l'arrangement harmonique, ni sonorite ni modes de jeu frottes ne sont confirmes en MIDI ; MUI-1303A : aucun MIDI, captation reelle requise. Aucun concept violon dans les 220+16 ; archet/doigte non encodes, decision (d) nommee, renvoi r50-campagne-genres."
+      },
+      {
+        "concept_id": "piano.latin_cycle_hand_role_split",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_main_non_encodee_midi",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "OPIAN-300 atteste clave/son/montuno/timba/samba/bossa/6-8 au programme (leçons 3,6,8) et Q1/Q2 au concept piano.latin_cycle_hand_role_split, mais aucun détecteur des 41 v1 ne distingue main gauche/droite ni ne nomme un cycle latin : les mains ne sont pas encodées en MIDI standard (Q1 MIDI_PROXY attaques, AUDIO/CONTEXT requis ; Q2 aucun MIDI ajoute). Aucune promotion par analogie rhythmic_context/c"
+      },
+      {
+        "concept_id": "piano.two_hand_keyboard_writing",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_main_non_encodee_midi",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "CM-261 atteste ecriture deux mains (canaux pedagogiques MD/MG, exemple.mid) mais l'ergonomie exacte exige doigtes/pedale/piano reel, non encodes. Decision (d) conservee ; les canaux ne prouvent pas les mains."
+      },
+      {
+        "concept_id": "rhythm.accent_grouping",
+        "classe_r50": "sans_preuve",
+        "decision_code": "c_sans_preuve_aucun_detecteur",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Aucun détecteur du registre n'émet ce concept : les accents perçus exigent audio/contexte (limite CM-320 conservée) ; jamais promu par analogie avec metric_grouping_change."
+      },
+      {
+        "concept_id": "rhythm.microtiming",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Le motif quantifié OMPRD-386 (+16/+24/+14 ticks) est prouvé comme géométrie de dates, mais le microtiming perçu et le P-center sont AUDIO_REQUIRED et aucun détecteur ne les émet (gel r43) : jamais promu."
+      },
+      {
+        "concept_id": "voice.writing_tessitura_and_breath",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_contexte_vocal_requis",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-genre-proofs.json",
+        "rationale": "CM-355 atteste tessiture/respiration d'une voix entrainee ; l'ambitus MIDI est partiellement observable mais respiration/execution exigent contexte vocal/audio. Decision (d) conservee, hors preuve."
+      }
+    ],
+    "decisions_r50_rythme_percussion": [
+      {
+        "concept_id": "notation.exact_score_midi_alignment",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur score_notation_context v1 émet réellement notation.exact_score_midi_alignment (kind exact_score_midi_comparison) sur témoin du dépôt docs/courses/berklee/CM-343/peaux-en-relais.mid ; span ticks localisé ligne 69 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "notation.grouped_attack_positions",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "notation.key_events",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur event_inventory v1 émet réellement notation.key_events (kind midi_inventory) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 61 de l'analyse r50. Classe r49 : declare_seul (b_declare_seul_detecteur_sans_span_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "notation.unpitched_part_layout",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur score_notation_context v1 émet réellement notation.unpitched_part_layout (kind notated_percussion_layout) sur témoin du dépôt docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml ; span ticks localisé ligne 68 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "notation.written_concert_pitch",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur score_notation_context v1 émet réellement notation.written_concert_pitch (kind written_score_inventory) sur témoin du dépôt docs/courses/berklee/CM-343/partition-peaux-trois-interpretes.musicxml ; span ticks localisé ligne 67 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "percussion.gate_contrast",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.gate_contrast (kind percussion_block_contrast) sur témoin du dépôt docs/courses/berklee-online/OMPRD-386/charleston-gate-fermeture-et-controles-isoles.mid ; span ticks localisé ligne 65 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "percussion.nominal_key_contrast",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.nominal_key_contrast (kind percussion_block_contrast) sur témoin du dépôt docs/courses/berklee-online/OMPRD-386/percussion-timbres-grille-invariante.mid ; span ticks localisé ligne 64 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "percussion.source_reallocation",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur percussion_context v1 émet réellement percussion.source_reallocation (kind percussion_block_contrast) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/roulement-simple-et-double-doigte.mid ; span ticks localisé ligne 63 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.accent_grouping",
+        "classe_r50": "sans_preuve",
+        "decision_code": "c_sans_preuve_aucun_detecteur",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Aucun détecteur du registre n'émet ce concept : les accents perçus exigent audio/contexte (limite CM-320 conservée) ; jamais promu par analogie avec metric_grouping_change."
+      },
+      {
+        "concept_id": "rhythm.attack_rate_contrast",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.competing_pulse_levels",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.competing_pulse_levels (kind rhythmic_grid_profile) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 57 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.contextual_pulse_evidence",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.cross_boundary_cycle",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.encoded_grouping",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.encoded_grouping (kind rhythmic_grid_profile) sur témoin du dépôt docs/courses/berklee-online/OCMUS-105/six-croches-6-8-vers-3-4.mid ; span ticks localisé ligne 59 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.grid_residual",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.interlayer_timing",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.layer_pulse_relation",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.local_spacing_contrast",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.measure_period_recurrence",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.metric_clock_relation",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur clock_context v1 émet réellement rhythm.metric_clock_relation (kind metric_clock_change) sur témoin du dépôt docs/courses/berklee-online/OCMUS-105/six-croches-6-8-vers-3-4.mid ; span ticks localisé ligne 66 de l'analyse r50. Classe r49 : declare_seul (b_declare_seul_detecteur_sans_span_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.metric_grouping_change",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.metric_grouping_change (kind rhythmic_grid_profile) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/douze-pulsations-12-8-vers-6-4.mid ; span ticks localisé ligne 58 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.metric_hierarchy",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.microtiming",
+        "classe_r50": "sans_preuve",
+        "decision_code": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "decision": "(d) nommee, non promu",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Le motif quantifié OMPRD-386 (+16/+24/+14 ticks) est prouvé comme géométrie de dates, mais le microtiming perçu et le P-center sont AUDIO_REQUIRED et aucun détecteur ne les émet (gel r43) : jamais promu."
+      },
+      {
+        "concept_id": "rhythm.notated_grid",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur notated_timing v1 émet réellement rhythm.notated_grid (kind declared_timing) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 60 de l'analyse r50. Classe r49 : declare_seul (d_moderne_sans_span_localise_detecteur_declare), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.performance_timing_profile",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.preparation_contrast",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.reference_projection",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      },
+      {
+        "concept_id": "rhythm.subdivision_alternatives",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "PROMU r50 sur triplet nouveau : détecteur rhythmic_context v1 émet réellement rhythm.subdivision_alternatives (kind unequal_pair_context) sur témoin du dépôt docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid ; span ticks localisé ligne 56 de l'analyse r50. Classe r49 : prouve (a_prouve_localise), conservée dans l'historique, jamais réécrite."
+      },
+      {
+        "concept_id": "rhythm.two_measure_timeline",
+        "classe_r50": "prouve",
+        "decision_code": "a_prouve_localise",
+        "decision": "promu en unite r50 (voir promotion_r50)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json",
+        "rationale": "Classe r49 conservée inchangée (prouve, a_prouve_localise) avec son triplet d'origine ; vérifié r50 : le détecteur émet toujours ce concept sur les témoins OPERC/OMPRD/OCMUS du dépôt. Aucune réécriture silencieuse."
+      }
+    ],
+    "rejuge_68_hors_unites_r49": [
+      {
+        "concept_id": "audio.conditional_spectral_roughness",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.corresponding_signal_residual",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.erb_frequency_proximity",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.finite_window_decay_thresholds",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.frequency_grid_projection",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.level_and_spectrum_contrast",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.midi_clock_projection",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.post_release_observed_energy",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.relative_envelope_transition",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.relative_pulse_recurrence",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.signal_energy",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.spectral_distribution",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.spectral_interval_scan",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.subdivision_energy_relief",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.sum_energy_interaction",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "audio.targeted_harmonic_peaks",
+        "decision_r50": "d_moderne_sans_observable_midi_audio_hors_perimetre",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "form.adaptive_transition",
+        "decision_r50": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "form.phrase_hierarchy",
+        "decision_r50": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "harmony.cadence",
+        "decision_r50": "c_sans_preuve_aucun_detecteur",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "harmony.function",
+        "decision_r50": "c_sans_preuve_aucun_detecteur",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "memory.harmonic_expectation_interaction",
+        "decision_r50": "grandfather_reconduit_nomine_sans_promotion_r50",
+        "unite_conservee": "(unite r47/r48 existante)",
+        "registre": "analysis/knowledge/r49-concept-proofs.json (classe stricte declare_seul, decision b_declare_seul_detecteur_sans_span_localise)"
+      },
+      {
+        "concept_id": "motif.thematic_identity",
+        "decision_r50": "c_sans_preuve_aucun_detecteur",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "orchestration.conditional_spectral_voicing",
+        "decision_r50": "b_declare_seul_detecteur_sans_span_localise",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "orchestration.directed_spectral_proximity",
+        "decision_r50": "b_declare_seul_detecteur_sans_span_localise",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "orchestration.local_roles",
+        "decision_r50": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "orchestration.register",
+        "decision_r50": "c_sans_preuve_aucun_detecteur",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "orchestration.spectral_scenario_sensitivity",
+        "decision_r50": "b_declare_seul_detecteur_sans_span_localise",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "orchestration.temporal_layer_competition",
+        "decision_r50": "b_declare_seul_detecteur_sans_span_localise",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "rhythm.accent_grouping",
+        "decision_r50": "c_sans_preuve_aucun_detecteur",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "rhythm.metric_clock_relation",
+        "decision_r50": "promu_preuve_r50",
+        "unite": "r50_horloge_metrique_ticks",
+        "preuve": "clock_context v1, tick 5760 (r50-preuves-rythme-percussion ligne 66)",
+        "registre": "analysis/knowledge/r50-concept-proofs.json"
+      },
+      {
+        "concept_id": "rhythm.microtiming",
+        "decision_r50": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "sound.cc64_command_contrast",
+        "decision_r50": "b_declare_seul_detecteur_sans_span_localise",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "sound.masking",
+        "decision_r50": "c_sans_preuve_aucun_detecteur",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "sound.sustain",
+        "decision_r50": "d_moderne_sans_span_localise_detecteur_declare",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "sound.velocity",
+        "decision_r50": "d_moderne_sans_span_localise_detecteur_declare",
+        "classe_r50": "declare_seul",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      },
+      {
+        "concept_id": "vocal.text_alignment",
+        "decision_r50": "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43",
+        "classe_r50": "sans_preuve",
+        "note": "rejugee r50 : aucune preuve r50 nouvelle, decision reconduite nommee, jamais promue en silence"
+      }
+    ],
+    "grandfather_rejuges": [
+      {
+        "concept_id": "memory.harmonic_expectation_interaction",
+        "decision_r50": "grandfather_reconduit_nomine_sans_promotion_r50",
+        "unites": [
+          "phrase_hierarchie_harmonique"
+        ],
+        "classe_r49": "declare_seul",
+        "classe_r50": "absent_registres_r50"
+      },
+      {
+        "concept_id": "memory.within_work_continuation",
+        "decision_r50": "grandfather_reconduit_nomine_sans_promotion_r50",
+        "unites": [
+          "oeuvre_reduction_trajectoire"
+        ],
+        "classe_r49": "declare_seul",
+        "classe_r50": "absent_registres_r50"
+      },
+      {
+        "concept_id": "motif.direct_pitch_transposition",
+        "decision_r50": "grandfather_reconduit_nomine_sans_promotion_r50",
+        "unites": [
+          "motif_transformation_ordonnee"
+        ],
+        "classe_r49": "declare_seul",
+        "classe_r50": "absent_registres_r50"
+      },
+      {
+        "concept_id": "notation.key_events",
+        "decision_r50": "promu_preuve_r50_rejugee_grandfather_lese",
+        "unites": [
+          "evenement_attaque_duree",
+          "r50_grille_notation_alignement_temoin"
+        ],
+        "classe_r49": "declare_seul",
+        "classe_r50": "prouve"
+      },
+      {
+        "concept_id": "rhythm.notated_grid",
+        "decision_r50": "promu_preuve_r50_rejugee_grandfather_lese",
+        "unites": [
+          "grille_notation_metrique",
+          "r50_grille_notation_alignement_temoin"
+        ],
+        "classe_r49": "declare_seul",
+        "classe_r50": "prouve"
+      }
+    ],
+    "hors_perimetre_midi_actuel": [
+      "electroacoustic.fixed_vs_live_association",
+      "electroacoustic.sound_to_form_abstraction",
+      "audio.*ele spectral (reconduits, voir rejuge_68)"
+    ],
+    "reste_catalogue_sans_combinatoire": {
+      "note": "concepts physiquement au catalogue/not_promues apres promotion metric_clock (36-1=35 union) ; aucun prouve r50 y subsiste sans decision (garde r50)",
+      "count_union": 35
+    },
+    "schema": "anamu.composition-vocabulary/2 conserve (aucun bump /3 : extension additive promotion_r50, pas de rupture de contrat)",
+    "catalogue_apres_r50_note": "catalogue 36->35 (metric_clock promu) ; invariant r48 etendu additivement : catalogue + promus_r48 + promus_r49 + promus_r50_nets = 164 (garde r48 prolonge)"
   }
 }

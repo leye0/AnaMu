@@ -26,7 +26,10 @@ from anamu.application.model import MusicalDocument
 from anamu.midi_programs import (
     MAX_MELODIC_PARTS,
     PERCUSSION_CHANNEL,
+    GM_PERCUSSION_KEY_NUMBERS,
+    gm_percussion_key_number,
     gm_program_for,
+    is_gm_percussion_key_number,
     is_percussion_key,
     normalize_instrument_key,
 )
@@ -355,14 +358,20 @@ def _resolve_declared_parts(
 ) -> tuple[list[dict[str, Any]], bool]:
     """Resout les parties declarees en {part_id, canal, programme, nom, ...}.
 
-    Chaque probleme (partie illisible, canal 9 percussion, cle percussion,
-    instrument sans programme GM declare, doublon de canal, >15 parties
+    Chaque probleme (partie illisible, cle inconnue sans programme,
+    cle melodique declaree sur le canal 9, doublon de canal, >15 parties
     melodiques) est declare dans `pertes` et la partie fautive est exclue :
     aucun programme par defaut silencieux en mode parties. Le canal declare
     prime ; a defaut, le canal melodique libre le plus bas est alloue dans
     l'ordre de declaration. Le programme declare (``programme`` /
     ``program``) prime sur ``instrument_key`` via la table unique
-    ``anamu.midi_programs``.
+    ``anamu.midi_programs``. Les cles percussion (``percussion``,
+    ``timpani``, ``drums`` — chantier 50) recoivent le canal 9 sans
+    programme melodique (``programme: None``) : une seule piste de
+    percussion est allouee, une seconde partie percussive partageant le
+    canal 9 est refusee nommeement (canal deja alloue) ; une touche
+    declaree hors GM1 (``touches`` explicites de la partie) est perdue
+    nommeement. Le canal 9 n'est jamais alloue a une partie melodique.
     """
     resolved: list[dict[str, Any]] = []
     exact = True
@@ -404,14 +413,16 @@ def _resolve_declared_parts(
             exact = False
             continue
         elif is_percussion_key(instrument_key):
-            pertes[f"programme_percussion:{part_id}"] = Perte(
-                champ="programme",
-                raison=f"partie {part_id!r} ({instrument_key!r}) : cle percussion sans "
-                "programme melodique alloue (canal 9 non alloue) : refusee, "
-                "aucun programme par defaut",
-                cible="midi")
-            exact = False
-            continue
+            programme = None
+            if programme_raw is not None:
+                pertes[f"programme_percussion:{part_id}"] = Perte(
+                    champ="programme",
+                    raison=f"partie {part_id!r} ({instrument_key!r}) : programme melodique "
+                    f"declare {programme_raw!r} sur une cle percussion allouee canal 9 "
+                    "sans program_change melodique : declare ignore, aucun programme "
+                    "melodique ecrit sur le canal 9",
+                    cible="midi")
+                exact = False
         elif instrument_key:
             programme = gm_program_for(instrument_key)
             if programme is None:
@@ -445,11 +456,65 @@ def _resolve_declared_parts(
                     cible="midi")
                 exact = False
                 continue
+        touches: tuple[int, ...] = ()
+        if is_percussion_key(instrument_key):
+            touches_raw = raw.get("touches") or raw.get("gm_keys") or ()
+            if isinstance(touches_raw, (int, str)):
+                touches_raw = (touches_raw,)
+            declared_touches: list[int] = []
+            for _touch in touches_raw if isinstance(touches_raw, (list, tuple)) else (touches_raw,):
+                _num = _touch if isinstance(_touch, int) and not isinstance(_touch, bool) else gm_percussion_key_number(_touch)
+                if _num is None or not is_gm_percussion_key_number(_num):
+                    pertes[f"touche_hors_gm1:{part_id}:{_touch!r}"] = Perte(
+                        champ="touche_gm1",
+                        raison=f"partie {part_id!r} : touche declaree {_touch!r} hors des cles "
+                        "nominales GM1 declarees (anamu.midi_programs.GM_PERCUSSION_KEYS) : "
+                        "perte nommee, jamais inferée ni convertie",
+                        cible="midi")
+                    exact = False
+                elif _num not in declared_touches:
+                    declared_touches.append(int(_num))
+            touches = tuple(declared_touches)
+            if canal_raw is not None and canal_raw != PERCUSSION_CHANNEL:
+                pertes[f"canal_percussion_decl:{part_id}"] = Perte(
+                    champ="canal",
+                    raison=f"partie {part_id!r} : canal declare {canal_raw!r} sur une cle "
+                    "percussion allouee au canal 9 : canal 9 alloue, declaration perdue nommeement",
+                    cible="midi")
+                exact = False
+            canal = PERCUSSION_CHANNEL
+            if canal in used_channels:
+                pertes[f"canal_doublon:{part_id}"] = Perte(
+                    champ="canal",
+                    raison=f"partie {part_id!r} : canal 9 percussion deja alloue a une autre "
+                    "partie declaree : refusee, aucune reallocation silencieuse",
+                    cible="midi")
+                exact = False
+                continue
+            used_channels.add(canal)
+            voices_raw = raw.get("voices") or ()
+            if isinstance(voices_raw, str):
+                voices_raw = (voices_raw,)
+            voices = tuple(
+                str(v).strip().lower() for v in voices_raw
+                if isinstance(v, str) and str(v).strip())
+            event_ids_raw = raw.get("event_ids") or ()
+            if isinstance(event_ids_raw, str):
+                event_ids_raw = (event_ids_raw,)
+            event_ids = tuple(str(e) for e in event_ids_raw if isinstance(e, str) and e)
+            nom = str(raw.get("nom") or raw.get("name") or part_id)
+            resolved.append({
+                "part_id": part_id, "instrument_key": instrument_key,
+                "canal": canal, "programme": None, "nom": nom,
+                "voices": voices, "event_ids": event_ids,
+                "percussion": True, "touches": touches,
+            })
+            continue
         if canal == PERCUSSION_CHANNEL:
             pertes[f"canal_percussion:{part_id}"] = Perte(
                 champ="canal",
-                raison=f"partie {part_id!r} : canal 9 percussion non alloue "
-                "(15 canaux melodiques) : refusee, aucun programme par defaut",
+                raison=f"partie {part_id!r} : canal 9 percussion reserve aux clees percussion "
+                "declarees : partie melodique refusee sur le canal 9, aucun programme par defaut",
                 cible="midi")
             exact = False
             continue
@@ -497,12 +562,13 @@ def _resolve_declared_parts(
             "part_id": part_id, "instrument_key": instrument_key,
             "canal": canal, "programme": programme, "nom": nom,
             "voices": voices, "event_ids": event_ids,
+            "percussion": False, "touches": (),
         })
-    if len(parties) > MAX_MELODIC_PARTS and len(resolved) > MAX_MELODIC_PARTS:
+    if len(parties) > MAX_MELODIC_PARTS and len(resolved) > MAX_MELODIC_PARTS + 1:
         pertes["trop_de_parties"] = Perte(
             champ="parties",
             raison=f"{len(parties)} parties declarees : plus de {MAX_MELODIC_PARTS} "
-            "parties melodiques (15 canaux GM hors percussion) : au-dela refuse",
+            "parties melodiques + 1 piste percussion canal 9 : au-dela refuse",
             cible="midi")
         exact = False
     return resolved, exact
@@ -511,12 +577,21 @@ def _resolve_declared_parts(
 def _part_for_event(
     resolved: list[dict[str, Any]], raw: Mapping[str, Any], event_id: str,
 ) -> list[dict[str, Any]]:
-    """Parties declarees revendiquant cet evenement (ids explicites ou voix portee)."""
+    """Parties declarees revendiquant cet evenement.
+
+    Revendication explicite d'abord : ``event_ids`` de la partie, ou
+    ``part_id`` porté par l'événement quand il nomme une partie résolue
+    (ligne batterie r50 : voix ``drums`` hors SATB, aucun ``voices`` —
+    sans ce lien les coups canal 9 seraient perdus comme hors partie).
+    À défaut, voix portée dans ``voices`` déclarées (chemin historique).
+    """
     voice = raw.get("voice")
     voice_key = voice.strip().lower() if isinstance(voice, str) and voice.strip() else None
+    event_part = str(raw.get("part_id") or "").strip() or None
     matched: list[dict[str, Any]] = []
     for part in resolved:
         if (event_id and event_id in part["event_ids"]) or (
+                event_part is not None and event_part == part["part_id"]) or (
                 voice_key is not None and voice_key in part["voices"]):
             matched.append(part)
     return matched
@@ -640,6 +715,17 @@ def export_midi_notes(
                 exact = False
                 continue
             part = matched[0]
+            if part.get("percussion") and not is_gm_percussion_key_number(pitch):
+                pertes[f"touche_hors_gm1_event:{event_id}"] = Perte(
+                    champ="touche_gm1",
+                    raison=f"evenement {event_id!r} : touche {pitch} hors des cles nominales "
+                    "GM1 declarees (anamu.midi_programs.GM_PERCUSSION_KEYS) pour la partie "
+                    f"percussion {part['part_id']!r} : evenement perdu nommément, jamais "
+                    "converti en touche melodique",
+                    cible="midi", evenements=(event_id,) if event_id else (),
+                )
+                exact = False
+                continue
             notes.append({
                 "id": event_id, "pitch": pitch, "onset_tick": onset,
                 "release_tick": onset + length,
@@ -647,6 +733,7 @@ def export_midi_notes(
                 "velocity": int(velocity) if isinstance(velocity, int) and 1 <= velocity <= 127 else 64,
                 "part_id": part["part_id"], "programme": part["programme"],
                 "nom": part["nom"],
+                "percussion": bool(part.get("percussion")),
             })
             continue
         notes.append({
@@ -1149,9 +1236,10 @@ def midi_file_bytes(
             midi.tracks.append(track)
             track.append(mido.MetaMessage("track_name", name=part["nom"], time=0))
             _write_track_meta(track)
-            track.append(mido.Message(
-                "program_change", program=part["programme"],
-                channel=part["canal"], time=0))
+            if not part.get("percussion"):
+                track.append(mido.Message(
+                    "program_change", program=part["programme"],
+                    channel=part["canal"], time=0))
             _append_notes(track, by_part.get(part["part_id"], []))
     buffer = io.BytesIO()
     midi.save(file=buffer)

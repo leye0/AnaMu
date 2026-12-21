@@ -65,10 +65,20 @@ SCHEMA_UNIT = "schema_predominant_dominante"
 CADENCE_UNIT = "cadence_schema_arrivee"
 SCHEMA_CONCEPTS = ("harmony.predominant_path", "harmony.dominant_continuation")
 CADENCE_CONCEPTS = ("harmony.cadential_arrival_shape", "form.cadential_trajectory")
+# r50 (extension additive stricte, aucun contrôle affaibli) : retour harmonique
+# en contexte gouverné par r49_continuation_retour_contextuels — combinatoire
+# ``retour_dominante_tonique`` admise seulement si la tonique suit immédiatement
+# une dominante gouvernée (vérifié par _governing_combinatory ci-dessous et
+# strictement par r49/r50_body_consumption_guard). Les contre-cas historiques
+# restent détectés : sans prédécesseur gouverné, rouge nommé conservé.
+RETURN_UNIT = "r49_continuation_retour_contextuels"
+RETURN_CONCEPT = "form.harmonic_return_context"
+RETURN_COMBINATOIRE = "retour_dominante_tonique"
 GOVERNING_COMBINATORIES = (
     "adjacence_predominant_dominant",
     "continuation_dominante",
     "queue_de_cadence",
+    "retour_dominante_tonique",
 )
 
 # Demande structurée bornée (même Intent que r44, chemin produit par défaut :
@@ -132,6 +142,16 @@ def _governing_combinatory(section, pos, origin, *, labels, origins) -> str | No
             tail_len = 1
         if pos >= n - tail_len:
             return "queue_de_cadence"
+        return None
+    if unit_id == RETURN_UNIT and concept_id == RETURN_CONCEPT:
+        if origin.get("combinatoire_gouvernante") != RETURN_COMBINATOIRE:
+            return None
+        prv = origins[pos - 1] if pos > 0 else None
+        if prv and prv.get("origin") == "vocabulary" \
+                and prv.get("unit_id") == SCHEMA_UNIT \
+                and prv.get("concept_id") == "harmony.dominant_continuation" \
+                and prv.get("combinatoire_gouvernante") == "continuation_dominante":
+            return RETURN_COMBINATOIRE
         return None
     if unit_id != SCHEMA_UNIT or concept_id not in SCHEMA_CONCEPTS:
         return None
@@ -290,7 +310,7 @@ def check_plan_r48(plan: dict, vocab) -> list[str]:
                 errors.append(f"GENERIQUE_RELABELE_PROUVE: section {sid} emplacement {i} "
                               f"origin=vocabulary ({origin.get('unit_id')}:{origin.get('concept_id')}) "
                               "sans combinatoire gouvernante déclarée "
-                              "(adjacence_predominant_dominant/continuation_dominante/queue_de_cadence)")
+                              "(adjacence_predominant_dominant/continuation_dominante/queue_de_cadence/retour_dominante_tonique)")
             elif comb not in GOVERNING_COMBINATORIES:
                 errors.append(f"COMBINATOIRE_GOUVERNANTE_INCONNUE: section {sid} emplacement {i} -> {comb!r}")
         # (3b) générique présent dans le journal de décisions
