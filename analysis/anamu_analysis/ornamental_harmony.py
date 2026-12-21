@@ -91,7 +91,7 @@ def _family_readings(frames, i, augmented_by_middle, reference_pc):
     return readings
 
 
-def ornamental_harmony_context(frames):
+def ornamental_harmony_context(frames, hierarchy=None):
     """Relate existing chromatic, reduction and return evidence by frame identity.
 
     A repeated common pitch is not a held event. No reduction deletes notes.
@@ -99,7 +99,10 @@ def ornamental_harmony_context(frames):
     triads and the enharmonic German-sixth/dominant-seventh pair. Every
     concurrent reading is retained; an exact neighbor motif is reported
     present or explicitly absent per family, never promoted to an
-    ornamental function.
+    ornamental function. Each row is annotated with its containment in the
+    candidate phrase partitions of ``hierarchy`` (see
+    ``phrase_containment_annotation``); without a hierarchy the annotation
+    is explicitly ``unavailable`` and the row is still emitted.
     """
     local = list(local_reductions(frames))
     by_middle = {r['frame_indices'][1]: r for r in local}
@@ -126,7 +129,7 @@ def ornamental_harmony_context(frames):
                                      refs.get(i, {}).get('reference_center_pc'))
         if not families:
             continue
-        yield _comparison_row(frames, i, a, b, c, families, by_middle, wider)
+        yield _comparison_row(frames, i, a, b, c, families, by_middle, wider, hierarchy=hierarchy)
     for middle, aug_row in sorted(augmented_by_middle.items()):
         if middle != 0 or len(frames) < 3:
             continue
@@ -156,10 +159,72 @@ def ornamental_harmony_context(frames):
                      'deferred_basis': 'later_distinct_collection_only',
                      'window_note': 'segment-opening augmented group; window is augmented, next distinct, later distinct'}]
         yield _comparison_row(frames, middle, a, b, c, families, by_middle, wider,
-                              window_note='segment_opening_augmented_window')
+                              window_note='segment_opening_augmented_window', hierarchy=hierarchy)
 
 
-def _comparison_row(frames, i, a, b, c, families, by_middle, wider, window_note=None):
+def phrase_containment_annotation(row_span, hierarchy=None, return_spans=()):
+    """Annotate containment of one ornamental row in candidate phrase partitions.
+
+    Pure tick containment against the candidate partitions of
+    ``harmonic_phrase_hierarchy.phrase_hierarchy`` and the nested
+    ``reduction_relations.harmonic_return_spans`` of the same segment. Every
+    alternative partition and every nested return span is retained as-is,
+    including competing and non-nested partitions; containment alone never
+    certifies a unique structural rank. ``global_tonality_and_phrase_hierarchy``
+    stays ``not_established``. When no hierarchy is supplied the annotation is
+    explicitly ``unavailable`` and the ornamental row is still emitted.
+    """
+    start, end = row_span
+    returns = []
+    for span in return_spans or ():
+        rs, re_ = span['span_ticks']
+        returns.append({'span_ticks': [rs, re_], 'target_pc': span.get('target_pc'),
+                        'target_mode': span.get('target_mode'),
+                        'containment': ('contained' if rs <= start and end <= re_
+                                        else 'straddles' if start < re_ and rs < end
+                                        else 'disjoint')})
+    if hierarchy is None:
+        return {'status': 'unavailable', 'reason': 'no_phrase_hierarchy_available',
+                'row_span_ticks': [start, end], 'partitions': [], 'nested_returns': returns,
+                'partition_relations': [],
+                'global_tonality_and_phrase_hierarchy': 'not_established',
+                'structural_rank': 'not_established'}
+    partitions = []
+    for alt in hierarchy.get('alternatives', []):
+        cuts = [b['tick'] for b in alt.get('internal_boundaries', [])]
+        unit_index = next((k for k, u in enumerate(alt.get('units', []))
+                           if u['span_ticks'][0] <= start and end <= u['span_ticks'][1]), None)
+        straddled = [t for t in cuts if start < t < end]
+        contains = unit_index is not None
+        partitions.append({'alternative_id': alt.get('id'), 'policies': list(alt.get('policies', [])),
+                           'references': list(alt.get('references', [])),
+                           'units_span_ticks': [list(u['span_ticks']) for u in alt.get('units', [])],
+                           'cuts_ticks': cuts, 'containing_unit_index': unit_index,
+                           'containing_unit_span_ticks': (list(alt['units'][unit_index]['span_ticks'])
+                                                          if contains else None),
+                           'containment': 'contained' if contains and not straddled
+                           else 'straddles' if straddled else 'outside',
+                           'straddled_cut_ticks': straddled,
+                           'selection': alt.get('selection', 'not_established'),
+                           'phrase_function': ('not_established' if not contains else
+                                               alt['units'][unit_index].get('phrase_function', 'not_established'))})
+    relations = [{'relation': r.get('relation'),
+                  'alternative_ids': r.get('alternative_ids'),
+                  'coarse_id': r.get('coarse_id'), 'fine_id': r.get('fine_id'),
+                  'shared_cut_ticks': r.get('shared_cut_ticks'),
+                  'exclusive_cut_ticks': r.get('exclusive_cut_ticks'),
+                  'structural_dependency': r.get('structural_dependency', 'not_established')}
+                 for r in hierarchy.get('partition_relations', [])]
+    return {'status': 'annotated', 'row_span_ticks': [start, end],
+            'hierarchy_span_ticks': list(hierarchy.get('span_ticks', [])),
+            'partitions': partitions, 'nested_returns': returns,
+            'partition_relations': relations,
+            'global_tonality_and_phrase_hierarchy': hierarchy.get(
+                'global_tonality_and_phrase_hierarchy', 'not_established'),
+            'structural_rank': 'not_established'}
+
+
+def _comparison_row(frames, i, a, b, c, families, by_middle, wider, window_note=None, hierarchy=None):
     diminished = next((f['readings'] for f in families if f['family'] == 'diminished_seventh'), [])
     readings_by_family = {f['family']: f for f in families}
     reduction = by_middle.get(i)
@@ -219,8 +284,10 @@ def _comparison_row(frames, i, a, b, c, families, by_middle, wider, window_note=
                                       'motif': motif,
                                       'by_family': {name: {'present': bool(ev), 'evidence': ev}
                                                     for name, ev in neighbor_evidence_by_family.items()}},
-           'window_note': window_note,
-           'family_destinations': {name: {'immediate': f.get('immediate_destinations', []),
+                                     'window_note': window_note,
+                                     'phrase_containment': phrase_containment_annotation(
+                                         [a['span'][0], c['span'][1]], hierarchy, wider),
+                                     'family_destinations': {name: {'immediate': f.get('immediate_destinations', []),
                                            'deferred': f.get('deferred_destinations', [])}
                                    for name, f in readings_by_family.items()}}
     return row
