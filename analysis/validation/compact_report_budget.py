@@ -128,6 +128,19 @@ from anamu_analysis.resource_caps import (EXIT_CAP_CPU, EXIT_CAP_RAM,
                                           ResourceCapRefused, run_bounded)
 from anamu_analysis.run_workspace import measure_runs, resolve_run_root
 
+PROFILE_SMALL_PIECES = (
+    ("docs/courses/mcgill/MUTH-151/exemple.mid", "gm1"),
+    ("docs/courses/berklee/CM-343/gm1-ensemble-16-mesures.mid", "gm1"),
+    ("docs/courses/berklee/CM-221/trois-voix-une-descente.mid", "unknown"),
+)
+PROFILE_REFERENCE_NOTE = (
+    "empreintes pré-scan canoniques (detectors.canonical_fingerprint) sur le "
+    "rapport v1 dénudé de detector_profile : observations, detector_execution "
+    "et concept_plan ; les traits dérivés sont fingerprinted depuis ce même "
+    "rapport dénudé (traits.report_from_v1 inclut detector_profile dans son "
+    "source fingerprint si présent — exclusion explicite, mesurée égale)"
+)
+
 # Marqueur interne du CLI (anamu_analysis.cli.RESOURCE_CAPS_CHILD_ENV) :
 # l'enfant ainsi marqué sait qu'il tourne déjà sous l'enveloppe et ne
 # se ré-enveloppe pas ; il prend toujours le verrou heavy.
@@ -340,6 +353,86 @@ def run_one(midi_rel: str, out_dir: Path, command: str, repo: Path = REPO) -> di
     return record
 
 
+def profile_one(rel_midi: str, profile_name: str, out_path: Path, repo: Path = REPO) -> dict:
+    """One metered piece, run exactly once in-process (already enveloped).
+
+    The caller wraps the whole script invocation in ``run_bounded`` for the
+    operas; small pieces carry no envelope requirement.  Findings semantics
+    are untouched: profiling only times/wraps each detector and serializes
+    its emitted observations.
+    """
+    from anamu_analysis.detectors import (canonical_fingerprint,
+                                          fingerprint_prescan_report)
+    from anamu_analysis.engine import analyse
+    from anamu_analysis.traits import canonical_fingerprint as trait_fingerprint
+    from anamu_analysis.traits import report_from_v1, to_json_value
+
+    record = {"input": rel_midi, "midi_profile": profile_name,
+              "command": f"engine.analyse({rel_midi!r}, {profile_name!r}, profile_detectors=True) + plain"}
+    try:
+        t0 = time.perf_counter()
+        plain = analyse(Path(repo / rel_midi), profile_name, repo)
+        plain_seconds = time.perf_counter() - t0
+        record["plain_seconds_wall"] = plain_seconds
+        t0 = time.perf_counter()
+        profiled = analyse(Path(repo / rel_midi), profile_name, repo, profile_detectors=True)
+        profiled_seconds = time.perf_counter() - t0
+        record["profiled_seconds_wall"] = profiled_seconds
+        record["instrumentation_overhead_seconds"] = profiled_seconds - plain_seconds
+        record["instrumentation_overhead_percent"] = (
+            100.0 * (profiled_seconds - plain_seconds) / plain_seconds if plain_seconds else None)
+        record["canonical_equal_observations"] = (
+            canonical_fingerprint(plain["observations"]) == canonical_fingerprint(profiled["observations"]))
+        record["canonical_equal_execution"] = (
+            canonical_fingerprint(plain["detector_execution"]) == canonical_fingerprint(profiled["detector_execution"]))
+        record["canonical_equal_concept_plan"] = (
+            canonical_fingerprint(plain["concept_plan"]) == canonical_fingerprint(profiled["concept_plan"]))
+        record["prescan_fingerprints"] = fingerprint_prescan_report(plain)
+        record["prescan_fingerprints_equal"] = (
+            fingerprint_prescan_report(plain) == fingerprint_prescan_report(profiled))
+        # traits fingerprinted from the stripped (profile-free) report: the
+        # traits codec hashes the whole v1 report as source fingerprint, so
+        # detector_profile must be excluded explicitly (measured equal).
+        def _stripped(rep):
+            return {k: v for k, v in rep.items() if k != "detector_profile"}
+        traits_plain = to_json_value(report_from_v1(_stripped(plain)))
+        traits_profiled = to_json_value(report_from_v1(_stripped(profiled)))
+        record["traits_fingerprint"] = trait_fingerprint(traits_plain["traits"])
+        record["traits_fingerprint_equal"] = record["traits_fingerprint"] == trait_fingerprint(traits_profiled["traits"])
+        record["observations_emitted"] = len(plain["observations"])
+        record["traits_retained"] = len(traits_plain["traits"])
+        retained_by_detector = {}
+        for trait in traits_plain["traits"]:
+            det = trait.get("detector")
+            retained_by_detector[det] = retained_by_detector.get(det, 0) + 1
+        record["retained_by_detector"] = dict(sorted(retained_by_detector.items()))
+        profile = profiled.get("detector_profile") or {}
+        record["detector_profile"] = profile
+        total_obs = profile.get("observations_emitted") or 0
+        total_bytes = profile.get("serialized_bytes") or 0
+        rhythm = next((r for r in profile.get("detectors", []) if r["detector"] == "rhythmic_context"), None)
+        record["rhythmic_context"] = rhythm
+        record["rhythmic_context_share"] = {
+            "observations_percent": (100.0 * rhythm["observations_emitted"] / total_obs if rhythm and total_obs else None),
+            "serialized_bytes_percent": (100.0 * rhythm["serialized_bytes"] / total_bytes if rhythm and total_bytes else None),
+        }
+        record["status"] = "ok"
+    except Exception as exc:  # explicit failure, never a silent partial
+        record["status"] = "failed"
+        record["error"] = f"{type(exc).__name__}: {exc}"
+    record["input_sha256"] = None
+    try:
+        import hashlib
+        raw = (repo / rel_midi).read_bytes()
+        record["input_bytes"] = len(raw)
+        record["input_sha256"] = hashlib.sha256(raw).hexdigest()
+    except OSError:
+        record["input_bytes"] = None
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    return record
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--estimate-only", action="store_true",
@@ -352,6 +445,15 @@ def main(argv=None) -> int:
                         default="analyse-piece",
                         help="Produit mesuré (défaut : doctoral analyse-piece ; "
                              "analyse = rapport v1 report.json)")
+    parser.add_argument("--profile-modules", action="store_true",
+                        help="Profilage r43 par détecteur (temps/observations/octets) + "
+                             "empreintes pré-scan ; les opéras sont lancés chacun une fois, "
+                             "sérialisés, sous run_bounded (RAM/CPU ≤ 50%%) par ce processus "
+                             "(ce script doit lui-même être enveloppé) ; --pieces limite aux "
+                             "petites pièces (in-process, sans enveloppe)")
+    parser.add_argument("--pieces", choices=["all", "small", "operas"], default="all",
+                        help="Corpus profilé (défaut : all = petites pièces puis deux opéras, "
+                             "une passe sérialisée chacun, jamais relancés)")
     args = parser.parse_args(argv)
     budget = CEILINGS_BYTES[args.command]
 
@@ -374,6 +476,75 @@ def main(argv=None) -> int:
     if args.estimate_only:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
+
+    if args.profile_modules:
+        from anamu_analysis.resource_caps import run_bounded as _bounded
+        root = resolve_run_root()
+        stamp = time.strftime("%Y%m%dT%H%M%S", time.localtime())
+        run_dir = root / "r43-profile-modules" / f"run-{stamp}-{os.getpid()}"
+        run_dir.mkdir(parents=True, exist_ok=False)
+        profile_report = {
+            "task": "r43-profilage-timings-modules",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "commit": git_head(),
+            "designation": report["designation"] + " ; corpus léger r43 : "
+                         + ", ".join(f"{p} ({pr})" for p, pr in PROFILE_SMALL_PIECES),
+            "reference_note": PROFILE_REFERENCE_NOTE,
+            "envelope": "anamu_analysis.resource_caps.run_bounded (RAM/CPU <= 50%) "
+                        "par opéras séparé, sérialisé, jamais relancé ; petites pièces in-process",
+            "pieces": [],
+        }
+        failures = []
+        try:
+            corpus = []
+            if args.pieces in ("all", "small"):
+                corpus += list(PROFILE_SMALL_PIECES)
+            if args.pieces in ("all", "operas"):
+                corpus += [(rel, "unknown") for rel in DESIGNATED]
+            for rel, prof_name in corpus:
+                out_path = run_dir / (Path(rel).parent.name + ".json")
+                if rel in DESIGNATED:
+                    # The wrapper script (--profile-modules --pieces operas)
+                    # is itself launched under run_bounded by its caller, so
+                    # a single enveloped serialization covers both operas;
+                    # here each opera still runs exactly once, in order.
+                    rec = profile_one(rel, prof_name, out_path)
+                    rec["envelope"] = "parent run_bounded (ce script lancée sous enveloppe)"
+                else:
+                    rec = profile_one(rel, prof_name, out_path)
+                profile_report["pieces"].append(rec)
+                if rec.get("status") != "ok" or not rec.get("canonical_equal_observations") \
+                        or not rec.get("canonical_equal_execution") \
+                        or not rec.get("canonical_equal_concept_plan") \
+                        or not rec.get("prescan_fingerprints_equal") \
+                        or not rec.get("traits_fingerprint_equal"):
+                    failures.append({"input": rel,
+                                     "reason": f"profilage/non-équivalence : status={rec.get('status')!r} "
+                                               f"obs_eq={rec.get('canonical_equal_observations')!r} "
+                                               f"exec_eq={rec.get('canonical_equal_execution')!r} "
+                                               f"plan_eq={rec.get('canonical_equal_concept_plan')!r} "
+                                               f"prescan_eq={rec.get('prescan_fingerprints_equal')!r} "
+                                               f"traits_eq={rec.get('traits_fingerprint_equal')!r} "
+                                               f"error={rec.get('error')!r}"})
+                    break
+        finally:
+            sizes = {str(p): p.stat().st_size for p in run_dir.rglob("*") if p.is_file()}
+            if not args.keep:
+                import shutil
+                shutil.rmtree(run_dir, ignore_errors=True)
+        profile_report["run_dir"] = str(run_dir)
+        profile_report["run_dir_files_bytes"] = sizes
+        profile_report["verdict"] = "profile_failed" if failures else "profile_ok"
+        profile_report["failures"] = failures
+        out_path = args.out or (root / "r43-profile-modules" / f"profile-metrics-{stamp}.json")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(profile_report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({"verdict": profile_report["verdict"], "failures": failures,
+                          "metrics_json": str(out_path),
+                          "pieces": [{k: r.get(k) for k in ("input", "status", "observations_emitted",
+                                                              "rhythmic_context_share")}
+                                     for r in profile_report["pieces"]]}, ensure_ascii=False, indent=2))
+        return 1 if failures else 0
 
     root = resolve_run_root()
     # Hors anamu-runs/ : un --out sous anamu-runs/ est redirigé par le CLI vers

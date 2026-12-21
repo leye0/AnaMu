@@ -226,6 +226,138 @@ forcé (`--resource-ram-fraction 0.02` sur Hippolyte) — OOM du scope
 (code 137, pic 164 990 976 o = 2,00 % mesurés au plafond forcé), aucun
 fichier promu, staging purgé, machine utilisable.
 
+## Scan léger — profilage par module et référence pré-scan (21 décembre 2026, r43)
+
+Instrumentation sobre, opt-in uniquement : `run_detectors(..., profile=dict)`
+(`analysis/anamu_analysis/detectors.py`, `perf_counter` autour de chaque
+entrée `DETECTORS`, sérialisation canonique des observations émises pour le
+poids par détecteur/kind ; `run_detectors_profiled` en raccourci) et
+`engine.analyse(..., profile_detectors=True)` qui expose
+`report["detector_profile"]`. Sans l'option, le comportement est inchangé
+(même signature par défaut `profile=None`, même ordre, mêmes findings, mêmes
+statuts — vérifié canoniquement ci-dessous). Aucun détecteur n'a changé de
+sémantique. Le script de mesure est
+`analysis/validation/compact_report_budget.py --profile-modules` (mêmes
+entrées désignées que ci-dessus pour les opéras ; corpus léger r43 explicite) ;
+les opéras ont tourné **une seule passe sérialisée chacun** sous
+`anamu_analysis.resource_caps.run_bounded` (scope systemd
+`anamu-r43-profile-operas-20261221T010130-36703.scope`, RAM/CPU ≤ 50 %, unité
+consommée 6 min 25 s CPU selon le journal — le pic RAM/CPU détaillé du scope
+n'a pas été relu faute de `resource-caps.json` conservé dans le dossier de
+métriques passé à `run_bounded` ; l'enveloppe kernel était active, aucun
+dépassement n'a été signalé et le run s'est terminé `profile_ok`). Sorties
+volumineuses uniquement sous `$TMPDIR/r43-profile/` ; aucun artefact
+volumineux n'est conservé dans le dépôt.
+
+Commandes (depuis la racine, `TMPDIR` imposé) :
+
+```bash
+export TMPDIR=/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp
+python analysis/validation/compact_report_budget.py --estimate-only
+python analysis/validation/compact_report_budget.py --profile-modules --pieces small \
+  --keep --out $TMPDIR/r43-profile/small.json
+# opéras (enveloppe ≤ 50 %, une passe sérialisée), wrapper :
+python -c "from anamu_analysis.resource_caps import run_bounded; ..."
+# soit, directement, le script enveloppé par l'appelant :
+python analysis/validation/compact_report_budget.py --profile-modules --pieces operas \
+  --keep --out $TMPDIR/r43-profile/operas.json
+```
+
+Commit de mesure : `81ee31437d062e68df01ad34114cdc33fbf1087d` (HEAD du
+worktree au jour de la mesure ; l'instrumentation r43 est livrée dans le
+commit de cette tâche, les empreintes ci-dessous portent sur le code ainsi
+instrumenté — findings identiques avec/sans, voir § Surcharge).
+
+### Tableau par détecteur — deux opéras (profil `unknown`, défaut CLI)
+
+Temps mural par détecteur (`perf_counter`, somme des lignes = temps
+détecteurs ; le reste du temps est la compilation des connaissances et les
+agrégats du moteur), observations émises = retenues en traits par le produit
+doctoral (1 trait par observation, `traits.report_from_v1`), poids sérialisé
+= JSON canonique compact des observations émises (clés triées, séparateurs
+compacts), par détecteur et par `kind`.
+
+| Entrée | Détecteur | Temps mural | Obs. émises (= traits) | Poids sérialisé | Part du détecteur |
+|--------|-----------|-------------|------------------------|-----------------|-------------------|
+| DavidEtJonathas-26 | `rhythmic_context` | 32,65 s (85,1 % du temps détecteurs) | 12 389 | 89 352 334 o | 89,6 % des obs. ; 90,7 % des octets |
+| David | `pulse_context` | 4,42 s (11,5 %) | 528 | 6 363 779 o | — |
+| David | `maximal_recurrence_context` | 1,18 s (3,1 %) | 12 | 1 787 106 o | — |
+| David | `exact_recurrence` | 0,10 s (0,3 %) | 893 | 1 009 381 o | — |
+| David | autres exécutés (9) + bloqués (28) | ≈ 0,01 s | 7 | ≈ 27 700 o | — |
+| David | **total détecteurs** | **38,37 s** | **13 829** | **98 541 246 o** | — |
+| HippolyteEtAricie-60 | `rhythmic_context` | 26,11 s (96,7 %) | 8 745 | 74 702 162 o | 92,7 % des obs. ; 97,6 % des octets |
+| Hippolyte | `maximal_recurrence_context` | 0,77 s (2,9 %) | 11 | 1 065 018 o | — |
+| Hippolyte | `exact_recurrence` | 0,10 s (0,4 %) | 669 | 737 432 o | — |
+| Hippolyte | autres exécutés (6) + bloqués (28) | ≈ 0,01 s | 4 | ≈ 3 200 o | — |
+| Hippolyte | **total détecteurs** | **26,99 s** | **9 429** | **76 507 763 o** | — |
+
+Cohérence avec le constat 42 : `rhythmic_context` porte exactement les
+12 389 / 8 745 observations déjà comptées en 42, et 89,4 / 74,7 Mo sérialisés
+sur ~98,7 / 76,5 Mo d'observations (payload v1 resérialisé compact : 98 655 076 /
+76 517 193 o) — même ordre de grandeur, écart < 0,2 % dû au périmètre exact
+(octets par observation vs payload complet). Dans `rhythmic_context`, les
+`kind` dominants en octets sont `partial_layer_correspondence`
+(30 577 124 / 42 643 335 o), `rational_subdivision_context` (17 676 472 /
+24 640 582 o), puis `rhythmic_grid_profile` (9 194 439 o, David),
+`contextual_pulse_grid` (6 489 429 o, David), `layer_translation_context`
+(2 645 800 o, Hippolyte). Les 28 détecteurs bloqués sont ceux qui exigent un
+profil `gm1` déclaré, une audition/score/setup explicite ou des notes non
+ambiguës (statuts `detector_execution` figés ci-dessous) : ils coûtent ~0 s
+et n'émettent rien sur ces entrées en profil `unknown`.
+
+### Référence pré-scan figée (à comparer par r43-equivalence-traits-statuts-scan)
+
+Empreintes canoniques `sha256:` (`detectors.canonical_fingerprint` : JSON
+trié, séparateurs compacts, entiers de clés convertis en chaînes comme le
+codec `traits.canonical_fingerprint`, `Fraction` en `{"$fraction":[...]}`,
+ensembles triés) sur le rapport v1 **dénudé de `detector_profile`**
+(`fingerprint_prescan_report`). `detector_profile` est exclu parce que les
+traits dérivés hashent tout le rapport v1 comme empreinte source
+(`traits._report_context`) : sans exclusion, le seul champ de mesure
+modifiait l'empreinte des traits entre runs instrumentés et non
+instrumentés (mesuré : traits égaux après exclusion, différents avant).
+Les traits ci-dessous sont `traits.canonical_fingerprint(to_json_value(
+report_from_v1(rapport dénudé))["traits"])`. Corpus déclaré : 3 petites
+pièces du dépôt + les 2 opéras désignés ci-dessus (profils indiqués).
+
+| Pièce (profil) | Entrée / octets / sha256 MIDI | Obs. (= traits) | Empreinte observations | Empreinte detector_execution | Empreinte concept_plan | Empreinte traits |
+|---|---|---|---|---|---|---|
+| MUTH-151/exemple (gm1) | `docs/courses/mcgill/MUTH-151/exemple.mid` · 261 o · `2d3cb176ae945231…` | 245 | `sha256:a2a66a8669d1785d20d04d98fad2ca0d47b78fd9b1bf03f35ff94cf89413f02b` | `sha256:9d5d5de6acaa62cfb905b337116c9a6492c9f463f4e2abb785512843c5513553` | `sha256:a0e5e26e96d4d526f7c6e99d08c7ab96f96f5a2904845255c8a77dbcc8034d32` | `sha256:f0d9cbd3302b7d23d1050c0539004b963ff3c9990a4a9e6ed85ec464e595b1ce` |
+| CM-343 ensemble (gm1) | `docs/courses/berklee/CM-343/gm1-ensemble-16-mesures.mid` · 2 903 o · `c1185ef4e0669cde…` | 1 655 | `sha256:b6eab736278c3f7cbdddfb153b1212094d8650fb0c0bb2cbcf9946d624739a75` | `sha256:03041086737bbce5aca1f89fb5c088c5183b6575d018dd809f57c5d193a51bcd` | `sha256:d1f35553466c089c1ccf83224cffafd5e3d80ab65130ba6b10aa2a3691792195` | `sha256:0d33c002894be29e2c26349b0ba401b1b0df6ce0c6e823a146d3e52a1ab61d08` |
+| CM-221 trois-voix (unknown) | `docs/courses/berklee/CM-221/trois-voix-une-descente.mid` · 2 362 o · `172fcae56709a1cd…` | 770 | `sha256:27c7ccbe427712a6768d4461a79db8d0331e5f92e0944d697f9e4bada718409b` | `sha256:89c4b4ef22ea8fac6f187f193b17b3b5f600c171e5d8c7a0f18d22e40933bb2a` | `sha256:73b0942052a54b035f77154f093026e8fba4bffb4fc6fcc2b02dbb6b9ffdc2ab` | `sha256:4629dcc2674d2cc304c9dc057aab57f9bbd98f63d62b53ca3fdc720b28b4d79c` |
+| DavidEtJonathas-26 (unknown) | `corpus/opera/items/mutopia-1651-DavidEtJonathas-26/score.mid` · 56 171 o · `203fb0df67095d92…` | 13 829 | `sha256:bb93c4fa51cf6053e006bdc469ff035191b6d16079852f0ded98d08a31f80164` | `sha256:1d35ec89de1955023ffaf00127a068855db32d9aa33ebdc1b1f7157ced7033b7` | `sha256:ae7596af10daf2e2ec348202a575397e176a205586649f1342ad63e94044d28f` | `sha256:1bc005eaec0486f5ea51850b7f9b1102eb6ce18196232fac450736e38f992f58` |
+| HippolyteEtAricie-60 (unknown) | `corpus/opera/items/mutopia-1363-HippolyteEtAricie-60/score.mid` · 48 404 o · `037fdebd158046bd…` | 9 429 | `sha256:9c0144aedffc200c56c76bcd82898a3b0ebf7098af9568e11561071464ef4b33` | `sha256:8417d71bd9aad3e068e218268c098fb34a55e783473914a32cfd1f579bbd058f` | `sha256:16de35e931ad624d238e5291bdcb38ff9422b1c7fe6281ddadcfaa6730120559` | `sha256:069da177a0f2f1ec8cfe2def35e9886cbd37056a6860ce42f2c18f22d7ae437d` |
+
+L'empreinte du rapport v1 complet dénudé est aussi conservée dans les JSON
+de mesure sous `$TMPDIR` (`prescan_fingerprints.report`) ; elle n'est pas
+republiée ici pour rester lisible — la tâche suivante compare traits,
+`detector_execution` et `concept_plan`, qui suffisent à bloquer tout écart.
+
+### Surcharge d'instrumentation (petites pièces, 2 passages)
+
+Chaque pièce : un passage non instrumenté puis un passage instrumenté
+(`engine.analyse` complet, deux fois, aucun autre run). Surcharge =
+`(instrumenté − non instrumenté) / non instrumenté`, mesurée sur le temps
+mural du moteur entier (compilation des connaissances incluse, donc
+dilution du surcoût détecteurs seul) :
+
+| Pièce | Passage 1 : non instr. → instr. (surcharge) | Passage 2 : non instr. → instr. (surcharge) |
+|---|---|---|
+| MUTH-151/exemple (gm1) | 0,894 s → 1,000 s (+11,9 %) | 1,041 s → 0,918 s (−11,8 %, bruit) |
+| CM-343 ensemble (gm1) | 2,655 s → 3,003 s (+13,1 %) | 2,519 s → 3,075 s (+22,1 %) |
+| CM-221 trois-voix (unknown) | 1,470 s → 1,761 s (+19,8 %) | 1,327 s → 1,709 s (+28,8 %) |
+
+Sur les opéras (une seule passe chacun, sous enveloppe) : David 34,36 s →
+51,39 s (+49,6 %), Hippolyte 27,12 s → 37,79 s (+39,3 %) — la sérialisation
+canonique de ~98 Mo d'observations domine le surcoût, comme attendu ; les
+temps détecteurs seuls instrumentés (38,37 / 26,99 s) restent proches des
+totaux non instrumentés. Les findings sont **canoniquement identiques**
+avec et sans instrumentation sur tout le corpus léger (observations,
+`detector_execution`, `concept_plan`, empreintes pré-scan et traits dénudés
+tous égaux, booléens du JSON de mesure) et les empreintes pré-scan sont
+**reproductibles au second passage léger** (5/5 empreintes égales sur les
+3 petites pièces, passage 2).
+
 ## Hygiène de stockage
 
 Sorties sous la racine imposée (`$TMPDIR/r42-compact-budget/run-…/…` pour le

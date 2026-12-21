@@ -11,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -65,7 +65,8 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         raw = Path(spectral_setup).read_bytes()
         spectral_voicing = analyze_spectral_voicing(features,json.loads(raw))
         spectral_voicing["setup_sha256"] = sha256(raw)
-    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing)
+    detector_profile = {} if profile_detectors else None
+    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing, profile=detector_profile)
     intent_report=None
     if harmonic_intent is not None:
         from .harmonic_intent import evaluate_harmonic_intent
@@ -123,7 +124,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,
-        "features": features, "score_notation": score_notation, "audio_signal": audio_signal, "spectral_voicing": spectral_voicing, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution,
+        "features": features, "score_notation": score_notation, "audio_signal": audio_signal, "spectral_voicing": spectral_voicing, "performance_setup_sha256": setup_sha256, "observations": observations, "detector_execution": execution, "detector_profile": detector_profile,
         "concept_plan": plan, "course_audit": courses, "course_identity_groups": knowledge["course_identity_groups"],
         "choice_families": knowledge["choice_families"],
         "harmonic_intent": intent_report,
