@@ -59,8 +59,7 @@ des sources épinglées dans le temporaire, inventoriés au §7 de l'audit :
 `m17_companion_roles`, `m18_motif_harmony`, `h23_nonadjacent_ostinato`,
 `h25_symbol_midi_confrontation`, `h26_kern_metric_reduction`,
 `h26_metric_reduction_intent`, `h26_double_split_native`,
-`h26_register_witness_search` (+ `h33…` ci-dessus). Les 3 sites déjà conformes
-(`h31_*` avec `dir=`) sont inchangés.
+`h26_register_witness_search` (+ `h33…` ci-dessus).
 
 ### Correction de revue (2026-12-21) : backlog migré
 
@@ -103,3 +102,31 @@ pièce du dépôt (`docs/courses/berklee/CM-103/exemple.mid`, 8 notes), mesure
 après éviction forcée (petit quota), preuve marquée protégée, et relecture des
 défauts de sortie (aucun `.cache` créé dans le dépôt par les parcours migrés).
 Aucune analyse lourde, aucune suite de tests (consignes du dépôt).
+
+### Correction de revue (2026-12-21, 2e passe) : sites h31 `dir=` migrés
+
+Les trois sites précédemment « conformes » avec `dir=` (`h31_double_mediant_*` :
+`dir=MANDATORY_TMP ou $TMPDIR ou None` ; `h31_third_centers_*` et
+`h31_written_third_summary` : `dir=$TMPDIR ou None`, sans rejet `/tmp`/home)
+sont migrés vers `_run_tempdir(...)` (`h31-double-mediant`, `h31-third-centers`,
+`h31-written-thirds`) : racine unique imposée via `resolve_run_root`
+(`$ANAMU_RUN_ROOT`/`$TMPDIR`/`data/tmp`, rejet implicite `/tmp`, `/var/tmp`,
+home), dossier daté purgé en fin de bloc, compté par `measure_runs`. Il ne
+reste dans `analysis/validation/` aucun `TemporaryDirectory(...)` (avec ou
+sans `dir=`), hors lignes d'import devenues inertes — grep vérifié.
+
+Correction associée (déclencheur CLI) : la redirection workspace ne vise que
+le `--out` par défaut exact de chaque commande (table commande→label,
+`analyse`→`analysis` comprise) ; un `--out` explicite de l'appelant — y
+compris sous la racine imposée, cas des scripts `run_tempdir` qui relisent
+`report.json` — est utilisé tel quel et jamais purgé par le CLI. Sans cela,
+un `--out` explicite sous `anamu-runs/` déclenchait à tort le workspace
+daté du CLI et le rapport disparaissait avant relecture (régression
+constatée puis corrigée sur `h31_third_centers`, revenu à
+`global_status=complete`, identique à la base non migrée).
+
+Note de mesure : `h31_double_mediant` et `h31_written_third_summary`
+échouent à l'identique avant/après migration (`compact_report: note id …
+with conflicting content`, codec préexistant, hors périmètre temporaires) ;
+leur mécanique de temporaire migrée est vérifiée par le grep (zéro
+`TemporaryDirectory(`) et par `h31_third_centers` complet.

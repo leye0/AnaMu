@@ -256,15 +256,33 @@ def main(argv=None):
     jazz_grid.add_argument("--source-label", help="Declared source of the local grid file (required unless every entry declares an identical source)")
     jazz_grid.add_argument("--out", type=Path, default=default_out("jazz-grid-study"))
     args = parser.parse_args(argv)
-    # Run-workspace lifecycle: a caller-supplied --out is used as-is and never
-    # purged; the default --out is redirected into a dated workspace under the
-    # mandated root, purged at exit unless --keep/$ANAMU_RUN_KEEP/proof marking.
+    # Run-workspace lifecycle: ONLY the built-in default --out (never supplied
+    # by the caller) is redirected into a dated workspace purged at exit
+    # unless --keep/$ANAMU_RUN_KEEP/proof marking.  A caller-supplied --out is
+    # used exactly as given and never purged -- including when it happens to
+    # live under the mandated root (validation scripts manage their own
+    # run_tempdir lifecycle there and must read the report back).
     _ws_root = resolve_run_root()
-    _default_out = _ws_root / "anamu-runs"
-    _is_default_out = Path(args.out).resolve().is_relative_to(_default_out)
+    _default_labels = {
+        "inventory": "inventory", "analyse": "analysis",
+        "analyse-piece": "analyse-piece", "posttonal-study": "posttonal-study",
+        "counterpoint-compare": "counterpoint-compare",
+        "score-counterpoint": "score-counterpoint", "score-entries": "score-entries",
+        "score-motifs": "score-motifs", "score-collections": "score-collections",
+        "percussion-study": "percussion-study", "score-navigation": "score-navigation",
+        "navigation-projection": "navigation-projection",
+        "written-ornament-study": "written-ornament-study",
+        "score-notation": "score-notation", "midi-correspondence": "midi-correspondence",
+        "transposition-study": "transposition-study",
+        "transposition-projection": "transposition-projection",
+        "audio-study": "audio-study", "spectral-study": "spectral-study",
+        "spectral-voicing": "spectral-voicing", "jazz-grid-study": "jazz-grid-study",
+    }
+    _label = _default_labels.get(getattr(args, "command", None) or "")
+    _is_default_out = bool(_label) and Path(args.out).resolve() == default_out(_label).resolve()
     _ws = None
     _ws_path = None
-    if _is_default_out and getattr(args, "command", None) != "inspect":
+    if _is_default_out:
         _ws = RunWorkspace(label=args.command or "run", root=_ws_root, keep=args.keep)
         _ws_path = _ws.create()
         args.out = _ws_path
