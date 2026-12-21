@@ -1,0 +1,1518 @@
+{
+  "task": "r50-benchmark-avant-promotion-totale",
+  "generated_by": "analysis/validation/r50_benchmark_before.py",
+  "commande": "timeout 300 python3 analysis/validation/r50_benchmark_before.py",
+  "head_commit_at_run": "d0f30fab981f6cddd46beea909f60831b1ae461a",
+  "status_claimed": "benchmark figé avant promotion totale du chantier 50 — aucune acceptation musicale revendiquée, aucun code produit modifié",
+  "envelope": {
+    "sequential_subprocesses_one_at_a_time": true,
+    "single_heavy_run": "sonate96 uniquement (timeout 120 s) ; les autres demandes sont bornées à 60 s chacune",
+    "network": "none (structured intent, no LLM)",
+    "default_path": "build_composition_plan sans vocabulary= explicite (défaut produit de compose())",
+    "timeouts_seconds": {
+      "benchmark32": 60.0,
+      "trio36": 60.0,
+      "sonate96": 120.0,
+      "piece_moderne40": 60.0
+    },
+    "guards_timeouts_seconds": {
+      "r49_couverture_guard": 120.0,
+      "r49_concept_proofs_guard": 120.0,
+      "r49_vocabulary_guard": 120.0
+    },
+    "tmp_root": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r50-benchmark-avant",
+    "resource_note": "threads BLAS bornés à 1 par l'environnement du worker",
+    "wall_seconds_total": 13.818
+  },
+  "budgets_publies_r44_r46": {
+    "source": "anamu.composition-time-budgets/2 (composition_product._time_budgets_public)",
+    "symbolic_seconds_by_slots": [
+      {
+        "palier": "0-16",
+        "secondes": 2.0
+      },
+      {
+        "palier": "17-32",
+        "secondes": 5.0
+      },
+      {
+        "palier": "33-64",
+        "secondes": 5.0
+      },
+      {
+        "palier": "65-120",
+        "secondes": 16.0
+      }
+    ],
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "intent_exports_registries_guards_probes": "aucun budget publié séparé — mesurés",
+    "reference_r49_generic": {
+      "benchmark32": {
+        "generic": 11,
+        "slots": 32
+      },
+      "trio36": {
+        "generic": 12,
+        "slots": 36
+      },
+      "sonate96": {
+        "generic": 33,
+        "slots": 96
+      },
+      "piece_moderne40": {
+        "generic": 15,
+        "slots": 40
+      }
+    },
+    "expected_registries_spec_r50": {
+      "documents": 424,
+      "identities": 419,
+      "documents_concept_atteste": 78,
+      "documents_lacune_nommee": 346,
+      "lacune_non_reconciliee": 309,
+      "lacune_documentaire_sans_apprentissage_atteste": 19,
+      "lacune_sans_concept_mobilisable_etabli": 18,
+      "concepts_total": 236,
+      "prouve": 180,
+      "declare_seul": 29,
+      "sans_preuve": 27,
+      "modernes": 62,
+      "modernes_prouves": 22,
+      "modernes_decision_d": 40,
+      "concepts_hors_unites_prouvees": 68
+    }
+  },
+  "registres": {
+    "couverture": {
+      "documents": 424,
+      "identities": 419,
+      "documents_concept_atteste": 78,
+      "documents_lacune_nommee": 346,
+      "lacunes_par_motif": {
+        "lacune_documentaire_sans_apprentissage_atteste": 19,
+        "lacune_non_reconciliee": 309,
+        "lacune_sans_concept_mobilisable_etabli": 18
+      },
+      "declared_counts": {
+        "documents": 424,
+        "identities": 419,
+        "documents_concept_atteste": 78,
+        "documents_lacune_nommee": 346,
+        "documents_sans_couverture": 0,
+        "attestations_existing_concepts_json": 519,
+        "attestations_r49_bounded_extraction": 32,
+        "fragments_cites_distincts": 279,
+        "new_concepts_r49": 16,
+        "existing_concepts_in_concepts_json": 220,
+        "choice_families": 8,
+        "institutions": {
+          "berklee": 135,
+          "berklee-online": 21,
+          "mcgill": 63,
+          "mit": 3,
+          "udem": 185,
+          "udem-supplementary": 17
+        },
+        "by_institution_concept_atteste": {
+          "berklee": 36,
+          "berklee-online": 14,
+          "mcgill": 15,
+          "mit": 3,
+          "udem": 10
+        }
+      }
+    },
+    "preuves_concepts": {
+      "total": 236,
+      "par_classe": {
+        "declare_seul": 29,
+        "prouve": 180,
+        "sans_preuve": 27
+      },
+      "modernes_total": 62,
+      "modernes_par_classe": {
+        "declare_seul": 19,
+        "prouve": 22,
+        "sans_preuve": 21
+      },
+      "modernes_decision_d": 40,
+      "declared_counts": {
+        "total": 236,
+        "par_classe": {
+          "declare_seul": 29,
+          "prouve": 180,
+          "sans_preuve": 27
+        },
+        "par_decision": {
+          "b_declare_seul_detecteur_sans_span_localise": 10,
+          "a_prouve_localise": 180,
+          "c_sans_preuve_aucun_detecteur": 6,
+          "d_moderne_sans_span_localise_detecteur_declare": 3,
+          "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43": 5,
+          "d_moderne_sans_observable_midi_audio_hors_perimetre": 16,
+          "d_contexte_visuel_requis": 2,
+          "d_audio_requis": 1,
+          "d_detecteur_nouveau_requis_gel_r43": 7,
+          "d_contexte_vocal_requis": 1,
+          "d_main_non_encodee_midi": 2,
+          "d_hors_perimetre_midi_actuel": 2,
+          "d_doigte_non_encode_midi": 1
+        },
+        "par_source": {
+          "concepts_json": 220,
+          "nouveau_r49_couverture": 16
+        },
+        "modernes": 62,
+        "modernes_sans_preuve_decision_d": 40,
+        "concepts_sans_classe": 0,
+        "divergence_r47": "r47 comptait 188 prouve/21 declare_seul/11 sans_preuve sur les 220 avec une règle plus faible (détecteur + mention d'exécution). La règle r49 ajoute témoin du dépôt + span numérique dans la même analyse : les concepts r47-prouvés sans ces deux éléments passent en declare_seul (jamais promus). Les 11 sans_preuve r47 le restent."
+      }
+    },
+    "vocabulaire": {
+      "concepts_prouves_utilises_dans_au_moins_une_unite_recalcules": 185,
+      "concepts_hors_unites_prouvees_recalcules": 68,
+      "catalogue_sans_combinatoire": 36,
+      "not_promues": 32,
+      "declared_counts": {
+        "unites_prouvees": 49,
+        "unites_hypotheses": 5,
+        "relations": 30,
+        "relations_prouvees": 25,
+        "relations_hypothese": 5,
+        "concepts_prouves_utilises_dans_au_moins_une_unite": 185,
+        "concepts_hors_unites_prouvees": 68
+      }
+    },
+    "mesures_vs_spec": {
+      "documents": 424,
+      "identities": 419,
+      "documents_concept_atteste": 78,
+      "documents_lacune_nommee": 346,
+      "lacune_non_reconciliee": 309,
+      "lacune_documentaire_sans_apprentissage_atteste": 19,
+      "lacune_sans_concept_mobilisable_etabli": 18,
+      "concepts_total": 236,
+      "prouve": 180,
+      "declare_seul": 29,
+      "sans_preuve": 27,
+      "modernes": 62,
+      "modernes_prouves": 22,
+      "modernes_decision_d": 40,
+      "concepts_hors_unites_prouvees": 68
+    },
+    "declared_checks": {
+      "couverture_documents": true,
+      "preuves_total_236": true,
+      "vocabulaire_hors_unites_68": true,
+      "vocabulaire_utilises_185": true
+    },
+    "wall_seconds": 0.014,
+    "budget_seconds": null
+  },
+  "percussions": {
+    "gm_program_for": {
+      "drums": null,
+      "percussion": null,
+      "timpani": null
+    },
+    "is_percussion_key": {
+      "drums": true,
+      "percussion": true,
+      "timpani": true
+    },
+    "percussion_keys": [
+      "drums",
+      "percussion",
+      "timpani"
+    ],
+    "percussion_channel_zero_based": 9,
+    "allocations": {
+      "drums_seul": {
+        "instrumentation": [
+          "drums"
+        ],
+        "parts": [
+          {
+            "part_id": "drums_1",
+            "instrument_key": "drums",
+            "voices": []
+          }
+        ],
+        "conflict_kinds": [
+          "declared_part_without_line",
+          "skeleton_voice_unclaimed_by_declared_parts"
+        ],
+        "conflicts": [
+          {
+            "kind": "declared_part_without_line",
+            "part_id": "drums_1",
+            "instrument_key": "drums",
+            "detail": "partie déclarée 'drums_1' ('drums') sans aucune ligne mappée du squelette (allocation primaire absente ou déjà revendiquée, aucun repli multi-lignes) : refus nommé, aucune partie voice_* de remplissage"
+          },
+          {
+            "kind": "skeleton_voice_unclaimed_by_declared_parts",
+            "voices": [
+              "soprano",
+              "alto",
+              "tenor",
+              "bass"
+            ],
+            "detail": "ligne(s) du squelette sans partie déclarée : ['soprano', 'alto', 'tenor', 'bass'] pour l'instrumentation déclarée ; refus nommé, aucun remplissage"
+          }
+        ],
+        "drums_part_voices": [
+          []
+        ]
+      },
+      "piano_et_drums": {
+        "instrumentation": [
+          "piano",
+          "drums"
+        ],
+        "parts": [
+          {
+            "part_id": "piano_1",
+            "instrument_key": "piano",
+            "voices": [
+              "alto",
+              "tenor",
+              "soprano",
+              "bass"
+            ]
+          },
+          {
+            "part_id": "drums_1",
+            "instrument_key": "drums",
+            "voices": []
+          }
+        ],
+        "conflict_kinds": [
+          "declared_part_without_line"
+        ],
+        "conflicts": [
+          {
+            "kind": "declared_part_without_line",
+            "part_id": "drums_1",
+            "instrument_key": "drums",
+            "detail": "partie déclarée 'drums_1' ('drums') sans aucune ligne mappée du squelette (allocation primaire absente ou déjà revendiquée, aucun repli multi-lignes) : refus nommé, aucune partie voice_* de remplissage"
+          }
+        ],
+        "drums_part_voices": [
+          []
+        ]
+      }
+    },
+    "wall_seconds": 0.177,
+    "budget_seconds": null
+  },
+  "gardes_r49": {
+    "r49_couverture_guard": {
+      "exit_code": 0,
+      "wall_seconds": 0.131,
+      "timeout_seconds": 120.0,
+      "stdout_tail": "VERT garde-fou r49: 424/424 documents, 419/419 identites, 78 concept_atteste, 346 lacune_nommee, 279 fragments cites distincts, 16 concepts nouveaux r49, 8 familles.",
+      "stderr_tail": ""
+    },
+    "r49_concept_proofs_guard": {
+      "exit_code": 0,
+      "wall_seconds": 0.097,
+      "timeout_seconds": 120.0,
+      "stdout_tail": "VERT garde-fou r49 preuves : 236 concepts classes (180 prouve, 29 declare_seul, 27 sans_preuve), 62 modernes dont 40 en décision (d), 0 sans classe.",
+      "stderr_tail": ""
+    },
+    "r49_vocabulary_guard": {
+      "exit_code": 0,
+      "wall_seconds": 0.08,
+      "timeout_seconds": 120.0,
+      "stdout_tail": "VERT garde-fou r49 vocabulaire : 180 concepts prouves r49, 180 en unites (22 modernes prouves en unites), 0 hors unites avec decision (d), 0 prouve sans decision ; 49 unites prouvees, 30 relations (25 prouvees citees, 5 hypothese), 185 concepts portes (5 grandfather nommes).",
+      "stderr_tail": ""
+    }
+  },
+  "demands": {
+    "benchmark32": {
+      "demand_id": "benchmark32",
+      "label": "Benchmark r48/r49 — sonate violon-piano, 32 créneaux",
+      "seed": 42,
+      "wall_seconds": 1.616,
+      "timeout_seconds": 60.0,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.098,
+        "symbolic_seconds": 1.057,
+        "critique_seconds": 0.108,
+        "exports_seconds": 0.022
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 5.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "depasseurs_nommes": [],
+      "ecarts_vs_r49_nommes": [],
+      "intent_canonical_sha256": "3360c9096db57124d852a79b907c32373d30bb037f57f8d6dcdf1fa715cc4436",
+      "plan_canonical_sha256": "aff5d991f69d290f586402d224d391a414db5217bd4f8d10d5d8ac260c85ea56",
+      "vocabulary_status": "loaded",
+      "vocabulary_block": {
+        "status": "loaded",
+        "schema_version": "anamu.composition-vocabulary/2",
+        "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r50-benchmark-avant-promotion-totale/analysis/knowledge/composition_vocabulary.json",
+        "extra_units": [],
+        "extra_citations": [],
+        "fallback": null,
+        "fallback_reason": null
+      },
+      "plan_status": "proposed",
+      "plan_executable": true,
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "critique_blocking_kinds": [],
+      "sections": [
+        {
+          "section_id": "S1",
+          "key": "exposition",
+          "role": "exposition",
+          "bars": 11,
+          "n_slots": 11,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "generic_count": 4,
+          "generic_share": 0.3636,
+          "chord_label_fill": "mixte_4_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 7,
+            "generic_unproven": 4
+          }
+        },
+        {
+          "section_id": "S2",
+          "key": "developpement",
+          "role": "developpement",
+          "bars": 11,
+          "n_slots": 11,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "V7/II",
+            "ii"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "generic_count": 4,
+          "generic_share": 0.3636,
+          "chord_label_fill": "mixte_4_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 7,
+            "generic_unproven": 4
+          }
+        },
+        {
+          "section_id": "S3",
+          "key": "reexposition",
+          "role": "reprise",
+          "bars": 10,
+          "n_slots": 10,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6
+          ],
+          "generic_count": 3,
+          "generic_share": 0.3,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 7,
+            "generic_unproven": 3
+          }
+        }
+      ],
+      "totals": {
+        "slots": 32,
+        "generic_unproven_slots": 11,
+        "generic_share": 0.3438,
+        "generic_unproven_positions_global": [
+          0,
+          3,
+          6,
+          9,
+          11,
+          14,
+          17,
+          20,
+          22,
+          25,
+          28
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "cited_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_unit_count": 2,
+        "cited_unit_count": 2
+      },
+      "reference_r49": {
+        "generic": 11,
+        "slots": 32
+      },
+      "matches_reference_r49": true,
+      "metrics": {
+        "slots": 32,
+        "total_events": 402,
+        "skeleton_events": 128,
+        "figured_events": 274,
+        "events_by_part": {
+          "piano_1": 285,
+          "violin_1": 117
+        },
+        "events_by_pattern": {
+          "arpege": 204,
+          "passage": 33,
+          "plaque": 33,
+          "pulsation": 132
+        },
+        "distinct_onsets": 150
+      },
+      "midi": {
+        "bytes": 3131,
+        "sha256": "sha256:5dffcda4ce0e14035a0fd31bc9b603c8111ba412d9002fb1149429e6089e76e7",
+        "type": 1,
+        "tracks": 2,
+        "program_change_present": true,
+        "program_changes": [
+          {
+            "track": 0,
+            "channel": 0,
+            "program": 0
+          },
+          {
+            "track": 1,
+            "channel": 1,
+            "program": 40
+          }
+        ],
+        "note_on": 402
+      }
+    },
+    "trio36": {
+      "demand_id": "trio36",
+      "label": "Trio r46/r49 — violon/violoncelle/piano, 36 créneaux",
+      "seed": 42,
+      "wall_seconds": 1.767,
+      "timeout_seconds": 60.0,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.043,
+        "symbolic_seconds": 1.273,
+        "critique_seconds": 0.11,
+        "exports_seconds": 0.019
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 5.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "depasseurs_nommes": [],
+      "ecarts_vs_r49_nommes": [],
+      "intent_canonical_sha256": "f1df7118e273734729e3a8d6ebcc8a7768b9368eed50d08d1aac6cd868137ca5",
+      "plan_canonical_sha256": "e2e664e025b6fba1e7035684cfafe423ce1552d3b14128c81ec1f052cc46b524",
+      "vocabulary_status": "loaded",
+      "vocabulary_block": {
+        "status": "loaded",
+        "schema_version": "anamu.composition-vocabulary/2",
+        "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r50-benchmark-avant-promotion-totale/analysis/knowledge/composition_vocabulary.json",
+        "extra_units": [],
+        "extra_citations": [],
+        "fallback": null,
+        "fallback_reason": null
+      },
+      "plan_status": "proposed",
+      "plan_executable": true,
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "critique_blocking_kinds": [],
+      "sections": [
+        {
+          "section_id": "S1",
+          "key": "A",
+          "role": "exposition",
+          "bars": 12,
+          "n_slots": 12,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "generic_count": 4,
+          "generic_share": 0.3333,
+          "chord_label_fill": "mixte_4_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 8,
+            "generic_unproven": 4
+          }
+        },
+        {
+          "section_id": "S2",
+          "key": "B",
+          "role": "developpement",
+          "bars": 12,
+          "n_slots": 12,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "ii"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9,
+            10
+          ],
+          "generic_count": 5,
+          "generic_share": 0.4167,
+          "chord_label_fill": "mixte_5_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 7,
+            "generic_unproven": 5
+          }
+        },
+        {
+          "section_id": "S3",
+          "key": "A",
+          "role": "reprise",
+          "bars": 12,
+          "n_slots": 12,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "ii",
+            "V",
+            "I"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6
+          ],
+          "generic_count": 3,
+          "generic_share": 0.25,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 9,
+            "generic_unproven": 3
+          }
+        }
+      ],
+      "totals": {
+        "slots": 36,
+        "generic_unproven_slots": 12,
+        "generic_share": 0.3333,
+        "generic_unproven_positions_global": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          22,
+          24,
+          27,
+          30
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "cited_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_unit_count": 2,
+        "cited_unit_count": 2
+      },
+      "reference_r49": {
+        "generic": 12,
+        "slots": 36
+      },
+      "matches_reference_r49": true,
+      "metrics": {
+        "slots": 36,
+        "total_events": 348,
+        "skeleton_events": 144,
+        "figured_events": 204,
+        "events_by_part": {
+          "cello_1": 36,
+          "piano_1": 216,
+          "violin_1": 96
+        },
+        "events_by_pattern": {
+          "arpege": 144,
+          "none": 48,
+          "passage": 36,
+          "plaque": 24,
+          "pulsation": 96
+        },
+        "distinct_onsets": 132
+      },
+      "midi": {
+        "bytes": 2925,
+        "sha256": "sha256:10c8b4f13a72e69c95d7d0e504f77374f4aeef9ebecb36c12cd60f4eadff2e87",
+        "type": 1,
+        "tracks": 3,
+        "program_change_present": true,
+        "program_changes": [
+          {
+            "track": 0,
+            "channel": 0,
+            "program": 42
+          },
+          {
+            "track": 1,
+            "channel": 1,
+            "program": 0
+          },
+          {
+            "track": 2,
+            "channel": 2,
+            "program": 40
+          }
+        ],
+        "note_on": 348
+      }
+    },
+    "piece_moderne40": {
+      "demand_id": "piece_moderne40",
+      "label": "Pièce moderne r49 — rondo flûte/guitare/piano, 40 créneaux",
+      "seed": 42,
+      "wall_seconds": 1.854,
+      "timeout_seconds": 60.0,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.068,
+        "symbolic_seconds": 1.306,
+        "critique_seconds": 0.129,
+        "exports_seconds": 0.026
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 5.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "depasseurs_nommes": [],
+      "ecarts_vs_r49_nommes": [],
+      "intent_canonical_sha256": "f03f5713b4523550fdcd98bafdd73a2236476715645791aa08a04476efdd998c",
+      "plan_canonical_sha256": "7c2dd741494618dbfc14a161fbac2b234be80efe85342d6f9bc82dd11d868cf6",
+      "vocabulary_status": "loaded",
+      "vocabulary_block": {
+        "status": "loaded",
+        "schema_version": "anamu.composition-vocabulary/2",
+        "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r50-benchmark-avant-promotion-totale/analysis/knowledge/composition_vocabulary.json",
+        "extra_units": [],
+        "extra_citations": [],
+        "fallback": null,
+        "fallback_reason": null
+      },
+      "plan_status": "proposed",
+      "plan_executable": true,
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "critique_blocking_kinds": [],
+      "sections": [
+        {
+          "section_id": "S1",
+          "key": "refrain",
+          "role": "refrain",
+          "bars": 8,
+          "n_slots": 8,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6
+          ],
+          "generic_count": 3,
+          "generic_share": 0.375,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 5,
+            "generic_unproven": 3
+          }
+        },
+        {
+          "section_id": "S2",
+          "key": "episode-1",
+          "role": "episode",
+          "bars": 8,
+          "n_slots": 8,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6
+          ],
+          "generic_count": 3,
+          "generic_share": 0.375,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 5,
+            "generic_unproven": 3
+          }
+        },
+        {
+          "section_id": "S3",
+          "key": "refrain",
+          "role": "refrain",
+          "bars": 8,
+          "n_slots": 8,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6
+          ],
+          "generic_count": 3,
+          "generic_share": 0.375,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [],
+          "n_citations": 0,
+          "label_origin_counts": {
+            "vocabulary": 5,
+            "generic_unproven": 3
+          }
+        },
+        {
+          "section_id": "S4",
+          "key": "episode-2",
+          "role": "episode",
+          "bars": 8,
+          "n_slots": 8,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6
+          ],
+          "generic_count": 3,
+          "generic_share": 0.375,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 5,
+            "generic_unproven": 3
+          }
+        },
+        {
+          "section_id": "S5",
+          "key": "refrain",
+          "role": "refrain",
+          "bars": 8,
+          "n_slots": 8,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "ii",
+            "V",
+            "I"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            4
+          ],
+          "generic_count": 3,
+          "generic_share": 0.375,
+          "chord_label_fill": "mixte_3_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 5,
+            "generic_unproven": 3
+          }
+        }
+      ],
+      "totals": {
+        "slots": 40,
+        "generic_unproven_slots": 15,
+        "generic_share": 0.375,
+        "generic_unproven_positions_global": [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14,
+          16,
+          19,
+          22,
+          24,
+          27,
+          30,
+          32,
+          35,
+          36
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "cited_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_unit_count": 2,
+        "cited_unit_count": 2
+      },
+      "reference_r49": {
+        "generic": 15,
+        "slots": 40
+      },
+      "matches_reference_r49": true,
+      "metrics": {
+        "slots": 40,
+        "total_events": 448,
+        "skeleton_events": 128,
+        "figured_events": 320,
+        "events_by_part": {
+          "flute_1": 112,
+          "guitar_1": 256,
+          "piano_1": 80
+        },
+        "events_by_pattern": {
+          "arpege": 224,
+          "passage": 48,
+          "plaque": 16,
+          "pulsation": 160
+        },
+        "distinct_onsets": 168
+      },
+      "midi": {
+        "bytes": 3885,
+        "sha256": "sha256:c8ffeeb631de9b01a0bb50870007cb587a6c25bc87598a6e34f6cd66a80ff827",
+        "type": 1,
+        "tracks": 3,
+        "program_change_present": true,
+        "program_changes": [
+          {
+            "track": 0,
+            "channel": 0,
+            "program": 73
+          },
+          {
+            "track": 1,
+            "channel": 1,
+            "program": 24
+          },
+          {
+            "track": 2,
+            "channel": 2,
+            "program": 0
+          }
+        ],
+        "note_on": 448
+      }
+    },
+    "sonate96": {
+      "demand_id": "sonate96",
+      "label": "Sonate r49 — violon-piano, 96 créneaux (palier prouvé, run lourd unique)",
+      "seed": 42,
+      "wall_seconds": 8.074,
+      "timeout_seconds": 120.0,
+      "timings": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.105,
+        "symbolic_seconds": 7.336,
+        "critique_seconds": 0.205,
+        "exports_seconds": 0.075
+      },
+      "budgets_seconds": {
+        "intent_seconds": null,
+        "plan_seconds": 10.0,
+        "symbolic_seconds": 16.0,
+        "critique_seconds": 30.0,
+        "exports_seconds": null
+      },
+      "within_published_budgets": true,
+      "depasseurs_nommes": [],
+      "ecarts_vs_r49_nommes": [],
+      "intent_canonical_sha256": "bb4a6ffc960aa2148babac8c9be97d4154eaf3b619c2252062df54eea5ebcfa7",
+      "plan_canonical_sha256": "b2cd7e9ff3a2c06fd032894da7df686280182f4bdb39cb2f4250d4a847a64d6c",
+      "vocabulary_status": "loaded",
+      "vocabulary_block": {
+        "status": "loaded",
+        "schema_version": "anamu.composition-vocabulary/2",
+        "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r50-benchmark-avant-promotion-totale/analysis/knowledge/composition_vocabulary.json",
+        "extra_units": [],
+        "extra_citations": [],
+        "fallback": null,
+        "fallback_reason": null
+      },
+      "plan_status": "proposed",
+      "plan_executable": true,
+      "realisation_status": "proposed",
+      "critique_status": "ok",
+      "critique_blocking_kinds": [],
+      "sections": [
+        {
+          "section_id": "S1",
+          "key": "exposition",
+          "role": "exposition",
+          "bars": 32,
+          "n_slots": 32,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ],
+          "generic_count": 11,
+          "generic_share": 0.3438,
+          "chord_label_fill": "mixte_11_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 21,
+            "generic_unproven": 11
+          }
+        },
+        {
+          "section_id": "S2",
+          "key": "developpement",
+          "role": "developpement",
+          "bars": 32,
+          "n_slots": 32,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "V7/II",
+            "ii"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ],
+          "generic_count": 11,
+          "generic_share": 0.3438,
+          "chord_label_fill": "mixte_11_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 21,
+            "generic_unproven": 11
+          }
+        },
+        {
+          "section_id": "S3",
+          "key": "reexposition",
+          "role": "reprise",
+          "bars": 32,
+          "n_slots": 32,
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "ii",
+            "V",
+            "I"
+          ],
+          "generic_unproven_positions_in_section": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            28
+          ],
+          "generic_count": 11,
+          "generic_share": 0.3438,
+          "chord_label_fill": "mixte_11_generic_unproven",
+          "vocabulary_status_section": "prouve_r47",
+          "pilot_units_chord": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "cited_units": [
+            "cadence_schema_arrivee",
+            "schema_predominant_dominante"
+          ],
+          "n_citations": 4,
+          "label_origin_counts": {
+            "vocabulary": 21,
+            "generic_unproven": 11
+          }
+        }
+      ],
+      "totals": {
+        "slots": 96,
+        "generic_unproven_slots": 33,
+        "generic_share": 0.3438,
+        "generic_unproven_positions_global": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24,
+          27,
+          30,
+          32,
+          35,
+          38,
+          41,
+          44,
+          47,
+          50,
+          53,
+          56,
+          59,
+          62,
+          64,
+          67,
+          70,
+          73,
+          76,
+          79,
+          82,
+          85,
+          88,
+          91,
+          92
+        ],
+        "pilot_units_chord": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "cited_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_unit_count": 2,
+        "cited_unit_count": 2
+      },
+      "reference_r49": {
+        "generic": 33,
+        "slots": 96
+      },
+      "matches_reference_r49": true,
+      "metrics": {
+        "slots": 96,
+        "total_events": 1216,
+        "skeleton_events": 384,
+        "figured_events": 832,
+        "events_by_part": {
+          "piano_1": 864,
+          "violin_1": 352
+        },
+        "events_by_pattern": {
+          "arpege": 640,
+          "passage": 96,
+          "plaque": 96,
+          "pulsation": 384
+        },
+        "distinct_onsets": 448
+      },
+      "midi": {
+        "bytes": 9299,
+        "sha256": "sha256:e1b5f0cffb9b1d299ed22713c5f555af1c2c64495b628963d7635626de8b0580",
+        "type": 1,
+        "tracks": 2,
+        "program_change_present": true,
+        "program_changes": [
+          {
+            "track": 0,
+            "channel": 0,
+            "program": 0
+          },
+          {
+            "track": 1,
+            "channel": 1,
+            "program": 40
+          }
+        ],
+        "note_on": 1216
+      }
+    }
+  },
+  "depasseurs_nommes": [],
+  "ecarts_nommes": [],
+  "failures_named": [],
+  "checks": {
+    "all_four_demands_published": true,
+    "slots_32_36_40_96": true,
+    "default_vocabulary_loaded_all": true,
+    "generic_positions_published_each_section": true,
+    "all_proposed_critique_ok": true,
+    "all_midi_program_change_present": true,
+    "all_step_times_published": true,
+    "generic_matches_r49_reference": true,
+    "within_published_budgets_r44_r46": true,
+    "depasseurs_named_with_measure": true,
+    "ecarts_named_with_measure": true
+  },
+  "core_checks": {
+    "all_four_demands_published": true,
+    "slots_32_36_40_96": true,
+    "default_vocabulary_loaded_all": true,
+    "generic_positions_published_each_section": true,
+    "all_proposed_critique_ok": true,
+    "all_midi_program_change_present": true,
+    "all_step_times_published": true,
+    "registries_match_spec_and_declared": true,
+    "percussion_probes_program_none_and_refusal_named": true,
+    "guards_r49_green": true
+  }
+}
