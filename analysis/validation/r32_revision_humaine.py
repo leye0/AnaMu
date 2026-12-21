@@ -485,6 +485,13 @@ def main() -> int:
         and extrait_rate == 22050
         and "extrait-ecoute.wav" not in {p["fichier"] for p in fiche_livree["pieces"]}
         and extrait_path.stat().st_size < (OUTDIR / mix_src["fichier"]).stat().st_size)
+    if (livré_dir / "TRANSMISSION.md").is_file():
+        shutil.copyfile(livré_dir / "TRANSMISSION.md", OUTDIR / "TRANSMISSION.md")
+    checks["transmission_signature_tracee"] = bool(
+        (OUTDIR / "TRANSMISSION.md").is_file()
+        and "import_humaine_signature" in (OUTDIR / "TRANSMISSION.md").read_text()
+        and "jamais « rendu accepté »" in (OUTDIR / "TRANSMISSION.md").read_text()
+        and fiche_livree["statut"] == "en_attente" and not fiche_livree["verdicts"])
     synthesis["checks"] = checks
     synthesis["wall_seconds"] = round(time.monotonic() - started, 2)
     synthesis["limites"] = [
@@ -540,7 +547,9 @@ def main() -> int:
         f"signature_importee_tracee={checks['signature_importee_tracee']}, "
         f"signature_perimee_refusee={checks['signature_perimee_refusee']}. "
         f"Protocole humain livré : `SIGNATURE.md` vierge dans le run (à remplir "
-        f"après écoute, puis `import_humaine_signature`) — aucun verdict pré-rempli.",
+        f"après écoute, puis `import_humaine_signature`) — aucun verdict pré-rempli. "
+        f"Transmission traçable : `TRANSMISSION.md` (signature transférée à une tâche "
+        f"opérationnelle distincte ; clôture = mécanisme prêt, jamais rendu accepté).",
         f"- Contrôles : {checks}.",
         "",
         "Limites : " + " ".join(synthesis["limites"]),

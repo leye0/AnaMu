@@ -933,6 +933,7 @@ REVIEW_VERSION = "1.0"
 FICHE_FILENAME = "fiche-revision.json"
 FICHE_MD_FILENAME = "fiche-revision.md"
 SIGNATURE_FILENAME = "SIGNATURE.md"
+TRANSMISSION_FILENAME = "TRANSMISSION.md"
 ECOUTE_FILENAME = "ecoute.html"
 EXTRAIT_FILENAME = "extrait-ecoute.wav"
 EXTRAIT_MAX_SECONDS = 8.0
@@ -1170,7 +1171,44 @@ préparateur est refusée, comme un verdict direct.
             and parsed_sig["fields"].get("fiche_sha256_attendu") != fiche.get("fiche_sha256")
     if stale:
         _write_signature_template(run_dir, fiche)
+    _write_transmission(run_dir, fiche)
     _write_ecoute_page(run_dir, fiche)
+
+
+def _write_transmission(run_dir: Path, fiche: Mapping[str, Any]) -> None:
+    """Transmission traçable vers la tâche opérationnelle de signature.
+
+    Écrit ``TRANSMISSION.md`` (déterministe depuis la fiche) : ce que le
+    futur signataire humain doit fournir, et ce qu'un verdict négatif
+    déclenche. Ne contient aucun verdict : la clôture du chantier vaut
+    « mécanisme prêt et signature transférée », jamais acceptation.
+    """
+    pieces = "\n".join(f"- `{p['fichier']}`" for p in fiche.get("pieces") or ())
+    text = f"""# Transmission — signature humaine reportée (tâche opérationnelle distincte)
+
+- Fiche : `{FICHE_FILENAME}` (fiche_sha256 `{fiche.get('fiche_sha256')}`), statut `{fiche.get('statut')}`
+- Préparée par l'agent le {fiche.get('prepare_le')} ({fiche.get('preparateur')}) — aucune écoute ni signature de l'agent.
+- Ce document ne déclare **pas** le rendu accepté : tant que les verdicts sont
+  vides, le statut reste `en_attente`, distinctement non accepté.
+
+## Entrées requises du futur signataire humain
+1. Ouvrir `{ECOUTE_FILENAME}` dans ce dossier et écouter chaque WAV livré :
+{pieces}
+2. Remplir `{SIGNATURE_FILENAME}` (identité humaine distincte du préparateur,
+   date d'écoute, un verdict par pièce, commentaire libre/par instrument si négatif).
+3. Remettre le fichier rempli à l'opérateur : `import_humaine_signature(run_dir, reponse_path)`
+   (refus attestés : préparateur, identité d'agent, sha de fiche périmé, verdict sans motif).
+
+## Après un verdict négatif (`a_reviser`/`rejete`)
+Le verdict motivé est enregistré dans la chaîne d'audit ; au plus **une**
+révision bornée est proposée (prompt/plan/paramètres via `propose_revision`,
+verrous Intent inchangés), suivie d'un nouveau rendu et d'une nouvelle
+révision humaine. Aucune application automatique.
+
+## Signification de la clôture du chantier de préparation
+« Mécanisme prêt et signature transférée » uniquement — jamais « rendu accepté ».
+"""
+    (run_dir / TRANSMISSION_FILENAME).write_text(text, encoding="utf-8")
 
 
 def _write_signature_template(run_dir: Path, fiche: Mapping[str, Any]) -> None:
