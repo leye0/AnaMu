@@ -75,13 +75,14 @@ PARCOURS_HEAVY = [
     },
     {
         "id": "pedagogique-midi-score-audio",
-        "famille": "pédagogique — MIDI + partition MusicXML + audio MP3 du cours (décodé ffmpeg par le moteur)",
+        "famille": "pédagogique — MIDI + partition MusicXML + audio PCM décodé du cours (MP3 MUTH-251 décodé ffmpeg -threads 1 en WAV PCM sous $TMPDIR avant le run ; le CLI documente --audio comme PCM décodé)",
         "midi": "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mid",
         "profile": "unknown",
         "extra": ["--profile-detectors",
                   "--score", "docs/courses/mcgill/MUTH-251/partition-diminue-ornement-ou-dominante.musicxml",
-                  "--audio", "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mp3"],
-        "modalites_attendues": "MIDI + score + audio fournis ; interprétation selon adaptateurs restreints",
+                  "--audio", "DECODED_WAV"],
+        "modalites_attendues": "MIDI + score + audio PCM fournis ; interprétation selon adaptateurs restreints",
+        "audio_source_mp3": "docs/courses/mcgill/MUTH-251/diminue-ornement-ou-dominante.mp3",
     },
 ]
 
@@ -245,6 +246,26 @@ def main() -> int:
     parcours = []
     failures = []
 
+    # Décodage PCM préalable borné (un thread, fichier court du cours) :
+    # l'entrée --audio documentée du CLI est du PCM décodé ; la dérivation
+    # est consignée (mp3 source -> wav temporaire, sha256 des deux).
+    for spec in PARCOURS_HEAVY:
+        if spec.get("audio_source_mp3"):
+            src = REPO / spec["audio_source_mp3"]
+            wav = TMP / "diminue-ornement-ou-dominante.wav"
+            subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-threads", "1",
+                            "-i", str(src), "-c:a", "pcm_s16le", str(wav)],
+                           check=True, timeout=120)
+            spec["_audio_derive"] = {
+                "source_mp3": spec["audio_source_mp3"],
+                "source_mp3_sha256": sha256(src),
+                "wav_temporaire": str(wav),
+                "wav_bytes": wav.stat().st_size,
+                "wav_sha256": sha256(wav),
+                "decode_commande": f"ffmpeg -threads 1 -i {spec['audio_source_mp3']} -c:a pcm_s16le (sous $TMPDIR, hors run moteur)",
+            }
+            spec["extra"] = [str(wav) if a == "DECODED_WAV" else a for a in spec["extra"]]
+
     for spec in PARCOURS_HEAVY:
         midi = REPO / spec["midi"]
         out_dir = TMP / f"out-{spec['id']}"
@@ -259,6 +280,7 @@ def main() -> int:
             "entree": spec["midi"], "entree_bytes": midi.stat().st_size,
             "entree_sha256": sha256(midi),
             "modalites_attendues": spec["modalites_attendues"],
+            "audio_derive": spec.get("_audio_derive"),
             "resultat": record, "verdicts_plafonds": verdicts,
             "faits_et_limites_relus": facts,
             "limites": [
