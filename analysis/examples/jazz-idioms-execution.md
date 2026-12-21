@@ -324,3 +324,55 @@ Exemple pédagogique original déclaré (aucune œuvre reproduite) : blues douze
 Grille de recherche non redistribuée : une entrée du Jazz Harmony Treebank épinglé déjà utilisé par les parcours ci-dessus (révision `26ec617…`, blob Git vérifié `be331f05…`, CC BY-NC-SA 4.0 recherche uniquement) a été extraite en fichier local hors dépôt, avec sa source déclarée dans le fichier, puis exécutée par la commande ci-dessus (sans `--source-label`) : 12 déclarations acceptées, 1 fenêtre douze mesures, 2 destinations de dominante, 1 fin terminale cyclique conditionnelle. Ni l'entrée de recherche ni son corpus ne sont incorporés au dépôt ni redistribués par la commande, qui ne lit que le fichier local désigné.
 
 Noyau inchangé : avant modification, les résumés `summarize_jazz_idioms` des six témoins pédagogiques h27 (trois huit-mesures positifs, trois contre-cas) et de la grille douze mesures ci-dessus ont été figés ; après modification, le rejeu complet donne une sortie JSON triée identique octet pour octet (SHA-256 `9446fe0e…`), et `git diff` ne touche ni `jazz_idioms.py` ni le décodage de `jht_grid`. Aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés.
+
+## Extension — Fins terminales cycliques répétées restantes du chantier 39 (20 décembre 2026)
+
+### Analyse des 50 queues positives non couvertes
+
+Rejeu avant modification de `jht_repertoire.run_jht()` sur la révision épinglée `26ec617…` (blob vérifié par le script) : 1 170 grilles lues, 1 071 acceptées, 50 324 déclarations, 347 fins courtes `cyclic_terminal_tail_candidate`, 55 grilles positives dont le départ contient l'index annoté, 50 titres dans `positive_uncovered_titles`. Classement de ces 50 queues sur la portée complète de la grille :
+
+- 19 sans portée complète : un symbole non supporté (dont `^` seul) interrompt les chemins normalisés ; aucune famille nouvelle ne les traverse, conformément au périmètre.
+- 22 dont la racine de la tonique terminale annotée diffère de la racine du premier symbole réel de la portée : aucune tonique n'est ré-élue à partir de cette queue ; la cible reste le premier symbole réel.
+- 9 éligibles (racine terminale égale à la racine du premier symbole réel, portée complète) : Beatrice, Central Park West, Midnight Mood, Fascination, Lonnie's Lament, On Broadway, So Danco Samba, I Love Paris, Zingaro (Retrato Em Branco E Preto).
+
+Un motif n'est admis comme famille nouvelle que s'il est observé, sous sa définition exacte (racines relatives au premier symbole réel, qualités décodées, longueur bornée), sur au moins trois grilles distinctes du corpus épinglé et sur aucune grille à annotation nulle. Les formes éligibles réduites à une seule grille restent non couvertes plutôt que promues : Beatrice (départ mineur croisé puis subV majeur, taille 1), Central Park West (préfixe de racine tonique rel. 0 avant ii–V, taille 3), Lonnie's Lament (rel. 2 mineur – rel. 3 majeur – rel. 2 mineur, taille 3), Zingaro (bVI mineur final, taille 1) — chacune observée sur 1 grille sous sa définition croisée/exacte.
+
+### Familles ajoutées dans `cyclic_terminal_tail_candidates`
+
+Chaque candidat garde `tail_family` explicite, `conditional_repeat_target` égal au premier symbole réel (`seq[0]`), `repeat_performed='not_established'`, `function='candidate_not_certified'` ; aucun événement de résolution projeté n'est ajouté.
+
+| Famille | Forme bornée (relatif au premier symbole réel) | Total corpus | Départs annotés positifs | Grilles nulles |
+|---|---|---:|---:|---:|
+| `suspended_V` | départ racine tonique en famille de qualité, taille 1, final `suspended-fourth` sur rel. 7 | 8 | 1 (Fascination) | 0 |
+| `IV_dominant_final` | départ en famille, taille 1, final de qualité dominante sur rel. 5 | 7 | 1 (So Danco Samba) | 0 |
+| `bVII_dominant_final` | départ en famille, taille 1, final de qualité dominante sur rel. 10 | 3 | 1 (On Broadway) | 0 |
+| `ii_final` | départ en famille, taille 1, final mineur/demi-diminué sur rel. 2 | 3 | 1 (Midnight Mood) | 0 |
+| `major_start_ii_V` | premier symbole mineur, départ de racine tonique de qualité majeure, taille 2, prédominante rel. 2 mineure/demi-diminuée, final dominant rel. 7/1 | 3 | 1 (I Love Paris) | 0 |
+
+Les finales IV, bVII et ii ne sont pas relues comme des dominantes de la tonique : leurs routes portent des noms explicites (`IV_dominant_quality`/`IV7`, `bVII_dominant_quality`/`bVII7`, `predominant_quality_final`/`ii`). Ce sont des queues terminales annotées et répétées au corpus, candidates conditionnelles au retour, pas des résolutions certifiées. `IV_dominant_final` émet aussi un candidat dans Fools Rush In, mais son départ n'est pas l'index annoté : cette grille reste non couverte, ce qui illustre que les participations par famille ne s'additionnent pas.
+
+### Comparaison avant/après sur la même révision épinglée
+
+| Compteur | Avant | Après |
+|---|---:|---:|
+| `cyclic_terminal_tail_candidate` | 347 | 371 (+24 = 8+7+3+3+3) |
+| `original_V` / `original_ii_V` / `original_prefix_ii_V` | 71 / 163 / 74 | 71 / 163 / 74 |
+| Autres familles de queue (`bVI_V`, `approach_chain_V`, `dim_prefix_ii_V`, `prefix_dominant_ii_V`, `major_subV`, `major_bIII_bVI_subV`) | 3 / 17 / 7 / 6 / 3 / 3 | identiques |
+| Toutes les autres espèces idiomatiques (`kind_counts` hors queue courte) | — | identiques |
+| Grilles positives sans départ annoté | 50 | 45 |
+
+Identité ligne à ligne : recomputation des candidats de queue sur toutes les portées complètes avec l'ancien module chargé séparément contre le module modifié — 347 anciens candidats, 0 manquant, 24 supplémentaires appartenant uniquement aux cinq familles ci-dessus ; les 308 candidats `original_*` actuels (dont les 286 témoins historiques de l'extension précédente) sont présents à l'identique (famille, span, positions, indices de déclaration, cible). Les étiquettes de route agrégées ne bougent que par ces ajouts (`1:ordinaire` +8 pour `suspended_V`, `2:ordinary` +3 pour `major_start_ii_V`, nouvelles routes `IV_dominant_quality` 7, `bVII_dominant_quality` 3, `predominant_quality_final` 3). Dans la confrontation hiérarchique JHT, toutes les métriques d'arbres sont inchangées ; seul `turnaround/abstain_out_of_domain` passe de 48 à 51 dans les familles `complete_exact_prefix`/`open_exact_prefix` (trois spans prédits supplémentaires hors domaine d'arbre), `candidates_in_domain` et les spans restant identiques.
+
+Populations publiées séparément, jamais additionnées en un rappel unique (`jht_repertoire.py` inchangé : il publie déjà `tail_family_counts`, `tail_family_positive_start`, `tail_family_null_charts`, `positive_uncovered_titles` et les compteurs de frontière séparés) :
+
+- **Positives** (105 grilles) : un candidat de queue courte dans 64 grilles (avant 58), dont le départ contient l'index annoté dans 60 (avant 55) ; les cinq titres nouvellement couverts au départ annoté sont Fascination, I Love Paris, Midnight Mood, On Broadway, So Danco Samba — 45 positives restent non couvertes (interruptions `^`, tonique terminale ≠ racine du premier symbole réel, ou singleton non promu ci-dessus).
+- **Nulles** (103 grilles) : aucun candidat de queue courte dans aucune famille (`tail_family_null_charts` vide), comme avant.
+- **Non annotées** (863 grilles) : 307 portent un candidat de queue courte (avant 289), population publiée pour transparence, jamais assimilée à des faux ou vrais positifs.
+
+### Réalisations pédagogiques originales déclarées et contre-cas
+
+Construites en mémoire par `jht_grid` + le noyau commun (aucune œuvre reproduite), chacune produit exactement un candidat de la famille visée, avec cible égale à la racine du premier symbole réel et `repeat_performed='not_established'` : `suspended_V` (`C6 Dm7 G7 C6 Gsus`), `bVII_dominant_final` (`C6 Dm7 C6 Bb7`), `IV_dominant_final` (`C6 Dm7 C6 F7`), `ii_final` (`C6 Dm7 C6 D%7`), `major_start_ii_V` (`Cm7 Ab7 C6 Dm7 G7`). Huit contre-cas produisent zéro candidat de queue courte : départ avant la finale suspendue hors racine tonique, départ IV hors racine tonique, finale ii après un départ majeur croisé vers une cible mineure, finale bVII majeure au lieu de dominante, prédominante majeure au lieu de ii dans le départ croisé, tonique terminale de racine différente du premier symbole (`Dm7 G7 C6 G7`), interruption par `C^` non supporté, et finale bVI mineure singleton (`Gm7 Bb7 Gm7 Ebm7`, motif de Zingaro non promu).
+
+### Rejeu h27
+
+Parcours `h27_external_written.py` relancé localement (`PYTHONPATH=analysis`, `RUNNER_TEMP` hors dépôt dans le répertoire temporaire de validation) : sortie 0, 35 sources épinglées du script courant (24 exécutées, 11 abstentions), assertions internes des pédagogiques huit mesures, des versions appariées et des cas différés passées. Les résumés des six grilles pédagogiques huit mesures (3 positifs, 3 contre-cas) sont identiques entre l'ancien module et le module modifié, et le `JHT_SUMMARY` du parcours h27 est identique au rejeu direct `run_jht()` ci-dessus (371 queues courtes, 45 non couvertes). Artefacts de validation écrits hors dépôt ; aucune suite de tests créée ni exécutée ; aucun workflow modifié ; les registres globaux d'avancement ne sont pas touchés.
