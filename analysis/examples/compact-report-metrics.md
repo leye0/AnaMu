@@ -985,3 +985,58 @@ la nouvelle portée : synthétique 64 Mio → `scope_oom` 137 ; tronqué
 doctoral léger tient sur Hippolyte (≤ 60 s, ≤ 25 Mio, enveloppe) mais
 David complet et le v1 restent au-dessus ; gel et blocage aval
 maintenus pour ces entrées, plafonds non desserrés.
+
+### Escalade créative (suite) — projection/expansion optimisées à sortie identique (21 décembre 2026)
+
+**Problème exact restant.** Après la correction de quota (passage
+précédent), David complet restait arrêté à ~60,2 s. Le profilage phase
+par phase du run complet (David, même entrée/code hors durées) donne :
+moteur 17,9 s, projection traits 13,1 s → 10,8 s après optimisation,
+projection full pour le markdown 24,1 s, markdown 0,1 s, écriture JSON
+`/2` 10,6 s — total historique 68,2 s non plafonné. Le goulot n'est ni
+les détecteurs (15,5 s inclus dans le moteur) ni la sérialisation seule :
+c'est le coût quadratique et les copies structurantes de la couche
+traits. Trois leviers à sortie identique, tous vérifiés byte-identiques
+(md expansé == md full, sha256 ; tailles des produits inchangées) :
+
+1. **`_jsonable`/`_profile_jsonable` sans copie pour les conteneurs
+   natifs** (`traits.py`, `detectors.py`) : un graphe dict/list de types
+   JSON natifs à clés str est retourné tel quel (parcours itératif de
+   nativeness, repli complet historique dès un élément non natif).
+   Empreinte canonique lente == rapide vérifiée sur David complet ;
+   les empreintes pré-scan publiées restent inchangées (même graphe).
+2. **`_note_ids_of` itératif + boucle d'assemblage fusionnée**
+   (`traits.py`) : même ensemble terminal sans récursion par
+   observation ; assemblage 12,5 s → 5,4 s.
+3. **Markdown depuis les traits expansés** (`cli.py`) et
+   **`trait not in selected` → identité** (`traits.py:1261`) : le test
+   d'appartenance sur liste avec `__eq__` de dataclass coûtait O(n²)
+   (95,6 M d'egalités sous profileur, ~11 s) ; remplacé par un ensemble
+   d'identités. Le markdown du défaut léger est désormais rendu depuis
+   `expand_report(..., source_report=...)` — vérifié **byte-identique**
+   au chemin historique par projection complète (même sha256:
+   `258ab67244b5…`). Micro-optimisations codec à sortie identique
+   (`_marker_kind`/`_scalar_canon`/`_key_sort` en type exact,
+   `compact_report.py`) : tailles des produits inchangées.
+
+**Résultat mesuré (HEAD `73446e0b` + optimisations ci-dessus, runs
+sérialisés sous enveloppe corrigée, quota 200 %).** David doctoral
+léger par défaut : **56,91 s ≤ 60 s, 24 389 184 o ≤ 26 214 400 o, RAM pic
+1 032 433 664 o = 12,51 %, CPU moyen 24,86 %, pic intervalle 27,17 %,
+statut `ok`, `within_ceiling`** (non plafonné : 57,37 s) ; sonde pendant
+le run : latence `true` max 2,3 ms, load1 max 1,30, pswpin 0 / pswpout 0.
+Hippolyte doctoral léger profilé : **44,00 s, 16 528 249 o, RAM 9,60 %,
+CPU 24,82 % / 28,85 %, `within_ceiling`**, timings joints
+(`rhythmic_context` 11,00 s en tête). Restent en échec nommé, aucun
+partiel promu : David v1 (`analyse`) arrêté à 60,22 s
+(`time_ceiling_exceeded`, RAM 12,04 %, CPU 24,96 % / 27,81 %), Hippolyte
+v1 terminé en 51,19 s mais `size_ceiling_exceeded` (33 169 818 o >
+26 214 400 o — produit v1 complet, publié séparément du défaut léger).
+Cas forcés reproduits : synthétique 64 Mio → `scope_oom` 137 (0,11 s) ;
+tronqué 256 Mio → échec explicite code 2 (pic 0,66 %) ; relevage 90 s →
+refus 127 avant lancement. **Verdict : la porte ≤ 60 s / ≤ 25 Mio tient
+désormais sur le produit par défaut (doctoral léger) pour les deux
+opéras ; le v1 complet reste au-dessus (temps David, taille
+Hippolyte) — gel partiellement levé pour le défaut, maintenu pour le
+v1 complet ; consommateurs aval débloqués pour les runs doctoraux
+légers, toujours bloqués sur échec nommé. Plafonds non desserrés.**

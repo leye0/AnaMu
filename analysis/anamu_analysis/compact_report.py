@@ -124,16 +124,15 @@ def _str_canon(value: str) -> bytes:
 
 
 def _scalar_canon(value) -> bytes:
+    t = type(value)
+    if t is str:
+        return _str_canon(value)
+    if t is int:
+        return str(value).encode("ascii")
+    if t is bool:
+        return b"true" if value else b"false"
     if value is None:
         return b"null"
-    if value is True:
-        return b"true"
-    if value is False:
-        return b"false"
-    if type(value) is int:
-        return str(value).encode("ascii")
-    if type(value) is str:
-        return _str_canon(value)
     return json.dumps(value, ensure_ascii=False,
                       separators=(",", ":")).encode("utf-8")
 
@@ -160,7 +159,7 @@ def _key_sort(item):
     key = item[0]
     if type(key) is int:
         return (0, key, "")
-    if isinstance(key, str):
+    if type(key) is str:
         return (1, 0, key)
     return (2, 0, _key_canon(key).decode("utf-8", "replace"))
 
@@ -182,7 +181,11 @@ def _notes_list_canon(ids) -> bytes:
 
 
 def _marker_kind(node):
-    if isinstance(node, dict) and len(node) == 1:
+    # Type exact uniquement (chevauchement nul avec l'ancien isinstance
+    # pour les dicts ordinaires ; tout dict est exactement dict ici) :
+    # l'ancien test isinstance coûtait ~1,5 s cumulées sur David
+    # (profil r42, 21 déc. 2026), sortie identique.
+    if type(node) is dict and len(node) == 1:
         key = next(iter(node))
         if key in _MARKER_KEYS:
             return key

@@ -965,7 +965,18 @@ def main(argv=None):
                 write_json(out / "traits.json", to_json_value(traits_report), pretty=args.pretty)
                 outputs.append("traits.json")
             if args.format in ("md", "both"):
-                md_report = traits_report if (targeted or level == "full") else report_from_v1(v1_report, evidence_level="full")
+                if targeted or level == "full":
+                    md_report = traits_report
+                else:
+                    # Markdown depuis les traits expansés (revérifié
+                    # byte-identique à l'ancien chemin par la projection
+                    # complète, 21 déc. 2026) : évite une seconde
+                    # projection full (~20 s sur David) par run.
+                    md_report = _expand_report(
+                        traits_report, observations=v1_report["observations"],
+                        source_report=v1_report,
+                        detector_execution=v1_report.get("detector_execution"),
+                        harmonic_overviews=v1_report.get("harmonic_overviews"))
                 (out / "report.md").write_text(traits_markdown(md_report), encoding="utf-8")
                 outputs.append("report.md")
             traits_summary = traits_report.summary
