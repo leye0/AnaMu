@@ -1162,3 +1162,46 @@ v1 publiés à titre mesuré, verdict temps/taille du script budget
 inchangé sur le défaut, gel levé pour le défaut seul. À défaut de
 cette correction, la tâche reste **blocked** sur le v1 : la voie
 codec (nouveau format ou algorithme) est un chantier distinct.
+
+### Validation finale sous spec corrigée (21 décembre 2026, commit `30037f2b`)
+
+Sous la spec corrigée (porte temps/taille sur le seul rapport par
+défaut léger ; v1 expansé publié séparément hors plafond, comme
+`evidence=full`), revérification sérialisée bornée sur HEAD
+`30037f2b` (aucun changement de code depuis `13c82be8`) :
+
+**Produit par défaut (doctoral léger, `analyse-piece`) — porte tenue.**
+David : **56,89 s ≤ 60 s, 24 389 184 o ≤ 26 214 400 o, RAM pic
+1 032 269 824 o = 12,51 %, CPU moyen 24,83 %, pic intervalle 28,67 %,
+statut `ok`, `within_ceiling`** (non profilé). Hippolyte (profilé) :
+**43,84 s, 16 528 246 o, RAM 9,60 %, CPU 24,84 % / 28,78 %,
+`within_ceiling`**, timings joints (`rhythmic_context` 10,96 s /
+8 745 obs. en tête, total détecteurs 11,31 s). Sonde pendant les deux
+runs (12 échantillons) : latence `true` max 3,8 ms, load1 max 1,41,
+pswpin 70 pages / pswpout 0 — machine responsive, runs sérialisés.
+
+**V1 expansé (hors plafond par défaut, publié séparément).** David :
+temps mural complet mesuré **71,34 s** non plafonné (produit fini
+49 593 729 o) ; sous enveloppe bornée 60 s il est arrêté à 60,23 s
+(`time_ceiling_exceeded`, RAM pic 12,11 %, CPU moyen 24,97 %, pic
+28,53 % — enveloppe tenue, aucun partiel promu). Hippolyte : terminé
+en 51,42 s sous enveloppe, **33 169 818 o** (RAM 9,12 %, CPU 24,84 % /
+28,79 %), verdict budget `size_ceiling_exceeded` sur le produit v1
+seul — sans effet sur la porte par défaut. Tout dépassement RAM/CPU
+resterait bloquant ; aucun observé (pics ≤ 12,51 % / ≤ 28,79 %).
+
+**Cas forcés reproduits.** Synthétique 64 Mio → `scope_oom` 137
+(pic 64 974 848 o, 0,16 s) ; tronqué 256 Mio → échec explicite code 2
+(`heavy_run_failed_under_caps`, pic 0,66 %) ; relevage 90 s → refus
+127 avant lancement.
+
+**Équivalence.** Empreintes pré-scan figées reproduites à
+l'identique (light_scan, traits 13 829 / 9 429, `midi_reads=1`),
+expansion à la demande de traits `rhythmic_context` sans divergence ;
+timings moteur profilés : wall 22,35 / 18,08 s, détecteurs 15,75 /
+13,25 s dont `rhythmic_context` 14,37 s (91,2 %) / 12,90 s (97,4 %).
+
+**Verdict : porte défaut tenue sur les deux opéras — gel levé pour
+le produit par défaut léger ; le seul dépassement temps/taille du
+v1 expansé, publié séparément, ne maintient pas le gel. Plafonds
+non desserrés ; aucun nouveau détecteur ajouté par ce chantier.**
