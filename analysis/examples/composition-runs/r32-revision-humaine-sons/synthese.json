@@ -35,6 +35,52 @@
     "fiche_statut": "en_attente",
     "pic_mix": 0.422335
   },
+  "paquet_livre": {
+    "run_dir": "analysis/examples/composition-runs/r32-revision-humaine-sons",
+    "pieces": [
+      {
+        "fichier": "flute_1.wav",
+        "sha256": "76d0bac8ac5c01168f84ec1a1d85c3a78e21dccc8af3be4300c6174e671e7300",
+        "attendu": "76d0bac8ac5c01168f84ec1a1d85c3a78e21dccc8af3be4300c6174e671e7300",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      },
+      {
+        "fichier": "alto_1.wav",
+        "sha256": "212ccbf023e055f8c5965a247ff2b5608a281383c6828f6409c68015e8dd00e2",
+        "attendu": "212ccbf023e055f8c5965a247ff2b5608a281383c6828f6409c68015e8dd00e2",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      },
+      {
+        "fichier": "cello_1.wav",
+        "sha256": "ed89e1a55edb7a30567d3939d20be38c319d8a3540d1f7e1dc1cda756d074589",
+        "attendu": "ed89e1a55edb7a30567d3939d20be38c319d8a3540d1f7e1dc1cda756d074589",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      },
+      {
+        "fichier": "mix.wav",
+        "sha256": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+        "attendu": "d1eab4679f2ee067b1c4a39ac785d90760bdf917651c4f654a70cbfde755e0c4",
+        "conforme": true,
+        "frames": 363825,
+        "sample_rate": 22050,
+        "canaux": 2,
+        "octets": 1455344
+      }
+    ],
+    "ecoute_humaine": "en_attente (WAV presents, aucun verdict)"
+  },
   "checks": {
     "paquet_prepare_en_attente": true,
     "paquet_contient_stems_mix_mesures_ecarts": true,
@@ -55,9 +101,10 @@
     "acceptation_humaine_complete_adopte": true,
     "fiche_alteree_refusee": true,
     "libre_mid_paquet_4_stems_en_attente": true,
-    "fiche_livree_en_attente_sans_verdict": true
+    "fiche_livree_en_attente_sans_verdict": true,
+    "paquet_livre_wav_ecoutables_sha_conformes": true
   },
-  "wall_seconds": 25.32,
+  "wall_seconds": 25.25,
   "limites": [
     "Aucune écoute humaine réelle : l'agent prépare (stems+mix mesurés, plan, écarts) et la fiche livrée reste en_attente — le chantier n'est clos qu'après écoute + signature d'un humain distinct du préparateur.",
     "Le relecteur de validation est simulé pour exercer les blocages ; ce n'est pas une écoute et ne vaut pas acceptation.",
