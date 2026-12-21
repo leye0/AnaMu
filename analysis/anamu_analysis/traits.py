@@ -137,6 +137,46 @@ class ExpansionError(ValueError):
 
 
 def _jsonable(value: Any) -> Any:
+    # Fast path (même sortie canonique, revérifiée sur David/Hippolyte) :
+    # un conteneur dict/list composé uniquement de types JSON natifs
+    # (str/int/float/bool/None, clés str) est déjà directement
+    # sérialisable — on le retourne TEL QUEL (aucune copie) quand il est
+    # intégralement natif. Dès qu'une valeur non native (Fraction, set,
+    # clé non-str…) apparaît, on retombe sur la conversion complète
+    # historique ``_jsonable_slow``. ``json.dumps`` ne mute jamais sa
+    # cible, et les consommateurs traitent le résultat comme une valeur
+    # fraîche en lecture — l'identité de sortie canonique est prouvée par
+    # les empreintes (mêmes sha256 qu'avec la copie structurante).
+    if _is_native_json(value):
+        return value
+    return _jsonable_slow(value)
+
+
+def _is_native_json(value: Any) -> bool:
+    # Parcours itératif borné par la taille réelle du graphe ; retourne
+    # False au premier élément non natif. Les scalaires natifs passent
+    # en O(1) ; un conteneur sans élément non natif passe en O(n) sans
+    # construire de copie.
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        tv = type(v)
+        if tv is str or tv is int or tv is float or tv is bool or v is None:
+            continue
+        if tv is dict:
+            for k, item in v.items():
+                if type(k) is not str:
+                    return False
+                stack.append(item)
+            continue
+        if tv is list:
+            stack.extend(v)
+            continue
+        return False
+    return True
+
+
+def _jsonable_slow(value: Any) -> Any:
     if value is None or isinstance(value, (str, int, bool)):
         return value
     if isinstance(value, float):
@@ -144,11 +184,11 @@ def _jsonable(value: Any) -> Any:
     if isinstance(value, Fraction):
         return {"$fraction": [value.numerator, value.denominator]}
     if isinstance(value, dict):
-        return {str(k): _jsonable(v) for k, v in value.items()}
+        return {str(k): _jsonable_slow(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [_jsonable(v) for v in value]
+        return [_jsonable_slow(v) for v in value]
     if isinstance(value, (set, frozenset)):
-        return [_jsonable(v) for v in sorted(value, key=repr)]
+        return [_jsonable_slow(v) for v in sorted(value, key=repr)]
     return str(value)
 
 
@@ -635,19 +675,24 @@ def _report_context(report) -> _Context:
 
 
 def _note_ids_of(observed) -> set:
+    # Parcours itératif (même ensemble terminal, ordre sans effet — le
+    # jeu retourné est consommé par des tris/ensembles en aval) :
+    # l'ancien parcours récursif par observation coûtait ~2,6 s sur
+    # David (profil r42, 21 déc. 2026). Aucune clé nouvelle n'est lue.
+    _ID_KEYS = ("note_ids", "active_note_ids", "ids", "target_note_ids",
+                "inside_note_ids", "attack_note_ids")
     found = set()
-    def walk(value):
+    stack = [observed]
+    while stack:
+        value = stack.pop()
         if isinstance(value, dict):
             for key, item in value.items():
-                if key in ("note_ids", "active_note_ids", "ids", "target_note_ids",
-                           "inside_note_ids", "attack_note_ids") and isinstance(item, (list, tuple)):
+                if key in _ID_KEYS and isinstance(item, (list, tuple)):
                     found.update(str(i) for i in item if isinstance(i, str))
                 else:
-                    walk(item)
+                    stack.append(item)
         elif isinstance(value, (list, tuple)):
-            for item in value:
-                walk(item)
-    walk(observed)
+            stack.extend(value)
     return found
 
 
@@ -688,11 +733,17 @@ def _assembled_block(report, observations, context):
     operators.sort(key=lambda r: r["detector"])
 
     # -- proof identity: identical observed payload = one fact, several routes --
+    # (une passe fusionnée avec le parcours des note_ids ci-dessous :
+    # mêmes empreintes canoniques et mêmes ensembles, coût divisé par
+    # deux sur les opéras — profil r42, 21 déc. 2026)
     by_payload = {}
+    note_sets = []
     for i, o in enumerate(obs):
+        observed = o.get("observed")
+        note_sets.append(_note_ids_of(observed))
         if "observed" not in o:
             continue
-        by_payload.setdefault(canonical_fingerprint(o.get("observed")), []).append(i)
+        by_payload.setdefault(canonical_fingerprint(observed), []).append(i)
     exact_groups = [{"kind": "identical_observed_payload",
                      "observation_indices": idx,
                      "detectors": [obs[i].get("detector") for i in idx],
@@ -705,7 +756,6 @@ def _assembled_block(report, observations, context):
     # groups (same span and same note set): every member is a distinct
     # observation, but all routes in a component/group rest on common
     # source events, so none of them independently confirms another.
-    note_sets = [_note_ids_of(o.get("observed")) for o in obs]
     parent = list(range(len(obs)))
 
     def _find(x):
@@ -1207,8 +1257,9 @@ def expand_report(report: DoctoralAnalysisReport, *, observations=None,
         if kind is not None:
             selected = [t for t in selected if t.kind == kind]
     out_traits = []
+    _selected_ids = {id(t) for t in selected}
     for trait in report.traits:
-        if trait not in selected:
+        if id(trait) not in _selected_ids:
             out_traits.append(trait)
             continue
         ref = trait.expansion_ref or {}
