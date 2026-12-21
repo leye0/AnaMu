@@ -82,6 +82,7 @@ INTENT_FIELDS = (
 DURATION_FIELDS = ("target_seconds", "tolerance_seconds", "bars")
 TONALITY_FIELDS = ("tonic", "mode")
 LOCKABLE_FIELDS = frozenset(INTENT_FIELDS) - {"schema_version"}
+OPTIONAL_FIELDS = ("desired_motifs_traits", "constraints", "lockings")
 
 MAX_TEXT = 200
 MAX_PROMPT_CHARS = 20_000
@@ -89,6 +90,9 @@ MAX_RESPONSE_BYTES = 1_000_000
 DEFAULT_TIMEOUT_SECONDS = 30.0
 MAX_TIMEOUT_SECONDS = 120.0
 MAX_DURATION_SECONDS = 7200.0
+MAX_STYLE_FRAME_CHARS = 120
+MAX_BARS = 10000
+MAX_MOTIF_CHARS = 80
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
@@ -201,72 +205,113 @@ def _is_number(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _join_vocab(values: Sequence[str]) -> str:
+    return ", ".join(sorted(values))
+
+
 def _text_errors(path: str, v: Any, errors: list[str], *, max_len: int = MAX_TEXT) -> Optional[str]:
     if not isinstance(v, str):
-        errors.append(f"{path}: chaîne attendue, reçu {type(v).__name__}")
+        errors.append(
+            f"{path}: chaîne attendue (texte non vide, ≤ {max_len} caractères après "
+            f"suppression des espaces extrêmes), reçu {type(v).__name__}"
+        )
         return None
     s = v.strip()
     if not s:
-        errors.append(f"{path}: texte vide interdit")
+        errors.append(f"{path}: texte vide interdit — chaîne non vide attendue")
         return None
     if len(s) > max_len:
-        errors.append(f"{path}: texte trop long ({len(s)} > {max_len})")
+        errors.append(f"{path}: texte trop long ({len(s)} > {max_len}) — chaîne de ≤ {max_len} caractères attendue")
         return None
     if _CONTROL.search(s):
-        errors.append(f"{path}: caractère de contrôle interdit")
+        errors.append(f"{path}: caractère de contrôle interdit — chaîne sans caractère de contrôle attendue")
         return None
     return s
 
 
 def _validate_duration(v: Any, errors: list[str], path: str = "duration") -> Optional[dict[str, Any]]:
     if not isinstance(v, Mapping):
-        errors.append(f"{path}: objet attendu")
+        errors.append(
+            f"{path}: objet attendu ({{target_seconds: nombre requis dans "
+            f"(0, {MAX_DURATION_SECONDS:g}], tolerance_seconds?: nombre, bars?: entier}}) "
+            f"— liste/chaîne/nombre interdits, reçu {type(v).__name__}"
+        )
         return None
     for k in v:
         if k not in DURATION_FIELDS:
-            errors.append(f"{path}.{k}: champ inconnu hors schéma")
+            errors.append(
+                f"{path}.{k}: champ inconnu hors schéma — objet {{{', '.join(DURATION_FIELDS)}}} attendu"
+            )
     if "target_seconds" not in v:
-        errors.append(f"{path}.target_seconds: champ requis manquant")
+        errors.append(
+            f"{path}.target_seconds: champ requis manquant — forme attendue "
+            f"{{target_seconds: nombre dans (0, {MAX_DURATION_SECONDS:g}]}}"
+        )
         return None
     out: dict[str, Any] = {}
     t = v["target_seconds"]
     if not _is_number(t) or not (0 < float(t) <= MAX_DURATION_SECONDS):
-        errors.append(f"{path}.target_seconds: nombre dans (0, {MAX_DURATION_SECONDS:g}] attendu")
+        errors.append(
+            f"{path}.target_seconds: nombre dans (0, {MAX_DURATION_SECONDS:g}] attendu, "
+            f"reçu {t!r} — nombre (pas chaîne/booléen/liste/objet) requis"
+        )
     else:
         out["target_seconds"] = float(t)
     if "tolerance_seconds" in v:
         tol = v["tolerance_seconds"]
         if not _is_number(tol) or float(tol) < 0 or (_is_number(t) and float(tol) > float(t)):
-            errors.append(f"{path}.tolerance_seconds: nombre >= 0 et <= target_seconds attendu")
+            errors.append(
+                f"{path}.tolerance_seconds: nombre >= 0 et <= target_seconds attendu, "
+                f"reçu {tol!r}"
+            )
         else:
             out["tolerance_seconds"] = float(tol)
     if "bars" in v:
         b = v["bars"]
-        if isinstance(b, bool) or not isinstance(b, int) or not (1 <= b <= 10000):
-            errors.append(f"{path}.bars: entier dans [1, 10000] attendu")
+        if isinstance(b, bool) or not isinstance(b, int) or not (1 <= b <= MAX_BARS):
+            errors.append(f"{path}.bars: entier dans [1, {MAX_BARS}] attendu, reçu {b!r}")
         else:
             out["bars"] = b
     return out if "target_seconds" in out else None
 
 
 def _validate_tonality(v: Any, errors: list[str], path: str = "tonality") -> Optional[dict[str, Any]]:
+    canon_tonics = sorted(set(TONICS.values()))
     if not isinstance(v, Mapping):
-        errors.append(f"{path}: objet attendu")
+        errors.append(
+            f"{path}: objet attendu ({{tonic: chaîne canonique, mode: chaîne}}), "
+            f"reçu {type(v).__name__}"
+        )
         return None
     for k in v:
         if k not in TONALITY_FIELDS:
-            errors.append(f"{path}.{k}: champ inconnu hors schéma")
+            errors.append(
+                f"{path}.{k}: champ inconnu hors schéma — objet "
+                f"{{{', '.join(TONALITY_FIELDS)}}} attendu"
+            )
     out: dict[str, Any] = {}
     if "tonic" not in v:
-        errors.append(f"{path}.tonic: champ requis manquant")
+        errors.append(
+            f"{path}.tonic: champ requis manquant — forme attendue "
+            f"{{tonic: chaîne parmi {{{_join_vocab(canon_tonics)}}}, mode: chaîne}}"
+        )
     elif not isinstance(v["tonic"], str) or v["tonic"].strip().upper() not in TONICS:
-        errors.append(f"{path}.tonic: tonique hors vocabulaire ({sorted(set(TONICS.values()))})")
+        errors.append(
+            f"{path}.tonic: tonique hors vocabulaire ({canon_tonics}) — "
+            f"chaîne canonique parmi {{{_join_vocab(canon_tonics)}}} attendue, reçu {v['tonic']!r}"
+        )
     else:
         out["tonic"] = TONICS[v["tonic"].strip().upper()]
     if "mode" not in v:
-        errors.append(f"{path}.mode: champ requis manquant")
+        errors.append(
+            f"{path}.mode: champ requis manquant — forme attendue "
+            f"{{tonic: chaîne, mode: chaîne parmi {{{_join_vocab(MODES)}}}}}"
+        )
     elif not isinstance(v["mode"], str) or v["mode"].strip().lower() not in MODES:
-        errors.append(f"{path}.mode: mode hors vocabulaire ({sorted(MODES)})")
+        errors.append(
+            f"{path}.mode: mode hors vocabulaire ({sorted(MODES)}) — "
+            f"chaîne parmi {{{_join_vocab(MODES)}}} attendue, reçu {v['mode']!r}"
+        )
     else:
         out["mode"] = v["mode"].strip().lower()
     return out if len(out) == 2 else None
@@ -276,10 +321,13 @@ def _validate_string_list(v: Any, errors: list[str], path: str, *, required: boo
     if v is None and not required:
         return []
     if not isinstance(v, (list, tuple)):
-        errors.append(f"{path}: liste attendue")
+        errors.append(
+            f"{path}: liste de chaînes attendue (JSON array), reçu {type(v).__name__} "
+            f"— jamais une chaîne unique"
+        )
         return None
     if required and len(v) == 0:
-        errors.append(f"{path}: liste vide interdite")
+        errors.append(f"{path}: liste vide interdite — liste non vide de chaînes attendue")
         return None
     out: list[str] = []
     for i, item in enumerate(v):
@@ -293,40 +341,59 @@ def validate_intent(data: Any) -> Intent:
     """Valide un candidat entier et le canonise. Lève IntentRejected (motifs)."""
     errors: list[str] = []
     if not isinstance(data, Mapping):
-        raise IntentRejected([f"racine: objet JSON attendu, reçu {type(data).__name__}"])
+        raise IntentRejected(
+            [f"racine: objet JSON attendu ({{champs Intent}}), reçu {type(data).__name__}"]
+        )
     for k in data:
         if k not in INTENT_FIELDS:
-            errors.append(f"{k}: champ inconnu hors schéma (notes brutes jamais acceptées)")
+            errors.append(
+                f"{k}: champ inconnu hors schéma (notes brutes jamais acceptées) — "
+                f"champs {{{', '.join(INTENT_FIELDS)}}} attendus"
+            )
     for k in INTENT_FIELDS:
         if k not in data and k not in ("desired_motifs_traits", "constraints", "lockings"):
             errors.append(f"{k}: champ requis manquant")
 
     if "schema_version" in data and data["schema_version"] != SCHEMA_VERSION:
-        errors.append(f"schema_version: {SCHEMA_VERSION!r} attendu")
+        errors.append(f"schema_version: {SCHEMA_VERSION!r} attendu (chaîne), reçu {data['schema_version']!r}")
 
-    style = _text_errors("style_frame", data.get("style_frame"), errors, max_len=120) if "style_frame" in data else None
+    style = _text_errors("style_frame", data.get("style_frame"), errors, max_len=MAX_STYLE_FRAME_CHARS) if "style_frame" in data else None
 
     form = None
     if "form" in data:
         if isinstance(data["form"], str) and data["form"].strip().lower() in FORMS:
             form = data["form"].strip().lower()
         else:
-            errors.append(f"form: forme hors vocabulaire ({sorted(FORMS)})")
+            errors.append(
+                f"form: forme hors vocabulaire ({sorted(FORMS)}) — "
+                f"chaîne parmi {{{_join_vocab(FORMS)}}} attendue, reçu {data['form']!r}"
+            )
 
     instrumentation: list[str] = []
     if "instrumentation" in data:
         raw = data["instrumentation"]
         if not isinstance(raw, (list, tuple)) or len(raw) == 0:
-            errors.append("instrumentation: liste non vide attendue")
+            errors.append(
+                f"instrumentation: liste non vide de chaînes attendue, "
+                f"reçu {type(raw).__name__} — forme attendue "
+                f"[\"piano\"] (liste JSON, jamais une chaîne)"
+            )
         else:
             seen: list[str] = []
             for i, item in enumerate(raw):
                 if not isinstance(item, str):
-                    errors.append(f"instrumentation[{i}]: chaîne attendue")
+                    errors.append(
+                        f"instrumentation[{i}]: chaîne attendue parmi "
+                        f"{{{_join_vocab(INSTRUMENTS)}}}, reçu {type(item).__name__}"
+                    )
                     continue
                 code = item.strip().lower().replace(" ", "_").replace("-", "_")
                 if code not in INSTRUMENTS:
-                    errors.append(f"instrumentation[{i}]: instrument hors vocabulaire")
+                    errors.append(
+                        f"instrumentation[{i}]: instrument hors vocabulaire — "
+                        f"chaîne parmi {{{_join_vocab(INSTRUMENTS)}}} attendue, "
+                        f"reçu {item!r} (code normalisé {code!r})"
+                    )
                 elif code not in seen:
                     seen.append(code)
             instrumentation = sorted(seen)
@@ -338,11 +405,15 @@ def validate_intent(data: Any) -> Intent:
     if "desired_motifs_traits" in data:
         raw_traits = _validate_string_list(data["desired_motifs_traits"], errors, "desired_motifs_traits", required=False)
         for t in raw_traits or []:
-            if t in TRAITS or (t.startswith("motif:") and 1 <= len(t) - 6 <= 80):
+            if t in TRAITS or (t.startswith("motif:") and 1 <= len(t) - 6 <= MAX_MOTIF_CHARS):
                 if t not in traits:
                     traits.append(t)
             else:
-                errors.append(f"desired_motifs_traits: trait/motif hors vocabulaire: {t!r}")
+                errors.append(
+                    f"desired_motifs_traits: trait/motif hors vocabulaire: {t!r} — "
+                    f"code parmi {{{_join_vocab(TRAITS)}}} ou "
+                    f"'motif:<description 1..{MAX_MOTIF_CHARS} caractères>' attendu"
+                )
         traits.sort()
 
     constraints = _validate_string_list(data.get("constraints", []), errors, "constraints", required=False) or []
@@ -352,11 +423,27 @@ def validate_intent(data: Any) -> Intent:
     if "lockings" in data:
         raw_lock = data["lockings"]
         if not isinstance(raw_lock, Mapping):
-            errors.append("lockings: objet champ->valeur attendu")
+            errors.append(
+                f"lockings: objet champ->valeur attendu (clés de premier niveau "
+                f"verrouillables uniquement {{{_join_vocab(LOCKABLE_FIELDS)}}}, "
+                f"jamais de clé pointée), reçu {type(raw_lock).__name__}"
+            )
         else:
             for k, val in raw_lock.items():
                 if k not in LOCKABLE_FIELDS:
-                    errors.append(f"lockings.{k}: champ non verrouillable inconnu")
+                    hint = ""
+                    if isinstance(k, str) and "." in k:
+                        base_field = k.split(".", 1)[0]
+                        hint = (
+                            f" — clé pointée interdite : verrouiller le champ de premier "
+                            f"niveau {base_field!r} entier avec sa valeur complète valide "
+                            f"(jamais {k!r})"
+                        )
+                    errors.append(
+                        f"lockings.{k}: champ non verrouillable inconnu{hint} — "
+                        f"clés admises (premier niveau uniquement) "
+                        f"{{{_join_vocab(LOCKABLE_FIELDS)}}}, valeurs complètes valides du champ"
+                    )
                 else:
                     lockings[k] = val
             # La valeur verrouillée doit elle-même passer la validation du champ.
@@ -380,8 +467,14 @@ def validate_intent(data: Any) -> Intent:
                         v = source.get(k)  # type: ignore[arg-type]
                         if v is not None:
                             lockings[k] = v if not isinstance(v, list) else list(v)  # type: ignore[dict-item]
-                except IntentRejected:
-                    errors.append("lockings: au moins une valeur verrouillée est invalide pour son champ")
+                except IntentRejected as locked_exc:
+                    locked_detail = "; ".join(locked_exc.errors)
+                    for k in lockings:
+                        errors.append(
+                            f"lockings.{k}: au moins une valeur verrouillée est invalide "
+                            f"pour son champ — valeur complète valide du champ attendue "
+                            f"(premier niveau uniquement) : {locked_detail}"
+                        )
 
     if errors:
         raise IntentRejected(errors)
@@ -401,7 +494,9 @@ def validate_intent(data: Any) -> Intent:
 def intent_from_structured(structured: Mapping[str, Any]) -> Intent:
     """Même schéma, même validation que la voie LLM — déterministe et hors ligne."""
     if not isinstance(structured, Mapping):
-        raise IntentRejected(["structuré: objet attendu"])
+        raise IntentRejected(
+            [f"structuré: objet attendu ({{champs Intent}}), reçu {type(structured).__name__}"]
+        )
     return validate_intent(dict(structured))
 
 
@@ -511,17 +606,71 @@ def llm_status(**kwargs: Any) -> dict[str, Any]:
 
 Transport = Callable[[str, LLMConfig], str]
 
-_SYSTEM = (
-    "Tu traduis une demande de composition en JSON strict conforme au schéma "
-    f"AnaMu Intent v{SCHEMA_VERSION}. Champs : {', '.join(INTENT_FIELDS)}. "
-    f"form ∈ {{{', '.join(sorted(FORMS))}}} ; instrumentation ∈ {{{', '.join(sorted(INSTRUMENTS))}}} ; "
-    f"tonality.tonic ∈ {{{', '.join(sorted(set(TONICS.values())))}}} ; tonality.mode ∈ {{{', '.join(sorted(MODES))}}} ; "
-    "desired_motifs_traits : codes parmi "
-    f"{{{', '.join(sorted(TRAITS))}}} ou 'motif:<description courte>'. "
-    "duration = objet {target_seconds, tolerance_seconds?, bars?}. "
-    "lockings = objet champ->valeur verrouillée. Réponds uniquement avec l'objet JSON, "
-    "sans notes musicales ni markdown."
-)
+
+def _prompt_example() -> Intent:
+    """Exemple complet valide du prompt, construit par la voie structurée canonique."""
+    return build_structured_intent(
+        style_frame="exemple de style",
+        form="binary",
+        instrumentation=["piano"],
+        duration={"target_seconds": 60, "tolerance_seconds": 5, "bars": 16},
+        tonality={"tonic": "C", "mode": "major"},
+        acceptance_criteria=["forme binaire audible"],
+        desired_motifs_traits=["contrepoint"],
+        constraints=["sans modulation"],
+        lockings={"form": "binary", "tonality": {"tonic": "C", "mode": "major"}},
+    )
+
+
+def build_system_prompt() -> str:
+    """Contrat de schéma explicite construit depuis les constantes du module.
+
+    Types JSON par champ, requis/facultatif, vocabulaires canoniques et bornes
+    dérivés de INTENT_FIELDS/FORMS/INSTRUMENTS/MODES/TONICS/TRAITS/
+    DURATION_FIELDS/TONALITY_FIELDS/LOCKABLE_FIELDS — aucune seconde source
+    de vérité. L'exemple est produit par build_structured_intent donc validé
+    par validate_intent.
+    """
+    canon_tonics = sorted(set(TONICS.values()))
+    accepted_tonic_spellings = sorted(TONICS)
+    duration_fields = ", ".join(f"{name}?" if name != "target_seconds" else name
+                                  for name in DURATION_FIELDS)
+    lines = [
+        "Tu traduis une demande de composition en JSON strict conforme au schéma "
+        f"AnaMu Intent v{SCHEMA_VERSION}. Réponds uniquement avec l'objet JSON, "
+        "sans notes musicales ni markdown. Aucun champ supplémentaire.",
+        f"Champs de premier niveau ({', '.join(INTENT_FIELDS)}) :",
+        f"- schema_version : chaîne requise, exactement {SCHEMA_VERSION!r}.",
+        f"  style_frame : chaîne requise non vide (≤ {MAX_STYLE_FRAME_CHARS} caractères après strip).",
+        f"  form : chaîne requise parmi {{{_join_vocab(FORMS)}}}.",
+        f"  instrumentation : liste JSON requise NON VIDE de chaînes parmi "
+        f"{{{_join_vocab(INSTRUMENTS)}}} ; jamais une chaîne unique (interdit : \"piano\").",
+        f"  duration : objet requis {{{duration_fields}}} : "
+        f"target_seconds (nombre requis, 0 < valeur ≤ {MAX_DURATION_SECONDS:g}), "
+        f"tolerance_seconds? (nombre ≥ 0 et ≤ target_seconds), "
+        f"bars? (entier 1..{MAX_BARS}). Aucun autre sous-champ.",
+        f"  tonality : objet requis {{{', '.join(TONALITY_FIELDS)}}} : "
+        f"tonic chaîne canonique parmi {{{_join_vocab(canon_tonics)}}} "
+        f"(orthographes admises {', '.join(accepted_tonic_spellings)} canonisées en dièses), "
+        f"mode chaîne parmi {{{_join_vocab(MODES)}}}.",
+        f"  desired_motifs_traits : liste JSON facultative de chaînes, chacune parmi "
+        f"{{{_join_vocab(TRAITS)}}} ou \"motif:<description 1..{MAX_MOTIF_CHARS} caractères>\".",
+        f"  constraints : liste JSON facultative de chaînes non vides (≤ {MAX_TEXT} caractères).",
+        f"  lockings : objet facultatif champ->valeur verrouillée ; clés = champs de "
+        f"premier niveau verrouillables uniquement {{{_join_vocab(LOCKABLE_FIELDS)}}} ; "
+        f"chaque valeur = valeur COMPLÈTE et VALIDE du champ (ex. verrouiller "
+        f"duration exige un objet duration complet avec target_seconds ; verrouiller "
+        f"tonality exige un objet tonality complet). Jamais de clé pointée "
+        f"(interdits : \"tonality.tonic\", \"duration.bars\" — ce sont des sous-champs, "
+        f"pas des champs de premier niveau).",
+        f"  acceptance_criteria : liste JSON requise NON VIDE de chaînes non vides.",
+        "Exemple complet et valide (forme exacte à imiter) :",
+        json.dumps(_prompt_example().to_dict(), ensure_ascii=False, indent=2),
+    ]
+    return "\n".join(lines)
+
+
+_SYSTEM = build_system_prompt()
 
 
 def build_prompt(user_prompt: str) -> str:
