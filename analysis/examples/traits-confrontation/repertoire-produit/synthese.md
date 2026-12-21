@@ -7,7 +7,7 @@ au CLI (un run à la fois, jamais `--allow-parallel-heavy`, timeout enveloppe
 60 s, refus avant lancement au-delà de 25 Mio / 60 s, RAM/CPU ≤ 50 %).
 Script : `analysis/validation/r32_repertoire_produit.py` ; métriques et
 limites par parcours : `parcours.json` (même dossier). Les rapports complets
-(54 351 408 octets au total sous `$TMPDIR/r32-repertoire/`, WAV dérivé
+(58 876 647 octets au total sous `$TMPDIR/r32-repertoire/`, WAV dérivé
 compris) ont été lus, mesurés, puis purgés ; ils sont régénérables par les
 commandes consignées dans `parcours.json`. Quota temporaire mesuré
 avant/après : 3 983 / 536 870 912 octets (`measure_runs`), dans le quota du
@@ -51,31 +51,39 @@ par construction).
 
 Approche retenue et exécutée — isoler le coût du markdown, à scan,
 instrumentation et sérialisation identiques, avec le seul `--format json` du
-CLI : David termine en **44,9955 s** (enveloppe, exit 0), `traits.json` de
+CLI : David termine en **44,92 s** (enveloppe, exit 0), `traits.json` de
 **24 399 519 o** (≤ 25 Mio), 13 829 traits, timings par module présents
 (41 détecteurs, total profil 15,68 s dont `rhythmic_context` 14,29 s),
-RAM pic 10,5912 %, CPU pic 28,815 % — parcours `opera-david-json-seul` du
+RAM pic 10,59 %, CPU pic 28,66 % — parcours `opera-david-json-seul` du
 dossier. Le même run en format par défaut `both` dépasse 60,15 s (timeout).
-Le surcoût de l'expansion complète + du rendu markdown est donc **≥ 15,2 s**
-sur David : c'est ce composant, non le scan ni la sérialisation des traits,
-qui fait franchir le plafond. Ce parcours JSON seul ne se substitue pas au
-produit par défaut (`both`) mesuré par le script budget canonique : la
-porte opéras reste non tenue pour le produit par défaut complet (voir §2).
+Le coût marginal du markdown (expansion complète + rendu) est donc
+**≥ 15,2 s** sur David.
+
+Second pas vérifié dans la foulée (même dossier, parcours
+`opera-david-md-seul`) : `--format md` seul termine en **49,45 s**
+(`report.md` de 4 522 699 o, RAM 11,65 %, CPU pic 28,59 %) — le coût
+marginal du JSON seul est donc ≥ 10,7 s. Le flux en deux invocations
+bornées (json puis md, ou inverse) livre les deux artefacts du produit
+complet, chaque run ≤ 60 s, pour un temps total ~94 s. Ce flux en deux
+pas ne se substitue pas au produit par défaut (`both` en une invocation)
+mesuré par le script budget canonique : la porte opéras reste non
+tenue pour ce produit par défaut complet (voir §1).
 
 ## Parcours exécutés (exécution séquentielle finale consignée dans parcours.json)
 
 | Parcours | Entrée | Mur | `traits.json` | RAM pic | CPU pic intervalle | Timings module |
 |---|---|---|---|---|---|---|
-| opera-david-midi-seul | David et Jonathas, 56 171 o, format both | **60,3 s — timeout enveloppe, exit 124** | aucun (arrêt propre, staging jeté) | 12,5076 % | 30,5625 % | non produits |
-| opera-hippolyte-midi-seul | Hippolyte et Aricie, 48 404 o, both | 44,5 s | 16 528 251 o | 9,6012 % | 27,365 % | oui (41 détecteurs ; total profil 11,44 s, `rhythmic_context` 11,10 s) |
-| opera-david-json-seul | David, format json seul (isolement causal) | 45,2 s | 24 399 519 o | 10,5912 % | 28,815 % | oui (41 détecteurs ; total profil 15,68 s) |
-| jazz-grille-voicing-midi-seul | AR-201 `grille-voicing-jazz.mid` | 3,0 s | 663 017 o | 0,9098 % | 28,7725 % | oui (41 détecteurs) |
-| pedagogique-midi-score-audio | MUTH-251 : MIDI + MusicXML + WAV PCM dérivé du MP3 du cours | 3,3 s | 683 218 o | 1,6999 % | 27,3775 % | oui (41 détecteurs) |
-| pedagogique-exemple-leger | MUTH-151 `exemple.mid`, léger déclaré | 2,0 s | 481 716 o | n/a (léger) | n/a (léger) | non instrumenté |
-| contre-cas-fichier-vide | MIDI 0 octet | 1,2 s | aucun | 0,6533 % | 28,4425 % | — |
+| opera-david-midi-seul | David et Jonathas, 56 171 o, format both | **60,3 s — timeout enveloppe, exit 124** | aucun (arrêt propre, staging jeté) | 12,508 % | 28,6925 % | non produits |
+| opera-hippolyte-midi-seul | Hippolyte et Aricie, 48 404 o, both | 44,7 s | 16 528 244 o | 9,5995 % | 29,9725 % | oui (41 détecteurs ; total profil 11,44 s, `rhythmic_context` 11,10 s) |
+| opera-david-json-seul | David, format json seul (isolement causal) | 45,1 s | 24 399 519 o | 10,5902 % | 28,6625 % | oui (41 détecteurs ; total profil 15,68 s) |
+| opera-david-md-seul | David, format md seul (second pas) | 49,6 s | `report.md` 4 522 699 o | 11,6548 % | 28,585 % | non écrits dans le md (ceux du jumeau json) |
+| jazz-grille-voicing-midi-seul | AR-201 `grille-voicing-jazz.mid` | 2,7 s | 663 019 o | 0,9067 % | 28,7775 % | oui (41 détecteurs) |
+| pedagogique-midi-score-audio | MUTH-251 : MIDI + MusicXML + WAV PCM dérivé du MP3 du cours | 3,3 s | 683 211 o | 1,6969 % | 27,56 % | oui (41 détecteurs) |
+| pedagogique-exemple-leger | MUTH-151 `exemple.mid`, léger déclaré | 1,7 s | 481 716 o | n/a (léger) | n/a (léger) | non instrumenté |
+| contre-cas-fichier-vide | MIDI 0 octet | 1,2 s | aucun | 0,6524 % | 28,63 % | — |
 | contre-cas-modalite-score-absente | `--score` absent | 0,4 s | aucun | — | — | — |
 | contre-cas-profil-non-supporte | `--midi-profile gm2` | refus argparse immédiat | aucun | — | — | — |
-| contre-cas-audio-invalide | MIDI passé comme `--audio` | 1,6 s | aucun | 0,8106 % | 29,8675 % | — |
+| contre-cas-audio-invalide | MIDI passé comme `--audio` | 1,7 s | aucun | 0,8595 % | 26,7975 % | — |
 
 Faits relus dans les rapports produits : David (json) 13 829 traits,
 Hippolyte 9 429, jazz 369, pédagogique multimodal 376 (midi `parsed`, score
@@ -89,21 +97,23 @@ promu (timeout David, contre-cas) sont extraites du JSON consigné en
 ## Ce qui est démontré sur ces pièces
 
 - Le CLI produit, en une passe sérialisée sous enveloppe, des rapports
-  traits par défaut d'Hippolyte (44,5 s, 16,5 Mo), de la grille jazz AR-201
+  traits par défaut d'Hippolyte (44,7 s, 16,5 Mo), de la grille jazz AR-201
   et de la pièce pédagogique multimodale, tous ≤ 25 Mio, avec timings par
   module relus ; MIDI seul, MIDI+score et MIDI+audio fonctionnent sur ces
   entrées, les modalités absentes étant consignées, pas inventées.
 - Sur David, le scan complet + instrumentation + sérialisation JSON des
-  traits tiennent en 45,0 s / 24,4 Mo sous enveloppe (parcours json seul) :
-  le dépassement du produit par défaut est localisé au rendu markdown
-  (expansion complète), ≥ 15,2 s sur cette pièce.
+  traits tiennent en 44,9 s / 24,4 Mo sous enveloppe (parcours json seul),
+  et l'expansion + le rendu markdown seuls en 49,4 s (parcours md seul) :
+  le produit complet est livrable en deux invocations bornées ≤60 s
+  (~94 s au total) ; seule l'invocation par défaut `both` franchit le
+  plafond, par addition des deux marges (≥15,2 s et ≥10,7 s).
 - Les quatre contre-cas échouent explicitement (fichier vide, score absent
   `input_missing[score]`, profil `gm2` refusé au choix fermé
   unknown/gm1, audio invalide rejeté par le décodeur) sans rapport promu :
   aucun parcours en échec ne peut porter de revendication.
 - Dans les conditions bornées consignées (threads BLAS limités à 1, voir
   ci-dessus) : RAM pic ≤ 50 % et CPU pic intervalle ≤ 50 % sur tous les runs
-  lourds de cette exécution (max RAM 12,51 %, max CPU pic 30,6 %) ; aucun run
+  lourds de cette exécution (max RAM 12,51 %, max CPU pic 30,0 %) ; aucun run
   parallèle non borné ; temporaires après runs dans le quota mesuré ;
   machine responsive pendant les runs (aucun gel observé).
 
